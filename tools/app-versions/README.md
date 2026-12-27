@@ -17,26 +17,17 @@ The list holds an id for each app, its newest version, and the versions seen lat
 
 The branch `app-versions` is the switch. While it does not exist, every run ends green with one line and does nothing. The job never makes the branch itself.
 
-It is made once, by hand, by the coordinating session, when the workflow is on `main` (GitHub runs a schedule only from there). In a new, empty folder outside the project:
+It is made once, by hand, by the coordinating session, when the workflow is on `main` (GitHub runs a schedule only from there). In Git Bash, in any clone of the project; no file and no branch of the clone changes, and the commit carries the project's own address, never the one of this PC:
 
-```
-git init app-versions
-cd app-versions
-```
-
-Put a `README.md` of these two lines into it:
-
-```
+```bash
+readme=$(git hash-object -w --stdin <<'END'
 app-versions.json is the list of the newest versions, which wayPoint reads.
 An action writes it once a day (.github/workflows/app-versions.yml on main). Don't change it by hand.
-```
-
-Then:
-
-```
-git add README.md
-git commit -m "The branch of the version list"
-git push https://github.com/crackbrain-ed/waypoint-efb HEAD:refs/heads/app-versions
+END
+)
+tree=$(printf '100644 blob %s\tREADME.md\n' "$readme" | git mktree)
+commit=$(git -c user.name=crackbrain-ed -c user.email=crackbrain-ed@users.noreply.github.com commit-tree "$tree" -m "The branch of the version list")
+git push https://github.com/crackbrain-ed/waypoint-efb "$commit:refs/heads/app-versions"
 ```
 
 From then on the job is on. The next run finds the branch without a list and makes the first one. To switch the job off, disable the workflow on GitHub under Actions; to take the list away too, delete the branch.

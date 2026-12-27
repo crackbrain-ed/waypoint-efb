@@ -6,8 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Script } from 'node:vm';
 import { REASONS, SOURCES, isList } from './read.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -270,212 +271,250 @@ async function daily(hub, { broken = [], between = () => {}, api } = {}) {
   return { old, read, push: read.push, code: 0 };
 }
 
-test('without the branch the run ends green with one line, and nothing is made', async (t) => {
-  const hub = repository(t);
-  const before = hub.refs();
-  const { code, old } = await daily(hub);
-  assert.equal(code, 0);
-  assert.equal(old.said, 'The branch app-versions does not exist, so this job is switched off.\n');
-  assert.deepEqual(old.outputs, {});
-  assert.deepEqual(hub.refs(), before);
-});
-
-test('the branch without a list is the first run, and the next day carries the list on', async (t) => {
-  const hub = repository(t, { 'README.md': README });
-  const before = hub.refs();
-  const first = await daily(hub);
-  assert.equal(first.code, 0, JSON.stringify(first));
-  assert.equal(first.old.outputs.first, 'true');
-  const list = JSON.parse(hub.list());
-  assert.ok(isList(list));
-  assert.deepEqual(Object.keys(list.apps), SOURCES.map(({ id }) => id));
-  assert.deepEqual(list.apps.fsltl, app(['2.1.2', list.made]));
-  // One commit on top of the branch, its README kept, and nothing else moved.
-  assert.equal(hub.git(['rev-parse', 'app-versions^']), before['app-versions']);
-  assert.equal(hub.git(['diff', '--name-status', 'app-versions^', 'app-versions']), 'A\tapp-versions.json');
-  assert.deepEqual(without(hub.refs(), 'app-versions'), without(before, 'app-versions'));
-
-  // A second run on the same day finds the same and commits nothing.
-  const at = hub.refs();
-  const again = await daily(hub);
-  assert.equal(again.code, 0);
-  assert.equal(again.old.outputs.first, 'false');
-  if (day(0) === list.made) {
-    assert.equal(again.push.said, 'The list is the same.\n');
-    assert.deepEqual(hub.refs(), at);
-  }
-});
-
-test('L3-R5: a list that stands there is carried on, and a failed source keeps its days', async (t) => {
-  const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
-  const { code, read } = await daily(hub, { broken: ['fsltl'] });
-  assert.equal(code, 0);
-  assert.equal(read.outputs.failed, 'fsltl notReached,');
-  const list = JSON.parse(hub.list());
-  assert.deepEqual(list.apps, { any2gsx: app(['0.5.4', day(20)], ['0.5.6', list.made]), simtoolkitpro: OLD.apps.simtoolkitpro, fsltl: OLD.apps.fsltl });
-  assert.equal(hub.git(['diff', '--name-only', 'app-versions^', 'app-versions']), 'app-versions.json');
-});
-
-test('L3-R5: a repository that can not be asked, a broken list or a damaged branch is a failed run, never a first one', async (t) => {
-  const hub = repository(t, { 'README.md': README });
-  const none = await step(`${hub.temp}/none`, OLD_STEP, { set: { REPOSITORY: `${hub.address}-none` } });
-  assert.equal(none.code, 1);
-  assert.deepEqual(none.outputs, {});
-  assert.match(none.said, /The repository could not be asked for its branch\.\n$/);
-
-  for (const text of ['', '{"made":', written({ ...OLD, more: 1 })]) {
-    hub.put('app-versions', { 'README.md': README, 'app-versions.json': text });
+// Most of the time goes into waiting for bash and git, so these run side by side.
+describe('the scripts, run for real', { concurrency: true }, () => {
+  test('the branch made as README.md says holds the README alone, under the project\'s own address', (t) => {
+    const hub = repository(t);
     const before = hub.refs();
-    const { code, old, read } = await daily(hub);
-    assert.equal(old.outputs.first, 'false');
-    assert.equal(code, 1);
-    assert.deepEqual(read.outputs, {});
-    assert.deepEqual(hub.refs(), before);
-  }
-
-  // The branch is named, but its commit is gone: the asking works and the fetch fails.
-  const commit = hub.refs()['app-versions'];
-  rmSync(`${hub.temp}/github.git/objects/${commit.slice(0, 2)}/${commit.slice(2)}`, { force: true });
-  const damaged = await step(`${hub.temp}/damaged`, OLD_STEP, { set: { REPOSITORY: hub.address } });
-  assert.notEqual(damaged.code, 0);
-  assert.deepEqual(damaged.outputs, {});
-});
-
-test('two runs do not harm each other: a branch that moved meanwhile is left as it is', async (t) => {
-  const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
-  let moved;
-  const { code, push } = await daily(hub, { between: () => { hub.put('app-versions', { 'README.md': 'changed by hand\n', 'app-versions.json': written(OLD) }, hub.refs()['app-versions']); moved = hub.refs(); } });
-  assert.equal(code, 1);
-  assert.equal(push.said, 'The branch changed while the sources were read. Nothing is written.\n');
-  assert.deepEqual(hub.refs(), moved);
-});
-
-test('a branch that moves in the last moment refuses the push', async (t) => {
-  const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
-  const base = hub.refs()['app-versions'];
-  const temp = `${hub.temp}/late`;
-  mkdirSync(temp);
-  writeFileSync(`${temp}/app-versions.json`, written({ ...OLD, made: day(0) }));
-  // Another commit lands right before the push.
-  hub.put('other', { 'README.md': 'another run\n' }, base);
-  const other = hub.refs().other;
-  const run = PUSH_STEP.run.replace('git push', () => `git --git-dir="${hub.temp}/github.git" update-ref refs/heads/app-versions ${other}\ngit push`);
-  const { code, said } = await step(temp, { ...PUSH_STEP, run }, { set: { REPOSITORY: hub.address }, values: { 'needs.read.outputs.base': base, 'github.token': TOKEN } });
-  assert.notEqual(code, 0);
-  assert.match(said, /\[rejected\]/);
-  assert.equal(hub.refs()['app-versions'], other);
-});
-
-test('a branch that was taken away while the sources were read is not made again', async (t) => {
-  const hub = repository(t, { 'README.md': README });
-  const { code } = await daily(hub, { between: () => hub.git(['update-ref', '-d', 'refs/heads/app-versions']) });
-  assert.notEqual(code, 0);
-  assert.ok(!('app-versions' in hub.refs()));
-});
-
-test('the token is given to github.com alone, and stands in no file', async (t) => {
-  const temp = folder(t);
-  const asked = (host) => step(temp, { ...PUSH_STEP, run: `printf 'protocol=https\\nhost=${host}\\n\\n' | git credential fill` }, { values: { 'needs.read.outputs.base': '', 'github.token': TOKEN } });
-  const own = await asked('github.com');
-  assert.equal(own.code, 0);
-  assert.match(own.said, /^username=x-access-token\npassword=planted-token$/m);
-  const other = await asked('github.com.example.invalid');
-  assert.notEqual(other.code, 0);
-  assert.ok(!other.said.includes(TOKEN));
-
-  const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
-  const done = await daily(hub);
-  assert.equal(done.code, 0);
-  assert.ok(!JSON.stringify(done).includes(TOKEN));
-  const job = `${hub.temp}/${readdirSync(hub.temp).find((name) => name.startsWith('write-'))}`;
-  for (const entry of readdirSync(job, { recursive: true, withFileTypes: true })) {
-    if (entry.isFile()) assert.ok(!readFileSync(join(entry.parentPath, entry.name)).includes(TOKEN), entry.name);
-  }
-});
-
-const GOOD = { made: '2026-12-27', apps: { fsltl: app(['2.1.1', '2026-12-03'], ['2.1.2', '2026-12-20']) } };
-const withApp = (one) => ({ ...GOOD, apps: { fsltl: one } });
-const shaped = async (temp, text) => {
-  rmSync(`${temp}/app-versions.json`, { force: true });
-  const { code, said } = await step(temp, SHAPE_STEP, { values: { 'needs.read.outputs.list': text } });
-  return { code, said, file: existsSync(`${temp}/app-versions.json`) ? readFileSync(`${temp}/app-versions.json`, 'utf8') : null };
-};
-
-test('the second job writes a good list anew, in its own form', async (t) => {
-  const temp = folder(t);
-  for (const list of [GOOD, withApp(app(['26166', '2026-12-27'])), withApp(app(...Array.from({ length: 10 }, (_, i) => [`1.${i}`, '2026-12-01']))), { ...GOOD, apps: { ...GOOD.apps, newApp: app(['1.0', '2026-12-27']) } }]) {
-    assert.ok(isList(list));
-    assert.deepEqual(await shaped(temp, `  ${JSON.stringify(list)}`), { code: 0, said: '', file: written(list) });
-  }
-});
-
-test('L3-R4: the second job refuses every list the reader refuses, and says nothing of it', async (t) => {
-  const temp = folder(t);
-  const seen = GOOD.apps.fsltl.seen;
-  const bad = [
-    null, [], 'planted', 7, {}, { made: GOOD.made }, { apps: GOOD.apps }, { ...GOOD, note: 'planted' }, { ...GOOD, apps: {} }, { ...GOOD, apps: [] }, { ...GOOD, apps: null }, { ...GOOD, apps: [GOOD.apps.fsltl] },
-    ...['', 'planted', '2026-12-32', '2026-02-30', '2026-13-01', '27.12.2026', '2026-12-27T00:00:00Z', '2026-12-27\n', 20261227, null].map((made) => ({ ...GOOD, made })),
-    ...['', 'planted id', '<b>', '@example', 'a.b', '__proto__', 'x'.repeat(41), 'fsltl\n', '\u0131d'].map((id) => ({ ...GOOD, apps: Object.fromEntries([[id, GOOD.apps.fsltl]]) })),
-    ...[null, [], 'planted', {}, { version: '2.1.2' }, { seen }, { version: '2.1.2', seen, address: 'planted' }, { version: '2.1.2', seen: [] }, { version: '2.1.2', seen: {} }, { version: '2.1.2', seen: null }, { version: '2.1.1', seen }, { version: '2.1.3', seen }].map(withApp),
-    ...['', 'planted', 'v2.1.2', '2.1.2 ', '2.1.2\n', '2..1', '.2', '2.', '2.1-beta', '1234567890', '1.'.repeat(12) + '10', '\u0662.1', 2.1, null, ['2.1.2']].map((version) => withApp({ version, seen: [{ version, day: '2026-12-20' }] })),
-    ...[null, [], 'planted', {}, { version: '2.1.2' }, { day: '2026-12-20' }, { version: '2.1.2', day: '2026-12-20', link: 'planted' }, { version: '2.1.2', day: '2026-12-28' }, { version: '2.1.2', day: '2026-02-30' }, { version: '2.1.2', day: null }].map((entry) => withApp({ version: '2.1.2', seen: [entry] })),
-    withApp(app(['2.1.2', '2026-12-03'], ['2.1.1', '2026-12-20'])), withApp(app(['2.1', '2026-12-03'], ['2.1.0', '2026-12-20'])), withApp(app(['2.1.9', '2026-12-03'], ['2.1.10', '2026-12-02'])),
-    withApp(app(...Array.from({ length: 11 }, (_, i) => [`1.${i}`, '2026-12-01']))),
-    { ...GOOD, apps: { ...GOOD.apps, other: { version: 'planted', seen } } },
-  ];
-  const texts = [...bad.map((list) => { assert.ok(!isList(list), JSON.stringify(list)); return JSON.stringify(list); }), '', '{', `${JSON.stringify(GOOD)}planted`];
-  // Good in its shape, but larger than wayPoint takes.
-  texts.push(JSON.stringify({ ...GOOD, apps: Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`app${i}`, GOOD.apps.fsltl])) }));
-  for (const text of texts) {
-    assert.deepEqual(await shaped(temp, text), { code: 1, said: 'What the first job handed over is not a list. Nothing is written.\n', file: null }, text.slice(0, 200));
-  }
-});
-
-/** GitHub's issues, on this PC. */
-async function issues(t, { open = [], status = 200 } = {}) {
-  const asked = [];
-  const opened = [];
-  const server = createServer(async (request, response) => {
-    let body = '';
-    for await (const part of request) body += part;
-    asked.push({ method: request.method, address: request.url, token: request.headers.authorization });
-    if (request.method === 'POST') opened.push(JSON.parse(body));
-    response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(request.method === 'POST' ? {} : [...open, ...opened]));
+    const lines = readFileSync(new URL('README.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n').match(/```bash\n([\s\S]*?)```/)[1];
+    // Someone's own name and address stand in this clone's settings.
+    const { status, stderr } = spawnSync(BASH, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', lines.replace('https://github.com/crackbrain-ed/waypoint-efb', hub.address)], {
+      cwd: `${hub.temp}/github.git`, encoding: 'utf8', env: { ...clean(hub.temp), GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'user.name', GIT_CONFIG_VALUE_0: 'planted', GIT_CONFIG_KEY_1: 'user.email', GIT_CONFIG_VALUE_1: 'planted@example.invalid' },
+    });
+    assert.equal(status, 0, stderr);
+    assert.equal(hub.git(['log', '--format=%an %ae %cn %ce', 'app-versions']), Array(2).fill('crackbrain-ed crackbrain-ed@users.noreply.github.com').join(' '));
+    assert.equal(hub.git(['ls-tree', '--name-only', 'app-versions']), 'README.md');
+    assert.equal(hub.git(['show', 'app-versions:README.md']).split('\n').length, 2);
+    assert.deepEqual(without(hub.refs(), 'app-versions'), before);
   });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  t.after(() => server.close());
-  const address = `http://127.0.0.1:${server.address().port}/issues`;
-  const tell = (failed) => step(folder(t), ISSUE_STEP, { set: { ISSUES: address }, values: { 'needs.read.outputs.failed': failed, 'github.token': TOKEN } });
-  return { asked, opened, address, tell };
-}
-const TITLE = 'App versions: fsltl could not be read';
 
-test('a source that failed opens one issue, and an open one is left as it is', async (t) => {
-  const { asked, opened, tell } = await issues(t);
-  assert.deepEqual(await tell('fsltl misfit,any2gsx notReached,fsltl misfit,'), { code: 0, said: '', outputs: {} });
-  const body = (reason) => `The reason: ${reason}. The list keeps what it knew of this app. How a source is repaired stands in tools/app-versions/README.md.`;
-  assert.deepEqual(opened, [{ title: TITLE, body: body('misfit') }, { title: 'App versions: any2gsx could not be read', body: body('notReached') }]);
-  assert.deepEqual(asked[0], { method: 'GET', address: '/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100', token: `Bearer ${TOKEN}` });
-  await tell('fsltl redirect,');
-  assert.equal(opened.length, 2);
-});
+  test('without the branch the run ends green with one line, and nothing is made', async (t) => {
+    const hub = repository(t);
+    const before = hub.refs();
+    const { code, old } = await daily(hub);
+    assert.equal(code, 0);
+    assert.equal(old.said, 'The branch app-versions does not exist, so this job is switched off.\n');
+    assert.deepEqual(old.outputs, {});
+    assert.deepEqual(hub.refs(), before);
+  });
 
-test('L3-R4: an id or a reason with any other text opens no issue and is not told', async (t) => {
-  const { asked, opened, tell } = await issues(t);
-  for (const failed of ['', ',', 'planted misfit,', 'fsltl planted,', 'fsltl @example,', 'fsltl misfit planted,', 'fsltl  misfit,', ' fsltl misfit,', 'fsltl misfit\n,', 'fsltl,', 'misfit fsltl,', '__proto__ misfit,', 'fsltl constructor,', '[planted](https://example.invalid) misfit,', '$(echo planted) misfit,', 'FSLTL misfit,']) {
-    assert.deepEqual(await tell(failed), { code: 0, said: '', outputs: {} }, failed);
+  test('the branch without a list is the first run, and the next day carries the list on', async (t) => {
+    const hub = repository(t, { 'README.md': README });
+    const before = hub.refs();
+    const first = await daily(hub);
+    assert.equal(first.code, 0, JSON.stringify(first));
+    assert.equal(first.old.outputs.first, 'true');
+    const list = JSON.parse(hub.list());
+    assert.ok(isList(list));
+    assert.deepEqual(Object.keys(list.apps), SOURCES.map(({ id }) => id));
+    assert.deepEqual(list.apps.fsltl, app(['2.1.2', list.made]));
+    // One commit on top of the branch, its README kept, and nothing else moved.
+    assert.equal(hub.git(['rev-parse', 'app-versions^']), before['app-versions']);
+    assert.equal(hub.git(['diff', '--name-status', 'app-versions^', 'app-versions']), 'A\tapp-versions.json');
+    assert.deepEqual(without(hub.refs(), 'app-versions'), without(before, 'app-versions'));
+
+    // A second run on the same day finds the same and commits nothing.
+    const at = hub.refs();
+    const again = await daily(hub);
+    assert.equal(again.code, 0);
+    assert.equal(again.old.outputs.first, 'false');
+    if (day(0) === list.made) {
+      assert.equal(again.push.said, 'The list is the same.\n');
+      assert.deepEqual(hub.refs(), at);
+    }
+  });
+
+  test('L3-R5: a list that stands there is carried on, and a failed source keeps its days', async (t) => {
+    const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
+    const { code, read } = await daily(hub, { broken: ['fsltl'] });
+    assert.equal(code, 0);
+    assert.equal(read.outputs.failed, 'fsltl notReached,');
+    const list = JSON.parse(hub.list());
+    assert.deepEqual(list.apps, { any2gsx: app(['0.5.4', day(20)], ['0.5.6', list.made]), simtoolkitpro: OLD.apps.simtoolkitpro, fsltl: OLD.apps.fsltl });
+    assert.equal(hub.git(['diff', '--name-only', 'app-versions^', 'app-versions']), 'app-versions.json');
+  });
+
+  test('L3-R5: a repository that can not be asked, a broken list or a damaged branch is a failed run, never a first one', async (t) => {
+    const hub = repository(t, { 'README.md': README });
+    const none = await step(`${hub.temp}/none`, OLD_STEP, { set: { REPOSITORY: `${hub.address}-none` } });
+    assert.equal(none.code, 1);
+    assert.deepEqual(none.outputs, {});
+    assert.match(none.said, /The repository could not be asked for its branch\.\n$/);
+
+    for (const text of ['', '{"made":', written({ ...OLD, more: 1 })]) {
+      hub.put('app-versions', { 'README.md': README, 'app-versions.json': text });
+      const before = hub.refs();
+      const { code, old, read } = await daily(hub);
+      assert.equal(old.outputs.first, 'false');
+      assert.equal(code, 1);
+      assert.deepEqual(read.outputs, {});
+      assert.deepEqual(hub.refs(), before);
+    }
+
+    // The branch is named, but its commit is gone: the asking works and the fetch fails.
+    const commit = hub.refs()['app-versions'];
+    rmSync(`${hub.temp}/github.git/objects/${commit.slice(0, 2)}/${commit.slice(2)}`, { force: true });
+    const damaged = await step(`${hub.temp}/damaged`, OLD_STEP, { set: { REPOSITORY: hub.address } });
+    assert.notEqual(damaged.code, 0);
+    assert.deepEqual(damaged.outputs, {});
+  });
+
+  test('two runs do not harm each other: a branch that moved meanwhile is left as it is', async (t) => {
+    const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
+    let moved;
+    const { code, push } = await daily(hub, { between: () => { hub.put('app-versions', { 'README.md': 'changed by hand\n', 'app-versions.json': written(OLD) }, hub.refs()['app-versions']); moved = hub.refs(); } });
+    assert.equal(code, 1);
+    assert.equal(push.said, 'The branch changed while the sources were read. Nothing is written.\n');
+    assert.deepEqual(hub.refs(), moved);
+  });
+
+  test('a branch that moves in the last moment refuses the push', async (t) => {
+    const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
+    const base = hub.refs()['app-versions'];
+    const temp = `${hub.temp}/late`;
+    mkdirSync(temp);
+    writeFileSync(`${temp}/app-versions.json`, written({ ...OLD, made: day(0) }));
+    // Another commit lands right before the push.
+    hub.put('other', { 'README.md': 'another run\n' }, base);
+    const other = hub.refs().other;
+    const run = PUSH_STEP.run.replace('git push', () => `git --git-dir="${hub.temp}/github.git" update-ref refs/heads/app-versions ${other}\ngit push`);
+    const { code, said } = await step(temp, { ...PUSH_STEP, run }, { set: { REPOSITORY: hub.address }, values: { 'needs.read.outputs.base': base, 'github.token': TOKEN } });
+    assert.notEqual(code, 0);
+    assert.match(said, /\[rejected\]/);
+    assert.equal(hub.refs()['app-versions'], other);
+  });
+
+  test('a branch that was taken away while the sources were read is not made again', async (t) => {
+    const hub = repository(t, { 'README.md': README });
+    const { code } = await daily(hub, { between: () => hub.git(['update-ref', '-d', 'refs/heads/app-versions']) });
+    assert.notEqual(code, 0);
+    assert.ok(!('app-versions' in hub.refs()));
+  });
+
+  test('the token is given to github.com alone, and stands in no file', async (t) => {
+    const temp = folder(t);
+    const asked = (host) => step(temp, { ...PUSH_STEP, run: `printf 'protocol=https\\nhost=${host}\\n\\n' | git credential fill` }, { values: { 'needs.read.outputs.base': '', 'github.token': TOKEN } });
+    const own = await asked('github.com');
+    assert.equal(own.code, 0);
+    assert.match(own.said, /^username=x-access-token\npassword=planted-token$/m);
+    const other = await asked('github.com.example.invalid');
+    assert.notEqual(other.code, 0);
+    assert.ok(!other.said.includes(TOKEN));
+
+    const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
+    const done = await daily(hub);
+    assert.equal(done.code, 0);
+    assert.ok(!JSON.stringify(done).includes(TOKEN));
+    const job = `${hub.temp}/${readdirSync(hub.temp).find((name) => name.startsWith('write-'))}`;
+    for (const entry of readdirSync(job, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile()) assert.ok(!readFileSync(join(entry.parentPath, entry.name)).includes(TOKEN), entry.name);
+    }
+  });
+
+  const GOOD = { made: '2026-12-27', apps: { fsltl: app(['2.1.1', '2026-12-03'], ['2.1.2', '2026-12-20']) } };
+  const withApp = (one) => ({ ...GOOD, apps: { fsltl: one } });
+  const shaped = async (temp, text) => {
+    rmSync(`${temp}/app-versions.json`, { force: true });
+    const { code, said } = await step(temp, SHAPE_STEP, { values: { 'needs.read.outputs.list': text } });
+    return { code, said, file: existsSync(`${temp}/app-versions.json`) ? readFileSync(`${temp}/app-versions.json`, 'utf8') : null };
+  };
+
+  /** The same script in this process, for the many lists. */
+  const SHAPE = new Script(SHAPE_STEP.run);
+  function shapedHere(text) {
+    const done = { code: 0, said: '', file: null };
+    const ended = new Error('ended');
+    try {
+      SHAPE.runInNewContext({
+        process: { env: { LIST: text, RUNNER_TEMP: 'temp' }, exit: (code) => { done.code = code; throw ended; } },
+        console: { log: (line) => { done.said += `${line}\n`; } },
+        require: (name) => { assert.equal(name, 'node:fs'); return { writeFileSync: (_, written) => { done.file = written; } }; },
+        Buffer,
+      });
+    } catch (error) {
+      if (error !== ended) throw error;
+    }
+    return done;
   }
-  assert.deepEqual([asked, opened], [[], []]);
-  await tell('planted misfit,fsltl misfit,any2gsx @example,');
-  assert.deepEqual(opened.map(({ title }) => title), [TITLE]);
-});
 
-test('the run stays green when the issue can not be opened, after the list was written', async (t) => {
-  const { asked, address, opened } = await issues(t, { status: 500 });
-  const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
-  const { code } = await daily(hub, { broken: ['fsltl'], api: address });
-  assert.equal(code, 0);
-  assert.equal(asked.length, 1);
-  assert.deepEqual(opened, []);
-  assert.notDeepEqual(JSON.parse(hub.list()), OLD);
+  test('the second job writes a good list anew, in its own form', async (t) => {
+    const temp = folder(t);
+    for (const list of [GOOD, withApp(app(['26166', '2026-12-27'])), withApp(app(...Array.from({ length: 10 }, (_, i) => [`1.${i}`, '2026-12-01']))), { ...GOOD, apps: { ...GOOD.apps, newApp: app(['1.0', '2026-12-27']) } }]) {
+      assert.ok(isList(list));
+      assert.deepEqual(await shaped(temp, `  ${JSON.stringify(list)}`), { code: 0, said: '', file: written(list) });
+    }
+  });
+
+  test('L3-R4: the second job refuses every list the reader refuses, and says nothing of it', async (t) => {
+    const temp = folder(t);
+    const seen = GOOD.apps.fsltl.seen;
+    const bad = [
+      null, [], 'planted', 7, {}, { made: GOOD.made }, { apps: GOOD.apps }, { ...GOOD, note: 'planted' }, { ...GOOD, apps: {} }, { ...GOOD, apps: [] }, { ...GOOD, apps: null }, { ...GOOD, apps: [GOOD.apps.fsltl] },
+      ...['', 'planted', '2026-12-32', '2026-02-30', '2026-13-01', '27.12.2026', '2026-12-27T00:00:00Z', '2026-12-27\n', 20261227, null].map((made) => ({ ...GOOD, made })),
+      ...['', 'planted id', '<b>', '@example', 'a.b', '__proto__', 'x'.repeat(41), 'fsltl\n', '\u0131d'].map((id) => ({ ...GOOD, apps: Object.fromEntries([[id, GOOD.apps.fsltl]]) })),
+      ...[null, [], 'planted', {}, { version: '2.1.2' }, { seen }, { version: '2.1.2', seen, address: 'planted' }, { version: '2.1.2', seen: [] }, { version: '2.1.2', seen: {} }, { version: '2.1.2', seen: null }, { version: '2.1.1', seen }, { version: '2.1.3', seen }].map(withApp),
+      ...['', 'planted', 'v2.1.2', '2.1.2 ', '2.1.2\n', '2..1', '.2', '2.', '2.1-beta', '1234567890', '1.'.repeat(12) + '10', '\u0662.1', 2.1, null, ['2.1.2']].map((version) => withApp({ version, seen: [{ version, day: '2026-12-20' }] })),
+      ...[null, [], 'planted', {}, { version: '2.1.2' }, { day: '2026-12-20' }, { version: '2.1.2', day: '2026-12-20', link: 'planted' }, { version: '2.1.2', day: '2026-12-28' }, { version: '2.1.2', day: '2026-02-30' }, { version: '2.1.2', day: null }].map((entry) => withApp({ version: '2.1.2', seen: [entry] })),
+      withApp(app(['2.1.2', '2026-12-03'], ['2.1.1', '2026-12-20'])), withApp(app(['2.1', '2026-12-03'], ['2.1.0', '2026-12-20'])), withApp(app(['2.1.9', '2026-12-03'], ['2.1.10', '2026-12-02'])),
+      withApp(app(...Array.from({ length: 11 }, (_, i) => [`1.${i}`, '2026-12-01']))),
+      { ...GOOD, apps: { ...GOOD.apps, other: { version: 'planted', seen } } },
+    ];
+    const texts = [...bad.map((list) => { assert.ok(!isList(list), JSON.stringify(list)); return JSON.stringify(list); }), '', '{', `${JSON.stringify(GOOD)}planted`];
+    // Good in its shape, but larger than wayPoint takes.
+    texts.push(JSON.stringify({ ...GOOD, apps: Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`app${i}`, GOOD.apps.fsltl])) }));
+    const refused = { code: 1, said: 'What the first job handed over is not a list. Nothing is written.\n', file: null };
+    for (const text of texts) assert.deepEqual(shapedHere(text), refused, text.slice(0, 200));
+    // The same as a real step: one list that is refused, and one that is not.
+    assert.deepEqual(await shaped(temp, texts.find((text) => text.includes('planted'))), refused);
+    assert.deepEqual(shapedHere(JSON.stringify(GOOD)), await shaped(temp, JSON.stringify(GOOD)));
+  });
+
+  /** GitHub's issues, on this PC. */
+  async function issues(t, { open = [], status = 200 } = {}) {
+    const asked = [];
+    const opened = [];
+    const server = createServer(async (request, response) => {
+      let body = '';
+      for await (const part of request) body += part;
+      asked.push({ method: request.method, address: request.url, token: request.headers.authorization });
+      if (request.method === 'POST') opened.push(JSON.parse(body));
+      response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(request.method === 'POST' ? {} : [...open, ...opened]));
+    });
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    t.after(() => server.close());
+    const address = `http://127.0.0.1:${server.address().port}/issues`;
+    const tell = (failed) => step(folder(t), ISSUE_STEP, { set: { ISSUES: address }, values: { 'needs.read.outputs.failed': failed, 'github.token': TOKEN } });
+    return { asked, opened, address, tell };
+  }
+  const TITLE = 'App versions: fsltl could not be read';
+
+  test('a source that failed opens one issue, and an open one is left as it is', async (t) => {
+    const { asked, opened, tell } = await issues(t);
+    assert.deepEqual(await tell('fsltl misfit,any2gsx notReached,fsltl misfit,'), { code: 0, said: '', outputs: {} });
+    const body = (reason) => `The reason: ${reason}. The list keeps what it knew of this app. How a source is repaired stands in tools/app-versions/README.md.`;
+    assert.deepEqual(opened, [{ title: TITLE, body: body('misfit') }, { title: 'App versions: any2gsx could not be read', body: body('notReached') }]);
+    assert.deepEqual(asked[0], { method: 'GET', address: '/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100', token: `Bearer ${TOKEN}` });
+    await tell('fsltl redirect,');
+    assert.equal(opened.length, 2);
+  });
+
+  test('L3-R4: an id or a reason with any other text opens no issue and is not told', async (t) => {
+    const { asked, opened, tell } = await issues(t);
+    for (const failed of ['', ',', 'planted misfit,', 'fsltl planted,', 'fsltl @example,', 'fsltl misfit planted,', 'fsltl  misfit,', ' fsltl misfit,', 'fsltl misfit\n,', 'fsltl,', 'misfit fsltl,', '__proto__ misfit,', 'fsltl constructor,', '[planted](https://example.invalid) misfit,', '$(echo planted) misfit,', 'FSLTL misfit,']) {
+      assert.deepEqual(await tell(failed), { code: 0, said: '', outputs: {} }, failed);
+    }
+    assert.deepEqual([asked, opened], [[], []]);
+    await tell('planted misfit,fsltl misfit,any2gsx @example,');
+    assert.deepEqual(opened.map(({ title }) => title), [TITLE]);
+  });
+
+  test('the run stays green when the issue can not be opened, after the list was written', async (t) => {
+    const { asked, address, opened } = await issues(t, { status: 500 });
+    const hub = repository(t, { 'README.md': README, 'app-versions.json': written(OLD) });
+    const { code } = await daily(hub, { broken: ['fsltl'], api: address });
+    assert.equal(code, 0);
+    assert.equal(asked.length, 1);
+    assert.deepEqual(opened, []);
+    assert.notDeepEqual(JSON.parse(hub.list()), OLD);
+  });
 });
