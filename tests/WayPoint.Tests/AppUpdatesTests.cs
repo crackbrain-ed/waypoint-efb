@@ -221,7 +221,7 @@ public sealed class AppUpdatesTests
         world.List.Start();
         await Until(() => world.Host.Latest.AppUpdates is not null);
 
-        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 1)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 0)];
         await world.Look();
         Assert.Equal("3.13.0", world.Host.Latest.AppUpdates!.Apps.Single(a => a.Id == Vpilot).Newest);
 
@@ -238,7 +238,7 @@ public sealed class AppUpdatesTests
     {
         await using var world = await World.Start();
         world.Source.Apps.Clear();
-        world.Source.Apps[Vpilot] = [("3.12.2", 2)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 0)];
         await world.Look();
         Assert.Null(world.Host.Latest.AppUpdates);
         world.Clock.Advance(TimeSpan.FromDays(1));
@@ -514,15 +514,15 @@ public sealed class AppUpdatesTests
     [InlineData("{")]
     [InlineData("[]")]
     [InlineData("{}")]
-    [InlineData("""{"later":{"vpilot":null},"skip":{}}""")]
-    [InlineData("""{"later":{"vpilot":{}},"skip":{}}""")]
-    [InlineData("""{"later":{"vpilot":"<script>"},"skip":{"simtoolkitpro":"a beta"}}""")]
+    [InlineData("""{"skip":{"vpilot":null}}""")]
+    [InlineData("""{"skip":{"vpilot":{}}}""")]
+    [InlineData("""{"skip":{"vpilot":"<script>","simtoolkitpro":"a beta"}}""")]
     [InlineData("large")]
     public async Task A_damaged_file_of_the_answers_counts_as_empty_and_is_written_anew(string content)
     {
         using var folder = new TempFolder();
         await using var world = await World.Start(folder, bare: true);
-        File.WriteAllText(world.Told, content == "large" ? $$$"""{"later":{"vpilot":"{{{new string('9', 100_000)}}}"},"skip":{}}""" : content);
+        File.WriteAllText(world.Told, content == "large" ? $$$"""{"skip":{"vpilot":"{{{new string('9', 100_000)}}}"}}""" : content);
         await world.List.LookAsync(default);
         world.Installed.Start();
         world.Clock.Advance(AppVersions.First);
@@ -583,18 +583,18 @@ public sealed class AppUpdatesTests
         Assert.Equal([Traffic, Toolkit], world.Host.Latest.AppUpdates!.Apps.Select(a => a.Id).Order());
 
         // A higher one waits its days like any other, and is told then.
-        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 1)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 0)];
         await world.Look();
         Assert.Equal("leftOut", (await world.Said(Vpilot)).Verdict);
-        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 3)];
+        world.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 1)];
         await world.Look();
         Assert.Equal(("3.12.1", "newer", "3.13.0"), await world.Said(Vpilot));
     }
 
-    // K4-R6: "Not now" silences apps the pilot never saw, or a dismissed line comes back.
+    // K4-R6: "Not now" silences apps the pilot never saw, or a dismissed line comes back before the next start.
 
     [Fact]
-    public async Task Not_now_is_for_the_apps_of_that_flow_alone_and_holds_over_a_restart()
+    public async Task Not_now_is_for_the_apps_of_that_flow_alone_until_the_next_start()
     {
         using var folder = new TempFolder();
         await using (var world = await World.Start(folder))
@@ -613,16 +613,23 @@ public sealed class AppUpdatesTests
             Assert.Equal("newer", (await world.Said(Toolkit)).Verdict);
 
             await world.Host.Ok("/api/apps/updates/skip", new { id = Toolkit });
-            var kept = JsonDocument.Parse(await File.ReadAllTextAsync(world.Told)).RootElement;
-            Assert.Equal(("1.2.0", "1.2.0"), (kept.GetProperty("later").GetProperty(Toolkit).GetString(), kept.GetProperty("skip").GetProperty(Toolkit).GetString()));
+            Assert.Equal([Vpilot], await world.Line(WithClient));
             await world.Host.Ok("/api/apps/updates/later", new { scenario = WithClient });
+            Assert.Empty(await world.Line(WithClient));
+            // Only "Not this version" is kept.
+            Assert.Equal("""{"skip":{"simtoolkitpro":"1.2.0"}}""", await File.ReadAllTextAsync(world.Told));
+            // A "Not now" in the file says nothing.
+            File.WriteAllText(world.Told, """{"later":{"vpilot":"3.12.2"},"skip":{"simtoolkitpro":"1.2.0"}}""");
         }
+        // The line is there again, and "Not this version" still holds.
         await using var next = await World.Start(folder);
         Assert.Empty(await next.Line(Alone));
-        Assert.Empty(await next.Line(WithClient));
+        Assert.Equal([Vpilot], await next.Line(WithClient));
         Assert.Equal("leftOut", (await next.Said(Toolkit)).Verdict);
 
-        // A newer one is told again; one that is taken back to the version of the answer is not.
+        // In one run a newer one is told again; one that is taken back to the version of the answer is not.
+        await next.Host.Ok("/api/apps/updates/later", new { scenario = WithClient });
+        Assert.Empty(await next.Line(WithClient));
         next.Source.Apps[Vpilot] = [("3.12.2", 10), ("3.13.0", 4)];
         await next.Look();
         Assert.Equal([Vpilot], await next.Line(WithClient));
