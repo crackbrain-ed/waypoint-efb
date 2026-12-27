@@ -164,6 +164,10 @@ public sealed record RecentFlight(
 /// <summary>A completed flight before this one, with what names its aircraft type.</summary>
 public sealed record EarlierFlight(string Id, string? Title, string? Type);
 
+/// <summary>How far from the centreline a completed flight landed, plus to the right, as it is kept.</summary>
+/// <param name="Method">Of the runway and of the centreline.</param>
+public sealed record LandingOff(string FlightId, double CentrelineFt, (string Runway, string Centreline) Method);
+
 /// <summary>A recorded position and when it was read.</summary>
 public sealed record TrackPlace(double Lat, double Lon, DateTimeOffset At);
 /// <summary>Null where no sample has a position.</summary>

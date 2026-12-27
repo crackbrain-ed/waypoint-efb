@@ -1221,8 +1221,8 @@ export interface AirportStats {
   /** The most wind across at a landing there. Null without a landing. */
   across: Most | null;
 }
-/** Landings by runway, the most landed on first. `counted`: landings whose runway is known. `sceneryBeside`: how far off its centreline a landing was can't be told. */
-export interface RunwaysThere { runways: { runway: string; landings: number; sceneryBeside: boolean }[]; counted: number; of: number }
+/** Landings by runway, the most landed on first. `counted`: landings whose runway is known. `sceneryBeside`: how far off its centreline a landing was can't be told; null while a landing that decides it is still to come. */
+export interface RunwaysThere { runways: { runway: string; landings: number; sceneryBeside: boolean | null }[]; counted: number; of: number }
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
 /** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
