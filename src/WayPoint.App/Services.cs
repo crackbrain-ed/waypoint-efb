@@ -68,7 +68,7 @@ public sealed record Services(
     /// <summary>Which wayPoint is the latest; nothing is read on the fake source.</summary>
     public WayPoint.Core.Updates.ILatestSource? Latest { get; init; }
 
-    /// <summary>The list of the apps' newest versions; nothing is read on the fake source.</summary>
+    /// <summary>The list of the apps' newest versions; an invented one on the fake source, which fetches nothing.</summary>
     public WayPoint.Core.Updates.IAppVersionsSource? AppVersions { get; init; }
 
     /// <summary>The one without a key; the same rule.</summary>
@@ -182,6 +182,7 @@ public sealed record Services(
             var page = new FakePlanPage(Path.Combine(folder, planner + "-page"), o.PlanPage, opener.PlanMade);
             var host = pages ?? new WebViewPageHost(o.DataFolder, post, opener, localOnly: true, log);
             var apps = new FixedApps(KnownApps);
+            var versions = new ExampleVersions(folder, TimeProvider.System);
             var bookingPages = new FakeBookingPages(Path.Combine(folder, airline + "-page"), o.BookPage, sim.Clock.GetUtcNow, opener.BookingMade, pagesFaster);
             var filingPage = new FakeFilingPage(Path.Combine(folder, network + "-page"), o.FilePage, sim.Clock.GetUtcNow);
             // Every window of a plugin shows the invented pages that stand for its site.
@@ -236,12 +237,14 @@ public sealed record Services(
             plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)).With(network, flown).With(planner, plans), standIns), scenarios: ways, known: KnownApps);
             var planned = PluginPlans.Of(plugins);
             plans.Plans = planned;
+            var tooled = new FixedProgramDetector(plugins.Programs);
+            apps.Say(KnownApps, tooled.Executable, versions.Installed);
             var invents = PluginNetwork.Of(plugins, sim.Clock);
             var played = invents(network);
             var listed = plugins.Programs;
             var savedFlights = new SavedAnswers(folder);
             return new(sim,
-                plans, invented, new FixedProgramDetector(listed), tools, opener, settings, invents, new AskConnector(),
+                plans, invented, tooled, tools, opener, settings, invents, new AskConnector(),
                 new FixtureAircraft(Path.Combine(folder, "packages")),
                 TrackingOf(plugins, inventedPc), memory,
                 tools, new ScriptedToolCloser(closing),
@@ -257,7 +260,7 @@ public sealed record Services(
                 NetworkEvents = played is null ? new NoNetwork() : played,
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, network, "places.json")),
                 Front = new ScriptedAppFront(), History = played is null ? new NoNetwork() : flown.PastOf(played), FakeNetwork = flown, NetworkStarted = flown.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = client,
-                Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
+                Apps = new(apps, apps, apps, apps, apps, apps, apps, tools, TimeProvider.System), AppVersions = versions,
                 Tablet = _ => { var held = new HeldTabletPackage(); return new(held, () => false, held); },
             };
         }
@@ -316,7 +319,7 @@ public sealed record Services(
             History = member is null ? new NoNetwork() : member,
             Front = new WindowsAppFront(programs.ProcessName, starter),
             ClosingRound = elevated.NewRound,
-            Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), processes, TimeProvider.System),
+            Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), new WindowsAppVersions(o.Sim), processes, TimeProvider.System),
             Client = pipe,
             PluginFolder = CompanionOf(o.Sim, plugins, detector, processes, log),
             Tablet = chosen =>

@@ -10,7 +10,7 @@ const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/S
   BACKUP = 'WayPoint.App/BackupService.cs', TABLET = 'WayPoint.App/TabletService.cs';
 
 export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
-  'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'],
+  'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'], 'live.appUpdates': [S, 'Snapshot.AppUpdates'],
   'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.figuresBrief': [S, 'SetupBrief.BriefFigures'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'], 'live.boxes': [S, 'LookView.PanelOpacity'],
   'live.disconnectsOnNext': [S, 'FlightView.DisconnectsOnNext'], 'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.unsentReportTracker': [S, 'Snapshot.UnsentReportTracker'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
   'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],

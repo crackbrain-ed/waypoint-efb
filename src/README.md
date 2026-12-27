@@ -12,6 +12,8 @@ One Windows program with a window of its own and a tray icon. It reads the sim (
 
 **The list of app versions.** 60 s after the start and then every 6 h, never during a flight, wayPoint reads one file of its own project on GitHub: the newest version numbers of a few apps. It sends nothing about you or your apps, and keeps the last list in `app-versions.json` in the data folder. Nothing on the screen uses it yet.
 
+**The installed versions.** With the first of these looks, wayPoint reads which version of your apps is installed: from the program's file, the app's own small file or Windows' list of installed programs. If nothing has looked for your apps since the start, it does that first. It starts and changes nothing, reads nothing during a flight, and sends none of it. Your answers "Not now" and "Not this version" to a newer version are kept in `app-versions-told.json` in the data folder; a settings reset takes them away.
+
 **Uninstall.** Windows **Settings › Apps › Installed apps › wayPoint EFB › Uninstall**. It removes the program, its shortcuts and wayPoint's notification registration. **Your data stays**: the logbook, settings and logs in `%LocalAppData%\wayPoint`, and wayPoint's plugin in vPilot's folder. To remove them too, use **Settings › wayPoint › Erase everything** for the data and switch off **Connect to the network** in **Flows** for the plugin before uninstalling, or delete them by hand.
 
 **Without installing.** `wayPointEFB-win-Portable.zip` on the same release: unzip it anywhere and run `WayPoint.App.exe` in it. A zip copy (and a build of your own) never updates itself: it says when a newer one is out and opens the download page. Releases are made with `tools/release/pack.ps1` (see `tools/release/README.md`).

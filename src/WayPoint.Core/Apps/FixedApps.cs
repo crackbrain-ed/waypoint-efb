@@ -8,7 +8,7 @@ namespace WayPoint.Core.Apps;
 /// Stands in for every Windows part of the pilot's apps, for the replay and the tests: invented programs held in
 /// memory. A started one then runs, a closed one is gone. Nothing real is looked at.
 /// </summary>
-public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, IAppCloser, IAppPicker
+public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, IAppCloser, IAppPicker, IAppVersions
 {
     private readonly object _lock = new();
     private readonly Dictionary<string, string> _files = new(StringComparer.OrdinalIgnoreCase);
@@ -20,7 +20,7 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     {
         foreach (var name in known.Apps.Where(a => a.Example).Select(a => a.Name))
         {
-            var path = $@"C:\ExampleApps\{name}\{name.Replace(" ", "")}.exe";
+            var path = PathOf(name);
             _files[path] = name;
             Listed.Add(new(name, path, ""));
         }
@@ -29,8 +29,21 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
         Listed.Add(new("Example Tool", extra, ""));
     }
 
+    private static string PathOf(string name) => $@"C:\ExampleApps\{name}\{name.Replace(" ", "")}.exe";
+
+    /// <summary>Gives the invented programs a version.</summary>
+    /// <param name="tool">Where the program of a plugin is.</param>
+    /// <param name="version">By the app's id; null for one that says nothing.</param>
+    public void Say(KnownApps known, Func<string, string?> tool, Func<string, string?> version)
+    {
+        foreach (var app in known.Apps)
+            if (version(app.Id) is { } text && (app.Tool is { } its ? tool(its) : PathOf(app.Name)) is { } path) Versions[path] = text;
+    }
+
     public List<AppShortcut> Listed { get; } = [];
     public List<AppRecord> Records { get; } = [];
+    /// <summary>What a program says of its version, by its path. One without an entry says nothing.</summary>
+    public Dictionary<string, string> Versions { get; } = new(StringComparer.OrdinalIgnoreCase);
     public string? SimList { get; set; }
     public bool SimListUnreadable { get; set; }
     /// <summary>What the file window answers.</summary>
@@ -138,6 +151,14 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
             return Task.FromResult(new ToolClosed(CloseResult.Closed));
         }
     }
+
+    /// <summary>The program stands for whatever file the version is in.</summary>
+    public AppVersionFile? Find(AppVersionWay? way, string program)
+    {
+        lock (_lock) return _files.TryGetValue(program, out var content) ? new(program, content.Length, default) : Versions.ContainsKey(program) ? new(program, 0, default) : null;
+    }
+
+    public string? Read(AppVersionWay? way, AppVersionFile file) => Versions.GetValueOrDefault(file.Path);
 
     public Task<string?> PickAsync() => Task.FromResult(Picked);
 }
