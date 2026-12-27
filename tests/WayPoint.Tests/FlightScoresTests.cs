@@ -46,8 +46,8 @@ internal static class Made
 
 public class FlightScoresTests
 {
-    private static readonly ScoreContext Offline = new(3, Roles.Of(Tools.VamsysOffline), true, "XTWN");
-    private static readonly ScoreContext Online = new(3, Roles.Of(Tools.SimBriefVatsim), true, "XTWN");
+    private static readonly ScoreContext Offline = new(3, Roles.Of(Tools.VamsysOffline), true, "XTWN", PlaceCounts: true);
+    private static readonly ScoreContext Online = new(3, Roles.Of(Tools.SimBriefVatsim), true, "XTWN", PlaceCounts: true);
 
     private static (ScoreView Landing, ScoreView Flight) Scores(List<Metric> metrics, ScoreContext? context = null) =>
         FlightScores.From(metrics, context ?? Online, ScoreDraft.Current);
@@ -270,6 +270,86 @@ public class FlightScoresTests
         Assert.Equal(75, landing.Number);
         (landing, _) = FlightScores.From(Made.Metrics(), Online, ScoreDraft.Current with { StableWeight = 30, TouchdownWeight = 10, AttitudeWeight = 0 });
         Assert.Equal(63, landing.Number);
+    }
+
+    [Theory]
+    // About: each limit is 150 ft wider.
+    [InlineData(1500, 0, 1)]
+    [InlineData(1000, 0, 1)]
+    [InlineData(850, 0, 1)]
+    [InlineData(600, 0, 0.5)]
+    [InlineData(350, 0, 0)]
+    [InlineData(-300, 0, 0)]
+    [InlineData(2000, 0, 1)]
+    [InlineData(2150, 0, 1)]
+    [InlineData(2900, 0, 0.5)]
+    [InlineData(3650, 0, 0)]
+    [InlineData(5000, 0, 0)]
+    // The sim's own place: the limits as they are.
+    [InlineData(1000, 1, 1)]
+    [InlineData(2000, 1, 1)]
+    [InlineData(850, 1, 0.7)]
+    [InlineData(750, 1, 0.5)]
+    [InlineData(500, 1, 0)]
+    [InlineData(2150, 1, 0.9)]
+    [InlineData(2750, 1, 0.5)]
+    [InlineData(3500, 1, 0)]
+    public void Risk_5_aiming_is_full_between_its_limits_and_falls_evenly(double feet, double exact, double share)
+    {
+        var (landing, _) = Scores(Made.Metrics(("landing.point", feet), ("landing.exact", exact)));
+        Assert.Equal(15 * share, Part(landing, "aiming").Points!.Value, 9);
+        Assert.Equal((15d, 4), (Part(landing, "aiming").Max, landing.Counted));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 1)]
+    [InlineData(30, 0, 1)]
+    [InlineData(-30, 0, 1)]
+    [InlineData(52.5, 0, 0.5)]
+    [InlineData(75, 0, 0)]
+    [InlineData(-200, 0, 0)]
+    [InlineData(15, 1, 1)]
+    [InlineData(-37.5, 1, 0.5)]
+    [InlineData(60, 1, 0)]
+    public void Risk_5_the_centreline_is_full_near_it_and_falls_evenly_to_both_sides(double feet, double exact, double share) =>
+        Assert.Equal(10 * share, Part(Scores(Made.Metrics(("landing.centreline", feet), ("landing.exact", exact))).Landing, "centreline").Points!.Value, 9);
+
+    [Fact]
+    public void Risk_5_an_about_place_loses_no_point_within_its_own_error()
+    {
+        for (var off = -150; off <= 150; off += 10)
+            foreach (var at in new[] { 1000, 1500, 2000 })
+                Assert.Equal(15, Part(Scores(Made.Metrics(("landing.point", at + off), ("landing.exact", 0))).Landing, "aiming").Points);
+        for (var off = -30; off <= 30; off++)
+            Assert.Equal(10, Part(Scores(Made.Metrics(("landing.centreline", off), ("landing.exact", 0))).Landing, "centreline").Points);
+    }
+
+    [Fact]
+    public void Risk_5_a_flight_from_before_has_the_same_score_with_and_without_a_runway()
+    {
+        var random = new Random(16);
+        for (var i = 0; i < 300; i++)
+        {
+            (string, double?)[] same = [("landing.g", 0.9 + random.NextDouble()), ("landing.bank", random.Next(0, 9)), ("gate1000.speedChange", random.Next(-9, 3))];
+            var context = Online with { PlaceCounts = false, EarlierOnType = random.Next(0, 6) };
+            var (bare, _) = Scores(Made.Metrics(same), context);
+            var (placed, _) = Scores(Made.Metrics([.. same, ("landing.point", random.Next(-3, 60) * 100), ("landing.centreline", random.Next(-20, 20) * 10), ("landing.exact", i % 2)]), context);
+            Assert.Equal((bare.Number, bare.State, bare.Counted, bare.Of), (placed.Number, placed.State, placed.Counted, placed.Of));
+            Assert.Equal((3, "before1016", "before1016"), (placed.Counted, Part(placed, "aiming").Reason, Part(placed, "centreline").Reason));
+            // The rule of 1.0.15: the three parts it had, of the 75 points they have.
+            var had = placed.Parts.Take(3).Sum(p => p.Points!.Value) / 75 * 100;
+            Assert.Equal(placed.State == "scored" ? (int)Math.Round(Math.Round(had, 9), MidpointRounding.AwayFromZero) : null, placed.Number);
+        }
+    }
+
+    [Fact]
+    public void The_place_counts_from_the_moment_on_and_not_where_the_moment_is_not_known()
+    {
+        var since = Books.Day0;
+        Assert.True(ScoreContext.Counts(since, since));
+        Assert.True(ScoreContext.Counts(since.AddMilliseconds(1), since));
+        Assert.False(ScoreContext.Counts(since.AddMilliseconds(-1), since));
+        Assert.False(ScoreContext.Counts(since, null));
     }
 
     [Fact]

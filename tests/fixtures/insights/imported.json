@@ -1,6 +1,6 @@
 {
   "method": "insights 1",
-  "scoreMethod": "draft 2",
+  "scoreMethod": "draft 3",
   "now": "2026-01-10T10:00:00\u002B00:00",
   "today": "2026-01-10",
   "flights": 0,
@@ -69,7 +69,8 @@
       "touchdownTo": 1.5
     },
     "latest": null,
-    "run": null
+    "run": null,
+    "scoresMixed": false
   },
   "you": {
     "since": null,
@@ -100,7 +101,8 @@
     "airports": 5,
     "trend": {
       "points": [],
-      "of": 0
+      "of": 0,
+      "bestMixed": false
     },
     "squares": [],
     "calendar": {

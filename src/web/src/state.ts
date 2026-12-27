@@ -172,7 +172,7 @@ export interface FlightWords { landing: string | null; stable: string | null; ti
 export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
-  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread';
+  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread' | 'noRunwayMatch' | 'noPlaceHere' | 'placeUnsure' | 'runwayUnsure' | 'before1016';
 /** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
 export type PartId = 'stable' | 'touchdown' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
@@ -201,7 +201,14 @@ export interface Note {
   ofLast: number | null;
 }
 /** `gMax`: up to this G a touchdown has full marks; the type's own limit is in `Touchdown.limit`. */
-export interface Limits { pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number }
+export interface Limits {
+  pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number;
+  /** Feet past the threshold and off the centreline. A place that is "about" has `aboutAlong` and `aboutAcross` feet of room at each limit. */
+  place: {
+    aimingNoneFrom: number; aimingFullFrom: number; aimingFullTo: number; aimingNoneTo: number;
+    centrelineFull: number; centrelineNone: number; aboutAlong: number; aboutAcross: number;
+  };
+}
 /** A point with no values marks a gap in the recording. */
 export interface ApproachPoint {
   distanceNm: number;
@@ -658,6 +665,8 @@ export interface AppRow {
   newest?: string;
   /** wayPoint can compare this app's version, and has looked for it. Absent when not. */
   listed?: boolean;
+  /** With `cantTell`: it could be compared, but its installed version was not read or is none wayPoint knows. Absent when not. */
+  unread?: boolean;
   /** What the app does by itself about a newer version, where its maker says so. */
   saysItself?: 'asksAtStart' | 'showsIt';
   /** The maker's page; only on the PC. */
@@ -1175,7 +1184,8 @@ export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRo
 export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
 export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
 export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean; g: number | null; word: LandingWord | null }
-export interface TrendView { points: TrendPoint[]; of: number }
+/** `bestMixed`: the best score is of landings from before 1.0.16, whose place on the runway did not count, and later ones that count it. */
+export interface TrendView { points: TrendPoint[]; of: number; bestMixed: boolean }
 export interface LandingSquare { date: string; high: boolean | null; low: boolean | null; latest: boolean }
 export interface InsightMilestone {
   /** `bandStreak`: soft or good landings in a row. */
@@ -1231,7 +1241,7 @@ export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   band: Band;
   /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: soft or good landings in a row, null below 3 flights. */
-  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null };
+  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null; /** The same of the scores and their median. */ scoresMixed: boolean };
   you: {
     since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;
     rate: { last10: Figure; first10: number | null; rangeFrom: number | null; rangeTo: number | null };

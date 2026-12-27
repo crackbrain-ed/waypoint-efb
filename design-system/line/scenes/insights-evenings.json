@@ -104,7 +104,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -334,7 +334,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -372,7 +372,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -456,7 +456,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -594,7 +594,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -632,7 +632,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -705,7 +705,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -951,7 +951,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -995,7 +995,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1068,7 +1068,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1082,7 +1082,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1095,7 +1095,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1180,7 +1180,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1194,7 +1194,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1207,7 +1207,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1232,7 +1232,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 2.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, and your own time. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1246,7 +1246,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 2.",
+       "method": "Minutes from pressing Dispatch to off blocks, with the rolling median of the last 5. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1259,7 +1259,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 2.",
+       "method": "A check that found a difference before off blocks, and each newer plan that was read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }

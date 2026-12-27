@@ -143,8 +143,9 @@ public sealed record BookRow(LogbookFlight Flight)
     /// <summary>The rows of a view, oldest first.</summary>
     /// <param name="completed">Every completed flight, oldest first, as the store counts them: also the unreadable.</param>
     /// <param name="read">The flights whose rows could be read.</param>
+    /// <param name="since">When the book came to 1.0.16: see <see cref="ScoreContext.Counts"/>.</param>
     public static IReadOnlyList<BookRow> Of(IReadOnlyList<EarlierFlight> completed, IReadOnlyDictionary<string, LogbookFlight> read,
-        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft)
+        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft, DateTimeOffset? since)
     {
         var codeOfTitle = AircraftOf.Codes(completed);
 
@@ -160,7 +161,8 @@ public sealed record BookRow(LogbookFlight Flight)
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
             var type = AircraftOf.Group(completed[i], codeOfTitle, flight.Type);
-            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, type, flight.PlanUnread), draft);
+            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, type, flight.PlanUnread,
+                ScoreContext.Counts(flight.FirstSampleAt, since)), draft);
             var (to, why) = flight.Arrival(airports);
             rows.Add(new(flight)
             {
