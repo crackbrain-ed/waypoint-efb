@@ -257,7 +257,7 @@ public sealed record Services(
                 NetworkEvents = played is null ? new NoNetwork() : played,
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, network, "places.json")),
                 Front = new ScriptedAppFront(), History = played is null ? new NoNetwork() : flown.PastOf(played), FakeNetwork = flown, NetworkStarted = flown.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = client,
-                Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
+                Apps = new(apps, apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
                 Tablet = _ => { var held = new HeldTabletPackage(); return new(held, () => false, held); },
             };
         }
@@ -316,7 +316,7 @@ public sealed record Services(
             History = member is null ? new NoNetwork() : member,
             Front = new WindowsAppFront(programs.ProcessName, starter),
             ClosingRound = elevated.NewRound,
-            Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), processes, TimeProvider.System),
+            Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), new WindowsAppVersions(o.Sim), processes, TimeProvider.System),
             Client = pipe,
             PluginFolder = CompanionOf(o.Sim, plugins, detector, processes, log),
             Tablet = chosen =>
