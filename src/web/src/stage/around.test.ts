@@ -1,7 +1,7 @@
 // The lines about wayPoint itself: what is said when, in which order, and which press goes with it.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { crashed, changed, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
+import { appsOut, crashed, changed, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
@@ -74,6 +74,48 @@ test('the update: newer, by hand, not gone through, on its way and ready', () =>
   assert.match(told(byHand)[0].actions[0].href!, /^https:\/\/github\.com\/.*\/releases\/latest$/);
 });
 
+const flown = { scenario: 'justFly' } as const;
+test('P1-R1: the line about the apps never stands beside or behind one about a newer wayPoint, and the tablet has it all the same', () => {
+  for (const place of ['pc', 'device'] as const) {
+    assert.deepEqual(ids({ ...appsOut(2), ...crashed }, { ...flown, place }), ['apps', 'crash']);
+    let lines = 0;
+    for (const update of [newer, installing, ready, notThrough, byHand]) {
+      const all = ids({ ...appsOut(2), ...update }, { ...flown, place });
+      assert.equal(all.length, 1, `${place}: ${all}`);
+      if (all[0] === 'update') lines++;
+    }
+    assert.ok(lines >= (place === 'pc' ? 5 : 2), `${place}: ${lines} lines about a newer wayPoint`);
+    for (const update of [newer, installing, ready, notThrough, byHand]) assert.deepEqual(ids({ ...appsOut(2), ...update }, { ...flown, place, tablet: true }), ['apps']);
+  }
+  // "Later" was pressed: that line is gone, so this one may come.
+  assert.deepEqual(ids({ ...appsOut(1), update: { ...newer.update!, prompt: false } }, flown), ['apps']);
+  for (const page of ['flows', 'logbook', 'settings'] as const) assert.deepEqual(ids(newer, { page, tablet: true }), []);
+});
+
+test('P1-R2: the line about the apps stands on Start alone, and never while a flight is open', () => {
+  for (const page of ['flight', 'firstRun', 'flows', 'logbook', 'settings', 'debrief', 'events'] as const) assert.ok(!ids(appsOut(2), { ...flown, page }).includes('apps'), page);
+  for (const name of ['vatsim-ready', 'climb', 'vatsim-cruise', 'interrupted-restart', 'vatsim-away'] as const) for (const page of ['start', 'flight', 'flows', 'logbook', 'settings', 'debrief', 'events'] as const) for (const tablet of [false, true])
+    assert.ok(!linesOf({ ...load(name), ...appsOut(2) } as Snapshot, { ...pc, ...flown, page, tablet }).some((l) => l.id === 'apps'), `${name}, ${page}`);
+});
+
+test('P1-R4, P1-R5: what the line says and offers: the untold apps of the chosen flow alone, in its order, and no link out', () => {
+  const says = (more: Partial<Snapshot>, at: Partial<AroundPage> = flown) => told(more, at).map(lineText);
+  assert.deepEqual(says(appsOut(1)), ['Example Tracker 1.4.2 is out. You have 1.4.0.']);
+  assert.deepEqual(says(appsOut(2)), ['Newer versions are out: Example Tracker 1.4.2 and Example Weather 4.1.4.']);
+  assert.deepEqual(says(appsOut(3)), ['Newer versions are out: Example Tracker 1.4.2, Example Weather 4.1.4 and Example Charts 3.0.']);
+  assert.deepEqual(says(appsOut(4)), ['Newer versions are out: Example Tracker, Example Weather, Example Charts and 1 more.']);
+  assert.deepEqual(says(appsOut(5)), ['Newer versions are out: Example Tracker, Example Weather, Example Charts and 2 more.']);
+  const { apps } = appsOut(3).appUpdates!, of = (flow: string[], known = apps) => ({ appUpdates: { apps: known, flows: { justFly: flow, vamsysVatsim: ['own.3'] } } });
+  assert.deepEqual(says(of(['own.2', 'other', 'own.1'])), ['Newer versions are out: Example Weather 4.1.4 and Example Tracker 1.4.2.']);
+  assert.deepEqual(says(of(['own.1', 'own.2'], apps.map((a) => ({ ...a, told: a.id === 'own.1' })))), ['Example Weather 4.1.4 is out. You have 4.1.3.']);
+  assert.deepEqual(says(of(['own.1']), { scenario: 'vamsysVatsim' }), ['Example Charts 3.0 is out. You have 2.9.']);
+  // Nothing of the flow, a flow the core does not name, and none chosen yet.
+  for (const [more, at] of [[of([]), flown], [of(['own.1'], apps.map((a) => ({ ...a, told: true }))), flown], [of(['own.1']), { scenario: 'constructor' }], [of(['own.1']), {}], [{}, flown]] as const) assert.deepEqual(says(more, at), []);
+  const [line] = told(appsOut(2), flown), later = { label: 'Not now', press: 'fly.apps.later', args: { scenario: 'justFly' } };
+  assert.deepEqual([line.tone, line.icon, line.actions], ['plain', 'info', [{ label: 'Show in Flows', press: 'fly.apps.show', args: { scenario: 'justFly', app: 'own.1' } }, later]]);
+  for (const at of [{ place: 'device' }, { tablet: true }, { place: 'device', tablet: true }] as const) assert.deepEqual(told(appsOut(2), { ...flown, ...at })[0].actions, [later]);
+});
+
 test('a newer wayPoint is named in Flows, the Logbook and Settings without a press, and not while a flight is open', () => {
   for (const page of ['flows', 'logbook', 'settings'] as const) for (const [update, says] of [[newer, /^wayPoint .* is out$/], [ready, /^Version .* is ready$/]] as const) {
     const [line, ...rest] = told(update, { page });
@@ -138,6 +180,9 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
     case 'set.backup.again': return b?.state === 'failed';
     case 'set.backup.use': return b?.state === 'damaged' && a.at === b.at;
     case 'set.backup.leave': return ['failed', 'damaged', 'beside'].includes(b?.state ?? '');
+    case 'fly.apps.later': return !!s.appUpdates?.apps.some((x) => !x.told && s.appUpdates!.flows[(args as { scenario: string }).scenario].includes(x.id));
+    // The page opens Flows by itself.
+    case 'fly.apps.show': return true;
     case 'report.crash': case 'report.crashSeen': return !!s.crashedLastTime;
     default: return false;
   }
@@ -165,8 +210,8 @@ test('V1b.3: in every scene of the lines what is offered in words has its press,
   assert.ok(cases.length > 20);
   let seen = 0;
   for (const [name, s] of cases) for (const page of ['start', 'flight', 'settings', 'flows', 'logbook', 'debrief', 'events'] as const) for (const place of ['pc', 'device'] as const) {
-    assert.deepEqual(faultsOf(s, { lost: false, place, page }), [], `${name}, ${page}, ${place}`);
-    seen += linesOf(s, { lost: false, place, page }).length;
+    assert.deepEqual(faultsOf(s, { lost: false, place, page, ...flown }), [], `${name}, ${page}, ${place}`);
+    seen += linesOf(s, { lost: false, place, page, ...flown }).length;
   }
   assert.ok(seen > 100, `${seen} lines`);
   // The rules find what they are for: the update as the core never tells it, and a press for a file that is not there.

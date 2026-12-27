@@ -1,8 +1,9 @@
 // The form before a flight, with its presses. What is chosen, what is read when, and what Dispatch sends is useFly.ts, as on the page of
 // today; the presses go out by wire/actions.ts. Here is only which choice of a box is which of its calls.
-import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { airportNames, distanceNm, lookUpAirport } from '../../airports.ts';
 import type { EventFilter } from '../../events.ts';
+import { FormFlowContext } from '../../flowView.ts';
 import { PlacesContext } from '../../places.ts';
 import { checks, cleaned, flightOf, flightsTo, formOf, neverByItself, presetTime, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
 import { jumpseatRow, type JumpseatPick } from '../../stage/beforeCases.ts';
@@ -48,6 +49,10 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     snapshot: told, lost, lists: { ...lists, events: reads.events }, draft: neverByItself(draft, set.featured, { airline: has.airline, planned: has.planner }), change,
     start: (typed) => done(press('fly.dispatch', typed)), signIn: (site) => done(press('fly.signIn', { site })), checkSessions: () => done(press('fly.sessions')), checkPlan: () => done(press('fly.checkPlan')),
   });
+
+  // Before the page is painted: the line over the head changes with the choice.
+  const tellFlow = useContext(FormFlowContext);
+  useLayoutEffect(() => { tellFlow(fly.scenario); return () => tellFlow(null); }, [tellFlow, fly.scenario]);
 
   // The airport for a jumpseat that the pilot chooses. It shuts when the lists are read again or a jumpseat begins, so it never comes back with an old one.
   const [jumpseat, setJumpseat] = useState<JumpseatPick>(SHUT), { ready, leaves } = jumpseatRow(told, fly, false);

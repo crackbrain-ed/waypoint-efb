@@ -10,6 +10,8 @@ export interface OpenOnArrival {
   switched?: boolean;
   /** In Flows: the line that takes the focus; `back` where the pilot comes back to the press they left by. */
   line?: string; back?: boolean;
+  /** In Flows: the app whose row opens in "Start your apps". */
+  app?: string;
 }
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
 export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});

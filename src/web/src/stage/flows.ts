@@ -355,6 +355,11 @@ export function lineAt(flow: Flow, id: string): { step?: StepId; app?: string; r
   const role = roleOf(id), step = (Object.keys(jobs) as (keyof typeof jobs)[]).find((one) => jobs[one] === role);
   if (step && flow.steps.some((one) => one.id === step)) return { step };
   if (role === 'realFlights') return { row: 'flow-real' };
-  const app = flow.steps.find((one) => one.id === 'start')?.apps?.find((one) => one.id === id);
-  return app ? { step: 'start', app: id } : {};
+  const at = appAt(flow, id);
+  return at.app ? at : {};
+}
+/** An app in "Start your apps", also one that has a step of its own. The step alone where the app is not in it. */
+export function appAt(flow: Flow, id: string): { step?: StepId; app?: string; row?: string } {
+  const start = flow.steps.find((one) => one.id === 'start');
+  return start ? { step: 'start', ...(start.apps?.some((one) => one.id === id) && { app: id }) } : {};
 }
