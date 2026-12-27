@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import { answerCases, openAnswer } from '../../testing/answerPages.ts';
+import { answerCases } from '../../testing/answerCases.ts';
+import { openAnswer } from '../../testing/answerPages.ts';
 import type { AnswerCase } from '../../testing/answerViews.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 

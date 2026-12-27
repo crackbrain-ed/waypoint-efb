@@ -1,5 +1,6 @@
 // The page of a question for the check of the maps, on the PC and on a phone. Its rows are in the scenes of Insights.
-import { answerCases, openAnswer } from '../answerPages.ts';
+import { answerCases } from '../answerCases.ts';
+import { openAnswer } from '../answerPages.ts';
 import type { Scene } from '../coverage.ts';
 
 export default async function logbookAnswers(): Promise<Scene[]> {

@@ -56,6 +56,7 @@ export function answered(view: Insights, flights = view.flights): Insights {
 export const withOne = (view: Insights, one: Answer): Insights => ({ ...view, answers: { ...view.answers, answers: view.answers.answers.map((a) => (a.id === one.id ? { ...one, flight: one.flight ?? a.flight } : a)) } });
 
 /** What the core gives the page of a question that is answered so. The questions draw their own pages; here none has anything to draw. */
-export const pageFor = (view: Insights) => async <Id extends QuestionId>(id: Id): Promise<AnswerPageOf<Id>> => ({ answer: structuredClone(view.answers.answers.find((a) => a.id === id)!) as unknown as AnswerOf<Id>, page: null });
+export const answerOf = <Id extends QuestionId>(view: Insights, id: Id): AnswerPageOf<Id> => ({ answer: structuredClone(view.answers.answers.find((a) => a.id === id)!) as unknown as AnswerOf<Id>, page: null });
+export const pageFor = (view: Insights) => async <Id extends QuestionId>(id: Id) => answerOf(view, id);
 
 export interface AnswerCase { insights: Insights; id: QuestionId; page: 'there' | 'reading' | { refused: string } }

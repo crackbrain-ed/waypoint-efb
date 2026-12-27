@@ -28,9 +28,9 @@ export default function Answer(props: TabProps) {
   useReading(!told && !failed);
   useEffect(() => {
     if (!told) return;
-    // A flight that has ended meanwhile can take the answer away.
-    if (told.answer.state !== 'answered') return up();
     change(withAnswer(told.answer as Told));
+    // A flight that has ended meanwhile can take the answer away: its row says so, and the page goes.
+    if (told.answer.state !== 'answered') return up();
     if (sent) return;
     setSent(true);
     seen(id).then(() => change(opened(id)), () => {});

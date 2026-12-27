@@ -99,6 +99,7 @@ const OWN: Record<string, string[]> = {
   behind: ['MOST: 60', 'dark: 0.7', 'light: 0.8'], first: ['AT: 22', 'most: 20'],
   'carried-list': ['LEAD: [data-press="more.value"]:is([data-v="std.off"], [data-v="air.togo"])'],
   'insights-aircraft': ['wanted: 1'], 'insights-approach': ['ten: 20', 'foot: 20', 'less recorded: 8', 'one: 2'],
+  'insights-you': ['years: no import'],
 };
 
 /** The files of page data a scene reads, itself or by a file of the gallery it brings in, and what it or such a file has of its own. */

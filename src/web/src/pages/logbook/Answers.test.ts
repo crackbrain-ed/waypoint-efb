@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
 import { questions, type Question } from '../../book.ts';
 import type { AnswerPageOf, Insights } from '../../state.ts';
-import { openAnswer } from '../../testing/answerPages.ts';
+import { openAnswer, ownPage } from '../../testing/answerPages.ts';
 import { answer, pageFor, pair, withOne } from '../../testing/answerViews.ts';
 import { close, createElement, source, window, type Page } from '../../testing/dom.ts';
 import { homeViews, latest, odd } from '../../testing/homeViews.ts';
@@ -13,6 +13,7 @@ import { historyAt } from '../../testing/logbookViews.ts';
 import { load, loadInsights } from '../../testing/snapshots.ts';
 import type { AnswerProps } from './answerPart.ts';
 
+const { counted } = await source('/src/stage/insights/answers/told.ts') as typeof import('../../stage/insights/answers/told.ts');
 const { answerSay } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
 let end = () => {};
 after(close);
@@ -24,17 +25,29 @@ const back = async (page: Page) => { page.click(page.find('[data-press="ins.answ
 const view = (name: keyof typeof homeViews) => homeViews[name]().insights as Insights;
 
 test('risk 1: the title of a page and its row say the same, also when the page was given a newer answer', async () => {
+  const own: Question[] = [];
   for (const [name, insights] of Object.entries({ long: latest(), first: view('one flight'), few: view('three'), chance: view('fast'), odd: odd() })) for (const { id } of insights.answers.answers.filter((a) => a.state === 'answered')) {
-    const page = await open(insights, id), title = page.text('#answer');
+    const page = await open(insights, id);
+    // A page of its own says its own title, and no second answer beside the row.
+    if (ownPage(id)) { own.push(id); assert.equal(page.all('#answer, [data-v="ins.answer"]').length, 0, id); assert.ok(page.text('#logbook-part h2[tabindex]')); end(); continue; }
+    const title = page.text('#answer');
     await back(page);
     assert.equal(title, said(page, insights, id), `${name}, ${id}`);
     end();
   }
+  assert.deepEqual([...new Set(own)], ['stable'], 'every other one is drawn by the frame');
   const insights = latest(), newer = withOne(insights, answer('landing', { type: insights.answers.type, values: { g: 1.31, word: null } }));
   const page = await open(insights, 'landing', { answerPage: pageFor(newer) });
   assert.equal(page.text('#answer'), '1.31 G in the middle of your last 20.');
   await back(page);
   assert.equal(said(page, insights, 'landing'), '1.31 G in the middle of your last 20.');
+  end();
+  // The page was opened as the answer went: its row says so, and is no press any more.
+  const gone = withOne(insights, answer('landing', { type: insights.answers.type, state: 'waiting', count: 3, need: 5 })), left = await open(insights, 'landing', { answerPage: pageFor(gone) });
+  await settle();
+  assert.equal(left.all('#answer').length, 0);
+  assert.equal(said(left, insights, 'landing'), 'After 5 flights. 3 so far.');
+  assert.equal(row(left, insights, 'landing').querySelectorAll('button').length, 0);
 });
 
 test('risk 2: opening an answer says so once and takes the tag away, and the list alone says nothing', async () => {
@@ -106,5 +119,33 @@ test('every answer of the core has its sentence', () => {
   assert.equal(says('runway', { values: { point: place(-100), centreline: place(null), about: false, sceneryBeside: true } } as never), "100 ft before the threshold. Off the centreline can't be told: the scenery there doesn't fit wayPoint's data.");
   assert.equal(says('stable', { count: 20, values: { stable: 20, out: [], notAt500: 0, known500: 18, goneAround: 0, knownGoAround: 20 } } as never), '20 of 20 times. At 500 ft on all 18 that can be told.');
   assert.equal(says('wind', { values: { centreline: pair([9, 10], [9, 10], 'not') } } as never), 'No difference worth naming.');
-  assert.equal(says('told', { count: 31, values: { storm: { ...none, noneTold: 31, cameNotTold: 2 }, rough: { ...none, told: 2, cantTell: 1, didNotCome: 1 } } } as never), "Thunderstorms never told, came twice all the same. Rough air told twice, none came, 1 can't be told. 31 flights kept a briefing.");
+  assert.equal(says('told', { count: 31, values: { storm: { ...none, noneTold: 31, cameNotTold: 2 }, rough: { ...none, told: 2, cantTell: 1, didNotCome: 1 } } } as never), "Thunderstorms never told, came twice all the same. Rough air told twice, 1 did not come, 1 can't be told. 31 flights kept a briefing.");
+});
+
+test('the briefing: what is said of told, came, came untold and can not be told is what a second count of the flights finds', () => {
+  type Flight = [told: boolean | null, came: boolean | null];
+  const kinds: Flight[] = [[true, true], [true, false], [true, null], [false, true], [false, false], [false, null], [null, null]];
+  const check = (book: Flight[]) => {
+    const of = (told: boolean | null, came?: boolean | null) => book.filter((f) => f[0] === told && (came === undefined || f[1] === came)).length;
+    const told = of(true), base = told + of(false), left = of(null), untold = of(false, true), say = counted('Rough air', { told, came: of(true, true), didNotCome: of(true, false), cantTell: of(true, null), noneTold: of(false), cameNotTold: untold, noneToldCantTell: of(false, null), notKnown: left });
+    if (!base) return assert.equal(say, null);
+    const text = say!, number = (from: RegExp) => { const m = text.match(from)?.[1]; return m === undefined ? null : m === 'once' ? 1 : m === 'twice' ? 2 : m === 'none' ? 0 : Number(m); }, at = `${text} ${JSON.stringify(book)}`;
+    assert.equal(number(/that kept it/.test(text) ? /on the (\d+) flights? that kept it/ : /(?!)/), left ? base : null, at);
+    assert.equal(/never told/.test(text), !told && !left, at);
+    assert.equal(/not told on/.test(text), !told && left > 0, at);
+    assert.equal(number(/air told (once|twice|\d+)/), told || null, at);
+    assert.equal(number(/came (once|twice|\d+)(?: times)? (?:without being told|all the same)/), untold || null, at);
+    const came = number(/, (none|\d+) came/), not = number(/, (\d+) did not/), open = number(/, (\d+) can't be told/);
+    assert.equal(/whether it came can't be told/.test(text) ? told : open, of(true, null) || null, at);
+    // A number that is said is right, and one that is not follows from those that are.
+    if (came !== null) assert.equal(came, of(true, true), at); else assert.equal(of(true, true), 0, at);
+    if (not !== null) assert.equal(not, of(true, false), at); else if (told && of(true, null)) assert.equal(of(true, false), 0, at);
+  };
+  for (let mix = 1; mix < 3 ** kinds.length; mix++) check(kinds.flatMap((kind, i) => Array<Flight>(Math.floor(mix / 3 ** i) % 3).fill(kind)));
+  let seed = 7;
+  const next = (to: number) => { seed = (seed * 48271) % 2147483647; return seed % to; };
+  for (let i = 0; i < 500; i++) check(Array.from({ length: 1 + next(60) }, () => kinds[next(kinds.length)]));
+  const said = (more: Partial<Parameters<typeof counted>[1]>) => counted('Rough air', { told: 0, came: 0, didNotCome: 0, cantTell: 0, noneTold: 0, cameNotTold: 0, noneToldCantTell: 0, notKnown: 0, ...more });
+  assert.deepEqual([said({ told: 1, cantTell: 1 }), said({ noneTold: 1, notKnown: 7 }), said({ told: 14, came: 7, didNotCome: 7, noneTold: 17, cameNotTold: 5 })],
+    ["Rough air told once, whether it came can't be told.", 'Rough air not told on the 1 flight that kept it.', 'Rough air told 14 times, 7 came, came 5 times without being told.']);
 });
