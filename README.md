@@ -4,9 +4,9 @@
 
 Fly offline? It works too. You need no airline and no VATSIM.
 
-**[Download](https://github.com/crackbrain-ed/waypoint-efb/releases)** · **[See it work, with a short film](https://crackbrain-ed.github.io/waypoint-efb/)**
+**[Download](https://github.com/crackbrain-ed/waypoint-efb/releases)** · **[See it work](https://crackbrain-ed.github.io/waypoint-efb/)**
 
-> New: not yet proven on a whole real flight. Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys) and [Tried so far](#tried-so-far).
+> Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys).
 
 ![Fly in cruise: the distance to go, the values, the controllers likely online, and the flight as one line with the aircraft on it. Example data.](docs/img/cruise.png)
 
@@ -98,19 +98,6 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 
 **Book the flight** is on at first. To keep wayPoint from booking for you, switch it off in **Flows**: you then book yourself, and wayPoint only looks at the page you have open, to see your airport and that a booking was made. With it off there is no jumpseat, and your airline's events are not read. With it on, wayPoint reads the events page after your flights, and when you open **Events**.
 
-## Tried so far
-
-No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**, a jumpseat's **Submit**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
-
-Not tried for real yet:
-
-- **vPilot and VATSIM:** most of all **Step away**, which leaves and joins VATSIM in the air, then **Reconnect**, whether a controller's message reaches wayPoint, the ATC ahead, the callsign check, and the fixes of 1.0.7. Keep an eye on vPilot itself.
-- **vAMSYS:** the jumpseat, the events, and switching between several real airlines.
-- **Pegasus:** its beta page, the fixes since 1.0.7, and the question about an unsent report after a restart.
-- **The flight page:** the new design on a real flight, the altimeter setting, the pitch and the sim time as wayPoint reads them, the sky by time of day and weather, the briefings with the forecast and the SIGMETs, the weather from Active Sky and of the route ahead, the approach view with a real landing, the flap lever, the autopilot, the Mach number, the loading numbers with the real GSX, and the Synaptic A220-300's profile. The page, the briefings, the weather and the approach view were tried with the example flight.
-- **Your PC:** keeping the PC awake, **Start with Windows**, closing your apps by itself after MSFS, opening your route in Navigraph Charts, **Fly on from here**, the fixes of 1.0.7 with the real MSFS, closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the services and apps as plugins on a real flight; and the filled-in form on GitHub.
-- **The sim's tablet:** a trial version of the app and of the toolbar's panel worked in MSFS 2024. The version in the release was tried only outside the sim.
-
 ## Requirements
 
 - Windows 10 or 11, x64.
@@ -178,7 +165,7 @@ Everything stays on your PC: settings, logbook and logs are in `%LOCALAPPDATA%\w
 - Airport names and search: [OurAirports](https://ourairports.com/data/), public domain.
 - Real flights in the debrief, when no Flightradar24 key is set: contains information from [adsb.lol](https://www.adsb.lol/), which is made available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
 - ATC sector outlines: the [VATSpy Data Project](https://github.com/vatsimnetwork/vatspy-data-project) and the [SimAware TRACON Project](https://github.com/vatsimnetwork/simaware-tracon-project), by their contributors, both [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: trimmed and merged into one file.
-- Music in the film on the website: "Beauty Flow" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened and levelled.
+- Heading font of the website: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), SIL Open Font License 1.1.
 - QR codes: `qrcode-generator`, MIT.
 - Everything else wayPoint ships, with the licence texts: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
