@@ -1412,10 +1412,29 @@ export interface GapsView { all: Gap[]; minutes: number; onlyLastAway: boolean }
 export interface ComparedValues { topic: string; yours: number | null; real: number | null; unit: string }
 /** `compared` false: nothing was compared. `sentences`: lines that have no two values. */
 export interface RealTable { number: string | null; type: string | null; compared: boolean; rows: ComparedValues[]; sentences: string[] }
+/**
+ * A taxi beside the earlier ones at its airport, over all aircraft, in whole minutes. `plan` null: the reason of the part in `Account` says why.
+ * `middle`: null under 8 flights there before this one, and while one is still to come. `longest`: of the same flights, null under 2.
+ */
+export interface TaxiInside { airport: string | null; plan: number | null; middle: AnswerFigure; longest: number | null; sets: Sets<'middle.of'> | null }
+/**
+ * What is inside the parts of `Account`, beside its own `steps`, `services` and `pushback`. Only what was before the flight is counted.
+ * `steps`: the middle of each over the last 20 evenings before, over all aircraft; empty without an evening. `toGo`: flights still to be read, until then no step has a middle.
+ * `level`: minutes flown level on the way down. The wind told and met is in `FlightPage.wind`, the start of descent in `FlightPage.usual`.
+ */
+export interface InsideParts { steps: StepMiddle[]; toGo: number; taxiOut: TaxiInside; taxiIn: TaxiInside; level: ToldSide }
+/** `to`: where it landed. */
+export interface BesideFlight extends PageFlight {}
+/** Flights to put beside this one, on its type alone, older and later ones: the newest first, six of each at most. `sameLanding`: from another airport. */
+export interface BesideFlights { sameRoute: BesideFlight[]; sameLanding: BesideFlight[] }
+/** `minute`: to the landing, 0 there and minus before it. `feet`: above sea level, null can't tell. `gap`: no line joins it to the point before, for something between them was not recorded. */
+export interface HeightPoint { minute: number; feet: number | null; gap: boolean }
+/** The height from take-off to landing in 120 points at most. No points: `reason`. */
+export interface HeightLine { points: HeightPoint[]; reason: Reason | null }
 /** `GET /api/insights/flight/{id}`: judged by the flights before it. `gaps` null: its recording can't be read. `before` and `after`: the ids of the flights beside it. */
 export interface FlightPage {
   flight: LogRow; usual: UsualOfFlight; account: Account; landing: Score; score: Score; gates: Gate[]; place: PlaceView; weather: WeatherSides; wind: WayWind; gaps: GapsView | null;
-  real: RealTable; before: string | null; after: string | null; waits: boolean; unread: number;
+  real: RealTable; before: string | null; after: string | null; inside: InsideParts; beside: BesideFlights; height: HeightLine; waits: boolean; unread: number;
 }
 /**
  * One minute of a flight. `minute` counts from `FlightMoments.from`. `phase` and `atc` say which of `FlightMoments.phases` and `.atc`, from 0, and stand without a sample too. The rest is of a sample, and null is "can't tell".

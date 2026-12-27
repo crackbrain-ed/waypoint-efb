@@ -21,6 +21,9 @@ public static class LogbookQueries
     public static Figure SumOf(IReadOnlyCollection<double?> values) =>
         new(values.OfType<double>().Any() ? values.OfType<double>().Sum() : null, values.OfType<double>().Count(), values.Count);
 
+    /// <summary>Null unless both are known and the second is the later one. So a taxi is counted.</summary>
+    internal static double? Minutes(DateTimeOffset? from, DateTimeOffset? to) => from is { } a && to is { } b && b > a ? (b - a).TotalMinutes : null;
+
     /// <summary>The middle of a value of these flights: none while it is still to come for one of them.</summary>
     private static Figure Middle(IReadOnlyCollection<BookRow> flights, Func<BookRow, double?> of, params string[] keys) =>
         BookRow.Whole(flights, keys) ? MedianOf(flights.Select(of).ToList()) : new(null, 0, flights.Count);
@@ -316,7 +319,6 @@ public static class LogbookQueries
     public static AirportsView Airports(IReadOnlyList<BookRow> rows, IReadOnlyList<CountedSession>? counted = null)
     {
         counted ??= [];
-        static double? Minutes(DateTimeOffset? from, DateTimeOffset? to) => from is { } a && to is { } b && b > a ? (b - a).TotalMinutes : null;
         var codes = Codes(rows).ToList();
         var ways = Ways(rows);
         var airports = codes.Union(counted.SelectMany(c => c.Codes)).Select(code =>

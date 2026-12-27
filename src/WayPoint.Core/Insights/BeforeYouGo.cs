@@ -139,7 +139,7 @@ public static class BeforeYouGo
                 Sets = CountSets.Of(("landings", ways.To(g.Select(r => r.Row), ("to", code), ("rwy", g.Key)))) }).ToList(), told.Count, landings.Count);
     }
 
-    private static double? TaxiIn(BookRow row) => row.Flight is { Landed: { } landed, OnBlocks: { } on } && on > landed ? (on - landed).TotalMinutes : null;
+    private static double? TaxiIn(BookRow row) => LogbookQueries.Minutes(row.Flight.Landed, row.Flight.OnBlocks);
 
     private static RouteTimes? TimesOf(IReadOnlyList<BookRow> route, string? type)
     {
