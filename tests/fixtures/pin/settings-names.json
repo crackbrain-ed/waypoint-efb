@@ -1,6 +1,7 @@
 [
   "airline.address: string",
   "airlineSkipped: yes or no",
+  "appVersions: yes or no",
   "apps[].close: yes or no",
   "apps[].id: string",
   "apps[].moment: string",
