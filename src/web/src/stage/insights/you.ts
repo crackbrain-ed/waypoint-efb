@@ -4,6 +4,7 @@
 import { blockText, dayText, hoursText, MUTE_LABELS, milestoneText, monthWord, numberText, plural, rateTrend, RUN_RULE, shareText, untold } from '../../insights.ts';
 import type { Band, Insights, LogRow, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
+import { NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
@@ -63,7 +64,7 @@ function landingFigures(view: Insights): Figure[] {
   const { last10, first10 } = view.home.form.touchdown, { rate } = view.you, medianRate = rate.last10.value, trend = rateTrend(medianRate, rate.first10);
   const rateNote = list(medianRate !== null && (trend ? `the median; ${trend}` : `the median of ${plural(rate.last10.counted, 'landing')}`), untold(rate.last10));
   const byRate = { id: 'rate', how: { title: 'Landing rate, last 10', measure: measuredBy(view, 'The median of the vertical speed at main wheel contact over your last 10 landings.') } };
-  const rateFigure = medianRate === null ? { sign: NONE } : { figure: numberText(medianRate), unit: 'ft/min' };
+  const rateFigure = medianRate === null ? { sign: view.withoutValues ? NOT_WORKED_OUT : NONE } : { figure: numberText(medianRate), unit: 'ft/min' };
   if (last10.value === null) {
     const touch = touchOf({ g: null, word: null, rate: medianRate }, view.band);
     return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, ...(touch && { note: [`${touch.word[0].toUpperCase()}${touch.word.slice(1)}, G not recorded`, rateNote].filter(Boolean).join('. ') }) }];
@@ -89,8 +90,8 @@ export function figuresOf(view: Insights): Figure[] {
       how: { title: 'Online hours', measure: measuredBy(view, say(`The time connected of the sessions imported from {network}, without those wayPoint recorded as flights. Method ${imported.method}.`), { imported: true }) },
     }] : []),
     ...(flew ? [...landingFigures(view), {
-      id: 'stable', label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: shareText(stable) }),
-      note: `of your last approaches${stable.cantTell ? `; ${stable.cantTell} not judged` : ''}`,
+      id: 'stable', label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
+      note: `of your last approaches${stable.cantTell && (stable.judged || !view.withoutValues) ? `; ${stable.cantTell} not judged` : ''}`,
       how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, 'Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path.') },
     }] : []),
     {
@@ -120,7 +121,7 @@ const same = (a: Band, b: Band) => a.from === b.from && a.to === b.to;
 const bandText = ({ from, to }: Band) => `${numberText(from)} to ${numberText(to)} ft/min`;
 
 function dotsOf(rows: readonly LogRow[], view: Insights, byG: boolean): Dot[] {
-  const values = rows.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = rolling(values), figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
+  const values = rows.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = view.withoutValues ? values.map(() => null) : rolling(values), figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
   const best = view.you.trend.points.find((p) => p.best)?.id;
   return rows.map((row, i) => {
     const touch = touchOf(byG ? row : { g: null, word: null, rate: row.rate }, view.band), name = dayText(row.date, view.today), said = touch && `${touch.figure} ${touch.unit}`, other = byG && touch?.by === 'rate', median = usual[i];
@@ -159,7 +160,7 @@ export function landingsOf(view: Insights) {
       `Your band is ${bandText(band)}. Anywhere in it is fine; softer is not better.`,
       ...(goal ? [same(goal, band) ? 'Your goal is the same band.' : `Your goal is ${bandText(goal)}.`] : []),
       ...(rangeFrom !== null && rangeTo !== null ? [`Your own range: ${bandText({ from: rangeFrom, to: rangeTo })}, the middle half of your last 20.`] : []),
-      ...(without > 0 ? [`${plural(without, 'landing')} without a landing rate.`] : []),
+      ...(without > 0 && !view.withoutValues ? [`${plural(without, 'landing')} without a landing rate.`] : []),
       ...(you.trend.bestMixed && points.some((p) => p.best) ? [TWO_KINDS] : []),
     ],
     how: {

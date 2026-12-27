@@ -233,6 +233,29 @@ public sealed class LogbookWorkTests : IDisposable
         Assert.Equal(["f1"], Session(store).WorkOutBook());
     }
 
+    /// <summary>A page of one flight's events is damaged after the flight was read.</summary>
+    private sealed class DamagedLater(IFlightStore inner, string flight) : Wrapped(inner)
+    {
+        public bool Damaged;
+        public override IReadOnlyList<EventRow> LoadEvents(string id) =>
+            Damaged && id == flight ? throw new StoreException("store-unavailable", "damaged", new SqliteException("damaged", 11)) : base.LoadEvents(id);
+    }
+
+    [Fact]
+    public void A_flight_that_can_no_longer_be_read_gives_the_next_one_its_turn()
+    {
+        using var store = QuickStore.Open(_folder.Db);
+        Flights(store, 3);
+        var damaged = new DamagedLater(store, "f0");
+        var session = Session(damaged);
+        while (session.FillBook(10).More) { }
+        damaged.Damaged = true;
+        Assert.Equal(BookTurn.Again, session.NextBookWork().Turn);
+        Assert.Equal("f1", session.NextBookWork().Work!.FlightId);
+        Assert.Equal(["f1", "f2"], session.WorkOutBook());
+        Assert.Equal((3, 1, 0), (View(session).Flights + View(session).Unreadable, View(session).Unreadable, View(session).Waiting));
+    }
+
     [Fact]
     public void What_1_0_15_had_is_told_at_once_and_what_is_new_waits_for_every_flight()
     {

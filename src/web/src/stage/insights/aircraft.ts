@@ -4,6 +4,7 @@ import { blockText, dayText, numberText, plural, shareText, untold } from '../..
 import { REASON_WORDS } from '../../score.ts';
 import type { Insights, LandingLimit, LogRow, TypeCard } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
+import { COUNTED_ONCE, NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
@@ -49,7 +50,7 @@ export function steadiest(types: readonly TypeCard[]): string | null {
 }
 
 function topOf(view: Insights, most: TypeCard) {
-  const { value } = most.blockMinutes, hours = value === null ? 0 : Math.round(value / 60), steady = steadiest(view.types), left = most.blockMinutes.of - most.blockMinutes.counted;
+  const { value } = most.blockMinutes, hours = value === null ? 0 : Math.round(value / 60), steady = view.withoutValues ? null : steadiest(view.types), left = most.blockMinutes.of - most.blockMinutes.counted;
   const known = most.name !== null && value !== null && value > 0;
   return {
     title: known ? `${hours > 0 ? plural(hours, 'hour') : blockText(value)} on the ${most.name}` : 'Your aircraft',
@@ -62,10 +63,10 @@ function topOf(view: Insights, most: TypeCard) {
 
 const FEW_G = 'G was recorded on too few landings.', NO_G = 'G was not recorded.', RATE = 'The landing rate is the vertical speed at main wheel contact.';
 const limitsOf = (types: readonly TypeCard[]) => types.map((t) => limitSay(nameOf(t), t.limit)).join(' ');
-const strips = { head: ['Type', 'Your typical landing', 'Hard from', 'Every landing'] as [string, string, string, string], none: NONE };
+const stripWords = { head: ['Type', 'Your typical landing', 'Hard from', 'Every landing'] as [string, string, string, string] };
 
 export function ratesOf(view: Insights) {
-  const { types, band } = view, sum = (of: (t: TypeCard) => number) => types.reduce((n, t) => n + of(t), 0), inG = sum((t) => t.landings.length), byRate = sum((t) => t.rates.length);
+  const { types, band } = view, strips = { ...stripWords, none: view.withoutValues ? NOT_WORKED_OUT : NONE }, sum = (of: (t: TypeCard) => number) => types.reduce((n, t) => n + of(t), 0), inG = sum((t) => t.landings.length), byRate = sum((t) => t.rates.length);
   const byG = inG >= 2 || byRate < 2;
   const chart = byG ? inG < 2 ? null : {
     ...strips, label: 'G at touchdown of every landing by aircraft type: soft, good, firm, and from where it is hard', scale: { from: 1, to: 2.4 }, band: GOOD, zones: ['soft', 'good', 'firm', 'hard'] as [string, string, string, string],
@@ -73,7 +74,7 @@ export function ratesOf(view: Insights) {
     types: types.map((t) => ({
       id: t.key, name: nameOf(t), landings: t.landings.map((l) => ({ value: l.g, inBand: l.word === 'soft' || l.word === 'good', figure: `${l.g.toFixed(2)} G` })),
       median: t.landings.length < 2 || t.g.value === null ? null : { value: t.g.value, figure: `${t.g.value.toFixed(2)} G` },
-      limit: { at: t.limit.g, text: `hard ${t.limit.g}`, short: `${t.limit.g}` }, note: list(t.limit.general && 'general limit', missing(t.g, 'G')) || undefined,
+      limit: { at: t.limit.g, text: `hard ${t.limit.g}`, short: `${t.limit.g}` }, note: list(t.limit.general && 'general limit', waitsFor(view, t) ? 'not worked out yet' : missing(t.g, 'G')) || undefined,
     })),
   } : {
     // A logbook without G: by the rate, in the pilot's own band. No limit is known in it.
@@ -81,12 +82,12 @@ export function ratesOf(view: Insights) {
     signs: { in: 'in your band', out: 'outside your band', median: 'your typical landing' },
     types: types.map((t) => ({
       id: t.key, name: nameOf(t), landings: t.rates.map((r) => ({ value: r.rate, inBand: r.inBand, figure: `${numberText(r.rate)} ft/min` })),
-      median: t.rates.length < 2 || t.rate.value === null ? null : { value: t.rate.value, figure: `${numberText(t.rate.value)} ft/min` }, limit: null, note: missing(t.rate, 'a landing rate') || undefined,
+      median: t.rates.length < 2 || t.rate.value === null ? null : { value: t.rate.value, figure: `${numberText(t.rate.value)} ft/min` }, limit: null, note: (waitsFor(view, t) ? 'not worked out yet' : missing(t.rate, 'a landing rate')) || undefined,
     })),
   };
   return {
     sub: byG ? 'Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.' : `Your own landings only, landing rate. The upright line is your typical landing. ${inG ? FEW_G : NO_G}`,
-    chart, left: chart ? null : list(...types.map((t) => { const none = missing(t.g, 'G'); return none && `${nameOf(t)}: ${none}`; })) || null,
+    chart, left: chart ? null : list(...types.map((t) => { const none = waitsFor(view, t) ? 'not worked out yet' : missing(t.g, 'G'); return none && `${nameOf(t)}: ${none}`; })) || null,
     how: { title: 'Landings by type', measure: measuredBy(view, `Every landing as a dot on one axis per type. The upright line is the median. ${byG ? '' : `${RATE} `}${G_METHOD} ${limitsOf(types)}`.trim()) },
   };
 }
@@ -108,11 +109,13 @@ export const typesOf = (view: Insights) => ({
   sub: 'The landing is the median, stable is by 1,000\u00a0ft.',
   how: { title: words.types, measure: measuredBy(view, `Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. ${G_METHOD} ${RATE}`) },
 });
+/** Its flights have no values yet: that is no "not recorded". */
+const waitsFor = (view: Insights, { g, rate }: Pick<TypeCard, 'g' | 'rate'>) => view.withoutValues > 0 && g.value === null && rate.value === null;
 export const typeRows = (view: Insights) => view.types.map((t) => ({
   key: t.key, name: nameOf(t), type: t.name,
   lines: [
     `${upper(blockOf(t))}, ${plural(t.flights, 'landing')}, last flown ${whole(dayText(t.lastFlown, view.today))}`,
-    upper(`${landingWords(t)}, ${t.stable.judged ? `stable ${list(...shareText(t.stable).split(', ').map(whole))}` : t.stable.cantTell ? 'approaches not judged' : 'not enough approaches yet'}`),
+    waitsFor(view, t) ? NOT_WORKED_OUT : upper(`${landingWords(t)}, ${t.stable.judged ? `stable ${list(...shareText(t.stable).split(', ').map(whole))}` : t.stable.cantTell ? 'approaches not judged' : 'not enough approaches yet'}`),
     limitWords(t.limit),
   ],
 }));
@@ -126,9 +129,11 @@ export function airframesOf(view: Insights, type: TypeCard) {
     rows: type.airframes.map((a) => {
       // The core has the rate of an airframe; the G comes from its flights, and only where all of them are here.
       const own = flown.filter((r) => r.registration === a.registration), gs = own.flatMap((r) => (r.g === null ? [] : [r.g])), g = own.length === a.flights ? middle(gs) : null;
+      const row = { id: a.registration ?? '-', route: a.registration ?? 'No registration recorded', date: plural(a.flights, 'flight'), aircraft: `Last flown ${whole(dayText(a.lastFlown, view.today))}` };
+      if (view.withoutValues) return { ...row, figure: 'Not yet', rate: undefined, recorded: false, under: { date: upper(blockOf(a)), figure: COUNTED_ONCE }, opens: false };
       const byRate = a.rate.value === null ? NO_RATE : `${numberText(a.rate.value)} ft/min`, recorded = g !== null || a.rate.value !== null;
       return {
-        id: a.registration ?? '-', route: a.registration ?? 'No registration recorded', date: plural(a.flights, 'flight'), aircraft: `Last flown ${whole(dayText(a.lastFlown, view.today))}`,
+        ...row,
         figure: g !== null ? `${g.toFixed(2)} G` : recorded ? byRate : NONE, rate: g !== null ? byRate : recorded ? 'G not recorded' : undefined, recorded,
         under: { date: upper(blockOf(a)), figure: list(g !== null && missing({ counted: gs.length, of: a.flights }, 'G'), a.rate.value !== null && missing(a.rate, 'a rate')) || undefined }, opens: false,
       };
@@ -153,7 +158,7 @@ export interface TypePoint { id: string; value: number | null; other?: boolean; 
 /** The last 20 landings on the type, in G; for a type without G by the rate. */
 export function trendOf(view: Insights, type: TypeCard) {
   const all = rowsOf(view, type).reverse(), rows = all.slice(-LAST), { band } = view, inG = rows.filter((r) => r.g !== null && r.word !== null).length, byG = inG >= 2 || rows.filter((r) => r.rate !== null).length < 2;
-  const values = all.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = rolling(values), from = all.length - rows.length, figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
+  const values = all.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = view.withoutValues ? values.map(() => null) : rolling(values), from = all.length - rows.length, figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
   const points = rows.map((row, i): TypePoint => {
     const touch = touchOf(byG ? row : { g: null, word: null, rate: row.rate }, band), name = dayText(row.date, view.today), said = touch && `${touch.figure} ${touch.unit}`, other = byG && touch?.by === 'rate', median = usual[from + i];
     return {
@@ -161,7 +166,7 @@ export function trendOf(view: Insights, type: TypeCard) {
       said: touch ? `${name}: ${list(said, touch.word, touch.rate, other && 'G not recorded')}.` : `${name}: the landing was not recorded.`, usual: median === null ? null : { value: median, figure: figure(median) },
     };
   });
-  const recorded = points.filter((p) => p.value !== null || p.other).length, ready = type.flights >= FIRST && recorded >= 2, unrated = missing(type.rate, '') && plural(type.rate.of - type.rate.counted, 'landing');
+  const recorded = points.filter((p) => p.value !== null || p.other).length, ready = type.flights >= FIRST && recorded >= 2, unrated = !view.withoutValues && missing(type.rate, '') && plural(type.rate.of - type.rate.counted, 'landing');
   const mixed = points.some((p) => p.other), hard = rows.some((r) => r.word === 'hard'), common = { usual: 'Usual, last 10', none: 'Not yet' }, signs = { none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10' };
   const drawing = byG ? {
     ...common, label: 'G at touchdown of your last # flights on this type', head: ['Day', 'G at touchdown'] as [string, string], band: GOOD, scale: { from: 1.05, to: 1.7 }, side: sidesFor(hardFrom(rows, view)), other: { name: 'ft/min' }, also: { name: 'Landing rate', none: NONE },
@@ -182,8 +187,8 @@ export interface TypeFigure { id: string; label: string; figure?: string; unit?:
 const wordOf = (g: number, limit: number) => (g >= limit ? 'hard' : g > GOOD.to ? 'firm' : g >= GOOD.from ? 'good' : 'soft');
 
 function figuresOf(view: Insights, type: TypeCard): TypeFigure[] {
-  const { g, rate, blockMinutes, stable } = type, shown = g.value === null ? null : g.value.toFixed(2), byRate = rate.value === null ? { sign: NONE } : { figure: numberText(rate.value), unit: 'ft/min' };
-  const touch = touchOf({ g: null, word: null, rate: rate.value }, view.band), judged = shareText(stable);
+  const { g, rate, blockMinutes, stable } = type, shown = g.value === null ? null : g.value.toFixed(2), byRate = rate.value === null ? { sign: waitsFor(view, type) ? NOT_WORKED_OUT : NONE } : { figure: numberText(rate.value), unit: 'ft/min' };
+  const touch = touchOf({ g: null, word: null, rate: rate.value }, view.band), judged = waitsFor(view, type) ? NOT_WORKED_OUT : shareText(stable);
   return [
     ...(shown === null ? [{ id: 'landing', label: 'Median landing', ...byRate, ...(touch && { unit: `ft/min, ${touch.word}` }), note: list(touch && 'G not recorded', touch && untold(rate)) || undefined }]
       : [{ id: 'landing', label: 'Median landing', figure: shown, unit: `G, ${wordOf(Number(shown), type.limit.g)}`, note: missing(g, 'G') || undefined }, { id: 'rate', label: 'Median landing rate', ...byRate, note: (rate.value !== null && untold(rate)) || undefined }]),
