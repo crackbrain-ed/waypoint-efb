@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NARROW, type Box } from '../lib/chart.ts';
-import { Chart, ChartKey, Dot, FootWords, type PointSign, type Signs } from './Chart.tsx';
+import { nearestOf } from '../lib/pick.ts';
+import { Chart, ChartKey, chosenAt, Dot, FootWords, type Picked, type PointSign, type Signs } from './Chart.tsx';
 
 export interface RunwayLanding {
   id: string;
@@ -31,13 +32,17 @@ interface Data {
   };
   /** The columns of its table: the flight, the place, the touchdown. */
   head: readonly [string, string, string];
+  /** The chosen landing, where one can be chosen. */
+  chosen?: string;
 }
-export interface RunwayViewProps extends Data {
+export interface RunwayViewProps extends Omit<Data, 'chosen'> {
   /** The drawing in one sentence. */
   label: string;
   signs: { newest: string; soft: string; firm: string; none: string };
   /** Shown where no landing has a place. */
   empty: string;
+  /** From two landings with a place on one can be chosen; one that is not among them gives way to the newest. */
+  pick?: Picked;
 }
 type Placed = RunwayLanding & { past: number; side: number };
 
@@ -74,11 +79,11 @@ const out = (x: number, y: number, way: { x: number; y: number }) => {
   const turn = Math.atan2(way.y, way.x), at = (angle: number) => `${+(x + 7 * Math.cos(turn + angle)).toFixed(1)} ${+(y + 7 * Math.sin(turn + angle)).toFixed(1)}`;
   return `M${at(0)}L${at(2.3)}L${at(-2.3)}z`;
 };
-/** The newest one is larger and has a line around it. */
+/** The line around the chosen landing. Where none can be chosen it is around the newest, which is larger in both. */
 const around = (x: number, y: number, r: number): ReactNode => <circle className="wl-runway-view__newest" cx={x} cy={y} r={r} />;
 
 function draw(data: Data, box: Box) {
-  const { middle, x, spot } = placesIn(box), { words } = data, narrow = box.width < NARROW, half = middle - box.top, bar = (2 * half - 16) / 6, all = placed(data), newest = data.landings.at(-1), step = narrow ? 2000 : 1000;
+  const { middle, x, spot } = placesIn(box), { words } = data, narrow = box.width < NARROW, half = middle - box.top, bar = (2 * half - 16) / 6, all = placed(data), newest = data.landings.at(-1), ringed = data.chosen ?? newest?.id, step = narrow ? 2000 : 1000;
   const ticks = Array.from({ length: LONG / step }, (_, i) => i * step);
   return (
     <>
@@ -88,14 +93,14 @@ function draw(data: Data, box: Box) {
       {[-1, 1].map((way) => <rect className="wl-runway-view__paint" data-aiming="" x={x(AIMING)} y={middle + way * half * 0.45 - 4} width={narrow ? 16 : 32} height="8" key={way} />)}
       {ticks.map((at) => <path className="wl-runway-view__tick" d={`M${x(at)} ${box.bottom}v6`} key={at} />)}
       <FootWords box={box} words={ticks.map((at) => ({ x: x(at), text: at ? `${at.toLocaleString('en-US')} ${words.unit}` : narrow ? words.short : words.threshold }))} />
-      {/* The ground around each point keeps those apart that lie close together. */}
-      {all.map((l) => {
+      {/* The ground around each point keeps those apart that lie close together. The one with the line comes last, so that none lies over it. */}
+      {[...all.filter((l) => l.id !== ringed), ...all.filter((l) => l.id === ringed)].map((l) => {
         const at = spot(l), last = l === newest, kind = signOf(l);
         return (
           <g data-beyond={at.beyond || undefined} key={l.id}>
             <circle className="wl-runway-view__ground" cx={at.x} cy={at.y} r="6.5" />
             {at.beyond ? <Shape d={out(at.x, at.y, at.way)} kind={kind} newest={last} /> : kind === 'none' ? <Shape d={diamond(at.x, at.y)} kind={kind} newest={last} /> : <Dot x={at.x} y={at.y} kind={kind} size={last ? 5 : 4} newest={last} />}
-            {last && around(at.x, at.y, 10)}
+            {l.id === ringed && around(at.x, at.y, 10)}
           </g>
         );
       })}
@@ -118,14 +123,19 @@ function under(data: Data, box: Box) {
 const signsOf = (signs: RunwayViewProps['signs']) => (data: Data): Signs => {
   const all = placed(data), newest = data.landings.at(-1), older = all.filter((l) => l !== newest);
   return [
-    ...(all.some((l) => l === newest) && older.length ? [{ kind: { drawn: <><Dot x={12} y={8} kind="in" size={3.5} newest />{around(12, 8, 7)}</>, air: 4 }, text: signs.newest }] : []),
+    ...(all.some((l) => l === newest) && older.length ? [{ kind: { drawn: <><Dot x={12} y={8} kind="in" size={data.chosen === undefined ? 3.5 : 5} newest />{data.chosen === undefined && around(12, 8, 7)}</>, air: data.chosen === undefined ? 4 : 6 }, text: signs.newest }] : []),
     ...(older.some((l) => l.touch === 'soft') ? [{ kind: 'in' as const, text: signs.soft }] : []),
     ...(all.some((l) => l.touch === 'firm') ? [{ kind: 'out' as const, text: signs.firm }] : []),
     ...(all.some((l) => l.touch === null) ? [{ kind: { drawn: <Shape d={diamond(12, 8)} kind="none" />, air: 6 }, text: signs.none }] : []),
   ];
 };
 
+const pointsOf = (data: Data) => placed(data).map((l) => ({ id: l.id, name: l.name, said: <>{l.name}: <b>{l.place}</b>, {l.figure}.</> }));
+const nearest = (data: Data, at: { x: number; y: number }, box: Box) => { const { spot } = placesIn(box); return nearestOf(placed(data).map((l) => ({ id: l.id, x: spot(l).x, y: spot(l).y })), at); };
+
 /** The runway from above with the place of each touchdown, landing from the left. */
-export function RunwayView({ label, signs, empty, ...data }: RunwayViewProps) {
-  return <Chart label={label} data={data} draw={draw} table={table} edges={edges} height={heightOf} under={under} empty={placed(data).length ? undefined : empty} signs={signsOf(signs)} />;
+export function RunwayView({ label, signs, empty, pick, ...given }: RunwayViewProps) {
+  const all = placed(given), chosen = pick && all.length > 1 ? all[chosenAt(all, pick.value)].id : undefined, data: Data = { ...given, chosen };
+  return <Chart label={label} data={data} draw={draw} table={table} edges={edges} height={heightOf} under={under} empty={all.length ? undefined : empty} signs={signsOf(signs)}
+    pick={pick && chosen !== undefined ? { ...pick, value: chosen, of: pointsOf, at: nearest, pressed: true } : undefined} />;
 }

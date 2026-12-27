@@ -177,3 +177,12 @@ test('the last day ends at the end of the drawing, the words of the band and of 
   assert.deepEqual([...place.querySelectorAll('[data-row]')].map((e) => [e.textContent, e.getAttribute('x'), e.getAttribute('text-anchor')]), [['ft/min', '0', null]]);
   assert.match(place.querySelector<HTMLElement>('.wl-chart__swatch')!.style.marginLeft, /^-6px$/);
 });
+
+test('with a way on only a press chooses, and a flight it does not show gives way to the newest', () => {
+  const open = { text: 'Open this flight', press: 'example.open' }, { find, chosen } = drawn(landings, 'f19', { open, onOpen: () => {} }), chart = find('[role="slider"]');
+  chart.getBoundingClientRect = () => ({ left: 100, width: 1000 }) as DOMRect;
+  const at = (type: string) => { act(() => { chart.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: 100 }), { pointerType: 'mouse' })); }); return chosen(); };
+  assert.deepEqual([at('pointermove'), at('pointerdown'), find('[data-press="example.open"]').textContent], ['f19', 'f0', open.text]);
+  const gone = drawn(landings, 'gone', { open, onOpen: () => {} });
+  assert.deepEqual([gone.find('[role="slider"]').getAttribute('aria-valuetext'), gone.place.querySelectorAll('.wl-chart__dot[data-chosen]').length], [landings.at(-1)!.name, 1]);
+});

@@ -1,5 +1,5 @@
 import { UsualStrip, type UsualRow } from '../../data/UsualStrip.tsx';
-import { FEW_NOTE, STRIP, usualRows } from '../measures.ts';
+import { FEW_NOTE, narrowRows, STRIP, usualRows } from '../measures.ts';
 import { State } from '../State.tsx';
 
 const alike = usualRows(12).map((r): UsualRow => ({ ...r, before: r.before.map(() => r.value!), usual: { from: r.value!, to: r.value! }, outside: false }));
@@ -8,10 +8,11 @@ const VIEWS: Record<string, [name: string, rows: UsualRow[], note?: string]> = {
   few: ['three flights before this one: only ticks', usualRows(3), FEW_NOTE],
   alone: ['one flight before this one, none, and one that can\'t be told', [{ ...usualRows(1)[0] }, { ...usualRows(1)[1], before: [] }, { ...usualRows(1)[2], figure: "can't tell", value: null }], FEW_NOTE],
   alike: ['all values the same', alike],
+  narrow: ['a narrow usual, with this flight on it and just outside', narrowRows],
 };
 export const views = Object.keys(VIEWS), stillAlike = true;
 const BOTH: [number, number][] = [[1280, 800], [390, 844]];
-export const kept = { usual: BOTH, few: BOTH, alone: BOTH.slice(0, 1), alike: BOTH.slice(0, 1) };
+export const kept = { usual: BOTH, few: BOTH, alone: BOTH.slice(0, 1), alike: BOTH.slice(0, 1), narrow: BOTH };
 
 export default function Scene({ view = 'usual' }: { view?: string }) {
   const [name, rows, note] = VIEWS[view];
@@ -30,6 +31,11 @@ export function check(view = 'usual'): string[] {
     if (bold !== row.hasAttribute('data-outside')) wrong.push(`the name in "${row.textContent}" has the wrong weight`);
   }
   const outside = document.querySelectorAll('[data-outside]').length;
-  if (outside !== (view === 'usual' ? 3 : 0)) wrong.push(`${outside} values are outside`);
+  if (outside !== (view === 'usual' ? 3 : view === 'narrow' ? 4 : 0)) wrong.push(`${outside} values are outside`);
+  // A flight outside has some of the ground between its mark and the usual.
+  if (view === 'narrow') for (const row of document.querySelectorAll('.wl-usual-strip[data-outside]')) {
+    const [usual, mark] = ['usual', 'flight'].map((kind) => row.querySelector(`.wl-usual-strip__${kind}`)!.getBoundingClientRect()), own = parseFloat(getComputedStyle(row.querySelector('.wl-usual-strip__flight')!).strokeWidth), at = (mark.left + mark.right) / 2;
+    if (Math.max(at - own / 2 - usual.right, usual.left - at - own / 2) < 1) wrong.push(`the usual covers the mark of "${row.textContent}"`);
+  }
   return wrong;
 }

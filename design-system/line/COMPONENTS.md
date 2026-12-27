@@ -452,7 +452,7 @@ States: in the band, outside it, newest, chosen, not recorded, recorded in anoth
 
 Names with a bar and a figure, or columns over time. Use them to compare a few amounts, or how many there were in each week, month or evening. Not for landings; that is a TrendLine.
 
-States: empty, part filled, full; a column marked, stacked, not recorded. Where: Logbook.
+States: empty, part filled, full; a column marked, chosen, stacked, not recorded. Where: Logbook.
 
 ### ScoreBar
 
@@ -488,7 +488,7 @@ States: newest, earlier, gear and flaps, a lane not recorded. Where: Logbook.
 
 Whether each approach was stable at 1,000 and 500 ft. Use it for a row of approaches. Not to give a count; say that in words.
 
-States: stable, not yet, not recorded. Where: Logbook.
+States: stable, not yet, not recorded, chosen. Where: Logbook.
 
 ### FormTape
 
@@ -560,7 +560,7 @@ States: last flight, each flight, the middle, can't tell. Where: Logbook.
 
 The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
 
-States: soft or good, firm or hard, the newest, touchdown not told, beyond the drawing. Where: Logbook.
+States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, beyond the drawing. Where: Logbook.
 
 ### Stamps
 

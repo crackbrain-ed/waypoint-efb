@@ -1,4 +1,6 @@
-// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread and RunwayView. Data only.
+// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread and RunwayView, and of the drawings to pick from. Data only.
+import type { BarsProps } from '../data/Bars.tsx';
+import type { Gate, GateDotsProps } from '../data/GateDots.tsx';
 import type { PlanSpreadProps, SpreadRow } from '../data/PlanSpread.tsx';
 import type { RunwayLanding, RunwayViewProps } from '../data/RunwayView.tsx';
 import type { TwoCountsProps } from '../data/TwoCounts.tsx';
@@ -16,6 +18,10 @@ export const usualRows = (n: number): UsualRow[] => TOLD.map(([id, name, figure,
   id, name, figure, value, before: jumping(n, from, to, step), usual: n < 10 ? null : { from: low, to: high }, outside: n >= 10 && (value < low || value > high), said: n < 10 ? `${n} flights before this one.` : `Usual is ${low} to ${high}.`,
 }));
 export const STRIP: Omit<UsualStripProps, 'rows'> = { signs: { usual: 'your usual', flight: 'this flight' } };
+/** A narrow usual with this flight on it, and just outside of it at either side, in the middle of the strip and at its ends. */
+export const narrowRows: UsualRow[] = ([['on it', 50, 50], ['a little more', 51, 50], ['a little less', 49, 50], ['at the lower end', 1, 0], ['at the upper end', 99, 100]] as const).map(([name, value, at]) => ({
+  id: name, name, figure: `${value} min`, value, before: [0, 100, ...Array<number>(18).fill(at)], usual: { from: at, to: at }, outside: value !== at, said: `Usual is ${at}.`,
+}));
 export const FEW_NOTE = 'Your usual shows after 10 flights on this type. 3 so far.';
 
 export const COUNTS: TwoCountsProps = { groups: [{ id: 'late', name: 'Started down more than 2 min late', count: 31, of: 63 }, { id: 'rest', name: 'All others', count: 99, of: 116 }], word: 'of', counted: 'Stable at 1,000 ft' };
@@ -42,4 +48,17 @@ export const LANDINGS = PLACES.map(([past, side, g], i) => landing(i, past, side
 export const RUNWAY: Omit<RunwayViewProps, 'landings'> = {
   label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:' }, head: ['Flight', 'Place', 'Touchdown'],
   signs: { newest: 'newest', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded' }, empty: 'No landing has a place on its runway.',
+};
+/** 300 of them, many on one place. */
+export const MANY = Array.from({ length: 300 }, (_, i): RunwayLanding => ({ ...landing(i, 900 + ((i * 37) % 23) * 70, ((i * 11) % 9) * 10 - 40, 1.1 + ((i * 7) % 12) / 20), name: `${(i % 28) + 1} Dec, XEXB to XEXA` }));
+
+const GATE_DAYS = Array.from({ length: 20 }, (_, i) => ({ id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA` }));
+const gates = (not: number[], none: number[]): Gate[] => GATE_DAYS.map((_, i) => (not.includes(i) ? 'not' : none.includes(i) ? 'none' : 'yes'));
+export const GATES: Omit<GateDotsProps, 'pick'> = {
+  label: ([high]) => `Stable at 1,000 ft on ${high.stable} of ${high.of}`, flights: GATE_DAYS, rows: [{ id: 'high', name: '1,000 ft', short: '1,000', values: gates([2, 7, 14], [11]) }, { id: 'low', name: '500 ft', short: '500', values: gates([14], [11]) }],
+  head: 'Flight', words: { yes: 'stable', not: 'not yet', none: 'not recorded' }, newest: 'newest', empty: 'Your first approach shows here.',
+};
+export const HOURS: Extract<BarsProps, { columns: unknown }> = {
+  label: 'Flights by local hour of the start', head: ['Hour', 'Flights'], bar: 'an hour',
+  columns: [0, 0, 1, 1, 2, 3, 6, 9, 8, 4, 2].map((n, i) => ({ id: `h${i}`, name: `${12 + i} to ${13 + i} o'clock`, foot: `${12 + i}`, over: n ? `${n}` : undefined, value: n, figure: n === 1 ? '1 flight' : `${n || 'no'} flights` })),
 };

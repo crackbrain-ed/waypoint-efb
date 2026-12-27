@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h, draw, part } from '../../testing/ui.ts';
-import { FEW_NOTE, STRIP, usualRows } from '../gallery/measures.ts';
+import { FEW_NOTE, narrowRows, STRIP, usualRows } from '../gallery/measures.ts';
 import type { UsualRow } from './UsualStrip.tsx';
 
 const UsualStrip = await part('data/UsualStrip');
@@ -45,4 +45,17 @@ test('risk 2: all values equal, one value, none and one that can\'t be told draw
   assert.deepEqual([count(unknown, 'flight'), count(unknown, 'tick')], [0, 1]);
   for (const place of [alike, unknown]) assert.doesNotMatch(place.innerHTML, /NaN|Infinity/);
   assert.equal(show([]).querySelectorAll('li').length, 0);
+});
+
+test('a narrow usual that is drawn wider never covers a mark just outside of it, and still lies under one that is in it', () => {
+  for (const row of narrowRows) {
+    const place = show([row]), [low, high] = ends(place, 'usual'), [mark] = ends(place, 'flight'), way = Math.sign(row.value! - row.usual!.from);
+    assert.ok(Math.abs(high - low - 6) < 0.01 && low >= 0 && high <= 100 && mark >= 0 && mark <= 100, row.name);
+    if (way === 0) assert.ok(low < mark && mark < high, row.name);
+    else assert.ok((way > 0 ? mark - high : low - mark) >= 2.99, `${row.name}: ${low} to ${high}, the mark at ${mark}`);
+  }
+  // Far enough away nothing moves, and with too few values for a usual the mark stays in its place.
+  const far = show([{ ...narrowRows[0], value: 60 }]);
+  assert.deepEqual([ends(far, 'usual'), ends(far, 'flight')[0]], [[47, 53], 59.6]);
+  assert.equal(ends(show([{ ...narrowRows[3], before: [0, 0, 100] }]), 'flight')[0], 2.96);
 });

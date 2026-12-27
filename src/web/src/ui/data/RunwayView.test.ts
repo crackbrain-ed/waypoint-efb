@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
-import { landing, LANDINGS, RUNWAY } from '../gallery/measures.ts';
+import { act, createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
+import { landing, LANDINGS, MANY, RUNWAY } from '../gallery/measures.ts';
 import type { RunwayLanding } from './RunwayView.tsx';
 
 const RunwayView = await part('data/RunwayView');
@@ -97,4 +97,60 @@ test('risk 2: all on one place, one landing and none draw without a fault, and t
   const { place, again } = show(LANDINGS), first = drawingOf(place);
   again(h(RunwayView, { ...RUNWAY, landings: [...LANDINGS] }));
   assert.ok(drawingOf(place) === first);
+});
+
+/** A runway to pick from, 1,160 px wide, that keeps what was picked and opened. */
+function picking(landings: readonly RunwayLanding[], first: string) {
+  let value = first;
+  const opened: string[] = [], at = () => h(RunwayView, { ...RUNWAY, landings, pick: { value, press: 'example', onPick: (id: string) => { value = id; again(at()); }, onOpen: (id: string) => opened.push(id), open: { text: 'Open this flight', press: 'example.open' } } });
+  const { place, find, again } = draw(at()), chart = place.querySelector('[role="slider"]');
+  if (chart) chart.getBoundingClientRect = () => ({ left: 0, top: 0, width: 700, height: 146 }) as DOMRect;
+  const send = (type: string, x: number, y: number) => act(() => { chart!.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y }), { pointerType: 'touch' })); });
+  const key = (name: string) => act(() => { chart!.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
+  return { place, find, key, press: (x: number, y: number) => { send('pointerdown', x, y); send('pointerup', x, y); send('click', x, y); }, now: () => value, opened, ring: () => { const [one, ...more] = all(place, '.wl-runway-view__newest'); assert.equal(more.length, 0); return { x: num(one, 'cx'), y: num(one, 'cy') }; } };
+}
+
+test('risk 1: each of 300 landings is reached by the arrow keys, and a press takes the nearest', () => {
+  const { key, now, press, ring, place } = picking(MANY, 'f299'), seen = new Set([now()]);
+  for (let i = 0; i < 299; i++) { key('ArrowLeft'); seen.add(now()); }
+  assert.deepEqual([seen.size, now()], [300, 'f0']);
+  key('End');
+  assert.equal(now(), 'f299');
+  const spots = dots(place);
+  for (const [x, y] of [[0, 0], [150, 40], [203, 61], [260, 100], [699, 145]]) {
+    press(x, y);
+    const least = Math.min(...spots.map((s) => Math.hypot(s.x - x, s.y - y))), got = ring();
+    assert.ok(Math.abs(Math.hypot(got.x - x, got.y - y) - least) < 0.01, `${x}, ${y}`);
+  }
+});
+
+test('the line goes from the newest landing to the picked one, which lies on top, and the newest stays the largest', () => {
+  const { place, key, ring, find } = picking(LANDINGS, 'gone'), last = dots(place).at(-1)!;
+  assert.deepEqual([ring().x, last.newest, signs(place)[0]], [last.x, true, 'newest'], 'the newest is picked at first');
+  key('ArrowLeft');
+  const [top, newest] = [dots(place).at(-1)!, all(place, '.wl-chart__dot[data-newest]')];
+  assert.deepEqual([ring(), newest.length, num(newest[0], 'r')], [{ x: top.x, y: top.y }, 1, 5]);
+  assert.ok(!top.newest);
+  assert.equal(place.querySelector('.wl-chart__key .wl-runway-view__newest'), null, 'the line is not the sign of the newest');
+  assert.equal(find('[role="status"]').textContent, `${LANDINGS.at(-2)!.name}: ${LANDINGS.at(-2)!.place}, ${LANDINGS.at(-2)!.figure}.`);
+});
+
+test('a second press on a landing opens it, one on the empty runway beside it does not, and of two on one place the later is taken', () => {
+  const two = [landing(0, 1500, 0, 1.2), landing(1, 1500, 0, 1.2), landing(2, 4000, 0, 1.2)], { press, now, opened, ring } = picking(two, 'f2'), far = ring();
+  press(200, 56);
+  assert.equal(now(), 'f1');
+  const near = ring();
+  press(near.x + 60, near.y);
+  press(near.x + 60, near.y);
+  assert.deepEqual([now(), opened], ['f1', []]);
+  press(near.x + 5, near.y);
+  assert.deepEqual(opened, ['f1']);
+  press(far.x, far.y);
+  assert.deepEqual([now(), opened], ['f2', ['f1']]);
+});
+
+test('one landing alone, or one beside those without a place, is not picked and keeps its line', () => {
+  const { place, ring } = picking([landing(0, null, null, 1.2), landing(1, 1500, 0, 1.2)], 'f1');
+  assert.ok(ring().x > 0);
+  assert.deepEqual([place.querySelector('[role="slider"]'), place.querySelector('.wl-chart__on')], [null, null]);
 });

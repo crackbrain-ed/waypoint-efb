@@ -222,3 +222,64 @@ test('a press beside the plot, on the words there, chooses the nearest and opens
     assert.deepEqual(now(), ['a', '']);
   });
 });
+
+/** Three days where only a press chooses, each 80 px wide behind 60 px of words. */
+function onlyPressed(more = {}) {
+  let value = 'c';
+  const opened: string[] = [], of = ({ days }: Data) => days.map((d) => ({ id: d.id, name: d.name, said: `${d.name} is chosen.` })), edges = () => ({ left: 60 });
+  const at = () => h(Chart, frame({ edges, height: () => 20, signs: [{ kind: 'in', text: 'a day' }], pick: { of, value, press: 'example', pressed: true, open: { text: 'Open this flight', press: 'example.open' }, onPick: (id: string) => { value = id; again(at()); }, onOpen: (id: string) => opened.push(id), ...more } }));
+  const { find, place, again } = draw(at()), chart = find('[role="slider"]');
+  chart.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300 }) as DOMRect;
+  const tell = (type: string, x: number, pointerType = 'mouse', buttons = 0) => act(() => { chart.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: x, buttons }), { pointerType })); });
+  const press = (x: number, pointerType?: string) => { tell('pointerdown', x, pointerType, 1); tell('pointerup', x, pointerType); tell('click', x, pointerType); };
+  return { chart, find, place, tell, press, now: () => [value, opened.join()] };
+}
+
+test('where only a press chooses, the mouse on its way does nothing, and the second press on a point opens it for the mouse and the finger', async () => {
+  await wide(300, () => {
+    for (const pointer of ['mouse', 'touch']) {
+      const { tell, press, now } = onlyPressed();
+      tell('pointermove', 100, 'mouse');
+      assert.deepEqual(now(), ['c', '']);
+      press(260, pointer);
+      assert.deepEqual(now(), ['c', ''], 'chosen from the start: the first press opens nothing');
+      press(100, pointer);
+      assert.deepEqual(now(), ['a', '']);
+      press(100, pointer);
+      assert.deepEqual(now(), ['a', 'a']);
+      // Held down it goes along.
+      tell('pointerdown', 100, 'mouse', 1);
+      tell('pointermove', 180, 'mouse', 1);
+      assert.deepEqual(now(), ['b', 'a']);
+    }
+  });
+});
+
+test('one stop for the keyboard: all arrows, Home and End move, the words are read out, and the way on stands under the drawing', () => {
+  const { chart, find, place, now } = onlyPressed(), said = () => find('.wl-chart__on [role="status"]').textContent;
+  assert.equal(place.querySelectorAll('[tabindex="0"]').length, 1);
+  for (const [name, wanted] of [['ArrowDown', 'b'], ['ArrowLeft', 'a'], ['ArrowUp', 'b'], ['ArrowRight', 'c'], ['Home', 'a'], ['End', 'c'], ['PageUp', 'c']]) {
+    key(chart, name);
+    assert.equal(now()[0], wanted, name);
+  }
+  assert.deepEqual([said(), chart.getAttribute('aria-valuetext'), place.querySelectorAll('[role="status"]').length], ['3 Nov is chosen.', '3 Nov', 1]);
+  assert.ok(chart.nextElementSibling === find('.wl-chart__on'), 'right under the drawing, before the key');
+  const way = find('[data-press="example.open"]');
+  assert.equal(way.textContent, 'Open this flight');
+  act(() => { way.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+  key(chart, 'Enter');
+  assert.deepEqual(now(), ['c', 'c,c']);
+});
+
+test('a page puts its own way on under the drawing, for the one that is chosen', () => {
+  const { chart, find, place } = onlyPressed({ open: undefined, onOpen: undefined, way: (id: string) => h('a', { href: '#' }, `the flights of ${id}`) });
+  key(chart, 'Home');
+  assert.deepEqual([find('.wl-chart__on a').textContent, place.querySelector('.wl-chart__on button')], ['the flights of a', null]);
+});
+
+test('a drawing to pick from is never lower than a finger needs, and a choice it does not show gives way to the newest', () => {
+  assert.equal((onlyPressed().find('svg.wl-chart') as HTMLElement).style.height, '44px');
+  const { find } = onlyPressed({ value: 'gone' });
+  assert.deepEqual([find('[role="status"]').textContent, find('[role="slider"]').getAttribute('aria-valuenow')], ['3 Nov is chosen.', '3']);
+  assert.equal((draw(h(Chart, frame({ height: () => 20 }))).find('svg.wl-chart') as HTMLElement).style.height, '20px');
+});
