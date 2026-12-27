@@ -109,59 +109,7 @@
      }
     }
    },
-   "goes": {
-    "groups": [
-     {
-      "id": "late",
-      "name": "Started down more than 2 min late",
-      "count": 31,
-      "of": 63
-     },
-     {
-      "id": "notLate",
-      "name": "All others",
-      "count": 99,
-      "of": 116
-     }
-    ]
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
-   "sub": "Your last 20 approaches on one axis. Where your usual gets narrow early, you are settled early.",
+   "sub": "Your last 21 approaches on one axis. Where your usual gets narrow early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded",
    "how": {
     "title": "Your approach",
@@ -173,7 +121,7 @@
     }
    },
    "depth": {
-    "label": "Height against a geometric 3 degree path. 19 of 20 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Behind it your usual, 19 approaches. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
+    "label": "Height against a geometric 3 degree path. 20 of 21 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Behind it your usual, 20 approaches. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
       "nm": 3,
@@ -196,9 +144,9 @@
     },
     "signs": {
      "newest": "tonight",
-     "before": "your 19 before",
+     "before": "your 20 before",
      "band": {
-      "key": "your usual, 19 approaches",
+      "key": "your usual, 20 approaches",
       "far": "the edge of your usual"
      },
      "zone": "settled",
@@ -210,12 +158,12 @@
      {
       "icon": "stage-approach",
       "name": "Path.",
-      "text": "Within 60 ft from 4 NM on 19 of 20."
+      "text": "Within 60 ft from 4 NM on 20 of 21."
      },
      {
       "icon": "arrow-down",
       "name": "Gear down.",
-      "text": "Tonight at 7.5 NM, usually at 6.5 NM."
+      "text": "Tonight at 7.5 NM, usually at 6.6 NM."
      },
      {
       "icon": "gauge",
@@ -225,14 +173,68 @@
      {
       "icon": "target",
       "name": "Speed.",
-      "text": "Usually settled by 5.5 NM. Tonight by 3.5 NM."
+      "text": "Usually settled by 5.3 NM. Tonight by 3.5 NM."
      }
     ]
    },
-   "out": [
-    "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-    "At 500 ft all was inside."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "groups": [
+      {
+       "id": "late",
+       "name": "Started down more than 2 min late",
+       "count": 31,
+       "of": 63
+      },
+      {
+       "id": "notLate",
+       "name": "All others",
+       "count": 99,
+       "of": 116
+      }
+     ]
+    },
+    "habit": {
+     "title": "First 10 and last 10 flights",
+     "signs": [
+      {
+       "kind": "before",
+       "text": "first 10 flights"
+      },
+      {
+       "kind": "newest",
+       "text": "last 10"
+      },
+      {
+       "kind": "band",
+       "text": "your aim"
+      }
+     ],
+     "row": {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 6 over your first 10 flights, 8 of 10 over your last 10.",
+      "last": 80,
+      "first": 60,
+      "before": "Stable by 1,000 ft",
+      "value": "8 of 10",
+      "after": ", was 6",
+      "word": "In your aim"
+     }
+    }
+   },
    "gates": {
     "title": "Gates, last 20",
     "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",
@@ -429,58 +431,6 @@
      }
     }
    },
-   "goes": {
-    "groups": [
-     {
-      "id": "late",
-      "name": "Started down more than 2 min late",
-      "count": 31,
-      "of": 63
-     },
-     {
-      "id": "notLate",
-      "name": "All others",
-      "count": 99,
-      "of": 116
-     }
-    ]
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
    "sub": "Your last 10 approaches on one axis. Where the lines meet early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded",
    "how": {
@@ -542,10 +492,64 @@
      }
     ]
    },
-   "out": [
-    "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-    "At 500 ft all was inside."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "groups": [
+      {
+       "id": "late",
+       "name": "Started down more than 2 min late",
+       "count": 31,
+       "of": 63
+      },
+      {
+       "id": "notLate",
+       "name": "All others",
+       "count": 99,
+       "of": 116
+      }
+     ]
+    },
+    "habit": {
+     "title": "First 10 and last 10 flights",
+     "signs": [
+      {
+       "kind": "before",
+       "text": "first 10 flights"
+      },
+      {
+       "kind": "newest",
+       "text": "last 10"
+      },
+      {
+       "kind": "band",
+       "text": "your aim"
+      }
+     ],
+     "row": {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 6 over your first 10 flights, 8 of 10 over your last 10.",
+      "last": 80,
+      "first": 60,
+      "before": "Stable by 1,000 ft",
+      "value": "8 of 10",
+      "after": ", was 6",
+      "word": "In your aim"
+     }
+    }
+   },
    "gates": {
     "title": "Gates, last 20",
     "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",
@@ -742,45 +746,6 @@
      }
     }
    },
-   "goes": {
-    "waits": "After 8 flights that started down more than 2 min late. 3 so far."
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 7"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
    "sub": "Your last 4 approaches on one axis. Where the lines meet early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway · 1 flight left out: no approach was recorded",
    "how": {
@@ -829,10 +794,45 @@
      }
     ]
    },
-   "out": [
-    "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-    "At 500 ft all was inside."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "waits": "After 8 flights that started down more than 2 min late. 3 so far."
+    },
+    "habit": {
+     "title": "Last 7 flights",
+     "signs": [
+      {
+       "kind": "newest",
+       "text": "last 7"
+      },
+      {
+       "kind": "band",
+       "text": "your aim"
+      }
+     ],
+     "row": {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 5 of 7 over your last 7.",
+      "last": 71.42857142857143,
+      "before": "Stable by 1,000 ft",
+      "value": "5 of 7",
+      "after": ""
+     }
+    }
+   },
    "gates": {
     "title": "Gates, last 7",
     "say": "5 of 7 stable by 1,000 ft. Not stable at 500 ft and landed all the same: 1 of 7. Gone around: 1 of 7.",
@@ -938,45 +938,6 @@
      }
     }
    },
-   "goes": {
-    "waits": "After 8 flights that started down more than 2 min late. 1 so far."
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "your flight"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
    "sub": "One approach so far. The next ones are drawn over it.",
    "line": "XTWN · from 10 NM to the runway",
    "how": {
@@ -1038,10 +999,16 @@
      }
     ]
    },
-   "out": [
-    "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-    "At 500 ft all was inside."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "waits": "After 8 flights that started down more than 2 min late. 1 so far."
+    },
+    "habit": null
+   },
    "gates": {
     "title": "Gates",
     "say": "0 of 1 stable by 1,000 ft. Not stable at 500 ft and landed all the same: none of 1. Gone around: none of 1.",
@@ -1105,45 +1072,6 @@
      }
     }
    },
-   "goes": {
-    "waits": "Your older flights are still being worked out."
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
    "sub": "One approach so far. The next ones are drawn over it.",
    "line": "XTWN · from 10 NM to the runway",
    "how": {
@@ -1183,10 +1111,45 @@
     },
     "reads": []
    },
-   "out": [
-    "At 1,000 ft nothing was recorded.",
-    "At 500 ft nothing was recorded."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft nothing was recorded.",
+     "At 500 ft nothing was recorded."
+    ],
+    "goes": {
+     "waits": "Your older flights are still being worked out."
+    },
+    "habit": {
+     "title": "Last 10 flights",
+     "signs": [
+      {
+       "kind": "newest",
+       "text": "last 10"
+      },
+      {
+       "kind": "band",
+       "text": "your aim"
+      }
+     ],
+     "row": {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 6 of 10 over your last 10.",
+      "last": 60,
+      "before": "Stable by 1,000 ft",
+      "value": "6 of 10",
+      "after": ""
+     }
+    }
+   },
    "gates": {
     "title": "Gates, last 20",
     "say": "11 of 16 stable by 1,000 ft. 4 not recorded. Not stable at 500 ft and landed all the same: 4 of 16. Gone around: 2 of 20.",
@@ -1383,45 +1346,6 @@
      }
     }
    },
-   "goes": {
-    "waits": "After 8 flights that started down more than 2 min late. 1 so far."
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 3"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
    "sub": null,
    "line": "from 10 NM to the runway",
    "how": {
@@ -1434,10 +1358,16 @@
     }
    },
    "none": "Your approaches show here after your first landing. 2 flights without a recorded approach.",
-   "out": [
-    "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-    "At 500 ft all was inside."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "waits": "After 8 flights that started down more than 2 min late. 1 so far."
+    },
+    "habit": null
+   },
    "gates": {
     "title": "Gates, last 3",
     "say": "2 of 3 stable by 1,000 ft. Not stable at 500 ft and landed all the same: none of 3. Gone around: none of 3.",
@@ -1500,6 +1430,206 @@
     }
    }
   },
+  "waits": {
+   "frame": {
+    "question": "Am I stable at 1,000 ft?",
+    "title": "Your older flights are being worked out: 12 flights to go.",
+    "how": {
+     "title": "Am I stable at 1,000 ft?",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    }
+   },
+   "sub": "Your last 10 approaches on one axis. Where the lines meet early, you are settled early.",
+   "line": "XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "stale": false
+    }
+   },
+   "depth": {
+    "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
+    "height": {
+     "say": {
+      "nm": 3,
+      "text": "about 50 ft above"
+     },
+     "why": "Not drawn for tonight: no height was recorded."
+    },
+    "speed": {
+     "why": "Not drawn for tonight: no speed was recorded."
+    },
+    "config": {
+     "flaps": "flaps",
+     "gear": "gear",
+     "gearDown": "gear down",
+     "usual": null,
+     "why": []
+    },
+    "signs": {
+     "newest": "tonight",
+     "before": "your 9 before",
+     "zone": "settled",
+     "gate": "gate",
+     "gear": "gear down",
+     "usual": "your usual landing flaps"
+    },
+    "reads": [
+     {
+      "icon": "stage-approach",
+      "name": "Path.",
+      "text": "Within 60 ft from 4 NM on 9 of 10."
+     },
+     {
+      "icon": "arrow-down",
+      "name": "Gear down.",
+      "text": "Tonight at 7.5 NM."
+     },
+     {
+      "icon": "gauge",
+      "name": "Landing flaps.",
+      "text": "Tonight at 3.5 NM."
+     },
+     {
+      "icon": "target",
+      "name": "Speed.",
+      "text": "Tonight settled by 3.5 NM."
+     }
+    ]
+   }
+  },
+  "can't tell": {
+   "frame": {
+    "question": "Am I stable at 1,000 ft?",
+    "title": "Can't tell. Your last flight has no reading of it.",
+    "how": {
+     "title": "Am I stable at 1,000 ft?",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    }
+   },
+   "sub": "Your last 4 approaches on one axis. Where the lines meet early, you are settled early.",
+   "line": "XTWN · from 10 NM to the runway",
+   "how": {
+    "title": "Your approach",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "stale": false
+    }
+   },
+   "depth": {
+    "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
+    "height": {
+     "say": {
+      "nm": 3,
+      "text": "about 50 ft above"
+     },
+     "why": "Not drawn for tonight: no height was recorded."
+    },
+    "speed": {
+     "why": "Not drawn for tonight: the touchdown speed was not recorded."
+    },
+    "config": {
+     "flaps": "flaps",
+     "gear": "gear",
+     "gearDown": "gear down",
+     "usual": null,
+     "why": []
+    },
+    "signs": {
+     "newest": "tonight",
+     "before": "your 3 before",
+     "zone": "settled",
+     "gate": "gate",
+     "gear": "gear down",
+     "usual": "your usual landing flaps"
+    },
+    "reads": [
+     {
+      "icon": "stage-approach",
+      "name": "Path.",
+      "text": "Within 60 ft from 4 NM on 3 of 4."
+     }
+    ]
+   },
+   "gates": {
+    "title": "Gates, last 3",
+    "say": "2 of 2 stable by 1,000 ft. 1 not recorded.",
+    "label": "Gates: stable at 1,000 ft on 2 of 2, stable at 500 ft on 3 of 3",
+    "flights": [
+     {
+      "id": "f2",
+      "name": "27 Dec 2025, XEXB to XEXA",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan, XEXA to XEXC",
+      "said": "stable at 1,000 and 500 ft"
+     },
+     {
+      "id": "f0",
+      "name": "10 Jan, XEXB to XEXA",
+      "said": "1,000 ft not recorded; stable at 500 ft"
+     }
+    ],
+    "rows": [
+     {
+      "id": "1000",
+      "name": "1,000 ft",
+      "short": "1,000",
+      "values": [
+       "yes",
+       "yes",
+       "none"
+      ]
+     },
+     {
+      "id": "500",
+      "name": "500 ft",
+      "short": "500",
+      "values": [
+       "yes",
+       "yes",
+       "yes"
+      ]
+     }
+    ],
+    "head": "Flight",
+    "words": {
+     "yes": "stable",
+     "not": "not yet stable",
+     "none": "not recorded"
+    },
+    "newest": "the last flight",
+    "empty": "Your approaches show here after your first landing.",
+    "how": {
+     "title": "Stable approaches",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   }
+  },
   "reading": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
@@ -1515,58 +1645,6 @@
      }
     }
    },
-   "goes": {
-    "groups": [
-     {
-      "id": "late",
-      "name": "Started down more than 2 min late",
-      "count": 31,
-      "of": 63
-     },
-     {
-      "id": "notLate",
-      "name": "All others",
-      "count": 99,
-      "of": 116
-     }
-    ]
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
    "sub": null,
    "line": "from 10 NM to the runway",
    "how": {
@@ -1579,10 +1657,64 @@
     }
    },
    "reading": "Reading your approaches…",
-   "out": [
-    "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-    "At 500 ft all was inside."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "groups": [
+      {
+       "id": "late",
+       "name": "Started down more than 2 min late",
+       "count": 31,
+       "of": 63
+      },
+      {
+       "id": "notLate",
+       "name": "All others",
+       "count": 99,
+       "of": 116
+      }
+     ]
+    },
+    "habit": {
+     "title": "First 10 and last 10 flights",
+     "signs": [
+      {
+       "kind": "before",
+       "text": "first 10 flights"
+      },
+      {
+       "kind": "newest",
+       "text": "last 10"
+      },
+      {
+       "kind": "band",
+       "text": "your aim"
+      }
+     ],
+     "row": {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 6 over your first 10 flights, 8 of 10 over your last 10.",
+      "last": 80,
+      "first": 60,
+      "before": "Stable by 1,000 ft",
+      "value": "8 of 10",
+      "after": ", was 6",
+      "word": "In your aim"
+     }
+    }
+   },
    "gates": {
     "title": "Gates, last 20",
     "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",
@@ -1779,58 +1911,6 @@
      }
     }
    },
-   "goes": {
-    "groups": [
-     {
-      "id": "late",
-      "name": "Started down more than 2 min late",
-      "count": 31,
-      "of": 63
-     },
-     {
-      "id": "notLate",
-      "name": "All others",
-      "count": 99,
-      "of": 116
-     }
-    ]
-   },
-   "habit": {
-    "title": "First 10 and last 10 flights",
-    "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
-     {
-      "kind": "newest",
-      "text": "last 10"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "approach",
-     "name": "Approach",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 80,
-      "to": 100
-     },
-     "said": "Approach: 7 over your first 10 flights, 7 of 10 over your last 10.",
-     "last": 70,
-     "first": 70,
-     "before": "Stable by 1,000 ft",
-     "value": "7 of 10",
-     "after": ", was 7"
-    },
-    "note": "That can be chance so far."
-   },
    "sub": null,
    "line": "from 10 NM to the runway",
    "how": {
@@ -1843,10 +1923,64 @@
     }
    },
    "unread": "wayPoint can't read the flight file.",
-   "out": [
-    "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
-    "At 500 ft all was inside."
-   ],
+   "told": {
+    "out": [
+     "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
+     "At 500 ft all was inside."
+    ],
+    "goes": {
+     "groups": [
+      {
+       "id": "late",
+       "name": "Started down more than 2 min late",
+       "count": 31,
+       "of": 63
+      },
+      {
+       "id": "notLate",
+       "name": "All others",
+       "count": 99,
+       "of": 116
+      }
+     ]
+    },
+    "habit": {
+     "title": "First 10 and last 10 flights",
+     "signs": [
+      {
+       "kind": "before",
+       "text": "first 10 flights"
+      },
+      {
+       "kind": "newest",
+       "text": "last 10"
+      },
+      {
+       "kind": "band",
+       "text": "your aim"
+      }
+     ],
+     "row": {
+      "id": "approach",
+      "name": "Approach",
+      "scale": {
+       "from": 0,
+       "to": 100
+      },
+      "aim": {
+       "from": 80,
+       "to": 100
+      },
+      "said": "Approach: 6 over your first 10 flights, 8 of 10 over your last 10.",
+      "last": 80,
+      "first": 60,
+      "before": "Stable by 1,000 ft",
+      "value": "8 of 10",
+      "after": ", was 6",
+      "word": "In your aim"
+     }
+    }
+   },
    "gates": {
     "title": "Gates, last 20",
     "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",

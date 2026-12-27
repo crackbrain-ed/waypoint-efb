@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
-import type { Insights, Pair } from '../../state.ts';
+import type { FormRow, Insights, Pair } from '../../state.ts';
 import { approachViews, descentViews, type ApproachCase, type DescentCase } from '../../testing/approachViews.ts';
 import { openApproaches, openDescent } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
@@ -13,18 +13,18 @@ const { chart, gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, 
 const down = await source('/src/stage/insights/descent.ts') as typeof import('../../stage/insights/descent.ts');
 const { goesWith, words: goesWords } = await source('/src/stage/insights/goesWith.ts') as typeof import('../../stage/insights/goesWith.ts');
 const { habitOf } = await source('/src/stage/insights/form.ts') as typeof import('../../stage/insights/form.ts');
-const { pageOf, words: { how } } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
+const { isAnswered, pageOf, words: { how } } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
 
-const besideOf = (view: Insights, id: 'approach' | 'descent', pair: Pair) => ({ frame: pageOf(id === 'approach' ? 'stable' : id, view), goes: goesWith(pair), habit: habitOf(view, id) });
+const frameOf = (view: Insights, id: 'stable' | 'descent') => ({ frame: pageOf(id, view) }), besideOf = (view: Insights, id: 'approach' | 'descent', pair: Pair, form: FormRow) => ({ goes: goesWith(pair), habit: habitOf(view, id, form) });
 function approachOf({ insights, page, approaches }: ApproachCase) {
-  const flown = approaches === 'reading' || 'refused' in approaches ? null : approaches, depth = flown && inDepth(flown, insights.today);
+  const flown = approaches === 'reading' || 'refused' in approaches ? null : approaches, depth = flown && inDepth(flown, insights.today), told = isAnswered(insights, 'stable') ? page : null;
   return {
-    ...besideOf(insights, 'approach', page.descent), ...headOf(flown), how: howApproach(insights), ...(approaches === 'reading' && { reading: readingWords('approaches') }), ...(approaches !== 'reading' && 'refused' in approaches && { unread: approaches.refused }),
-    ...(flown && !depth && { none: noneSay(flown.leftOut) }), ...(depth && { depth }), out: outOf(page, insights), gates: { ...gatesOf(page, insights), how: howGates(insights) },
+    ...frameOf(insights, 'stable'), ...headOf(flown), how: howApproach(insights), ...(approaches === 'reading' && { reading: readingWords('approaches') }), ...(approaches !== 'reading' && 'refused' in approaches && { unread: approaches.refused }),
+    ...(flown && !depth && { none: noneSay(flown.leftOut) }), ...(depth && { depth }), ...(told && { told: { out: outOf(told, insights), ...besideOf(insights, 'approach', told.descent, told.form) } }), ...(page && { gates: { ...gatesOf(page, insights), how: howGates(insights) } }),
   };
 }
-const descentOf = ({ insights, page }: DescentCase) => ({ ...besideOf(insights, 'descent', page.stable), ...down.descentOf(page, insights) });
+const descentOf = ({ insights, page }: DescentCase) => ({ ...frameOf(insights, 'descent'), ...besideOf(insights, 'descent', page.stable, page.form), ...down.descentOf(page, insights) });
 
 const { text, short } = written.step(0), many = (s: string) => s.replace('0', '#'), around = { back: 'Insights', how };
 const drawnAs = <T>(views: Record<string, () => T>, one: (view: T) => object) => Object.fromEntries(Object.entries(views).map(([name, view]) => [name, one(view())]));

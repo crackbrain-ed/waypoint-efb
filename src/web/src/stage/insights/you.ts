@@ -6,7 +6,7 @@ import type { Question } from '../../book.ts';
 import type { Band, Insights, LogRow, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
 import type { NameOf } from '../logbook.ts';
-import { isAnswered } from './answers.ts';
+import { hasPage } from './answers.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
@@ -68,9 +68,9 @@ function landingFigures(view: Insights): Figure[] {
   }, { ...byRate, label: 'Rate, last 10', ...rateFigure, note: rateNote }];
 }
 
-/** Its page stands only while the question has an answer. */
-const touchdown = (view: Insights) => (isAnswered(view, 'landing') ? { asks: { id: 'landing' as const, text: 'All landings' } } : {});
-const approaches = (view: Insights) => (isAnswered(view, 'stable') ? { asks: { id: 'stable' as const, text: 'All approaches' } } : {});
+/** Only while the question has a page. */
+const touchdown = (view: Insights) => (hasPage(view, 'landing') ? { asks: { id: 'landing' as const, text: 'All landings' } } : {});
+const approaches = (view: Insights) => (hasPage(view, 'stable') ? { asks: { id: 'stable' as const, text: 'All approaches' } } : {});
 
 /** The figures under the sentence. Before the first recorded flight only what counts an import is there. */
 export function figuresOf(view: Insights): Figure[] {

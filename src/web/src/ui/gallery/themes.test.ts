@@ -98,7 +98,7 @@ const OWN: Record<string, string[]> = {
   settings: ['PHONE: http://192.168.0.20:48800'],
   behind: ['MOST: 60', 'dark: 0.7', 'light: 0.8'], first: ['AT: 22', 'most: 20'],
   'carried-list': ['LEAD: [data-press="more.value"]:is([data-v="std.off"], [data-v="air.togo"])'],
-  'insights-aircraft': ['wanted: 1'], 'insights-approach': ['usual: 2', 'foot: 2', 'ten: 20', 'less recorded: 8', 'one: 2'],
+  'insights-aircraft': ['wanted: 1'], 'insights-approach': ['usual: 2', 'foot: 2', 'ten: 20', 'waits: 20', "can't tell: 8", 'less recorded: 8', 'one: 2'],
 };
 
 /** The files of page data a scene reads, itself or by a file of the gallery it brings in, and what it or such a file has of its own. */

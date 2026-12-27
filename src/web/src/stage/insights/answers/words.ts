@@ -16,6 +16,9 @@ export interface QuestionWords<Id extends QuestionId> {
   measure: string;
 }
 
+/** Flights on one type before the first ten stand beside the last ten. */
+export const CHANGED_FROM = 60;
+
 export const none = 'No difference worth naming.';
 /** Beside the values of two groups that are apart, but no farther than chance may have them. */
 export const chance = 'That can be chance so far.';

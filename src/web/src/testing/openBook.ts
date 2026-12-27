@@ -5,7 +5,8 @@ import type { AircraftView } from './aircraftViews.ts';
 import { directory, type AirportsCase } from './airportsViews.ts';
 import { openAnswer } from './answerPages.ts';
 import type { ApproachCase, DescentCase } from './approachViews.ts';
-import { act, source } from './dom.ts';
+import { act, source, window } from './dom.ts';
+import { flightCalls, type FlightCase } from './flightViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
 import { load } from './snapshots.ts';
@@ -57,6 +58,15 @@ export async function openApproaches(one: ApproachCase, options: Parameters<type
 /** The page on the start of descent, by its question on Insights. */
 export const openDescent = ({ insights, page }: DescentCase, options: Parameters<typeof openLogbook>[2] = {}) =>
   openAnswer({ insights, id: 'descent', page: 'there' }, { answerPage: pageWith(insights.answers.answers.find((a) => a.id === 'descent')!, page), ...options }, answerParts.filter((e) => e.id === 'descent'));
+
+/** The page of a flight, by its address: the Logbook opens on it. */
+export async function openFlight(one: FlightCase, options: Parameters<typeof openLogbook>[2] = {}) {
+  window.history.replaceState(null, '', `/?p=logbook&tab=Flights&flight=${one.id}`);
+  const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...flightCalls(one), ...options }, true), { page } = line;
+  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#flight').length;) await settle();
+  await settle();
+  return line;
+}
 
 /** The Logbook on Evenings. */
 export const openEvenings = (insights: Insights, options: Parameters<typeof openLogbook>[2] = {}) => openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, 'Evenings', options);

@@ -1,5 +1,5 @@
 // The words of the Insights pages. A value that can't be told says so; nothing is compared with anyone else.
-import type { CaughtItem, Figure, GoalChoice, Insights, InsightMilestone, MuteTopic, StableShare } from './state.ts';
+import type { CaughtItem, Figure, Insights, InsightMilestone, MuteTopic, StableShare } from './state.ts';
 import { formatNumber, shortDate } from './wire/format.ts';
 
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -50,16 +50,6 @@ export function rateTrend(last: number | null, first: number | null): string | n
   if (last === null || first === null) return null;
   const word = Math.abs(last - first) < 10 ? 'stayed about the same' : last < first ? 'came down' : 'rose';
   return `it was ${formatNumber(Math.round(first))} over your first 10, so it ${word}`;
-}
-
-export function goalName(goal: GoalChoice): string {
-  if (goal.id === 'stable') return 'Stable by 1,000 ft';
-  if (goal.id === 'touchdown') return 'Soft or good touchdown';
-  if (goal.id === 'rate') return `Landing rate ${goal.from} to ${goal.to} ft/min`;
-  if (goal.id === 'descent') return 'Top of descent within 2 min of plan';
-  if (goal.id === 'threshold') return 'Touchdown up to 2,500 ft past the threshold';
-  if (goal.id === 'centreline') return 'Touchdown within 20 ft of the centreline';
-  return 'Off blocks within 45 min of Dispatch';
 }
 
 export interface MilestoneText { icon: string; name: string; when: string }

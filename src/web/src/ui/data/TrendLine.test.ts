@@ -196,3 +196,11 @@ test('both ends of the band stand at their value, also where the scale did not r
     assert.ok(num(rect, 'y') >= 0 && num(rect, 'y') + num(rect, 'height') <= 220, 'it stays in the drawing');
   }
 });
+
+test('points alone with a way on: the chosen flight is its whole column, a sign of its own is kept, and the figure is said once', () => {
+  const points = landings.map((p, i) => (i === 4 ? { ...p, sign: 'before' } : p)), { place, find } = drawn(points, 'f4', { form: 'dots', open: { text: 'Open this flight', press: 'example.open' }, onOpen: () => {}, signs: { in: 'met', out: 'missed', before: 'not known' } });
+  const at = num(place.querySelectorAll('svg.wl-chart .wl-chart__dot')[4], 'cx'), column = find('svg.wl-chart .wl-chart__picked');
+  assert.ok(num(column, 'x') < at && num(column, 'x') + num(column, 'width') > at);
+  assert.ok(num(column, 'height') > 150);
+  assert.deepEqual([place.querySelectorAll('svg.wl-chart .wl-chart__line').length, place.querySelectorAll('svg.wl-chart .wl-chart__word--strong').length, dotsOf(place)[4].sign, keyOf(place)[2]], [0, 0, 'before', 'not known']);
+});

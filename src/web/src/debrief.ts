@@ -120,7 +120,7 @@ export function debriefText(d: Debrief): DebriefText {
     },
     fuel: {
       reason: FUEL_UNPROVEN,
-      measure: told('None', 'Fuel by phase is left out until the reading is proven.', 'no reading'),
+      measure: told('None', 'Fuel by phase is left out: the reading may not be the aircraft\'s own.', 'no reading'),
       planned: plan ? [kg('Block fuel', plan.fuel.blockKg), kg('Trip fuel', plan.fuel.burnKg), kg('Landing fuel', plan.fuel.landingKg)] : [],
     },
     evening,

@@ -4,7 +4,11 @@ import { BookContext } from '../../book.ts';
 
 /** As useState. `name` is one of its own on the page. */
 export function useKept<T>(name: string, first: T): [T, (next: T) => void] {
-  const choices = useContext(BookContext)?.kept.choices, [value, set] = useState<T>(() => (choices?.has(name) ? choices.get(name) as T : first));
+  const choices = useContext(BookContext)?.kept.choices, [value, set] = useState<T>(() => {
+    const kept = choices?.get(name);
+    // After a reload it comes out of the browser's history: only a value of the same kind is taken.
+    return choices?.has(name) && (kept === null || first === null || typeof kept === typeof first) ? kept as T : first;
+  });
   return [value, (next) => { choices?.set(name, next); set(() => next); }];
 }
 

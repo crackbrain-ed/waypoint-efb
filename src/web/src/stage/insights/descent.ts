@@ -14,12 +14,17 @@ export const chart = {
 };
 export const labelOf = (shown: number) => `Start of descent against the plan over your last ${shown} flights with this type`;
 
+/** Judged on the minutes as they are and said in whole ones: one just over the 2 says so. */
+function against(minutes: number): string {
+  const shown = Math.round(minutes);
+  return `${Math.abs(minutes) > NEAR && Math.abs(shown) <= NEAR ? 'just over ' : ''}${lateBy(shown, 'on the plan')}`;
+}
 const whole = (level: number) => (level ? `${level} min flown level on the way down` : 'nothing flown level on the way down');
 function pointOf(flight: DescentOn, today: string) {
-  const { id, minutes, level, stable1000: stable } = flight, name = flightName(flight, today), figure = minutes === null ? 'Not recorded' : lateBy(minutes, 'on the plan');
+  const { id, minutes, level, stable1000: stable } = flight, name = flightName(flight, today), figure = minutes === null ? 'Not recorded' : against(minutes);
   const approach = stable === null ? 'the gate at 1,000 ft not recorded' : `${stable ? '' : 'not '}stable at 1,000 ft`;
   return {
-    id, value: minutes, inBand: stable === true, ...(stable === null && minutes !== null && { unknown: true }), name, figure,
+    id, value: minutes, inBand: stable === true, ...(stable === null && minutes !== null && { sign: 'none' as const }), name, figure,
     said: `${name}: ${minutes === null ? 'start of descent not recorded' : figure}, ${approach}, ${level === null ? 'level time not recorded' : whole(level)}.`,
   };
 }

@@ -2,9 +2,9 @@
 // the words are today's (insightsHome.ts). The landing stands in G with its rate beside it; its aim is the core's too.
 import { untold } from '../../insights.ts';
 import { formLines, type FormLine } from '../../insightsHome.ts';
-import type { Insights } from '../../state.ts';
+import type { FormRow as Tens, Insights } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
-import { chance } from './answers/words.ts';
+import { CHANGED_FROM } from './answers/words.ts';
 
 export interface FormRow {
   id: string; name: string;
@@ -59,22 +59,24 @@ function fuelOf(view: Insights): FormRow {
 
 /** These have the page of their question. */
 const ELSEWHERE = ['approach', 'descent'];
-/** One habit on the page of its question: both ends of the book, and the aim. What a change says is told by nothing here: that takes more flights. */
-export function habitOf(view: Insights, id: 'approach' | 'descent'): { title: string; signs: FormSigns[]; row: FormRow; note: string | null } {
-  const line = formLines(view).find((l) => l.id === id)!, { word: _, quiet: __, ...row } = rowOf(line), { last, first, aim } = row, ten = first !== undefined, types = view.types.length;
+/** One habit on the page of its question, from the flights with its type: the last ten against the aim, and the first ten beside them once there are 60. Null while the core gives no last ten. */
+export function habitOf(view: Insights, id: 'approach' | 'descent', form: Tens): { title: string; signs: FormSigns[]; row: FormRow } | null {
+  const { last10: { value, counted }, told } = form, ten = told >= CHANGED_FROM && form.first10 !== null;
+  if (value === null) return null;
+  const line = formLines({ ...view, home: { ...view.home, form: { ...view.home.form, [id]: { ...form, first10: ten ? form.first10 : null } } } }).find((l) => l.id === id)!;
+  const { word: _, quiet: __, ...row } = rowOf(line), { last, aim } = row;
   return {
-    title: ten ? 'First 10 and last 10 flights' : view.flights === 1 ? 'Against your aim' : `Last ${Math.min(view.flights, 10)} flights`, signs: signsOf(view, [row]),
+    title: ten ? 'First 10 and last 10 flights' : `Last ${counted} flights`, signs: signsOf([row], counted),
     row: { ...row, ...(last !== null && last >= aim.from && last <= aim.to && { word: 'In your aim' }) },
-    note: [ten && chance, types > 1 && 'Counted over all your types.'].filter(Boolean).join(' ') || null,
   };
 }
 
-const signsOf = (view: Insights, rows: readonly FormRow[]): FormSigns[] => [
+const signsOf = (rows: readonly FormRow[], count: number): FormSigns[] => [
   ...(rows.some((r) => r.first !== undefined) ? [{ kind: 'before' as const, text: 'first 10 flights' }] : []),
-  { kind: 'newest', text: view.flights === 1 ? 'your flight' : `last ${Math.min(view.flights, 10)}` }, { kind: 'band', text: 'your aim' },
+  { kind: 'newest', text: count === 1 ? 'your flight' : `last ${count}` }, { kind: 'band', text: 'your aim' },
 ];
 
 export function formOf(view: Insights): Form {
   const rows = [...formLines(view).filter((line) => !ELSEWHERE.includes(line.id)).map((line) => (line.id === 'touchdown' ? landingOf(view, line) : rowOf(line))), fuelOf(view)];
-  return { signs: signsOf(view, rows), rows };
+  return { signs: signsOf(rows, Math.min(view.flights, 10)), rows };
 }

@@ -1710,6 +1710,15 @@
     "first.count": "type=XTRI;down=late",
     "second.count": "type=XTRI;down=notlate"
    }
+  },
+  "form": {
+   "last10": {
+    "value": 7,
+    "counted": 10,
+    "of": 10
+   },
+   "first10": 7,
+   "told": 39
   }
  }
 }

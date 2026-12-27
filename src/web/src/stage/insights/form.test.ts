@@ -45,15 +45,16 @@ test('risk 4: a word that is no praise is quiet', () => {
   assert.deepEqual(words.map((r) => [r.word, r.quiet]), [['Outside your aim', true], ['As usual', true], ['Slower lately', true]]);
 });
 
-test('E5: the approach and the descent stand on their pages with both ends of the book and the aim, and without a word of change', () => {
-  const said = (view: Insights, id: 'approach' | 'descent') => { const { title, row, note } = habitOf(view, id); return [title, row.word, [row.before, row.value].filter(Boolean).join(' ') + row.after, note]; };
-  assert.deepEqual(said(formViews.full(), 'approach'), ['First 10 and last 10 flights', 'In your aim', 'Stable by 1,000 ft 8 of 9, was 6', 'That can be chance so far.']);
-  assert.deepEqual(said(formViews['less good'](), 'descent'), ['First 10 and last 10 flights', undefined, 'Descent 7 min off plan, was 2', 'That can be chance so far.']);
-  assert.deepEqual(said(few(19), 'descent'), ['Last 10 flights', 'In your aim', 'Descent 2 min off plan', null]);
-  assert.deepEqual(said(formViews['not recorded'](), 'approach').slice(1), [undefined, 'Not recorded', null]);
-  const two = formViews.full();
-  two.types.push({ ...two.types[0], key: 'XJET' });
-  assert.equal(habitOf(two, 'approach').note, 'That can be chance so far. Counted over all your types.');
+test('E5: on their pages the approach and the descent are of the type, without a word of change; the first ten stand from 60 flights with it', () => {
+  // What the core counts on the type, and not what Insights has of all types.
+  const view = formViews.full(), form = (value: number | null, counted: number, told: number, first10: number | null = 6) => ({ last10: { value, counted, of: 10 }, first10, told });
+  const said = (id: 'approach' | 'descent', of: ReturnType<typeof form>) => { const habit = habitOf(view, id, of); return habit && [habit.title, habit.signs.length, habit.row.first ?? null, habit.row.word, [habit.row.before, habit.row.value].filter(Boolean).join(' ') + habit.row.after]; };
+  assert.deepEqual(said('approach', form(9, 9, 60)), ['First 10 and last 10 flights', 3, 60, 'In your aim', 'Stable by 1,000 ft 9 of 9, was 6']);
+  assert.match(habitOf(view, 'approach', form(9, 9, 60))!.row.said, /first 10/);
+  assert.deepEqual(said('approach', form(9, 9, 59)), ['Last 9 flights', 2, null, 'In your aim', 'Stable by 1,000 ft 9 of 9']);
+  assert.doesNotMatch(habitOf(view, 'approach', form(9, 9, 59))!.row.said, /first 10|was/);
+  assert.deepEqual(said('descent', form(7, 10, 60, 2)), ['First 10 and last 10 flights', 3, 75, undefined, 'Descent 7 min off plan, was 2']);
+  assert.equal(said('descent', form(null, 4, 4, null)), null);
 });
 
 test('softer is not better: a softer or a harder median inside the aim has the same word, and the aim is judged as it is shown', () => {
@@ -74,6 +75,6 @@ test('what was not recorded says so, has no tape and no word, and is never a zer
 
 test('the landing without a G is its rate and says so; one without a rate is its G and says so', () => {
   assert.equal(said(formViews['not recorded']())[0], 'Touchdown | In your band | Landing 185 ft/min, was 240. G not recorded');
-  assert.equal(said(formViews['no goal']())[0], 'Touchdown | In your aim | Landing 1.50 G, was 1.46. Landing rate not recorded');
-  assert.match(formOf(formViews['no goal']()).rows[0].said, /1\.46 over your first 10 flights, 1\.50 G over your last 7\. 3 without a value\./);
+  assert.equal(said(formViews['no rate']())[0], 'Touchdown | In your aim | Landing 1.50 G, was 1.46. Landing rate not recorded');
+  assert.match(formOf(formViews['no rate']()).rows[0].said, /1\.46 over your first 10 flights, 1\.50 G over your last 7\. 3 without a value\./);
 });

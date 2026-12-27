@@ -11,10 +11,10 @@ export interface HomeEntry extends Part<TabProps> {
   shown?: (view: Insights) => boolean;
 }
 
-/** Two of them share a row: seven columns of twelve and five. "Your flights answer" and the next flight have a whole one, and on a narrow page each has. */
-export const homeOrder: readonly { id: HomeId; wide: boolean | 'all' }[] = [
-  { id: 'answers', wide: 'all' },
-  { id: 'last20', wide: true }, { id: 'form', wide: false }, { id: 'focus', wide: false }, { id: 'go', wide: 'all' }, { id: 'rhythm', wide: false },
+/** One has a row to itself, or two share it: seven columns of twelve and five. On a narrow page each has its own. */
+export const homeOrder: readonly { id: HomeId; width: 'all' | 'wide' | 'narrow' }[] = [
+  { id: 'focus', width: 'all' }, { id: 'go', width: 'all' }, { id: 'answers', width: 'all' },
+  { id: 'last20', width: 'wide' }, { id: 'form', width: 'narrow' }, { id: 'rhythm', width: 'narrow' },
 ];
 const all: readonly HomeEntry[] = gathered(import.meta.glob<{ default: HomeEntry }>('./homeParts/*.ts', { eager: true }));
 export const homeFor = (id: HomeId): HomeEntry | undefined => all.find((e) => e.id === id);

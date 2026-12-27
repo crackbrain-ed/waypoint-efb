@@ -1,6 +1,6 @@
 // What the pages of the approach and of the start of descent are drawn from in their tests, their scenes and the check of the maps: invented
 // approaches, each of one of the last 20 flights, and what the core gives the two pages of them.
-import type { ApproachesView, CheckId, DescentOn, DescentPage, FlownApproach, Gate, GatesOn, Insights, LogRow, Pair, StablePage } from '../state.ts';
+import type { Answer, ApproachesView, CheckId, DescentOn, DescentPage, FlownApproach, FormRow, Gate, GatesOn, Insights, LogRow, Pair, StablePage } from '../state.ts';
 import { flown } from '../ui/gallery/flown.ts';
 import { answer, withOne } from './answerViews.ts';
 import { last20Views } from './last20Views.ts';
@@ -19,16 +19,24 @@ const gate = (feet: number, stable: boolean | null, i: number): Gate => ({
   checks: CHECKS.map((id) => ({ id, ok: stable === null ? null : stable ? true : !OUT[i % 3].includes(id), reason: stable === null ? 'notRecorded' as const : null })),
 });
 const flight = ({ id, date, from, to }: LogRow) => ({ id, date, from, to });
+/** The last ten on the type, null under 5, and the first ten of so many. */
+const formOf = (told: (number | null)[], middle: (values: number[]) => number, count: number, first10: number | null): FormRow => {
+  const last = told.filter((v) => v !== null).slice(0, 10);
+  return { last10: { value: last.length < 5 ? null : middle(last), counted: last.length, of: Math.min(told.length, 10) }, first10: count < 20 ? null : first10, told: count };
+};
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0), half = (values: number[]) => { const v = [...values].sort((a, b) => a - b), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+/** So many flights on the type have been judged in all. */
+const inAll = ({ first, second }: Pair) => first.count + second.count;
 /** Its flights with the oldest first, as the core gives them, and the answer that counts them. */
 function stableOf(view: Insights, descent: Pair): { insights: Insights; page: StablePage } {
   const rows = view.logbook.slice(0, 20), around = (i: number) => i === 3 || i === 11;
   const flights = rows.map((r, i): GatesOn => ({ ...flight(r), gates: [gate(1000, r.stable1000, i), gate(500, r.stable500, i)], goneAround: around(i) })).reverse();
   const judged = rows.filter((r) => r.stable1000 !== null), low = rows.filter((r) => r.stable500 !== null), alone = rows.length < 5;
   const values = { stable: judged.filter((r) => r.stable1000).length, out: rows[0].stable1000 === false ? ['speed'] : [], notAt500: low.filter((r) => !r.stable500).length, known500: low.length, goneAround: rows.filter((_, i) => around(i)).length, knownGoAround: rows.length };
-  return { insights: withOne(view, answer('stable', { type: view.answers.type, count: alone ? 1 : judged.length, of: rows.length, alone, values })), page: { flights, descent } };
+  return { insights: withOne(view, answer('stable', { type: view.answers.type, count: alone ? 1 : judged.length, of: rows.length, alone, values })), page: { flights, descent, form: formOf(rows.map((r) => (r.stable1000 === null ? null : Number(r.stable1000))), sum, inAll(descent), 6) } };
 }
 
-export interface ApproachCase { insights: Insights; page: StablePage; approaches: ApproachesView | 'reading' | { refused: string } }
+export interface ApproachCase { insights: Insights; /** Null while the question waits. */ page: StablePage | null; approaches: ApproachesView | 'reading' | { refused: string } }
 const at = (name: string, leftOut = 0, more: Partial<FlownApproach> = {}, flights: keyof typeof last20Views = 'full', pair = PAIR) => (): ApproachCase => {
   const view = last20Views[flights]();
   // The newest is the one its debrief tells of: the speed was still changing at 1,000 ft.
@@ -37,11 +45,23 @@ const at = (name: string, leftOut = 0, more: Partial<FlownApproach> = {}, flight
   return {
     insights, page, approaches: {
       leftOut, approaches: flown[name].map(({ id: _, points, touchdownSpeedKt }, i): FlownApproach => {
-        const { id, date, from, to, stable1000, stable500 } = insights.logbook[i];
+        // The oldest of 21 is one more than the pages list.
+        const { id, date, from, to, stable1000, stable500 } = insights.logbook[i] ?? { ...insights.logbook[i - 1], id: 'older' };
         return { id, date, from, to, aircraft: 'XTWN', touchdownSpeedKt, stable1000, stable500, flapsReason: null, gearReason: null, points: points.map((p) => ({ ...p })), ...(i === 0 && more) };
       }),
     },
   };
+};
+/** The question has no answer, and the approaches were recorded all the same: older flights are still being worked out, or the last one can't be judged. */
+const without = (more: Partial<Answer>, make: () => ApproachCase, page: boolean) => (): ApproachCase => {
+  const one = make();
+  return { ...one, insights: withOne(one.insights, answer('stable', { type: one.insights.answers.type, count: 0, of: one.insights.logbook.length, values: null, ...more })), page: page ? one.page : null };
+};
+const lastUnjudged = (): ApproachCase => {
+  const one = at('less recorded', 0, {}, 'three', FEW(1, 1))();
+  Object.assign(one.insights.logbook[0], { stable1000: null });
+  one.page!.flights.at(-1)!.gates[0] = gate(1000, null, 0);
+  return one;
 };
 const instead = (approaches: ApproachCase['approaches']) => (): ApproachCase => ({ ...at('usual')(), approaches });
 export const approachViews = {
@@ -51,12 +71,14 @@ export const approachViews = {
   one: at('one', 0, {}, 'one', FEW(1, 0)),
   nothing: at('nothing', 0, { flapsReason: 'gap', gearReason: 'gap' }, 'not recorded', pairOf([0, 0], [0, 0], { waits: true, enough: false })),
   none: at('none', 2, {}, 'three', FEW(1, 2)),
+  waits: without({ state: 'waiting', toGo: 12 }, at('ten', 2), false),
+  "can't tell": without({ state: 'cantTell', reason: 'notRecorded' }, lastUnjudged, true),
   reading: instead('reading'),
   unread: instead({ refused: "wayPoint can't read the flight file." }),
 } satisfies Record<string, () => ApproachCase>;
 
 /** Minutes against the plan and minutes flown level, the newest first. */
-const DOWN = [6, 1, 0, -4, 3, -4, 1, 5, 2, 3, -1, 1, 4, -4, -1, 7, 5, -4, -1, 5], LEVEL = [0, 5, 3, 6, 5, 4, 9, 5, 2, 6, 5, 7, 3, 5, 1, 6, 5, 4, 8, 5];
+const DOWN = [6, 1, 0.4, -4, 3, -4, 1, 5, 2, 3, -1, 1, 4, -4, -1, 7, 5, -4, -1, 2.3], LEVEL = [0, 5, 3, 6, 5, 4, 9, 5, 2, 6, 5, 7, 3, 5, 1, 6, 5, 4, 8, 5];
 export interface DescentCase { insights: Insights; page: DescentPage }
 const down = (flights: number, pair: Pair, change: (flights: DescentOn[]) => void = () => {}) => (): DescentCase => {
   const view = last20Views.full(), rows = view.logbook.slice(0, flights), alone = flights < 5;
@@ -68,11 +90,9 @@ const down = (flights: number, pair: Pair, change: (flights: DescentOn[]) => voi
   const told = newest.flatMap((f) => (f.minutes === null ? [] : [f.minutes])), levels = newest.flatMap((f) => (f.level === null ? [] : [f.level])).sort((a, b) => a - b), late = told.filter((m) => m > 2).length, early = told.filter((m) => m < -2).length;
   const level = { value: alone ? levels[0] ?? null : levels[levels.length >> 1] ?? null, count: alone ? 1 : levels.length, of: flights, toGo: 0 };
   const values = alone ? { minutes: told[0], within: null, late: null, early: null, level } : { minutes: null, within: told.length - late - early, late, early, level };
-  // The two ends of the book, from the same flights: the middle of how far off the plan, whichever way.
-  const off = (of: DescentOn[]) => { const v = of.flatMap((f) => (f.minutes === null ? [] : [Math.abs(f.minutes)])).sort((a, b) => a - b), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
-  const last = Math.min(flights, 10);
-  if (view.home.form) view.home.form.descent = { last10: { value: off(newest.slice(0, 10)), counted: last, of: last }, first10: flights < 20 ? null : off(newest.slice(10)), told: flights };
-  return { insights: withOne(view, answer('descent', { type: view.answers.type, count: alone ? 1 : told.length, of: flights, alone, values })), page: { flights: newest.reverse(), stable: pair } };
+  // The middle of how far off the plan, whichever way.
+  const form = formOf(newest.map((f) => (f.minutes === null ? null : Math.abs(f.minutes))), half, inAll(pair), 3.5);
+  return { insights: withOne(view, answer('descent', { type: view.answers.type, count: alone ? 1 : told.length, of: flights, alone, values })), page: { flights: newest.reverse(), stable: pair, form } };
 };
 export const descentViews = {
   full: down(20, PAIR),

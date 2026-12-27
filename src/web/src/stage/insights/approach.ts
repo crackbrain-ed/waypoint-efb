@@ -1,6 +1,6 @@
 // The last approaches in depth: height and speed on one axis from 10 nm to the runway, the flaps and the gear of the newest, what they show, and
 // the gates with what was out at them. Path, gear and landing flaps are said as today; the speed by a rule of its own. What was not recorded says so and is never a zero.
-import { APPROACH_METHOD, atGate, gatesText, lanes, nm, oneType, speedOf, USUAL_FROM } from '../../approaches.ts';
+import { APPROACH_METHOD, atGate, gatesText, lanes, nm, oneType, pathOf, speedOf, USUAL_FROM, usualOf } from '../../approaches.ts';
 import { dayText, plural, routeText, shareText } from '../../insights.ts';
 import type { ApproachesView, CheckId, FlownApproach, Gate, GatesOn, Insights, PageFlight, StablePage } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
@@ -12,8 +12,8 @@ import { measuredBy } from './measured.ts';
 
 /** Settled is within so many knots of the flight's own touchdown speed. */
 const SETTLED_KT = 10;
-/** So many approaches are read: the newest, and those that make its usual. */
-export const READ = 20;
+/** So many approaches are read: the newest, and the 20 that make its usual. */
+export const READ = 21;
 
 export const words = {
   title: 'Approach in depth', unread: "Couldn't read your approaches.", again: 'Read again', reads: 'What it shows', few: 'Too little was recorded to say.', out: 'What was out', open: 'Open this flight',
@@ -50,11 +50,14 @@ function speedRead([newest, ...before]: FlownApproach[], name: string): string |
   return `Usually settled by ${nm(often)}.${now === null ? '' : now ? ` ${name} by ${nm(now)}.` : ` ${name} not before the runway.`}`;
 }
 
+/** How many approaches before the newest make each band that is drawn, the fewest first. None: all of them are lines. */
+const inBands = (approaches: readonly FlownApproach[]) => [pathOf, speedOf].map((of) => approaches.slice(1).map(of).filter((line) => line.filter((p) => p.value !== null).length > 1)).filter(usualOf).map((lines) => lines.length).sort((a, b) => a - b);
+
 /** The question, its sentence and the line under it, also while the approaches are read. */
 export function headOf(flown: ApproachesView | null): { sub: string | null; line: string } {
   const count = flown?.approaches.length ?? 0, left = flown && count > 0 ? flown.leftOut : 0;
   return {
-    sub: count > 1 ? `Your last ${count} approaches on one axis. Where ${flown!.approaches.length > USUAL_FROM ? 'your usual gets narrow' : 'the lines meet'} early, you are settled early.` : count ? 'One approach so far. The next ones are drawn over it.' : null,
+    sub: count > 1 ? `Your last ${count} approaches on one axis. Where ${inBands(flown!.approaches).length ? 'your usual gets narrow' : 'the lines meet'} early, you are settled early.` : count ? 'One approach so far. The next ones are drawn over it.' : null,
     line: [count ? oneType(flown!.approaches) : null, 'from 10 NM to the runway', left > 0 && `${plural(left, 'flight')} left out: no approach was recorded`].filter(Boolean).join(' · '),
   };
 }
@@ -66,7 +69,7 @@ export function inDepth({ approaches }: ApproachesView, today: string) {
   const [newest] = approaches;
   if (!newest) return null;
   const all = lanes(approaches, today), before = approaches.length - 1, day = all.name === 'Tonight' || all.name === 'Last night' ? all.name.toLowerCase() : all.name;
-  const flown = [approaches.slice(1).filter((a) => a.points.filter((p) => p.heightFt !== null).length > 1), approaches.slice(1).filter((a) => speedOf(a).filter((p) => p.value !== null).length > 1)].map((a) => a.length).filter((n) => n >= USUAL_FROM).sort((a, b) => a - b);
+  const flown = inBands(approaches);
   const usual = flown.length ? `your usual, ${flown[0] === flown.at(-1) ? '' : `${flown[0]} to `}${flown.at(-1)} approaches` : null;
   const speed = speedRead(approaches, all.name), notDrawn = `Not drawn for ${day}`;
   return {

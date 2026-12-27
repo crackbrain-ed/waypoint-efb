@@ -3,10 +3,10 @@
 import type { ApproachPoint, FlownApproach, LogRow, Reason } from './state.ts';
 import { dayName } from './insights.ts';
 import { REASON_WORDS } from './score.ts';
-import { across, atGate, flapsAt, flapSegments, FROM_NM, FT_PER_NM, gearAt, offPath as off, speedOf, USUAL_FROM, type Segment } from './ui/lib/approach.ts';
+import { across, atGate, flapsAt, flapSegments, FROM_NM, FT_PER_NM, gearAt, offPath as off, pathOf, speedOf, USUAL_FROM, usualOf, type Segment } from './ui/lib/approach.ts';
 import { formatNumber } from './wire/format.ts';
 
-export { atGate, flapsAt, flapSegments, gearAt, speedOf, USUAL_FROM };
+export { atGate, flapsAt, flapSegments, gearAt, pathOf, speedOf, USUAL_FROM, usualOf };
 
 /** The lane shows this much above and below the path; within the second figure is settled, from the third distance on. */
 const LANE_FT = 200, SETTLED_FT = 60, SETTLED_FROM_NM = 4;

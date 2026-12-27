@@ -15,9 +15,11 @@ import { beforeGets, beforeViews, FIRST, calledNames, type BeforeView } from './
 import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debriefViews.ts';
 import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
 import { eveningsViews } from './eveningsViews.ts';
+import { flightViews, goneError, type FlightCase } from './flightViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
-import { formViews, newer, REFUSED, sheets } from './formViews.ts';
+import { focusViews, goalViews, newer, REFUSED } from './focusViews.ts';
+import { formViews } from './formViews.ts';
 import type { Modes } from './footViews.ts';
 import { goViews, onFly } from './goViews.ts';
 import { homeViews } from './homeViews.ts';
@@ -124,7 +126,7 @@ const book = (tab: string, { told, insights, history }: LogbookView, held: Parti
   answers: { history, insights: insights === 'reading' ? 'waits' : 'refused' in insights ? { refuse: { error: { code: 'x', message: insights.refused } }, status: 500 } : insights, 'airports/names': namesOf(airports), ...more },
 });
 /** What the core gives the page of a question. */
-const answerPage = (insights: Insights, id: QuestionId, page: object): Record<string, Answer> => ({ 'insights/answer/': { ...answerOf(insights, id), page }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
+const answerPage = (insights: Insights, id: QuestionId, page: object | null): Record<string, Answer> => ({ 'insights/answer/': { ...answerOf(insights, id), page }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
 const flown = (insights: LogbookView['insights']): LogbookView => ({ told: load('vatsim-cruise'), insights, history: historyAt() });
 /** The scene has some of the parts of Insights, by the ids of their headings. */
 const parts = (...ids: string[]) => ({ until: `#${ids[0]}`, hides: `.wl-page-logbook__part > :not(.wl-page-logbook), .wl-page-logbook > :not(:has(${ids.map((id) => `#${id}`).join(', ')}))` });
@@ -238,12 +240,15 @@ export const pageViews: Record<string, Views> = {
   }),
   'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
   'insights-form': {
-    ...each(formViews, (make) => book('Insights', flown(make()), parts('form', 'focus'))),
-    beside: () => book('Insights', flown(formViews.full()), parts('form', 'focus', 'last-20')),
-    ...each(sheets, ({ view, first: goal, band, stale }) => {
-      const pick = (press: string, text: string): Press[] => [`[data-press="${press}"]`, { press: '[role="option"]', text }], now = view();
+    ...each(formViews, (make) => book('Insights', flown(make()), parts('form'))),
+    beside: () => book('Insights', flown(formViews.full()), parts('form', 'last-20')),
+  },
+  'insights-focus': {
+    ...each(focusViews as Record<string, () => ReturnType<typeof focusViews.named>>, (make) => book('Insights', flown(make()), parts('focus'))),
+    ...each(goalViews, ({ view, first: goal, stale }) => {
+      const now = view();
       return { ...book('Insights', flown(now), {
-        ...parts('form', 'focus'), opens: ['[data-press="ins.focus.change"]', ...(goal ? pick('ins.goals.first', 'Landing rate in a band') : []), ...(band ? pick('ins.goals.band', `${band.replace('-', ' to ')} ft/min`) : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: ':is(.wl-popover, .wl-bottom-sheet) .wl-sentence' }] : [])], ...(stale && { anew: true, to: TOP }),
+        until: '[role="tabpanel"] > :not(:empty)', hides: '[data-v="log.waiting"]', presses: ['[data-press="ins.focus.change"]', { wait: '#goal' }, ...(goal ? ['[data-press="ins.goals.first"][value="rate"]'] : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: '.wl-page-insights-focus__form .wl-sentence' }] : [])], ...(stale && { anew: true, to: TOP }),
       }, stale && { 'insights/goals': { refuse: { error: { code: 'coaching-changed', message: REFUSED } }, status: 409 }, insights: { turns: [now, { ...now, coaching: newer(now) }] } }) };
     }),
   },
@@ -253,6 +258,10 @@ export const pageViews: Record<string, Views> = {
     const { insights, approaches, page } = make();
     return book('Approach', flown(insights), { until: '#approach' }, { ...answerPage(insights, 'stable', page), 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });
   }), { foot: ['usual', 'foot'] }),
+  'insights-flight': down(each(flightViews as Record<string, () => FlightCase>, (make) => {
+    const { insights, id, page, debrief: d } = make(), refused = (message: string, code = 'x', status = 500) => ({ refuse: { error: { code, message } }, status });
+    return book(`Flights&flight=${id}`, flown(insights), { until: '#flight' }, { 'insights/flight/': page === 'reading' ? 'waits' : page === 'gone' ? refused(goneError().message, 'no-flight', 404) : 'refused' in page ? refused(page.refused) : page, 'flights/': d ?? refused('x') });
+  }), { below: ['last', { at: '#flight-told', gap: 0 }], foot: ['last', 'foot'], 'older below': ['older', { at: '#flight-told', gap: 0 }] }),
   'insights-you': down({ ...each(youViews, (make) => book('You', flown(make()))), ...each(yearViews, (make) => book('You', flown(make()), { presses: ['[data-press="you.year"]', { wait: '#year' }] })) }, { years: ['no import', { at: '#story', gap: 0 }], 'year foot': ['year', { at: '#year-lines', gap: 0 }], marks: ['full', { at: '#marks', gap: 0 }], charts: ['full', { at: '#hours', gap: 0 }], foot: ['full', { at: '#muted', gap: 0 }] }),
   'insights-aircraft': down(each(aircraftViews as Record<string, () => { insights: ReturnType<typeof aircraftViews.full>['insights']; code?: string }>, (make) => {
     const { insights, code } = make(), row = insights.types.findIndex((t) => t.key === code);

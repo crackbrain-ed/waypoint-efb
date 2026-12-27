@@ -6,8 +6,8 @@ import { approachViews, descentViews } from '../../testing/approachViews.ts';
 import { answerOf, openApproaches as open, openDescent } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
-import { loadDebrief } from '../../testing/snapshots.ts';
 
+const { placeIn } = await source('/src/pages/logbook/tab.ts') as typeof import('./tab.ts');
 const own = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'clientWidth')!;
 after(close);
 afterEach(() => { window.history.replaceState(null, '', '/'); Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', own); });
@@ -58,11 +58,11 @@ test('risk 1: with a touchdown speed the last point is 0; without one there is n
   done();
 });
 
-test('E5 risk 1: from ten approaches before the last one they are the usual band, and fewer are drawn as lines; the core is asked for 20 of the type', async () => {
+test('E5 risk 1: from ten approaches before the last one they are the usual band, and fewer are drawn as lines; the core is asked for 21 of the type', async () => {
   const asked: unknown[][] = [], many = approachViews.usual(), drawn = (page: Page) => [lines(page), page.all('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual').length];
   const { page, end } = await open(many, { approaches: (...of) => { asked.push(of); return answerOf(many)(); } });
-  assert.deepEqual([asked, drawn(page)], [[['XTWN', 20]], [2, 2]]);
-  assert.match(page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*your usual, 19 approaches.*settled.*gate.*gear down.*your usual landing flaps/);
+  assert.deepEqual([asked, drawn(page)], [[['XTWN', 21]], [2, 2]]);
+  assert.match(page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*your usual, 20 approaches.*settled.*gate.*gear down.*your usual landing flaps/);
   assert.match(page.text('[role="tabpanel"]'), /Where your usual gets narrow early, you are settled early\./);
   end();
   const flown = (many.approaches as ApproachesView).approaches;
@@ -75,7 +75,7 @@ test('E5 risk 1: from ten approaches before the last one they are the usual band
 });
 
 test('E5.2: what was out at which gate, for the last flight and for the one that is chosen, and its way on', async () => {
-  const { page, end } = await open(approachViews.usual(), { debrief: async () => loadDebrief('scored') });
+  const flight = (n: number) => approachViews.usual().insights.logbook[n].id, { page, end } = await open(approachViews.usual());
   assert.equal(page.text('[data-v="app.out"]'), 'At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.At 500 ft all was inside.');
   const said = () => page.text('[data-v="app.gates"] [role="status"]');
   assert.equal(said(), '10 Jan, XEXB to XEXA: at 1,000 ft the speed was not steady; stable at 500 ft.');
@@ -86,19 +86,19 @@ test('E5.2: what was out at which gate, for the last flight and for the one that
   assert.match(page.text('[data-v="ans.goes"]'), /^Started down more than 2 min late 31 of 63All others 99 of 116Stable at 1,000 ftCounted on all your flights with this type\. It says what goes together, not why\.$/);
   page.click(page.find('[data-press="app.gates.open"]'));
   await settle();
-  assert.deepEqual(page.asked, ['f3']);
+  assert.equal(new URLSearchParams(window.location.search).get('flight'), flight(3));
   end();
-  const { page: one, end: done } = await open(approachViews.one(), { debrief: async () => loadDebrief('scored') });
+  const { page: one, end: done } = await open(approachViews.one());
   assert.equal(one.all('[data-press="app.gates.pick"]').length, 0);
   assert.match(one.text('[data-v="ans.goes"]'), /^After 8 flights that started down more than 2 min late\. 1 so far\.$/);
   one.click(one.find('[data-press="app.gates.open"]'));
   await settle();
-  assert.deepEqual(one.asked, ['f0']);
+  assert.equal(new URLSearchParams(window.location.search).get('flight'), approachViews.one().insights.logbook[0].id);
   done();
 });
 
 test('E5.3: the start of descent of each flight at its value, the level time, and what was not recorded', async () => {
-  const { page, end } = await openDescent(descentViews.full(), { debrief: async () => loadDebrief('scored') });
+  const { page, end } = await openDescent(descentViews.full());
   assert.equal(page.text('#answer'), 'Within 2 min of the plan on 8 of 20 flights, late on 8.');
   assert.equal(page.text('[data-v="ans.down"] [role="status"]'), '10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down.');
   assert.equal(page.text('[data-v="ans.level"]').replaceAll('0123456789', ''), 'Level on the way down 5 min, middle of 20Longest level 9 minCounted from the start of the descent to 3,000 ft above the touchdown. With a low cruise a level on the way down can count as cruise.');
@@ -107,10 +107,14 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
   assert.match(document.body.textContent!, /ATC can hold you up or send you down early\./);
   page.click(page.find('[data-press="ans.down.open"]'));
   await settle();
-  assert.deepEqual(page.asked, ['f0']);
+  assert.equal(new URLSearchParams(window.location.search).get('flight'), descentViews.full().insights.logbook[0].id);
   end();
   const { page: less, end: done } = await openDescent(descentViews['not recorded']()), dots = less.all('[data-v="ans.down"] svg.wl-chart .wl-chart__dot:not([data-chosen])').slice(0, 20).map((d) => [d.getAttribute('data-sign'), Number(d.getAttribute('cy'))] as const), at = (n: number) => dots[19 - n];
-  const foot = Math.max(...dots.map(([, y]) => y));
+  const foot = Math.max(...dots.map(([, y]) => y)), edge = less.all('[data-v="ans.down"] svg.wl-chart .wl-chart__dot:not([data-chosen])');
+  // Counted late by 2.3 min: it says so, and its dot lies outside of the band of 2 min.
+  const drawn = less.find('[data-v="ans.down"] svg.wl-chart'), band = drawn.querySelector('.wl-trend-line__band, .wl-chart__band')!;
+  assert.ok(Number(edge[0].getAttribute('cy')) < Number(band.getAttribute('y')));
+  assert.match(less.text('[data-v="ans.down"]'), /just over 2 min late/);
   // Without a start of descent it stands under the plot; without the gate at its own value, with the sign of what was not recorded.
   assert.deepEqual([at(2)[0], at(8)[0], at(2)[1], at(8)[1]], ['none', 'none', foot, foot]);
   assert.equal(at(4)[0], 'none');
@@ -123,6 +127,21 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
   assert.equal(one.all('[data-v="ans.down"] svg.wl-chart').length, 0);
   assert.match(one.text('[data-v="ans.down"]'), /6 min late.*Open this flight/);
   last();
+});
+
+test('E5: while the answer waits or can not be told the approaches are drawn, the title says so with the count, and nothing is told as an answer', async () => {
+  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 0], ["can't tell", "Can't tell. Your last flight has no reading of it.", 1]] as const) {
+    const seen: unknown[] = [], { page, end } = await open(approachViews[name](), { seen: async (id) => { seen.push(id); return { id, type: null, at: '' } as never; } });
+    assert.equal(page.text('#answer'), title);
+    assert.deepEqual([lines(page) > 0, page.all('[data-v="app.reads"]').length, page.all('[data-v="app.gates"]').length], [true, 1, gates], name);
+    assert.deepEqual([page.all('[data-v="app.out"], [data-v="ans.goes"], [data-v="ans.habit"]').length, seen], [0, []], name);
+    assert.doesNotMatch(page.text('[role="tabpanel"]'), /\d+ of \d+ stable/);
+    end();
+  }
+  // The address of today, and none of it where nothing was recorded.
+  const { insights } = approachViews.waits(), none = approachViews["can't tell"]().insights;
+  for (const r of none.logbook) Object.assign(r, { stable1000: null, stable500: null, rate: null, g: null });
+  assert.deepEqual([insights, none].map((view) => placeIn(view, { tab: 'home', q: 'stable' }).q ?? null), ['stable', null]);
 });
 
 test('nothing recorded is said, never a zero', async () => {

@@ -19,8 +19,9 @@ interface Drawn {
   sub: string | null; line: string; how: HowFacts;
   reading?: string; unread?: string; none?: string;
   depth?: Pick<ApproachLanesProps, 'label' | 'signs'> & { height: object; speed: object; config: Omit<ApproachLanesProps['config'], 'step'>; reads: { icon: string; name: string; text: string }[] };
-  out: string[]; goes: GoesData; habit: HabitData;
-  gates: Omit<GateDotsProps, 'label' | 'whole' | 'pick'> & { label: string; title: string; say: string; how: HowFacts };
+  /** What stands only while the question has an answer. */
+  told?: { out: string[]; goes: GoesData; habit: HabitData | null };
+  gates?: Omit<GateDotsProps, 'label' | 'whole' | 'pick'> & { label: string; title: string; say: string; how: HowFacts };
 }
 const { frame, measured } = book as unknown as { frame: BookFrame; measured: HowWords };
 const { words, around, goesWords, chart, step, drawn } = data as unknown as {
@@ -37,7 +38,7 @@ export const stillElsewhere = true;
 export const kept = Object.fromEntries(views.filter((v) => v !== 'usual').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 
 export default function Scene({ view = 'usual' }: { view?: string }) {
-  const { frame: around1, sub, line, how, reading, unread, none, depth, gates, out, goes, habit } = drawn[of(view)], newest = gates.flights.at(-1)!, [picked, pick] = useState<string | null>(null);
+  const { frame: around1, sub, line, how, reading, unread, none, depth, gates, told } = drawn[of(view)], newest = gates?.flights.at(-1), [picked, pick] = useState<string | null>(null);
   useLayoutEffect(() => {
     if (view !== 'foot') return;
     // The pictures are taken in one page of many sizes, and a chart takes its height a moment later.
@@ -75,21 +76,25 @@ export default function Scene({ view = 'usual' }: { view?: string }) {
                 <div data-v="app.reads">{depth.reads.length ? <ul>{depth.reads.map((r) => <li className="wl-page-insights__read" key={r.name}><Icon name={r.icon} /><span><b>{r.name}</b> {r.text}</span></li>)}</ul> : <p className="wl-page-logbook__quiet">{words.few}</p>}</div>
               </section>
             )}
-            <section className="wl-page-insights__section" aria-labelledby="approach-out">
-              <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-out">{words.out}</h2></div>
-              <div data-v="app.out">{out.map((text) => <p key={text}>{text}</p>)}</div>
-            </section>
-            <GoesPart found={goes} words={goesWords} />
+            {told && (
+              <>
+                <section className="wl-page-insights__section" aria-labelledby="approach-out">
+                  <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-out">{words.out}</h2></div>
+                  <div data-v="app.out">{told.out.map((text) => <p key={text}>{text}</p>)}</div>
+                </section>
+                <GoesPart found={told.goes} words={goesWords} />
+              </>
+            )}
           </div>
-          <section className="wl-page-insights__section wl-page-logbook__wide" aria-labelledby="approach-gates">
+          {gates && newest && <section className="wl-page-insights__section wl-page-logbook__wide" aria-labelledby="approach-gates">
             <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-gates">{gates.title}</h2><How {...gates.how} said={measured} /></div>
             <div data-v="app.gates">
               <GateDots {...gates} label={() => gates.label} whole pick={{ value: picked ?? newest.id, press: 'app.gates.pick', onPick: pick, onOpen: nothing, open: { text: words.open, press: 'app.gates.open' } }} />
               {gates.flights.length === 1 && <Button kind="link" beside press="app.gates.open" onPress={nothing}>{words.open}</Button>}
-              <p className="wl-page-insights__sub">{gates.say}</p>
+              {told && <p className="wl-page-insights__sub">{gates.say}</p>}
             </div>
-          </section>
-          <div className="wl-page-logbook__narrow"><HabitPart {...habit} /></div>
+          </section>}
+          {told && <div className="wl-page-logbook__narrow">{told.habit && <HabitPart {...told.habit} />}</div>}
         </div>
       </AnswerFrame>
     </BookPage>
@@ -99,11 +104,11 @@ export default function Scene({ view = 'usual' }: { view?: string }) {
 /** Many approaches are one band and fewer are lines, every flight has its two gates, no word lies on another, and nothing of the lanes reaches into what stands beside them. */
 export function check(view = 'usual'): string[] {
   const wrong = [...checkBook(), ...apart()], { gates } = drawn[of(view)], count = (what: string) => document.querySelectorAll(what).length;
-  const lines = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-chart__line'), wanted = { usual: 2, foot: 2, ten: 20, 'less recorded': 8, one: 2 }[view] ?? 0, bands = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual');
+  const lines = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-chart__line'), wanted = { usual: 2, foot: 2, ten: 20, waits: 20, "can't tell": 8, 'less recorded': 8, one: 2 }[view] ?? 0, bands = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual');
   if (lines !== wanted) wrong.push(`${lines} lines, not ${wanted}`);
   if (bands !== (of(view) === 'usual' ? 2 : 0)) wrong.push(`${bands} bands of what is usual`);
   const dots = count('[data-v="app.gates"] svg.wl-chart circle');
-  if (dots !== gates.flights.length * 2) wrong.push(`${dots} gates`);
+  if (dots !== (gates?.flights.length ?? 0) * 2) wrong.push(`${dots} gates`);
   const [lanes, beside] = ['lanes', 'beside'].map((n) => document.querySelector(`.wl-page-insights__${n}`)?.getBoundingClientRect());
   if (lanes && beside && lanes.right > beside.left && lanes.bottom > beside.top) wrong.push('the lanes reach into what stands beside them');
   return wrong;

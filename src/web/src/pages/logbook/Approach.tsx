@@ -1,4 +1,5 @@
 // Am I stable at 1,000 ft? Approach in depth: the last approaches on one axis, what they show, what was out at the gates, and what goes with it.
+// While the question has no answer the approaches and their gates are drawn all the same, and nothing is told as one.
 import { useCallback } from 'react';
 import { readingWords } from '../../reading.ts';
 import { chart, gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, READ, words, written } from '../../stage/insights/approach.ts';
@@ -7,16 +8,18 @@ import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { ApproachLanes } from '../../ui/data/ApproachLanes.tsx';
 import { GateDots } from '../../ui/data/GateDots.tsx';
-import type { AnswerProps } from './answerPart.ts';
+import { isAnswered } from '../../stage/insights/answers.ts';
+import type { StablePage } from '../../state.ts';
+import type { TabProps } from './tab.ts';
 import { GoesWith, Habit } from './GoesWith.tsx';
 import { Measured } from './Measured.tsx';
 import { useApproaches } from './useApproaches.ts';
 import { useKept, useReading } from './useKept.ts';
 
-export default function Approach({ view, lost, approaches, page, open }: AnswerProps<'stable'>) {
+export default function Approach({ view, lost, approaches, page, down }: TabProps & { page: StablePage | null }) {
   const { type } = view.answers, read = useCallback(() => (type === null ? approaches() : approaches(type, READ)), [approaches, type]);
-  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = gatesOf(page, view), out = outOf(page, view);
-  const [picked, pick] = useKept<string | null>('app.gates', null), newest = gates?.flights.at(-1);
+  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = page && gatesOf(page, view), told = isAnswered(view, 'stable') ? page : null;
+  const [picked, pick] = useKept<string | null>('app.gates', null), newest = gates?.flights.at(-1), open = (flight: string) => down({ tab: 'logbook', flight });
   useReading(!flown && !failed);
   return (
     <>
@@ -51,11 +54,15 @@ export default function Approach({ view, lost, approaches, page, open }: AnswerP
               <div data-v="app.reads">{depth.reads.length ? <ul>{depth.reads.map((r) => <li className="wl-page-insights__read" key={r.name}><Icon name={r.icon} /><span><b>{r.name}</b> {r.text}</span></li>)}</ul> : <p className="wl-page-logbook__quiet">{words.few}</p>}</div>
             </section>
           )}
-          <section className="wl-page-insights__section" aria-labelledby="approach-out">
-            <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-out">{words.out}</h2></div>
-            <div data-v="app.out">{out.map((text) => <p key={text}>{text}</p>)}</div>
-          </section>
-          <GoesWith pair={page.descent} />
+          {told && (
+            <>
+              <section className="wl-page-insights__section" aria-labelledby="approach-out">
+                <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-out">{words.out}</h2></div>
+                <div data-v="app.out">{outOf(told, view).map((text) => <p key={text}>{text}</p>)}</div>
+              </section>
+              <GoesWith pair={told.descent} />
+            </>
+          )}
         </div>
         {gates && newest && (
           <section className="wl-page-insights__section wl-page-logbook__wide" aria-labelledby="approach-gates">
@@ -64,11 +71,11 @@ export default function Approach({ view, lost, approaches, page, open }: AnswerP
               <GateDots {...gates} label={() => gates.label} whole pick={{ value: picked ?? newest.id, press: 'app.gates.pick', onPick: pick, onOpen: open, open: { text: words.open, press: 'app.gates.open' } }} />
               {/* One flight alone is not chosen from others, so its way on stands under it. */}
               {gates.flights.length === 1 && <Button kind="link" beside press="app.gates.open" onPress={() => open(newest.id)}>{words.open}</Button>}
-              <p className="wl-page-insights__sub">{gates.say}</p>
+              {told && <p className="wl-page-insights__sub">{gates.say}</p>}
             </div>
           </section>
         )}
-        <div className="wl-page-logbook__narrow"><Habit view={view} of="approach" /></div>
+        {told && <div className="wl-page-logbook__narrow"><Habit view={view} of="approach" form={told.form} /></div>}
       </div>
     </>
   );

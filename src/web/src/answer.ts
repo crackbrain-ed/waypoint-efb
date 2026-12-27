@@ -141,7 +141,7 @@ export const postStopClient = postStopVPilot;
 
 export const getInsights = () => request<Insights>('/api/insights');
 /** Without a type of all of them, without a count the last ten. */
-export const getApproaches = (type?: string, count?: 10 | 20 | 50) => {
+export const getApproaches = (type?: string, count?: 10 | 20 | 21 | 50) => {
   const asked = [type !== undefined && `type=${encodeURIComponent(type)}`, count && `count=${count}`].filter(Boolean).join('&');
   return request<ApproachesView>(`/api/insights/approaches${asked && `?${asked}`}`);
 };

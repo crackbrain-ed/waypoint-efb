@@ -1,0 +1,17 @@
+/* The page of one flight: the way back and to the flights beside it, and under the top the parts two and two. */
+@layer wl-pages {
+  .wl-page-insights-flight { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
+  .wl-page-insights-flight__way { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; justify-items: start; align-items: center; gap: var(--wl-space-4) var(--wl-space-6); }
+  .wl-page-insights-flight__half { grid-column: span 6; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wl-space-3); min-width: 0; }
+  .wl-page-insights-flight__line { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; column-gap: var(--wl-space-4); min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-page-insights-flight__told { grid-column: span 2; color: var(--wl-color-muted); }
+  .wl-page-insights-flight__text { grid-column: span 3; font: var(--wl-type-body-strong); text-align: right; }
+  .wl-page-insights-flight__text[data-quiet="true"], .wl-page-insights-flight__cell[data-quiet="true"] { color: var(--wl-color-muted); font: var(--wl-type-body); }
+  .wl-page-insights-flight__note { grid-column: 1 / -1; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-page-insights-flight__table { width: 100%; border-collapse: collapse; }
+  .wl-page-insights-flight__name, .wl-page-insights-flight__cell, .wl-page-insights-flight__over { height: var(--wl-size-hit); border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); font: var(--wl-type-body); }
+  .wl-page-insights-flight__name { text-align: left; }
+  .wl-page-insights-flight__cell, .wl-page-insights-flight__over { padding-left: var(--wl-space-4); text-align: right; white-space: nowrap; }
+  .wl-page-insights-flight__over { color: var(--wl-color-muted); font: var(--wl-type-control); }
+  @media (max-width: 1000px) { .wl-page-insights-flight__half { grid-column: 1 / -1; } }
+}

@@ -2,7 +2,7 @@
 import { useCallback, useEffect } from 'react';
 import type { Question } from '../../book.ts';
 import { readingWords } from '../../reading.ts';
-import { opened, pageOf, questionOf, withAnswer, words } from '../../stage/insights/answers.ts';
+import { hasPage, opened, pageOf, questionOf, withAnswer, words } from '../../stage/insights/answers.ts';
 import { tabNames } from '../../stage/logbook.ts';
 import type { Answer as Told, AnswerPages } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -28,10 +28,11 @@ export default function Answer(props: TabProps) {
   useReading(!told && !failed);
   useEffect(() => {
     if (!told) return;
-    change(withAnswer(told.answer as Told));
+    const put = withAnswer(told.answer as Told);
+    change(put);
     // A flight that has ended meanwhile can take the answer away: its row says so, and the page goes.
-    if (told.answer.state !== 'answered') return up();
-    if (sent) return;
+    if (!hasPage({ ...view, ...put(view) }, id)) return up();
+    if (sent || told.answer.state !== 'answered') return;
     setSent(true);
     seen(id).then(() => change(opened(id)), () => {});
   }, [told]);
@@ -52,7 +53,7 @@ export default function Answer(props: TabProps) {
         </div>
       )}
       {!told && !failed && <Sentence tone="working" icon="logbook" work={!lost}>{readingWords('logbook')}</Sentence>}
-      {told?.page && entry && <Content entry={entry} page={told.page} props={props} />}
+      {told && entry && (told.page || entry.always) && <Content entry={entry} page={told.page as AnswerPages[Question]} props={props} />}
       <div data-v="ins.answer.how"><Measured {...how} link={words.how} /></div>
     </>
   );

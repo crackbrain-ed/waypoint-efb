@@ -112,22 +112,21 @@
      },
      "said": "Descent: 4 over your first 10 flights, 3 min over your last 10.",
      "last": 62.5,
-     "first": 50,
+     "first": 56.25,
      "before": "Descent",
      "value": "3 min",
      "after": " off plan, was 4"
-    },
-    "note": "That can be chance so far."
+    }
    },
    "title": "Last 20 flights",
    "points": [
     {
      "id": "f19",
-     "value": 5,
+     "value": 2.3,
      "inBand": true,
      "name": "18 Oct 2025, XEXA to XEXB",
-     "figure": "5 min late",
-     "said": "18 Oct 2025, XEXA to XEXB: 5 min late, stable at 1,000 ft, 5 min flown level on the way down."
+     "figure": "just over 2 min late",
+     "said": "18 Oct 2025, XEXA to XEXB: just over 2 min late, stable at 1,000 ft, 5 min flown level on the way down."
     },
     {
      "id": "f18",
@@ -205,7 +204,7 @@
      "id": "f9",
      "value": 3,
      "inBand": false,
-     "unknown": true,
+     "sign": "none",
      "name": "29 Nov 2025, XEXA to XEXB",
      "figure": "3 min late",
      "said": "29 Nov 2025, XEXA to XEXB: 3 min late, the gate at 1,000 ft not recorded, 6 min flown level on the way down."
@@ -260,7 +259,7 @@
     },
     {
      "id": "f2",
-     "value": 0,
+     "value": 0.4,
      "inBand": true,
      "name": "27 Dec 2025, XEXB to XEXA",
      "figure": "on the plan",
@@ -317,12 +316,8 @@
     "waits": "After 8 flights that started down more than 2 min late. 7 so far."
    },
    "habit": {
-    "title": "First 10 and last 10 flights",
+    "title": "Last 10 flights",
     "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
      {
       "kind": "newest",
       "text": "last 10"
@@ -343,24 +338,22 @@
       "from": 75,
       "to": 100
      },
-     "said": "Descent: 4 over your first 10 flights, 4 min over your last 10.",
+     "said": "Descent: 4 min over your last 10.",
      "last": 56.25,
-     "first": 50,
      "before": "Descent",
      "value": "4 min",
-     "after": " off plan, was 4"
-    },
-    "note": "That can be chance so far."
+     "after": " off plan"
+    }
    },
    "title": "Last 20 flights",
    "points": [
     {
      "id": "f19",
-     "value": 5,
+     "value": 2.3,
      "inBand": true,
      "name": "18 Oct 2025, XEXA to XEXB",
-     "figure": "5 min late",
-     "said": "18 Oct 2025, XEXA to XEXB: 5 min late, stable at 1,000 ft, 5 min flown level on the way down."
+     "figure": "just over 2 min late",
+     "said": "18 Oct 2025, XEXA to XEXB: just over 2 min late, stable at 1,000 ft, 5 min flown level on the way down."
     },
     {
      "id": "f18",
@@ -438,7 +431,7 @@
      "id": "f9",
      "value": 3,
      "inBand": false,
-     "unknown": true,
+     "sign": "none",
      "name": "29 Nov 2025, XEXA to XEXB",
      "figure": "3 min late",
      "said": "29 Nov 2025, XEXA to XEXB: 3 min late, the gate at 1,000 ft not recorded, 6 min flown level on the way down."
@@ -479,7 +472,7 @@
      "id": "f4",
      "value": 3,
      "inBand": false,
-     "unknown": true,
+     "sign": "none",
      "name": "19 Dec 2025, XEXB",
      "figure": "3 min late",
      "said": "19 Dec 2025, XEXB: 3 min late, the gate at 1,000 ft not recorded, 5 min flown level on the way down."
@@ -550,43 +543,12 @@
    "goes": {
     "waits": "After 8 flights that started down more than 2 min late. 1 so far."
    },
-   "habit": {
-    "title": "Last 3 flights",
-    "signs": [
-     {
-      "kind": "newest",
-      "text": "last 3"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "descent",
-     "name": "Descent",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Descent: 1 min over your last 3.",
-     "last": 87.5,
-     "before": "Descent",
-     "value": "1 min",
-     "after": " off plan",
-     "word": "In your aim"
-    },
-    "note": null
-   },
+   "habit": null,
    "title": "Last 3 flights",
    "points": [
     {
      "id": "f2",
-     "value": 0,
+     "value": 0.4,
      "inBand": true,
      "name": "27 Dec 2025, XEXB to XEXA",
      "figure": "on the plan",
@@ -636,37 +598,7 @@
    "goes": {
     "waits": "After 8 flights that started down more than 2 min late. 1 so far."
    },
-   "habit": {
-    "title": "Against your aim",
-    "signs": [
-     {
-      "kind": "newest",
-      "text": "your flight"
-     },
-     {
-      "kind": "band",
-      "text": "your aim"
-     }
-    ],
-    "row": {
-     "id": "descent",
-     "name": "Descent",
-     "scale": {
-      "from": 0,
-      "to": 100
-     },
-     "aim": {
-      "from": 75,
-      "to": 100
-     },
-     "said": "Descent: 6 min over your last 1.",
-     "last": 25,
-     "before": "Descent",
-     "value": "6 min",
-     "after": " off plan"
-    },
-    "note": null
-   },
+   "habit": null,
    "title": "The last flight",
    "points": [
     {

@@ -20,10 +20,12 @@ test('two lanes on one axis, nine lines and the newest over them, with the gates
 });
 
 test('from ten before the newest on they are a band at its true values: two fall away at each end of 20 values, one of fewer, and with under ten a point is a gap', () => {
-  const at0 = (count: number, value: (i: number) => number | null) => usualOf(Array.from({ length: count }, (_, i) => [{ nm: 1, value: value(i) }, { nm: 0, value: 0 }]));
+  const at0 = (count: number, value: (i: number) => number | null) => usualOf(Array.from({ length: count }, (_, i) => [{ nm: 2, value: value(i) }, { nm: 1, value: 0 }, { nm: 0, value: 0 }]));
   assert.equal(at0(9, (i) => i), null);
   assert.deepEqual([at0(10, (i) => i * i), at0(19, (i) => i), at0(20, (i) => i)].map((u) => u![0].usual), [{ from: 1, to: 64 }, { from: 1, to: 17 }, { from: 2, to: 17 }]);
-  assert.deepEqual(at0(10, (i) => i || null), [{ nm: 1, usual: null }, { nm: 0, usual: { from: 0, to: 0 } }]);
+  assert.deepEqual(at0(10, (i) => i || null), [{ nm: 2, usual: null }, { nm: 1, usual: { from: 0, to: 0 } }, { nm: 0, usual: { from: 0, to: 0 } }]);
+  // Two points beside each other make a band: one alone is none.
+  assert.equal(usualOf(Array.from({ length: 10 }, () => [{ nm: 1, value: null }, { nm: 0, value: 0 }])), null);
   const many = Array.from({ length: 20 }, (_, n) => approachAt(n)), signs = { ...LANES.signs, band: { key: 'your usual, 19 approaches', far: 'the edge of your usual' } }, { place } = draw(at({ approaches: many, signs })), bands = [...place.querySelectorAll('svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual')];
   assert.deepEqual([lines(place), bands.length], [[0, 2], 2]);
   assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent).slice(0, 3), ['last night', 'your usual, 19 approaches', 'settled']);

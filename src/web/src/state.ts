@@ -1281,7 +1281,7 @@ export interface Coaching {
 }
 /** `usual` is null with too few values before it; `outside` without a value or a usual. `before`: the values that count, oldest first. */
 export type MeasureId = 'descent' | 'speed' | 'touchdown' | 'point' | 'centreline' | 'airTime' | 'pushback';
-export interface Measure { id: MeasureId; value: number | null; before: number[]; usual: { from: number; to: number; inside: number; all: number } | null; outside: boolean | null }
+export interface Measure { id: MeasureId; value: number | null; before: number[]; usual: { from: number; to: number; inside: number; all: number } | null; outside: boolean | null; reason: Reason | null }
 /** `onType`: flights on its type before it. `counted`: the measures that have a value and a usual. With `ready` false or `waits` true a null `stoodOut` says nothing yet. */
 export interface UsualOfFlight { onType: number; ready: boolean; counted: number; stoodOut: MeasureId | null; measures: Measure[]; waits: boolean }
 /** Whole minutes, longer than planned is plus; `inside` cuts the air into the wind, the rest and a pause, and `whole` says why it is not cut. */
@@ -1380,8 +1380,10 @@ export interface StepMiddle { id: string; middle: number | null; of: number }
 export interface LandingPage { landings: TouchdownOn[]; usual: Measure | null; form: FormRow; toGo: number }
 /** The last 20 with a place. `beyond`: more than 2,500 ft past the threshold; it and the two sides are null under 10. */
 export interface RunwayPage { landings: PlaceOn[]; beyond: number | null; beyondOf: number; left: number | null; right: number | null; sideOf: number }
-export interface StablePage { flights: GatesOn[]; descent: Pair }
-export interface DescentPage { flights: DescentOn[]; stable: Pair }
+/** `form` is of the type; its last ten are null under 5 that can be told. */
+export interface StablePage { flights: GatesOn[]; descent: Pair; form: FormRow }
+/** `minutes` of a flight is not rounded: it lies where it is judged. */
+export interface DescentPage { flights: DescentOn[]; stable: Pair; form: FormRow }
 /** The last 60 with a wind. `touchdown`: the G of the two groups; its difference is never said. */
 export interface WindPage { landings: PlaceOn[]; touchdown: Pair }
 export interface NightPage { landings: NightOn[] }
@@ -1396,7 +1398,7 @@ export interface AnswerPages {
   landing: LandingPage; runway: RunwayPage; stable: StablePage; descent: DescentPage; wind: WindPage; night: NightPage; plan: PlanPage; told: ToldPage; route: RoutePage;
   fuel: never; evening: EveningPage; atc: AtcPage;
 }
-/** `GET /api/insights/answer/{id}`: `answer` is as in `Insights.answers`. `page` is null while there is no answer. */
+/** `GET /api/insights/answer/{id}`: `answer` is as in `Insights.answers`. `page` is null while there is no answer; that of `stable` is there also when it can't be told. */
 export interface AnswerPageOf<Id extends QuestionId> { answer: AnswerOf<Id>; page: AnswerPages[Id] | null }
 /** `POST /api/insights/answer/{id}/seen`: when it was opened last. */
 export interface Seen { id: QuestionId; type: string | null; at: string }
@@ -1404,7 +1406,7 @@ export interface Seen { id: QuestionId; type: string | null; at: string }
 /** `planned`: the runway of the plan. A reason stands where the value is null and is not still to come. */
 export interface PlaceView {
   runway: string | null; planned: string | null; point: number | null; side: number | null; exact: boolean | null; across: number | null; ahead: number | null;
-  pointReason: Reason | null; sideReason: Reason | null;
+  pointReason: Reason | null; sideReason: Reason | null; acrossReason: Reason | null;
 }
 /** A point of the plan: knots along the way, plus is from behind. `at`: when it was passed. */
 export interface WindPoint { ident: string; nm: number; toldKt: number | null; metKt: number | null; at: string | null }

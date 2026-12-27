@@ -277,7 +277,7 @@ export const USUAL_FROM = 10;
 const USUAL_WINDOW = 20;
 /** Where the approaches usually are at a distance; null where too few of them have a value. */
 export interface UsualPoint { nm: number; usual: { from: number; to: number } | null }
-/** The usual of several lines at each of their points. Null where they are too few for one. */
+/** The usual of several lines at each of their points. Null where they are too few for one that can be drawn. */
 export function usualOf(lines: readonly (readonly LanePoint[])[]): UsualPoint[] | null {
   if (lines.length < USUAL_FROM) return null;
   const at = new Map<number, number[]>();
@@ -287,7 +287,7 @@ export function usualOf(lines: readonly (readonly LanePoint[])[]): UsualPoint[] 
     const sorted = [...values].sort((a, b) => a - b), drop = values.length < USUAL_WINDOW ? 1 : 2;
     return { nm, usual: { from: sorted[drop], to: sorted.at(-1 - drop)! } };
   });
-  return found.some((p) => p.usual) ? found : null;
+  return found.some((p, i) => p.usual && found[i + 1]?.usual) ? found : null;
 }
 
 /** `x` and `width` in percent of the axis. */

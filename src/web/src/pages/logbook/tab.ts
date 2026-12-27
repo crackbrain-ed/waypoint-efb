@@ -1,13 +1,13 @@
 // The parts of the Logbook. Each registers itself with a file of its own, pages/logbook/tabs/<name>.ts: { id, load }.
 import type { Book, Sub, Tab } from '../../book.ts';
-import { isAnswered } from '../../stage/insights/answers.ts';
+import { hasPage } from '../../stage/insights/answers.ts';
 import { yearsToldOf } from '../../stage/logbook.ts';
 import type { Insights } from '../../state.ts';
 import { gathered, type PageProps, type Part } from '../registry.ts';
 
 export type Changed = Partial<Insights> | ((now: Insights) => Partial<Insights>);
 /** What every part gets: the flights as they were read, and the ways out of it. */
-export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'answerPage' | 'seen' | 'history'> {
+export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'beside' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'flightPage' | 'debrief' | 'answerPage' | 'seen' | 'history'> {
   view: Insights;
   /** The type or the airport that is shown. */
   code?: string;
@@ -41,13 +41,13 @@ export const isMade = (sub: Sub): boolean => isDown(sub) && !!partFor(sub);
 const under: Partial<Record<Tab, Tab>> = { type: 'aircraft', airport: 'airports' };
 export const markedFor = (tab: Tab): Tab => under[tab] ?? tab;
 
-/** A type or an airport that is no longer there is its list. A page that is not made yet is its tab, and so is a question without an answer. */
+/** A type or an airport that is no longer there is its list. A page that is not made yet is its tab, and so is a question that has none. */
 export function placeIn(view: Insights | null, sub: Sub): Sub {
   const { tab, key } = sub;
   if (view && sub.page === 'year' && !yearsToldOf(view).some((y) => !key || `${y.year.year}` === key)) return { tab };
   if (isDown(sub)) {
     const part = partFor(sub);
-    return part && !(view && part.id === 'answer' && !isAnswered(view, sub.q!)) ? sub : { tab };
+    return part && !(view && part.id === 'answer' && !hasPage(view, sub.q!)) ? sub : { tab };
   }
   if (view && tab === 'type' && !view.types.some((t) => t.key === key)) return { tab: 'aircraft' };
   if (view && tab === 'airport' && !view.airports.airports.some((a) => a.code === key)) return { tab: 'airports' };

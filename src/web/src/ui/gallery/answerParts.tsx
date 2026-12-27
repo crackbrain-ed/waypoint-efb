@@ -31,11 +31,11 @@ export const GoesPart = ({ found, words }: { found: GoesData; words: GoesWords }
   </section>
 );
 
-export interface HabitData { title: string; signs: Signs; row: Omit<FormTapeProps, 'children'> & { id: string; before: string; value: string; after: string }; note: string | null }
-export const HabitPart = ({ title, signs, row: { id: _, before, value, after, ...tape }, note }: HabitData) => (
+export interface HabitData { title: string; signs: Signs; row: Omit<FormTapeProps, 'children'> & { id: string; before: string; value: string; after: string }; }
+export const HabitPart = ({ title, signs, row: { id: _, before, value, after, ...tape } }: HabitData) => (
   <section className="wl-page-insights__section" aria-labelledby="habit">
     <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="habit">{title}</h2></div>
-    {tape.last !== null && <ChartKey signs={signs} />}
-    <div data-v="ans.habit"><FormTape {...tape}>{before}{value && <> <b>{value}</b></>}{after}</FormTape>{note && <p className="wl-page-insights__sub">{note}</p>}</div>
+    <ChartKey signs={signs} />
+    <div data-v="ans.habit"><FormTape {...tape}>{before}{value && <> <b>{value}</b></>}{after}</FormTape></div>
   </section>
 );

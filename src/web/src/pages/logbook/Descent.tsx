@@ -7,8 +7,8 @@ import type { AnswerProps } from './answerPart.ts';
 import { GoesWith, Habit } from './GoesWith.tsx';
 import { useKept } from './useKept.ts';
 
-export default function Descent({ view, page, open }: AnswerProps<'descent'>) {
-  const { title, points, level } = descentOf(page, view), [picked, pick] = useKept<string | null>('ans.down', null), newest = points.at(-1);
+export default function Descent({ view, page, down }: AnswerProps<'descent'>) {
+  const { title, points, level } = descentOf(page, view), [picked, pick] = useKept<string | null>('ans.down', null), newest = points.at(-1), open = (flight: string) => down({ tab: 'logbook', flight });
   if (!newest) return null;
   return (
     <>
@@ -22,7 +22,7 @@ export default function Descent({ view, page, open }: AnswerProps<'descent'>) {
       </section>
       <div className="wl-page-logbook">
         <div className="wl-page-logbook__wide"><GoesWith pair={page.stable} /></div>
-        <div className="wl-page-logbook__narrow"><Habit view={view} of="descent" /></div>
+        <div className="wl-page-logbook__narrow"><Habit view={view} of="descent" form={page.form} /></div>
         {level.length > 0 && (
           <div className="wl-page-logbook__all" data-v="ans.level">
             <ul className="wl-page-logbook__facts">{level.map(({ id, ...f }) => <li className="wl-page-logbook__fact" key={id}><Value wire="ans.level.figure" {...f} /></li>)}</ul>

@@ -10,7 +10,7 @@ import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { nothing, type HowWords } from '../bookParts.tsx';
 
 /** Where do I start down, from words that were worked out once. pages/logbook/approachScene.test.ts holds them to the page. In `label` a # stands for the count. */
-interface Drawn { frame: FrameData; title: string; points: TrendPoint[]; level: (Omit<ValueProps, 'wire'> & { id: string })[]; goes: GoesData; habit: HabitData }
+interface Drawn { frame: FrameData; title: string; points: TrendPoint[]; level: (Omit<ValueProps, 'wire'> & { id: string })[]; goes: GoesData; habit: HabitData | null }
 const { frame, measured } = book as unknown as { frame: BookFrame; measured: HowWords };
 const { words, around, goesWords, chart, label, drawn } = data as unknown as {
   words: Record<'open' | 'levelNote', string>; around: FrameWords; goesWords: GoesWords; chart: Omit<TrendLineProps, 'label' | 'points' | 'value' | 'press' | 'onPick'>; label: string; drawn: Record<string, Drawn>;
@@ -34,7 +34,7 @@ export default function Scene({ view = 'full' }: { view?: string }) {
         </section>
         <div className="wl-page-logbook">
           <div className="wl-page-logbook__wide"><GoesPart found={goes} words={goesWords} /></div>
-          <div className="wl-page-logbook__narrow"><HabitPart {...habit} /></div>
+          <div className="wl-page-logbook__narrow">{habit && <HabitPart {...habit} />}</div>
           {level.length > 0 && (
             <div className="wl-page-logbook__all" data-v="ans.level">
               <ul className="wl-page-logbook__facts">{level.map(({ id, ...f }) => <li className="wl-page-logbook__fact" key={id}><Value wire="ans.level.figure" {...f} /></li>)}</ul>
