@@ -55,7 +55,7 @@ const view = (): SetupView => ({ ...loadSetup('vamsys-done'), proof: null });
 const snapshot = (): Snapshot => ({ ...load('start-empty'), sessions: undefined });
 const make = (more: Partial<SettingsView> = {}): SettingsView => ({ snapshot: snapshot(), view: view(), catalogue: invented(more.device), device: false, opens: [], to: 'Accounts', others: others(), ...more });
 const withPin = (more: Partial<Others> = {}) => others({ pin: { pinSet: true, lockAfterMinutes: 15 }, phone: phoneOn(), ...more });
-const updating = (): Snapshot => ({ ...snapshot(), flight: null, update: { state: 'newer', version: '1.0.15', build: 1, newBuild: false, inApp: true, prompt: true, failed: false, checkedAt: '2026-01-02T10:00:00Z', couldNotCheck: false } });
+const updating = (): Snapshot => ({ ...snapshot(), flight: null, update: { state: 'newer', version: '1.2.0', build: 1, newBuild: false, inApp: true, prompt: true, failed: false, checkedAt: '2026-01-02T10:00:00Z', couldNotCheck: false } });
 /** The section that has this word; none where the page is as it opens. */
 export const sectionOf = (to: string | undefined) => (to === undefined ? undefined : ({ Networks: 'Plugins', 'Apps on this PC': 'Plugins', Aircraft: 'Plugins', 'In flight': 'Notifications' } as Record<string, string>)[to] ?? to);
 export const settingsViews: Record<string, () => SettingsView> = {
