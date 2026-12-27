@@ -14,7 +14,7 @@ import { literals, sources } from '../../../../../tools/report/words.mjs';
 after(() => { window.close(); return close(); });
 
 /** "Settings, Accounts", "Settings › Phone and tablet", "the Logbook, on Flights", "see Flows". "Windows Settings, System" is a place of Windows. */
-const NAMED = /\b((?<!Windows )Settings(?:,| ›) [A-Z][\w ]*|Logbook, on [A-Z]\w*|see [A-Z][a-z]+|(?:on|line) in Flows)/;
+const NAMED = /\b((?!(?<=Windows )Settings, System\b)Settings(?:,| ›) [A-Z][\w ]*|Logbook, on [A-Z]\w*|see [A-Z][a-z]+|(?:on|line) in Flows)/;
 /** By how each begins; a value in it is an underscore. What it is about, and the place that has it. */
 const about: [RegExp, string, string][] = [
   [/^wayPoint can't read what _ sent\. Check your _ ID/, 'Accounts', "the network's ID"], [/^Save your _ ID/, 'Accounts', "the network's ID"],
