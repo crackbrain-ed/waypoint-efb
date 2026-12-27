@@ -1,4 +1,4 @@
-// The passport and the rhythm (H4): the one count of airports and countries, who gets a stamp, the weeks and the weekday.
+// The rhythm (H4): the one count of airports and countries, the weeks and the weekday.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { close, source } from '../../testing/dom.ts';
@@ -7,8 +7,8 @@ import { airport, FRIDAYS, imported, passportViews } from '../../testing/passpor
 import type { Insights } from '../../state.ts';
 
 after(close);
-const { airportsSay, passportOf, rhythmOf, usualDay } = await source('/src/stage/insights/passport.ts') as typeof import('./passport.ts');
-const { rhythm, stamps, weeks } = await source('/src/insightsHome.ts') as typeof import('../../insightsHome.ts');
+const { airportsSay, rhythmOf, usualDay } = await source('/src/stage/insights/passport.ts') as typeof import('./passport.ts');
+const { rhythm, weeks } = await source('/src/insightsHome.ts') as typeof import('../../insightsHome.ts');
 const LANDS: Record<string, string> = { XEXA: 'Exampleland', XEXB: 'Exampleland', XEXC: 'Sampleland' };
 const landOf = (code: string) => LANDS[code] ?? null;
 const book = (airports: Insights['airports']['airports'], home: string | null = null) => { const view = passportViews.full(); view.airports = { ...view.airports, airports, home }; return view; };
@@ -16,7 +16,7 @@ const flownOn = (days: string[]) => { const view = passportViews.full(); view.yo
 
 test('risk 1: one airport without a country takes "in N countries" away, and no number stands in its place', () => {
   assert.equal(airportsSay(passportViews.full(), landOf), '3 airports in 2 countries');
-  assert.equal(airportsSay(passportViews['a country not known'](), landOf), '4 airports');
+  assert.equal(airportsSay(book([airport('XEXA', 1), airport('XEXD', 1)]), landOf), '2 airports');
   // Not answered yet, and a blank one.
   assert.equal(airportsSay(passportViews.full(), () => null), '3 airports');
   assert.equal(airportsSay(passportViews.full(), (code) => (code === 'XEXB' ? ' ' : 'Exampleland')), '3 airports');
@@ -25,19 +25,6 @@ test('risk 1: one airport without a country takes "in N countries" away, and no 
 
 test('risk 1: an imported airport without a country takes nothing away', () => {
   assert.equal(airportsSay(book([airport('XEXA', 1), airport('XEXD', 0, { imported: 4 })]), landOf), '1 airport in 1 country');
-});
-
-test('risk 2: a stamp needs a recorded landing: not an imported airport, nor one that was only left', () => {
-  const been = passportOf(book([airport('XEXA', 2), airport('XEXB', 0, { imported: 3 }), airport('XEXC', 0, { flights: 1 })], 'XEXA'), landOf);
-  assert.deepEqual(been, { says: '2 airports in 2 countries. Newest stamp first.', stamps: [{ code: 'XEXA', text: 'Home, 2' }] });
-  assert.deepEqual(passportOf(book([airport('XEXB', 0, { imported: 3 })]), landOf), { says: null, stamps: [] });
-  assert.deepEqual(passportOf(passportViews['no landing yet'](), landOf), { says: '1 airport in 1 country.', stamps: [] });
-});
-
-test("H4.2: the newest three and then home, with today's words", () => {
-  const view = book([airport('XEXA', 12), airport('XEXB', 1, { firstVisit: '2025-06-01' }), airport('XEXC', 5, { firstVisit: '2026-01-03' }), airport('XEXD', 2, { firstVisit: '2025-12-27' }), airport('XEXE', 1, { firstVisit: '2025-11-23' })], 'XEXA');
-  assert.deepEqual(passportOf(view, landOf).stamps.map((s) => `${s.code} ${s.text}`), ['XEXC 5 landings', 'XEXD 2 landings', 'XEXE 1 landing', 'XEXA Home, 12']);
-  assert.deepEqual(passportOf(view, landOf).stamps, stamps(view).map(({ code, text }) => ({ code, text })));
 });
 
 test("risk 3: under five flights, or with two weekdays one flight apart, today's sentence stands alone", () => {

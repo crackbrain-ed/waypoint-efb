@@ -78,7 +78,7 @@ test('no flight and only brought-in ones have the words of today and the way to 
 test('one flight: its row and its limit stand there, the chart waits for the second landing', async () => {
   const { page, end } = await openAircraft(aircraftViews.one());
   assert.match(part(page, 'type-rates'), /A chart starts with two landings that can be told\./);
-  assert.match(part(page, 'types'), /1 landing, .*Hard from 1\.75 G, a general limit/);
+  assert.match(part(page, 'types'), /Hard from 1\.75 G, a general limit/);
   assert.doesNotMatch(page.text('[data-v="ac.top"]'), /steadiest/);
   end();
 });

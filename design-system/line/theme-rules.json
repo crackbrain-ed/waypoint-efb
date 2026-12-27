@@ -24,7 +24,7 @@
   "gradient": ["sky-ground", "city-backdrop", "line"],
   "round": ["app-strip", "steps-under", "net-state", "switch", "step-list", "picture-choice", "form-tape"],
   "accentGround": ["app-strip", "button", "switch", "step-list", "steps-under", "picture-choice", "bars"],
-  "frame": ["button", "where-to", "tag", "switch", "choice", "picture-choice", "text-field", "pin-field", "select-box", "tabs", "row", "popover", "bottom-sheet", "dialog", "toast", "banner", "step-list", "app-rows", "flight-list", "answer-list", "event-list", "more-list", "steps-under", "net-state", "between", "globe", "form-tape", "stamps"],
+  "frame": ["button", "where-to", "tag", "switch", "choice", "picture-choice", "text-field", "pin-field", "select-box", "tabs", "row", "popover", "bottom-sheet", "dialog", "toast", "banner", "step-list", "app-rows", "flight-list", "answer-list", "event-list", "more-list", "figure-table", "steps-under", "net-state", "between", "globe", "form-tape", "stamps"],
   "caution": ["sentence", "tag", "net-state", "banner", "stretch", "weather-block", "away-mark", "row", "app-rows"],
   "danger": ["sentence", "app-icon", "app-strip", "line-node", "steps-under", "text-field", "pin-field", "select-box"],
   "shadow": ["popover"],

@@ -10,6 +10,7 @@ import Dialog from './Dialog.tsx';
 import EventLine from './EventLine.tsx';
 import EventList from './EventList.tsx';
 import AnswerList from './AnswerList.tsx';
+import FigureTable from './FigureTable.tsx';
 import FlightList from './FlightList.tsx';
 import Globe from './Globe.tsx';
 import Header from './Header.tsx';
@@ -22,6 +23,7 @@ import NetState from './NetState.tsx';
 import PinField from './PinField.tsx';
 import Sections from './Sections.tsx';
 import SelectBox from './SelectBox.tsx';
+import Stamps from './Stamps.tsx';
 import StepList from './StepList.tsx';
 import Tabs from './Tabs.tsx';
 import Toast from './Toast.tsx';
@@ -33,9 +35,9 @@ import WhereTo from './WhereTo.tsx';
 /** A control's own scene with every control in it under the mouse, pressed or reached by the keyboard. One that is reached by a key in its own scene is not here again. */
 const SHOWN: Record<string, [Draw: ComponentType<{ view?: string }>, view: string | undefined, ...held: Held[]]> = {
   AppRows: [AppRows, 'parts', 'hover'], Button: [Button, 'states', 'hover', 'pressed'], Choice: [Choice, 'states', 'hover'], DayGrid: [DayGrid, undefined, 'focus'], EventLine: [EventLine, 'states', 'hover'],
-  AnswerList: [AnswerList, undefined, 'hover', 'focus'], EventList: [EventList, 'states', 'hover', 'focus'], FlightList: [FlightList, 'whole', 'hover', 'focus'], Globe: [Globe, undefined, 'hover', 'focus'], HowMeasured: [HowMeasured, 'closed', 'hover', 'focus'],
+  AnswerList: [AnswerList, undefined, 'hover', 'focus'], EventList: [EventList, 'states', 'hover', 'focus'], FigureTable: [FigureTable, 'opens', 'hover', 'focus'], FlightList: [FlightList, 'whole', 'hover', 'focus'], Globe: [Globe, undefined, 'hover', 'focus'], HowMeasured: [HowMeasured, 'closed', 'hover', 'focus'],
   LeadValue: [LeadValue, 'more', 'hover', 'focus'], Menu: [Menu, 'open', 'hover', 'focus'], NavRail: [NavRail, 'states', 'hover'], PinField: [PinField, 'states', 'focus'], Sections: [Sections, 'list', 'hover', 'focus'], SelectBox: [SelectBox, 'services', 'hover', 'focus'],
-  StepList: [StepList, 'flow', 'hover'], Tabs: [Tabs, 'first', 'hover'], Value: [Value, 'was', 'hover'], WeatherBlock: [WeatherBlock, 'more', 'hover', 'focus'], WhereTo: [WhereTo, undefined, 'hover', 'focus'],
+  Stamps: [Stamps, undefined, 'hover', 'focus'], StepList: [StepList, 'flow', 'hover'], Tabs: [Tabs, 'first', 'hover'], Value: [Value, 'was', 'hover'], WeatherBlock: [WeatherBlock, 'more', 'hover', 'focus'], WhereTo: [WhereTo, undefined, 'hover', 'focus'],
   // The stops of the line are pressed on the page alone.
   Line: [Cruise, 'flying', 'focus'], Banner: [Banner, undefined, 'focus'], Dialog: [Dialog, 'open', 'focus'], Header: [Header, 'states', 'focus'], MoreList: [MoreList, 'states', 'focus'], NetState: [NetState, undefined, 'focus'], Toast: [Toast, 'action', 'focus'],
 };

@@ -8,7 +8,7 @@ export interface RunwayLanding {
   name: string;
   /** Feet past the threshold; below 0 is before it. Null: it can't be told, and the landing is not drawn. */
   past: number | null;
-  /** Feet off the centreline: plus is right of it, seen in the landing direction. */
+  /** Feet off the centreline: plus is right of it, seen in the landing direction. Null: it can't be told, and the landing is a line across the runway at its distance. */
   side: number | null;
   /** Soft or good, firm or hard, or not told. */
   touch: 'soft' | 'firm' | null;
@@ -39,13 +39,13 @@ interface Data {
 export interface RunwayViewProps extends Omit<Data, 'chosen'> {
   /** The drawing in one sentence. */
   label: string;
-  signs: { newest: string; soft: string; firm: string; none: string };
+  signs: { newest: string; soft: string; firm: string; none: string; /** A line across. */ along: string };
   /** Shown where no landing has a place. */
   empty: string;
   /** From two landings with a place on one can be chosen; one that is not among them gives way to the newest. */
   pick?: Picked;
 }
-type Placed = RunwayLanding & { past: number; side: number };
+type Placed = RunwayLanding & { past: number };
 
 /** How high the runway is drawn, half of it. */
 const HALF = 56, SMALL = 44, FOOT = 34, TOP = 10;
@@ -55,7 +55,7 @@ const LONG = 6000, ASIDE = 40, AIMING = 1000;
 const EDGE = 10;
 const SIGN: Record<string, PointSign> = { soft: 'in', firm: 'out' };
 const signOf = (l: RunwayLanding) => SIGN[l.touch ?? ''] ?? 'none';
-const placed = ({ landings }: Data) => landings.filter((l): l is Placed => l.past !== null && l.side !== null);
+const placed = ({ landings }: Data) => landings.filter((l): l is Placed => l.past !== null);
 const heightOf = (width: number) => 2 * (width < NARROW ? SMALL : HALF) + TOP + FOOT;
 const edges = () => ({ left: 0, right: 0, top: TOP, bottom: FOOT });
 const table = ({ landings, head }: Data) => ({ head, rows: landings.map((l) => ({ id: l.id, cells: [l.name, l.place, l.figure] })) });
@@ -67,8 +67,8 @@ function placesIn(box: Box) {
   const x = (past: number) => left + past * along, y = (side: number) => middle + side * across;
   /** Where a landing stands, and which way it lies beyond the drawing: -1, 0 or 1 along and aside. */
   const spot = ({ past, side }: Placed) => {
-    const way = { x: past > LONG ? 1 : x(past) < box.left + EDGE ? -1 : 0, y: Math.abs(side) > ASIDE ? Math.sign(side) : 0 };
-    return { way, beyond: way.x !== 0 || way.y !== 0, x: way.x ? (way.x > 0 ? box.right - EDGE : box.left + EDGE) : x(past), y: way.y ? (way.y > 0 ? box.bottom : box.top) : y(side) };
+    const way = { x: past > LONG ? 1 : x(past) < box.left + EDGE ? -1 : 0, y: side !== null && Math.abs(side) > ASIDE ? Math.sign(side) : 0 };
+    return { way, beyond: way.x !== 0 || way.y !== 0, x: way.x ? (way.x > 0 ? box.right - EDGE : box.left + EDGE) : x(past), y: way.y ? (way.y > 0 ? box.bottom : box.top) : y(side ?? 0) };
   };
   return { middle, x, y, spot, larger: across / along };
 }
@@ -76,6 +76,9 @@ function placesIn(box: Box) {
 /** A sign that is no round point: a triangle that points out of the drawing, or a diamond where the touchdown was not told. */
 const Shape = ({ d, kind, newest }: { d: string; kind: PointSign; newest?: boolean }) => <path className="wl-chart__dot" data-sign={kind} data-newest={newest || undefined} d={d} />;
 const diamond = (x: number, y: number) => `M${x} ${y - 6}l6 6-6 6-6-6z`;
+/** A landing without its centreline: from edge to edge, so that it stands at no place beside the line. */
+const Across = ({ x, top, bottom, newest }: { x: number; top: number; bottom: number; newest?: boolean }) => <path className="wl-runway-view__across" data-newest={newest || undefined} d={`M${x} ${top}V${bottom}`} />;
+const isAcross = (l: Placed) => l.side === null && l.past <= LONG;
 /** The line around the chosen landing. Where none can be chosen it is around the newest, which is larger in both. */
 const around = (x: number, y: number, r: number): ReactNode => <circle className="wl-runway-view__newest" cx={x} cy={y} r={r} />;
 
@@ -93,6 +96,12 @@ function draw(data: Data, box: Box) {
       {/* The ground around each point keeps those apart that lie close together. The one with the line comes last, so that none lies over it. */}
       {[...all.filter((l) => l.id !== ringed), ...all.filter((l) => l.id === ringed)].map((l) => {
         const at = spot(l), last = l === newest, kind = signOf(l);
+        if (l.side === null && !at.beyond) return (
+          <g key={l.id}>
+            {l.id === ringed && <rect className="wl-runway-view__newest" x={at.x - 5} y={box.top} width="10" height={2 * half} />}
+            <Across x={at.x} top={box.top} bottom={box.bottom} newest={last} />
+          </g>
+        );
         return (
           <g data-beyond={at.beyond || undefined} key={l.id}>
             {!at.beyond && <circle className="wl-runway-view__ground" cx={at.x} cy={at.y} r="6.5" />}
@@ -118,12 +127,13 @@ function under(data: Data, box: Box) {
 
 /** The key names what is drawn. The sign of one beyond the drawing stands beside its sentence. */
 const signsOf = (signs: RunwayViewProps['signs']) => (data: Data): Signs => {
-  const all = placed(data), newest = data.landings.at(-1), older = all.filter((l) => l !== newest);
+  const all = placed(data), newest = data.landings.at(-1), older = all.filter((l) => l !== newest), points = all.filter((l) => !isAcross(l)), across = (last: boolean) => ({ drawn: <Across x={12} top={1} bottom={15} newest={last} />, air: 4 });
   return [
-    ...(all.some((l) => l === newest) && older.length ? [{ kind: { drawn: <><Dot x={12} y={8} kind="in" size={data.chosen === undefined ? 3.5 : 5} newest />{data.chosen === undefined && around(12, 8, 7)}</>, air: data.chosen === undefined ? 4 : 6 }, text: signs.newest }] : []),
-    ...(older.some((l) => l.touch === 'soft') ? [{ kind: 'in' as const, text: signs.soft }] : []),
-    ...(all.some((l) => l.touch === 'firm') ? [{ kind: 'out' as const, text: signs.firm }] : []),
-    ...(all.some((l) => l.touch === null) ? [{ kind: { drawn: <Shape d={diamond(12, 8)} kind="none" />, air: 6 }, text: signs.none }] : []),
+    ...(all.some((l) => l === newest) && older.length ? [{ kind: isAcross(newest as Placed) ? across(true) : { drawn: <><Dot x={12} y={8} kind="in" size={data.chosen === undefined ? 3.5 : 5} newest />{data.chosen === undefined && around(12, 8, 7)}</>, air: data.chosen === undefined ? 4 : 6 }, text: signs.newest }] : []),
+    ...(points.some((l) => l !== newest && l.touch === 'soft') ? [{ kind: 'in' as const, text: signs.soft }] : []),
+    ...(points.some((l) => l.touch === 'firm') ? [{ kind: 'out' as const, text: signs.firm }] : []),
+    ...(points.some((l) => l.touch === null) ? [{ kind: { drawn: <Shape d={diamond(12, 8)} kind="none" />, air: 6 }, text: signs.none }] : []),
+    ...(points.length < all.length ? [{ kind: across(false), text: signs.along }] : []),
   ];
 };
 

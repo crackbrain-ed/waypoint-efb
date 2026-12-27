@@ -556,23 +556,29 @@ Minutes against the plan, a point for each flight. Use it to show how far flight
 
 States: last flight, each flight, the middle, can't tell. Where: Logbook.
 
-### RunwayView
-
-The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
-
-States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, beyond the drawing. Where: Logbook.
-
-### Stamps
-
-Airports you have been to, with city and date. Use them for the newest airports. Not for the full list.
-
-States: home, visited, no city drawing. Where: Logbook.
-
 ### AnswerList
 
 Questions with their answers, one per row. Use it where the flights answer a question. A row with an answer opens its page, one without says what it waits for or why. Not for flights; that is the FlightList.
 
 States: answered, changed, waiting, can't tell. Where: Logbook.
+
+### RunwayView
+
+The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
+
+States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, centreline not told, beyond the drawing. Where: Logbook.
+
+### Stamps
+
+Airports you have been to, with city and date. Use them for the newest airports. Not for the full list.
+
+States: home, visited, no city drawing, with a page of its own. Where: Logbook.
+
+### FigureTable
+
+Rows with the same figures each, in columns. Use it for types, airframes, routes and landings, where a pilot compares figures down a column. On a phone each row has its figures under its name. Not for flights to look through; that is a FlightList.
+
+States: with a page of its own, still, a figure missing, phone. Where: Logbook.
 
 ### FlightList
 

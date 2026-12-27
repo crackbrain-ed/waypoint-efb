@@ -33,6 +33,8 @@
    -2,
    31
   ],
+  "landedAt": null,
+  "runwayToCome": false,
   "runway": "24",
   "across": 12,
   "side": 20,

@@ -126,10 +126,11 @@ public sealed record LogbookFlight
     /// The planned or typed destination, unless the recording shows the flight ended elsewhere. Judged when read: a
     /// plan stored since may have told wayPoint where the airport is.
     /// </summary>
-    public (string? To, string? Reason) Arrival(KnownAirports airports)
+    /// <param name="positionOf">Where an airport is; null: nobody knows.</param>
+    public (string? To, string? Reason) Arrival(Func<string, (double Lat, double Lon)?> positionOf)
     {
         if (Destination is not { } code) return (null, "noAirport");
-        var there = DestinationPlan ?? airports.PositionOf(code);
+        var there = DestinationPlan ?? positionOf(code);
         return there is { } at && LastPlace is { } last && Geo.DistanceNm(last.Lat, last.Lon, at.Lat, at.Lon) > InsightsRules.ArrivedNm
             ? (null, "endedElsewhere") : (code, null);
     }
@@ -202,7 +203,7 @@ public sealed record BookRow(LogbookFlight Flight)
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
             var type = AircraftOf.Group(completed[i], codeOfTitle, flight.Type);
-            var (to, why) = flight.Arrival(airports);
+            var (to, why) = flight.Arrival(places is null ? airports.PositionOf : places.PositionOf);
             rows.Add(new(flight)
             {
                 To = to, ToReason = why,

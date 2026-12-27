@@ -4,6 +4,7 @@ import { daysOf, type DayAt } from '../lib/days.ts';
 import type { ApproachLanesProps, LaneApproach } from '../data/ApproachLanes.tsx';
 import type { DayGridProps, FlownDay } from '../data/DayGrid.tsx';
 import type { EveningPiece } from '../data/EveningLine.tsx';
+import type { FigureTableProps } from '../data/FigureTable.tsx';
 import type { StripType } from '../data/TypeStrips.tsx';
 import type { HeightAt, ProfileChartProps } from '../data/ProfileChart.tsx';
 import type { Gate } from '../data/GateDots.tsx';
@@ -187,4 +188,12 @@ export const EVENING = {
   label: 'From Dispatch at 18:08Z to off blocks at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight from Dispatch to off blocks yet.',
   signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
 };
-export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXE', 'athens', '8 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));
+export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));
+
+export const TABLE: FigureTableProps = {
+  label: 'Your types', head: ['Type', 'Flights', 'Touchdown', 'Last flown'], least: 560,
+  rows: [
+    { id: 'twin', name: 'Example Twinjet', beside: 'XTWN', cells: [{ text: '34' }, { text: '1.31 G', strong: true, under: '2 without G' }, { text: '10 Jan' }] },
+    { id: 'prop', name: 'Example Prop', cells: [{ text: '9' }, { text: 'Not recorded', quiet: true }, { text: '3 Jan' }] },
+  ],
+};
