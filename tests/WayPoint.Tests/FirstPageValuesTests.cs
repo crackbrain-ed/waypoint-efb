@@ -78,6 +78,9 @@ public sealed class FirstPageValuesTests : IDisposable
             Assert.Equal(beside ? Reasons.SceneryBeside : null, landing.Parts.Single(p => p.Id == "centreline").Reason);
             Assert.NotNull(landing.Parts.Single(p => p.Id == "aiming").Points);
             Assert.Equal(("24L", beside), (row.Runway, row.Side is null));
+            // And the page of the flight, also as the first thing after a start.
+            var page = Session(store).OpenFlightPage(row.Id, TimeZoneInfo.Utc).Page!.WorkOut();
+            Assert.Equal((landing.Number, row.Side, beside ? Reasons.SceneryBeside : null), (page.Landing.Number, page.Place.Side, page.Place.SideReason));
         }
         var there = view.Airports.Airports.Single(a => a.Code == "XEXB").Runways!;
         Assert.Equal(new RunwayCount("24L", flights) { SceneryBeside = beside }, Assert.Single(there.Runways));

@@ -316,6 +316,44 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_page_of_an_answer_draws_the_flights_the_answer_is_of()
+    {
+        var rows = Book(70, d => Flight(d, ("landing.crosswind", d % 3 == 0 ? -13.4 : 2), ("landing.sunHeight", d % 2 == 0 ? -20 : 20), ("landing.g", d < 60 ? 1.2 : 1.4),
+            ("landing.point", d >= 65 ? 2600 : 1500), ("landing.centreline", d == 69 ? 20 : -10), ("told.storm", d == 60 ? 1 : 0), ("met.rough", d == 61 ? null : 0)));
+        T Page<T>(string id) where T : AnswerPage => Assert.IsType<T>(AnswerPages.Of(One(id, rows), rows, _ => true).Page);
+
+        var landing = Page<LandingPage>("landing");
+        Assert.Equal((70, 1.2, 1.4, null, 1.4), (landing.Landings.Count, landing.Form.First10, landing.Form.Last10.Value, landing.Landings[3].Middle, landing.Landings[^1].Middle));
+        Assert.Equal((-13d, "f0", 1.4), (landing.Landings[0].Across, landing.Landings[0].Id, landing.Usual!.Value));
+        var runway = Page<RunwayPage>("runway");
+        Assert.Equal((20, 5, 20, 19, 1, 20), (runway.Landings.Count, runway.Beyond, runway.BeyondOf, runway.Left, runway.Right, runway.SideOf));
+        Assert.Equal(20, runway.Landings[^1].Side);
+        // Under ten landings the places are drawn and not counted.
+        var few = Assert.IsType<RunwayPage>(AnswerPages.Of(One("runway", rows.Take(9).ToList()), rows.Take(9).ToList(), _ => true).Page);
+        Assert.Equal((9, null, null, null), (few.Landings.Count, few.Beyond, few.Left, few.Right));
+        Assert.All(Page<StablePage>("stable").Flights, f => Assert.Equal((2, false), (f.Gates.Count, f.GoneAround)));
+        Assert.Equal((20, 0d, 2d), Page<DescentPage>("descent").Flights is var down ? (down.Count, down[0].Minutes, down[0].Level) : default);
+        // The two middles of the G, and nothing said of what lies between them.
+        var wind = Page<WindPage>("wind");
+        Assert.Equal((60, 24, 46, null), (wind.Landings.Count, wind.Touchdown.First.Count, wind.Touchdown.Second.Count, wind.Touchdown.Difference));
+        Assert.Equal((60, 30), Page<NightPage>("night").Landings is var night ? (night.Count, night.Count(n => n.Night)) : default);
+        var plan = Page<PlanPage>("plan");
+        Assert.Equal((-3d, -1d, -3d, null), (plan.Flights[0].Air, plan.Flights[0].Calm, plan.Air.Value, plan.TaxiOut.Value));
+        var told = Page<ToldPage>("told");
+        Assert.Equal(("f69", "f60", 20), (told.Newest, Assert.Single(told.Flights).Id, told.Of));
+        Assert.Equal(new ToldSide(null, Reasons.NotRecorded), WeatherSides.Of(rows[61]).RoughMet);
+        Assert.Equal((70, 47d, 50d, 20d), Page<RoutePage>("route").Flights is var route ? (route.Count, route[0].Air, route[0].AirPlan, route[0].Wind) : default);
+        var evening = Page<EveningPage>("evening");
+        Assert.Equal((20, 40d, new StepMiddle("unknown", 40, 20)), (evening.Evenings.Count, evening.Evenings[^1].Middle, evening.Steps[^1]));
+        var atc = Page<AtcPage>("atc");
+        Assert.Equal(("XEXX_CTR", 20), (Assert.Single(atc.Positions).Callsign, atc.Flights.Count));
+        Assert.Equal([("online", 12d), ("noneSeen", 35d)], atc.Flights[0].Along.Select(a => (a.State, (a.To - a.From).TotalMinutes)));
+        // Without an answer there is nothing to draw.
+        Assert.Null(AnswerPages.Of(One("fuel", rows), rows, _ => true).Page);
+        Assert.Null(AnswerPages.Of(All(rows, unread: 3).Answers[0], rows, _ => true).Page);
+    }
+
+    [Fact]
     public void Changed_stands_until_the_answer_is_opened_after_the_flight_it_began_with()
     {
         // From the 41st on higher and longer in the air without the wind; the change is there with the 60th.

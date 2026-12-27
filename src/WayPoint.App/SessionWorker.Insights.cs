@@ -39,6 +39,7 @@ public sealed partial class SessionWorker
     {
         if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
         await LookAtBook();
+        await LookAtLandings();
         return await Command((s, _) => s.AnswerPage(id, Zone));
     }
 
@@ -46,6 +47,7 @@ public sealed partial class SessionWorker
     {
         if (!Answers.Has(id)) return (CommandResult.UnknownAnswer, null);
         await LookAtBook();
+        await LookAtLandings();
         return await Command((s, now) => s.SeeAnswer(id, now, Zone));
     }
 
@@ -61,7 +63,7 @@ public sealed partial class SessionWorker
     {
         await LookAtBook();
         // Its score is the one its debrief has.
-        await LookAtLandings(id);
+        await LookAtLandings();
         using var over = CancellationTokenSource.CreateLinkedTokenSource(gone, _stop.Token);
         await _flightPages.WaitAsync(over.Token);
         try
