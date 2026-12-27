@@ -6,6 +6,7 @@ import { airportsViews } from '../../testing/airportsViews.ts';
 import { openAirports } from '../../testing/openBook.ts';
 import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
+import { loadDebrief } from '../../testing/snapshots.ts';
 
 after(close);
 afterEach(() => { window.history.replaceState(null, '', '/'); learn(wholeCatalogue()); });
@@ -210,5 +211,33 @@ test('Back comes to the same place: the chosen airport, the whole list, and the 
   await until(() => page.all('[data-v="ap.list"]').length === 1);
   assert.equal(document.activeElement?.textContent, 'Airports');
   assert.equal(document.activeElement?.getAttribute('role'), 'tab');
+  end();
+});
+
+test('Back from an airport a stamp has opened goes on at the stamp, also when the list does not show it yet', async () => {
+  const { page, end } = await openAirports(airportsViews.full()), stamps = page.all('[data-v="ap.newest"] button') as HTMLElement[], listed = page.all('[data-v="ap.list"] li b').map((b) => b.textContent);
+  const nth = stamps.findIndex((s) => !listed.includes(s.querySelector('.wl-stamps__code')!.textContent)), code = stamps[nth].querySelector('.wl-stamps__code')!.textContent;
+  stamps[nth].focus();
+  page.click(stamps[nth]);
+  await until(() => page.all('#one-airport').length === 1);
+  page.click(page.find('[data-press="ap.back"]'));
+  for (let i = 0; i < 4; i++) await settle();
+  assert.equal(document.activeElement?.querySelector('.wl-stamps__code')?.textContent, code);
+  end();
+});
+
+test('Back from a flight finds the airport as it was: the whole list, the height and the focus', async () => {
+  const { page, end } = await openAirports({ view: airportsViews.full().view, code: 'XEXA' }, { debrief: async () => loadDebrief('example') }), rows = () => page.all('[data-v="ap.one.landings"] [data-press="ap.landing"]') as HTMLElement[];
+  page.click(page.find('[data-press="ap.landings.all"]'));
+  const count = rows().length, last = rows().at(-1)!;
+  page.find('main').scrollTop = 340;
+  last.focus();
+  page.click(last);
+  await until(() => page.all('#one-airport').length === 0);
+  await settle();
+  page.click(page.find('[data-press="deb.back"]'));
+  await until(() => page.all('#one-airport').length === 1);
+  for (let i = 0; i < 4; i++) await settle();
+  assert.deepEqual([rows().length, page.find('main').scrollTop, document.activeElement === rows().at(-1)], [count, 340, true]);
   end();
 });

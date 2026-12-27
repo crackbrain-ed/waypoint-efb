@@ -1241,6 +1241,8 @@ export interface LogRow {
   stoodOut: MeasureId | 'nothing' | 'tooFew' | 'waits';
   /** Each measure as it is shown, in the order of `Insights.measures`. Null: can't tell. */
   measures: (number | null)[];
+  /** Its runway, its place on it or the wind across is still being worked out: a null of these is not known yet. */
+  runwayToCome: boolean;
   /** "24L", and the wind across it in whole knots without its side. */
   runway: string | null; across: number | null;
   /** Feet from the centreline, plus to the right. `exact`: the place is the sim's own; false is "about", null is no place. */

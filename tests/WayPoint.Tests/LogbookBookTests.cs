@@ -262,6 +262,23 @@ public sealed class LogbookBookTests : IDisposable
     }
 
     [Fact]
+    public void A_diverted_flight_with_a_typed_destination_counts_where_it_landed()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "a", 0);
+        Sql("UPDATE flights SET scenario='justFly', from_icao='XEXC', to_icao='XEXD', start_pressed_at=started_at WHERE id='a'");
+        // No plan ever told where the typed one is: only the airport list does.
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet)
+        {
+            Directory = AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXD\t\tExample Field\tExampleton\tXA\t-30\t-21\tM\nXEXE\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"),
+        };
+        var view = View(session);
+        var row = view.Logbook.Single();
+        Assert.Equal((null, "endedElsewhere", "XEXE"), (row.To, row.ToReason, row.LandedAt));
+        Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
+    }
+
+    [Fact]
     public void The_typed_airports_count_without_a_plan_and_one_picked_up_in_the_air_has_no_place()
     {
         using var store = FlightStore.Open(_folder.Db);

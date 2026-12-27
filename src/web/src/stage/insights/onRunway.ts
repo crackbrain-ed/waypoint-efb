@@ -1,5 +1,5 @@
 // Where landings came down on their runway: the words and the points of the drawing. The feet are the core's; a place it worked out from the
-// recording is "about", and one it can't tell is not drawn.
+// recording is "about", and one it can't tell is not drawn. Without its centreline it is a line across the runway.
 import { dayText, plural } from '../../insights.ts';
 import type { Insights, LogRow } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
@@ -15,7 +15,7 @@ export const runwayWords = {
 };
 
 /** Feet past the threshold, as the core shows it. */
-const pastOf = (row: LogRow, view: Insights) => row.measures[view.measures.indexOf('point')] ?? null;
+export const pastOf = (row: LogRow, view: Insights) => row.measures[view.measures.indexOf('point')] ?? null;
 /** "about 2,100 ft past the threshold, 10 ft right". Without a side it says nothing of the centreline. */
 function placeSay(past: number | null, side: number | null, exact: boolean | null): string {
   if (past === null) return NONE;
@@ -34,11 +34,11 @@ export function onRunway(rows: readonly LogRow[], view: Insights, beside: (row: 
       touch: touch && (touch.held ? 'soft' as const : 'firm' as const), place: placeSay(past, side, row.exact), figure: touch ? [`${touch.figure} ${touch.unit}`, touch.rate].filter(Boolean).join(', ') : 'not recorded',
     };
   }).reverse();
-  const placed = landings.filter((l) => l.past !== null && l.side !== null).length, rated = rows.some((r) => r.g === null && r.rate !== null);
+  const placed = landings.filter((l) => l.past !== null).length, rated = rows.some((r) => r.g === null && r.rate !== null);
   return placed === 0 ? null : {
     placed, chart: {
       label: `The runway from above with the touchdowns of ${plural(placed, 'landing')}`, words: runwayWords.words, head: runwayWords.head, empty: runwayWords.empty, landings,
-      signs: { newest: 'newest', soft: rated ? `soft, good ${RATED}` : 'soft or good', firm: rated ? 'firm, hard or outside your band' : 'firm or hard', none: 'touchdown not recorded' },
+      signs: { newest: 'newest', soft: rated ? `soft, good ${RATED}` : 'soft or good', firm: rated ? 'firm, hard or outside your band' : 'firm or hard', none: 'touchdown not recorded', along: 'centreline not known' },
     },
   };
 }

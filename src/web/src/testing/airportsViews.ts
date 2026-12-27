@@ -26,7 +26,7 @@ const RUNWAYS: Record<string, string[]> = { XEXA: ['24', '06'], XEXB: ['15'], XE
 export const BESIDE = '33';
 const onRunway = (view: Insights, to: string, i: number): Partial<LogRow> => {
   const runway = RUNWAYS[to]?.[i % 5 === 1 ? 1 : 0] ?? RUNWAYS[to]?.[0] ?? null, told = runway !== null;
-  return { runway, across: told ? (i * 5) % 17 : null, side: told && runway !== BESIDE ? (((i * 7) % 5) - 2) * 10 : null, exact: told ? false : null, measures: view.measures.map((m) => (m === 'point' && told ? 900 + ((i * 400) % 1500) : null)) };
+  return { runway, runwayToCome: false, across: told ? (i * 5) % 17 : null, side: told && runway !== BESIDE ? (((i * 7) % 5) - 2) * 10 : null, exact: told ? false : null, measures: view.measures.map((m) => (m === 'point' && told ? 900 + ((i * 400) % 1500) : null)) };
 };
 const runwaysOf = (rows: LogRow[]): AirportStats['runways'] => {
   const there = [...new Set(rows.flatMap((r) => r.runway ?? []))].map((runway) => ({ runway, landings: rows.filter((r) => r.runway === runway).length, sceneryBeside: runway === BESIDE })).sort((a, b) => b.landings - a.landings);
@@ -63,7 +63,7 @@ export function flown(view: Insights, flights: Leg[], filed: Record<string, numb
 /** Every flight is still being worked out: no landing has a value yet. */
 export function stillToCome(): Insights {
   const view = full(), none = (of: number): Figure => ({ value: null, counted: 0, of });
-  view.logbook = view.logbook.map((r) => ({ ...r, g: null, word: null, rate: null, runway: null, across: null, side: null, exact: null, measures: view.measures.map(() => null) }));
+  view.logbook = view.logbook.map((r) => ({ ...r, g: null, word: null, rate: null, runway: null, runwayToCome: true, across: null, side: null, exact: null, measures: view.measures.map(() => null) }));
   view.airports.airports = view.airports.airports.map((a) => ({ ...a, g: none(a.visits), rate: none(a.visits), stable: { stable: 0, judged: 0, cantTell: a.visits }, runways: null, across: a.across && { ...a.across, flight: null, counted: 0, asMuch: 0, waits: true } }));
   return { ...view, waiting: view.flights, withoutValues: view.flights };
 }

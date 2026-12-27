@@ -7,7 +7,7 @@ import { say } from '../../wire/names.ts';
 import { isSpot, type Spot } from '../sun.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { measuredBy } from './measured.ts';
-import { landedAt, onRunway, runwayWords } from './onRunway.ts';
+import { landedAt, onRunway, pastOf, runwayWords } from './onRunway.ts';
 import { airportsSay, recorded } from './passport.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
 
@@ -217,7 +217,9 @@ function runwaysOf({ visits, runways }: AirportStats, view: Insights): AirportFi
 /** The most wind across at a landing here. Null: no landing has its wind. */
 function acrossOf({ across }: AirportStats, view: Insights): AirportFigure | null {
   const label = 'Most wind across';
-  if (!across?.flight) return across?.waits ? { id: 'across', label, sign: NOT_WORKED_OUT } : null;
+  if (!across) return null;
+  // Told on some landings, and the most of them rounds to nothing.
+  if (!across.flight) return across.waits ? { id: 'across', label, sign: NOT_WORKED_OUT } : across.counted ? { id: 'across', label, figure: '0', unit: 'kt', note: across.of > across.counted ? `${plural(across.of - across.counted, 'landing')} without it` : undefined } : null;
   const { date, value } = across.flight, left = across.of - across.counted;
   return { id: 'across', label, figure: `${Math.round(value)}`, unit: 'kt', note: list(`on ${dayText(date, view.today)}`, across.asMuch > 0 && `and ${across.asMuch === 1 ? 'once' : `${across.asMuch} times`} more`, left > 0 && (across.waits ? 'not all worked out yet' : `${plural(left, 'landing')} without it`)) };
 }
@@ -237,11 +239,19 @@ function figuresOf(a: AirportStats, view: Insights): AirportFigure[] {
 
 /** The last landings on their runways. Null where no landing has a place on one and nothing explains it: the part is left out then, never drawn empty. */
 function runwayOf({ code, runways }: AirportStats, view: Insights) {
-  const beside = new Set((runways?.runways ?? []).filter((r) => r.sceneryBeside).map((r) => r.runway)), rows = landingsAt(view, code).filter((r) => r.runway !== null).slice(0, DRAWN), names = [...beside];
+  const ends = runways?.runways ?? [], beside = new Set(ends.filter((r) => r.sceneryBeside).map((r) => r.runway)), names = [...beside];
+  const all = landingsAt(view, code), rows = all.filter((r) => r.runway !== null).slice(0, DRAWN), newest = rows.every((r, i) => r === all[i]);
   const drawn = onRunway(rows, view, (r) => r.runway !== null && beside.has(r.runway)), note = names.length ? `The scenery of runway ${joined(names)} doesn't fit wayPoint's data, so nothing is said of the centreline there.` : null;
   if (!drawn && !note) return null;
+  // Each without a place, or without its centreline, by its own reason; the scenery has its sentence under the drawing.
+  const bare = rows.filter((r) => pastOf(r, view) === null), later = bare.filter((r) => r.runwayToCome).length, never = bare.length - later;
+  const open = new Set(ends.filter((r) => r.sceneryBeside === null).map((r) => r.runway)), side = rows.filter((r) => pastOf(r, view) !== null && r.side === null && open.has(r.runway!)).length;
+  const last = `your last ${plural(rows.length, 'landing')} here${newest ? '' : ' with a known runway'}, each in its own landing direction.`;
   return {
-    sub: !drawn ? null : drawn.placed === rows.length ? `Your last ${plural(rows.length, 'landing')} here, each in its own landing direction.` : `${drawn.placed} of your last ${plural(rows.length, 'landing')} here, each in its own landing direction. The others have no place on the runway.`,
+    sub: !drawn ? null : [
+      drawn.placed === rows.length ? `Y${last.slice(1)}` : `${drawn.placed} of ${last}`, later > 0 && `${later} ${later === 1 ? 'is' : 'are'} not worked out yet.`,
+      never > 0 && `${never} ${never === 1 ? 'has' : 'have'} no place on the runway.`, side > 0 && `The centreline of ${side} is not worked out yet.`,
+    ].filter(Boolean).join(' '),
     chart: drawn?.chart ?? null, note,
     how: { title: runwayWords.title, measure: measuredBy(view, `Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. ${G_METHOD}`) } as How,
   };
@@ -249,10 +259,10 @@ function runwayOf({ code, runways }: AirportStats, view: Insights) {
 
 /** Each landing here, the newest first. */
 const landingRows = (code: string, view: Insights): Row[] => landingsAt(view, code).map((r) => {
-  const touch = touchOf(r, view.band);
+  const touch = touchOf(r, view.band), none = { text: r.runwayToCome ? small(NOT_WORKED_OUT) : UNKNOWN, quiet: true };
   return {
     id: r.id, name: dayText(r.date, view.today), beside: r.from ? `from ${r.from}` : undefined,
-    cells: [r.runway === null ? { text: UNKNOWN, quiet: true } : { text: r.runway }, r.across === null ? { text: UNKNOWN, quiet: true } : { text: `${r.across} kt` }, touch ? { text: `${touch.figure} ${touch.unit}`, strong: true, under: touch.rate ?? undefined } : { text: small(noFigure(view)), quiet: true }],
+    cells: [r.runway === null ? none : { text: r.runway }, r.across === null ? none : { text: `${r.across} kt` }, touch ? { text: `${touch.figure} ${touch.unit}`, strong: true, under: touch.rate ?? undefined } : { text: small(noFigure(view)), quiet: true }],
   };
 });
 

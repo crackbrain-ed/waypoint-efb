@@ -25,6 +25,7 @@ function List({ airports: { rows, none }, place, chosen, onChoose, onOpen }: Pic
   // Back from an airport: its button is gone and the focus with it, so it goes on at the arrow. Only after Back: a press on a tab keeps the focus there.
   useLayoutEffect(() => {
     const { back } = place;
+    if (place.stamp) return;
     place.back = null;
     if (back !== null) [...list.current?.querySelectorAll<HTMLElement>('[data-code]') ?? []].find((e) => e.dataset.code === back)?.focus();
   }, [place]);
@@ -49,15 +50,25 @@ function List({ airports: { rows, none }, place, chosen, onChoose, onOpen }: Pic
   );
 }
 
-const Newest = ({ sub, rows, onOpen }: NonNullable<AirportsTab['places']> & { onOpen: Open }) => (
-  <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="newest">
-    <div className="wl-page-insights__head">
-      <h2 className="wl-page-logbook__title" id="newest">{words.newest}</h2>
-      {sub && <p className="wl-page-insights__sub">{sub}</p>}
-    </div>
-    <div data-v="ap.newest"><Stamps stamps={rows.map((s) => ({ ...s, drawing: skylineOf(s.code).replace('sky-', '') }))} empty={words.noPlace} press="ap.open" onOpen={onOpen} /></div>
-  </section>
-);
+function Newest({ sub, rows, place, onOpen }: NonNullable<AirportsTab['places']> & { place: Place; onOpen: Open }) {
+  const list = useRef<HTMLDivElement>(null);
+  // Back from one that a stamp has opened: the list may not have it yet.
+  useLayoutEffect(() => {
+    if (!place.stamp) return;
+    list.current?.querySelectorAll('button')[rows.findIndex((r) => r.code === place.back)]?.focus();
+    place.stamp = false;
+    place.back = null;
+  }, [place]);
+  return (
+    <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="newest">
+      <div className="wl-page-insights__head">
+        <h2 className="wl-page-logbook__title" id="newest">{words.newest}</h2>
+        {sub && <p className="wl-page-insights__sub">{sub}</p>}
+      </div>
+      <div data-v="ap.newest" ref={list}><Stamps stamps={rows.map((s) => ({ ...s, drawing: skylineOf(s.code).replace('sky-', '') }))} empty={words.noPlace} press="ap.open" onOpen={onOpen} /></div>
+    </section>
+  );
+}
 
 function Routes({ rows, sub, how, place }: NonNullable<AirportsTab['routes']> & { place: Place }) {
   const [all, setAll] = useState(place.routes), list = useRef<HTMLDivElement>(null);
@@ -104,7 +115,7 @@ export default function Airports({ view, start, onSub, still }: TabProps) {
             {map.note && <p className="wl-page-insights__sub">{map.note}</p>}
           </section>
         )}
-        {places && <Newest {...places} onOpen={open} />}
+        {places && <Newest {...places} place={place} onOpen={(code) => { place.stamp = true; open(code); }} />}
         {routes && <Routes {...routes} place={place} />}
       </div>
       {begin}

@@ -166,8 +166,14 @@ test('E12: the last landings stand on the runway with their places, and one the 
   assert.equal(chart!.landings.at(-1)!.name, '21 Dec 2025, XEXB to XEXA, runway 24');
   assert.match(chart!.landings.at(-1)!.place, /^about [\d,]+ ft past the threshold, (\d+ ft (left|right)|on the centreline)$/);
   Object.assign(newest, { side: null, exact: null, measures: newest.measures.map(() => null) });
-  const short = airportOf(view, 'XEXA', infoOf)!.runway!;
-  assert.equal(short.sub, '7 of your last 8 landings here, each in its own landing direction. The others have no place on the runway.');
+  const said = () => airportOf(view, 'XEXA', infoOf)!.runway!.sub, short = airportOf(view, 'XEXA', infoOf)!.runway!;
+  assert.equal(short.sub, '7 of your last 8 landings here, each in its own landing direction. 1 has no place on the runway.');
+  newest.runwayToCome = true;
+  assert.equal(said(), '7 of your last 8 landings here, each in its own landing direction. 1 is not worked out yet.');
+  // One without a runway is newer than those that are drawn.
+  newest.runway = null;
+  assert.equal(said(), 'Your last 7 landings here with a known runway, each in its own landing direction.');
+  assert.deepEqual(airportOf(view, 'XEXA', infoOf)!.landings![0].cells[0].text, 'not worked out yet');
   assert.equal(short.chart!.landings.at(-1)!.place, 'not known');
 });
 
@@ -176,7 +182,10 @@ test("E12: scenery that doesn't fit is said, with no centreline; still to come s
   assert.equal(ends[0].runway, BESIDE);
   // Also where a landing would have a side of its own.
   view.logbook.forEach((r) => { if (r.runway === BESIDE) r.side = 20; });
-  assert.deepEqual([airportOf(view, 'XEXC', infoOf)!.runway!.note, airportOf(view, 'XEXC', infoOf)!.runway!.chart], [note, null]);
+  const there = airportOf(view, 'XEXC', infoOf)!.runway!;
+  assert.deepEqual([there.note, there.sub], [note, 'Your last 3 landings here, each in its own landing direction.']);
+  // The distance from the threshold stays.
+  for (const l of there.chart!.landings) { assert.ok(l.past !== null && l.side === null); assert.match(l.place, /^about [\d,]+ ft past the threshold$/); }
   for (const value of [false, null]) { ends[0].sceneryBeside = value; const page = airportOf(view, 'XEXC', infoOf)!.runway!; assert.deepEqual([page.note, page.chart!.landings.length], [null, 3]); }
 });
 
@@ -185,6 +194,14 @@ test('E12: while flights are still being worked out nothing is called not record
   assert.deepEqual(page.figures.map((f) => [f.id, f.sign]), [['g', 'Not worked out yet'], ['stable', 'Not worked out yet'], ['taxi', undefined], ['runways', 'Not worked out yet'], ['across', 'Not worked out yet']]);
   assert.equal(page.runway, null);
   assert.doesNotMatch(JSON.stringify([page.figures, page.landings, tab(view).airports.rows]), /ot recorded|ot judged/);
+});
+
+test('E12: landings that were all calm have 0 kt as the most, and a wind nobody told is not one', () => {
+  const view = full(), a = statsOf('XEXA', view), across = () => airportOf(view, 'XEXA', infoOf)!.figures.find((f) => f.id === 'across');
+  a.across = { flight: null, counted: 6, of: 8, asMuch: 0, waits: false };
+  assert.deepEqual(across(), { id: 'across', label: 'Most wind across', figure: '0', unit: 'kt', note: '2 landings without it' });
+  a.across.counted = 0;
+  assert.equal(across(), undefined);
 });
 
 test('a diverted flight is a landing at the airport it came down at, with its G and on its page', () => {

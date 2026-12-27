@@ -228,6 +228,8 @@ public sealed record LogRow(
     public required IReadOnlyList<double?> Measures { get; init; }
     /// <summary>Where it landed when <see cref="To"/> is null. Null: it can't be told.</summary>
     public string? LandedAt { get; init; }
+    /// <summary>Its runway, its place on it or the wind across is still being worked out: without a value it is not known yet.</summary>
+    public bool RunwayToCome { get; init; }
     /// <summary>"24L". Null: can't tell.</summary>
     public string? Runway { get; init; }
     /// <summary>The wind across it, in whole knots without its side.</summary>
