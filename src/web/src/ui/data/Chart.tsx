@@ -102,7 +102,7 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
   if (empty !== undefined) return <p className="wl-chart__empty">{empty}</p>;
 
   const signs = typeof told === 'function' ? told(data) : told;
-  const points = pick?.of(data) ?? [], n = points.length, at = pick?.pressed ? chosenAt(points, pick.value) : points.findIndex((p) => p.id === pick?.value), point = points[at];
+  const points = pick?.of(data) ?? [], n = points.length, at = pick?.pressed ? chosenAt(points, pick.value) : points.findIndex((p) => p.id === pick?.value), point = points[at], onward = pick?.open;
   const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); return to?.id; };
   /** Chooses what is under the pointer, and says whether that lies on it and not only next to it. */
   const under = (e: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>) => {
@@ -148,7 +148,7 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
       {pick?.pressed && point && (
         <div className="wl-chart__on">
           <p className="wl-chart__say" role="status">{point.said}</p>
-          {pick.open && pick.onOpen && <Button kind="link" beside press={pick.open.press} onPress={() => pick.onOpen!(point.id)}>{pick.open.text}</Button>}
+          {onward && pick.onOpen && <Button kind="link" beside press={onward.press} onPress={() => pick.onOpen!(point.id)}>{onward.text}</Button>}
           {pick.way?.(point.id)}
         </div>
       )}
