@@ -1,5 +1,6 @@
 // The answers of "Your flights answer" for the tests, the scenes and the check of the maps: invented counts, as `GET /api/insights` has them.
-import type { Answer, AnswerOf, AnswerPageOf, Insights, QuestionId } from '../state.ts';
+import type { Sub } from '../book.ts';
+import type { Answer, AnswerOf, AnswerPageOf, Asked, Insights, QuestionId } from '../state.ts';
 import { loadInsights } from './snapshots.ts';
 
 type Part<Id extends QuestionId> = Partial<AnswerOf<Id>>;
@@ -59,4 +60,8 @@ export const withOne = (view: Insights, one: Answer): Insights => ({ ...view, an
 export const answerOf = <Id extends QuestionId>(view: Insights, id: Id): AnswerPageOf<Id> => ({ answer: structuredClone(view.answers.answers.find((a) => a.id === id)!) as unknown as AnswerOf<Id>, page: null });
 export const pageFor = (view: Insights) => async <Id extends QuestionId>(id: Id) => answerOf(view, id);
 
-export interface AnswerCase { insights: Insights; id: QuestionId; page: 'there' | 'reading' | { refused: string } }
+/** `sub`: what the address asks for beside the question, with what the core answers to it. */
+export interface AnswerCase { insights: Insights; id: QuestionId; page: 'there' | 'reading' | 'unknown' | { refused: string }; sub?: Pick<Sub, 'type' | 'range' | 'split'>; asked?: Asked; answer?: Answer }
+export const unknownChoice = () => Object.assign(new Error('wayPoint does not know this choice.'), { status: 400, code: 'unknown-choice' });
+/** What the core gives the page of such a case. */
+export const givenTo = ({ insights, id, answer: own, asked }: AnswerCase): AnswerPageOf<QuestionId> => ({ ...(own ? { answer: structuredClone(own) as AnswerOf<QuestionId>, page: null } : answerOf(insights, id)), ...(asked && { asked }) });

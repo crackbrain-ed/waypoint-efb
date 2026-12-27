@@ -1,6 +1,7 @@
 // What the top of Insights is drawn from in its tests, its scene and the check of the maps: the invented flights of the Logbook with a debrief.
 import type { Account, AccountPart, Debrief, Insights, Measure, MeasureId, Reason, UsualOfFlight } from '../state.ts';
 import { answer, answered, pair, withOne } from './answerViews.ts';
+import { twoTypes } from './choiceViews.ts';
 import { ideas, wayBack } from './goSays.ts';
 import { closed, coached, measured, named } from './goals.ts';
 import { slip } from '../ui/gallery/slip.ts';
@@ -139,6 +140,7 @@ export const homeViews = {
   'one flight': () => at(first()),
   three: () => at(three()),
   'new type': () => at(newType()),
+  'two types': () => { const view = latest(); return at(twoTypes({ ...view, flights: 40, logbook: [...view.logbook, ...view.logbook.map((r) => ({ ...r, id: `older-${r.id}` }))] })); },
   fast: () => at(fast()),
   hard: () => at(landed('hard', 1.92, 640)),
   'without a G': () => at(withoutG()),

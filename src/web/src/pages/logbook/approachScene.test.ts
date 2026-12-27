@@ -5,11 +5,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { FormRow, Insights, Pair } from '../../state.ts';
 import { approachViews, descentViews, type ApproachCase, type DescentCase } from '../../testing/approachViews.ts';
+import { drawnChoice, list } from '../../testing/choiceScene.ts';
 import { openApproaches, openDescent } from '../../testing/openBook.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 
 after(close);
-const { chart, gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, words, written } = await source('/src/stage/insights/approach.ts') as typeof import('../../stage/insights/approach.ts');
+const { chart, gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, wideOf, words, written } = await source('/src/stage/insights/approach.ts') as typeof import('../../stage/insights/approach.ts');
 const down = await source('/src/stage/insights/descent.ts') as typeof import('../../stage/insights/descent.ts');
 const { goesWith, words: goesWords } = await source('/src/stage/insights/goesWith.ts') as typeof import('../../stage/insights/goesWith.ts');
 const { habitOf } = await source('/src/stage/insights/form.ts') as typeof import('../../stage/insights/form.ts');
@@ -17,16 +18,16 @@ const { isAnswered, pageOf, words: { how } } = await source('/src/stage/insights
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
 
 const frameOf = (view: Insights, id: 'stable' | 'descent') => ({ frame: pageOf(id, view) }), besideOf = (view: Insights, id: 'approach' | 'descent', pair: Pair, form: FormRow) => ({ goes: goesWith(pair), habit: habitOf(view, id, form) });
-function approachOf({ insights, page, approaches }: ApproachCase) {
-  const flown = approaches === 'reading' || 'refused' in approaches ? null : approaches, depth = flown && inDepth(flown, insights.today), told = isAnswered(insights, 'stable') ? page : null;
+function approachOf({ insights, page, approaches, asked = undefined }: ApproachCase) {
+  const wide = wideOf(asked ?? null), flown = approaches === 'reading' || 'refused' in approaches ? null : approaches, depth = flown && inDepth(flown, insights.today, wide), told = isAnswered(insights, 'stable') ? page : null;
   return {
-    ...frameOf(insights, 'stable'), ...headOf(flown), how: howApproach(insights), ...(approaches === 'reading' && { reading: readingWords('approaches') }), ...(approaches !== 'reading' && 'refused' in approaches && { unread: approaches.refused }),
-    ...(flown && !depth && { none: noneSay(flown.leftOut) }), ...(depth && { depth }), ...(told && { told: { out: outOf(told, insights), ...besideOf(insights, 'approach', told.descent, told.form) } }), ...(page && { gates: { ...gatesOf(page, insights), how: howGates(insights) } }),
+    frame: { ...pageOf('stable', insights, asked?.range === 'all'), ...(asked && drawnChoice('stable', asked, insights)) }, ...headOf(flown, wide), how: howApproach(insights), ...(approaches === 'reading' && { reading: readingWords('approaches') }), ...(approaches !== 'reading' && 'refused' in approaches && { unread: approaches.refused }),
+    ...(flown && !depth && { none: noneSay(flown.leftOut) }), ...(depth && { depth }), ...(told && { told: { out: outOf(told, insights), ...besideOf(insights, 'approach', told.descent, told.form) } }), ...(page && { gates: { ...gatesOf(page, insights, wide?.all), how: howGates(insights) } }),
   };
 }
 const descentOf = ({ insights, page }: DescentCase) => ({ ...frameOf(insights, 'descent'), ...besideOf(insights, 'descent', page.stable, page.form), ...down.descentOf(page, insights) });
 
-const { text, short } = written.step(0), many = (s: string) => s.replace('0', '#'), around = { back: 'Insights', how };
+const { text, short } = written.step(0), many = (s: string) => s.replace('0', '#'), around = { back: 'Insights', how, list };
 const drawnAs = <T>(views: Record<string, () => T>, one: (view: T) => object) => Object.fromEntries(Object.entries(views).map(([name, view]) => [name, one(view())]));
 const scenes = {
   'scenes/insights-approach.json': { data: { words, around, goesWords, chart, step: { text: many(text), short: many(short) }, drawn: drawnAs(approachViews, approachOf) }, open: Object.entries(approachViews).map(([name, view]) => [name, () => openApproaches(view())] as const) },

@@ -64,6 +64,11 @@ test('E5: 21 are read, so the usual leaves out two at each end; it gets narrow o
   const many = someApproaches(21).approaches;
   assert.equal(depth(many).signs.band?.key, 'your usual, 20 approaches');
   assert.match(headOf({ approaches: many, leftOut: 0 }).sub!, /your usual gets narrow/);
+  // Of a longer range the band is of so many, and what is usual stays that of the 20 before the last one.
+  const longer = someApproaches(50).approaches, wide = (flights: number, all: boolean, of = longer) => inDepth({ approaches: of, leftOut: 0 }, TODAY, { all, flights })!;
+  assert.deepEqual([wide(178, true), wide(178, false), wide(50, true), wide(38, true, longer.slice(0, 38))].map((d) => [d.signs.band, d.over]), ['the 49', 'the 49', 'all 49', 'all 37'].map((n) => [{ key: `${n} approaches before`, far: 'the edge of the band' }, 'What is usual is told from the 20 approaches before the last one.']));
+  assert.deepEqual(wide(178, true).reads, depth(longer.slice(0, 21)).reads);
+  assert.equal(headOf({ approaches: longer, leftOut: 0 }, { all: true, flights: 178 }).sub, 'Your last 50 approaches of 178 flights on one axis. Where the band gets narrow early, you are settled early.');
   const bare = many.map((a) => change(a, 10, 0, { heightFt: null, speedKt: null }));
   assert.match(headOf({ approaches: bare, leftOut: 0 }).sub!, /the lines meet/);
   assert.equal(depth(bare).signs.band, undefined);
@@ -99,6 +104,10 @@ test('the gates: the heading has the flights that are shown, and what was not re
   assert.equal(full.title, 'Gates, last 20');
   assert.ok(full.say.startsWith(`${judged.filter((v) => v === 'yes').length} of ${judged.length} stable by 1,000 ft. ${left} not recorded.`));
   assert.match(full.label, new RegExp(`^Gates: stable at 1,000 ft on ${judged.filter((v) => v === 'yes').length} of ${judged.length}, stable at 500 ft on \\d+ of \\d+$`));
+  const all = approachViews.all(), every = gatesOf(all.page, all.insights, true)!, stable = all.page.flights.filter((f) => f.gates[0].stable).length;
+  assert.deepEqual([every.title, every.flights.length], ['Gates, the newest 50 of 179', 50]);
+  assert.ok(every.say.startsWith(`${stable} of 179 stable by 1,000 ft.`));
+  assert.equal(gatesOf({ flights: all.page.flights.slice(-38) }, all.insights, true)!.title, 'Gates, all 38');
   const one = approachViews.nothing(), [none] = one.page.flights.slice(-1), alone = gatesOf({ flights: [none] }, one.insights)!;
   assert.deepEqual([alone.title, alone.label, alone.flights[0].said], ['Gates', 'Gates: 1,000 ft not recorded, 500 ft not recorded', '1,000 ft not recorded; 500 ft not recorded']);
   assert.match(alone.say, /^1 not recorded\./);

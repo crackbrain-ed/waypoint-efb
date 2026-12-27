@@ -67,6 +67,13 @@ test('E5 risk 1: from ten approaches before the last one they are the usual band
   assert.match(page.text('[data-v="ans.habit"]'), /Stable by 1,000 ft \d+ of \d+/);
   assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   end();
+  // Of all flights the newest 50 are read, and are a band of their own name.
+  asked.length = 0;
+  const every = approachViews.all(), wide = await open(every, { approaches: (...of) => { asked.push(of); return answerOf(every)(); } });
+  assert.deepEqual([asked, drawn(wide.page)], [[['XTWN', 50]], [2, 2]]);
+  assert.match(wide.page.text('.wl-page-insights__lanes .wl-chart__key'), /tonight.*the 49 approaches before.*settled/);
+  assert.doesNotMatch(wide.page.text('.wl-page-insights__lanes .wl-chart__key').replace('your usual landing flaps', ''), /usual/);
+  wide.end();
   const flown = (many.approaches as ApproachesView).approaches;
   for (const [count, is] of [[11, [2, 2]], [10, [20, 0]], [4, [8, 0]]] as const) {
     const { page: some, end: done } = await open({ ...many, approaches: { leftOut: 0, approaches: flown.slice(0, count) } });

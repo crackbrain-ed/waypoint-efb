@@ -87,6 +87,8 @@ function saidOf(key: SetKey, value: string, view: Insights): string {
     default: return fixed[key][value]?.[1] ?? value;
   }
 }
+/** The same for a value the core gave: "to XEXA", "under 5 kt across". */
+export const conditionSay = (key: string, value: string, view: Insights) => saidOf(key as SetKey, value, view);
 const told = (conditions: Conditions, view: Insights) => KEYS.flatMap((key) => (conditions[key] === undefined ? [] : [{ key, said: saidOf(key, conditions[key]!, view) }]));
 
 // ---- The six choices

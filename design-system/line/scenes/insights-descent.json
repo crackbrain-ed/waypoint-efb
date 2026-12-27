@@ -5,7 +5,13 @@
  },
  "around": {
   "back": "Insights",
-  "how": "How this is measured"
+  "how": "How this is measured",
+  "list": {
+   "close": "Close",
+   "reading": "",
+   "none": "Nothing matches.",
+   "most": "More with another letter."
+  }
  },
  "goesWords": {
   "title": "What goes with it",

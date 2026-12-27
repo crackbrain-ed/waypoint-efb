@@ -1,4 +1,4 @@
-import type { AnswerPageOf, AnswerRange, AnswersView, SplitBy, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -146,8 +146,8 @@ export const getApproaches = (type?: string, count?: 10 | 20 | 21 | 50) => {
   return request<ApproachesView>(`/api/insights/approaches${asked && `?${asked}`}`);
 };
 /** Without `ask` for the type flown last and its last 20. The core refuses what the question does not have. */
-export const getAnswerPage = <Id extends QuestionId>(id: Id, ask: { type?: string; range?: AnswerRange; split?: SplitBy } = {}) => {
-  const asked = Object.entries(ask).flatMap(([key, value]) => (value === undefined ? [] : [`${key}=${encodeURIComponent(value)}`])).join('&');
+export const getAnswerPage = <Id extends QuestionId>(id: Id, ask: AnswerAsk = {}) => {
+  const asked = Object.entries(ask).flatMap(([key, value]: [string, string | undefined]) => (value === undefined ? [] : [`${key}=${encodeURIComponent(value)}`])).join('&');
   return request<AnswerPageOf<Id>>(`/api/insights/answer/${id}${asked && `?${asked}`}`);
 };
 export const getAnswers = (type: string) => request<AnswersView>(`/api/insights/answers?type=${encodeURIComponent(type)}`);

@@ -7,7 +7,7 @@ import { gathered, type PageProps, type Part } from '../registry.ts';
 
 export type Changed = Partial<Insights> | ((now: Insights) => Partial<Insights>);
 /** What every part gets: the flights as they were read, and the ways out of it. */
-export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'beside' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'flightPage' | 'debrief' | 'answerPage' | 'flightSet' | 'seen' | 'history'> {
+export interface TabProps extends Pick<PageProps, 'lost' | 'place' | 'actions' | 'still'>, Pick<Book, 'onSub' | 'down' | 'beside' | 'up' | 'from' | 'open' | 'start' | 'plan' | 'network' | 'approaches' | 'flightPage' | 'debrief' | 'answerPage' | 'answers' | 'flightSet' | 'seen' | 'history'> {
   view: Insights;
   /** The type or the airport that is shown. */
   code?: string;
@@ -49,9 +49,11 @@ export function placeIn(view: Insights | null, sub: Sub): Sub {
   if (view && sub.page === 'year' && !yearsToldOf(view).some((y) => !key || `${y.year.year}` === key)) return { tab };
   if (isDown(sub)) {
     const part = partFor(sub);
-    return part && !(view && part.id === 'answer' && !hasPage(view, sub.q!)) ? sub : { tab };
+    // Whether an answer of another type or range is there is not in the view: its page says so.
+    const chosen = sub.type !== undefined || sub.range !== undefined || sub.split !== undefined;
+    return part && !(view && part.id === 'answer' && !chosen && !hasPage(view, sub.q!)) ? sub : { tab };
   }
   if (view && tab === 'type' && !view.types.some((t) => t.key === key)) return { tab: 'aircraft' };
   if (view && tab === 'airport' && !view.airports.airports.some((a) => a.code === key)) return { tab: 'airports' };
-  return { tab, key };
+  return { tab, key, ...(tab === 'home' && sub.type !== undefined && { type: sub.type }) };
 }

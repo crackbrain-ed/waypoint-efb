@@ -1,8 +1,11 @@
 // What the pages of the approach and of the start of descent are drawn from in their tests, their scenes and the check of the maps: invented
 // approaches, each of one of the last 20 flights, and what the core gives the two pages of them.
-import type { Answer, ApproachesView, CheckId, DescentOn, DescentPage, FlownApproach, FormRow, Gate, GatesOn, Insights, LogRow, Pair, StablePage } from '../state.ts';
+import type { Answer, ApproachesView, Asked, CheckId, DescentOn, DescentPage, FlownApproach, FormRow, Gate, GatesOn, Insights, LogRow, Pair, StablePage } from '../state.ts';
 import { flown } from '../ui/gallery/flown.ts';
+import { answerCases } from './answerCases.ts';
 import { answer, withOne } from './answerViews.ts';
+import { twoTypes } from './choiceViews.ts';
+import { bookOf } from './landingViews.ts';
 import { last20Views } from './last20Views.ts';
 
 const pairOf = (late: [met: number, count: number], others: [met: number, count: number], more: Partial<Pair> = {}): Pair => ({
@@ -36,7 +39,7 @@ function stableOf(view: Insights, descent: Pair): { insights: Insights; page: St
   return { insights: withOne(view, answer('stable', { type: view.answers.type, count: alone ? 1 : judged.length, of: rows.length, alone, values })), page: { flights, descent, form: formOf(rows.map((r) => (r.stable1000 === null ? null : Number(r.stable1000))), sum, inAll(descent), 6) } };
 }
 
-export interface ApproachCase { insights: Insights; page: StablePage; approaches: ApproachesView | 'reading' | { refused: string } }
+export interface ApproachCase { insights: Insights; page: StablePage; approaches: ApproachesView | 'reading' | { refused: string }; asked?: Asked }
 const at = (name: string, leftOut = 0, more: Partial<FlownApproach> = {}, flights: keyof typeof last20Views = 'full', pair = PAIR) => (): ApproachCase => {
   const view = last20Views[flights]();
   // The newest is the one its debrief tells of: the speed was still changing at 1,000 ft.
@@ -70,8 +73,19 @@ const lastUnjudged = (): ApproachCase => {
   return one;
 };
 const instead = (approaches: ApproachCase['approaches']) => (): ApproachCase => ({ ...at('usual')(), approaches });
+/** Every approach of a long book by the airport: the newest 50 are drawn, and all of them are counted. */
+const all = (): ApproachCase => {
+  const view = bookOf(188), rows = view.logbook, asked = answerCases.split().asked;
+  rows.forEach((r, i) => Object.assign(r, { stable1000: i > 1 && (i * 7) % 26 > 6, stable500: (i * 11) % 28 > 2 }));
+  const flights = rows.slice(0, 179).map((r, i): GatesOn => ({ ...flight(r), gates: [gate(1000, r.stable1000, i), gate(500, r.stable500, i)], goneAround: i % 17 === 3 })).reverse();
+  return {
+    insights: twoTypes(withOne(view, answerCases.split().answer)), asked, page: { flights, descent: PAIR, form: formOf(rows.map((r) => Number(r.stable1000)), sum, 179, 6) },
+    approaches: { leftOut: 0, approaches: flown.all.map(({ id: _, points, touchdownSpeedKt }, i): FlownApproach => { const { id, date, from, to, stable1000, stable500 } = rows[i]; return { id, date, from, to, aircraft: 'XTWN', touchdownSpeedKt, stable1000, stable500, flapsReason: null, gearReason: null, points: points.map((p) => ({ ...p })) }; }) },
+  };
+};
 export const approachViews = {
   usual: at('usual', 2),
+  all,
   ten: at('ten', 2),
   'less recorded': at('less recorded', 1, { flapsReason: 'neverMoved' }, 'seven', FEW(3, 4)),
   one: at('one', 0, {}, 'one', FEW(1, 0)),

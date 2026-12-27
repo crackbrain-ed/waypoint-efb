@@ -1414,6 +1414,8 @@ export type SplitBy = 'wind' | 'to' | 'down' | 'len' | 'eve' | 'reg' | 'app';
 export interface SplitGroup { id: string | null; count: number; middle: AnswerFigure; values: number[]; sets: Sets<'count'> | null }
 /** The groups, `cantTell` and `toCome` add up to the flights in the range. `groups` null: under 10 of them, or the book is still being read. */
 export interface Split { by: SplitBy; groups: SplitGroup[] | null; cantTell: number; toCome: number }
+/** As the address has it: the core refuses what the question does not have. */
+export interface AnswerAsk { type?: string; range?: string; split?: string }
 /** `flights`: all on the type. `ranges` and `splits`: what this question offers with the flights there are. `range` null: it has none. */
 export interface Asked { type: string | null; range: AnswerRange | null; flights: number; ranges: AnswerRange[]; splits: SplitBy[]; split: Split | null }
 /** `GET /api/insights/answers?type=`: the rows of the first page, those that count inside one type for this one. */

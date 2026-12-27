@@ -7,7 +7,9 @@
   "{} left, {} right",
   "{} landings on this type, each in its own landing direction.",
   "Your last {}",
-  "{} of your last {}",
   "{}of {} with a centreline",
-  "{} under 5 ft,"
+  "{} under 5 ft,",
+  "All",
+  "Your last",
+  "{placed} of {all} {of}"
 ]

@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { listCalls, getWallpaper, getWallpaperThumb, getDebrief, getInsights, getAnswerPage, getApproaches, getFlightPage, getFlightSet, getHistory, getPlugins, postGoals, postMute, postSeen, postUnmute, getSetup } from './answer.ts';
+import { listCalls, getWallpaper, getWallpaperThumb, getDebrief, getInsights, getAnswerPage, getAnswers, getApproaches, getFlightPage, getFlightSet, getHistory, getPlugins, postGoals, postMute, postSeen, postUnmute, getSetup } from './answer.ts';
 import { createSession } from './session.ts';
 import { useCatalogue } from './useCatalogue.ts';
 import { createActions } from './wire/actions.ts';
@@ -22,7 +22,7 @@ export function useLiveState() {
   useCatalogue(getPlugins, lost || !snapshot, lock.locked);
 
   return {
-    snapshot, lost, lock, actions, lists: listCalls, debrief: getDebrief, insights: getInsights, approaches: getApproaches, flightPage: getFlightPage, answerPage: getAnswerPage, flightSet: getFlightSet, seen: postSeen, saveGoals: postGoals, mute: postMute, unmute: postUnmute,
+    snapshot, lost, lock, actions, lists: listCalls, debrief: getDebrief, insights: getInsights, approaches: getApproaches, flightPage: getFlightPage, answerPage: getAnswerPage, answers: getAnswers, flightSet: getFlightSet, seen: postSeen, saveGoals: postGoals, mute: postMute, unmute: postUnmute,
     history: getHistory, setup: getSetup, wallpaper: getWallpaper, wallpaperThumb: getWallpaperThumb,
     lockNow: session.lockNow, input: session.input, pin: session.pin, phone: session.phone,
   };

@@ -2,7 +2,7 @@
 // off those that were made, as leaving the Logbook does, so that no Back is left that leads nowhere. App.tsx says where the pilot is.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Kept, Sub } from './book.ts';
-import { bookFrom, bookInto, leftFrom, placeFrom, same, stateWith, stepIn, tabOf, type Here } from './bookAddress.ts';
+import { bookFrom, bookInto, leftFrom, pageKeyOf, placeFrom, same, stateWith, stepIn, tabOf, type Here } from './bookAddress.ts';
 
 /** The marks of wayPoint's own step in the browser's history: to a plugin's settings, and from Insights to Fly. It stands over the steps of the Logbook. */
 export const HOP = { settings: 'waypoint-plugin', start: 'waypoint-idea' } as const;
@@ -47,7 +47,8 @@ export function useBookSteps(addressed: Sub | null) {
       beside: (sub: Sub) => run(() => {
         const next = placeFrom(sub), was = now.current;
         if (!next || same(next, was.sub)) return;
-        kept.current.splice(was.depth);
+        // The same page of another type or range stands as it was left.
+        kept.current.splice(was.depth + (pageKeyOf(next) === pageKeyOf(was.sub) ? 1 : 0));
         put({ ...was, sub: next });
       }),
       up: () => {

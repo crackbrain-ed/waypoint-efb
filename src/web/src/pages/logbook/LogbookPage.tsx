@@ -1,7 +1,7 @@
 // The Logbook: its tabs, the flights as they are read, and the part that is open. A part comes from tabs/.
 import { useContext, useLayoutEffect, useRef } from 'react';
 import { BookContext, type Book, type Kept, type Sub, type Tab } from '../../book.ts';
-import { keyOf } from '../../bookAddress.ts';
+import { pageKeyOf } from '../../bookAddress.ts';
 import { readingWords } from '../../reading.ts';
 import { isRecording, newestOf, tabNames, waitingSay, words } from '../../stage/logbook.ts';
 import { placeLine } from '../../stage/placeLine.ts';
@@ -41,8 +41,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   const view = read?.unread ? null : read;
   const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
   // The page's code may come after the place was pressed; what had the focus is gone then.
-  // Another set in the place of the open one is the same page: what was pressed on it keeps the focus.
-  const id = `${book.depth} ${sub.set === undefined ? keyOf(sub) : 'set'}`, asked = useRef<TabProps['asked']>(null), was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null), growing = useRef<MutationObserver | null>(null);
+  // Another set or another choice in the place of the open one is the same page: what was pressed on it keeps the focus.
+  const id = `${book.depth} ${sub.set === undefined ? pageKeyOf(sub) : 'set'}`, asked = useRef<TabProps['asked']>(null), was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null), growing = useRef<MutationObserver | null>(null);
   useLayoutEffect(() => () => growing.current?.disconnect(), []);
   useLayoutEffect(() => {
     const last = was.current, at = page.current!, { kept } = book, { left } = kept, under = isDown(sub), step = (last !== null || !!kept.away) && (under || !!left);
@@ -105,8 +105,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div><Button kind={view ? 'quiet' : 'filled'} press="log.again" disabled={lost} onPress={again}>{words.again}</Button></div>
     </div>
   );
-  const without = why && missing(why), { onSub, beside, up, from, start, network, approaches, flightPage, debrief, answerPage, flightSet, seen, history } = book;
-  const props = { view: view!, lost, place, actions, still, onSub, down, beside, up, from, sub, open, start, plan, network, approaches, flightPage, debrief, answerPage, flightSet, seen, history, asked: asked.current, again, change, code: sub.key };
+  const without = why && missing(why), { onSub, beside, up, from, start, network, approaches, flightPage, debrief, answerPage, answers, flightSet, seen, history } = book;
+  const props = { view: view!, lost, place, actions, still, onSub, down, beside, up, from, sub, open, start, plan, network, approaches, flightPage, debrief, answerPage, answers, flightSet, seen, history, asked: asked.current, again, change, code: sub.key };
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>

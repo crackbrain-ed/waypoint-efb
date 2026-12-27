@@ -2,22 +2,22 @@
 // While the question has no answer the approaches and their gates are drawn all the same, and nothing is told as one.
 import { useCallback } from 'react';
 import { readingWords } from '../../reading.ts';
-import { chart, gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, READ, words, written } from '../../stage/insights/approach.ts';
+import { chart, gatesOf, headOf, howApproach, howGates, inDepth, MOST, noneSay, outOf, READ, wideOf, words, written } from '../../stage/insights/approach.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { ApproachLanes } from '../../ui/data/ApproachLanes.tsx';
 import { GateDots } from '../../ui/data/GateDots.tsx';
-import type { StablePage } from '../../state.ts';
+import type { Asked, StablePage } from '../../state.ts';
 import type { TabProps } from './tab.ts';
 import { GoesWith, Habit } from './GoesWith.tsx';
 import { Measured } from './Measured.tsx';
 import { useApproaches } from './useApproaches.ts';
 import { useKept, useReading } from './useKept.ts';
 
-export default function Approach({ view, lost, approaches, page, answered, down }: TabProps & { page: StablePage | null; answered: boolean }) {
-  const { type } = view.answers, read = useCallback(() => (type === null ? approaches() : approaches(type, READ)), [approaches, type]);
-  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = page && gatesOf(page, view), told = answered ? page : null;
+export default function Approach({ view, lost, approaches, page, answered, down, choice }: TabProps & { page: StablePage | null; answered: boolean; choice: Asked | null }) {
+  const { type } = view.answers, wide = wideOf(choice), count = wide ? MOST : READ, read = useCallback(() => (type === null ? approaches() : approaches(type, count)), [approaches, type, count]);
+  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown, wide), depth = flown && inDepth(flown, view.today, wide), gates = page && gatesOf(page, view, wide?.all), told = answered ? page : null;
   const [picked, pick] = useKept<string | null>('app.gates', null), newest = gates?.flights.at(-1), open = (flight: string) => down({ tab: 'logbook', flight });
   useReading(!flown && !failed);
   return (
@@ -51,6 +51,7 @@ export default function Approach({ view, lost, approaches, page, answered, down 
             <section className="wl-page-insights__section" aria-labelledby="approach-reads">
               <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-reads">{words.reads}</h2></div>
               <div data-v="app.reads">{depth.reads.length ? <ul>{depth.reads.map((r) => <li className="wl-page-insights__read" key={r.name}><Icon name={r.icon} /><span><b>{r.name}</b> {r.text}</span></li>)}</ul> : <p className="wl-page-logbook__quiet">{words.few}</p>}</div>
+              {depth.over && <p className="wl-page-insights__sub">{depth.over}</p>}
             </section>
           )}
           {told && (
