@@ -1,0 +1,344 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using WayPoint.Core.Insights;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
+using static WayPoint.Tests.Books;
+
+namespace WayPoint.Tests;
+
+/// <summary>The questions of the Insights, each with its answer, its count and its state.</summary>
+public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    private static readonly Dictionary<(string Id, string? Type), DateTimeOffset> NeverSeen = [];
+
+    /// <summary>A flight whose every value can be told. Off blocks is 40 min after its Dispatch, and it is 47 min in the air.</summary>
+    private static BookRow Flight(int day, params (string Key, double? Value)[] other)
+    {
+        var row = Row(day);
+        var values = new Dictionary<string, double?>
+        {
+            ["landing.g"] = 1.3, ["landing.point"] = 1500, ["landing.centreline"] = -10, ["landing.exact"] = 1, ["landing.crosswind"] = 2, ["landing.sunHeight"] = 20,
+            ["approach.goArounds"] = 0, ["flight.topOfDescent"] = 30, ["flight.topOfDescentPlan"] = 30, ["descent.level"] = 2,
+            ["flight.airTime"] = 47, ["flight.airTimePlan"] = 50, ["flight.airTimeExpected"] = 48, ["flight.tailwind"] = 20, ["flight.tailwindPlan"] = 10, ["flight.windPassed"] = 1,
+            ["told.storm"] = 0, ["met.storm"] = 0, ["told.rough"] = 0, ["met.rough"] = 0,
+        };
+        foreach (var key in MetricKeys.Stable.Concat(MetricKeys.Stable500)) values[key] = 1;
+        foreach (var (key, value) in other) values[key] = value;
+        return row with
+        {
+            Flight = row.Flight with
+            {
+                Metrics = [.. values.Select(v => Told(v.Key, v.Value))],
+                Atc = [new(AtcKind.Centre, "XEXX_CTR", null, false, row.Flight.OffBlocks!.Value, row.Flight.TakeOff!.Value.AddMinutes(12)),
+                    new(AtcKind.NoneSeen, null, null, false, row.Flight.TakeOff.Value.AddMinutes(12), row.Flight.OnBlocks)],
+            },
+        };
+    }
+
+    private static List<BookRow> Book(int count, Func<int, BookRow>? of = null) => Enumerable.Range(0, count).Select(of ?? (d => Flight(d))).ToList();
+
+    private static AnswersView All(IReadOnlyList<BookRow> rows, IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset>? seen = null, int unread = 0) =>
+        Answers.Of(rows, unread, _ => true, seen ?? NeverSeen);
+
+    private static AnswerView One(string id, IReadOnlyList<BookRow> rows) => All(rows).Answers.Single(a => a.Id == id);
+
+    private static T Values<T>(string id, IReadOnlyList<BookRow> rows) where T : AnswerValues => Assert.IsType<T>(One(id, rows).Values);
+
+    /// <summary>The flight with its values of the method before this one's, as a book has it right after the update.</summary>
+    private static BookRow Older(BookRow row) => row with
+    {
+        Flight = row.Flight with
+        {
+            Metrics = row.Flight.Metrics.Where(m => MetricMethods.All[0].Keys.Contains(m.Key)).Select(m => m with { Method = MetricMethods.All[0].Method }).ToList(),
+        },
+    };
+
+    [Fact]
+    public void Risk_1_each_of_the_twelve_answers_names_what_it_rests_on()
+    {
+        var answers = All(Book(30)).Answers;
+        Assert.Equal(["landing", "runway", "stable", "descent", "wind", "night", "plan", "told", "route", "fuel", "evening", "atc"], answers.Select(a => a.Id));
+        Assert.Equal([6, 4, 2], answers.GroupBy(a => a.Group).Select(g => g.Count()));
+        Assert.All(answers, a => Assert.NotEmpty(a.Sources));
+        Assert.All(answers.SelectMany(a => a.Sources), s => Assert.Matches(new Regex("^(D([1-9]|1[0-9]|20)|N[1-8])$"), s));
+    }
+
+    [Fact]
+    public void Risk_2_a_book_twice_as_long_takes_twice_the_work_and_no_more()
+    {
+        long Takes(int flights)
+        {
+            var rows = Book(flights, d => Flight(d, ("landing.sunHeight", d % 2 == 0 ? 20 : -20), ("landing.crosswind", d % 2 == 0 ? 2 : 12)));
+            All(rows);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            Assert.Equal(12, All(rows).Answers.Count);
+            var took = GC.GetAllocatedBytesForCurrentThread() - before;
+            output.WriteLine($"{flights} flights: {watch.ElapsedMilliseconds} ms, {took / 1024} KB");
+            return took;
+        }
+        Assert.InRange(Takes(1000), 0, 2.5 * Takes(500));
+    }
+
+    [Fact]
+    public void Risk_3_under_5_flights_an_answer_is_that_of_the_last_one_alone()
+    {
+        BookRow Of(int d) => Flight(d, ("landing.g", 1.1 + d * 0.1), ("flight.topOfDescent", 30 + d), ("flight.airTime", 50 + d));
+        var answers = All(Book(4, Of)).Answers;
+        Assert.Equal(["landing", "runway", "stable", "descent", "plan", "told", "route", "evening", "atc"], answers.Where(a => a.State == Answers.Answered).Select(a => a.Id));
+        Assert.All(answers.Where(a => a.State == Answers.Answered), a => Assert.Equal((true, 1, "f3"), (a.Alone, a.Count, a.Flight)));
+        T Last<T>(string id) => Assert.IsType<T>((object)answers.Single(a => a.Id == id).Values!);
+        Assert.Equal(new LandingAnswer(1.4, Touchdown.Good), Last<LandingAnswer>("landing"));
+        Assert.Equal(new DescentAnswer(3, null, null, null, new(2, 1, 1, 0)), Last<DescentAnswer>("descent"));
+        Assert.Equal(new AirTimeAnswer(3, null, new(5, null, 10, 20, 1, 1, 0)), Last<AirTimeAnswer>("plan"));
+        // This flight and the one before it, each for itself.
+        Assert.Equal(new RouteAnswer("XEXA", "XEXB", null, 53, 52, 52, 1), Last<RouteAnswer>("route"));
+        Assert.Equal(new EveningAnswer(Evenings.Unknown, 40, 40, null, null), Last<EveningAnswer>("evening"));
+        // From 5 on there is a middle, and one that can't be told is no fifth.
+        Assert.Equal(new LandingAnswer(1.3, null), One("landing", Book(5, Of)).Values);
+        var gap = One("landing", Book(5, d => d == 1 ? Flight(d, ("landing.g", null)) : Of(d)));
+        Assert.Equal((true, 1), (gap.Alone, gap.Count));
+        // The last one can't be told: no earlier one stands in for it.
+        Assert.Equal((Answers.CantTell, Reasons.NotRecorded), One("landing", Book(4, d => Flight(d, ("landing.g", d == 3 ? null : 1.3)))) is var a ? (a.State, a.Reason) : default);
+    }
+
+    [Theory]
+    [InlineData("wind", "landing.crosswind", 12)]
+    [InlineData("night", "landing.sunHeight", -20)]
+    public void Risk_3_with_7_landings_in_a_group_the_question_waits(string id, string key, double value)
+    {
+        List<BookRow> With(int count) => Book(30, d => d < count ? Flight(d, (key, value)) : Flight(d));
+        var waits = One(id, With(7));
+        Assert.Equal((Answers.Waiting, 7, 8, 0), (waits.State, waits.Count, waits.Need, waits.ToGo));
+        var pair = waits.Values is WindAnswer wind ? wind.Centreline : ((NightAnswer)waits.Values!).Touchdown;
+        Assert.Equal((7, 23, null, null), (pair.First.Count, pair.Second.Count, pair.First.Middle, pair.Second.Middle));
+        var enough = One(id, With(8));
+        Assert.Equal((Answers.Answered, 30, null), (enough.State, enough.Count, enough.Need));
+        Assert.Equal(Answers.Waiting, One(id, Book(30, d => d < 23 ? Flight(d, (key, value)) : Flight(d))).State);
+        // The flights of a group are there and none can tell: it would wait for ever. With 7 the eighth may be another.
+        (string, string?) Untold(int count)
+        {
+            var never = Answers.Of(Book(30, d => d < count ? Flight(d, (key, value), ("landing.g", null)) : Flight(d)), 0, r => r.Flight.At >= Day0.AddDays(count), NeverSeen).Answers.Single(a => a.Id == id);
+            return (never.State, never.Reason);
+        }
+        Assert.Equal((Answers.CantTell, id == "wind" ? Answers.SceneryBeside : Reasons.NotRecorded), Untold(8));
+        Assert.Equal((Answers.Waiting, null), Untold(7));
+    }
+
+    [Fact]
+    public void Risk_4_half_a_book_gives_no_answer_and_says_how_many_flights_are_to_go()
+    {
+        var answers = All(Book(30), unread: 7);
+        Assert.Null(answers.GoesWith);
+        Assert.All(answers.Answers.Where(a => a.Id != "fuel"), a => Assert.Equal((Answers.Waiting, 7, null), (a.State, a.ToGo, a.Values)));
+        // Right after the update: what 1.0.15 had is told, what is new waits. The newest ten are worked out.
+        var after = All(Book(30, d => d < 20 ? Older(Flight(d)) : Flight(d))).Answers.ToDictionary(a => a.Id);
+        Assert.Equal(["runway", "wind", "night", "told"], after.Values.Where(a => a.State == Answers.Waiting).Select(a => a.Id));
+        Assert.Equal([10, 20, 20], new[] { "runway", "wind", "told" }.Select(id => after[id].ToGo));
+        Assert.Equal((20, 20), (after["landing"].Count, after["landing"].Of));
+        // Inside an answer that is told its new values wait too, and are not those of the ten.
+        Assert.Equal(new AnswerFigure(null, 10, 20, 10), ((DescentAnswer)after["descent"].Values!).Level);
+        Assert.Equal(new WithoutWind(null, null, null, null, 0, 20, 10), ((AirTimeAnswer)after["plan"].Values!).Wind);
+        // The old flights lie outside of the last 20.
+        Assert.Equal(Answers.Answered, One("runway", Book(30, d => d < 10 ? Older(Flight(d)) : Flight(d))).State);
+    }
+
+    /// <summary>What a pilot's landings are like in the invented books: how far the G and the place go up and down.</summary>
+    private sealed record Landings(double G, double Feet, double Middle);
+
+    /// <summary>
+    /// Landings one after the other on so many types, some of them at night and with a wind across, and how much higher and farther off those are.
+    /// </summary>
+    private static List<BookRow> Invented(Random random, int types, double share, Landings of, double higher = 0, double farther = 0) => Enumerable.Range(0, 100).Select(d =>
+    {
+        double Bell() => Enumerable.Range(0, 12).Sum(_ => random.NextDouble()) - 6;
+        var other = random.NextDouble() < share;
+        return Flight(d, ("landing.sunHeight", other ? -20 : 20), ("landing.crosswind", other ? 12 : 2), ("landing.g", 1.35 + of.G * Bell() + (other ? higher : 0)),
+            ("landing.centreline", Math.Abs(of.Middle + of.Feet * Bell()) + (other ? farther : 0))) with { Aircraft = "XT" + random.Next(types) };
+    }).ToList();
+
+    /// <summary>The number of flights at the first look that tells a difference. A look is after every flight, for its type.</summary>
+    private static int? First(List<BookRow> book, string id) => Enumerable.Range(16, book.Count - 15).Cast<int?>().FirstOrDefault(n =>
+    {
+        var (rows, type) = (book.GetRange(0, n!.Value), book[n.Value - 1].Aircraft);
+        return id == "wind" ? Together.CrosswindAndCentreline(rows, type, _ => true).Difference == Together.There
+            : Together.NightAndTouchdown(rows, type).Difference == Together.There || Together.NightAndCentreline(rows, type, _ => true).Difference == Together.There;
+    });
+
+    [Theory]
+    [InlineData("night")]
+    [InlineData("wind")]
+    public void Risk_5_of_100_pilots_who_land_alike_about_5_at_most_ever_read_of_a_difference(string id)
+    {
+        const int Books = 1000;
+        foreach (var types in new[] { 1, 2 })
+            foreach (var of in new Landings[] { new(0.1, 10, 40), new(0.15, 25, 0), new(0.1, 40, 0) })
+            {
+                var ever = 0;
+                Parallel.For(0, Books, i => { if (First(Invented(new(1160000 + i), types, 0.5, of), id) is not null) Interlocked.Increment(ref ever); });
+                output.WriteLine($"{id}, {types} types, {of}: {100.0 * ever / Books} of 100");
+                Assert.True(ever <= 0.05 * Books, $"{ever} of {Books}: {types} types, {of}");
+            }
+    }
+
+    [Theory]
+    [InlineData("night", 0.25, 0.1, 0, 65)]
+    [InlineData("night", 0.25, 0.15, 0, 95)]
+    [InlineData("night", 0.5, 0.1, 0, 90)]
+    [InlineData("wind", 0.25, 0, 20, 90)]
+    [InlineData("wind", 0.25, 0, 30, 95)]
+    public void A_real_difference_is_seen(string id, double share, double higher, double farther, int leastOf100)
+    {
+        const int Books = 400;
+        var seen = new System.Collections.Concurrent.ConcurrentBag<int>();
+        Parallel.For(0, Books, i => { if (First(Invented(new(1160000 + i), 1, share, new(0.1, 10, 40), higher, farther), id) is { } at) seen.Add(at); });
+        int? After(double of) => seen.Order().Cast<int?>().ElementAtOrDefault((int)(of * Books) - 1);
+        output.WriteLine($"{id}, {share} of the landings, +{higher} G, +{farther} ft: {100.0 * seen.Count / Books} of 100, half after {After(0.5)}, 80 after {After(0.8)}");
+        Assert.True(100 * seen.Count >= leastOf100 * Books, $"{seen.Count} of {Books}");
+    }
+
+    [Fact]
+    public void Middles_that_may_be_apart_by_chance_are_no_difference()
+    {
+        string? Night(Func<int, double> atNight, Func<int, double> byDay, double off = 10) => Values<NightAnswer>("night", Book(20, d => d < 8
+            ? Flight(d, ("landing.sunHeight", -20), ("landing.g", atNight(d)), ("landing.centreline", off)) : Flight(d, ("landing.g", byDay(d))))).Difference;
+        Assert.Equal(Together.There, Night(_ => 1.35, _ => 1.3));
+        Assert.Equal(Together.Not, Night(_ => 1.34, _ => 1.3));
+        // Half of either are high and half low, so the middles say little.
+        Assert.Equal(Together.MayBeChance, Night(d => d < 5 ? 1.5 : 1.1, d => d % 2 == 0 ? 1.4 : 1.2));
+        // The place alone differs, by 20 ft.
+        Assert.Equal(Together.There, Night(_ => 1.3, _ => 1.3, 30));
+        Assert.Equal(Together.Not, Night(_ => 1.3, _ => 1.3, 20));
+    }
+
+    [Fact]
+    public void The_flying_questions_count_the_last_20_flights_on_the_type_flown_last()
+    {
+        var gates = (bool high, bool low) => (IReadOnlyList<GateView>)[new(1000, high, null, []), new(500, low, null, [])];
+        BookRow Of(int d)
+        {
+            // 5 before the last 20, then 3 late, 2 early, 1 not known, 14 within; 4 not stable at 1,000 ft, one of them not at 500 ft either.
+            var i = d - 5;
+            var row = Flight(d, ("landing.g", i < 0 ? 3 : 1.2 + i * 0.01), ("landing.point", 1000 + i * 100), ("landing.centreline", i % 2 == 0 ? -20 : 40),
+                ("landing.exact", i == 4 ? 0 : 1), ("flight.topOfDescent", i < 0 ? 90 : i < 3 ? 32.1 : i < 5 ? 27.9 : i == 5 ? null : 32), ("approach.goArounds", i == 7 ? 1 : 0));
+            return row with { Flight = row.Flight with { Gates = gates(i > 3, i != 0) } };
+        }
+        var rows = Book(25, Of);
+        rows.InsertRange(20, Enumerable.Range(100, 30).Select(d => Flight(d, ("landing.g", 5)) with { Aircraft = "XQAD" }));
+        rows.Add(Flight(200, ("landing.g", 5)) with { Aircraft = null });
+        var landing = One("landing", rows);
+        Assert.Equal(("XTWN", 20, 20, false, new LandingAnswer(1.3, null)), (landing.Type, landing.Count, landing.Of, landing.Alone, landing.Values));
+        Assert.Equal(new RunwayAnswer(new(2000, 20, 20, 0), new(30, 20, 20, 0), true, false), One("runway", rows).Values);
+        var stable = Values<StableAnswer>("stable", rows);
+        Assert.Equal((16, 1, 20, 1, 20), (stable.Stable, stable.NotAt500, stable.Known500, stable.GoneAround, stable.KnownGoAround));
+        var descent = One("descent", rows);
+        Assert.Equal((19, 20, new DescentAnswer(null, 14, 3, 2, new(2, 20, 20, 0))), (descent.Count, descent.Of, descent.Values));
+        // Scenery beside the list: the place along the runway stands, the centreline can't be told.
+        var beside = Answers.Of(rows, 0, _ => false, NeverSeen).Answers.Single(a => a.Id == "runway").Values;
+        Assert.Equal(new RunwayAnswer(new(2000, 20, 20, 0), new(null, 0, 20, 0), true, true), beside);
+    }
+
+    [Fact]
+    public void The_plan_s_wind_and_the_one_met_are_compared_only_where_enough_of_the_way_was_flown()
+    {
+        // 5 min off the plan is within, 6 is not. Without the wind all are 1 min off.
+        List<BookRow> With(int passed) => Book(20, d => Flight(d, ("flight.airTime", 50 + (d < 12 ? -5 : 6)), ("flight.airTimeExpected", 51 + (d < 12 ? -5 : 6)),
+            ("flight.windPassed", d < passed ? InsightsRules.WindPassedShare : 0.79)));
+        Assert.Equal(new AirTimeAnswer(null, 12, new(null, 5, 10, 20, 5, 20, 0)), One("plan", With(5)).Values);
+        Assert.Equal(new AirTimeAnswer(null, 12, new(null, null, null, null, 4, 20, 0)), One("plan", With(4)).Values);
+    }
+
+    [Fact]
+    public void Told_says_did_not_come_and_none_told_only_from_what_was_read()
+    {
+        (double? Told, double? Met)[] flights = [(1, 1), (1, 1), (1, 0), (1, null), (0, 0), (0, 1), (0, null), (null, 1), (null, null)];
+        var told = One("told", Book(9, d => Flight(d, ("told.storm", flights[d].Told), ("met.storm", flights[d].Met), ("told.rough", d < 8 ? 0 : null))));
+        Assert.Equal((8, 9), (told.Count, told.Of));
+        Assert.Equal(new ToldAnswer(new(4, 2, 1, 1, 3, 1, 1, 1), new(0, 0, 0, 0, 8, 0, 0, 0)), told.Values);
+        var none = One("told", Book(9, d => Flight(d, ("told.storm", null), ("told.rough", null))));
+        Assert.Equal((Answers.CantTell, Reasons.NotRecorded, null), (none.State, none.Reason, none.Values));
+    }
+
+    [Fact]
+    public void The_same_route_is_the_same_from_to_and_type()
+    {
+        var rows = Book(9, d => Flight(d, ("flight.airTime", d == 1 ? null : 50 + d)));
+        rows[2] = rows[2] with { Aircraft = "XQAD" };
+        rows[3] = rows[3] with { To = "XEXC" };
+        rows[4] = rows[4] with { Flight = rows[4].Flight with { Departure = "XEXC" } };
+        var route = One("route", rows);
+        Assert.Equal((6, "XTWN", new RouteAnswer("XEXA", "XEXB", 6, 58, 50, 57, 4)), (route.Count, route.Type, route.Values));
+        var first = One("route", [.. rows, Flight(9) with { To = "XEXD" }]);
+        Assert.Equal((Answers.Waiting, 1, 2), (first.State, first.Count, first.Need));
+        var away = One("route", [.. rows, Flight(9) with { To = null, ToReason = "endedElsewhere" }]);
+        Assert.Equal((Answers.CantTell, "endedElsewhere"), (away.State, away.Reason));
+    }
+
+    [Fact]
+    public void The_evening_is_its_largest_step_beside_the_middle_of_the_evenings_where_it_was_read()
+    {
+        BookRow With(int d, int? boarding)
+        {
+            var row = Flight(d);
+            var start = row.Flight.StartAt!.Value;
+            return boarding is not { } minutes ? row : row with
+            {
+                Flight = row.Flight with { Services = [new(ServiceSource.Handling, StandService.Boarding, start.AddMinutes(1), start.AddMinutes(1 + minutes))] },
+            };
+        }
+        // 8 of the 12 evenings before had the boarding read, from 10 to 17 min.
+        var rows = Book(13, d => With(d, d == 12 ? 31 : d < 4 ? null : 6 + d));
+        var evening = One("evening", rows);
+        Assert.Equal((8, false, new EveningAnswer(EveningAccount.Services, 31, 40, 14, 8)), (evening.Count, evening.Alone, evening.Values));
+        Assert.Equal(new EveningAnswer(EveningAccount.Services, 31, 40, null, null), One("evening", rows.Skip(5).ToList()).Values);
+        // Without the services the time not told apart is compared with that of every evening before.
+        Assert.Equal(12, Values<EveningAnswer>("evening", [.. rows.SkipLast(1), With(12, null)]).MiddleOf);
+        var offline = One("evening", Book(3, d => Flight(d) is var r ? r with { Flight = r.Flight with { StartAt = null } } : r));
+        Assert.Equal((Answers.CantTell, Reasons.NoTimes), (offline.State, offline.Reason));
+    }
+
+    [Fact]
+    public void ATC_is_the_share_of_the_minutes_in_the_air_and_counts_only_flights_that_kept_it()
+    {
+        // 12 of 47 min in the air, but one flight of 470 min had it all the way. What was online on the ground is not counted.
+        var rows = Book(9, d => d < 4 ? Flight(d) is var r ? r with { Flight = r.Flight with { Atc = [] } } : r : Flight(d));
+        Assert.Equal((5, 9, new AtcAnswer(26)), One("atc", rows) is var a ? (a.Count, a.Of, a.Values) : default);
+        var off = rows[8].Flight.TakeOff!.Value;
+        rows[8] = rows[8] with { Flight = rows[8].Flight with { Landed = off.AddMinutes(470), Atc = [new(AtcKind.Centre, "XEXX_CTR", null, false, off, off.AddMinutes(470))] } };
+        Assert.Equal(new AtcAnswer(79), One("atc", rows).Values);
+        Assert.Equal((Answers.CantTell, Reasons.NotKept), One("atc", rows.Take(4).ToList()) is var none ? (none.State, none.Reason) : default);
+    }
+
+    [Fact]
+    public void Changed_stands_until_the_answer_is_opened_after_the_flight_it_began_with()
+    {
+        // From the 41st on higher and longer in the air without the wind; the change is there with the 60th.
+        var rows = Book(70, d => Flight(d, ("landing.g", d < 40 ? 1.2 : 1.6), ("flight.airTime", d < 40 ? 48 : 58)));
+        var ended = rows[59].Flight.OnBlocks!.Value;
+        AnswerView At(string id, DateTimeOffset? opened, IReadOnlyList<BookRow>? of = null, string type = "XTWN") =>
+            All(of ?? rows, opened is { } at ? new Dictionary<(string Id, string? Type), DateTimeOffset> { [(id, type)] = at } : NeverSeen).Answers.Single(a => a.Id == id);
+        var change = Assert.Single(At("landing", null).Changes);
+        Assert.Equal((Usual.Touchdown, true, "f59", true), (change.Measure, change.Over, change.Since, change.New));
+        Assert.True(At("landing", ended.AddMinutes(-1)).Changed);
+        var seen = At("landing", ended.AddMinutes(1));
+        Assert.Equal((false, rows[59].Date), (seen.Changed, seen.ChangedOn));
+        Assert.True(At("landing", ended.AddMinutes(1), type: "XQAD").Changed);
+        Assert.Equal(Usual.AirTime, Assert.Single(At("plan", null).Changes).Measure);
+        // Under 60 on the type there is none, whatever another type did, nor where the winds can't be compared.
+        Assert.Empty(At("plan", null, rows.Select((r, i) => i < 15 ? r with { Aircraft = "XQAD" } : r).ToList()).Changes);
+        Assert.Empty(At("plan", null, Book(70, d => Flight(d, ("flight.airTime", d < 40 ? 48 : 58), ("flight.windPassed", 0.5)))).Changes);
+    }
+
+    [Fact]
+    public void Without_a_flight_all_wait_for_the_first_and_the_values_are_in_what_a_page_reads()
+    {
+        Assert.All(All([]).Answers, a => Assert.Equal((Answers.Waiting, 0, 1), (a.State, a.Count, a.Need)));
+        var fuel = One("fuel", Book(30));
+        Assert.Equal((Answers.CantTell, Reasons.FuelUnproven), (fuel.State, fuel.Reason));
+        using var json = JsonDocument.Parse(JsonSerializer.Serialize(All(Book(30)), JsonSerializerOptions.Web));
+        var landing = json.RootElement.GetProperty("answers")[0];
+        Assert.Equal(1.3, landing.GetProperty("values").GetProperty("g").GetDouble());
+        Assert.False(landing.GetProperty("changed").GetBoolean());
+    }
+}

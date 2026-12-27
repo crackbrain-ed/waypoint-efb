@@ -143,7 +143,7 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
             (4, d => Flight(d, wind: 4.4, off: -10)), (4, d => Flight(d, wind: -0.3, off: 10)), (3, d => Flight(d, wind: null, off: 400)),
             (3, d => Flight(d, wind: 20, off: null)));
         var pair = Together.CrosswindAndCentreline(rows, "XTWN", _ => true);
-        Assert.Equal(new PairView(new("across", 8, null, 40), new("calm", 8, null, 10)), pair);
+        Assert.Equal(new PairView(new("across", 8, null, 40), new("calm", 8, null, 10)) { Difference = Together.There }, pair);
         // Compared as it is shown: 9.6 kt is told as 10, and 4.6 as 5.
         Assert.Equal([10, 5], new[] { 9.6, -4.6 }.Select(w => Together.WindAcross(Flight(0, wind: w))!.Value));
         // A landing where the scenery spoils the centreline is in no group.
@@ -158,7 +158,7 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         var pair = Together.NightAndTouchdown(Book((8, d => Flight(d, sun: -20, g: 1.2 + d * 0.02)), (9, d => Flight(d, g: 1.4)),
             (4, d => Flight(d, sun: null, g: 2)), (2, d => Flight(d, sun: -20, g: null))), "XTWN");
         // Between 1.26 and 1.28.
-        Assert.Equal(new PairView(new("night", 8, null, 1.27), new("day", 9, null, 1.4)), pair);
+        Assert.Equal(new PairView(new("night", 8, null, 1.27), new("day", 9, null, 1.4)) { Difference = Together.There }, pair);
     }
 
     [Fact]
