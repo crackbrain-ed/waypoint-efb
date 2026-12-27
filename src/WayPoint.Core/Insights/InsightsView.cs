@@ -172,7 +172,8 @@ public sealed record LogRow(
 }
 
 /// <param name="Version">The stored goals as this view shows them; a change posts it back.</param>
-/// <param name="Open">True from 20 completed flights.</param>
+/// <param name="Open">True from 10 flights on one type, or 20 completed flights in all.</param>
+/// <param name="Choices">The goals on offer: one of the place on the runway only once a flight can be judged for it.</param>
 public sealed record CoachingView(
     string Version, bool Open, IReadOnlyList<GoalView> Goals, IReadOnlyList<string> Choices, IReadOnlyList<BandView> Bands,
     IReadOnlyList<MutedView> Muted);

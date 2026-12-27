@@ -36,6 +36,7 @@ Logged
 MSFS
 Microsoft
 Minimise
+Missed
 Networks
 Operate
 Orchestrate
@@ -104,6 +105,7 @@ airports
 airspace
 all
 allow
+alone
 along
 already
 also
@@ -213,6 +215,7 @@ button
 buttons
 by
 cache
+call
 called
 calling
 calls
@@ -337,6 +340,7 @@ details
 device
 did
 didn't
+differently
 differs
 digits
 disabled
@@ -569,6 +573,7 @@ jpg
 js
 json
 jsonl
+judged
 jumpseat
 jumpseating
 keep
@@ -676,6 +681,7 @@ millibars
 min
 minute
 minutes
+miss
 missing
 model
 models

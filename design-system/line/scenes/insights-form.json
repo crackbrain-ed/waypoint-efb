@@ -291,7 +291,7 @@
     {
      "id": "closed",
      "name": "No goal yet",
-     "count": "Goals after 20 flights",
+     "count": "Goals after 10 flights on one type, or 20 in all",
      "notes": [
       "wayPoint needs to know your own range before it suggests one. Nothing to set up."
      ]
@@ -799,7 +799,7 @@
      "id": "unpicked",
      "name": "wayPoint can't pick a goal yet",
      "notes": [
-      "Too few of your flights can be judged for any of them. You can still choose one with Change."
+      "No goal was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change."
      ]
     }
    ]

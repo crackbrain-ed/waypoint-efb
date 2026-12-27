@@ -1,8 +1,9 @@
 // Your focus: the goals with what the core counted for each, and the form that changes them. What a goal is and which bands there are is the
 // core's: the sheet offers those and no other.
 import { goalName, plural } from '../../insights.ts';
+import { formatNumber } from '../../wire/format.ts';
 import { noteText } from '../../score.ts';
-import type { Band, Coaching, GoalChoice, GoalId } from '../../state.ts';
+import type { Band, Coaching, GoalChoice, GoalId, PlaceNote } from '../../state.ts';
 
 export interface GoalSay { id: string; name: string; count?: string; notes: string[] }
 
@@ -16,16 +17,22 @@ export const words = {
 /** The second goal's id when there is none. */
 export const NO_SECOND = 'none';
 
+/** Beside a goal of the touchdown, so that a soft landing far down the runway is not all that is seen. */
+function placeSay({ values: { point } }: PlaceNote): string {
+  if (point === 0) return 'Your last touchdown was close to the threshold.';
+  return `Your last touchdown was about ${formatNumber(Math.abs(point))} ft ${point > 0 ? 'past' : 'before'} the threshold.`;
+}
+
 /** One or two goals, or why there is none. */
 export function goalsSay(coaching: Coaching): GoalSay[] {
-  if (!coaching.open) return [{ id: 'closed', name: 'No goal yet', count: 'Goals after 20 flights', notes: ['wayPoint needs to know your own range before it suggests one. Nothing to set up.'] }];
-  if (!coaching.goals.length) return [{ id: 'unpicked', name: "wayPoint can't pick a goal yet", notes: ['Too few of your flights can be judged for any of them. You can still choose one with Change.'] }];
+  if (!coaching.open) return [{ id: 'closed', name: 'No goal yet', count: 'Goals after 10 flights on one type, or 20 in all', notes: ['wayPoint needs to know your own range before it suggests one. Nothing to set up.'] }];
+  if (!coaching.goals.length) return [{ id: 'unpicked', name: "wayPoint can't pick a goal yet", notes: ['No goal was missed 3 times in your last flights, or too few of them can be judged. You can still choose one with Change.'] }];
   return coaching.goals.map((goal) => {
     const { last, met, unjudged } = goal;
     return {
       id: goal.id, name: goalName(goal),
       count: !last.length ? unjudged ? 'Not known yet' : 'Not enough flights yet' : met ? `${met} of your last ${last.length}` : `Not yet in your last ${last.length}`,
-      notes: [...(unjudged > 0 ? [`${plural(unjudged, 'flight')} can't be judged and ${unjudged === 1 ? 'is' : 'are'} not counted.`] : []), ...(goal.try ? [noteText(goal.try).line] : [])],
+      notes: [...(unjudged > 0 ? [`${plural(unjudged, 'flight')} can't be judged and ${unjudged === 1 ? 'is' : 'are'} not counted.`] : []), ...(goal.try ? [goal.try.kind === 'place' ? placeSay(goal.try) : noteText(goal.try).line] : [])],
     };
   });
 }
