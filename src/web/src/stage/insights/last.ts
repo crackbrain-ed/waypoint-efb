@@ -80,7 +80,7 @@ export function lastFlight(view: Insights): LastFlight | null {
   const row = view.logbook[0], d = view.home.latest;
   if (!row) return null;
   const last = view.last?.id === row.id ? view.last : null, { lead, say, of } = leadOf(row, view, last);
-  const slip = d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((m) => m.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.` }) : null;
+  const slip = d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((m) => m.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.`, under: say }) : null;
   return {
     id: row.id, head: [`Last flight, ${dayText(row.date, view.today)}, ${flownRoute(row)}`, ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', '),
     lead, say, strip: last && stripOf(last.usual, row, view), slip, noSlip: slip ? null : lastWords.unread, notes: notesOf(d, row, view), ends: { from: row.from, to: row.to },

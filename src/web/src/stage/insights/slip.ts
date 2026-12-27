@@ -91,8 +91,8 @@ function markOf(id: MeasureId | null, value: number | null, said: string, d: Deb
   return { kind: 'point', at: a.at + ((a.height - 1000) / (a.height - b.height)) * (b.at - a.at), height: 1000, said };
 }
 
-/** `led`: the measure that leads the page, its value and its words. */
-export function slipOf(d: Debrief, account: Account, pushback: Measure | undefined, led: { id: MeasureId | null; value: number | null; said: string }): Slip {
+/** `led`: the measure that leads the page, its value and its words, and the line under them. A part does not say that line again. */
+export function slipOf(d: Debrief, account: Account, pushback: Measure | undefined, led: { id: MeasureId | null; value: number | null; said: string; under?: string | null }): Slip {
   const { offBlocksAt, takeOffAt, landedAt, onBlocksAt } = d.figures, at = [d.start?.at ?? null, offBlocksAt, takeOffAt, landedAt, onBlocksAt];
   const base = Date.parse(at.find((t) => t !== null) ?? d.startedAt), minute = (t: string) => (Date.parse(t) - base) / 60_000;
   const all = partsOf(account), away = all.air.reason === 'endedElsewhere' || all.air.reason === 'noAirport';
@@ -115,7 +115,7 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
 
   const difference = (id: PartId) => (all[id].shown === null ? undefined : all[id].shown === 0 ? 'as planned' : signed(all[id].shown!));
   const words = (id: PartId, took: number | null, ...more: (string | null | undefined | false)[]): PartWords => ({
-    name: NAMES[id], figure: took === null ? unknown : long(took, id === 'air'), ...(took !== null && difference(id) && { difference: difference(id) }), say: [againstPlan(account, id), ...more].filter(Boolean).join(' '),
+    name: NAMES[id], figure: took === null ? unknown : long(took, id === 'air'), ...(took !== null && difference(id) && { difference: difference(id) }), say: [againstPlan(account, id), ...more].filter((s) => s && s !== led.under).join(' '),
   });
   const { atStand } = account;
   return {
