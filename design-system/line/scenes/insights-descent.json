@@ -551,12 +551,8 @@
     "waits": "After 8 flights that started down more than 2 min late. 1 so far."
    },
    "habit": {
-    "title": "First 10 and last 10 flights",
+    "title": "Last 3 flights",
     "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
      {
       "kind": "newest",
       "text": "last 3"
@@ -577,15 +573,14 @@
       "from": 75,
       "to": 100
      },
-     "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-     "last": 99.79166666666259,
-     "first": 99.79166666666259,
+     "said": "Descent: 1 min over your last 3.",
+     "last": 87.5,
      "before": "Descent",
-     "value": "0 min",
-     "after": " off plan, was 0",
+     "value": "1 min",
+     "after": " off plan",
      "word": "In your aim"
     },
-    "note": "That can be chance so far."
+    "note": null
    },
    "title": "Last 3 flights",
    "points": [
@@ -642,12 +637,8 @@
     "waits": "After 8 flights that started down more than 2 min late. 1 so far."
    },
    "habit": {
-    "title": "First 10 and last 10 flights",
+    "title": "Against your aim",
     "signs": [
-     {
-      "kind": "before",
-      "text": "first 10 flights"
-     },
      {
       "kind": "newest",
       "text": "your flight"
@@ -668,15 +659,13 @@
       "from": 75,
       "to": 100
      },
-     "said": "Descent: 0 over your first 10 flights, 0 min over your last 10.",
-     "last": 99.79166666666259,
-     "first": 99.79166666666259,
+     "said": "Descent: 6 min over your last 1.",
+     "last": 25,
      "before": "Descent",
-     "value": "0 min",
-     "after": " off plan, was 0",
-     "word": "In your aim"
+     "value": "6 min",
+     "after": " off plan"
     },
-    "note": "That can be chance so far."
+    "note": null
    },
    "title": "The last flight",
    "points": [

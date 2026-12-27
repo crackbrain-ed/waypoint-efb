@@ -70,7 +70,8 @@ const down = (flights: number, pair: Pair, change: (flights: DescentOn[]) => voi
   const values = alone ? { minutes: told[0], within: null, late: null, early: null, level } : { minutes: null, within: told.length - late - early, late, early, level };
   // The two ends of the book, from the same flights: the middle of how far off the plan, whichever way.
   const off = (of: DescentOn[]) => { const v = of.flatMap((f) => (f.minutes === null ? [] : [Math.abs(f.minutes)])).sort((a, b) => a - b), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
-  if (view.home.form && flights === 20) view.home.form.descent = { last10: { value: off(newest.slice(0, 10)), counted: 10, of: 10 }, first10: off(newest.slice(10)), told: 20 };
+  const last = Math.min(flights, 10);
+  if (view.home.form) view.home.form.descent = { last10: { value: off(newest.slice(0, 10)), counted: last, of: last }, first10: flights < 20 ? null : off(newest.slice(10)), told: flights };
   return { insights: withOne(view, answer('descent', { type: view.answers.type, count: alone ? 1 : told.length, of: flights, alone, values })), page: { flights: newest.reverse(), stable: pair } };
 };
 export const descentViews = {
