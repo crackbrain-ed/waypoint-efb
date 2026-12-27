@@ -2,8 +2,8 @@
 // said where something is missing.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Debrief, Insights, MeasureId } from '../../state.ts';
-import { fast, first, homeViews, landed, latest, noPlan, nothing, odd, onlyGround, ORDER, three, unread, usualOf, waiting, withoutG } from '../../testing/homeViews.ts';
+import type { Debrief, Insights, Measure, MeasureId } from '../../state.ts';
+import { fast, first, homeViews, landed, latest, newType, noPlan, nothing, odd, onlyGround, ORDER, three, unread, usualOf, waiting, withoutG } from '../../testing/homeViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
 import { learn } from '../../tools.ts';
@@ -64,21 +64,64 @@ test('under ten flights on the type no usual is told, and how many there are so 
   assert.deepEqual([first(), three()].map((v) => lastFlight(v)!.strip!.note), ['Your usual shows after 10 flights on this type. 1 so far.', 'Your usual shows after 10 flights on this type. 3 so far.']);
   assert.ok(lastFlight(three())!.strip!.rows.every((r) => r.usual === null && !r.outside));
   assert.equal(lastFlight({ ...latest(), last: { ...latest().last!, usual: usualOf({}, null, 9) } })!.strip!.note, 'Your usual shows after 10 flights on this type. 10 so far, so it is there with the next one.');
+  // On a new type what counts all types has its usual already.
+  const other = newType(), noteOf = () => lastFlight(other)!.strip!.note;
+  assert.equal(noteOf(), 'For the other 5 values your usual shows after 10 flights on this type. 3 so far.');
+  assert.deepEqual(lastFlight(other)!.strip!.rows.filter((r) => r.usual).map((r) => [r.id, r.outside]), [['airTime', false], ['pushback', true]]);
+  other.logbook[0].aircraft = null;
+  assert.equal(noteOf(), 'The type of this flight is not known, so the other 5 values are compared with no other flight.');
+  other.last!.usual.measures[5].usual = null;
+  assert.equal(noteOf(), 'The type of this flight is not known, so 5 of the other values are compared with no other flight.');
   const strange = first();
   strange.logbook[0].aircraft = null;
-  assert.match(lastFlight(strange)!.strip!.note!, /^The type of this flight is not known/);
+  assert.equal(lastFlight(strange)!.strip!.note, 'The type of this flight is not known, so it is compared with no other.');
   assert.equal(lastFlight(noPlan())!.strip!.rows[0].figure, 'not known');
 });
 
-test('a usual that has no value inside it is never "All 0 values"', () => {
-  const of = (counted: number) => { const view = nothing(); return said({ ...view, last: { ...view.last!, usual: { ...view.last!.usual, counted } } })[2]; };
-  assert.deepEqual([0, 1, 5, 7].map(of), ['None of its values has a usual yet.', 'The one value that has a usual is inside it.', 'All 5 values that have a usual are inside it.', 'All 7 values inside your usual.']);
+test('as usual: only a value that is told and has a usual is said to be inside it', () => {
+  // So many of the seven can be told, and so many of those have a usual.
+  const of = ([told, counted]: number[]) => {
+    const view = nothing(), { usual } = view.last!, measures = usual.measures.map((m, i) => (i >= told ? { ...m, value: null, outside: null } : i >= counted ? { ...m, usual: null, outside: null } : m));
+    return said({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted } } })[2];
+  };
+  assert.deepEqual([[7, 7], [5, 5], [1, 1], [0, 0], [7, 5], [3, 1], [3, 0]].map(of), [
+    'All 7 values inside your usual.', 'All 5 values that can be told are inside your usual.', 'The one value that can be told is inside your usual.', 'None of its values can be told.',
+    'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with a usual.']);
+});
+
+test('the line under the figure and the rows never contradict: a value under its usual is counted apart', () => {
+  const book = (change: (m: Measure, i: number) => Partial<Measure>) => {
+    const view = nothing(), { usual } = view.last!, measures = usual.measures.map((m, i) => { const now = { ...m, ...change(m, i) }; return now.value === null || !now.usual ? { ...now, outside: null } : now; });
+    return lastFlight({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted: measures.filter((m) => m.outside !== null).length } } })!;
+  };
+  const close = (m: Measure): Partial<Measure> => (m.id === 'centreline' ? { value: 0, usual: { ...m.usual!, from: 10 } } : {}), lacks = (from: number) => (m: Measure, i: number) => ({ ...close(m), ...(i >= from && { value: null }) });
+  assert.deepEqual([7, 5].map((n) => book(lacks(n)).say), ['6 of 7 values are inside your usual, the centreline is closer than usual.', '4 of the 5 values that can be told are inside your usual, the centreline is closer than usual.']);
+  assert.equal(book((m) => (m.id === 'centreline' ? close(m) : { value: null })).say, 'Of the values that can be told none is inside your usual: the centreline is closer than usual.');
+  assert.match(book(close).strip!.rows[4].said, /^Closer than usual: /);
+  // Books by chance, the same ones each time: a value or its usual may be missing, and a value lies anywhere in its usual, the centreline also under it.
+  let seed = 7;
+  const chance = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  for (let n = 0; n < 3000; n++) {
+    const { say, strip } = book((m) => { const usual = { ...m.usual!, ...(m.id === 'centreline' && { from: 10 }) }, low = m.id === 'centreline' ? 0 : usual.from; return { value: chance() < 0.3 ? null : low + chance() * (usual.to - low), usual: chance() < 0.3 ? null : usual }; });
+    const { rows } = strip!, starts = (words: string) => rows.filter((r) => r.said.startsWith(words)).length, inside = starts('Inside your usual'), closer = starts('Closer than usual'), told = rows.filter((r) => r.value !== null).length;
+    const number = /^None|^Of the values that can be \w+ none/.test(say!) ? 0 : say!.startsWith('The one') ? 1 : Number(/\d/.exec(say!)![0]);
+    assert.equal(number, inside, say!);
+    assert.equal(/closer than usual/.test(say!), closer === 1, say!);
+    if (/can be told (are|is|none)/.test(say!)) assert.equal(told, inside + closer, say!);
+    if (/ (of|All) 7 values/.test(` ${say}`)) assert.equal(inside + closer, 7, say!);
+  }
 });
 
 test('while older flights are worked out it says what is there and how many are to go, and nothing leads', () => {
   const last = lastFlight(waiting())!;
   assert.deepEqual([last.lead.landing, last.say], [true, 'What was different shows when your older flights are worked out: 12 flights to go.']);
   assert.equal(last.strip!.note, 'Your usual is there for 5 of 7 values. The rest comes when your older flights are worked out: 12 flights to go.');
+  // On a new type that is not all that is missing.
+  const other = newType();
+  Object.assign(other, { waiting: 12 }); other.last!.usual.waits = true;
+  assert.equal(lastFlight(other)!.strip!.note, 'Your usual is there for 2 of 7 values. The rest comes when your older flights are worked out: 12 flights to go. For 5 values it also takes 10 flights on this type.');
+  other.logbook[0].aircraft = null;
+  assert.match(lastFlight(other)!.strip!.note!, /12 flights to go\. The type of this flight is not known, so 5 values are compared with no other flight\.$/);
 });
 
 test('with more than one type flown the count says of which flights it is', () => {
@@ -90,7 +133,7 @@ test('with more than one type flown the count says of which flights it is', () =
 });
 
 test('without a G the rate leads; without either it says so; without a plan why the minutes are not told', () => {
-  assert.deepEqual(said(withoutG()), ['220', 'ft/min, in your band', 'All 6 values that have a usual are inside it.']);
+  assert.deepEqual(said(withoutG()), ['220', 'ft/min, in your band', 'All 6 values that can be told are inside your usual.']);
   const view = withoutG();
   view.logbook[0].rate = null;
   assert.deepEqual(said(view).slice(0, 2), ['Landing not recorded', undefined]);

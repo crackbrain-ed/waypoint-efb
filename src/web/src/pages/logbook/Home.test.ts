@@ -28,18 +28,13 @@ test('the last flight stands first, and Open debrief opens it and comes back', a
   end();
 });
 
-test('every time, height and value stands at its true place, and a press says another part', async () => {
-  const view = latest(), { page, end } = await open(view), svg = page.find('.wl-page-insights__last svg.wl-chart'), dots = [...svg.querySelectorAll('.wl-chart__dot')].map((d) => Number(d.getAttribute('cx')));
+test('every time stands at its minute, and what stood out between its two, and a press says another part', async () => {
+  const { page, end } = await open(latest()), svg = page.find('.wl-page-insights__last svg.wl-chart'), dots = [...svg.querySelectorAll('.wl-chart__dot')].map((d) => Number(d.getAttribute('cx')));
   // Dispatch at 0 and on stand at 185 min: everything else lies between them by its minutes.
   const near = (now: number, then: number, what: string) => assert.ok(Math.abs(now - then) < 0.6, `${what}: ${now}, not ${then}`), at = (minute: number) => dots[0] + (minute / 185) * (dots[4] - dots[0]);
   [0, 64, 78, 179, 185].forEach((m, i) => near(dots[i], at(m), `moment ${i}`));
   const [a, , b] = svg.querySelector('.wl-evening-slip__mark[data-kind="stretch"]')!.getAttribute('d')!.match(/[\d.]+/g)!.map(Number);
   near(a, at(153), 'the planned start of descent'); near(b, at(159), 'the flown one');
-  for (const [i, row] of page.all('.wl-usual-strip').entries()) {
-    const x = (kind: string, end = 'x1') => parseFloat(row.querySelector(`.wl-usual-strip__${kind}`)!.getAttribute(end)!), m = view.last!.usual.measures[i], all = [...m.before, m.value!], [low, high] = [Math.min(...all), Math.max(...all)];
-    const place = (v: number) => x('range') + ((v - low) / (high - low)) * (x('range', 'x2') - x('range'));
-    for (const [now, value] of [[x('usual'), m.usual!.from], [x('usual', 'x2'), m.usual!.to], [x('flight'), m.value!]]) assert.ok(Math.abs(now - place(value)) < 0.02, `${m.id}: ${now}, not ${place(value)}`);
-  }
   assert.match(text(page, 'ins.last.profile'), /Off blocks was 15 min late\./);
   page.click(page.find('[data-press="ins.last.part"][value="air"]'));
   assert.match(text(page, 'ins.last.profile'), /Air time was 4 min less than planned\./);

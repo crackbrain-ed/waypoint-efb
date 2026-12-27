@@ -83,6 +83,13 @@ export function fast(): Insights {
   const view = beside(latest(() => {}, {}, USUAL), usualOf({ ...INSIDE, speed: 27 }, 'speed')), type = view.answers.type;
   return withOne(withOne(view, answer('wind', { type, values: { centreline: pair([8, 40], [12, 10], 'mayBeChance') } })), answer('night', { type, values: { touchdown: pair([8, 1.25], [12, 1.18], 'mayBeChance'), centreline: pair([8, 20], [12, 10], 'not'), difference: 'mayBeChance' } }));
 }
+/** The third flight on a new type, in a book of others: only what counts all types has a usual. */
+export function newType(): Insights {
+  const view = latest(), few = usualOf(VALUES, null, 2), all = usualOf(VALUES, null);
+  Object.assign(view.logbook[0], { aircraft: 'XPRP' });
+  few.measures = few.measures.map((m, i) => (m.id === 'airTime' || m.id === 'pushback' ? all.measures[i] : m));
+  return beside(answered(view, 3), { ...few, counted: 2 });
+}
 /** Twelve older flights are still to be worked out by their runway: the core gives no usual from half of them. */
 export function waiting(): Insights {
   const usual = usualOf(VALUES, null, 40, { waits: true, counted: 5 });
@@ -127,6 +134,7 @@ export const homeViews = {
   nothing: () => at(nothing()),
   'one flight': () => at(first()),
   three: () => at(three()),
+  'new type': () => at(newType()),
   fast: () => at(fast()),
   hard: () => at(landed('hard', 1.92, 640)),
   'without a G': () => at(withoutG()),
