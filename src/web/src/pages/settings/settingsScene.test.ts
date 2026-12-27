@@ -41,7 +41,7 @@ function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { pho
     accounts: accountRows(page), over: overPlugins(pluginGroups(page)), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
     look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, sky: null, ends: null, draft: {}, busy: null, reading: false }),
     window: windowRows(s, view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
-    logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, where, reset: device ? null : reset, why: null, early: null }, about),
+    logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, view, where, reset: device ? null : reset, why: null, early: null }, about),
   }).replaceAll('"url":"https://', '"url":"').replaceAll('http://192.168.0.20:48800', '{phone}')));
 }
 
