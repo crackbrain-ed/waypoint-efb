@@ -1491,6 +1491,7 @@ public sealed partial class FlightSession
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
+            AircraftLoaded = LoadedSample(now) is not null,
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, StillConnected = _stillConnected,
@@ -1636,6 +1637,7 @@ public sealed partial class FlightSession
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
+            SteppedAway = AwayOf(flight) is { Unasked: false, BackAt: null },
             Aways = flight.State.Aways is { Count: > 0 } aways ? aways : null,
             Twin = TwinOf(flight.Id),
             AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,

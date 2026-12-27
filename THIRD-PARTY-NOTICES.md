@@ -6414,7 +6414,7 @@ The tablet's library for apps, by AsoboStudio, from the EFB template app in the 
 
 ## 8. Data
 
-**OurAirports** (https://ourairports.com/data/). A trimmed copy of the airport and country lists. OurAirports says: "All data is released to the Public Domain, and comes with no guarantee of accuracy or fitness for use."
+**OurAirports** (https://ourairports.com/data/). A trimmed copy of the airport, country and runway lists. OurAirports says: "All data is released to the Public Domain, and comes with no guarantee of accuracy or fitness for use."
 
 **VATSpy Data Project** v2612.1 (https://github.com/vatsimnetwork/vatspy-data-project) and **SimAware TRACON Project** v1.2.16 (https://github.com/vatsimnetwork/simaware-tracon-project), by their contributors, each under Creative Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/). Adapted: trimmed and merged into one file, `sectors.json.gz`, by `tools/sectors/build-sectors.mjs` in wayPoint's repository. That file stays under CC BY-SA 4.0; it is not covered by wayPoint's licence. The full licence text is in `sectors.LICENSE.txt` in the program folder, and beside the data in the repository.
 

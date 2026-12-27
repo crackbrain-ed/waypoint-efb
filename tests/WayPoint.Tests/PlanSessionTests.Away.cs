@@ -143,6 +143,45 @@ public sealed partial class PlanSessionTests
         Assert.Single(_asked);
     }
 
+    /// <summary>What sends a notification to Windows too: from the leaving until the connect is asked for.</summary>
+    [Fact]
+    public void Stepped_away_is_from_the_leaving_until_the_connect_is_asked_for_and_not_while_the_bar_only_asks()
+    {
+        Cruise(true, "SUEO_FSS");
+        Assert.False(Flight(_t).SteppedAway);
+        Press(AwayPress.Leave);
+        Assert.Equal(("askLeave", false), (Step, Flight(_t).SteppedAway));
+        Press(AwayPress.Now);
+        Assert.True(Flight(_t).SteppedAway);
+        Turn();
+        _plugin = Off;
+        Second();
+        Assert.Equal(("away", true), (Step, Flight(_t).SteppedAway));
+        Feeds(null, 10);
+        _asked.Clear();
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Back));
+        Second();
+        // Pressed, and nothing is asked of the client yet.
+        Assert.Equal(("checking", true), (Step, Flight(_t).SteppedAway));
+        Feed(null);
+        Second();
+        Assert.Single(_asked);
+        Assert.Equal(("connecting", false), (Step, Flight(_t).SteppedAway));
+        _plugin = Connected;
+        Second();
+        Feeds(Pilot(), 1);
+        // The bar still says "back" for a while.
+        Assert.Equal(("back", false), (Step, Flight(_t).SteppedAway));
+    }
+
+    [Fact]
+    public void A_connection_that_ended_by_itself_is_not_stepped_away()
+    {
+        Cruise();
+        Drop();
+        Assert.Equal((true, false), (Flight(_t).Away!.Unasked, Flight(_t).SteppedAway));
+    }
+
     [Fact]
     public void Without_fresh_data_it_asks_as_it_cant_tell()
     {

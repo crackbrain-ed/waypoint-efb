@@ -93,6 +93,14 @@ function placed({ marks, scale }: Drawn, width: number, up: (percent: number) =>
   return drawn.map((m) => ({ ...m, spot: labels[m.id]! }));
 }
 
+/** The two cities at the ends of a way, standing on its ground, each so wide. */
+export function Cities({ cities, left, right, floor, width }: { cities?: ProfileChartProps['cities']; left: number; right: number; floor: number; width: number }) {
+  const height = (width * CITY.height) / CITY.width;
+  return cities && ([['from', cities.from, left], ['to', cities.to, right - width]] as const).map(([end, name, x]) => name && (
+    <svg className="wl-profile-chart__city" x={x} y={floor} overflow="visible" key={end}><use href={`#sky-${name}`} xlinkHref={`#sky-${name}`} y={-height} width={width} height={height} /></svg>
+  ));
+}
+
 /** The drawing, in pixels: a function of its data and its width alone. The reading lies over it and draws nothing of it again. */
 function draw(data: Drawn, marks: ReturnType<typeof placed>, width: number, high: number) {
   const { scale, flown, plan, real, gaps, stages, levels, ticks, cities, empty } = data, x = along(scale, width), up = upTo(high), floor = up(GROUND), known = flown.filter((p) => p.height !== null);
@@ -100,12 +108,9 @@ function draw(data: Drawn, marks: ReturnType<typeof placed>, width: number, high
   const fits = roomFor(stages, (at) => xOf(at, scale), width);
   const words = (t: { at: number; text: string }) => { const at = x(t.at), half = (wordWidth(t.text)) / 2 + 6; return [at - half, at + half]; };
   const hours = ticks.reduce<{ at: number; text: string }[]>((all, t) => (words(t)[0] > 0 && words(t)[1] < width && (!all.length || words(all.at(-1)!)[1] < words(t)[0]) ? [...all, t] : all), []);
-  const small = Math.min(1, width / CITY.from), city = { width: CITY.width * small, height: CITY.height * small };
   return (
     <>
-      {cities && ([['from', cities.from, 0], ['to', cities.to, width - city.width]] as const).map(([end, name, left]) => name && (
-        <svg className="wl-profile-chart__city" x={left} y={floor} overflow="visible" key={end}><use href={`#sky-${name}`} xlinkHref={`#sky-${name}`} y={-city.height} {...city} /></svg>
-      ))}
+      <Cities cities={cities} left={0} right={width} floor={floor} width={CITY.width * Math.min(1, width / CITY.from)} />
       {levels.map((l, i) => (
         <g key={l.name}>
           <line className="wl-chart__grid" x1="0" x2={width} y1={up(yOf(l.height))} y2={up(yOf(l.height))} />
