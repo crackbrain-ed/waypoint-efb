@@ -1,4 +1,4 @@
-// What the passport and the rhythm are drawn from in their tests, their scene and the check of the maps: the invented flights of the home page,
+// What the rhythm is drawn from in its tests, its scene and the check of the maps: the invented flights of the home page,
 // with the airports and the days each view needs.
 import type { AirportStats, Insights } from '../state.ts';
 import { daysOf, latest } from './homeViews.ts';
@@ -27,12 +27,5 @@ export const passportViews = {
     view.types = view.types.map((t) => ({ ...t, lastFlown: days[0] }));
     view.you.calendar.days = daysOf(view.logbook.map((r) => r.date));
   }),
-  // XEXD is in no directory.
-  'a country not known': () => flown((view) => { view.airports.airports.push(airport('XEXD', 1, { firstVisit: '2025-11-23' })); }),
   'the first flight': () => loadInsights('one'),
-  'no landing yet': () => {
-    const view = loadInsights('one');
-    view.airports = { ...view.airports, home: 'XEXA', airports: [airport('XEXA', 0, { flights: 1 }), airport('XEXB', 0, { imported: 3 })] };
-    return view;
-  },
 } satisfies Record<string, () => Insights>;
