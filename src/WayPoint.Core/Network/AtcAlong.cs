@@ -97,7 +97,10 @@ public static class AtcAlong
     /// Of the time that is known, how much had a position online, from 0 to 1. Null when nothing is known: the flight is left out
     /// then. An open row has no length yet.
     /// </summary>
-    public static double? Share(IReadOnlyList<AtcSpanRow> rows)
+    public static double? Share(IReadOnlyList<AtcSpanRow> rows) => Times(rows) is var (online, known) && known > TimeSpan.Zero ? online / known : null;
+
+    /// <summary>How long a position was online, and how long it is known whether one was.</summary>
+    public static (TimeSpan Online, TimeSpan Known) Times(IReadOnlyList<AtcSpanRow> rows)
     {
         TimeSpan none = TimeSpan.Zero, online = TimeSpan.Zero;
         DateTimeOffset? until = null;
@@ -111,7 +114,7 @@ public static class AtcAlong
             online += to - from;
             until = to;
         }
-        return none + online > TimeSpan.Zero ? online / (none + online) : null;
+        return (online, none + online);
     }
 
     /// <summary>

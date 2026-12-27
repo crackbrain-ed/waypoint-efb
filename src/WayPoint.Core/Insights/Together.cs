@@ -11,6 +11,8 @@ public sealed record PairView(GroupView First, GroupView Second)
 {
     /// <summary>Flights on the type are still to be read or worked out: they may belong in either group.</summary>
     public bool Waits { get; init; }
+    /// <summary>Whether the two middles differ: <see cref="Together.There"/>, <see cref="Together.MayBeChance"/> or <see cref="Together.Not"/>. Null without middles.</summary>
+    public string? Difference { get; init; }
     /// <summary>Both groups have enough flights, and none waits. Until then there are only the counts.</summary>
     public bool Enough => !Waits && First.Count >= InsightsRules.GroupFlights && Second.Count >= InsightsRules.GroupFlights;
 }
@@ -25,6 +27,11 @@ public sealed record LinkView(PairView Pair, int Types, int OfTypes);
 public static class Together
 {
     public const string Late = "late", NotLate = "notLate", Across = "across", Calm = "calm", Night = "night", Day = "day";
+    /// <summary>
+    /// The middles are far enough apart to name and it is hardly chance; far enough apart, but it may well be chance; not far enough
+    /// apart. Only the first may be told as a difference.
+    /// </summary>
+    public const string There = "there", MayBeChance = "mayBeChance", Not = "not";
 
     /// <summary>Started down later than the plan by more than the goal allows. Null: can't tell.</summary>
     public static bool? IsLate(BookRow row) =>
@@ -93,6 +100,11 @@ public static class Together
     public static PairView NightAndTouchdown(IReadOnlyList<BookRow> rows, string? type) =>
         Middles(rows, type, Usual.Touchdown, MetricKeys.LandingSunHeight, _ => true, (Night, r => AtNight(r) == true), (Day, r => AtNight(r) == false));
 
+    /// <summary>Feet off the centreline: at night in the sim, and by day.</summary>
+    /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
+    public static PairView NightAndCentreline(IReadOnlyList<BookRow> rows, string? type, Func<BookRow, bool> centrelineTold) =>
+        Middles(rows, type, Usual.Centreline, MetricKeys.LandingSunHeight, centrelineTold, (Night, r => AtNight(r) == true), (Day, r => AtNight(r) == false));
+
     /// <summary>What the first page says of a link: the plain counts, and over which types when there is more than one.</summary>
     public static string Say(LinkView link)
     {
@@ -106,12 +118,31 @@ public static class Together
         (string Id, Func<BookRow, bool> In) first, (string Id, Func<BookRow, bool> In) second)
     {
         var told = Usual.Values(rows, measure, type, centrelineTold).Where(v => v.Value is not null).ToList();
-        GroupView Group((string Id, Func<BookRow, bool> In) group)
+        List<double> Of(Func<BookRow, bool> group) => told.Where(v => group(v.Row)).Select(v => v.Value!.Value).ToList();
+        var (one, two) = (Of(first.In), Of(second.In));
+        var pair = Shown(new(new(first.Id, one.Count, Middle: Usual.Middle(one, measure)), new(second.Id, two.Count, Middle: Usual.Middle(two, measure)))
+            { Waits = !Usual.Whole(rows, measure, type, groupedBy) });
+        if (!pair.Enough) return pair;
+        // Rounded: the difference of two middles is a hair off the figures that are shown.
+        var apart = Math.Round(Math.Abs(pair.First.Middle!.Value - pair.Second.Middle!.Value), 2);
+        return pair with
         {
-            var values = told.Where(v => group.In(v.Row)).Select(v => v.Value!.Value).ToList();
-            return new(group.Id, values.Count, Middle: Usual.Middle(values, measure));
-        }
-        return Shown(new(Group(first), Group(second)) { Waits = !Usual.Whole(rows, measure, type, groupedBy) });
+            Difference = apart < (measure == Usual.Centreline ? InsightsRules.CentrelineFeet : InsightsRules.TouchdownG) ? Not
+                : Spreads(one, two) >= InsightsRules.GroupSpreads ? There : MayBeChance,
+        };
+    }
+
+    /// <summary>
+    /// How often a value of the one group is above one of the other, against the half that chance gives, in spreads of chance
+    /// (Mann and Whitney, with equal values counted as half). 0 when all are equal.
+    /// </summary>
+    private static double Spreads(List<double> one, List<double> two)
+    {
+        double all = one.Count + two.Count, pairs = (double)one.Count * two.Count;
+        var above = one.Sum(a => two.Sum(b => a > b ? 1 : a == b ? 0.5 : 0));
+        var equal = one.Concat(two).CountBy(v => v).Sum(v => Math.Pow(v.Value, 3) - v.Value);
+        var spread = Math.Sqrt(pairs / 12 * (all + 1 - equal / (all * (all - 1))));
+        return spread > 0 ? Math.Abs(above - pairs / 2) / spread : 0;
     }
 
     private static PairView Shown(PairView pair) =>
