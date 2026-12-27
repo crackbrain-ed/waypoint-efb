@@ -141,10 +141,11 @@ public static class ToldAndMet
             if (plan is null) return ToldSide.None(noPlan);
             // Flown is also what is not looked at for its G: the first minute and the last 1,000 ft.
             var (seen, flown) = Flown(plan, rows, stretch, stretch.From, landed < stretch.To ? landed.Value : stretch.To);
-            if (!seen) return ToldSide.None(Reasons.NotThere);
             var within = air.Between(from, to);
-            // One second is enough here.
-            if (within.Any(s => s.Felt == Felt.Rough)) return ToldSide.Yes;
+            // One second by the route is enough here, wherever the aircraft was in the rest of that time.
+            var points = PlanRoute.Planned(plan);
+            if (within.Any(s => s.Felt == Felt.Rough && s.Row.Sample is { Latitude: { } lat, Longitude: { } lon } && points.Any(p => Geo.DistanceNm(lat, lon, p.Lat, p.Lon) <= PassedNm))) return ToldSide.Yes;
+            if (!seen) return ToldSide.None(Reasons.NotThere);
             if (air.Fault(from, to) is { } fault) return ToldSide.None(fault);
             if (within.Any(s => s.Felt == Felt.Unsure)) return ToldSide.None(Reasons.PlaceUnsure);
             if (flown is null) return ToldSide.None(Reasons.NotKept);
@@ -208,14 +209,14 @@ public static class ToldAndMet
 
     /// <summary>
     /// No minute of the flight in this time was farther than <see cref="PassedNm"/> from the plan: from one of its legs, or from the
-    /// straight way between any two of its points, because a direct leaves out what lies between.
+    /// straight way between two of its points, because a direct leaves out what lies between. A direct that leaves out a point farther
+    /// than <see cref="InsightsRules.DirectLeavesOutNm"/> from it is another route.
     /// </summary>
     private static bool OnRoute(PlanSummary plan, IReadOnlyList<TrackRow> rows, DateTimeOffset? from, DateTimeOffset? to)
     {
         var fixes = PlanRoute.WithAirports(plan).Select(f => Direct.At(f.Lat, f.Lon)).ToList();
-        // The legs first, then the directs, the short ones before the long ones.
-        var ways = Enumerable.Range(1, fixes.Count - 1).SelectMany(over => Enumerable.Range(0, fixes.Count - over).Select(i => new Direct(fixes[i], fixes[i + over]))).ToList();
-        var (near, looked) = (0, (DateTimeOffset?)null);
+        var ways = Enumerable.Range(0, fixes.Count - 1).Select(i => new Direct(fixes[i], fixes[i + 1])).ToList();
+        var (near, directs, looked) = (0, false, (DateTimeOffset?)null);
         foreach (var row in rows)
         {
             if (row.At < from || row.At > to || (row.At - looked)?.TotalSeconds < 60 || row.Sample is not { Latitude: { } lat, Longitude: { } lon }) continue;
@@ -223,9 +224,29 @@ public static class ToldAndMet
             var here = Direct.At(lat, lon);
             // The one that was near a minute ago comes first.
             if (ways[near].Nm(here) <= PassedNm) continue;
-            if ((near = ways.FindIndex(w => w.Nm(here) <= PassedNm)) < 0) return false;
+            near = ways.FindIndex(w => w.Nm(here) <= PassedNm);
+            if (near < 0 && !directs)
+            {
+                // Most flights need none. The short ones come before the long ones.
+                ways.AddRange(Directs(fixes));
+                directs = true;
+                near = ways.FindIndex(w => w.Nm(here) <= PassedNm);
+            }
+            if (near < 0) return false;
         }
         return true;
+    }
+
+    private static IEnumerable<Direct> Directs(IReadOnlyList<(double X, double Y, double Z)> fixes)
+    {
+        for (var over = 2; over < fixes.Count; over++)
+            for (var i = 0; i + over < fixes.Count; i++)
+            {
+                var direct = new Direct(fixes[i], fixes[i + over]);
+                var left = i + 1;
+                while (left < i + over && direct.Nm(fixes[left]) <= InsightsRules.DirectLeavesOutNm) left++;
+                if (left == i + over) yield return direct;
+            }
     }
 
     /// <summary>The shortest way between two places on the globe.</summary>
@@ -419,10 +440,11 @@ public static class ToldAndMet
     private static int?[] Passed(IReadOnlyList<PlanFix> fixes, IReadOnlyList<TrackRow> flown)
     {
         List<(int Fix, int Row, int Count, double Nm, int Before)> ways = [];
+        var miles = Geo.Along([.. flown.Select(r => (r.Sample.Latitude!.Value, r.Sample.Longitude!.Value))]);
         for (var f = 0; f < fixes.Count; f++)
         {
             var known = ways.Count;
-            foreach (var (row, nm) in Passes(fixes[f], flown))
+            foreach (var (row, nm) in Passes(fixes[f], flown, miles))
             {
                 var best = (Fix: f, Row: row, Count: 1, Nm: nm, Before: -1);
                 for (var w = 0; w < known; w++)
@@ -437,20 +459,28 @@ public static class ToldAndMet
         return passed;
     }
 
-    /// <summary>Each time the aircraft came within <see cref="PassedNm"/> of a point, the row nearest to it.</summary>
-    private static List<(int Row, double Nm)> Passes(PlanFix fix, IReadOnlyList<TrackRow> flown)
+    /// <summary>
+    /// Each time the aircraft came within <see cref="PassedNm"/> of a point, the row nearest to it. From far away it has to fly the
+    /// miles that are missing first, so the rows until then are left out.
+    /// </summary>
+    /// <param name="miles">Flown up to each row.</param>
+    private static List<(int Row, double Nm)> Passes(PlanFix fix, IReadOnlyList<TrackRow> flown, double[] miles)
     {
         List<(int, double)> passes = [];
-        var scale = Math.Cos(fix.Lat * Math.PI / 180);
         (int Row, double Nm)? near = null;
         for (var i = 0; i < flown.Count; i++)
         {
-            var (lat, lon) = (flown[i].Sample.Latitude!.Value, flown[i].Sample.Longitude!.Value);
-            // Most rows are far away, and a flat look tells so.
-            var (north, east) = ((lat - fix.Lat) * 60, Geo.TurnDeg(fix.Lon, lon) * 60 * scale);
-            var nm = Math.Abs(north) > 2 * PassedNm || Math.Abs(fix.Lat) < 80 && Math.Abs(east) > 2 * PassedNm ? double.MaxValue : Geo.DistanceNm(lat, lon, fix.Lat, fix.Lon);
-            if (nm <= PassedNm) near = near is { } held && held.Nm <= nm ? held : (i, nm);
-            else if (near is { } over) { passes.Add(over); near = null; }
+            var nm = Geo.DistanceNm(flown[i].Sample.Latitude!.Value, flown[i].Sample.Longitude!.Value, fix.Lat, fix.Lon);
+            if (nm <= PassedNm)
+            {
+                near = near is { } held && held.Nm <= nm ? held : (i, nm);
+                continue;
+            }
+            if (near is { } over) passes.Add(over);
+            near = null;
+            // A little less, for what is lost in the sums.
+            var next = Array.BinarySearch(miles, i + 1, miles.Length - i - 1, miles[i] + nm - PassedNm - 0.01);
+            i = Math.Max(i, (next < 0 ? ~next : next) - 1);
         }
         if (near is { } last) passes.Add(last);
         return passes;
