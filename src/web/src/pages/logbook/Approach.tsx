@@ -8,7 +8,6 @@ import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { ApproachLanes } from '../../ui/data/ApproachLanes.tsx';
 import { GateDots } from '../../ui/data/GateDots.tsx';
-import { isAnswered } from '../../stage/insights/answers.ts';
 import type { StablePage } from '../../state.ts';
 import type { TabProps } from './tab.ts';
 import { GoesWith, Habit } from './GoesWith.tsx';
@@ -16,9 +15,9 @@ import { Measured } from './Measured.tsx';
 import { useApproaches } from './useApproaches.ts';
 import { useKept, useReading } from './useKept.ts';
 
-export default function Approach({ view, lost, approaches, page, down }: TabProps & { page: StablePage | null }) {
+export default function Approach({ view, lost, approaches, page, answered, down }: TabProps & { page: StablePage | null; answered: boolean }) {
   const { type } = view.answers, read = useCallback(() => (type === null ? approaches() : approaches(type, READ)), [approaches, type]);
-  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = page && gatesOf(page, view), told = isAnswered(view, 'stable') ? page : null;
+  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = page && gatesOf(page, view), told = answered ? page : null;
   const [picked, pick] = useKept<string | null>('app.gates', null), newest = gates?.flights.at(-1), open = (flight: string) => down({ tab: 'logbook', flight });
   useReading(!flown && !failed);
   return (
@@ -68,7 +67,7 @@ export default function Approach({ view, lost, approaches, page, down }: TabProp
           <section className="wl-page-insights__section wl-page-logbook__wide" aria-labelledby="approach-gates">
             <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-gates">{gates.title}</h2><Measured {...howGates(view)} /></div>
             <div data-v="app.gates">
-              <GateDots {...gates} label={() => gates.label} whole pick={{ value: picked ?? newest.id, press: 'app.gates.pick', onPick: pick, onOpen: open, open: { text: words.open, press: 'app.gates.open' } }} />
+              <GateDots {...gates} label={() => (told ? gates.label : gates.title)} whole pick={{ value: picked ?? newest.id, press: 'app.gates.pick', onPick: pick, onOpen: open, open: { text: words.open, press: 'app.gates.open' } }} />
               {/* One flight alone is not chosen from others, so its way on stands under it. */}
               {gates.flights.length === 1 && <Button kind="link" beside press="app.gates.open" onPress={() => open(newest.id)}>{words.open}</Button>}
               {told && <p className="wl-page-insights__sub">{gates.say}</p>}

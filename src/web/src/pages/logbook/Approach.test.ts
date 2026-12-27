@@ -130,12 +130,13 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
 });
 
 test('E5: while the answer waits or can not be told the approaches are drawn, the title says so with the count, and nothing is told as an answer', async () => {
-  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 0], ["can't tell", "Can't tell. Your last flight has no reading of it.", 1]] as const) {
+  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 1], ["can't tell", "Can't tell. Your last flight has no reading of it.", 1]] as const) {
     const seen: unknown[] = [], { page, end } = await open(approachViews[name](), { seen: async (id) => { seen.push(id); return { id, type: null, at: '' } as never; } });
     assert.equal(page.text('#answer'), title);
     assert.deepEqual([lines(page) > 0, page.all('[data-v="app.reads"]').length, page.all('[data-v="app.gates"]').length], [true, 1, gates], name);
     assert.deepEqual([page.all('[data-v="app.out"], [data-v="ans.goes"], [data-v="ans.habit"]').length, seen], [0, []], name);
     assert.doesNotMatch(page.text('[role="tabpanel"]'), /\d+ of \d+ stable/);
+    assert.doesNotMatch(page.find('[data-v="app.gates"] svg.wl-chart').getAttribute('aria-label') ?? '', /\d of \d/);
     end();
   }
   // The address of today, and none of it where nothing was recorded.

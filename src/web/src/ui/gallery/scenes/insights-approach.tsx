@@ -89,7 +89,7 @@ export default function Scene({ view = 'usual' }: { view?: string }) {
           {gates && newest && <section className="wl-page-insights__section wl-page-logbook__wide" aria-labelledby="approach-gates">
             <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="approach-gates">{gates.title}</h2><How {...gates.how} said={measured} /></div>
             <div data-v="app.gates">
-              <GateDots {...gates} label={() => gates.label} whole pick={{ value: picked ?? newest.id, press: 'app.gates.pick', onPick: pick, onOpen: nothing, open: { text: words.open, press: 'app.gates.open' } }} />
+              <GateDots {...gates} label={() => (told ? gates.label : gates.title)} whole pick={{ value: picked ?? newest.id, press: 'app.gates.pick', onPick: pick, onOpen: nothing, open: { text: words.open, press: 'app.gates.open' } }} />
               {gates.flights.length === 1 && <Button kind="link" beside press="app.gates.open" onPress={nothing}>{words.open}</Button>}
               {told && <p className="wl-page-insights__sub">{gates.say}</p>}
             </div>

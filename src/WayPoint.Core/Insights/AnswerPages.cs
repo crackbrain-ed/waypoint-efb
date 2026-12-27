@@ -9,7 +9,7 @@ public sealed record SeenView(string Id, string? Type, DateTimeOffset At);
 
 /// <summary>What the page of an answer draws.</summary>
 /// <param name="Answer">As the first page has it, so both say the same.</param>
-/// <param name="Page">Its flights, oldest first. Null while there is no answer; the flights of "stable" are there also when it can't be told.</param>
+/// <param name="Page">Its flights, oldest first. Null while there is no answer; the flights of "stable" are there also while it waits or can't be told.</param>
 public sealed record AnswerPageView(AnswerView Answer, AnswerPage? Page);
 
 [JsonDerivedType(typeof(LandingPage)), JsonDerivedType(typeof(RunwayPage)), JsonDerivedType(typeof(StablePage)), JsonDerivedType(typeof(DescentPage)),
@@ -119,7 +119,7 @@ public static class AnswerPages
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
     public static AnswerPageView Of(AnswerView answer, IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold)
     {
-        if (answer.State != Answers.Answered && answer is not { Id: "stable", State: Answers.CantTell }) return new(answer, null);
+        if (answer.State != Answers.Answered && answer.Id != "stable") return new(answer, null);
         var (type, on) = Answers.OnType(rows);
         var last20 = on.TakeLast(InsightsRules.Last).ToList();
         var ways = new SetWays(rows, new(centrelineTold));
@@ -127,7 +127,8 @@ public static class AnswerPages
         {
             "landing" => Landing(rows, on, centrelineTold),
             "runway" => Runway(last20, centrelineTold),
-            "stable" => new StablePage(last20.Select(r => new GatesOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.Flight.Gates,
+            // A flight that is still to be worked out is left out: its gates would read as not recorded.
+            "stable" => new StablePage(last20.Where(r => !r.Flight.WaitsFor(MetricKeys.Stable)).Select(r => new GatesOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.Flight.Gates,
                 Answers.GoneAround(r))).ToList(), Together.DescentAndStable(on, type, ways), FromFive(LogbookQueries.Approaches(on))),
             "descent" => new DescentPage(last20.Select(r => new DescentOn(r.Flight.Id, r.Date, r.Flight.Departure, r.To, Answers.DescentOff(r),
                 Told(r, MetricKeys.DescentLevel), r.Stable1000)).ToList(), Together.DescentAndStable(on, type, ways), FromFive(LogbookQueries.Descents(on))),

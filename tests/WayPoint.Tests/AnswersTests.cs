@@ -366,7 +366,14 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         var atc = Page<AtcPage>("atc");
         Assert.Equal(("XEXX_CTR", 20), (Assert.Single(atc.Positions).Callsign, atc.Flights.Count));
         Assert.Equal([("online", 12d), ("noneSeen", 35d)], atc.Flights[0].Along.Select(a => (a.State, (a.To - a.From).TotalMinutes)));
-        // Without an answer there is nothing to draw.
+        // Without an answer there is nothing to draw, but for the approaches that are known.
+        AnswerView Waits(List<BookRow> of, int unread) => All(of, unread: unread).Answers.Single(a => a.Id == "stable");
+        var half = rows.Select((r, i) => i < 64 ? r with { Flight = r.Flight with { NotWorkedOut = true } } : r).ToList();
+        foreach (var (of, unread, known) in new[] { (rows, 3, 20), (half, 0, 6) })
+        {
+            Assert.Equal(Answers.Waiting, Waits(of, unread).State);
+            Assert.Equal(known, Assert.IsType<StablePage>(AnswerPages.Of(Waits(of, unread), of, _ => true).Page).Flights.Count);
+        }
         Assert.Null(AnswerPages.Of(One("fuel", rows), rows, _ => true).Page);
         Assert.Null(AnswerPages.Of(All(rows, unread: 3).Answers[0], rows, _ => true).Page);
     }

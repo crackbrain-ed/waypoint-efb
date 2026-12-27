@@ -2,7 +2,7 @@
 import { useCallback, useEffect } from 'react';
 import type { Question } from '../../book.ts';
 import { readingWords } from '../../reading.ts';
-import { hasPage, opened, pageOf, questionOf, withAnswer, words } from '../../stage/insights/answers.ts';
+import { answerIn, hasPage, opened, pageOf, questionOf, withAnswer, words } from '../../stage/insights/answers.ts';
 import { tabNames } from '../../stage/logbook.ts';
 import type { Answer as Told, AnswerPages } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -15,14 +15,14 @@ import { useKept, useReading } from './useKept.ts';
 import { usePart } from './usePart.ts';
 import { useRead } from './useRead.ts';
 
-function Content({ entry, page, props }: { entry: AnyAnswer; page: AnswerPages[Question]; props: TabProps }) {
+function Content({ entry, page, answered, props }: { entry: AnyAnswer; page: AnswerPages[Question]; answered: boolean; props: TabProps }) {
   const { Part, why } = usePart(entry), without = why && missing(why);
-  return Part ? <Part {...props} page={page} /> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div>;
+  return Part ? <Part {...props} page={page} answered={answered} /> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div>;
 }
 
 export default function Answer(props: TabProps) {
   const { view, sub, lost, up, from, change, answerPage, seen } = props, id = sub.q!;
-  const { told, failed, again } = useRead(useCallback(() => answerPage(id), [answerPage, id]), view.logbook[0]?.id);
+  const { told, failed, again } = useRead(useCallback(() => answerPage(id), [answerPage, id]), `${view.logbook[0]?.id} ${answerIn(view, id)?.state} ${view.waiting}`);
   // One opening is told once, also when the pilot comes back up to it.
   const [sent, setSent] = useKept('answer.seen', false);
   useReading(!told && !failed);
@@ -53,7 +53,7 @@ export default function Answer(props: TabProps) {
         </div>
       )}
       {!told && !failed && <Sentence tone="working" icon="logbook" work={!lost}>{readingWords('logbook')}</Sentence>}
-      {told && entry && (told.page || entry.always) && <Content entry={entry} page={told.page as AnswerPages[Question]} props={props} />}
+      {told && entry && (told.page || entry.always) && <Content entry={entry} page={told.page as AnswerPages[Question]} answered={told.answer.state === 'answered'} props={props} />}
       <div data-v="ins.answer.how"><Measured {...how} link={words.how} /></div>
     </>
   );

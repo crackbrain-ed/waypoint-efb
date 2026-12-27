@@ -36,7 +36,7 @@ function stableOf(view: Insights, descent: Pair): { insights: Insights; page: St
   return { insights: withOne(view, answer('stable', { type: view.answers.type, count: alone ? 1 : judged.length, of: rows.length, alone, values })), page: { flights, descent, form: formOf(rows.map((r) => (r.stable1000 === null ? null : Number(r.stable1000))), sum, inAll(descent), 6) } };
 }
 
-export interface ApproachCase { insights: Insights; /** Null while the question waits. */ page: StablePage | null; approaches: ApproachesView | 'reading' | { refused: string } }
+export interface ApproachCase { insights: Insights; page: StablePage; approaches: ApproachesView | 'reading' | { refused: string } }
 const at = (name: string, leftOut = 0, more: Partial<FlownApproach> = {}, flights: keyof typeof last20Views = 'full', pair = PAIR) => (): ApproachCase => {
   const view = last20Views[flights]();
   // The newest is the one its debrief tells of: the speed was still changing at 1,000 ft.
@@ -53,14 +53,20 @@ const at = (name: string, leftOut = 0, more: Partial<FlownApproach> = {}, flight
   };
 };
 /** The question has no answer, and the approaches were recorded all the same: older flights are still being worked out, or the last one can't be judged. */
-const without = (more: Partial<Answer>, make: () => ApproachCase, page: boolean) => (): ApproachCase => {
+const without = (more: Partial<Answer>, make: () => ApproachCase) => (): ApproachCase => {
   const one = make();
-  return { ...one, insights: withOne(one.insights, answer('stable', { type: one.insights.answers.type, count: 0, of: one.insights.logbook.length, values: null, ...more })), page: page ? one.page : null };
+  return { ...one, insights: withOne(one.insights, answer('stable', { type: one.insights.answers.type, count: 0, of: one.insights.logbook.length, values: null, ...more })) };
+};
+/** Its older flights are still to be worked out: the page has the newest eight. */
+const half = (): ApproachCase => {
+  const one = at('ten', 2)();
+  one.page.flights = one.page.flights.slice(-8);
+  return one;
 };
 const lastUnjudged = (): ApproachCase => {
   const one = at('less recorded', 0, {}, 'three', FEW(1, 1))();
   Object.assign(one.insights.logbook[0], { stable1000: null });
-  one.page!.flights.at(-1)!.gates[0] = gate(1000, null, 0);
+  one.page.flights.at(-1)!.gates[0] = gate(1000, null, 0);
   return one;
 };
 const instead = (approaches: ApproachCase['approaches']) => (): ApproachCase => ({ ...at('usual')(), approaches });
@@ -71,8 +77,8 @@ export const approachViews = {
   one: at('one', 0, {}, 'one', FEW(1, 0)),
   nothing: at('nothing', 0, { flapsReason: 'gap', gearReason: 'gap' }, 'not recorded', pairOf([0, 0], [0, 0], { waits: true, enough: false })),
   none: at('none', 2, {}, 'three', FEW(1, 2)),
-  waits: without({ state: 'waiting', toGo: 12 }, at('ten', 2), false),
-  "can't tell": without({ state: 'cantTell', reason: 'notRecorded' }, lastUnjudged, true),
+  waits: without({ state: 'waiting', toGo: 12 }, half),
+  "can't tell": without({ state: 'cantTell', reason: 'notRecorded' }, lastUnjudged),
   reading: instead('reading'),
   unread: instead({ refused: "wayPoint can't read the flight file." }),
 } satisfies Record<string, () => ApproachCase>;

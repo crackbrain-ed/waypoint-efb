@@ -95,18 +95,18 @@ test('what is not drawn says why, with the flight it is about', () => {
 });
 
 test('the gates: the heading has the flights that are shown, and what was not recorded is no "not yet"', () => {
-  const { insights, page } = approachViews.usual(), full = gatesOf(page!, insights)!, judged = full.rows[0].values.filter((v) => v !== 'none'), left = 20 - judged.length;
+  const { insights, page } = approachViews.usual(), full = gatesOf(page, insights)!, judged = full.rows[0].values.filter((v) => v !== 'none'), left = 20 - judged.length;
   assert.equal(full.title, 'Gates, last 20');
   assert.ok(full.say.startsWith(`${judged.filter((v) => v === 'yes').length} of ${judged.length} stable by 1,000 ft. ${left} not recorded.`));
   assert.match(full.label, new RegExp(`^Gates: stable at 1,000 ft on ${judged.filter((v) => v === 'yes').length} of ${judged.length}, stable at 500 ft on \\d+ of \\d+$`));
-  const one = approachViews.nothing(), [none] = one.page!.flights.slice(-1), alone = gatesOf({ flights: [none] }, one.insights)!;
+  const one = approachViews.nothing(), [none] = one.page.flights.slice(-1), alone = gatesOf({ flights: [none] }, one.insights)!;
   assert.deepEqual([alone.title, alone.label, alone.flights[0].said], ['Gates', 'Gates: 1,000 ft not recorded, 500 ft not recorded', '1,000 ft not recorded; 500 ft not recorded']);
   assert.match(alone.say, /^1 not recorded\./);
   assert.equal(gatesOf({ flights: [] }, insights), null);
 });
 
 test('what was out: every part that is out, inside or not recorded is said once, a figure only of that flight, and never a cause', () => {
-  const { insights, page } = approachViews.usual(), last = page!.flights.at(-1)!, check = (id: CheckId, ok: boolean | null) => ({ id, ok, reason: null }), some = (checks: ReturnType<typeof check>[], view = insights) => outOf({ flights: [{ ...last, gates: [{ feet: 1000, stable: false, reason: null, checks }] }] }, view)[0];
+  const { insights, page } = approachViews.usual(), last = page.flights.at(-1)!, check = (id: CheckId, ok: boolean | null) => ({ id, ok, reason: null }), some = (checks: ReturnType<typeof check>[], view = insights) => outOf({ flights: [{ ...last, gates: [{ feet: 1000, stable: false, reason: null, checks }] }] }, view)[0];
   assert.equal(some([check('speed', true), check('sink', false), check('flaps', false), check('path', null)]), 'At 1,000 ft the sink rate was too high, 742 ft/min, the flaps were not set yet. The rest was inside: speed. Glide path and localiser not recorded.');
   assert.equal(some([check('speed', true), check('path', null)]), 'At 1,000 ft all that was recorded was inside. Glide path and localiser not recorded.');
   assert.equal(some([check('speed', null)]), 'At 1,000 ft nothing was recorded.');
@@ -116,11 +116,11 @@ test('what was out: every part that is out, inside or not recorded is said once,
   other.home.latest!.id = 'another';
   near.home.latest!.metrics['gate1000.speedChange'].value = -5.3;
   for (const view of [other, near]) assert.match(some([check('speed', false)], view), /^At 1,000 ft the speed was not steady\.$/);
-  for (const make of Object.values(approachViews)) { const { insights: view, page: its } = make(); if (its) assert.doesNotMatch(JSON.stringify([outOf(its, view), gatesOf(its, view), goesWith(its.descent)]), /because|due to|leads to|caus|undefined|NaN/i); }
+  for (const make of Object.values(approachViews)) { const { insights: view, page: its } = make(); assert.doesNotMatch(JSON.stringify([outOf(its, view), gatesOf(its, view), goesWith(its.descent)]), /because|due to|leads to|caus|undefined|NaN/i); }
 });
 
 test('what goes with it: two counts only from eight flights in each group, else how many are still missing', () => {
-  const pair = approachViews.usual().page!.descent, of = (first: number, second: number, more = {}) => goesWith({ ...pair, enough: false, first: { ...pair.first, count: first, met: null }, second: { ...pair.second, count: second, met: null }, ...more });
+  const pair = approachViews.usual().page.descent, of = (first: number, second: number, more = {}) => goesWith({ ...pair, enough: false, first: { ...pair.first, count: first, met: null }, second: { ...pair.second, count: second, met: null }, ...more });
   assert.deepEqual(goesWith(pair), { groups: [{ id: 'late', name: 'Started down more than 2 min late', count: 31, of: 63 }, { id: 'notLate', name: 'All others', count: 99, of: 116 }] });
   assert.deepEqual([of(7, 40), of(9, 3), of(20, 20, { waits: true })], [{ waits: 'After 8 flights that started down more than 2 min late. 7 so far.' }, { waits: 'After 8 flights that did not start down late. 3 so far.' }, { waits: 'Your older flights are still being worked out.' }]);
 });

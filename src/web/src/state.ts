@@ -1398,7 +1398,7 @@ export interface AnswerPages {
   landing: LandingPage; runway: RunwayPage; stable: StablePage; descent: DescentPage; wind: WindPage; night: NightPage; plan: PlanPage; told: ToldPage; route: RoutePage;
   fuel: never; evening: EveningPage; atc: AtcPage;
 }
-/** `GET /api/insights/answer/{id}`: `answer` is as in `Insights.answers`. `page` is null while there is no answer; that of `stable` is there also when it can't be told. */
+/** `GET /api/insights/answer/{id}`: `answer` is as in `Insights.answers`. `page` is null while there is no answer; that of `stable` is there also while it waits or can't be told. */
 export interface AnswerPageOf<Id extends QuestionId> { answer: AnswerOf<Id>; page: AnswerPages[Id] | null }
 /** `POST /api/insights/answer/{id}/seen`: when it was opened last. */
 export interface Seen { id: QuestionId; type: string | null; at: string }
