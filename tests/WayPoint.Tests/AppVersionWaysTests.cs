@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.Loader;
 using System.Text.Json;
 using WayPoint.Core.Apps;
 
@@ -23,6 +25,29 @@ public sealed class AppVersionWaysTests
             AppVersionRead.UninstallEntry, AppVersionRead.FileVersion], Ways.All.Select(w => w.Read));
         Assert.Null(Ways.Find("example-app"));
         Assert.Empty(AppVersionWays.None.All);
+    }
+
+    /// <summary>
+    /// The table and its patterns are made at the first comparison, not at every start. The program is loaded a second time, on its
+    /// own: in this one another test may have asked for the table already.
+    /// </summary>
+    [Fact]
+    public void Making_the_services_makes_no_table()
+    {
+        using var folder = new TempFolder();
+        var program = new AssemblyLoadContext("a fresh start").LoadFromAssemblyPath(typeof(WayPoint.App.Services).Assembly.Location);
+        var services = program.GetType(typeof(WayPoint.App.Services).FullName!)!;
+        Assert.NotSame(typeof(WayPoint.App.Services), services);
+        var parse = program.GetType(typeof(WayPoint.App.AppOptions).FullName!)!.GetMethod(nameof(WayPoint.App.AppOptions.Parse))!;
+        var build = services.GetMethod(nameof(WayPoint.App.Services.Build))!;
+        var made = (Lazy<AppVersionWays>)services.GetField("VersionWays", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+
+        Action<string> log = _ => { };
+        var options = parse.Invoke(null, [new[] { "--sim", "real", "--data", folder.Path }, null]);
+        Assert.NotNull(build.Invoke(null, [options, null, log, .. build.GetParameters().Skip(3).Select(p => p.DefaultValue)]));
+        Assert.False(made.IsValueCreated);
+        Assert.NotEmpty(((AppVersionWays)services.GetProperty(nameof(WayPoint.App.Services.AppVersionWays))!.GetValue(null)!).All);
+        Assert.True(made.IsValueCreated);
     }
 
     [Fact]
