@@ -19,6 +19,8 @@ export interface TrendPoint {
   figure: string;
   /** What is said of it when it is chosen, in a sentence. */
   said: string;
+  /** The part of `said` that stands out. */
+  strong?: string;
   /** It was recorded, but not in the measure of the scale: it stands in the row `other`, never on the scale. `figure` says what there is. */
   other?: boolean;
   /** The same landing in the other measure, for the table: "150 ft/min". */
@@ -116,7 +118,10 @@ function lately(data: Data): Data {
   const { other, gates, score } = data;
   return { ...data, points: fewOf(data.points), other: other && briefly(other), gates: gates?.map(briefly), score: score && briefly(score) };
 }
-const pointsOf = (data: Data) => data.points;
+const pointsOf = (data: Data) => data.points.map(({ id, name, said, strong }) => {
+  const at = strong ? said.indexOf(strong) : -1;
+  return { id, name, said: at < 0 ? said : <>{said.slice(0, at)}<b>{strong}</b>{said.slice(at + strong!.length)}</> };
+});
 
 const kindOf = (p: TrendPoint): PointSign => p.sign ?? (p.value === null && !p.other ? 'none' : p.inBand ? 'in' : 'out');
 /** The key: each sign that is in the drawing, in one order. */

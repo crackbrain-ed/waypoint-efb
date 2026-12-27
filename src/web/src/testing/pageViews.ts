@@ -24,11 +24,13 @@ import { formViews } from './formViews.ts';
 import type { Modes } from './footViews.ts';
 import { goViews, onFly } from './goViews.ts';
 import { homeViews } from './homeViews.ts';
+import { landingCases, type LandingCase } from './landingViews.ts';
 import { last20Views } from './last20Views.ts';
 import { airports, atFoot, historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
 import { lookViews, own, told as withLook, wall, type LookView } from './lookViews.ts';
 import { moreViews, REPORTED, type MoreView } from './moreViews.ts';
 import { passportViews } from './passportViews.ts';
+import { planCases, type PlanCase } from './planViews.ts';
 import { catalogueFor } from './plugins.ts';
 import { sectionOf, settingsViews, type SettingsView } from './settingsViews.ts';
 import { load, loadSetup } from './snapshots.ts';
@@ -228,7 +230,7 @@ export const pageViews: Record<string, Views> = {
     return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });
   }),
   insights: each(homeViews as Record<string, () => LogbookView>, (make) => book('Insights', make())),
-  'insights-answers': each(some(homeViews as never, ['last', 'one flight', 'three', 'new type', 'fast', 'waiting', 'without a G', 'odd']) as never as Record<string, () => LogbookView>, (make) => book('Insights', flown(make().insights), parts('answers'))),
+  'insights-answers': each(some(homeViews as never, ['last', 'one flight', 'three', 'new type', 'fast', 'waiting', 'without a G', 'no plan', 'unread', 'odd']) as never as Record<string, () => LogbookView>, (make) => book('Insights', flown(make().insights), parts('answers'))),
   'insights-answer': each(answerCases, (make) => {
     const { insights, id, page } = make(), now = answerOf(insights, id);
     return book(`Insights&q=${id}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
@@ -237,6 +239,17 @@ export const pageViews: Record<string, Views> = {
     ...each(eveningCases, (make) => { const { insights, given } = make(); return book('Insights&q=evening', flown(insights), { until: '[data-v="ev.steps"]' }, { 'insights/answer/': given, 'insights/answer/evening/seen': { id: 'evening', type: null, at: insights.now } }); }),
     ...each(atcCases, (make) => { const { insights, given } = make(); return book('Insights&q=atc', flown(insights), { until: '[data-v="ins.atc.flights"]' }, { 'insights/answer/': given, 'insights/answer/atc/seen': { id: 'atc', type: null, at: insights.now } }); }),
   }, { 'evening foot': ['evening', 'foot'], 'atc foot': ['atc', 'foot'] }),
+  'insights-plan': down(each(planCases as Record<string, () => PlanCase>, (make) => {
+    const { insights, id, given, flight = 'reading' } = make(), first = { plan: '[data-v="ins.plan.spread"]', told: flight === 'reading' || 'refused' in flight ? '#told-weather' : '[data-v="ins.told.wind"]', route: '[data-v="ins.route.flights"]' };
+    return book(`Insights&q=${id}`, flown(insights), { until: first[id] }, {
+      'insights/answer/': given, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now },
+      'insights/flight/': flight === 'reading' ? 'waits' : 'refused' in flight ? { refuse: { error: { code: 'x', message: flight.refused } }, status: 500 } : flight,
+    });
+  }), { 'plan foot': ['plan', 'foot'], 'told foot': ['told', 'foot'], 'told mixed foot': ['told mixed', 'foot'] }),
+  'insights-landings': down(each(landingCases as Record<string, () => LandingCase>, (make) => {
+    const { insights, id, given } = make();
+    return book(`Insights&q=${id}`, flown(insights), { until: '.wl-page-insights__landings' }, { 'insights/answer/': given, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
+  }), { 'touchdown foot': ['touchdown', 'foot'], 'wind foot': ['wind', 'foot'], 'night foot': ['night', 'foot'] }),
   'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
   'insights-form': {
     ...each(formViews, (make) => book('Insights', flown(make()), parts('form'))),

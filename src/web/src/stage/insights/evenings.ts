@@ -4,6 +4,7 @@ import { blockText, caughtText, dayName, dayText, PIECE_WORDS, plural, routeText
 import type { Account, AccountPart, Evening, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
 import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
 import { answerIn, answerSay, isAnswered } from './answers.ts';
+import { CHANGED_FROM } from './landings.ts';
 import { measuredBy } from './measured.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 
@@ -96,7 +97,7 @@ export function dotsOf(evenings: readonly EveningOn[], today: string) {
 export const dotsLabel = (shown: number) => `Minutes from Dispatch to off blocks on ${plural(shown, 'evening')}, with the middle of the last 5`;
 
 function barsOf(view: Insights) {
-  const { evenings: { bars, median }, today, logbook } = view, left = median.of - median.counted, first = view.flights >= 20 ? view.home.form.pushback.first10 : null;
+  const { evenings: { bars, median }, today, logbook } = view, left = median.of - median.counted, { told, first10 } = view.home.form.pushback, first = told >= CHANGED_FROM ? first10 : null;
   if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`A trend starts with your fifth flight and two evenings that can be told.${missing && ` ${missing}.`}`, words.fact] }; }
   const { title, ...chart } = dotsOf(bars.map(({ id, date, minutes, median: middle }) => { const row = logbook.find((r) => r.id === id); return { id, date, from: row?.from ?? null, to: row?.to ?? row?.landedAt ?? null, minutes, middle }; }), today);
   return {

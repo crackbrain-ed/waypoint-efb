@@ -85,7 +85,7 @@ test('risk 3: a type named as markup is drawn as letters, in the list and in a t
 test('E4.1, E4.4: what waits or can not be told is no press, says why, and its address opens Insights', async () => {
   const insights = withOne(latest(), answer('runway', { state: 'cantTell', count: 0, reason: 'sceneryBeside' })), page = await open(insights, 'landing');
   await back(page);
-  for (const [id, says] of [['night', 'After 8 landings at night in the sim. 7 so far, counted from version 1.0.16.'], ['fuel', "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used."], ['runway', "Can't tell. The scenery where you landed doesn't fit wayPoint's data."]] as const) {
+  for (const [id, says] of [['night', 'After 8 landings at night in the sim. 7 so far, counted from version 1.0.16.'], ['fuel', "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight."], ['runway', "Can't tell. The scenery where you landed doesn't fit wayPoint's data."]] as const) {
     assert.equal(said(page, insights, id), says);
     assert.equal(row(page, insights, id).querySelectorAll('button, svg').length, 0, id);
   }
@@ -119,6 +119,7 @@ test('every answer of the core has its sentence', () => {
   assert.equal(says('runway', { values: { point: place(-100), centreline: place(null), about: false, sceneryBeside: true } } as never), "100 ft before the threshold. Off the centreline can't be told: the scenery there doesn't fit wayPoint's data.");
   assert.equal(says('stable', { count: 20, values: { stable: 20, out: [], notAt500: 0, known500: 18, goneAround: 0, knownGoAround: 20 } } as never), '20 of 20 times. At 500 ft on all 18 that can be told.');
   assert.equal(says('wind', { values: { centreline: pair([9, 10], [9, 10], 'not') } } as never), 'No difference worth naming.');
+  assert.equal(says('told', { alone: true, values: { storm: { ...none, told: 1, cantTell: 1 }, rough: { ...none, told: 1, didNotCome: 1 } } } as never), "Thunderstorms told. If it came can't be told. Rough air told, and did not come.");
   assert.equal(says('told', { count: 31, values: { storm: { ...none, noneTold: 31, cameNotTold: 2 }, rough: { ...none, told: 2, cantTell: 1, didNotCome: 1 } } } as never), "Thunderstorms never told, came twice all the same. Rough air told twice, 1 did not come, 1 can't be told. 31 flights kept a briefing.");
 });
 

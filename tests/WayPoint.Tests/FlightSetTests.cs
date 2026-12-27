@@ -186,6 +186,11 @@ public sealed class FlightSetTests
                 Assert.All(airports.Airports.Where(a => a.Visits > 0), a => Assert.Equal((a.Code, $"to={a.Code}"), (a.Code, a.Sets?["visits"])));
                 Assert.All(airports.Airports.SelectMany(a => a.Runways?.Runways ?? []), r => Assert.NotNull(r.Sets?["landings"]));
                 Assert.All(airports.Routes, r => Assert.NotNull(r.Sets?["flights"]));
+                // So has the route flown most of a month and of a year, and that of the last flight.
+                var chapters = Chapters.Of(book, 0);
+                Assert.All(chapters.Months.Concat(chapters.Years.Select(y => y.Year)).Where(c => c.Route is not null), c => Assert.NotNull(c.Sets?["route.flights"]));
+                if (Answers.One("route", book, 0, BookRow.CentrelineTold, new Dictionary<(string, string?), DateTimeOffset>()) is { State: Answers.Answered, Alone: false } route)
+                    Assert.NotNull(route.Sets?["count"]);
                 foreach (var (name, count, set) in Pages(book).SelectMany(s => Counts(s, "")))
                 {
                     named.Add(name);

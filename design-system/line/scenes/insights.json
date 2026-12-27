@@ -1085,7 +1085,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -1527,25 +1527,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -1564,44 +1545,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -2732,7 +2675,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -3174,25 +3117,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -3211,44 +3135,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -4375,7 +4261,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -4817,25 +4703,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -4854,44 +4721,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -5633,7 +5462,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -5816,25 +5645,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -5853,44 +5663,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -6637,7 +6409,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -6840,25 +6612,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -6877,44 +6630,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -7920,7 +7635,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -8362,25 +8077,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -8399,44 +8095,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -9569,7 +9227,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -10011,25 +9669,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -10048,44 +9687,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -11213,7 +10814,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -11655,25 +11256,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -11692,44 +11274,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -12857,7 +12401,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -13300,25 +12844,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -13337,44 +12862,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -13909,7 +13396,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -14092,25 +13579,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -14129,43 +13597,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Not recorded",
-      "value": "",
-      "after": ""
      }
     ]
    }
@@ -15282,7 +14713,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -15724,25 +15155,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -15761,44 +15173,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -16708,7 +16082,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -17150,25 +16524,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -17187,44 +16542,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -18353,7 +17670,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -18795,25 +18112,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -18832,44 +18130,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -19498,7 +18758,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -19940,25 +19200,6 @@
       "after": ", was 7"
      },
      {
-      "id": "touchdown",
-      "name": "Touchdown",
-      "word": "In your aim",
-      "first": 1.21,
-      "last": 1.21,
-      "scale": {
-       "from": 1,
-       "to": 2
-      },
-      "aim": {
-       "from": 1,
-       "to": 1.5
-      },
-      "said": "Touchdown: 1.21 over your first 10 flights, 1.21 G over your last 10.",
-      "before": "Landing",
-      "value": "1.21 G",
-      "after": ", was 1.21. 165 ft/min, was 185"
-     },
-     {
       "id": "descent",
       "name": "Descent",
       "scale": {
@@ -19977,43 +19218,6 @@
       "before": "Descent",
       "value": "0 min",
       "after": " off plan, was 0"
-     },
-     {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Not recorded",
-      "value": "",
-      "after": ""
      }
     ]
    }

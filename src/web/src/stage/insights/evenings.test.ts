@@ -11,13 +11,13 @@ const { eveningsOf, pieceWord, stepsOf, ticksOf } = await source('/src/stage/ins
 const { PIECE_WORDS } = await source('/src/insights.ts') as typeof import('../../insights.ts');
 const of = (view: Insights) => eveningsOf(view)!;
 
-test('H9.2: the last evening leads, and the first ten stand beside the middle only from twenty flights on', () => {
+test('H9.2: the last evening leads, and the first ten stand beside the middle only from sixty evenings on', () => {
   assert.deepEqual(of(full()).top, { quiet: 'Last evening, 9 Jan', title: '24 min from Dispatch to off blocks', say: 'Waiting for a tool: 11 min, 9 in the middle of 20 evenings.' });
   const view = full(), middle = () => of(view).bars.says[0];
   assert.equal(middle(), 'The middle of your last 20 evenings is 30 min. 1 flight without a value. Your first ten evenings took about 34 min.');
-  view.flights = 19;
+  view.home.form.pushback.told = 59;
   assert.doesNotMatch(middle(), /first ten/);
-  view.flights = 20;
+  view.home.form.pushback.told = 60;
   view.home.form.pushback.first10 = null;
   assert.doesNotMatch(middle(), /first ten/);
   view.home.form.pushback.first10 = 72;

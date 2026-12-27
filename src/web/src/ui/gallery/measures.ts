@@ -1,7 +1,9 @@
-// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread and RunwayView, and of the drawings to pick from. Data only.
+// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread, WayLines, RunwayView and PointField, and of the drawings to pick from. Data only.
 import type { BarsProps } from '../data/Bars.tsx';
 import type { Gate, GateDotsProps } from '../data/GateDots.tsx';
 import type { PlanSpreadProps, SpreadRow } from '../data/PlanSpread.tsx';
+import type { FieldPoint, PointFieldProps } from '../data/PointField.tsx';
+import type { WayLinesProps, WayPoint } from '../data/WayLines.tsx';
 import type { RunwayLanding, RunwayViewProps } from '../data/RunwayView.tsx';
 import type { TwoCountsProps } from '../data/TwoCounts.tsx';
 import type { UsualRow, UsualStripProps } from '../data/UsualStrip.tsx';
@@ -43,6 +45,13 @@ export const PLAN: Omit<PlanSpreadProps, 'rows'> = {
   signs: { last: 'last flight', each: 'each flight', middle: 'the middle' }, empty: 'No flight had a plan.',
 };
 
+export const WAY: Omit<WayLinesProps, 'points'> = {
+  label: 'The wind along the way, told and met.', words: { over: 'behind', under: 'ahead', unit: 'kt', from: 'XEXB', to: '541 NM' }, head: ['Point', 'Told', 'Met'],
+  signs: { told: 'told in the plan', met: 'met' }, empty: "The wind along the way can't be drawn.",
+};
+const MILES = [6, 41, 96, 188, 290, 377, 452, 508, 541], blows = (kt: number | null) => (kt === null ? "can't tell" : `${Math.abs(kt)} kt ${kt > 0 ? 'behind' : 'ahead'}`);
+export const way = (told: (number | null)[], met: (number | null)[]): WayPoint[] => MILES.map((nm, i) => ({ name: `XAAA${'ABCDEFGHI'[i]}`, nm, told: told[i], met: met[i], toldText: blows(told[i]), metText: blows(met[i]) }));
+
 const aside = (feet: number) => (feet ? `${Math.abs(feet)} ft ${feet > 0 ? 'right' : 'left'}` : 'on the centreline');
 export const landing = (i: number, past: number | null, side: number | null, g: number | null): RunwayLanding => ({
   id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA`, past, side, touch: g === null ? null : g > 1.5 ? 'firm' : 'soft', figure: g === null ? "can't tell" : `${g.toFixed(2)} G`,
@@ -53,11 +62,20 @@ const PLACES: [past: number, side: number, g: number][] = [
 ];
 export const LANDINGS = PLACES.map(([past, side, g], i) => landing(i, past, side, g));
 export const RUNWAY: Omit<RunwayViewProps, 'landings'> = {
-  label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:', together: { of: 'One of', place: 'landings on this place.', spot: 'landings drawn on this spot.', next: 'Press it for the next one.', enter: 'Enter opens this one.' } }, head: ['Flight', 'Place', 'Touchdown'],
+  label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:', more: ['and', 'more'], together: { of: 'One of', place: 'landings on this place.', spot: 'landings drawn on this spot.', next: 'Press it for the next one.', enter: 'Enter opens this one.' } }, head: ['Flight', 'Place', 'Touchdown'],
   signs: { newest: 'newest', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded', along: 'centreline not known' }, empty: 'No landing has a place on its runway.',
 };
 /** 300 of them, many on one place. */
 export const MANY = Array.from({ length: 300 }, (_, i): RunwayLanding => ({ ...landing(i, 900 + ((i * 37) % 23) * 70, ((i * 11) % 9) * 10 - 40, 1.1 + ((i * 7) % 12) / 20), name: `${(i % 28) + 1} Dec, XEXB to XEXA` }));
+
+/** Wind across against feet off the centreline. */
+export const field = (i: number, along: number, up: number | null, g = 1.24): FieldPoint => ({ id: `f${i}`, name: `${(i % 28) + 1} Dec, XEXB to XEXA`, along, up, place: `${along} kt across, ${up === null ? 'centreline not known' : up ? `about ${up} ft off` : 'under 5 ft off'}`, figure: `${g.toFixed(2)} G` });
+const WINDS: [along: number, up: number][] = [[2, 0], [3, 10], [12, 30], [5, 10], [0, 0], [8, 20], [15, 40], [4, 0], [11, 20], [7, 10], [13, 30], [1, 10], [6, 0], [10, 20], [3, 0], [18, 40], [9, 10], [2, 20], [14, 20], [9, 10]];
+export const FIELDS = WINDS.map(([along, up], i) => field(i, along, up));
+export const FIELD: Omit<PointFieldProps, 'points'> = {
+  label: 'Wind across and feet off the centreline at your last landings', along: { unit: 'kt', step: 10, to: 20, most: 40 }, up: { unit: 'ft', step: 20, to: 40, most: 100 },
+  words: { beyond: RUNWAY.words.beyond, more: RUNWAY.words.more, together: RUNWAY.words.together }, head: ['Flight', 'Wind and place', 'Touchdown'], signs: { newest: 'newest', each: 'a landing', none: 'centreline not known' }, empty: 'No landing has a wind across.',
+};
 
 const GATE_DAYS = Array.from({ length: 20 }, (_, i) => ({ id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA` }));
 const gates = (not: number[], none: number[]): Gate[] => GATE_DAYS.map((_, i) => (not.includes(i) ? 'not' : none.includes(i) ? 'none' : 'yes'));

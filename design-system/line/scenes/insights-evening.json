@@ -55,7 +55,7 @@
  "drawn": {
   "evening": {
    "question": "Where do the minutes before off blocks go?",
-   "answer": "Services at the stand: 31 min, 19 in the middle of 11 evenings.",
+   "answer": "Services at the stand: 31 min, 19 in the middle of 11 evenings.",
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {
@@ -377,7 +377,7 @@
   },
   "evening not kept": {
    "question": "Where do the minutes before off blocks go?",
-   "answer": "Waiting for a tool: 11 min, 9 in the middle of 20 evenings.",
+   "answer": "Waiting for a tool: 11 min, 9 in the middle of 20 evenings.",
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {
@@ -692,7 +692,7 @@
   },
   "evening apart": {
    "question": "Where do the minutes before off blocks go?",
-   "answer": "Services at the stand, 31 of 64 min.",
+   "answer": "Services at the stand, 31 of 64 min.",
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {
@@ -1010,7 +1010,7 @@
   },
   "evening one": {
    "question": "Where do the minutes before off blocks go?",
-   "answer": "Services at the stand, 31 of 64 min.",
+   "answer": "Services at the stand, 31 of 64 min.",
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {

@@ -41,11 +41,11 @@ export function eveningsOfMinutes(minutes: readonly number[], last: Evening, cha
     date: new Date(TODAY - (1 + (minutes.length - 1 - i) * 5) * DAY).toISOString().slice(0, 10), minutes: m, median: i < 4 ? null : middle(minutes.slice(i - 4, i + 1)), latest: i === minutes.length - 1,
   }));
   const view = withOne(full, answer('evening', { flight: last.id, count: minutes.length, of: full.flights, values: largestOf(last) }));
-  // One flight more than evenings, and with the full twenty as many as the logbook has.
-  const of = minutes.length < 20 ? minutes.length + 1 : view.flights;
+  // One flight more than evenings; with the full twenty there were forty before them, the fewest that have a first ten beside them.
+  const of = minutes.length < 20 ? minutes.length + 1 : 61;
   view.flights = of;
   view.evenings = { last, bars, median: { value: middle([...minutes]), counted: of - 1, of }, caught: { catches: caught.length, days: 3, items: structuredClone(caught) } };
-  view.home.form.pushback = { ...view.home.form.pushback, first10: of < 20 ? null : 34.4 };
+  view.home.form.pushback = { ...view.home.form.pushback, first10: of < 20 ? null : 34.4, told: of - 1 };
   change(view);
   return view;
 }

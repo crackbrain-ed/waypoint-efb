@@ -11,6 +11,7 @@ import type { Insights } from '../../state.ts';
 
 after(close);
 afterEach(() => window.history.replaceState(null, '', '/'));
+const { everyLanding } = await source('/src/stage/insights/everyLanding.ts') as typeof import('../../stage/insights/everyLanding.ts');
 const tools = await source('/src/tools.ts') as typeof import('../../tools.ts');
 const open = (view: Insights, options = {}) => openLogbook({ told: load('vatsim-cruise'), insights: view, history: historyAt() }, 'You', options);
 const heads = (page: Page) => page.all('.wl-page-logbook__part h2').map((h) => h.id);
@@ -20,9 +21,8 @@ const turnOn = (page: Page) => page.all<HTMLButtonElement>('[data-press="ins.unm
 
 test('every section stands in its place, the muted notes last, and none of today\'s page', async () => {
   const { page, end } = await open(youViews.full());
-  assert.deepEqual(heads(page), ['you', 'story', 'marks', 'calendar', 'hours', 'scores', 'months', 'landings', 'milestones', 'muted']);
-  assert.equal(page.all('[data-press="log.measured"]').length, 8);
-  assert.match(main(page), /Your band is 100 to 300 ft\/min\. Anywhere in it is fine; softer is not better\./);
+  assert.deepEqual(heads(page), ['you', 'story', 'marks', 'calendar', 'hours', 'scores', 'months', ...(everyLanding ? ['landings'] : []), 'milestones', 'muted']);
+  assert.equal(page.all('[data-press="log.measured"]').length, everyLanding ? 8 : 7);
   end();
   const other = await open(youViews['no import']());
   assert.equal(text(other.page, 'you.muted'), 'None.');
@@ -99,11 +99,11 @@ test('the newest firsts stand there with the next one, and one press shows all',
   end();
 });
 
-test('a landing that is chosen is said, and Enter opens its debrief', async () => {
-  const { page, end } = await open(youViews.full(), { debrief: async () => loadDebrief('example') }), chart = page.find('[data-press="you.landing"]');
+test('a score that is chosen is said, and Enter opens its debrief', async () => {
+  const { page, end } = await open(youViews.full(), { debrief: async () => loadDebrief('example') }), chart = page.find('[data-press="you.score"]');
   const key = (name: string) => act(() => { chart.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })); });
   key('ArrowLeft');
-  assert.match(text(page, 'you.rates'), /in your band, G not recorded\./);
+  assert.match(text(page, 'you.scores'), /landing score/);
   key('Enter');
   await settle();
   assert.deepEqual(page.asked, [youViews.full().logbook[1].id]);

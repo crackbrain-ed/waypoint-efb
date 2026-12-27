@@ -39,7 +39,7 @@ const two = (n: number) => `${n}`.padStart(2, '0');
 const long = (minutes: number, hours: boolean) => (hours || minutes >= 100 ? `${Math.floor(minutes / 60)}:${two(minutes % 60)} h` : `${minutes} min`);
 
 const MORE: Record<Exclude<NonNullable<AccountPart['reason']>, Reason>, string> = {
-  noEnd: 'Its end was not seen.', planReadLate: 'The plan was read after off blocks.', planOfAnotherDay: "The plan's off blocks is of another day.", endedElsewhere: "The flight didn't end where it was going.", noAirport: 'Where the flight was going is not known.',
+  noEnd: 'The end was not seen.', planReadLate: 'The plan was read after off blocks.', planOfAnotherDay: "The plan's off blocks is of another day.", endedElsewhere: "The flight didn't end where it was going.", noAirport: 'Where the flight was going is not known.',
 };
 export const whyNot = (reason: NonNullable<AccountPart['reason']>): string => (reason in MORE ? MORE[reason as keyof typeof MORE] : REASON_WORDS[reason as Reason]);
 
