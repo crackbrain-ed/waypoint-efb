@@ -11,6 +11,10 @@ public static class InsightsRules
     public const int GoalFlights = 20;
     /// <summary>Told values before the pilot's own range and first against last.</summary>
     public const int RangeValues = 20;
+    /// <summary>The newest values before a flight that say what is usual, and the fewest that can.</summary>
+    public const int UsualWindow = 20, UsualFrom = 10;
+    /// <summary>Values left out of the usual at each end: while there are fewer than the window holds, and with all of it.</summary>
+    public const int UsualDrop = 1, UsualDropFull = 2;
     /// <summary>Earlier scored flights before one is called the best.</summary>
     public const int BestNeedsEarlier = 3;
     /// <summary>The rolling medians of a trend: over rates, and over scores and evenings.</summary>
