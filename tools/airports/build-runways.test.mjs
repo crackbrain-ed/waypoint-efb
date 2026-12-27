@@ -16,8 +16,13 @@ const row = (change = {}) => {
   const e = ([name, lat, lon, heading, displaced]) => `"${name}",${lat},${lon},12,${heading},${displaced}`;
   return `1,2,"${r.icao}",${r.length},${r.width},"${r.surface}",1,${r.closed},${e(r.le)},${e(r.he)}`;
 };
-const airports = '# wayPoint airports\n# countries\nXA\tExampleland\n# airports\nXEXA\t\tExample\t\tXA\t10\t20\tL\nXEXB\t\tOther\t\tXA\t1\t2\tS\n';
-const made = (...rows) => build([head, ...rows].join('\n'), codesOf(airports), '2026-01-01');
+const airportsHead = '"id","ident","type","name","latitude_deg","longitude_deg","iso_country","municipality","icao_code","iata_code","gps_code"';
+const airport = (ident, icao = '', gps = '', type = 'large_airport') => `1,"${ident}","${type}","Example",10,20,"XA","Exampleton","${icao}","","${gps}"`;
+const csv = (...rows) => [airportsHead, ...rows].join('\n');
+const airports = csv(airport('XEXA', 'XEXA'), airport('XEXB', 'XEXB', '', 'small_airport'), airport('XEXC', 'XEXC'));
+const shipped = '# wayPoint airports\n# countries\nXA\tExampleland\n# airports\nXEXA\t\tExample\t\tXA\t10\t20\tL\nXEXB\t\tOther\t\tXA\t1\t2\tS\n';
+const from = (list, ...rows) => build([head, ...rows].join('\n'), list, codesOf(shipped), '2026-01-01');
+const made = (...rows) => from(airports, ...rows);
 const lines = (b) => b.text.split('\n').filter((l) => /^[A-Z]{4}\t/.test(l));
 const le = (at, value) => ({ le: good.le.with(at, value) });
 
@@ -37,6 +42,16 @@ test('a closed runway, one without two positions and one of an airport wayPoint 
   assert.deepEqual([b.left.closed, b.left.noPosition], [1, 2]);
 });
 
+test('a runway goes to the code of its airport, whatever ident the source knows it by', () => {
+  const owners = (...list) => lines(from(csv(...list), row({ icao: 'XA-0001', length: '7000' }), row({ icao: 'XEXA', length: '3000' }))).map((l) => l.split('\t').slice(0, 2));
+  // The ident XEXA is another airport here: it has no code of its own, or the shipped code XEXB.
+  assert.deepEqual(owners(airport('XA-0001', 'XEXA'), airport('XEXA', '', '', 'heliport')), [['XEXA', '7000']]);
+  assert.deepEqual(owners(airport('XA-0001', 'XEXA'), airport('XEXA', 'XEXB')), [['XEXA', '7000'], ['XEXB', '3000']]);
+  assert.deepEqual(owners(airport('XA-0001', '', 'XEXA'), airport('XEXA', 'XEXB')), [['XEXA', '7000'], ['XEXB', '3000']]);
+  // Two with one code: the larger airport has it, as in the airport file.
+  assert.deepEqual(owners(airport('XEXA', '', '', 'small_airport'), airport('XA-0001', 'XEXA')), [['XEXA', '7000']]);
+});
+
 test('wrong rows are refused, and the generator says how many', () => {
   for (const [why, change] of [
     ['position', le(1, '90.1')], ['position', le(2, '-181')], ['position', le(1, 'north')],
@@ -51,7 +66,7 @@ test('wrong rows are refused, and the generator says how many', () => {
   }
   assert.equal(made(row({ length: '500' }), row({ icao: 'XEXB', length: '25000' })).runways, 2);
   const words = told(made(row(), row(), row(le(1, '91')), row({ length: '1' }), row(le(0, '<b>'))));
-  assert.match(words, /^1 runways of 1 airports$/m);
+  assert.match(words, /^1 runways of 1 airports, 1 shipped airports without one$/m);
   assert.match(words, /refused: 1 by the name, 1 by the position, 1 by the length, 0 by .*, 0 with both ends in the same place, 1 there twice/);
 });
 
@@ -66,17 +81,19 @@ test('a surface has no markup, no tab and no more than 40 characters', () => {
 });
 
 test('another file is not taken for the runways', () => {
-  assert.throws(() => build('"id","ident"\n1,"XEXA"', new Set(['XEXA']), '2026-01-01'), /not the runways file/);
-  assert.throws(() => build('', new Set(['XEXA']), '2026-01-01'), /not the runways file/);
+  assert.throws(() => build('"id","ident"\n1,"XEXA"', airports, codesOf(shipped), '2026-01-01'), /not the runways file/);
+  assert.throws(() => build('', airports, codesOf(shipped), '2026-01-01'), /not the runways file/);
+  assert.throws(() => from([head, row()].join('\n'), row()), /not the airports file/);
 });
 
 test('the command writes the packed file, and asks for the date of the source', () => {
   const folder = mkdtempSync(join(tmpdir(), 'wp-runways-'));
   try {
-    const [csv, known, out] = ['runways.csv', 'airports.tsv.gz', 'out.tsv.gz'].map((f) => join(folder, f));
-    writeFileSync(csv, `${head}\n${row()}\n`);
-    writeFileSync(known, gzipSync(airports));
-    const run = (...more) => spawnSync(process.execPath, [fileURLToPath(new URL('build-runways.mjs', import.meta.url)), csv, '--airports', known, '--out', out, ...more], { encoding: 'utf8' });
+    const [runways, list, known, out] = ['runways.csv', 'airports.csv', 'airports.tsv.gz', 'out.tsv.gz'].map((f) => join(folder, f));
+    writeFileSync(runways, `${head}\n${row()}\n`);
+    writeFileSync(known, gzipSync(shipped));
+    writeFileSync(list, airports);
+    const run = (...more) => spawnSync(process.execPath, [fileURLToPath(new URL('build-runways.mjs', import.meta.url)), runways, list, '--shipped', known, '--out', out, ...more], { encoding: 'utf8' });
     assert.equal(run().status, 2);
     assert.ok(!existsSync(out));
     const r = run('--date', '2026-01-01');

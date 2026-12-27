@@ -140,7 +140,7 @@ public sealed partial class RunwayDirectory
         return true;
     }
 
-    [GeneratedRegex(@" (\d{1,6}) runways\.$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@" ([0-9]{1,6}) runways\.$", RegexOptions.CultureInvariant)]
     private static partial Regex Said();
     [GeneratedRegex(@"\A(0[1-9]|[12][0-9]|3[0-6])[LCR]?\z", RegexOptions.CultureInvariant)]
     private static partial Regex NameShape();

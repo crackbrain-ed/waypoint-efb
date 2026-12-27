@@ -84,6 +84,8 @@ public sealed class RunwayDirectoryTests
         // Whole as a gzip, but its end was lost before it was packed.
         Assert.Contains("as many runways", Refused(Pack(Text(First, Second).Replace(Second, ""))));
         Assert.Contains("as many runways", Refused(Pack(First)));
+        // A digit of another script in the first line is no number.
+        Assert.Contains("as many runways", Refused(Pack(Text(First).Replace(" 1 runways", " \u0661 runways"))));
     }
 
     [Fact]

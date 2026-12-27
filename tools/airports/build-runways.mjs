@@ -1,10 +1,11 @@
 // Builds wayPoint's runway file from OurAirports (https://ourairports.com/data/), which is released to the Public Domain.
 //
-//   node tools/airports/build-runways.mjs <runways.csv> --date YYYY-MM-DD [--airports <airports.tsv.gz>] [--out <file.tsv.gz>]
+//   node tools/airports/build-runways.mjs <runways.csv> <airports.csv> --date YYYY-MM-DD [--shipped <airports.tsv.gz>] [--out <file.tsv.gz>]
 //
-// Download runways.csv from https://davidmegginson.github.io/ourairports-data/ first; --date is the day it was published
-// (its Last-Modified). The csv does not go into the repository. The default output is the file the core reads when it is
-// first asked for a runway; --airports is the file build-airports.mjs made, whose airports are the only ones kept.
+// Download the two files of the same day from https://davidmegginson.github.io/ourairports-data/ first; --date is the day
+// they were published (the Last-Modified of runways.csv). They do not go into the repository. The runways name an airport
+// by its ident, and airports.csv says which code that is. The default output is the file the core reads when it is first
+// asked for a runway; --shipped is the file build-airports.mjs made, whose airports are the only ones kept.
 //
 // One line per runway: ICAO, length, width, surface, then for each of its two ends the name, latitude, longitude, true
 // heading and displaced threshold. Feet and degrees. A field the source leaves empty stays empty.
@@ -13,7 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { parseCsv } from './build-airports.mjs';
+import { codesByIdent, parseCsv } from './build-airports.mjs';
 
 /** The packed file stays under this. */
 export const maxPacked = 1_000_000;
@@ -44,22 +45,25 @@ const bearing = (a, b) => {
 const apart = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
 
 /** The codes of the airports in the text build-airports.mjs wrote. */
-export const codesOf = (airports) => new Set(airports.split('\n').filter((l) => /^[A-Z]{4}\t/.test(l)).map((l) => l.slice(0, 4)));
+export const codesOf = (shipped) => new Set(shipped.split('\n').filter((l) => /^[A-Z]{4}\t/.test(l)).map((l) => l.slice(0, 4)));
 
-/** The trimmed file as text, and how many runways of the known airports were left out and why. */
-export function build(runwaysCsv, codes, date) {
+/** The trimmed file as text, and how many runways of the shipped airports were left out and why. */
+export function build(runwaysCsv, airportsCsv, shipped, date) {
   const [head, ...rows] = parseCsv(runwaysCsv);
   const at = Object.fromEntries((head ?? []).map((h, i) => [h.replace(/^\uFEFF/, ''), i]));
   const missing = needed.filter((n) => !(n in at));
   if (missing.length) throw new Error(`not the runways file, it has no ${missing.join(', ')}`);
+
+  const codes = codesByIdent(airportsCsv);
+  if (!codes.size) throw new Error('not the airports file, it has no airport');
 
   const left = { closed: 0, noPosition: 0, name: 0, position: 0, length: 0, value: 0, samePlace: 0, twice: 0 };
   const kept = new Map();
   let turned = 0;
   for (const row of rows) {
     const r = (name) => row[at[name]] ?? '';
-    const icao = r('airport_ident').trim().toUpperCase();
-    if (!codes.has(icao)) continue;
+    const icao = codes.get(r('airport_ident').trim().toUpperCase());
+    if (!icao || !shipped.has(icao)) continue;
     if (r('closed').trim() !== '0' && r('closed').trim() !== '') { left.closed++; continue; }
     const ends = ['le', 'he'].map((e) => {
       const [name, lat, lon, heading, displaced] = end(e).map(r);
@@ -89,12 +93,13 @@ export function build(runwaysCsv, codes, date) {
     ...runways,
     '',
   ].join('\n');
-  return { text, runways: runways.length, airports: new Set(runways.map((l) => l.slice(0, 4))).size, left, turned };
+  const airports = new Set(runways.map((l) => l.slice(0, 4))).size;
+  return { text, runways: runways.length, airports, without: shipped.size - airports, left, turned };
 }
 
 /** What was left out, in words. */
-export const told = ({ runways, airports, left, turned }) => [
-  `${runways} runways of ${airports} airports`,
+export const told = ({ runways, airports, without, left, turned }) => [
+  `${runways} runways of ${airports} airports, ${without} shipped airports without one`,
   `left out: ${left.closed} closed, ${left.noPosition} without two positions`,
   `refused: ${left.name} by the name, ${left.position} by the position, ${left.length} by the length, ${left.value} by the width, heading or displaced threshold, `
     + `${left.samePlace} with both ends in the same place, ${left.twice} there twice`,
@@ -105,16 +110,16 @@ const main = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(impor
 if (main) {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
-  const [csv] = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
+  const [csv, airports] = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
   const date = opt('date');
-  if (!csv || !/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) {
-    console.error('usage: node build-runways.mjs <runways.csv> --date YYYY-MM-DD [--airports airports.tsv.gz] [--out file.tsv.gz]');
+  if (!csv || !airports || !/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) {
+    console.error('usage: node build-runways.mjs <runways.csv> <airports.csv> --date YYYY-MM-DD [--shipped airports.tsv.gz] [--out file.tsv.gz]');
     process.exit(2);
   }
   const folder = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'WayPoint.Core', 'Airports');
   const out = opt('out') ?? join(folder, 'runways.tsv.gz');
-  const airports = gunzipSync(readFileSync(opt('airports') ?? join(folder, 'airports.tsv.gz'))).toString('utf8');
-  const built = build(readFileSync(csv, 'utf8'), codesOf(airports), date);
+  const shipped = gunzipSync(readFileSync(opt('shipped') ?? join(folder, 'airports.tsv.gz'))).toString('utf8');
+  const built = build(readFileSync(csv, 'utf8'), readFileSync(airports, 'utf8'), codesOf(shipped), date);
   const gz = gzipSync(Buffer.from(built.text, 'utf8'), { level: 9 });
   console.log(told(built));
   if (gz.length >= maxPacked) {
