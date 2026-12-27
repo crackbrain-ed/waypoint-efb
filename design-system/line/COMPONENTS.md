@@ -532,6 +532,12 @@ The time from Dispatch to off blocks, in pieces. Use it to show where an evening
 
 States: wayPoint's step, a wait for a tool, your own time, not told apart, a new plan. Where: Logbook.
 
+### EveningSlip
+
+One evening from Dispatch to on stand, yours under the plan. Use it for one flight, to show where it left its plan. Its parts are pressed. Not for the steps before off blocks; that is the EveningLine.
+
+States: a part filled, what stood out as a stretch or a point on the way, nothing pressed, can't tell. Where: Logbook.
+
 ### Stamps
 
 Airports you have been to, with city and date. Use them for the newest airports. Not for the full list.
