@@ -19,8 +19,8 @@ public static class AtcAlong
     public const double LowFt = 5000;
     /// <summary>The airports this near say which part of the world it is, by the first letters of their codes.</summary>
     public const double RegionNm = 60;
-    /// <summary>How the codes begin where towers are named by three letters, and where the codes share one letter only.</summary>
-    private const string ThreeLetters = "KPC", OneLetter = "KCY";
+    /// <summary>How the codes begin where they share one letter only.</summary>
+    private const string OneLetter = "KCY";
     private const int LongestPrefix = 8;
     /// <summary>What the callsign of a position ends with.</summary>
     private static readonly string[] Suffixes = ["CTR", "FSS", "APP", "DEP", "TWR", "GND", "DEL"];
@@ -65,7 +65,7 @@ public static class AtcAlong
     /// by three letters, which say nothing more of where they are. In the United States, Canada and Australia the codes share one letter
     /// only, elsewhere two.
     /// </summary>
-    internal static bool SamePart(string code, string around) => code.Length < 2 || (code.Length == 3 ? around.Length > 0 && ThreeLetters.Contains(around[0])
+    internal static bool SamePart(string code, string around) => code.Length < 2 || (code.Length == 3 ? Airports.AirportDirectory.NamedByThree(around)
         : around.StartsWith(code.Length == 4 && OneLetter.Contains(code[0]) ? code[..1] : code[..2], StringComparison.Ordinal));
 
     /// <summary>The rows with this look. The same list when nothing changed, so that it is written only at a change.</summary>

@@ -170,6 +170,9 @@ public sealed class AtcAlongTests : IDisposable
     [InlineData("QQQ", "KBAK", true)]
     [InlineData("QQQ", "PHXX", true)]
     [InlineData("QQQ", "CYXX", true)]
+    [InlineData("QQQ", "TJXX", true)]
+    [InlineData("QQQ", "TIXX", true)]
+    [InlineData("QQQ", "TNXX", false)]
     [InlineData("QQQ", "XEXA", false)]
     [InlineData("XEQ", "XEXA", false)]
     [InlineData("Q", "XEXA", true)]
@@ -182,6 +185,8 @@ public sealed class AtcAlongTests : IDisposable
     [InlineData("BFP", "KBVI")]
     [InlineData("AKC", "KAKR")]
     [InlineData("AKR", "KAKR")]
+    [InlineData("SJU", "TJSJ")]
+    [InlineData("STT", "TIST")]
     public void Risk3_a_tower_named_by_three_letters_is_found_in_the_shipped_list(string code, string icao)
     {
         var airports = WayPoint.Core.Airports.AirportDirectory.Shipped();
@@ -196,10 +201,34 @@ public sealed class AtcAlongTests : IDisposable
         Assert.Null(airports.ByThreeLetters("QQB", ["KQQA", "KQQB"]));
         Assert.Equal("KQQB", airports.ByThreeLetters("QQB", ["KQQB"]));
         Assert.NotNull(airports.ByThreeLetters("QQB", []));
-        // Elsewhere in the world the code may be meant for an airport that is not listed: only one around counts.
-        Assert.Null(airports.ByThreeLetters("QQE", ["KQQA"]));
-        Assert.Equal("XEQA", airports.ByThreeLetters("QQE", ["XEQA"]));
+        // Elsewhere in the world no tower is named so.
+        Assert.Null(airports.ByThreeLetters("QQE", ["XEQA"]));
         Assert.Null(airports.ByThreeLetters("QQC", ["KQQA", "KQQB"]));
+    }
+
+    /// <summary>The three letters are the IATA code of the field the aircraft is at, but the tower is an American one.</summary>
+    [Theory]
+    [InlineData("MAN", "EGCC", "KMAN")]
+    [InlineData("LUX", "ELLX", "KLUX")]
+    [InlineData("ORK", "EICK", "KORK")]
+    [InlineData("AGA", "GMAD", "PAGA")]
+    public void Risk3_a_tower_named_by_three_letters_is_never_that_of_a_field_elsewhere_with_this_IATA_code(string code, string at, string tower)
+    {
+        var airports = WayPoint.Core.Airports.AirportDirectory.Shipped();
+        var place = airports.Find(at)!;
+        Assert.Equal(code, place.Iata);
+        Assert.Equal(tower, airports.ByThreeLetters(code, [.. airports.Near(place.Lat!.Value, place.Lon!.Value, AtcAlong.RegionNm)]));
+    }
+
+    [Fact]
+    public void Risk3_in_the_whole_shipped_list_three_letters_give_only_fields_where_towers_are_named_so()
+    {
+        var airports = WayPoint.Core.Airports.AirportDirectory.Shipped();
+        var all = airports.Near(0, 0, 11000).ToList();
+        Assert.Equal(airports.Count, all.Count);
+        var wrong = all.Where(icao => new[] { airports.Find(icao)!.Iata, icao[1..] }.OfType<string>()
+            .Any(code => airports.ByThreeLetters(code, [icao]) is { } found && !(found[0] is 'K' or 'P' or 'C' || found[..2] is "TJ" or "TI")));
+        Assert.Empty(wrong);
     }
 
     [Fact]

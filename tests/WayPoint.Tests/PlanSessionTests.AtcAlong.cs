@@ -210,13 +210,15 @@ public sealed partial class PlanSessionTests
     private const string American = "# example\n# countries\nXA\tExampleland\n# airports\nKXAA\tXAA\tExample Field\tExampleton\tXA\t-35\t-25\tS\nKBAK\tCLU\tOther Field\tExampleton\tXA\t-35\t-20.965\tS\n";
 
     /// <summary>A flight from KXAA to KBAK, without a plan.</summary>
-    private string OnlineInAmerica(string more = "")
+    private string OnlineInAmerica(string more = "") => OnlineFrom("KXAA", "KBAK", American + more);
+
+    private string OnlineFrom(string from, string to, string airports)
     {
-        _directory = AirportDirectoryTests.Read(American + more);
+        _directory = AirportDirectoryTests.Read(airports);
         _session = New(_store);
         WithVatsim();
         Connect(0);
-        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.SimBriefVatsim, from: "KXAA", to: "KBAK"), At(0)));
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.SimBriefVatsim, from: from, to: to), At(0)));
         _t = 2;
         Go(5, _ => Ground());
         return _session.FlightId!;
@@ -235,6 +237,21 @@ public sealed partial class PlanSessionTests
         var rows = AtcOf(id);
         NoHole(rows);
         Assert.Equal([(K.NoneSeen, null), (K.Tower, "CLU_TWR")], rows.Select(r => (r.Kind, r.Callsign)));
+    }
+
+    /// <summary>MAN_TWR is the tower of KMAN, far away; the flight ends at EGCC, whose IATA code is MAN.</summary>
+    [Fact]
+    public void Risk3_an_American_tower_is_not_that_of_a_destination_elsewhere_with_the_same_three_letters()
+    {
+        var id = OnlineFrom("XEXA", "EGCC", American[..American.IndexOf("KXAA", StringComparison.Ordinal)]
+            + "XEXA\tXAA\tExample Field\tExampleton\tXA\t-35\t-25\tS\nEGCC\tMAN\tOther Field\tExampleton\tXA\t-35\t-20.965\tS\nKMAN\t\tFar Field\tExampleton\tXA\t40\t0\tS\n");
+        Station[] online = [ThreeLetters("MAN")];
+        Departs(online);
+        FlyTo(-20.965, online);
+        Arrives(online);
+        var rows = AtcOf(id);
+        NoHole(rows);
+        Assert.Equal([K.NoneSeen], rows.Select(r => r.Kind));
     }
 
     /// <summary>30 towers of an invented American evening, none at this flight's airports: 15 by four letters and 15 by three, all but the last known.</summary>
