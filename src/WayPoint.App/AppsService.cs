@@ -6,17 +6,43 @@ using WayPoint.Core.Starting;
 namespace WayPoint.App;
 
 /// <summary>The Windows parts of the pilot's apps, or their stand-ins.</summary>
+/// <param name="Versions">Where the installed versions are read.</param>
 /// <param name="Programs">Whether the sim and the five tools run.</param>
 /// <param name="Clock">Real time, never the replay's: the waits are the pilot's.</param>
 public sealed record AppsParts(
-    IAppSources Sources, IAppFiles Files, IAppWatch Watch, IAppStarter Starter, IAppCloser Closer, IAppPicker Picker,
+    IAppSources Sources, IAppFiles Files, IAppWatch Watch, IAppStarter Starter, IAppCloser Closer, IAppPicker Picker, IAppVersions Versions,
     IProgramWatch Programs, TimeProvider Clock);
 
 /// <param name="State">missing, startedBySim, running, notRunning or cantTell.</param>
 /// <param name="Moment">withWayPoint, beforeSim or simRuns: with wayPoint, or its side of MSFS in a flight.</param>
 /// <param name="Options">The start options, empty for none. Only for an app the pilot added, and only on the PC.</param>
 public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppMoment Moment, bool Close, string State,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Options = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Options = null)
+{
+    /// <summary>The installed version as it is shown. Left out when it could not be read, or was not looked at yet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Version { get; init; }
+
+    /// <summary>Left out while nothing is said: before the first look, while a flight is open and with the switch off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AppVerdict? Verdict { get; init; }
+
+    /// <summary>The newest version, only with newer and leftOut.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Newest { get; init; }
+
+    /// <summary>wayPoint can compare this app's version, and has looked for it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Listed { get; init; }
+
+    /// <summary>What the app does by itself about a newer version, only where its maker says so.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public AppSaysItself SaysItself { get; init; }
+
+    /// <summary>The maker's page, from wayPoint's own table and only on the PC.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Uri? Page { get; init; }
+}
 
 public sealed record AppGroupView(string Id, string Title, IReadOnlyList<AppRowView> Apps);
 
@@ -35,20 +61,35 @@ public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, D
 /// The pilot's apps beside the session: the scan, the lists and the writes. The page names an app by an id this gave
 /// out, never by a path.
 /// </summary>
-public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDetector detector, Action<string>? log = null)
+public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDetector detector, Action<string>? log = null) : IInstalledApps
 {
     private const string Own = "own";
     private readonly KnownApps _known = detector.Programs.Known;
     private readonly object _gate = new();
     private Task? _scanning;
-    private ScanResult? _scan;
+    private volatile ScanResult? _scan;
+    /// <summary>A page or a missing app asked for a scan. The one made in the background is not the pilot's first look.</summary>
+    private volatile bool _asked;
+    private volatile IReadOnlyList<AppRecord> _records = [];
     private IReadOnlyDictionary<string, (string Name, string Path)> _listed = new Dictionary<string, (string, string)>();
     private (string Id, string Name, string Path)? _browsed;
     private int _browsing;
 
     public AppsParts Parts => parts;
 
+    /// <summary>What there is to say of versions; null where nothing reads them.</summary>
+    public AppUpdatesService? Updates { get; set; }
+
+    /// <summary>The name of an app as its row has it; null for one that is neither known nor the pilot's.</summary>
+    internal string? NameOf(string id) => _known.Find(id)?.Name ?? Stored.FirstOrDefault(a => a.Id == id)?.Name;
+
     public ScanResult? LastScan => _scan;
+
+    bool IInstalledApps.Scanned => _scan is not null;
+
+    public IReadOnlyList<AppRecord> Records => _records;
+
+    public event Action? Looked;
 
     public IReadOnlyList<PilotApp> Stored => setup.Settings.Apps ?? [];
 
@@ -56,6 +97,14 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     /// <summary>Joins a scan under way.</summary>
     public Task ScanAsync()
+    {
+        _asked = true;
+        return Scanning();
+    }
+
+    Task IInstalledApps.ScanAsync() => Scanning();
+
+    private Task Scanning()
     {
         lock (_gate)
         {
@@ -66,9 +115,29 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     private void Scan()
     {
-        try { _scan = AppScan.Join(AppScan.Read(parts.Sources), _known, parts.Sources, Rules()); }
+        try
+        {
+            var facts = AppScan.Read(parts.Sources);
+            _records = facts.Installed;
+            _scan = AppScan.Join(facts, _known, parts.Sources, Rules());
+        }
         // A part that can't be read never fails the page.
         catch (Exception e) { log?.Invoke($"Looking for apps failed: {e.GetType().Name}"); _scan ??= ScanResult.Empty with { SimListReadable = false }; }
+        Looked?.Invoke();
+    }
+
+    public bool IsThere(string program) => parts.Sources.Exists(program);
+
+    /// <summary>The apps that can have a row, each with the path its row goes by.</summary>
+    public IReadOnlyList<AppPlace> Places()
+    {
+        var stored = Stored;
+        return
+        [
+            .. stored.Select(a => new AppPlace(a.Id, a.Path, _known.Find(a.Id))),
+            .. (_scan?.Found ?? []).Where(f => f.Known is not null && !stored.Any(a => a.Id == f.Id || SamePath(a.Path, f.Path))).Select(f => new AppPlace(f.Id, f.Path, f.Known)),
+            .. _known.Apps.Select(a => a.Tool is { } tool && detector.Executable(tool) is { } path ? new AppPlace(a.Id, path, a) : null).OfType<AppPlace>(),
+        ];
     }
 
     public AppsView View(bool onThisPc)
@@ -114,11 +183,17 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             !parts.Sources.Exists(path) ? "missing"
                 : State(running.GetValueOrDefault(path), bySim.Any(p => SamePath(p, path))));
 
+        AppRowView Versioned(AppRowView row) => Updates?.Of(row.Id) is not { } said ? row : row with
+        {
+            Version = said.Version, Verdict = said.Verdict, Newest = said.Newest, Listed = said.Way is not null, SaysItself = said.Way?.SaysItself ?? AppSaysItself.None,
+            Page = onThisPc ? said.Way?.Page : null,
+        };
+
         var groups = _known.Groups.Select(g => new AppGroupView(g.Id, g.Title,
             _known.Apps.Where(a => a.Group == g.Id).Select(Row).OfType<AppRowView>().ToList())).ToList();
         groups.Add(new(Own, "Added by you",
             stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path) with { Options = onThisPc ? a.Options : null }).ToList()));
-        return new(scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).ToList());
+        return new(_asked && scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).Select(g => g with { Apps = g.Apps.Select(Versioned).ToList() }).ToList());
     }
 
     internal static bool SamePath(string one, string other) =>
@@ -140,7 +215,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     public async Task<AppChoices> ChoicesAsync(string from)
     {
-        if (_scan is null) await ScanAsync();
+        if (!_asked || _scan is null) await ScanAsync();
         var listed = new Dictionary<string, (string Name, string Path)>();
         if (from == "running")
         {
@@ -228,7 +303,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
                 added = new(id, app.Name, app.Path, hash, true, KeptMoment(change.Moment ?? _known.Find(id)?.Moment ?? AppMoment.OnStart), false, options);
             }
         }
-        return Told(await setup.AppsAsync(s =>
+        var result = Told(await setup.AppsAsync(s =>
         {
             var apps = s.Apps ?? [];
             if (apps.All(a => a.Id != id)) apps = added is null ? apps : [.. apps, added];
@@ -243,6 +318,8 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             return change.Moment is { } to and not AppMoment.WithWayPoint && apps.Any(a => a.Id == id)
                 ? detector.Programs.Order.ToSide(next, id, to == AppMoment.SimRuns) : next;
         }, shown));
+        if (result == AppResult.Ok && added is not null) Looked?.Invoke();
+        return result;
     }
 
     /// <summary>
@@ -259,7 +336,16 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         if (_scan is { } scan) _scan = scan with { Found = scan.Found.Where(f => !SamePath(f.Path, app.Path)).ToList() };
         _listed = _listed.Where(a => !SamePath(a.Value.Path, app.Path)).ToDictionary(a => a.Key, a => a.Value);
         if (_browsed is { } browsed && SamePath(browsed.Path, app.Path)) _browsed = null;
+        Looked?.Invoke();
         log?.Invoke("An app you added was forgotten.");
+        return result;
+    }
+
+    /// <summary>The pilot approved another file of an app, which may lie elsewhere now.</summary>
+    internal async Task<SetupResult> ApproveAsync(string id, string path, string sha256)
+    {
+        var result = await setup.ApproveAppAsync(id, path, sha256);
+        if (result == SetupResult.Ok) Looked?.Invoke();
         return result;
     }
 

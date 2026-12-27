@@ -46,7 +46,7 @@ export default function Scene({ view = 'ten' }: { view?: string }) {
       <section className="wl-page-insights__section" aria-labelledby="approach">
         <div><Button kind="link" icon="chevron-left" press="app.back" onPress={nothing}>{words.back}</Button></div>
         <div className="wl-page-insights__head">
-          <h2 className="wl-page-logbook__title" id="approach">{words.title}</h2>
+          <h2 className="wl-page-logbook__title" id="approach" tabIndex={-1}>{words.title}</h2>
           <div data-v="app.how"><How {...how} said={measured} /></div>
           {sub && <p className="wl-page-insights__sub">{sub}</p>}
           <p className="wl-page-insights__sub">{line}</p>

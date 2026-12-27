@@ -68,7 +68,7 @@ public sealed class BackupHostTests : IDisposable
         Assert.Equal("making", (await View(host)).GetProperty("state").GetString());
         hold.Set();
         await host.Backups!.Settled;
-        Assert.Equal(["waypoint-20260110T100000Z-v10.sqlite"], Kept());
+        Assert.Equal([$"waypoint-20260110T100000Z-v{FlightStore.NewestVersion}.sqlite"], Kept());
         Assert.Equal(1, Backup(_folder).NewestGood()!.Flights);
         await host.State();
         await host.Backups.Settled;
@@ -177,7 +177,7 @@ public sealed class BackupHostTests : IDisposable
     [Fact]
     public async Task F1_closing_gives_a_backup_up_also_while_an_old_copy_waits_for_it_and_it_is_still_owed()
     {
-        const string old = "waypoint-20251201T100000Z-v10.sqlite";
+        var old = $"waypoint-20251201T100000Z-v{FlightStore.NewestVersion}.sqlite";
         using (var other = new TempFolder())
         {
             FlightStore.Open(other.Db).Dispose();
@@ -289,7 +289,7 @@ public sealed class BackupHostTests : IDisposable
             await StartAndClose();
             _clock.Advance(TimeSpan.FromMinutes(1));
         }
-        Assert.Equal(["waypoint-20260110T100000Z-v10.sqlite"], Kept());
+        Assert.Equal([$"waypoint-20260110T100000Z-v{FlightStore.NewestVersion}.sqlite"], Kept());
     }
 
     [Fact]

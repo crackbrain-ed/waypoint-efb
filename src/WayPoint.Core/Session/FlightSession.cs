@@ -634,6 +634,10 @@ public sealed partial class FlightSession
         var saved = flight.LastSavedAt ?? flight.StartedAt;
         _recorder.Begin(flight, saved, stored: true);
         (_flight, _takenUp) = (flight, flight.Id);
+        // The last sample, not the last save: that one can be of a time without the sim. Under a question nothing was looked at since.
+        (_servicesAsOf, _servicesUnjudged) = (flight.State.Detector.LastAt, flight.Id);
+        var services = ServiceWatch.Ended(flight.Services);
+        KeepServices(flight, flight.Status == FlightStatus.Open ? services : ServiceWatch.Cut(services));
 
         if (flight.Status == FlightStatus.Open && !flight.Active)
         {
@@ -658,10 +662,11 @@ public sealed partial class FlightSession
             // Holding it anew deletes its rows: only once they have been read, and not when another flight's are
             // about to be put under its question. Unread rows are tried again on the tick.
             if (_rowsUnread || heldActive) _recorder.Flush(saved, stamp: false);
-            else HoldAnew(flight, saved);
+            else HoldAnew(flight, saved, sameSim: true);
             return;
         }
         if (flight.Status == FlightStatus.Open) MarkInterrupted(flight, saved);
+        else if (!flight.State.Stopped) ContactLost(flight, saved);
         flight.ResumeRequestedAt = null;
         _detector = StageDetector.Restore(flight.State.Detector, _stageRules);
         _recorder.Touch();
@@ -683,6 +688,7 @@ public sealed partial class FlightSession
         flight.State.Segment++;
         flight.State.SegmentCause = InterruptionCause.CoreRestart;
         _recorder.AddEvent(at, EventKind.Interrupted, 0, nameof(InterruptionCause.CoreRestart));
+        ContactLost(flight, at);
     }
 
     /// <summary>Works the figures out again from the file and what is not saved yet.</summary>
@@ -717,9 +723,10 @@ public sealed partial class FlightSession
                 if (!_connected) break;
                 // Before anything is cleared or interrupted.
                 KeepUnderWay();
+                var lost = LostSince(c.At);
                 Disconnected();
                 (_since, _simLeft) = (c.At, true);
-                Replaced(InterruptionCause.SimClosed, c.At);
+                Replaced(InterruptionCause.SimClosed, c.At, lost);
                 break;
             case SimPaused p:
                 if ((_pause != 0) == (p.Flags != 0)) { _pause = p.Flags; break; }
@@ -760,8 +767,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The sim closed, or the flight in it is no longer the one being recorded.</summary>
-    private void Replaced(InterruptionCause cause, DateTimeOffset at)
+    /// <param name="lost">Since when nothing was read, where a close has cleared what tells it.</param>
+    private void Replaced(InterruptionCause cause, DateTimeOffset at, DateTimeOffset? lost = null)
     {
+        lost ??= LostSince(at);
         // A countdown cut by an interruption is over. MSFS loading its flight interrupts nothing.
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
@@ -803,6 +812,8 @@ public sealed partial class FlightSession
         KeepFlown(flight);
         flight.State.Segment++;
         flight.State.SegmentCause = cause;
+        ContactLost(flight, lost.Value);
+        flight.Services = ServiceWatch.Cut(flight.Services);
         // Where it stood goes with the detector, so nothing after this can be compared with it.
         flight.State.MovedUnseen = true;
         _generation++;
@@ -819,7 +830,8 @@ public sealed partial class FlightSession
     /// rows are read. It keeps the id, the Start, the pick, the plan and asks, the press and booking, and the programs
     /// being started; what was read from the sim goes. A flight that began by itself is only discarded.
     /// </summary>
-    private void HoldAnew(StoredFlight flight, DateTimeOffset at)
+    /// <param name="sameSim">After a restart: the times of the services stay. A close, load or jump clears them.</param>
+    private void HoldAnew(StoredFlight flight, DateTimeOffset at, bool sameSim = false)
     {
         _generation++;
         if (flight.Start is null)
@@ -839,12 +851,15 @@ public sealed partial class FlightSession
                 Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
             },
             Plan = flight.Plan, External = flight.External, Checks = flight.Checks, Asks = flight.Asks,
+            // A list of its own is written, also an empty one: it clears the rows in the file where they are not deleted.
+            Services = sameSim ? flight.Services : new List<ServiceRow>(),
         };
         if (_rowsUnread)
         {
             // What the file holds is not known: nothing is deleted, and the numbers go on.
             (next.NextSampleSeq, next.NextStageSeq, next.NextEventSeq) = (flight.NextSampleSeq, flight.NextStageSeq, flight.NextEventSeq);
             _recorder.Release();
+            next.Gaps = flight.Gaps;
             Hold(next, at);
             _rowsUnread = true;
         }
@@ -928,8 +943,20 @@ public sealed partial class FlightSession
         }
         if (ShownAutopilot(sample) == true) _autopilotDriven = true;
         SyncValues();
-        if (_flight is { Status: FlightStatus.Open } && Plan is { } flow)
+        if (_flight is { Status: FlightStatus.Open } flight && Plan is { } flow)
+        {
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
+            // Until the take-off: what is called at the stand after the landing is no service of this departure.
+            if (usable && !_presence.MainMenu && !flight.State.Detector.AirborneSeen && !HasFlown(flight))
+            {
+                if (_servicesUnjudged == flight.Id)
+                {
+                    _servicesUnjudged = null;
+                    if (!flight.Active) KeepServices(flight, ServiceWatch.SameVisit(flight.Services, _servicesAsOf, at));
+                }
+                KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf, again: !flight.Active));
+            }
+        }
         if (_flight is null || Finished || (Waiting && !_pickingUp) || _flight.State.Stopped) return;
         if (_presence.MainMenu || FlightPresence.AtNullIsland(sample)) return;
         // Loading screens are not the started flight.
@@ -987,6 +1014,7 @@ public sealed partial class FlightSession
             _recorder.AddEvent(last, EventKind.SilentFrom, segment);
             _recorder.AddEvent(at, EventKind.SilentTo, segment);
         }
+        ContactBack(flight, at, previous);
         // Start was pressed before there was a flight to read: its first sample says when and in what.
         if (Unflown(flight) && flight.NextSampleSeq == 0) (flight.StartedAt, flight.AircraftTitle) = (at, sample.AircraftTitle);
         if (open) flight.AircraftTitle ??= sample.AircraftTitle;
@@ -1020,6 +1048,7 @@ public sealed partial class FlightSession
         }
         flight.State.Detector = _detector.Save();
         if (offBlocks) FreezeChecks(flight, at);
+        FollowLanding(flight, at, sample, previous);
 
         if (_detector.Stage == FlightStage.OnStand)
         {
@@ -1050,6 +1079,38 @@ public sealed partial class FlightSession
         }
         // A fast replay runs far ahead of the tick, so the 5 s are also counted on the samples. A failed save waits for the tick.
         else if (!_recorder.Failed) _recorder.SaveIfDue(at);
+    }
+
+    /// <summary>Since when nothing is read: the last sample where a silence came before; else now, also where the sim was paused.</summary>
+    private DateTimeOffset LostSince(DateTimeOffset at) =>
+        _pause == 0 && _flight?.State.Detector.LastAt is { } last && at - last > _rules.NoDataAfter ? last : at;
+
+    /// <summary>Written with the flight, so a crash leaves it open in the file; the store ends it with the flight.</summary>
+    private static void ContactLost(StoredFlight flight, DateTimeOffset since) =>
+        flight.Gaps = Gaps.Lost(flight.Gaps, since, Gaps.StageAt(flight.Stages, since), flight.State.Segment);
+
+    /// <summary>A sample is recorded: what was open ends here, and a silence before it is a stretch of its own.</summary>
+    private void ContactBack(StoredFlight flight, DateTimeOffset at, DateTimeOffset? previous)
+    {
+        if (Gaps.Open(flight.Gaps) is null)
+        {
+            // A flight with nothing recorded has lost nothing.
+            if (flight.NextSampleSeq == 0 || previous is not { } last || at - last <= _rules.NoDataAfter) return;
+            ContactLost(flight, last);
+        }
+        flight.Gaps = Gaps.Back(flight.Gaps, at, _rules.NoDataAfter);
+    }
+
+    /// <summary>When the sim was last read before the restart this flight was taken up in.</summary>
+    private DateTimeOffset? _servicesAsOf;
+    /// <summary>The flight taken up then, until its first sample says whether the sim can still be the same one.</summary>
+    private string? _servicesUnjudged;
+
+    private void KeepServices(StoredFlight flight, IReadOnlyList<ServiceRow> services)
+    {
+        if (ReferenceEquals(services, flight.Services)) return;
+        flight.Services = services;
+        _recorder.Touch();
     }
 
     private void AddStage(StageChange change, DateTimeOffset noticedAt, int segment)
@@ -1159,6 +1220,9 @@ public sealed partial class FlightSession
         state.SegmentFirstAt = unsplit ? flight.StartedAt : flight.State.SegmentFirstAt;
         state.SegmentTitle = unsplit ? flight.AircraftTitle : flight.State.SegmentTitle;
         state.RecordingSince ??= flight.StartedAt;
+        // What was lost of the old flight ends with the first sample of the one held.
+        if (Gaps.Open(old.Gaps) is not null) old.Gaps = Gaps.Lost(old.Gaps, flight.StartedAt, null, first);
+        old.Gaps = [.. Gaps.Back(old.Gaps, flight.StartedAt, _rules.NoDataAfter), .. flight.Gaps.Select(g => g with { Segment = first + g.Segment })];
         // The first landing wins: a later flight that lands must not move it.
         if (state.Stopped) state.LandedSegment ??= first - 1;
         state.Stopped = flight.State.Stopped;
@@ -1265,6 +1329,7 @@ public sealed partial class FlightSession
             Status = done ? FlightStatus.Completed : FlightStatus.Open, LastSavedAt = now,
             EndedAt = done ? onStand?.At ?? onStand?.NoticedAt ?? now : null,
             InterruptedAt = null, InterruptionCause = null, ResumeRequestedAt = null,
+            Gaps = [.. flight.Gaps.Where(g => landed is null || g.Segment <= landed).Select(g => g with { Segment = 0 })],
             State = new SavedState
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
@@ -1291,6 +1356,7 @@ public sealed partial class FlightSession
         (flight.Status, flight.EndedAt, flight.LastSavedAt, flight.State) = (confirmed.Status, confirmed.EndedAt, now, confirmed.State);
         if (done) StopStarts(now);
         (flight.InterruptedAt, flight.InterruptionCause, flight.ResumeRequestedAt) = (null, null, null);
+        flight.Gaps = confirmed.Gaps;
         flight.NextEventSeq = seq;
         flight.Stages.RemoveAll(s => dropped.Contains(s.Seq));
         for (var i = 0; i < flight.Stages.Count; i++) flight.Stages[i] = flight.Stages[i] with { Segment = 0 };
@@ -1422,6 +1488,7 @@ public sealed partial class FlightSession
             InterruptedAt = cut ? kept.ReplacedAt : null,
             InterruptionCause = cut ? kept.ReplacedBy : null,
             Stages = stages,
+            Gaps = Gaps.Split(flight.Gaps, kept.Segment, kept.FirstAt, interrupted),
             NextSampleSeq = flight.NextSampleSeq,
             NextStageSeq = flight.NextStageSeq,
             NextEventSeq = flight.NextEventSeq,
@@ -1457,6 +1524,7 @@ public sealed partial class FlightSession
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
+            AircraftLoaded = LoadedSample(now) is not null,
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, StillConnected = _stillConnected,
@@ -1602,6 +1670,7 @@ public sealed partial class FlightSession
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
+            SteppedAway = AwayOf(flight) is { Unasked: false, BackAt: null },
             Aways = flight.State.Aways is { Count: > 0 } aways ? aways : null,
             Twin = TwinOf(flight.Id),
             AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,

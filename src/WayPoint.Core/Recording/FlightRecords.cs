@@ -3,6 +3,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
+using WayPoint.Core.Weather;
 
 namespace WayPoint.Core.Recording;
 
@@ -13,6 +14,15 @@ public enum EventKind
     PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep,
     [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.TrackerPressed)] TrackerPressed,
 }
+
+/// <summary>What interrupts a flight. A pause is an event of the flight, and never a row of its own.</summary>
+public enum GapKind { Away, NoContact, Paused }
+
+/// <summary>What the ground handling does at the stand, and the pushback.</summary>
+public enum StandService { Boarding, Fuel, Catering, Pushback }
+
+/// <summary>Who said when a service ran: the ground handling, or the program that loads the aircraft.</summary>
+public enum ServiceSource { Handling, Loading }
 
 public enum RecorderState { Idle, Recording, Waiting, Failed }
 
@@ -207,6 +217,10 @@ public sealed record StoredFlight
 
     /// <summary>Filled when loaded and kept up to date by the session; rows are written through batches.</summary>
     public List<StageRow> Stages { get; init; } = [];
+    /// <summary>Its times away from the network and without contact with the sim. Replaced whole on a change, as <see cref="External"/> is.</summary>
+    public IReadOnlyList<GapRow> Gaps { get; set; } = [];
+    /// <summary>When the services at the stand and the pushback ran, one row each. Replaced whole on a change, as <see cref="Gaps"/> is.</summary>
+    public IReadOnlyList<ServiceRow> Services { get; set; } = [];
     public long NextSampleSeq { get; set; }
     public long NextStageSeq { get; set; }
     public long NextEventSeq { get; set; }
@@ -214,6 +228,21 @@ public sealed record StoredFlight
 
 public sealed record TrackRow(long Seq, DateTimeOffset At, bool Paused, int Segment, SimSample Sample);
 public sealed record StageRow(long Seq, FlightStage? Stage, DateTimeOffset? At, StageBasis Basis, DateTimeOffset NoticedAt, int Segment);
+/// <param name="To">Null while it lasts. A flight that is over has none open: the file ends it at the last sample.</param>
+/// <param name="Stage">The stage at its start; null when it can't be told.</param>
+/// <param name="Segment">Of a loss of contact: the segment recorded after it, so it goes where those rows go.</param>
+public sealed record GapRow(GapKind Kind, DateTimeOffset From, DateTimeOffset? To, FlightStage? Stage, int Segment);
+/// <param name="Service">Null for a phase of the loading program, which names no service.</param>
+/// <param name="From">When it was seen to begin; null when it was under way before that could be seen.</param>
+/// <param name="To">When it was seen done; null when that was not seen, also once the flight is over.</param>
+/// <param name="Phase">Of the loading program, in its own word: text from outside.</param>
+public sealed record ServiceRow(ServiceSource Source, StandService? Service, DateTimeOffset? From, DateTimeOffset? To, string? Phase = null)
+{
+    /// <summary>It is over, whatever is seen later: contact with what it was read from was lost since, by a restart or a sim that closed.</summary>
+    public bool Final { get; init; }
+    /// <summary>Null, "can't tell", unless both ends were seen.</summary>
+    public TimeSpan? Length => From is { } from && To is { } to && to >= from ? to - from : null;
+}
 public sealed record EventRow(long Seq, DateTimeOffset At, EventKind Kind, string? Detail, int Segment);
 
 public sealed record FlightBatch(StoredFlight Flight, IReadOnlyList<TrackRow> Samples, IReadOnlyList<StageRow> Stages, IReadOnlyList<EventRow> Events)
@@ -224,6 +253,10 @@ public sealed record FlightBatch(StoredFlight Flight, IReadOnlyList<TrackRow> Sa
     public bool Replace { get; init; }
     /// <summary>Set when the flight's external records, checks or asks are to be written with the rest.</summary>
     public NetworkRows? Network { get; init; }
+    /// <summary>Set when the flight's stretches are to be written with the rest: they replace those in the file.</summary>
+    public IReadOnlyList<GapRow>? Gaps { get; init; }
+    /// <summary>The same for the times of the services.</summary>
+    public IReadOnlyList<ServiceRow>? Services { get; init; }
 }
 
 /// <summary>A segment of an interrupted flight that becomes a flight of its own.</summary>
@@ -252,8 +285,8 @@ public sealed record ApproachRecord(
     IReadOnlyList<Session.ApproachPoint> Points);
 
 /// <summary>
-/// What the briefing said of a flight, for its summary later on. Values only: no text from outside but a waypoint's name
-/// from the pilot's own plan.
+/// What the briefing said of a flight, for its summary later on. Values, a waypoint's name from the pilot's own plan, and in
+/// <see cref="AtLanding"/> two texts from outside, which no page and no route shows.
 /// </summary>
 public sealed record BriefingRecord
 {
@@ -263,7 +296,47 @@ public sealed record BriefingRecord
     public RoughStretch? Rough { get; init; }
     /// <summary>The last arrival report read before the landing.</summary>
     public LastReport? Report { get; init; }
+    /// <summary>
+    /// The plan on whose route a read had a turbulence warning without its level or place, or null. A later read without that
+    /// warning doesn't take it back: the pilot was told.
+    /// </summary>
+    public string? RoughUnplacedOn { get; init; }
+    /// <summary>Kept once, at the landing. Null for a flight from before it was kept, and when wayPoint was not there at the landing.</summary>
+    public ToldAtLanding? AtLanding { get; init; }
 }
+
+/// <summary>What was told for the landing.</summary>
+/// <param name="At">When the flight had landed.</param>
+/// <param name="ForecastRead">The destination's forecast was read and reaches the landing: only then "no storms told" may be said.</param>
+/// <param name="WarningsRead">
+/// Every warning was read and the plan could place them, and in no read of the flight was one of turbulence on the route without
+/// its level or place: only then "no rough air told" may be said.
+/// </param>
+public sealed record ToldAtLanding(DateTimeOffset At, bool ForecastRead, bool WarningsRead)
+{
+    /// <summary>The destination's forecast as received.</summary>
+    public ToldText? Forecast { get; init; }
+    /// <summary>The destination's last report as received; null where it came from an ATIS.</summary>
+    public ToldText? Report { get; init; }
+    /// <summary>What was read of the last ATIS. A person writes it, so none of its text is here.</summary>
+    public ToldAtis? Atis { get; init; }
+}
+
+/// <param name="MadeAt">By its own words; null when it doesn't say.</param>
+/// <param name="Text">As it came, no longer than <see cref="Longest"/>. From outside: never to be drawn as anything but text.</param>
+public sealed record ToldText(DateTimeOffset? MadeAt, DateTimeOffset? ReadAt, string Text)
+{
+    public const int Longest = WeatherLimits.LongestText;
+
+    public static string? Cut(string? text) => text is null or "" ? null : text.Length <= Longest ? text
+        // Half a character is none.
+        : text[..(char.IsHighSurrogate(text[Longest - 1]) ? Longest - 1 : Longest)];
+}
+
+/// <param name="WeatherTold">Rain, storms and the like were told, or that there are none.</param>
+/// <param name="Weather">Values only.</param>
+public sealed record ToldAtis(DateTimeOffset? MadeAt, DateTimeOffset? ReadAt, bool WeatherTold, WeatherReport Weather, IReadOnlyList<string> Landing, IReadOnlyList<string> Departure);
+
 public sealed record StormSpell(DateTimeOffset From, DateTimeOffset To);
 /// <param name="Near">The waypoint of the plan nearest to it.</param>
 public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffset To);

@@ -31,6 +31,9 @@ public sealed record Snapshot(
 
     public SetupBrief Setup { get; init; } = SetupBrief.None;
 
+    /// <summary>A flight is loaded in the sim now, and not just being loaded. For the notifications; not sent to the page.</summary>
+    [JsonIgnore] public bool AircraftLoaded { get; init; }
+
     /// <summary>The airline's lists, by version only; null without an airline. The long list never goes over the socket.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ListsStamp? Lists { get; init; }
@@ -57,6 +60,10 @@ public sealed record Snapshot(
     /// <summary>Questions and failed starts of the pilot's apps, with or without a flight; null while there are none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<AppNoticeView>? AppNotices { get; init; }
+
+    /// <summary>The pilot's apps with a newer version; null while there is none, while a flight is open and with the switch off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Apps.AppUpdatesView? AppUpdates { get; init; }
 
     /// <summary>Whether wayPoint may use each plugin, by the pilot's switches. A value or a step of one that is off is not wayPoint's.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -241,6 +248,8 @@ public sealed record FlightView(
     public WarningAheadView? Warning { get; init; }
     /// <summary>What the program that follows the flight is called, for the notifications.</summary>
     [JsonIgnore] public string? TrackedIn { get; init; }
+    /// <summary>From "Step away" until the pilot is back and the connect is asked for. Not while the bar only asks, nor for a connection that ended by itself. For the notifications.</summary>
+    [JsonIgnore] public bool SteppedAway { get; init; }
     /// <summary>The tools of this flight's flow, in flow order.</summary>
     public IReadOnlyList<string> Flow { get; init; } = [];
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>

@@ -171,6 +171,7 @@ basis
 be
 becoming
 before
+begin
 begun
 being
 belongs
@@ -421,6 +422,7 @@ filing
 filings
 filled
 fills
+final
 find
 finding
 finds
@@ -467,6 +469,7 @@ fuel
 full
 function
 gap
+gaps
 gate
 gauge
 gear
@@ -962,6 +965,7 @@ severe
 shape
 share
 shorter
+shortly
 show
 showed
 shower
@@ -1166,6 +1170,7 @@ variables
 varied
 version
 version's
+versions
 view
 visibility
 wait

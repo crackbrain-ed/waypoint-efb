@@ -296,7 +296,7 @@ public sealed class RealAnswersTests : IDisposable
     {
         string version;
         using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules)) Add(store, "a", Now.AddDays(-1));
-        Sql("DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9; PRAGMA application_id = 0;");
+        Sql(OldBooks.Back(9) + "PRAGMA application_id = 0;");
         // The step itself takes nothing from the flight file: this answer is a day old.
         using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules)) Assert.Equal(Number, store.LoadTwin("a")!.Number);
         var copy = FlightStore.CopyOf(_folder.Db, 9);

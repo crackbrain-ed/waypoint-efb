@@ -1,0 +1,45 @@
+// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread and RunwayView. Data only.
+import type { PlanSpreadProps, SpreadRow } from '../data/PlanSpread.tsx';
+import type { RunwayLanding, RunwayViewProps } from '../data/RunwayView.tsx';
+import type { TwoCountsProps } from '../data/TwoCounts.tsx';
+import type { UsualRow, UsualStripProps } from '../data/UsualStrip.tsx';
+
+/** `n` values that jump about between two ends, the same in each run. */
+const jumping = (n: number, from: number, to: number, step = 1) => Array.from({ length: n }, (_, i) => from + Math.round((((i * 7 + 3) % n) / Math.max(1, n - 1)) * ((to - from) / step)) * step);
+type Told = [id: string, name: string, figure: string, value: number, from: number, to: number, usual: [number, number], step?: number];
+const TOLD: Told[] = [
+  ['descent', 'Start of descent', '6 min late', 6, -6, 7, [-4, 5]], ['speed', 'Speed at 1,000 ft', '+22 kt', 22, 4, 25, [5, 21]], ['g', 'Touchdown', '1.24 G', 1.24, 1.12, 1.6, [1.17, 1.44], 0.01],
+  ['past', 'Past the threshold', 'about 2,100 ft', 2100, 1000, 2400, [1100, 2150], 100], ['side', 'Off the centreline', 'about 10 ft', 10, 0, 40, [10, 30], 10], ['air', 'Air time without wind', '+1 min', 1, -5, 7, [-3, 5]], ['ground', 'Dispatch to off blocks', '64 min', 64, 28, 55, [31, 51]],
+];
+/** The seven values of a flight after `n` others. From ten on they have their usual. */
+export const usualRows = (n: number): UsualRow[] => TOLD.map(([id, name, figure, value, from, to, [low, high], step]) => ({
+  id, name, figure, value, before: jumping(n, from, to, step), usual: n < 10 ? null : { from: low, to: high }, outside: n >= 10 && (value < low || value > high), said: n < 10 ? `${n} flights before this one.` : `Usual is ${low} to ${high}.`,
+}));
+export const STRIP: Omit<UsualStripProps, 'rows'> = { signs: { usual: 'your usual', flight: 'this flight' } };
+export const FEW_NOTE = 'Your usual shows after 10 flights on this type. 3 so far.';
+
+export const COUNTS: TwoCountsProps = { groups: [{ id: 'late', name: 'Started down more than 2 min late', count: 31, of: 63 }, { id: 'rest', name: 'All others', count: 99, of: 116 }], word: 'of', counted: 'Stable at 1,000 ft' };
+
+const minutes = (at: number | null) => (at === null ? null : { at, text: at ? `${Math.abs(at)} min ${at > 0 ? 'more' : 'less'}` : 'as planned' });
+const middle = (all: readonly (number | null)[]) => { const v = all.filter((n): n is number => n !== null).sort((a, b) => a - b), half = v.length / 2; return v.length ? (v[Math.floor(half)] + v[Math.ceil(half) - 1]) / 2 : null; };
+export const spread = (name: string, all: readonly (number | null)[]): SpreadRow => ({ id: name, name, flights: all.map(minutes), middle: minutes(middle(all)) });
+/** The five measures of the last `n` flights. */
+export const spreads = (n: number): SpreadRow[] => ([['Air time', -16, 13, -4], ['Taxi out', -3, 9, 2], ['Taxi in', -3, 6, 1], ['Dispatch to off blocks', -6, 11, 15], ['On stand', -10, 31, 14]] as const).map(([name, from, to, last]) => spread(name, [...jumping(n - 1, from, to), last]));
+export const PLAN: Omit<PlanSpreadProps, 'rows'> = {
+  label: 'Minutes against the plan, a point for each flight.', words: { plan: 'plan', unit: 'min' }, head: ['Measure', 'Last flight', 'Middle', 'Every flight'], none: "can't tell",
+  signs: { last: 'last flight', each: 'each flight', middle: 'the middle' }, empty: 'No flight had a plan.',
+};
+
+const aside = (feet: number) => (feet ? `${Math.abs(feet)} ft ${feet > 0 ? 'right' : 'left'}` : 'on the centreline');
+export const landing = (i: number, past: number | null, side: number | null, g: number | null): RunwayLanding => ({
+  id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA`, past, side, touch: g === null ? null : g > 1.5 ? 'firm' : 'soft', figure: g === null ? "can't tell" : `${g.toFixed(2)} G`,
+  place: past === null || side === null ? "can't tell" : past < 0 ? `about ${(-past).toLocaleString('en-US')} ft before the threshold, ${aside(side)}` : `about ${past.toLocaleString('en-US')} ft past the threshold, ${aside(side)}`,
+});
+const PLACES: [past: number, side: number, g: number][] = [
+  [1200, -10, 1.21], [1300, 0, 1.18], [1300, 10, 1.55], [1300, 20, 1.3], [1400, -10, 1.24], [1400, 20, 1.2], [1500, 20, 1.33], [1600, -30, 1.41], [1600, -10, 1.27], [1600, 0, 1.19], [1700, 0, 1.72], [1800, -10, 1.36], [1800, 10, 1.22], [1800, 20, 1.25], [2100, 10, 1.31], [2200, -10, 1.29], [2300, 10, 1.62], [2100, 0, 1.24],
+];
+export const LANDINGS = PLACES.map(([past, side, g], i) => landing(i, past, side, g));
+export const RUNWAY: Omit<RunwayViewProps, 'landings'> = {
+  label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:' }, head: ['Flight', 'Place', 'Touchdown'],
+  signs: { newest: 'newest', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded' }, empty: 'No landing has a place on its runway.',
+};

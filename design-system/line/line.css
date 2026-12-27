@@ -82,6 +82,11 @@
 @import "components/type-strips.css";
 @import "components/globe.css";
 @import "components/evening-line.css";
+@import "components/evening-slip.css";
+@import "components/usual-strip.css";
+@import "components/two-counts.css";
+@import "components/plan-spread.css";
+@import "components/runway-view.css";
 @import "components/stamps.css";
 @import "pages/around.css";
 @import "pages/before.css";
