@@ -277,12 +277,7 @@ public sealed partial class FlightSession
             var ids = store.LoadCompleted(_source).Select(f => f.Id).Where(f => !_unreadableFlights.Contains(f)).ToList();
             if (!ids.Contains(id)) return (CommandResult.NoFlight, null);
             // While the book is still being read it goes before the others.
-            if (id != OpenToChange && !_book.ContainsKey(id) && ReadForBook(id) is { } read)
-            {
-                _book[id] = read;
-                _bookVersion++;
-                if (read.PlanUnread) _bookListed = false;
-            }
+            FromBook(id);
             var (rows, _, _) = Book(zone, ScoreDraft.Current);
             var at = rows.ToList().FindIndex(r => r.Flight.Id == id);
             if (at < 0 || store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
