@@ -154,7 +154,7 @@ public static class FlightMoments
     internal static double? ToHundred(double? feet) => feet is { } f ? Math.Round(f / 100, MidpointRounding.AwayFromZero) * 100 + 0.0 : null;
 
     /// <summary>The last row at or before a moment, or -1.</summary>
-    internal static int Newest(IReadOnlyList<TrackRow> rows, DateTimeOffset at)
+    private static int Newest(IReadOnlyList<TrackRow> rows, DateTimeOffset at)
     {
         var (low, high) = (0, rows.Count);
         while (low < high)

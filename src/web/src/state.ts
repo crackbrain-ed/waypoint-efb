@@ -1429,7 +1429,7 @@ export interface BesideFlight extends PageFlight {}
 export interface BesideFlights { sameRoute: BesideFlight[]; sameLanding: BesideFlight[] }
 /** `minute`: to the landing, 0 there and minus before it. `feet`: above sea level, null can't tell. `gap`: no line joins it to the point before, for something between them was not recorded. */
 export interface HeightPoint { minute: number; feet: number | null; gap: boolean }
-/** The height from take-off to landing in 120 points at most. No points: `reason`. */
+/** The height from take-off to landing in 120 points at most, spread over the time that was recorded, the highest among them. No points: `reason`. */
 export interface HeightLine { points: HeightPoint[]; reason: Reason | null }
 /** `GET /api/insights/flight/{id}`: judged by the flights before it. `gaps` null: its recording can't be read. `before` and `after`: the ids of the flights beside it. */
 export interface FlightPage {

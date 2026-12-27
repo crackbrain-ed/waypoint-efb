@@ -63,6 +63,14 @@ public sealed class InsidePartsTests
         var line = Beside.HeightOf(track, off, off.AddSeconds(seconds));
         Assert.Equal((InsightsRules.HeightPoints, -960d, 400d, 0d, 400d), (line.Points.Count, line.Points[0].Minute, line.Points[0].Feet, line.Points[^1].Minute, line.Points[^1].Feet));
         Assert.DoesNotContain(line.Points, p => p.Gap || p.Feet is null);
+        // Broken off for three days in the middle: as many points, half of them on each side, and the highest second of all is one of them.
+        track = track.Select(r => r with { At = r.Seq > seconds / 2 ? r.At.AddDays(3) : r.At, Sample = r.Seq == 30_001 ? r.Sample with { AltitudeFt = 37_000 } : r.Sample }).ToList();
+        var resumed = Beside.HeightOf(track, off, off.AddDays(3).AddSeconds(seconds)).Points;
+        Assert.Equal((InsightsRules.HeightPoints, 0d, 400d), (resumed.Count, resumed[^1].Minute, resumed[^1].Feet));
+        Assert.InRange(resumed.Count(p => p.Minute < -4320), 59, 61);
+        Assert.True(Assert.Single(resumed, p => p.Gap) == resumed.First(p => p.Minute >= -480));
+        Assert.Single(resumed, p => p.Feet == 37_000);
+
         var rows = Rows(300, i => Row(i, from: i % 2 == 0 ? "XEXA" : "XEXC"));
         var beside = Beside.Of(rows, rows[^1]);
         Assert.Equal((6, 6), (beside.SameRoute.Count, beside.SameLanding.Count));
@@ -119,14 +127,16 @@ public sealed class InsidePartsTests
     [Fact]
     public void The_line_of_the_height_breaks_where_nothing_was_recorded()
     {
-        // An hour up; the first gap lies between two points and the second over some of them.
+        // An hour up; the first gap is shorter than from one point to the next.
         var track = Enumerable.Range(0, 3601).Where(s => s is not (> 905 and < 920 or > 1800 and < 2100)).Select((s, i) => new TrackRow(i, Day0.AddSeconds(s), false, 0, Support.Air(10_000, 0))).ToList();
         var line = Beside.HeightOf(track, Day0, Day0.AddHours(1));
         Assert.Equal((120, null, -60d, 0d), (line.Points.Count, line.Reason, line.Points[0].Minute, line.Points[^1].Minute));
-        var first = Assert.Single(line.Points, p => p.Gap && p.Minute < -30);
-        Assert.Equal((-44.4, 10_000d), (first.Minute, first.Feet));
-        Assert.All(line.Points, p => Assert.Equal(p.Minute is > -29.9 and < -25, p.Feet is null));
-        Assert.True(line.Points.First(p => p.Minute >= -25).Gap);
+        Assert.DoesNotContain(line.Points, p => p.Feet is null || p.Minute is > -30 and < -25);
+        var gaps = line.Points.Where(p => p.Gap).ToList();
+        Assert.Equal(new[] { line.Points.First(p => p.Minute > -44.8), line.Points.First(p => p.Minute >= -25) }, gaps);
+        // The recording ended before the landing: the line ends there, and the landing has no height.
+        var lost = Beside.HeightOf(track, Day0, Day0.AddHours(2)).Points;
+        Assert.Equal((120, new HeightPoint(0, null, true), -60d), (lost.Count, lost[^1], lost[^2].Minute));
 
         Assert.Equal(Reasons.NoTakeOff, Beside.HeightOf(track, null, Day0).Reason);
         Assert.Equal(Reasons.NoTimes, Beside.HeightOf(track, Day0, null).Reason);
