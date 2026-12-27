@@ -101,19 +101,20 @@ test('the same number with other words is taken away and shown anew', async () =
 });
 
 test('risk 4: wayPoint gone, every card is taken away within three questions, and nothing shows until it answers', async () => {
-  for (const gone of [false, undefined, { status: 403 }, 'not a list']) {
+  for (const how of [false, 'hangs', { status: 403 }, 'not a list']) {
+    let wakes;
+    const gone = how === 'hangs' ? new Promise((done) => { wakes = done; }) : how;
     const t = await app();
     await t.next(list(card(1), card(2)));
     t.calls();
     assert.deepEqual([...await t.next(gone), ...await t.next(gone)], [], 'two are not enough');
     // One that hangs counts when the next is due.
-    if (gone === undefined) assert.deepEqual(await t.next(gone), []);
-    assert.deepEqual(await t.next(gone), hides(['WP1', 'WP2']), String(gone));
+    if (wakes) assert.deepEqual(await t.next(gone), []);
+    assert.deepEqual(await t.next(gone), hides(['WP1', 'WP2']), String(how));
     for (let i = 0; i < 40; i++) assert.deepEqual(await t.next(gone), []);
-    // Questions that never end are given up after half a minute.
-    let back = 0;
-    for (let i = 0; i < (gone === undefined ? 30 : 1); i++) back += shown(await t.next(list(card(2)))).length;
-    assert.equal(back, 1, 'and it is asked again by itself');
+    wakes?.(list());
+    await t.settle();
+    assert.equal(shown(await t.next(list(card(2)))).length, 1, 'and it is asked again by itself');
   }
 });
 
@@ -129,6 +130,39 @@ test('answers that hang never take more than three connections, and a late one t
   waiting[0](list(card(1)));
   await t.settle();
   assert.deepEqual(t.calls(), []);
+});
+
+test('wayPoint frozen for 10 minutes gets 3 questions; awake again, or closed and started again, it is asked on', async () => {
+  for (const end of ['wakes', 'closes']) {
+    const t = await app(), hung = [];
+    const asked = t.cardsAsked.length;
+    let frozen = true;
+    Object.defineProperty(t.wp, 'says', { get: () => (frozen ? new Promise((done, fail) => { hung.push(end === 'wakes' ? () => done(list(card(1))) : () => fail(new TypeError('Failed to fetch'))); }) : list(card(1))) });
+    await t.pass(600000);
+    assert.equal(t.cardsAsked.length - asked, 3, end);
+    // The page put to its end and made anew holds the same three places.
+    t.ways.destroy();
+    await t.open();
+    await t.pass(5000);
+    assert.equal(t.cardsAsked.length - asked, 3, end);
+    t.calls();
+    frozen = false;
+    hung.forEach((go) => go());
+    await t.settle();
+    await t.pass(5000);
+    assert.equal(t.cardsAsked.length - asked, 8, end);
+    assert.equal(shown(t.calls()).length, 1, end);
+  }
+});
+
+test('a look wayPoint has and this app does not know is a plain card, and the others stay as they are', async () => {
+  for (const look of ['newKind', '', 'atcahead', 'constructor', '__proto__', 'toString', '<b>']) {
+    const t = await app();
+    const [red, plain] = shown(await t.next(list(card(1, { look: 'wrongAltimeter' }), card(2, { look }))));
+    assert.equal(JSON.parse(red.params.contentData).header, drawn('WP1', 'wrongAltimeter', 'Card 1', 'Example', icons));
+    assert.equal(JSON.parse(plain.params.contentData).header, drawn('WP2', 'test', 'Card 2', 'Example', icons), look);
+    assert.deepEqual(await t.next(list(card(1, { look: 'wrongAltimeter' }), card(2, { look }))), []);
+  }
 });
 
 test('risk 4: taking away is always these three values, a failed call is tried again, and a card half shown goes too', async () => {
@@ -195,7 +229,7 @@ test('the sim\'s card class gone in a flight: the asking stops, the cards go, an
 
 // What a controller could write, and what was seen to run in the sim.
 const NASTY = ['<img src=x onerror="window.ran=1">', '<b>bold</b>', '**stars**', '[a](b)', 'TT:MENU.OK', '@A', '$$B', '&#60;b&#62;', '"><script>1</script>', '\'}</style>', '</div></div>',
-  'a\u0000b\u0007c\nd\u009fe', '\ud83d', 'x\udc00y', '\u202eevil', 'Z\u00fcrich \ud83d\ude00', '\\u003cb\\u003e', '`${1}`', '<'.repeat(5000), '\ud83d\ude00'.repeat(5000), 'a'.repeat(5000), '', ' ', '\n'];
+  'a\u0000b\u0007c\nd\u009fe', '\ud83d', 'x\udc00y', '\u202eevil', '1\u200b2\u200f3\u061c4\u20605\u20696\u202a7\ufeff8', '\u2028line\u2029', 'Z\u00fcrich \ud83d\ude00', '\\u003cb\\u003e', '`${1}`', '<'.repeat(5000), '\ud83d\ude00'.repeat(5000), 'a'.repeat(5000), '', ' ', '\n'];
 
 test('risk 1: whatever the words are, the card holds letters, digits, spaces and numbers of characters, within the limits', () => {
   for (const [most, at] of [[60, (n) => ['WP1', 'atcMessage', n, 'x', icons]], [200, (n) => ['WP1', 'atcMessage', 'x', n, icons]]]) {
@@ -203,7 +237,8 @@ test('risk 1: whatever the words are, the card holds letters, digits, spaces and
       const safe = harmless(nasty, most);
       assert.match(safe, SAFE, JSON.stringify(nasty.slice(0, 40)));
       assert.ok((safe.match(/&#\d+;|[A-Za-z0-9 ]/g) ?? []).length <= most);
-      for (const [, number] of safe.matchAll(/&#(\d+);/g)) assert.ok(number >= 32 && !(number >= 127 && number < 160) && !(number >= 0xd800 && number < 0xe000), number);
+      for (const [, number] of safe.matchAll(/&#(\d+);/g)) assert.ok(number >= 32 && !(number >= 127 && number < 160) && !(number >= 0xd800 && number < 0xe000)
+        && ![0x61c, 0xfeff].includes(+number) && !(number >= 0x200b && number <= 0x200f) && !(number >= 0x2028 && number <= 0x202e) && !(number >= 0x2060 && number <= 0x2069), number);
       // The markup around the words is letter for letter the same, whatever they are.
       const whole = drawn(...at(nasty)), none = drawn(...at(''));
       const i = most === 60 ? whole.indexOf('font-weight:700') : whole.indexOf('font-weight:400');
@@ -213,6 +248,7 @@ test('risk 1: whatever the words are, the card holds letters, digits, spaces and
     }
   }
   assert.equal(harmless('  Z\u00fcrich \ud83d\ude00\n1.2 G', 60), '&#90;&#252;rich &#128512; 1&#46;2 G');
+  assert.equal(harmless('1\u200b2\u200f3\u061c4\u20605\u20696\u202a7\u202e8\ufeff9', 60), '&#49;23456789', 'no mark nobody sees');
   assert.equal(harmless('\ud83d\ude00'.repeat(9), 3), '&#128512;'.repeat(3), 'whole characters are counted');
 });
 
@@ -226,7 +262,7 @@ test('risk 1: in the built script too, the words of an answer reach the sim only
     page.innerHTML = JSON.parse(sent.params.contentData).header;
     assert.equal(page.querySelectorAll('*').length, 7);
     assert.equal(page.querySelectorAll('img, script, b, [onerror]').length, 0);
-    const clean = nasty.replace(/[\u0000-\u001f\u007f-\u009f\u202e]+/g, ' ').replace(/(?<![\ud800-\udbff])[\udc00-\udfff]|[\ud800-\udbff](?![\udc00-\udfff])/g, '').trim();
+    const clean = nasty.replace(/[\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/(?<![\ud800-\udbff])[\udc00-\udfff]|[\ud800-\udbff](?![\udc00-\udfff])/g, '').trim();
     assert.deepEqual([...page.querySelectorAll('div')].filter((d) => !d.children.length).map((d) => d.textContent), ['', clean, clean]);
   }
 });
@@ -240,10 +276,10 @@ test('risk 2: another program on wayPoint\'s port gets nothing into the call but
   const wrong = [undefined, null, '', 'x', '[]', 'null', '1', '"v"', '{', '{"cards":[]}', '{"v":1}', JSON.stringify({ v: 2, cards: [card(1)] }), JSON.stringify({ v: '1', cards: [card(1)] }),
     { v: 1, cards: { length: 1, 0: card(1) } }, list(card(1), card(2), card(3), card(4)), list(card(1), card(1)), list(null), list([]), list('x'),
     ...[1.5, '1', null, -0.1, 1e30, '__proto__', undefined].map((id) => list(card(id))),
-    ...['', 'atcahead', 'ATC', 'constructor', '__proto__', 'toString', ['atcAhead'], null, 1, undefined, '<b>'].map((look) => list(card(1, { look }))),
+    ...[['atcAhead'], null, 1, undefined, {}, true].map((look) => list(card(1, { look }))),
     ...[null, 1, ['x'], { toString: 'x' }, undefined].flatMap((x) => [list(card(1, { title: x })), list(card(1, { text: x }))]),
     // One wrong card spoils the answer, so nothing half right is shown.
-    list(card(1), card(2, { look: 'x' })), `${' '.repeat(20001)}${JSON.stringify(list(card(1)))}`];
+    list(card(1), card(2, { look: 1 })), `${' '.repeat(20001)}${JSON.stringify(list(card(1)))}`];
   for (const is of wrong) assert.equal(cardsOf(typeof is === 'object' && is ? JSON.stringify(is) : is), null, JSON.stringify(is)?.slice(0, 90));
   const t = await app();
   t.calls();

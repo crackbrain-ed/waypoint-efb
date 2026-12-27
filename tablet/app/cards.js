@@ -1,7 +1,7 @@
 // The cards over the cockpit: once a second wayPoint is asked which ones are to be on the screen now. New ones are shown, the others are
 // taken away. Showing a card and taking it away are the only two calls to the sim. No word of a card goes into the console.
 
-/** Every look wayPoint may name: its icon, from design-system/line/icons, and its colour. Another word than these spoils the whole answer, so a new one needs a new `v`. */
+/** Every look wayPoint may name: its icon, from design-system/line/icons, and its colour. Another word than these is drawn as `test`, plain. */
 export const LOOKS = {
   atcMessage: ['headset', 'blue'],
   atcAhead: ['radio-tower', 'blue'],
@@ -36,7 +36,8 @@ const MOST = 3, LOST = 3, TITLE = 60, TEXT = 200, LONGEST = 20000;
  * and spaces stay, and never the first one, which could begin a word the sim looks up.
  */
 export function harmless(text, most) {
-  const plain = text.slice(0, LONGEST).replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]+/g, ' ').trim();
+  // Marks nobody sees, and those that turn the direction of writing, could make a text read as another one.
+  const plain = text.slice(0, LONGEST).replace(/[\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').trim();
   // Whole characters. Half of one is left out.
   return Array.from(plain).filter((c) => c.length > 1 || !/[\ud800-\udfff]/.test(c)).slice(0, most)
     .map((c, i) => (i > 0 && /[A-Za-z0-9 ]/.test(c) ? c : `&#${c.codePointAt(0)};`)).join('');
@@ -68,10 +69,9 @@ export function cardsOf(answer) {
   let said;
   try { said = JSON.parse(answer); } catch (e) { return null; }
   if (!said || said.v !== 1 || !Array.isArray(said.cards) || said.cards.length > MOST) return null;
-  const right = (c) => !!c && Number.isSafeInteger(c.id) && typeof c.look === 'string' && Object.prototype.hasOwnProperty.call(LOOKS, c.look)
-    && typeof c.title === 'string' && typeof c.text === 'string';
+  const right = (c) => !!c && Number.isSafeInteger(c.id) && typeof c.look === 'string' && typeof c.title === 'string' && typeof c.text === 'string';
   if (!said.cards.every(right) || new Set(said.cards.map((c) => c.id)).size !== said.cards.length) return null;
-  return said.cards.map(({ id, look, title, text }) => ({ id, look, title, text }));
+  return said.cards.map(({ id, look, title, text }) => ({ id, look: Object.prototype.hasOwnProperty.call(LOOKS, look) ? look : 'test', title, text }));
 }
 
 export class Cards {
@@ -86,7 +86,7 @@ export class Cards {
     this.last = -1;
     this.asked = 0;
     this.read = 0;
-    this.open = [];
+    this.hanging = 0;
   }
 
   /** From the start of the flight, with the tablet closed too. */
@@ -102,7 +102,6 @@ export class Cards {
     if (this.timer === null) return;
     this.end(this.timer);
     this.timer = null;
-    this.open = [];
     this.takeAll();
   }
 
@@ -113,14 +112,13 @@ export class Cards {
     // Each question tells wayPoint that a card can be shown. Where the sim has no way to show one, none is asked, no card is left, and Windows takes over.
     if (!this.able()) { this.takeAll(); return; }
     const number = ++this.asked, { timer } = this;
-    // The browser keeps few connections to one address, and the page's frame needs them too: at most three questions hang at once.
-    // One that hangs for half a minute is given up.
-    this.open = this.open.filter((n) => number - n < 30);
-    if (this.open.length >= LOST) return;
-    this.open.push(number);
+    // The browser keeps few connections to one address, and the page's frame needs them too: while three hang, none
+    // is asked. One can't be ended from here, so its place is free only when it is answered or fails, as it does when wayPoint wakes or closes.
+    if (this.hanging >= LOST) return;
+    this.hanging++;
     const done = (answer) => {
+      this.hanging--;
       if (this.timer !== timer) return;
-      this.open = this.open.filter((n) => n !== number);
       const cards = cardsOf(answer);
       // A late answer to an older question says nothing about now.
       if (cards && number > this.read) {
