@@ -9,6 +9,7 @@ Bypassed
 Cancel
 Cancelling
 Card
+Clear
 Community
 Complete
 Connecting
@@ -181,6 +182,7 @@ been
 before
 began
 begin
+begins
 begun
 being
 belongs
@@ -784,6 +786,7 @@ out
 outside
 over
 own
+owner
 package
 packages
 page
@@ -843,6 +846,7 @@ prefiles
 prefilled
 prefix
 prepare
+prerelease
 press
 pressed
 presses
@@ -858,6 +862,8 @@ program
 program's
 programs
 progress
+project
+projects
 proven
 provider
 public

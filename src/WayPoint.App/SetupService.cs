@@ -40,9 +40,11 @@ public sealed record WindowSetup(bool OnTop, bool KeepAwake, bool CloseToTray, b
 /// <summary>The setting "Tell me about newer versions of my apps", and the list wayPoint has.</summary>
 /// <param name="Made">The day the list was made, in UTC; null while there is none.</param>
 /// <param name="TooOld">It is too old to be used.</param>
+/// <param name="Projects">GitHub is asked about at least one project the pilot named; never which.</param>
 public sealed record AppVersionsSetup(bool On,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DateOnly? Made = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool TooOld = false);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool TooOld = false,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Projects = false);
 
 /// <summary>The setting "Wallpaper" and the pilot's own pictures, oldest first.</summary>
 /// <param name="Picture">Null for none, and when it names an own picture whose files are gone.</param>
@@ -189,6 +191,10 @@ public sealed class SetupService
     /// </summary>
     public bool TellsVersions => _loaded && Settings.AppVersions;
 
+    /// <summary>The projects the pilot named, by the app's id: read from the settings each time.</summary>
+    public IReadOnlyList<(string App, WayPoint.Core.Apps.AppProject Project)> Projects =>
+        [.. (Settings.Apps ?? []).Select(a => (a.Id, Project: WayPoint.Core.Apps.AppProject.Of(a, Programs.Known))).Where(a => a.Project is not null).Select(a => (a.Id, a.Project!))];
+
     /// <summary>Where wayPoint's companion of the client stands, as last looked. A run that installs nothing says ready.</summary>
     public CompanionState Plugin { get; set; }
 
@@ -315,7 +321,7 @@ public sealed class SetupService
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.Planner?.Value, Member = s.Member?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
             Client = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
             Window = new(s.KeepOnTop, s.KeepAwake, s.CloseToTray, s.StartWithWindows),
-            AppVersions = VersionList?.Invoke() is { } list ? new(s.AppVersions, list.Made, list.TooOld) : new(s.AppVersions),
+            AppVersions = VersionList?.Invoke() is { } list ? new(s.AppVersions, list.Made, list.TooOld, Projects.Count > 0) : new(s.AppVersions, Projects: Projects.Count > 0),
             CallMe = s.CallMe,
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),

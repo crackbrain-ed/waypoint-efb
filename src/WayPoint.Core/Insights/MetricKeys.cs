@@ -1,8 +1,8 @@
 namespace WayPoint.Core.Insights;
 
 /// <summary>
-/// The names of a flight's values that are counted over many flights and that <see cref="FlightMetrics"/> does not
-/// work out yet, or only as "can't tell". A flight without the value counts as one that can't be told.
+/// The names of a flight's values that are counted over many flights. <see cref="FlightMetrics"/> does not work out
+/// all of them yet. A flight without the value counts as one that can't be told.
 /// </summary>
 public static class MetricKeys
 {
@@ -20,4 +20,6 @@ public static class MetricKeys
     public const string LandingSunHeight = "landing.sunHeight";
     /// <summary>The indicated speed at the wheel contact, in knots.</summary>
     public const string LandingSpeed = "landing.speed";
+    /// <summary>Minutes flown level on the way down: <see cref="LevelInDescent"/>.</summary>
+    public const string DescentLevel = "descent.level";
 }

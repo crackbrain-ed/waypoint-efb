@@ -64,6 +64,12 @@
       "confidence": "cantTell",
       "reason": "noTouchdown"
     },
+    "landing.speed": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
     "landing.runway": {
       "value": null,
       "unit": "code",
@@ -273,6 +279,12 @@
       "unit": "min",
       "confidence": "cantTell",
       "reason": "noPlan"
+    },
+    "descent.level": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
     },
     "flight.level": {
       "value": null,

@@ -57,7 +57,7 @@ public sealed class PinnedListsTests
             "https://data.vatsim.net/v3/vatsim-data.json", "https://data.vatsim.net/v3/afv-atis-data.json", "https://api.vatsim.net/v2/members/1/flightplans",
             "https://my.vatsim.net/api/v2/events/latest", "https://auth.vatsim.net/", "https://fr24api.flightradar24.com/api/usage",
             "https://api.adsb.lol/v2/callsign/WPT101", "https://aviationweather.gov/api/data/taf", $"https://{PinnedRun.Site}/",
-            WayPoint.Core.Updates.LatestFile.Address.AbsoluteUri, WayPoint.Core.Updates.AppVersionsFile.Address.AbsoluteUri, "https://github.com/", "https://release-assets.githubusercontent.com/file",
+            WayPoint.Core.Updates.LatestFile.Address.AbsoluteUri, WayPoint.Core.Updates.AppVersionsFile.Address.AbsoluteUri, "https://api.github.com/repos/example/tool/releases/latest", "https://api.github.com/", "https://github.com/", "https://release-assets.githubusercontent.com/file",
             "https://objects.githubusercontent.com/file", "https://identity.api.navigraph.com/", "https://example.com/",
         ];
         PinnedFile.Check("outside-limits", new JsonObject

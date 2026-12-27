@@ -70,6 +70,7 @@ public static class FlightMetrics
         Landing("g", "g", touchdown?.PeakG);
         Landing("windFrom", "°", touchdown?.WindFromDeg, Reasons.NoWind);
         Landing("windSpeed", "kt", touchdown?.WindSpeedKt, Reasons.NoWind);
+        Landing("speed", "kt", final?.ContactSpeedKt);
 
         var (runway, noRunway) = touchdown is null ? (null, noTouchdown) : RunwayMatch.Of(rows, timeline, touchdown, runways ?? RunwayDirectory.Empty);
         var noPlace = runway?.NoPlace ?? Reasons.NotRecorded;
@@ -138,6 +139,10 @@ public static class FlightMetrics
         Flight("topOfClimbPlan", "min", Plan, Confidence.Planned, PlanTop("TOC"), noTimes);
         Flight("topOfDescent", "min", Track, Confidence.Computed, Minutes(view.TakeOffAt, figures.TopOfDescentAt(flight.Stages)), noTops);
         Flight("topOfDescentPlan", "min", Plan, Confidence.Planned, PlanTop("TOD"), noTimes);
+        var (level, noLevel) = touchdown is null ? (null, noTouchdown) : LevelInDescent.Of(rows, timeline, view.TakeOffAt, figures.TopOfDescentAt(flight.Stages),
+            figures.FlownLevelFt(flight.Stages), final?.Points.LastOrDefault()?.Row,
+            abandoned.Count == 0 ? null : abandoned[0].Climb.At ?? abandoned[0].Climb.NoticedAt);
+        Add(MetricKeys.DescentLevel, "min", Track, Confidence.Computed, level, noLevel ?? Reasons.NotRecorded, null);
 
         Flight("level", "ft", Track, Confidence.Computed, figures.FlownLevelFt(flight.Stages), Reasons.NoTops);
         var highest = plan?.Fixes.Max(f => f.AltitudeFt);

@@ -55,7 +55,7 @@ public sealed class PinnedFlightFileTests
         var clock = new ManualClock();
         clock.Advance(TimeSpan.FromDays(400));
         // Everything else in the data folder carries the marker.
-        var app = new PilotApp("own", "Example Tool", $@"C:\ExampleApps\{Marker}.exe", Marker, true, AppMoment.BeforeSim, true, $"--key {Marker}");
+        var app = new PilotApp("own", "Example Tool", $@"C:\ExampleApps\{Marker}.exe", Marker, true, AppMoment.BeforeSim, true, $"--key {Marker}", $"example/{Marker}");
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(PinnedRun.Everything with { Apps = [app], Planner = PlannerId.Parse(Marker) }));
         Assert.True(RealSources.Slot(folder.Path, new FakeProtector(), _ => { }).Save(SecretKey.Parse(Marker + Marker)!));
         Assert.True(ReportKeeperFile.For(Support.BuiltIns(), folder.Path, _ => { })!.Save(new(Marker, "WPT101", true)));
