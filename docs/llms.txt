@@ -1,0 +1,20 @@
+# wayPoint EFB
+
+> A free, open source electronic flight bag (EFB) for Microsoft Flight Simulator 2024, for Windows 10 and 11. The pilot picks a flight and presses Dispatch. wayPoint books it on vAMSYS, makes the plan in SimBrief, files it on VATSIM, starts the sim and the pilot's programs in order and connects vPilot.
+
+It is for people who fly for a virtual airline on vAMSYS, on VATSIM or offline. Booking works with vAMSYS airlines only. The rest works for everyone, also without an airline.
+
+- Before the flight: booking, plan, filing, programs in order. The pilot chooses in Flows which steps wayPoint does.
+- In the air: the frequency to call and who is likely next, runway, weather, turbulence, top of descent. Step away takes the pilot off VATSIM in cruise and calls them back.
+- After landing: G, landing rate, a debrief with one thing to try, a logbook. On an airline flight it completes the flight in Pegasus and sends the report.
+- Where: a window on the PC, a phone or tablet on the same Wi-Fi, the tablet and the toolbar inside MSFS 2024.
+- Works with vAMSYS, SimBrief, VATSIM, vPilot, Pegasus, Active Sky, GSX and Any2GSX. Other programs can be added.
+- It never writes into the aircraft or the running sim. There is no account and no tracking.
+- vAMSYS's rules ban unauthorised automated access, and wayPoint has no approval from vAMSYS, so an account could be affected. Booking and sending the report are on at first; both can be switched off in Flows. wayPoint is not connected with vAMSYS, VATSIM, SimBrief or Microsoft.
+- It is for MSFS 2024 only, and it has no charts or performance calculator of its own: charts open in Navigraph.
+
+## Links
+
+- [Website](https://waypoint-efb.app/)
+- [Download for Windows](https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe)
+- [Source code, MIT licence](https://github.com/crackbrain-ed/waypoint-efb)
