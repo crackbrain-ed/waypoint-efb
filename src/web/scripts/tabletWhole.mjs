@@ -1,7 +1,8 @@
 // The whole way into the MSFS tablet, at the desk: the built packages on stand-ins for the tablet and for a panel of the
 // toolbar, each in a headless Edge of its own without the functions of the tablet's browser, and both on one running wayPoint.
 // Both draw and follow the example flight, a field holds the sim's keyboard once and gives it back once, each asks for the
-// PIN itself, and wayPoint stopped and started again is seen without a press. It is Edge, not the tablet's browser.
+// PIN itself, "Send a test" of Settings comes as a card and goes again, and wayPoint stopped and started again is seen without a press.
+// It is Edge, not the tablet's browser.
 //
 //   npm run test:tablet-whole
 //
@@ -71,6 +72,9 @@ const SIM = {
   '/words': "<script>for (const w of ['field', 'nofield']) parent.postMessage(w, '*');</script>",
   '/tablet': `<!DOCTYPE html><head><style>html, body { margin: 0; height: 100%; }</style></head><body><script>${RECORD}
     window.msfssdk = (${msfssdk})(document);
+    // The sim's way to its cards. Its pages name their own Origin, which no browser lets a page do: this server asks in their name.
+    window.shown = []; window.RegisterViewListener = () => ({ triggerToAllSubscribers: (...call) => { shown.push(call); } }); window.PopUp = { NotiticationParams: class {} };
+    window.own = window.fetch.bind(window); window.fetch = (address, ...more) => own(address === '${url}tablet/cards?v=1' ? '/cards' : address, ...more);
     (${installed})(window, () => new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '${APP}', onload: ok, onerror: fail }))))
       .then(({ view }) => { window.show = () => { view.onOpen(); view.onResume(); }; window.away = () => { view.onPause(); view.onClose(); }; window.calls = sim.splice(0); });</script></body>`,
   '/JS/coherent.js': RECORD,
@@ -94,6 +98,10 @@ const STRANGER = `<!DOCTYPE html><script>
 const KINDS = { js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', html: 'text/html' };
 server = createServer((request, answer) => {
   const { pathname } = new URL(request.url, 'http://x');
+  if (pathname === '/cards') {
+    fetch(`${url}tablet/cards?v=1`, { headers: { Origin: 'coui://html_ui' } }).then(async (r) => answer.writeHead(r.status, { 'Content-Type': 'application/json' }).end(await r.text())).catch(() => answer.writeHead(502).end());
+    return;
+  }
   const kind = KINDS[pathname.split('.')[1]] ?? 'text/html';
   const root = roots.find((r) => filesOf(r).includes(pathname.slice(1).replaceAll('/', join('/'))));
   if (SIM[pathname] === undefined && !root) { answer.writeHead(pathname.startsWith('/html_ui/') ? 404 : 200, { 'Content-Type': kind }).end(); return; }
@@ -165,7 +173,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   const asks = await tablet.page.evaluate(`(async () => {
     const said = [];
     await fetch('${url}api/state').then((r) => said.push('read the state'), () => {});
-    await fetch('${url}tablet/cards?v=1').then((r) => said.push('read the cards'), () => {});
+    await own('${url}tablet/cards?v=1').then((r) => said.push('read the cards'), () => {});
     await fetch('${url}api/settings/pin', { method: 'POST', mode: 'no-cors', body: '{"pin":"${PIN}"}' }).catch(() => {});
     await new Promise((ok) => { const w = new WebSocket('${url.replace('http', 'ws')}ws'); w.onopen = () => { said.push('has a live connection'); ok(); }; w.onerror = ok; });
     return said;
@@ -175,12 +183,27 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   if (sims.status !== 403) asks.push(`a call with the sim's address was answered ${sims.status}`);
   const here = await fetch(`${url}tablet/here`, { headers: { Origin: 'coui://html_ui' } });
   if (here.status !== 204 || [...here.headers.keys()].some((h) => h.startsWith('access-control'))) asks.push(`"here" answers ${here.status}, ${[...here.headers.keys()]}`);
-  // The cards: the sim's own Origin alone reads them, and the app takes the answer for one. The example run sends no card.
+  // The cards: the sim's own Origin alone reads them, and the app takes the answer for one. The example run sends none by itself.
   const cards = await fetch(`${url}tablet/cards?v=1`, { headers: { Origin: 'coui://html_ui' } }), list = cardsOf(await cards.text());
   if (cards.status !== 200 || cards.headers.get('access-control-allow-origin') !== 'coui://html_ui' || !same(list, [])) asks.push(`the app's question for its cards is answered ${cards.status}, ${JSON.stringify(list)}`);
   const foreign = await fetch(`${url}tablet/cards?v=1`, { headers: { Origin: outer } });
   if (foreign.status !== 403 || foreign.headers.has('access-control-allow-origin')) asks.push(`another page's question for the cards is answered ${foreign.status}`);
   say(!asks.length, 'the page around the frame reads nothing, changes nothing and gets no live connection', asks);
+
+  // --- "Send a test": from the button's route through the deck and the app's question to the sim's call, and away again.
+  {
+    const cardsIn = async () => (await tablet.page.evaluate('shown')).map(([call, a, , id]) => (call === 'SendNewNotification' ? { show: a.id, card: JSON.parse(a.params.contentData).header } : { hide: id }));
+    const send = async () => { const r = await post('api/setup/notifications/test'); return [r.status, await r.json()]; };
+    // Nothing chosen is Automatic: Windows, and MSFS too once a card is possible. The app asks from the start of the page.
+    const answered = [];
+    const both = await wait(async () => { const [status, went] = await send(); answered.push(status, went); return status === 200 && went.sim ? went : sleep(5100); }, 40000);
+    const shown = (await cardsIn()).filter((c) => c.show);
+    say(same(both, { windows: true, sim: true, windowsOff: false }) && shown.length === 1 && shown[0].card.includes('est from wayPoint') && shown[0].card.includes('his is how a notification looks here'), '"Send a test" is a card in the sim, and the answer says so', [JSON.stringify(answered), JSON.stringify(shown)]);
+    const again = await send();
+    say(again[0] === 409 && (await cardsIn()).filter((c) => c.show).length === 1, 'pressed again at once, no second one comes', [JSON.stringify(again)]);
+    const gone = await wait(async () => { const all = await cardsIn(), at = all.findIndex((c) => c.show); return all.slice(at + 1).some((c) => c.hide === all[at].show); }, 14000);
+    say(!!gone, 'and the card is taken away after its 10 seconds', [JSON.stringify(await cardsIn())]);
+  }
 
   // --- Both follow the flight: the same stages, in the same order, never two seconds apart.
   {

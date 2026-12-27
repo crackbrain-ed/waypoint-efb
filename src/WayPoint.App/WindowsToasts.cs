@@ -28,17 +28,19 @@ internal sealed class WindowsToasts : IToastSender
     private readonly ActivatedHandler _handler;
     private readonly Func<IntPtr> _find;
     private readonly Func<IntPtr, Toast, IntPtr> _send;
+    private readonly Func<IntPtr, int> _setting;
     private IntPtr _notifier;
     private bool _broken;
 
     /// <param name="pressed">Gets the arguments of what was pressed, on a thread of Windows'.</param>
     /// <param name="find">Windows' notifier; a test has its own.</param>
     /// <param name="send">Shows one through it, and gives the notification.</param>
-    public WindowsToasts(Action<string> pressed, Action<string> log, Func<IntPtr>? find = null, Func<IntPtr, Toast, IntPtr>? send = null)
+    /// <param name="setting">Reads from it what Windows' settings say; 0 is on.</param>
+    public WindowsToasts(Action<string> pressed, Action<string> log, Func<IntPtr>? find = null, Func<IntPtr, Toast, IntPtr>? send = null, Func<IntPtr, int>? setting = null)
     {
         _log = log;
         _handler = new ActivatedHandler(pressed, log);
-        (_find, _send) = (find ?? Notifier, send ?? Send);
+        (_find, _send, _setting) = (find ?? Notifier, send ?? Send, setting ?? Setting);
     }
 
     /// <summary>Erase everything: wayPoint's own key under HKCU goes; the next start writes it anew.</summary>
@@ -126,6 +128,27 @@ internal sealed class WindowsToasts : IToastSender
                 return false;
             }
         }
+    }
+
+    /// <summary>Only read. A refusal here says nothing of the next notification.</summary>
+    public bool? Shows()
+    {
+        lock (_gate)
+        {
+            if (_broken) return null;
+            try
+            {
+                _ = RoInitialize(1);
+                return _setting(_find()) switch { 0 => true, 1 or 2 or 3 or 4 => false, _ => null };
+            }
+            catch (Exception e) when (Refusal(e)) { return null; }
+        }
+    }
+
+    private static int Setting(IntPtr notifier)
+    {
+        Check(((IToastNotifier)Marshal.GetObjectForIUnknown(notifier)).GetSetting(out var setting));
+        return setting;
     }
 
     private IntPtr Send(IntPtr notifier, Toast toast)
@@ -270,6 +293,7 @@ internal sealed class WindowsToasts : IToastSender
         void GetIids(); void GetRuntimeClassName(); void GetTrustLevel();
         [PreserveSig] int Show(IntPtr notification);
         [PreserveSig] int Hide(IntPtr notification);
+        [PreserveSig] int GetSetting(out int setting);
     }
 
     [ComImport, Guid("04124B20-82C6-4229-B109-FD9ED4662B53"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

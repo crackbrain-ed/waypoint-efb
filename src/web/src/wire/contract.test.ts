@@ -221,6 +221,8 @@ const typed: [name: string, page: string[], file: string][] = [
   ['JumpseatAt', pageUnion('JumpseatAt'), 'Booking/JumpseatSteps.cs'],
   ['ListsAt', pageUnion('ListsAt'), 'Booking/AirlineLists.cs'],
   ['AirlineSwitchAt', pageUnion('AirlineSwitchAt'), 'Booking/AirlineIdentity.cs'],
+  ['NotifyWhere', pageUnion('NotifyWhere'), 'Notifications/Places.cs'],
+  ['SimPlace', texts(/interface NotifySim \{ state: ([^;}]*);/.exec(file('src/web/src/answer.ts'))?.[1]), 'Notifications/Places.cs'],
   ['SessionState', pageUnion('SessionState'), 'Pages/SessionState.cs'],
 ];
 

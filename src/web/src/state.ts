@@ -606,6 +606,9 @@ export interface RealAccount {
   fr24Last30Days: number | null; usageReadAt: string | null; source: 'fr24' | 'adsblol';
 }
 
+/** MSFS in front and a card can be shown: there, else in Windows; or always one of them, or both. */
+export type NotifyWhere = 'automatic' | 'windows' | 'sim' | 'both';
+
 export interface SetupView extends SetupBrief {
   /** The Flightradar24 account; absent where nothing reports it. */
   realWorld?: RealAccount;
@@ -618,7 +621,8 @@ export interface SetupView extends SetupBrief {
   notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
     /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean;
-    /** Absent from a core before 1.0.16: on. */ landing?: boolean; topOfDescent?: boolean; arrivalChanged?: boolean; standReady?: boolean };
+    /** Absent from a core before 1.0.16: on. */ landing?: boolean; topOfDescent?: boolean; arrivalChanged?: boolean; standReady?: boolean;
+    /** Where they appear. Absent from a core before 1.0.16: 'automatic'. */ where?: NotifyWhere };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */

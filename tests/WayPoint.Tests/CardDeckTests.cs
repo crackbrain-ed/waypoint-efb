@@ -94,7 +94,7 @@ public sealed class CardDeckTests
         {
             [ToastKind.AtcMessage] = 30, [ToastKind.OffNetwork] = 60, [ToastKind.WrongAltimeter] = null, [ToastKind.AtcAhead] = 15, [ToastKind.AtcOnline] = 10,
             [ToastKind.Countdown] = null, [ToastKind.NeedsYou] = 20, [ToastKind.Away] = 30, [ToastKind.FlightDone] = 20,
-            [ToastKind.Landing] = 20, [ToastKind.TopOfDescent] = 15, [ToastKind.ArrivalChanged] = 20, [ToastKind.StandReady] = 15,
+            [ToastKind.Landing] = 20, [ToastKind.TopOfDescent] = 15, [ToastKind.ArrivalChanged] = 20, [ToastKind.StandReady] = 15, [ToastKind.Test] = 10,
         };
         // Updates and the tray's words are Windows' only.
         Assert.Equal(Enum.GetValues<ToastKind>().Except([ToastKind.Update, ToastKind.Tray]).Order(), stays.Keys.Order());
@@ -240,7 +240,7 @@ public sealed class CardDeckTests
     {
         var program = File.ReadAllText(Path.Combine(BuildOutputTests.Root(), "src", "WayPoint.App", "Program.cs"));
         Assert.Contains("new SimCards(() => hub.Latest.AircraftLoaded, () => !pin.AnyUnlocked, TimeProvider.System)", program);
-        Assert.Contains("SimInFront = Foreground.IsSim, CardPossible = cards.Possible, CardSender = UnseenWindows.Test ? new LoggedCards(log.Write) : cards", program);
+        Assert.Contains("SimInFront = Foreground.IsSim, CardPossible = cards.Possible, CardSender = UnseenWindows.Test ? new LoggedCards(log.Write) : cards, TestCards = cards", program);
     }
 
     // From here with the service that tells, as the program puts them together.
