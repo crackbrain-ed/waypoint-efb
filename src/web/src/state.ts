@@ -1224,11 +1224,11 @@ export interface AirportStats {
   runways: RunwaysThere | null;
   /** The most wind across at a landing there. Null without a landing. */
   across: Most | null;
-  sets?: Sets<'visits' | 'taxiOut.of' | 'stable.stable' | 'stable.judged'> | null;
+  sets?: Sets<'visits' | 'taxiOut.of' | 'runways.counted' | 'runways.of' | 'stable.stable' | 'stable.judged'> | null;
 }
 /** Landings by runway, the most landed on first. `counted`: landings whose runway is known. `sceneryBeside`: how far off its centreline a landing was can't be told; null while a landing that decides it is still to come. */
-export interface RunwaysThere { runways: { runway: string; landings: number; sceneryBeside: boolean | null }[]; counted: number; of: number }
-export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
+export interface RunwaysThere { runways: { runway: string; landings: number; sceneryBeside: boolean | null; sets?: Sets<'landings'> | null }[]; counted: number; of: number }
+export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean; sets?: Sets<'flights'> | null }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
 /** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
 export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
@@ -1265,7 +1265,7 @@ export interface GoalView extends GoalChoice { chosen: boolean; type: string | n
   /** Since the pilot picked it, and in the 20 flights before that. Null for wayPoint's own pick. */
   since: SincePicked | null; sets?: Sets<'misses.missed' | 'misses.judged'> | null }
 export interface Misses { missed: number; judged: number; unjudged: number }
-export interface SincePicked { since: Misses; before: Misses; type: string | null; mixed: boolean; waits: boolean; enough: boolean; words: string }
+export interface SincePicked { since: Misses; before: Misses; type: string | null; mixed: boolean; waits: boolean; enough: boolean; words: string; sets?: Sets<'since.missed' | 'since.judged' | 'before.missed' | 'before.judged'> | null }
 export type MuteTopic = 'slowEarlier' | 'descentLate';
 export interface Coaching {
   version: string; open: boolean; goals: GoalView[]; choices: GoalId[]; bands: Band[];
@@ -1431,7 +1431,7 @@ export interface Chapter {
   year: number; month: number | null; from: string; through: string; flights: number; waiting: number; imported: number; airMinutes: Figure;
   firstLandings: { id: string; date: string; code: string; withWayPoint: boolean; earlierUnknown: boolean }[]; longest: Most; across: Most;
   route: { a: string; b: string; flights: number; asOften: number } | null; routed: number; stable: StableShare; pushbackMinutes: Figure;
-  sets?: Sets<'flights' | 'stable.stable' | 'stable.judged'> | null;
+  sets?: Sets<'flights' | 'route.flights' | 'stable.stable' | 'stable.judged'> | null;
 }
 /** `airMinutes`: January to December. */
 export interface ChapterYear { year: Chapter; airMinutes: Figure[]; touchdowns: { type: string; g: Figure; rate: Figure }[]; noType: number }

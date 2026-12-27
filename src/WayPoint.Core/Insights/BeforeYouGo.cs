@@ -32,6 +32,8 @@ public sealed record RunwayCount(string Runway, int Landings)
 {
     /// <summary>Its scenery does not fit the list: how far off its centreline a landing was can't be told. Null: a landing that decides it is still to come.</summary>
     public bool? SceneryBeside { get; init; }
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
 }
 /// <param name="Runways">The one landed on most first; of two as often, the one of the last landing.</param>
 /// <param name="Counted">Landings whose runway is known, out of <paramref name="Of"/>.</param>
@@ -107,7 +109,7 @@ public static class BeforeYouGo
         var (ways, to) = (new SetWays(own.Rows, new(BookRow.CentrelineTold)), ("to", (string?)next.To));
         var taxi = LogbookQueries.MedianOf(landings.Select(TaxiIn).ToList());
         return new(next.From, next.To, next.Type, been, last,
-            waiting == 0 ? RunwaysOf(landings) : null,
+            waiting == 0 ? RunwaysOf(landings, ways, next.To) : null,
             ready && taxi.Counted >= InsightsRules.AirportLandings ? taxi with { Value = Whole(taxi.Value!.Value) } : null,
             next.TaxiInPlan is >= 0 and var plan && FlightWords.Sane(plan) ? Whole(plan) : null,
             ready && stable.Judged >= InsightsRules.AirportLandings ? stable : null,
@@ -125,14 +127,16 @@ public static class BeforeYouGo
         row.Flight.Metric(MetricKeys.LandingRunway) is { } code && code == Math.Floor(code) && code is >= 10 and <= 363 && code % 10 <= 3
             ? ((int)code / 10).ToString("00", CultureInfo.InvariantCulture) + ((int)code % 10) switch { 1 => "L", 2 => "C", 3 => "R", _ => "" } : null;
 
-    private static RunwaysThere? RunwaysOf(IReadOnlyList<BookRow> landings) =>
-        landings.Count >= InsightsRules.RunwayLandings && Counted(landings) is { Counted: > 0 } counted ? counted : null;
+    private static RunwaysThere? RunwaysOf(IReadOnlyList<BookRow> landings, SetWays ways, string code) =>
+        landings.Count >= InsightsRules.RunwayLandings && Counted(landings, ways, code) is { Counted: > 0 } counted ? counted : null;
 
-    internal static RunwaysThere Counted(IReadOnlyList<BookRow> landings)
+    /// <param name="code">The airport they were at.</param>
+    internal static RunwaysThere Counted(IReadOnlyList<BookRow> landings, SetWays ways, string code)
     {
         var told = landings.Select((r, i) => (Name: RunwayOf(r), At: i, Row: r)).Where(r => r.Name is not null).ToList();
         return new(told.GroupBy(r => r.Name!).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(r => r.At))
-            .Select(g => new RunwayCount(g.Key, g.Count()) { SceneryBeside = g.Any(r => r.Row.Flight.WaitsFor(MetricKeys.LandingCentreline)) ? null : g.Any(r => r.Row.SceneryBeside) }).ToList(), told.Count, landings.Count);
+            .Select(g => new RunwayCount(g.Key, g.Count()) { SceneryBeside = g.Any(r => r.Row.Flight.WaitsFor(MetricKeys.LandingCentreline)) ? null : g.Any(r => r.Row.SceneryBeside),
+                Sets = CountSets.Of(("landings", ways.To(g.Select(r => r.Row), ("to", code), ("rwy", g.Key)))) }).ToList(), told.Count, landings.Count);
     }
 
     private static double? TaxiIn(BookRow row) => row.Flight is { Landed: { } landed, OnBlocks: { } on } && on > landed ? (on - landed).TotalMinutes : null;

@@ -18,6 +18,8 @@ public sealed record SinceView(MissView Since, MissView Before, string? Type, bo
 {
     /// <summary>Flights it counts are still to be read or worked out: the counts are not whole.</summary>
     public bool Waits { get; init; }
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
     /// <summary>Both sides have enough flights. That makes it two counts and still no finding.</summary>
     public bool Enough => !Waits && Since.Judged >= InsightsRules.GroupFlights && Before.Judged >= InsightsRules.GroupFlights;
     /// <summary>It as it is said.</summary>
@@ -145,14 +147,29 @@ public static class FocusGoals
     /// A flight belongs to the side it was started on.
     /// </summary>
     /// <param name="rows">Oldest first.</param>
-    public static SinceView Since(GoalChoice goal, DateTimeOffset picked, IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold)
+    /// <param name="ways">Finds the ways to the flights of its counts. Null: it has none.</param>
+    public static SinceView Since(GoalChoice goal, DateTimeOffset picked, IReadOnlyList<BookRow> rows, Func<BookRow, bool> centrelineTold, SetWays? ways = null)
     {
         var type = goal.Id == Pushback ? null : (rows.LastOrDefault(r => r.Flight.At < picked) ?? rows.FirstOrDefault())?.Aircraft;
         var counted = type is null ? rows : rows.Where(r => r.Aircraft == type).ToList();
-        return new(Misses(goal, counted.Where(r => r.Flight.At >= picked), centrelineTold),
-            Misses(goal, counted.Where(r => r.Flight.At < picked).TakeLast(InsightsRules.Last), centrelineTold),
-            type, counted.Select(r => r.Aircraft).Distinct().Count() > 1)
-            { Waits = !BookRow.Whole(counted, KeysOf(goal.Id)) };
+        var (since, before) = (counted.Where(r => r.Flight.At >= picked).ToList(), counted.Where(r => r.Flight.At < picked).TakeLast(InsightsRules.Last).ToList());
+        var waits = !BookRow.Whole(counted, KeysOf(goal.Id));
+        (string, string?)[] on = type is null ? [] : [("type", type)];
+        var (waySince, wayBefore) = ways is null || waits ? default : (MissWays(ways, goal, since, centrelineTold, [.. on, ("since", FlightSet.Moment(picked))]),
+            MissWays(ways, goal, before, centrelineTold, [.. on, ("before", FlightSet.Moment(picked)), ("last", "20")]));
+        return new(Misses(goal, since, centrelineTold), Misses(goal, before, centrelineTold), type, counted.Select(r => r.Aircraft).Distinct().Count() > 1)
+        {
+            Waits = waits,
+            Sets = CountSets.Of(("since.missed", waySince.Missed), ("since.judged", waySince.Judged), ("before.missed", wayBefore.Missed), ("before.judged", wayBefore.Judged)),
+        };
+    }
+
+    /// <summary>The ways of a <see cref="MissView"/> over these flights.</summary>
+    private static (string? Missed, string? Judged) MissWays(SetWays ways, GoalChoice goal, IReadOnlyList<BookRow> flights, Func<BookRow, bool> centrelineTold,
+        (string, string?)[] on)
+    {
+        var judged = flights.Select(r => (Row: r, Met: Judge(goal, r, centrelineTold))).Where(j => j.Met is not null).ToList();
+        return (ways.To(judged.Where(j => j.Met == false).Select(j => j.Row), [.. on, ("missed", goal.Id)]), ways.To(judged.Select(j => j.Row), on));
     }
 
     /// <summary>The two counts, over which flights, and that they are no finding. Nothing is credited with a difference.</summary>
@@ -204,10 +221,8 @@ public static class FocusGoals
         var ways = new SetWays(rows, new(centrelineTold, RateOf(chosen, draft)));
         CountSets? Sets(GoalChoice goal, string? type, IReadOnlyList<BookRow> last)
         {
-            (string, string?)[] on = type is null ? [("last", "20")] : [("type", type), ("last", "20")];
-            var judged = last.Select(r => (Row: r, Met: Judge(goal, r, centrelineTold))).Where(j => j.Met is not null).ToList();
-            return CountSets.Of(("misses.missed", ways.To(judged.Where(j => j.Met == false).Select(j => j.Row), [.. on, ("missed", goal.Id)])),
-                ("misses.judged", ways.To(judged.Select(j => j.Row), on)));
+            var way = MissWays(ways, goal, last, centrelineTold, type is null ? [("last", "20")] : [("type", type), ("last", "20")]);
+            return CountSets.Of(("misses.missed", way.Missed), ("misses.judged", way.Judged));
         }
         // The pilot's own goals are counted over all flights, as they always were; a named one on the type it was named for.
         var (pick, waiting) = open && chosen.Count == 0 ? Pick(rows, centrelineTold) : (null, 0);
@@ -240,7 +255,7 @@ public static class FocusGoals
                 Flights = whole ? twenty.Select(r => new GoalFlight(r.Flight.Id, Judge(goal, r, centrelineTold))).ToList() : [],
                 Misses = whole ? Misses(goal, twenty, centrelineTold) : null,
                 Sets = whole ? Sets(goal, type, twenty) : null,
-                Since = chosen.Count > 0 && picked is { } at ? Since(goal, at, rows, centrelineTold) : null,
+                Since = chosen.Count > 0 && picked is { } at ? Since(goal, at, rows, centrelineTold, ways) : null,
             };
         }
         // The place on the runway is known of few flights at first, and of none without a list of runways.
