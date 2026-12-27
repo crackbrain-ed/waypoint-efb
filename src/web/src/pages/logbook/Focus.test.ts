@@ -104,7 +104,7 @@ test('a value just over the aim says so, and one whose gate was not recorded has
 test('what goes with a miss is the core\'s sentence alone, with the goals it speaks of, and no word of a cause', () => {
   const view = focusViews.goal(), with_ = (id: 'stable' | 'descent' | 'touchdown') => focusSay(coached(view, [named(view, id)])).goals[0].lines.join(' ');
   assert.ok(with_('stable').includes(GOES) && with_('descent').includes(GOES) && !with_('touchdown').includes('All others'));
-  // With two types, over which types is said once, and the link under one goal.
+  // With two types every count of misses says that it is over all of them, the core's sentence on it stands once, and the link under one goal.
   const ALL = 'Counted over all your types.', PART = 'Counted over 2 of your 3 types.', times = (text: string, part: string) => text.split(part).length - 1, mixed = `Missed on 2 of 3 flights since you picked it. ${ALL} Too few to call it a change.`;
   for (const over of [ALL, PART, null]) for (const inSince of [false, true]) for (const ids of [['descent'], ['stable'], ['descent', 'stable'], ['stable', 'descent'], ['touchdown', 'descent'], ['stable', 'pushback'], ['touchdown', 'pushback']] as const) {
     const two = focusViews.goal(), linked = !!over && ids.some((id) => id === 'descent' || id === 'stable'), name = `${over}, ${inSince}, ${ids}`;
@@ -112,7 +112,8 @@ test('what goes with a miss is the core\'s sentence alone, with the goals it spe
     two.answers = { ...two.answers, goesWith: over ? { ...two.answers.goesWith!, words: GOES.replace(PART, over) } : null };
     const said = focusSay(coached(two, ids.map((id) => counted(two, { id }, inSince ? { since: since([2, 3], [6, 17], mixed) } : {})))).goals.flatMap((g) => g.lines).join('\n');
     assert.equal(times(said, 'All others:'), linked ? 1 : 0, name);
-    assert.equal(times(said, ALL), linked && over === PART && !inSince ? 0 : 1, name);
+    assert.equal(times(said, ALL), inSince || (linked && over === ALL) ? 1 : 0, name);
+    assert.equal(times(said, ' flights over all your types'), ids.length, name);
     assert.equal(times(said, PART), linked && over === PART ? 1 : 0, name);
     assert.doesNotMatch(said, / {2}|undefined/, name);
   }

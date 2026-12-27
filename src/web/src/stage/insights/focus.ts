@@ -121,7 +121,7 @@ export interface FocusSay {
   change: boolean;
 }
 
-/** The core says it with the same words in a sentence of its own (Together.cs, FocusGoals.cs). */
+/** The core's sentence at what goes with a goal and at what was missed since it was picked (Together.cs, FocusGoals.cs). */
 const ALL_TYPES = 'Counted over all your types.';
 
 /** Beside a goal of the touchdown, so that a soft landing far down the runway is not all that is seen. */
@@ -130,22 +130,22 @@ function placeSay({ values: { point, before } }: PlaceNote): string {
   return `Your last touchdown was about ${formatNumber(Math.abs(point))} ft ${before ? 'before' : 'past'} the threshold.`;
 }
 
-/** "Missed on 12 of 20 flights on the XTWN, 8 of them late." `tail`: over which types, where no other sentence says so. Which side a start of descent was missed on goes by the same flights. */
-function missedSay({ id, type, flights, misses }: GoalView, view: Insights, tail: boolean): string {
+/** "Missed on 12 of 20 flights on the XTWN, 8 of them late." The count says itself over which types it is. Which side a start of descent was missed on goes by the same flights. */
+function missedSay({ id, type, flights, misses }: GoalView, view: Insights): string {
   const { missed, judged } = misses!, at = view.measures.indexOf('descent');
   const late = id === 'descent' ? flights.filter((f) => f.met === false && (view.logbook.find((r) => r.id === f.id)?.measures[at] ?? 0) > 0).length : null;
   const side = late === null || !missed ? '' : missed === 1 ? `, ${late ? 'late' : 'early'}` : late === 0 ? ', all of them early' : `, ${late === missed ? 'all' : late} of them late`;
-  return `Missed on ${missed || 'none'} of ${plural(judged, 'flight')}${type ? ` on the ${type}` : ''}${side}.${tail && !type && view.types.length > 1 ? ` ${ALL_TYPES}` : ''}`;
+  return `Missed on ${missed || 'none'} of ${plural(judged, 'flight')}${type ? ` on the ${type}` : view.types.length > 1 ? ' over all your types' : ''}${side}.`;
 }
 
 /** The goal under which stands what goes with it: the first of the two the core's sentence speaks of. */
 const linkedOf = ({ coaching, answers }: Insights) => (answers.goesWith ? coaching.goals.find((g) => (g.id === 'descent' || g.id === 'stable') && g.misses?.judged)?.id : undefined);
 
 function goalSay(goal: GoalView, view: Insights): GoalSay {
-  const { id, from, to, chosen, misses, since } = goal, { name, q, asks } = goals[id], out = misses?.unjudged ?? 0, under = linkedOf(view);
-  const linked = under === id ? view.answers.goesWith!.words : null, aim = `The aim is ${aimOf(goal)}.`;
+  const { id, from, to, chosen, misses, since } = goal, { name, q, asks } = goals[id], out = misses?.unjudged ?? 0;
+  const linked = linkedOf(view) === id ? view.answers.goesWith!.words : null, aim = `The aim is ${aimOf(goal)}.`;
   const counted = !misses ? [`${COUNTED_ONCE}${view.waiting ? `: ${toGo(view.waiting)}` : ''}.`, aim]
-    : !misses.judged ? [out ? `Not known yet. ${aim}` : `Not enough flights yet. ${aim}`] : [`${missedSay(goal, view, !under)} ${linked ?? aim}`];
+    : !misses.judged ? [out ? `Not known yet. ${aim}` : `Not enough flights yet. ${aim}`] : [`${missedSay(goal, view)} ${linked ?? aim}`];
   return {
     id, name, lines: [...counted, ...(goal.try?.kind === 'place' ? [placeSay(goal.try)] : []), ...(since && misses ? [since.words] : [])],
     quiet: out ? `${plural(out, 'flight')} can't be judged and ${out === 1 ? 'is' : 'are'} not counted.` : null,
@@ -165,7 +165,7 @@ export function focusSay(view: Insights): FocusSay {
   if (!coaching.open) return none(`wayPoint names one thing after 10 flights on one type, or 20 in all. ${soFar(view)}`);
   if (!coaching.goals.length && coaching.waiting) return none(`wayPoint names one thing once your older flights are worked out: ${toGo(coaching.waiting)}. You can already choose one with Change.`);
   if (!coaching.goals.length) return none("wayPoint can't name one yet: in your last flights it found nothing missed 3 times. You can still choose one with Change.");
-  // Over which types stands once, in the first sentence that says it.
+  // The core's sentence stands once, where it is said first.
   let told = false;
   const once = (line: string) => line.split(` ${ALL_TYPES}`).reduce((all, rest) => { const again = told; told = true; return `${all}${again ? '' : ` ${ALL_TYPES}`}${rest}`; });
   return { goals: coaching.goals.map((g) => goalSay(g, view)).map((g) => ({ ...g, lines: g.lines.map(once) })), said: [], change: true };
