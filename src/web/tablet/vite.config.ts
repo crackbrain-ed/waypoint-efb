@@ -48,10 +48,17 @@ const noStartPicture = (): Plugin => ({
   transformIndexHtml: { order: 'pre', handler: withoutStartPicture },
 });
 
+/** What the map of the presses says of each, for who reads it and for the tests. No page reads it, and the tablet reads its whole script before it draws. */
+const TEXT = String.raw`(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`, SAYS = new RegExp(String.raw`\{ on: ${TEXT}, does: ${TEXT}, `, 'g');
+const pressesUnsaid = (): Plugin => ({
+  name: 'presses-unsaid', enforce: 'pre',
+  transform: (code, id) => (/\/wire\/presses\/[\w.]+\.ts$/.test(id) ? { code: code.replace(SAYS, '{ '), map: null } : null),
+});
+
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   base: '/tablet/',
-  plugins: [react(), noStartPicture(), tabletPage()],
+  plugins: [react(), noStartPicture(), pressesUnsaid(), tabletPage()],
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,
