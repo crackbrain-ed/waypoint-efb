@@ -3,9 +3,8 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { FlowContext } from '../../flowView.ts';
-import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, type FlowTold } from '../../stage/flows.ts';
+import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, versionsOut, type FlowTold } from '../../stage/flows.ts';
 import { placeLine } from '../../stage/placeLine.ts';
-import { live } from '../../wire/select.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
@@ -31,7 +30,7 @@ export default function FlowsPage(props: PageProps) {
   const flow = model && flowOf(model), head = flowHead(scenario), flight = openFlight(told);
 
   // The rows say what is out, and they come with the setup: it is read again once that has changed, also by a flight that begins or ends.
-  const versions = JSON.stringify([live.appUpdates(told), !!live.flightId(told)]), seen = useRef(versions);
+  const versions = versionsOut(told), seen = useRef(versions);
   useEffect(() => {
     if (seen.current === versions) return;
     seen.current = versions;

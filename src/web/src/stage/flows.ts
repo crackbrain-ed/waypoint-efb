@@ -122,6 +122,9 @@ export function openFlight(s: Snapshot): string | null {
   return askQueue(s, null, null).current?.title ?? 'A flight is open';
 }
 
+/** What the rows of the apps say of newer versions goes by this: they are read again once it has changed. */
+export const versionsOut = (s: Snapshot) => JSON.stringify([live.appUpdates(s), !!live.flightId(s)]);
+
 const toAccount = (id: string, text: string): RowPress => ({ press: 'plg.toAccount', args: { plugin: id }, text, name: `${text}: ${nameOf(id)}` });
 const toPlugins = (id: string, text: string, name: string): RowPress => ({ press: 'plg.toPlugins', args: { plugin: id }, text, name: `${text}: ${name}` });
 
