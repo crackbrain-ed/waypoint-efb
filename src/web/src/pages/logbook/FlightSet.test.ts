@@ -204,11 +204,16 @@ test('each condition is chosen and taken away by itself, the others stay, and th
   assert.equal(page.all('#set').length, 0);
 });
 
-test('an address with a set that wayPoint does not know says so, and leads to all flights', async () => {
+test('an address with a set that wayPoint does not know says so, and leads to all flights', async (t) => {
+  // East of UTC the last moment of the year 9999 is in the year 10000.
+  const zone = process.env.TZ, last = '253402300799999';
+  process.env.TZ = 'Pacific/Auckland';
+  t.after(() => { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; });
+  assert.equal(new Date(Number(last)).getFullYear(), 10000);
   const huge = '9'.repeat(19), bad: Record<SetKey, string> = {
     type: '%25zz', since: 'abc', before: '-1', last: 'abc', reg: '%25', from: 'abc', to: 'abc', route: 'XEXA', rwy: '99', year: '0', month: '2026-13', day: '2026-13-45', wd: '7', hour: '24', eve: '2', len: 'x', wind: '3', down: 'constructor', app: 'zzz', word: 'zzz', missed: 'zzz',
   };
-  for (const set of ['type=XTWN;flaps=1', 'nothing', 'day=abc', ...Object.entries(bad).flatMap(([key, value]) => [`${key}=${value}`, `${key}=${huge}`])]) {
+  for (const set of ['type=XTWN;flaps=1', 'nothing', 'day=abc', `since=${last}`, `before=${last}`, ...Object.entries(bad).flatMap(([key, value]) => [`${key}=${value}`, `${key}=${huge}`])]) {
     const page = await openAt(`Flights&set=${encodeURIComponent(set)}`, loadInsights('full'), answersFor(loadInsights('full'), {}));
     assert.equal(title(page), "wayPoint can't show these flights", set);
     await press(page, page.find('[data-press="fs.all"]'));

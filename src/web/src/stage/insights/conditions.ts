@@ -14,8 +14,12 @@ export type SetKey = typeof KEYS[number];
 export type Conditions = Partial<Record<SetKey, string>>;
 
 const isDay = (text: string) => { const at = new Date(`${text}T00:00:00Z`); return /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(at.getTime()) && at.toISOString().startsWith(text); };
-/** The last moment a set can name is the end of the year 9999. */
-const isMoment = (text: string) => /^\d{1,15}$/.test(text) && Number(text) <= 253_402_300_799_999;
+/** The day of a moment, by this device's own clock as the pilot reads it. Null where that is no day of a year with four digits. */
+const dayAt = (moment: string) => {
+  const at = new Date(/^\d+$/.test(moment) ? Number(moment) : NaN), day = [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  return isDay(day) ? day : null;
+};
+const isMoment = (text: string) => dayAt(text) !== null;
 const under = (most: number) => (text: string) => /^\d{1,2}$/.test(text) && Number(text) < most;
 const isFixed = (key: keyof typeof fixed) => (text: string) => Object.keys(fixed[key]).includes(text);
 /** What can be said in words. Whether there is such a flight, type or place is the core's to say. */
@@ -48,8 +52,6 @@ export const withOne = (conditions: Conditions, key: SetKey, value: string | nul
 export const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const clock = (hour: number) => `${String(hour % 24).padStart(2, '0')}:00`;
-/** The day of a moment, by this device's own clock as the pilot reads it. */
-const dayAt = (moment: string, today: string) => { const at = new Date(Number(moment)); return dayText([at.getFullYear(), at.getMonth() + 1, at.getDate()].map((n) => String(n).padStart(2, '0')).join('-'), today); };
 
 /** What can be chosen of the four conditions that have fixed values: in its list, and in a sentence. */
 export const fixed: Record<'app' | 'down' | 'word' | 'wind', Record<string, readonly [text: string, said: string]>> = {
@@ -68,8 +70,8 @@ export const typeName = ({ types }: Pick<Insights, 'types'>, key: string) => typ
 function saidOf(key: SetKey, value: string, view: Pick<Insights, 'types' | 'today'>): string {
   switch (key) {
     case 'type': return typeName(view, value);
-    case 'since': return `since ${dayAt(value, view.today)}`;
-    case 'before': return `before ${dayAt(value, view.today)}`;
+    case 'since': return `since ${dayText(dayAt(value)!, view.today)}`;
+    case 'before': return `before ${dayText(dayAt(value)!, view.today)}`;
     case 'last': return `the last ${value}`;
     case 'reg': return value;
     case 'from': return `from ${value}`;
