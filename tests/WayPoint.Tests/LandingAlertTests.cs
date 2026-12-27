@@ -21,7 +21,7 @@ public sealed class LandingAlertTests : IDisposable
     private sealed record Told(string Id, FlightAlert? Alert, Snapshot? First, List<Toast> Windows, DateTimeOffset? FiguresAt, DateTimeOffset? TaxiInAt, DateTimeOffset? SlowAt);
 
     /// <summary>The recorded example flown to its end, with a look for notifications after each sample.</summary>
-    private static Told Fly(Rig rig, Func<SimSample, SimSample> change, NotificationSettings? on = null)
+    private static Told Fly(Rig rig, Func<SimSample, SimSample> change, NotificationSettings? on = null, FlightAlert? other = null)
     {
         var rules = new ToastRules();
         var windows = new List<Toast>();
@@ -36,6 +36,7 @@ public sealed class LandingAlertTests : IDisposable
             if (now.Flight?.Figures.Touchdown is not null) figures ??= signal.At;
             if (now.Stage.Id == S.TaxiIn)
             {
+                if (taxiIn is null && other is not null) rig.Session.Alerts.Raise(other);
                 taxiIn ??= signal.At;
                 if (signal is SimSampled { Sample.GroundSpeedKt: < 40 }) slow ??= signal.At;
             }
@@ -56,7 +57,7 @@ public sealed class LandingAlertTests : IDisposable
     public void A_recorded_landing_is_told_once_in_taxi_in_with_the_g_of_the_debrief()
     {
         using var rig = new Rig(_folder, quick: true);
-        var told = Fly(rig, Peak(1.34));
+        var told = Fly(rig, Peak(1.34), other: new("other", ToastKind.AtcOnline, "Title", "Body", At(0)));
         Assert.Equal(("Your landing", "Landing rate 150 ft/min, 1.3 G."), (told.Alert!.Title, told.Alert.Body));
         var (_, debrief) = rig.Session.Debrief(told.Id, At(3000));
         var g = debrief!.Figures.Touchdown!.G!.Value;
@@ -65,8 +66,10 @@ public sealed class LandingAlertTests : IDisposable
         // The figures are there with the first sample of taxi in, long before the landing is told.
         Assert.Equal(told.TaxiInAt, told.FiguresAt);
         Assert.Equal(told.SlowAt!.Value.AddSeconds(5), told.Alert.At);
-        // Everything else is still held back there.
+        // One that is not loud, raised as the taxi in began, is still held back there, and told on the stand.
         Assert.Equal((S.TaxiIn, true), (told.First!.Stage.Id, told.First.Flight!.Quiet));
+        Assert.Equal([ToastKind.Landing], told.First.Flight.Alerts!.Select(a => a.Kind));
+        Assert.Equal([ToastKind.AtcOnline, ToastKind.Landing], rig.Session.Snapshot(At(3000)).Flight!.Alerts!.Select(a => a.Kind));
         var windows = Assert.Single(told.Windows);
         Assert.Equal((told.Alert.Title, told.Alert.Body), (windows.Title, windows.Body));
     }
