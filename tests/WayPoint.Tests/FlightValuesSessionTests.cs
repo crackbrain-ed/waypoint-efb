@@ -301,6 +301,28 @@ public sealed class FlightValuesSessionTests : IDisposable
         Assert.Equal("X-EXMP", Values().Registration.Value);
     }
 
+    /// <summary>For the cards in the sim: with or without a flight of wayPoint's.</summary>
+    [Fact]
+    public void An_aircraft_is_loaded_neither_in_the_main_menu_nor_while_the_sim_loads_a_flight()
+    {
+        bool Loaded() => _session.Snapshot(At(_t)).AircraftLoaded;
+        Assert.False(Loaded());
+        Connect();
+        _session.Handle(new SimFlightLoaded(At(_t), true, false));
+        Feed(First, 3);
+        Assert.False(Loaded());
+        _session.Handle(new SimFlightLoaded(At(_t), false, false));
+        // Where the sim puts the aircraft while it loads.
+        Feed(First with { Latitude = 0, Longitude = 90, GroundSpeedKt = 0 }, 3);
+        Assert.False(Loaded());
+        Feed(First, 3);
+        Assert.True(Loaded());
+        StartFly();
+        Assert.True(Loaded());
+        _session.Handle(new SimFlightLoaded(At(_t), true, false));
+        Assert.False(Loaded());
+    }
+
     [Fact]
     public void The_main_menu_gives_none()
     {
