@@ -55,11 +55,13 @@ public sealed record LogbookFlight
     public bool PlanGivenUp { get; init; }
     /// <summary>Nothing that is worked out of it is kept yet.</summary>
     public bool NotWorkedOut { get; init; }
-    /// <summary>
-    /// Its values are still to come: there are none, they are of a method before this one's, or its plan is being read. What such a
-    /// flight says of itself stands; in a count or a middle it is never put beside the others.
-    /// </summary>
+    /// <summary>Some of its values are still to come: there are none, they are of a method before this one's, or its plan is being read.</summary>
     public bool Waits => NotWorkedOut || (PlanUnread && !PlanGivenUp) || Metrics.Any(m => m.Method != FlightMetrics.Method);
+    /// <summary>One of these is still to come. A value of a method before this one's is there when <see cref="MetricMethods"/> says it stands.</summary>
+    public bool WaitsFor(params IReadOnlyList<string> keys) => keys.Count > 0 && (NotWorkedOut || (PlanUnread && !PlanGivenUp)
+        || (Metrics.FirstOrDefault(m => m.Method != FlightMetrics.Method) is not null && keys.Any(StillToCome)));
+    private bool StillToCome(string key) =>
+        Metrics.FirstOrDefault(m => m.Key == key) is { } held ? !MetricMethods.Stands(held.Method, key) : MetricMethods.Has(key);
     /// <summary>The plugins it was flown with.</summary>
     public FlightPlugins On { get; init; } = FlightPlugins.None;
     public IReadOnlyList<Metric> Metrics { get; init; } = [];
@@ -143,14 +145,14 @@ public sealed record BookRow(LogbookFlight Flight)
     public DateTime Local { get; init; }
     /// <summary>Flights of the book that are still to be read. They are in no row, and nobody knows what they hold.</summary>
     public int Unread { get; init; }
-    /// <summary>The row as it counts with others: one that waits has no values.</summary>
-    public BookRow Counted => !Flight.Waits ? this : this with
-    {
-        Flight = Flight with { Metrics = [], Gates = [], NotWorkedOut = true },
-        Landing = new("landing", "none", null, 0, 0, []), Score = new("flight", "none", null, 0, 0, []),
-    };
-    /// <summary>Each of these flights has its values and none is still to be read. Only then something may be said of all of them.</summary>
-    public static bool Whole(IEnumerable<BookRow> rows) => rows.All(r => r.Unread == 0 && !r.Flight.Waits);
+    /// <summary>
+    /// None of these flights is still to be read, and none still to be worked out for one of these values. Only then something that
+    /// rests on them may be said of all of them.
+    /// </summary>
+    public static bool Whole(IEnumerable<BookRow> rows, params IReadOnlyList<string> keys) => rows.All(r => r.Unread == 0 && !r.Flight.WaitsFor(keys));
+    /// <summary>Its landing score is still to come. The place on the runway has a part in it only since 1.0.16.</summary>
+    public bool ScoreWaits => Flight.WaitsFor(MetricKeys.Score)
+        || (Landing.Parts.Any(p => p.Id is "aiming" or "centreline" && p.Reason != Reasons.Before1016) && Flight.WaitsFor(MetricKeys.Place));
     public DateOnly Date => DateOnly.FromDateTime(Local);
     public double? BlockMinutes => Flight is { OffBlocks: { } off, OnBlocks: { } on } && on > off ? (on - off).TotalMinutes : null;
     public double? Rate => Flight.Metric("landing.rate");

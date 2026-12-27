@@ -225,6 +225,12 @@ public sealed class BeforeYouGoTests
         Waits(1, GoBook.Own([.. rows, GoBook.Flight(4, "XEXA", "XEXC", method: "metrics 0")]));
         Waits(1, GoBook.Own([.. rows, rows[0] with { Flight = rows[0].Flight with { PlanUnread = true } }]));
         Waits(30, GoBook.Own(rows) with { ToCome = 30 });
+        // One as 1.0.15 kept it lacks the runway alone.
+        var kept = GoBook.Flight(4, "XEXA", "XEXC");
+        kept = kept with { Flight = kept.Flight with { Metrics = MetricMethods.All[0].Keys.Select(k => (kept.Flight.Metrics.FirstOrDefault(m => m.Key == k) ?? Books.Told(k, null)) with { Method = "metrics 1" }).ToList() } };
+        var view = View(GoBook.Own([.. rows, kept]));
+        Assert.True(view is { Waiting: 1, Runways: null, TaxiIn: not null, Stable: not null, AirTime.Of: 5 });
+        Assert.Equal("Still being worked out: 1 flight. Until then the runways there are not told.", Line(view, "waiting"));
         // One of another airport changes nothing here.
         Assert.Equal(0, View(GoBook.Own([.. rows, GoBook.Flight(4, "XEXA", "XEXB", method: "metrics 0")])).Waiting);
     }

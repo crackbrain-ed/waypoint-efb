@@ -31,7 +31,7 @@ public static class Marks
     /// <returns>Null while there are too few flights for a mark, and while flights are still to be read.</returns>
     public static MarksView? Of(IReadOnlyList<BookRow> rows, int unreadable) => rows.Count < InsightsRules.MarkFlights || rows.Any(r => r.Unread > 0) ? null
         : new(Longest(rows), Across(rows), Ahead(rows),
-            BookRow.Whole(rows) && Milestones.TouchdownRun(rows).Longest is >= 2 and var run ? run : null,
+            BookRow.Whole(rows, MetricKeys.Touchdown) && Milestones.TouchdownRun(rows).Longest is >= 2 and var run ? run : null,
             Next(rows.Count), rows.Count(IsWaiting), unreadable);
 
     /// <summary>By the air time, which a pause and a go-around are no part of.</summary>
@@ -46,7 +46,7 @@ public static class Marks
     /// <summary>A value that rounds to nothing is told, but is the most of nothing.</summary>
     private static MostView Most(IReadOnlyList<BookRow> rows, Func<BookRow, double?> of)
     {
-        var told = rows.Select(r => r.Counted).Select(r => (Row: r, Value: of(r) is { } v && FlightWords.Sane(v) ? Math.Round(v, MidpointRounding.AwayFromZero) : (double?)null))
+        var told = rows.Select(r => (Row: r, Value: of(r) is { } v && FlightWords.Sane(v) ? Math.Round(v, MidpointRounding.AwayFromZero) : (double?)null))
             .Where(f => f.Value is not null).ToList();
         var most = told.Select(f => f.Value!.Value).DefaultIfEmpty().Max();
         if (most < 1) return new(null, told.Count, rows.Count, 0);

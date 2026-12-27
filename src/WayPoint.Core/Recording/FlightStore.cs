@@ -18,6 +18,8 @@ public interface IFlightStore : IDisposable
     StoredFlight? LoadUnfinished();
     /// <summary>Every saved sample of a flight, in seq order.</summary>
     IReadOnlyList<TrackRow> LoadTrack(string id);
+    /// <summary>A part of it: the first rows after this seq, up to so many.</summary>
+    IReadOnlyList<TrackRow> LoadTrack(string id, long after, int count) => LoadTrack(id).Where(r => r.Seq > after).Take(count).ToList();
     /// <summary>One flight with its stages, or null.</summary>
     StoredFlight? Load(string id);
     /// <summary>Completed and incomplete flights, the latest ended first.</summary>
@@ -470,19 +472,23 @@ public sealed class FlightStore : IFlightStore
         }
     });
 
-    public IReadOnlyList<TrackRow> LoadTrack(string id) => Guard(() =>
+    public IReadOnlyList<TrackRow> LoadTrack(string id) => LoadTrack(id, long.MinValue, -1);
+
+    public IReadOnlyList<TrackRow> LoadTrack(string id, long after, int count) => Guard(() =>
     {
-        try { return ReadTrack(id); }
+        try { return ReadTrack(id, after, count); }
         catch (Exception e) when (e is ArgumentException or InvalidCastException or InvalidOperationException or OverflowException)
         {
             throw new StoreException("store-unreadable", e.Message, e);
         }
     });
 
-    private List<TrackRow> ReadTrack(string id)
+    /// <param name="count">-1 for all of them.</param>
+    private List<TrackRow> ReadTrack(string id, long after = long.MinValue, int count = -1)
     {
         List<TrackRow> rows = [];
-        using var command = Command("SELECT * FROM track_samples WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
+        using var command = Command("SELECT * FROM track_samples WHERE flight_id = $id AND seq > $after ORDER BY seq LIMIT $count", null,
+            ("$id", id), ("$after", after), ("$count", count));
         using var reader = command.ExecuteReader();
         // Thousands of rows of thirty columns: a column's place is looked up once, and each row is fetched once.
         Dictionary<string, int> places = [];

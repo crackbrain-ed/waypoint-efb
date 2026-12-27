@@ -18,9 +18,14 @@ public enum BookTurn
     Done,
 }
 
-/// <summary>One flight to be worked out. All it needs is read already, so <paramref name="WorkOut"/> runs beside the session.</summary>
+/// <summary>One flight to be worked out. Its track is read a part at a time, and then <see cref="WorkOut"/> runs beside the session.</summary>
+/// <param name="From">What the rows of its track say.</param>
 /// <param name="Keep">False without its plan: what comes out then holds for this run alone.</param>
-public sealed record BookWork(string FlightId, Func<IReadOnlyList<Metric>> WorkOut, bool Keep);
+public sealed record BookWork(string FlightId, Func<IReadOnlyList<TrackRow>, IReadOnlyList<Metric>> From, bool Keep)
+{
+    internal List<TrackRow> Rows { get; } = [];
+    public IReadOnlyList<Metric> WorkOut() => From(Rows);
+}
 
 /// <summary>
 /// The logbook in memory, the newest flight first: read as its rows are kept, and then, while nothing is recorded, worked out one
@@ -30,6 +35,8 @@ public sealed partial class FlightSession
 {
     /// <summary>The flights a look reads itself. A book this small is whole at each look, and a goal opens at as many.</summary>
     private const int ReadAtOnce = InsightsRules.GoalFlights;
+    /// <summary>The rows of a track that are read in one turn: about an hour of a flight, so a long one holds nothing up.</summary>
+    internal const int RowsATurn = 4000;
 
     private readonly Dictionary<string, LogbookFlight> _book = [];
     /// <summary>Counts each change: a flight whose plan was read late takes its own place.</summary>
@@ -140,26 +147,28 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// The kept metrics as they may be told, and whether nothing has to be worked out: they are of this method, or this method could not
-    /// work them out, and then none of them can be told.
+    /// work them out. Then the ones of before that still stand are all there will be.
     /// </summary>
     private static (IReadOnlyList<Metric> Metrics, bool Current) Kept(IReadOnlyList<Metric> held)
     {
         IReadOnlyList<Metric> own = held.Any(m => m.Key == MetricKeys.Failed) ? held.Where(m => m.Key != MetricKeys.Failed).ToList() : held;
-        if (!held.Any(m => m.Key == MetricKeys.Failed && m.Method == FlightMetrics.Method)) return (own, own.Count > 0 && own.All(m => m.Method == FlightMetrics.Method));
-        return ([.. own.Select(m => CantTell(m.Key, m.Unit, m.Sources)), CantTell(MetricKeys.Failed, null, "track")], true);
+        if (!held.Any(m => m.Key == MetricKeys.Failed && m.Method == FlightMetrics.Method))
+            return (own.Where(m => MetricMethods.Stands(m.Method, m.Key)).ToList(), own.Count > 0 && own.All(m => m.Method == FlightMetrics.Method));
+        return ([.. own.Select(m => MetricMethods.Stands(m.Method, m.Key) ? m with { Method = FlightMetrics.Method } : CantTell(m.Key, m.Unit, m.Sources)),
+            CantTell(MetricKeys.Failed, null, "track")], true);
     }
 
     private static Metric CantTell(string key, string? unit, string sources) => new(key, null, unit, Confidence.CantTell, Reasons.Unreadable, FlightMetrics.Method, sources);
 
     /// <summary>
-    /// The next flight to work out, the newest first, with all that is needed of it read. Never while a flight is recorded. The track is
-    /// only read.
+    /// The next flight to work out: those without a value yet first, then the newest, with all that is needed of it read but its track: see <see cref="ReadTrackOf"/>.
+    /// Never while a flight is recorded.
     /// </summary>
     public (BookTurn Turn, BookWork? Work) NextBookWork()
     {
         if (!NothingRecorded) return (BookTurn.Later, null);
         if (_book.Values.Where(f => f.Id != OpenToChange && (f.NotWorkedOut || f.Metrics.Any(m => m.Method != FlightMetrics.Method)))
-            .MaxBy(f => f.FirstSampleAt) is not { Id: var id }) return (BookTurn.Done, null);
+            .MaxBy(f => (f.WaitsFor(MetricKeys.Score), f.FirstSampleAt)) is not { Id: var id }) return (BookTurn.Done, null);
         try
         {
             var store = _recorder.Store;
@@ -177,8 +186,8 @@ public sealed partial class FlightSession
             }
             var plan = PlanOf(flight, store.LoadPlan(id));
             if (plan.Unread && !_keptPlans.RestingFor(ReaderOf(Scenarios.Of(flight.Start)))) return (BookTurn.Again, null);
-            var (rows, events, briefing, runways) = (store.LoadTrack(id), store.LoadEvents(id), store.LoadBriefing(id), Runways);
-            return (BookTurn.Work, new(id, () => FlightMetrics.From(flight, rows, events, plan.Plan, plan.Unread, runways, briefing), !plan.Unread));
+            var (events, briefing, runways) = (store.LoadEvents(id), store.LoadBriefing(id), Runways);
+            return (BookTurn.Work, new(id, rows => FlightMetrics.From(flight, rows, events, plan.Plan, plan.Unread, runways, briefing), !plan.Unread));
         }
         catch (StoreException e) when (IsOfFlight(e))
         {
@@ -186,6 +195,24 @@ public sealed partial class FlightSession
             return (BookTurn.Again, null);
         }
         catch (StoreException) { return (BookTurn.Later, null); }
+    }
+
+    /// <summary>Reads the next part of its track, which is only read. Work: all of it is there. Again: there is more.</summary>
+    public BookTurn ReadTrackOf(BookWork work)
+    {
+        if (!NothingRecorded || !_book.ContainsKey(work.FlightId)) return BookTurn.Later;
+        try
+        {
+            var part = _recorder.Store.LoadTrack(work.FlightId, work.Rows.Count == 0 ? long.MinValue : work.Rows[^1].Seq, RowsATurn);
+            work.Rows.AddRange(part);
+            return part.Count < RowsATurn ? BookTurn.Work : BookTurn.Again;
+        }
+        catch (StoreException e) when (IsOfFlight(e))
+        {
+            CantWorkOut(work.FlightId, e.Message);
+            return BookTurn.Done;
+        }
+        catch (StoreException) { return BookTurn.Later; }
     }
 
     /// <summary>Puts what was worked out in the place of the old rows. A flight that is recorded by now goes first: this one is done anew after it.</summary>

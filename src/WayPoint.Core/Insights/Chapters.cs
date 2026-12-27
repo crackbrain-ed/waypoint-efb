@@ -48,7 +48,6 @@ public static class Chapters
     public static ChaptersView Of(IReadOnlyList<BookRow> rows, int unreadable, IReadOnlyList<CountedSession>? counted = null)
     {
         if (rows.FirstOrDefault(r => r.Unread > 0) is { } part) return new([], [], unreadable, part.Unread);
-        rows = rows.Select(r => r.Counted).ToList();
         var sessions = counted ?? [];
         var firsts = Milestones.FirstLandings(rows, unreadable, sessions).ToDictionary(f => f.Id);
 
@@ -93,7 +92,7 @@ public static class Chapters
         .Select(g =>
         {
             var landings = g.Where(r => r.Touchdown.G is not null).ToList();
-            var whole = BookRow.Whole(g);
+            var whole = BookRow.Whole(g, MetricKeys.Touchdown);
             Figure Middle(IEnumerable<double?> values, int of, int digits)
             {
                 var told = values.OfType<double>().ToList();

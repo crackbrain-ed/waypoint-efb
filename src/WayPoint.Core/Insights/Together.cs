@@ -43,12 +43,14 @@ public static class Together
     public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type)
     {
         var on = rows.Where(r => type is not null && r.Aircraft == type).ToList();
-        return Shown(Descents(on) with { Waits = !BookRow.Whole(on) });
+        return Shown(Descents(on) with { Waits = !BookRow.Whole(on, LinkKeys) });
     }
+
+    private static readonly string[] LinkKeys = [.. MetricKeys.Descent, .. MetricKeys.Stable];
 
     private static PairView Descents(IEnumerable<BookRow> rows)
     {
-        var told = rows.Select(r => r.Counted).Select(r => (Late: IsLate(r), Stable: r.Stable1000)).Where(f => f is { Late: not null, Stable: not null }).ToList();
+        var told = rows.Select(r => (Late: IsLate(r), Stable: r.Stable1000)).Where(f => f is { Late: not null, Stable: not null }).ToList();
         GroupView Group(string id, bool late) => new(id, told.Count(f => f.Late == late), told.Count(f => f.Late == late && f.Stable == true));
         return new(Group(Late, true), Group(NotLate, false));
     }
@@ -61,7 +63,7 @@ public static class Together
     /// <param name="rows">The whole book. A flight whose type is not known can't be compared with its own.</param>
     public static LinkView? DescentLink(IReadOnlyList<BookRow> rows)
     {
-        if (!BookRow.Whole(rows)) return null;
+        if (!BookRow.Whole(rows, LinkKeys)) return null;
         var types = rows.Where(r => r.Aircraft is not null).GroupBy(r => r.Aircraft).Select(Descents).ToList();
         // A type with flights in one group alone says nothing.
         var both = types.Where(p => p.First.Count > 0 && p.Second.Count > 0).ToList();
@@ -84,12 +86,12 @@ public static class Together
     /// <summary>Feet off the centreline: with a wind across, and with hardly any. Those between are in neither.</summary>
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
     public static PairView CrosswindAndCentreline(IReadOnlyList<BookRow> rows, string? type, Func<BookRow, bool> centrelineTold) =>
-        Middles(rows, type, Usual.Centreline, centrelineTold, (Across, r => WindAcross(r) >= InsightsRules.CrosswindFrom),
+        Middles(rows, type, Usual.Centreline, MetricKeys.LandingCrosswind, centrelineTold, (Across, r => WindAcross(r) >= InsightsRules.CrosswindFrom),
             (Calm, r => WindAcross(r) < InsightsRules.CrosswindUnder));
 
     /// <summary>The G at touchdown: at night in the sim, and by day.</summary>
     public static PairView NightAndTouchdown(IReadOnlyList<BookRow> rows, string? type) =>
-        Middles(rows, type, Usual.Touchdown, _ => true, (Night, r => AtNight(r) == true), (Day, r => AtNight(r) == false));
+        Middles(rows, type, Usual.Touchdown, MetricKeys.LandingSunHeight, _ => true, (Night, r => AtNight(r) == true), (Day, r => AtNight(r) == false));
 
     /// <summary>What the first page says of a link: the plain counts, and over which types when there is more than one.</summary>
     public static string Say(LinkView link)
@@ -100,7 +102,7 @@ public static class Together
         return FormattableString.Invariant($"Started down more than {InsightsRules.DescentMinutes} min late: stable at 1,000 ft on {late.Met} of {late.Count} flights. All others: on {others.Met} of {others.Count}.") + over;
     }
 
-    private static PairView Middles(IReadOnlyList<BookRow> rows, string? type, string measure, Func<BookRow, bool> centrelineTold,
+    private static PairView Middles(IReadOnlyList<BookRow> rows, string? type, string measure, string groupedBy, Func<BookRow, bool> centrelineTold,
         (string Id, Func<BookRow, bool> In) first, (string Id, Func<BookRow, bool> In) second)
     {
         var told = Usual.Values(rows, measure, type, centrelineTold).Where(v => v.Value is not null).ToList();
@@ -109,7 +111,7 @@ public static class Together
             var values = told.Where(v => group.In(v.Row)).Select(v => v.Value!.Value).ToList();
             return new(group.Id, values.Count, Middle: Usual.Middle(values, measure));
         }
-        return Shown(new(Group(first), Group(second)) { Waits = !Usual.Whole(rows, measure, type) });
+        return Shown(new(Group(first), Group(second)) { Waits = !Usual.Whole(rows, measure, type, groupedBy) });
     }
 
     private static PairView Shown(PairView pair) =>

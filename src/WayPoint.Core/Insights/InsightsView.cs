@@ -20,11 +20,10 @@ public sealed record InsightsView(
     BandView Band, HomeView Home, YouView You, IReadOnlyList<TypeCard> Types, AirportsView Airports, EveningsView Evenings,
     IReadOnlyList<LogRow> Logbook, CoachingView Coaching, ImportedView? Imported)
 {
-    /// <summary>
-    /// Flights whose values are still being worked out, the unread ones among them. While it is not 0 the middles, the runs, the best
-    /// and wayPoint's own pick of a goal that rest on such a flight have no value.
-    /// </summary>
+    /// <summary>Flights that are still being worked out, the unread ones among them. A figure that needs a value they lack is not told.</summary>
     public int Waiting { get; init; }
+    /// <summary>Of these, the ones without the values every page needs. While it is not 0 the middles, the runs and the best that rest on one are not told.</summary>
+    public int WithoutValues { get; init; }
     /// <summary>Of these, the ones that are still to be read. While it is not 0 only the logbook's rows and the goals say something, of the flights read so far.</summary>
     public int Unread { get; init; }
 }
@@ -194,7 +193,7 @@ public sealed record CoachingView(
     string Version, bool Open, IReadOnlyList<GoalView> Goals, IReadOnlyList<string> Choices, IReadOnlyList<BandView> Bands,
     IReadOnlyList<MutedView> Muted)
 {
-    /// <summary>Flights still to be read or worked out: until it is 0 wayPoint picks no goal by itself.</summary>
+    /// <summary>Flights still to be read or worked out that wayPoint's own pick of a goal has to look at: until it is 0 it names none.</summary>
     public int Waiting { get; init; }
 }
 /// <param name="Chosen">False for wayPoint's own pick.</param>

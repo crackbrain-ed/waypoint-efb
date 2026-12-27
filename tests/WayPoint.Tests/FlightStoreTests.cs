@@ -179,6 +179,8 @@ public sealed class FlightStoreTests : IDisposable
         Assert.Equal(full with { AircraftTitle = null, EnginesRunning = [] }, loaded[1].Sample with { EnginesRunning = [] });
         Assert.Equal(empty with { EnginesRunning = [] }, loaded[0].Sample with { EnginesRunning = [] });
         Assert.Empty(store.LoadTrack("other"));
+        // In parts it is the same, none twice and none left out.
+        Assert.Equal([[0L], [1L], []], new[] { long.MinValue, 0, 1 }.Select(after => store.LoadTrack("a", after, 1).Select(r => r.Seq).ToArray()));
     }
 
     [Fact]

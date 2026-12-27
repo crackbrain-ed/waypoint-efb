@@ -799,9 +799,19 @@ internal static class BookSteps
             if (work is null) session.KeptPlans.Reading?.Wait(10_000);
             else
             {
+                if (!session.ReadAll(work)) continue;
                 session.BookWorked(work, work.WorkOut());
                 done.Add(work.FlightId);
             }
         }
+    }
+
+    /// <summary>Its whole track, a part at a time. False: it can't be read now.</summary>
+    public static bool ReadAll(this FlightSession session, BookWork work)
+    {
+        BookTurn turn;
+        do turn = session.ReadTrackOf(work);
+        while (turn is BookTurn.Again);
+        return turn is BookTurn.Work;
     }
 }

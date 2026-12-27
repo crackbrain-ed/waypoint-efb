@@ -1245,13 +1245,13 @@ export type MuteTopic = 'slowEarlier' | 'descentLate';
 export interface Coaching {
   version: string; open: boolean; goals: GoalView[]; choices: GoalId[]; bands: Band[];
   muted: { topic: MuteTopic; until: string | null }[];
-  /** Flights still to be read or worked out. Until it is 0 wayPoint picks no goal by itself. */
+  /** Flights still to be read or worked out that wayPoint's own pick has to look at. Until it is 0 it picks no goal. */
   waiting: number;
 }
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
-  /** Flights whose values are still being worked out: no middle, no run and no best rests on one. `unread`: of these, the ones still to be read. */
-  waiting: number; unread: number;
+  /** Flights that are still being worked out. `withoutValues`: of these, the ones no middle, no run and no best can rest on yet; the others lack only what is new, such as the runway. `unread`: the ones still to be read. */
+  waiting: number; withoutValues: number; unread: number;
   band: Band;
   /** `latest`: the newest flight's debrief, null without one or when it can't be read. `run`: soft or good landings in a row, null below 3 flights. */
   home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null; run: { now: number; longest: number } | null; /** The same of the scores and their median. */ scoresMixed: boolean };

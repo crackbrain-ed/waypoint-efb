@@ -114,8 +114,8 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
-    /// The earlier flights as they are kept: a page waits for none to be worked out. While one of them is still to be, nothing is told of
-    /// any, for a run that ends at it would be half a run.
+    /// The earlier flights as they are kept: a page waits for none to be worked out. While one of them has no value yet, nothing is told
+    /// of any, for a run that ends at it would be half a run.
     /// </summary>
     private IReadOnlyList<HistoryEntry> History(IReadOnlyList<EarlierFlight> earlier, ScoreDraft draft)
     {
@@ -123,7 +123,7 @@ public sealed partial class FlightSession
         return entries.Contains(null) ? entries.Select(_ => new HistoryEntry(null, null, null)).ToList() : entries!;
     }
 
-    /// <summary>Null: it is still to be worked out.</summary>
+    /// <summary>Null: what a run goes by is still to be worked out.</summary>
     private HistoryEntry? History(string id, ScoreDraft draft)
     {
         try
@@ -131,9 +131,8 @@ public sealed partial class FlightSession
             if (_unreadableFlights.Contains(id)) return new(null, null, null);
             // The book may hold what the file does not: a flight whose plan can't be read is worked out for this run alone.
             var held = _book.TryGetValue(id, out var read) && read is { NotWorkedOut: false } ? read.Metrics : [];
-            var (metrics, current) = Kept(held);
-            if (!current) (metrics, current) = Kept(_recorder.Store.LoadMetrics(id));
-            if (!current) return null;
+            var (metrics, _) = Kept(held.Count > 0 ? held : _recorder.Store.LoadMetrics(id));
+            if (new LogbookFlight { Id = id, At = default, FirstSampleAt = default, Metrics = metrics, NotWorkedOut = metrics.Count == 0 }.WaitsFor(MetricKeys.Score)) return null;
             var gates = FlightScores.Gates(metrics, draft);
             double? Of(string key) => metrics.FirstOrDefault(m => m.Key == key)?.Value;
             var rate = Of("landing.rate");

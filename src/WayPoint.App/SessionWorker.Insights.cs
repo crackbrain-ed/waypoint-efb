@@ -78,7 +78,7 @@ public sealed partial class SessionWorker
         }
     }
 
-    /// <summary>One step of the book. A flight is worked out off the session's thread, so a press or a page waits for no more than its reading.</summary>
+    /// <summary>One step of the book. A flight is worked out off the session's thread, so a press or a page waits for no more than a part of its reading.</summary>
     /// <returns>How long to rest.</returns>
     private async Task<TimeSpan> BookStep()
     {
@@ -102,6 +102,10 @@ public sealed partial class SessionWorker
             await PlansRead();
             return Rest();
         }
+        do turn = await Command((s, _) => s.ReadTrackOf(work));
+        while (turn is BookTurn.Again);
+        if (turn is BookTurn.Later) return BookWaits;
+        if (turn is not BookTurn.Work) return Rest();
         IReadOnlyList<Metric>? metrics = null;
         var why = "";
         try { metrics = await Task.Run(work.WorkOut); }

@@ -3341,7 +3341,7 @@
    "working": {
     "rests": true,
     "says": "Your older flights are worked out again after this flight.",
-    "left": "214 flights to go. Averages, runs and records come back when they are done."
+    "left": "214 flights to go. What goes by the runway comes when they are done."
    },
    "landings": {
     "line": {
@@ -3561,7 +3561,7 @@
      "label": "Landing",
      "figure": "1.24",
      "unit": "G",
-     "say": "Good, 150 ft/min."
+     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
     }
    },
    "flights": {
