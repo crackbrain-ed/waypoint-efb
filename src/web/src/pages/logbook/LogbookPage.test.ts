@@ -58,7 +58,7 @@ test('risk 3: a part whose code does not come says so in its place, with one pre
 });
 
 test('risk 3: sections of Insights whose code does not come say so once, and the rest stands', async () => {
-  const { homeFor } = await source('/src/pages/logbook/homePart.ts') as typeof import('./homePart.ts'), entries = (['rhythm', 'form'] as const).map((id) => homeFor(id)!), real = entries.map((e) => e.load);
+  const { homeFor } = await source('/src/pages/logbook/homePart.ts') as typeof import('./homePart.ts'), entries = (['last20', 'form'] as const).map((id) => homeFor(id)!), real = entries.map((e) => e.load);
   for (const e of entries) e.load = () => Promise.reject(new Error('404'));
   const { page, end } = await openLogbook(at(loadInsights('full')));
   page.click(page.all('[role="tab"]').find((x) => x.textContent === 'Insights')!);

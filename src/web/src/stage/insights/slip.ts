@@ -59,7 +59,7 @@ export function againstPlan(account: Account, id: PartId): string {
 }
 
 /** The steps before off blocks that have a name; what is not told apart has none. */
-export const STEPS: Record<string, string> = { waypoint: "wayPoint's own steps", tool: PIECE_WORDS.tool, services: 'Services at the stand', pilot: PIECE_WORDS.pilot };
+export const STEPS: Record<string, string> = { waypoint: "wayPoint's own steps", tool: PIECE_WORDS.tool, services: PIECE_WORDS.services, pilot: PIECE_WORDS.pilot };
 function largestSay({ evening, steps, largest }: Account): string | null {
   const step = steps.find((s) => s.id === largest);
   if (!step?.shown || evening === null) return null;

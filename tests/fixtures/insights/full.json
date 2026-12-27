@@ -3430,124 +3430,303 @@
           "step": null
         }
       ],
-      "newPlanAt": []
+      "newPlanAt": [],
+      "account": {
+        "parts": [
+          {
+            "id": "beforeOffBlocks",
+            "shown": 0,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "taxiOut",
+            "shown": 0,
+            "reason": null,
+            "took": 5,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "air",
+            "shown": 0,
+            "reason": null,
+            "took": 106,
+            "inside": [
+              {
+                "id": "wind",
+                "shown": 1,
+                "reason": null,
+                "took": null,
+                "inside": [],
+                "whole": null
+              },
+              {
+                "id": "rest",
+                "shown": -2,
+                "reason": null,
+                "took": null,
+                "inside": [],
+                "whole": null
+              },
+              {
+                "id": "paused",
+                "shown": 1,
+                "reason": null,
+                "took": null,
+                "inside": [],
+                "whole": null
+              }
+            ],
+            "whole": null
+          },
+          {
+            "id": "taxiIn",
+            "shown": 1,
+            "reason": null,
+            "took": 3,
+            "inside": [],
+            "whole": null
+          }
+        ],
+        "atStand": 1,
+        "evening": 38,
+        "steps": [
+          {
+            "id": "waypoint",
+            "shown": 3,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "tool",
+            "shown": 25,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "services",
+            "shown": null,
+            "reason": "notKept",
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "pilot",
+            "shown": 6,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "unknown",
+            "shown": 4,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          }
+        ],
+        "services": [
+          {
+            "service": "boarding",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          },
+          {
+            "service": "fuel",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          },
+          {
+            "service": "catering",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          }
+        ],
+        "largest": "tool",
+        "pushback": null,
+        "newPlanAt": [],
+        "servicesOverlap": false
+      },
+      "middles": [
+        {
+          "id": "waypoint",
+          "middle": 3,
+          "of": 20
+        },
+        {
+          "id": "tool",
+          "middle": 26,
+          "of": 20
+        },
+        {
+          "id": "services",
+          "middle": null,
+          "of": 0
+        },
+        {
+          "id": "pilot",
+          "middle": 5,
+          "of": 20
+        },
+        {
+          "id": "unknown",
+          "middle": 4,
+          "of": 20
+        }
+      ]
     },
     "bars": [
       {
+        "id": "example-logbook-22",
         "date": "2025-10-18",
         "minutes": 30.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-23",
         "date": "2025-10-25",
         "minutes": 33.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-24",
         "date": "2025-11-01",
         "minutes": 40.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-25",
         "date": "2025-11-08",
         "minutes": 27.983333333333334,
         "median": 33.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-26",
         "date": "2025-11-14",
         "minutes": 51.983333333333334,
         "median": 33.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-27",
         "date": "2025-11-21",
         "minutes": 37.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-28",
         "date": "2025-11-27",
         "minutes": 46.983333333333334,
         "median": 40.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-29",
         "date": "2025-12-03",
         "minutes": 30.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-30",
         "date": "2025-12-08",
         "minutes": 33.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-31",
         "date": "2025-12-14",
         "minutes": 40.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-32",
         "date": "2025-12-19",
         "minutes": 27.983333333333334,
         "median": 33.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-33",
         "date": "2025-12-22",
         "minutes": 51.983333333333334,
         "median": 33.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-34",
         "date": "2025-12-25",
         "minutes": 37.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-35",
         "date": "2025-12-25",
         "minutes": 46.983333333333334,
         "median": 40.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-36",
         "date": "2025-12-28",
         "minutes": 30.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-37",
         "date": "2025-12-31",
         "minutes": 33.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-38",
         "date": "2026-01-02",
         "minutes": 40.983333333333334,
         "median": 37.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-39",
         "date": "2026-01-05",
         "minutes": 27.983333333333334,
         "median": 33.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-40",
         "date": "2026-01-07",
         "minutes": 51.983333333333334,
         "median": 33.983333333333334,
         "latest": false
       },
       {
+        "id": "example-logbook-41",
         "date": "2026-01-09",
         "minutes": 37.983333333333334,
         "median": 37.983333333333334,
@@ -5725,7 +5904,8 @@
       ],
       "largest": "tool",
       "pushback": null,
-      "newPlanAt": []
+      "newPlanAt": [],
+      "servicesOverlap": false
     }
   },
   "before": null,

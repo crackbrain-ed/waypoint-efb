@@ -2,7 +2,6 @@
  "full": {
   "rhythm": {
    "title": "Your rhythm",
-   "link": "Evenings",
    "says": "3 flights this week, 1 h 45 min (1 without a value). XTWN flown today. Mostly on Fridays.",
    "bars": {
     "label": "Flights a week over the last 10 weeks",
@@ -92,7 +91,6 @@
  "the first flight": {
   "rhythm": {
    "title": "Your rhythm",
-   "link": "Evenings",
    "says": "1 flight this week, 1 h 19 min. XTWN flown 1 day ago.",
    "bars": {
     "label": "Flights a week over the last 10 weeks",

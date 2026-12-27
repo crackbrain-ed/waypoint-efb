@@ -1,4 +1,4 @@
-// The Logbook, its first tab: the rhythm.
+// The Logbook, the evenings: the rhythm.
 import type { ValueRow } from '../rows.ts';
 
 export const logbookPassport = {

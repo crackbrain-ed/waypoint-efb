@@ -1,8 +1,8 @@
 import { freeRoom, wordWidth, type Box } from '../lib/chart.ts';
 import { Chart, Dot, Mark, type Signs, type Table } from './Chart.tsx';
 
-/** wayPoint's own steps, a wait for a tool, the pilot's own time, or not told apart. */
-export type EveningKind = 'waypoint' | 'tool' | 'pilot' | 'unknown';
+/** wayPoint's own steps, a wait for a tool, the services at the stand, the pilot's own time, or not told apart. */
+export type EveningKind = 'waypoint' | 'tool' | 'services' | 'pilot' | 'unknown';
 export interface EveningPiece {
   /** "Plan", or the word of its kind. */
   word: string;
@@ -31,7 +31,7 @@ export interface EveningLineProps extends Data {
 /** Two rows of words over the line, two under it. */
 const HIGH = 100, LINE = 46;
 const ROWS = [[LINE - 30, LINE - 14], [LINE + 26, LINE + 43]] as const;
-const KINDS = ['waypoint', 'tool', 'pilot', 'unknown'] as const;
+const KINDS = ['waypoint', 'tool', 'services', 'pilot', 'unknown'] as const;
 const edges = () => ({ left: 10, right: 10, top: 0, bottom: 0 });
 const table = ({ head, pieces, marks = [] }: Data): Table => ({ head, rows: [...pieces.map((p, i) => ({ id: `${i}`, cells: [p.word, p.figure] })), ...marks.map((m, i) => ({ id: `m${i}`, cells: [m.word, m.figure] }))] });
 

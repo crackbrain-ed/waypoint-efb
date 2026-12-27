@@ -5,7 +5,7 @@ import { rhythm, weeks } from '../../insightsHome.ts';
 import type { AirportStats, Insights } from '../../state.ts';
 
 export const words = {
-  rhythm: 'Your rhythm', evenings: 'Evenings',
+  rhythm: 'Your rhythm',
 };
 export const chart = { label: 'Flights a week over the last 10 weeks', head: ['Week', 'Flights'] as [string, string], none: 'before your first flight' };
 

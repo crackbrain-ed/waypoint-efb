@@ -1231,8 +1231,9 @@ export interface RunwaysThere { runways: { runway: string; landings: number; sce
 export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean; sets?: Sets<'flights'> | null }
 export interface MapPlace { code: string; lat: number; lon: number; flights: number }
 /** `step`: which of wayPoint's own steps it was, where the recording holds it; null for the other kinds. */
-export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
-export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[] }
+export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'services' | 'unknown'; from: number; to: number; step: 'book' | 'plan' | 'file' | null }
+/** `middles`: of the steps of `account`. */
+export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[]; account: Account; middles: StepMiddle[] }
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
   id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
@@ -1290,7 +1291,7 @@ export interface AccountPart { id: string; shown: number | null; reason: Reason 
 export interface Account {
   parts: AccountPart[]; atStand: number | null; evening: number | null; steps: AccountPart[];
   services: { service: string; minutes: number | null; runs: number | null; whole: number; counted: boolean }[];
-  largest: string | null; pushback: number | null; newPlanAt: number[];
+  largest: string | null; pushback: number | null; newPlanAt: number[]; servicesOverlap: boolean;
 }
 /** What the pilot's flights say of the one that is planned or booked. `lines` is all of it as it is said. */
 export interface BeforeYouGo {
@@ -1507,7 +1508,7 @@ export interface Insights {
   types: TypeCard[];
   airports: { airports: AirportStats[]; routes: RouteStats[]; places: MapPlace[]; home: string | null };
   evenings: {
-    last: Evening | null; bars: { date: string; minutes: number; median: number | null; latest: boolean }[]; median: Figure;
+    last: Evening | null; bars: { id: string; date: string; minutes: number; median: number | null; latest: boolean }[]; median: Figure;
     caught: { catches: number; days: number; items: CaughtItem[] };
   };
   logbook: LogRow[];

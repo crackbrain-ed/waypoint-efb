@@ -14,7 +14,8 @@ import { approachViews } from './approachViews.ts';
 import { beforeGets, beforeViews, FIRST, calledNames, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debriefViews.ts';
 import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
-import { eveningsViews } from './eveningsViews.ts';
+import { atcCases } from './atcViews.ts';
+import { eveningCases, eveningsViews } from './eveningsViews.ts';
 import { flightViews, goneError, type FlightCase } from './flightViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
@@ -232,6 +233,10 @@ export const pageViews: Record<string, Views> = {
     const { insights, id, page } = make(), now = answerOf(insights, id);
     return book(`Insights&q=${id}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
   }),
+  'insights-evening': down({
+    ...each(eveningCases, (make) => { const { insights, given } = make(); return book('Insights&q=evening', flown(insights), { until: '[data-v="ev.steps"]' }, { 'insights/answer/': given, 'insights/answer/evening/seen': { id: 'evening', type: null, at: insights.now } }); }),
+    ...each(atcCases, (make) => { const { insights, given } = make(); return book('Insights&q=atc', flown(insights), { until: '[data-v="ins.atc.flights"]' }, { 'insights/answer/': given, 'insights/answer/atc/seen': { id: 'atc', type: null, at: insights.now } }); }),
+  }, { 'evening foot': ['evening', 'foot'], 'atc foot': ['atc', 'foot'] }),
   'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
   'insights-form': {
     ...each(formViews, (make) => book('Insights', flown(make()), parts('form'))),
@@ -247,7 +252,7 @@ export const pageViews: Record<string, Views> = {
     }),
   },
   'insights-go': each(goViews as Record<string, () => LogbookView['insights']>, (make) => book('Insights', onFly(make()), parts('go'))),
-  'insights-passport': each(passportViews, (make) => book('Insights', flown(make()), parts('rhythm'))),
+  'insights-passport': each(passportViews, (make) => book('Evenings', flown(make()), parts('rhythm'))),
   'insights-approach': down(each(approachViews as Record<string, () => ReturnType<(typeof approachViews)['ten']>>, (make) => {
     const { insights, approaches } = make();
     return book('Approach', flown(insights), { until: '#approach' }, { 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });

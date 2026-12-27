@@ -1,0 +1,12 @@
+/* EveningSteps: The steps before off blocks, each with its middle. */
+@layer wl-components {
+  .wl-evening-steps { max-width: var(--wl-size-read); }
+  .wl-evening-steps__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-1) var(--wl-space-4); padding: var(--wl-space-3) 0; border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-evening-steps__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-evening-steps__middle { color: var(--wl-color-muted); }
+  /* Half of the mark on each side: at an end it stays inside of the row. */
+  .wl-evening-steps__scale { position: relative; grid-column: 1 / -1; height: var(--wl-size-tick); margin: 0 var(--wl-size-stroke); }
+  .wl-evening-steps__bar { position: absolute; top: var(--wl-space-1); bottom: var(--wl-space-1); left: 0; background: var(--wl-color-chart); }
+  .wl-evening-steps__mark { position: absolute; top: 0; bottom: 0; width: var(--wl-size-line); margin-left: calc(var(--wl-size-stroke) * -1); background: var(--wl-color-text); border: var(--wl-size-hair) solid var(--wl-color-ground); }
+  .wl-evening-steps__sign { stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); }
+}

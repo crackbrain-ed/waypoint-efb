@@ -1,0 +1,25 @@
+import { AtcLanes, type AtcLane, type AtcState } from '../../data/AtcLanes.tsx';
+import { apart } from '../apart.ts';
+import { State } from '../State.tsx';
+
+const WORDS = { label: 'Where ATC was online', ends: ['take-off', 'landing'], head: ['Flight', 'ATC online', 'None seen', 'Not known'], signs: { online: 'ATC online where you were', noneSeen: 'none seen', unknown: 'not known' }, empty: 'No flight yet.' } as const;
+const lane = (i: number, parts: [AtcState, number][]): AtcLane => {
+  const all = parts.reduce((n, [, m]) => n + m, 0), long = (state: AtcState) => `${parts.filter(([s]) => s === state).reduce((n, [, m]) => n + m, 0)} min`; let at = 0;
+  return { id: `f${i}`, name: `${9 - i} Jan, XEX${'ABC'[i % 3]} to XEX${'BCA'[i % 3]}`, short: `${9 - i} Jan`, spans: parts.map(([state, m]) => ({ state, from: at / all, to: (at += m) / all })), cells: [long('online'), long('noneSeen'), long('unknown')] };
+};
+const all = [lane(0, [['online', 27], ['noneSeen', 37], ['online', 37]]), lane(1, [['unknown', 8], ['online', 60], ['noneSeen', 30]]), lane(2, [['noneSeen', 100]]), lane(3, [['unknown', 100]]), lane(4, [['online', 100]]), lane(5, [['noneSeen', 60], ['online', 1], ['noneSeen', 39]])];
+const SHOWN: [name: string, lanes: AtcLane[]][] = [['all three, alone and beside each other', all], ['one flight', all.slice(0, 1)], ['none', []]];
+export const stillAlike = true;
+export const kept: [number, number][] = [[1280, 800], [390, 844]];
+
+export default function Scene() {
+  return <div style={{ maxWidth: 1160, padding: '8px 18px' }}>{SHOWN.map(([name, lanes]) => <State name={name} key={name}><div style={{ width: '100%' }}><AtcLanes {...WORDS} lanes={lanes} /></div></State>)}</div>;
+}
+
+/** Every stretch is drawn, and between the name and the edge. */
+export function check(): string[] {
+  const wrong = apart(), stretches = [...document.querySelectorAll('svg.wl-chart [data-lane] :is(rect, path)')], wanted = SHOWN.flatMap(([, lanes]) => lanes).reduce((n, l) => n + l.spans.length, 0);
+  if (stretches.length !== wanted) wrong.push(`${stretches.length} stretches, not ${wanted}`);
+  for (const s of stretches) { const at = s.getBoundingClientRect(), name = s.parentElement!.querySelector('text')!.getBoundingClientRect(), room = s.closest('svg')!.getBoundingClientRect(); if (at.left < name.right || at.right > room.right + 1) wrong.push('a stretch stands on its name or outside'); }
+  return wrong;
+}
