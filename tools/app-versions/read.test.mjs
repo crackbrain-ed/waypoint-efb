@@ -1,7 +1,7 @@
 // The reader of the version list, against saved answers. Nothing here touches the network: the fetching is handed in.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -101,6 +101,15 @@ test('L1-R1, L2-R4: a source without its own row with "ok" stops the run before 
   await stops(SOURCES, TERMS.replace(row(fsltl), row(fsltl, 'ok, waits for question 1')));
   await stops(SOURCES, `${TERMS}\n${row(fsltl, 'no')}`);
   await stops(SOURCES, '');
+});
+
+test('L1-R1, L2-R4: a row counts however it is written, and not in a comment or a code block', async () => {
+  const fsltl = source('fsltl');
+  const ok = row(fsltl);
+  const no = row(fsltl, 'no');
+  for (const other of [`  ${no}`, `\t${no}`, no.slice(2, -2), no.replace('fsltl', '**fsltl**'), no.replace('fsltl', '`fsltl`'), ok.replace('fsltl', '__fsltl__')]) await stops(SOURCES, `${TERMS}\n${other}`);
+  for (const hidden of [`<!-- ${ok} -->`, `<!--\n${ok}\n-->`, `<!--\n${ok}`, `\`\`\`\n${ok}\n\`\`\``, `~~~text\n${ok}\n~~~`, `\`\`\`\n${ok}`]) await stops(SOURCES, TERMS.replace(ok, hidden));
+  allowed(SOURCES, `\`\`\`\n${no}\n\`\`\`\n<!-- ${no} -->\n${TERMS.replace(ok, `  ${ok.replace('fsltl', '**fsltl**')}`)}`);
 });
 
 test('the token goes to the one host alone, as the authorization header', async () => {
@@ -235,15 +244,17 @@ test('only ids, versions and days make a list', () => {
 });
 
 /** A run of the script in a folder of its own, with the old list as a text or left out. */
-async function called(t, { old, args = [], changed, today = TODAY }) {
+async function called(t, { old, args = [], changed, today = TODAY, terms = TERMS, before = () => {} }) {
   const folder = mkdtempSync(join(tmpdir(), 'wp-app-versions-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const out = join(folder, 'new.json');
   if (old !== undefined) writeFileSync(join(folder, 'old.json'), old);
+  if (terms !== null) writeFileSync(join(folder, 'terms.md'), terms);
+  before(out);
   const said = [];
   const say = (line) => said.push(line);
   const { get, asked } = web(changed);
-  const code = await main(['--out', out, ...args.map((arg) => (arg === 'OLD' ? join(folder, 'old.json') : arg))], { get, token: TOKEN, terms: TERMS, today, say, complain: say });
+  const code = await main(['--out', out, ...args.map((arg) => ({ OLD: join(folder, 'old.json'), OUT: out }[arg] ?? arg))], { get, token: TOKEN, termsFile: join(folder, 'terms.md'), today, say, complain: say });
   return { code, said, asked, written: existsSync(out) ? readFileSync(out, 'utf8') : null };
 }
 
@@ -280,6 +291,23 @@ test('the run writes the list and names a failed source by its id and its reason
   assert.equal(first.code, 0);
   assert.deepEqual(first.said, []);
   assert.equal(JSON.parse(first.written).made, TODAY);
+});
+
+test('the list is written whole or not at all, also over the old one', async (t) => {
+  const old = JSON.stringify(OLD);
+  // The writing beside the list fails here: what stood there stays.
+  const broken = await called(t, { args: ['--old', 'OLD'], old, before: (out) => { writeFileSync(out, old); mkdirSync(`${out}.tmp`); } });
+  assert.deepEqual([broken.code, broken.written, broken.said], [1, old, ['The list could not be made.']]);
+  let at;
+  const over = await called(t, { args: ['--old', 'OUT'], before: (out) => { at = out; writeFileSync(out, old); } });
+  assert.equal(over.code, 0);
+  assert.equal(JSON.parse(over.written).made, TODAY);
+  assert.ok(!existsSync(`${at}.tmp`));
+});
+
+test('without sources.md the run ends with one fixed line', async (t) => {
+  const { code, said, asked, written } = await called(t, { args: ['--first-run'], terms: null });
+  assert.deepEqual([code, said, asked, written], [1, ['The list could not be made.'], [], null]);
 });
 
 test('the token is in no output, no error and no list, even when an answer or an error holds it', async (t) => {

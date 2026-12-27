@@ -3,7 +3,7 @@
 //   node tools/app-versions/read.mjs --out <file> --first-run
 // Prints one line for each source that failed, "<id> <reason>", and nothing else. A list that can't be made is not written, and the run ends with 1.
 // A token in GITHUB_TOKEN is sent to GitHub's API; it works without one.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -52,12 +52,16 @@ class Failed extends Error {
   }
 }
 
+/** The cells of every table row, however it is written. What stands in a comment or a code block is no row. */
+const rowsOf = (terms) => terms.replace(/<!--[\s\S]*?(-->|$)/g, '').replace(/^ *(```|~~~)[\s\S]*?(^ *\1|$(?![\s\S]))/gm, '').split(/\r?\n/)
+  .filter((line) => line.includes('|')).map((line) => line.trim().replace(/^\|/, '').split('|').map((cell) => cell.trim()));
+
 /** Every source is on the one host and has one row in sources.md, with the verdict "ok" for the very address that is read. */
 export function allowed(sources, terms) {
-  const rows = terms.split(/\r?\n/).filter((line) => line.startsWith('|')).map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
+  const rows = rowsOf(terms);
   for (const { id, address } of sources) {
     if (!address.startsWith(HOST)) throw new NotMade(`${id} is not on the host that may be asked.`);
-    const own = rows.filter((row) => row[0] === id);
+    const own = rows.filter((row) => row[0].replace(/[*_`~]/g, '').trim() === id);
     if (own.length !== 1 || own[0][1] !== 'ok' || own[0][2] !== address) throw new NotMade(`${id} has no row with "ok" for its address in sources.md.`);
   }
 }
@@ -165,14 +169,15 @@ function options(args) {
   throw new NotMade('Call it with --out <file>, and with either --old <file> or --first-run.');
 }
 
-const termsHere = () => readFileSync(new URL('sources.md', import.meta.url), 'utf8');
-
 /** The whole run; gives the exit code. */
-export async function main(args, { get = fetch, token = process.env.GITHUB_TOKEN, terms = termsHere(), today = new Date().toISOString().slice(0, 10), say = console.log, complain = console.error } = {}) {
+export async function main(args, { get = fetch, token = process.env.GITHUB_TOKEN, termsFile = new URL('sources.md', import.meta.url), today = new Date().toISOString().slice(0, 10), say = console.log, complain = console.error } = {}) {
   try {
     const { out, old, 'first-run': firstRun } = options(args);
+    const terms = readFileSync(termsFile, 'utf8');
     const { list, failed } = await make({ terms, old: firstRun ? undefined : oldList(old), firstRun, today, get, token });
-    writeFileSync(out, `${JSON.stringify(list, null, 2)}\n`);
+    // Whole or not at all, also when --out is the old list.
+    writeFileSync(`${out}.tmp`, `${JSON.stringify(list, null, 2)}\n`);
+    renameSync(`${out}.tmp`, out);
     for (const { id, reason } of failed) say(`${id} ${reason}`);
     return 0;
   } catch (error) {
