@@ -156,6 +156,10 @@ export function misfits(source: string, type: string, value: unknown, at = type)
   if (type === 'null') return value === null ? [] : [`${at}: not null`];
   if (['string', 'number', 'boolean'].includes(type)) return typeof value === type ? [] : [`${at}: ${value === null ? 'null' : typeof value} for ${type}`];
   if (type.startsWith("'")) return `'${String(value)}'` === type ? [] : [`${at}: ${String(value)}`];
+  // The ways from counts to their flights: only counts the type names, each with a text.
+  const ways = /^Sets<(.*)>$/.exec(type);
+  if (ways) return value === null || typeof value !== 'object' ? [`${at}: no ways`]
+    : Object.entries(value).filter(([k, v]) => typeof v !== 'string' || !parts(ways[1], '|').includes(`'${k}'`)).map(([k]) => `${at}.${k} is not typed`);
   if (type.startsWith('keyof ')) return fieldsOf(source, type.slice(6))?.has(String(value)) ? [] : [`${at}: ${String(value)}`];
   const alias = /^\w+$/.test(type) && new RegExp(`type ${type} =([^;{]*);`).exec(source);
   if (alias) return misfits(source, alias[1].replace(/^\s*\|/, '').trim(), value, at);

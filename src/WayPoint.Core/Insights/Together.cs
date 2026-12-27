@@ -13,6 +13,8 @@ public sealed record PairView(GroupView First, GroupView Second)
     public bool Waits { get; init; }
     /// <summary>Whether the two middles differ: <see cref="Together.There"/>, <see cref="Together.MayBeChance"/> or <see cref="Together.Not"/>. Null without middles.</summary>
     public string? Difference { get; init; }
+    /// <summary>The ways from its counts to their flights.</summary>
+    public CountSets? Sets { get; init; }
     /// <summary>Both groups have enough flights, and none waits. Until then there are only the counts.</summary>
     public bool Enough => !Waits && First.Count >= InsightsRules.GroupFlights && Second.Count >= InsightsRules.GroupFlights;
 }
@@ -41,6 +43,10 @@ public static class Together
     public static bool? IsLate(BookRow row) =>
         row.Flight.Metric("flight.topOfDescent") - row.Flight.Metric("flight.topOfDescentPlan") is { } late ? late > InsightsRules.DescentMinutes : null;
 
+    /// <summary>Started down earlier than the plan by more than the goal allows. Null: can't tell.</summary>
+    public static bool? IsEarly(BookRow row) =>
+        row.Flight.Metric("flight.topOfDescent") - row.Flight.Metric("flight.topOfDescentPlan") is { } late ? late < -InsightsRules.DescentMinutes : null;
+
     /// <summary>In whole knots, as it is shown, without its side. Null: can't tell.</summary>
     public static double? WindAcross(BookRow row) =>
         row.Flight.Metric(MetricKeys.LandingCrosswind) is { } wind ? Math.Round(Math.Abs(wind), MidpointRounding.AwayFromZero) : null;
@@ -51,13 +57,24 @@ public static class Together
 
     /// <summary>Stable at 1,000 ft: flights that started down late, and all others.</summary>
     /// <param name="type">A flight whose type is not known is in no group.</param>
-    public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type)
+    /// <param name="ways">Finds the ways to the flights of its counts. Null: it has none.</param>
+    public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type, SetWays? ways = null)
     {
         var on = rows.Where(r => type is not null && r.Aircraft == type).ToList();
-        return Shown(Descents(on) with { Waits = !BookRow.Whole(on, LinkKeys) });
+        var pair = Shown(Descents(on) with { Waits = !BookRow.Whole(on, LinkKeys) });
+        return ways is null ? pair : pair with { Sets = DescentSets(ways, on, pair, ("type", type)) };
     }
 
     private static readonly string[] LinkKeys = [.. MetricKeys.Descent, .. MetricKeys.Stable];
+
+    private static CountSets? DescentSets(SetWays ways, IReadOnlyList<BookRow> rows, PairView pair, params IReadOnlyList<(string Key, string? Value)> on)
+    {
+        var told = rows.Where(r => IsLate(r) is not null && r.Stable1000 is not null).ToList();
+        string? Group(bool late) => ways.To(told.Where(r => IsLate(r) == late), [.. on, ("down", late ? "late" : "notlate")]);
+        string? Met(bool late, int? met) => met is null ? null
+            : ways.To(told.Where(r => IsLate(r) == late && r.Stable1000 == true), [.. on, ("down", late ? "late" : "notlate"), ("app", "stable")]);
+        return CountSets.Of(("first.count", Group(true)), ("first.met", Met(true, pair.First.Met)), ("second.count", Group(false)), ("second.met", Met(false, pair.Second.Met)));
+    }
 
     private static PairView Descents(IEnumerable<BookRow> rows)
     {
@@ -72,12 +89,14 @@ public static class Together
     /// to be read or worked out, a difference that may well be chance, or plain counts that hardly show it.
     /// </summary>
     /// <param name="rows">The whole book. A flight whose type is not known can't be compared with its own.</param>
-    public static LinkView? DescentLink(IReadOnlyList<BookRow> rows)
+    /// <param name="ways">As <see cref="DescentAndStable"/> has it.</param>
+    public static LinkView? DescentLink(IReadOnlyList<BookRow> rows, SetWays? ways = null)
     {
         if (!BookRow.Whole(rows, LinkKeys)) return null;
-        var types = rows.Where(r => r.Aircraft is not null).GroupBy(r => r.Aircraft).Select(Descents).ToList();
+        var types = rows.Where(r => r.Aircraft is not null).GroupBy(r => r.Aircraft!).Select(g => (Type: g.Key, Pair: Descents(g))).ToList();
         // A type with flights in one group alone says nothing.
-        var both = types.Where(p => p.First.Count > 0 && p.Second.Count > 0).ToList();
+        var counted = types.Where(t => t.Pair.First.Count > 0 && t.Pair.Second.Count > 0).ToList();
+        var both = counted.Select(t => t.Pair).ToList();
         GroupView Sum(string id, Func<PairView, GroupView> of) => new(id, both.Sum(p => of(p).Count), both.Sum(p => of(p).Met));
         var all = new PairView(Sum(Late, p => p.First), Sum(NotLate, p => p.Second));
         if (!all.Enough) return null;
@@ -90,20 +109,21 @@ public static class Together
         var carried = both.Sum(Weight);
         if (carried < InsightsRules.GroupCarries - Digit) return null;
         var points = both.Sum(p => Weight(p) * Points(p)) / carried;
-        return Math.Abs(points) >= InsightsRules.GroupPoints - Digit
-            && Math.Sign(points) * Points(all) >= InsightsRules.GroupShown - Digit ? new(all, both.Count, types.Count) : null;
+        if (Math.Abs(points) < InsightsRules.GroupPoints - Digit || Math.Sign(points) * Points(all) < InsightsRules.GroupShown - Digit) return null;
+        var flights = rows.Where(r => counted.Any(t => t.Type == r.Aircraft)).ToList();
+        return new(ways is null ? all : all with { Sets = counted.Count == 1 ? DescentSets(ways, flights, all, ("type", counted[0].Type)) : DescentSets(ways, flights, all) }, both.Count, types.Count);
     }
 
     /// <summary>Feet off the centreline: with a wind across, and with hardly any. Those between are in neither.</summary>
     /// <param name="centrelineTold">As <see cref="Usual.Of"/> asks it.</param>
-    public static PairView CrosswindAndCentreline(IReadOnlyList<BookRow> rows, string? type, Func<BookRow, bool> centrelineTold) =>
+    public static PairView CrosswindAndCentreline(IReadOnlyList<BookRow> rows, string? type, Func<BookRow, bool> centrelineTold, SetWays? ways = null) =>
         Middles(rows, type, Usual.Centreline, MetricKeys.LandingCrosswind, centrelineTold, (Across, r => WindAcross(r) >= InsightsRules.CrosswindFrom),
-            (Calm, r => WindAcross(r) < InsightsRules.CrosswindUnder));
+            (Calm, r => WindAcross(r) < InsightsRules.CrosswindUnder), ways);
 
     /// <summary>The G at touchdown of the same two groups. The two middles alone: nothing is said of what lies between them.</summary>
-    public static PairView CrosswindAndTouchdown(IReadOnlyList<BookRow> rows, string? type) =>
+    public static PairView CrosswindAndTouchdown(IReadOnlyList<BookRow> rows, string? type, SetWays? ways = null) =>
         Middles(rows, type, Usual.Touchdown, MetricKeys.LandingCrosswind, _ => true, (Across, r => WindAcross(r) >= InsightsRules.CrosswindFrom),
-            (Calm, r => WindAcross(r) < InsightsRules.CrosswindUnder)) with { Difference = null };
+            (Calm, r => WindAcross(r) < InsightsRules.CrosswindUnder), ways) with { Difference = null };
 
     /// <summary>The G at touchdown: at night in the sim, and by day.</summary>
     public static PairView NightAndTouchdown(IReadOnlyList<BookRow> rows, string? type) =>
@@ -124,13 +144,18 @@ public static class Together
     }
 
     private static PairView Middles(IReadOnlyList<BookRow> rows, string? type, string measure, string groupedBy, Func<BookRow, bool> centrelineTold,
-        (string Id, Func<BookRow, bool> In) first, (string Id, Func<BookRow, bool> In) second)
+        (string Id, Func<BookRow, bool> In) first, (string Id, Func<BookRow, bool> In) second, SetWays? winds = null)
     {
         var told = Usual.Values(rows, measure, type, centrelineTold).Where(v => v.Value is not null).ToList();
         List<double> Of(Func<BookRow, bool> group) => told.Where(v => group(v.Row)).Select(v => v.Value!.Value).ToList();
         var (one, two) = (Of(first.In), Of(second.In));
         var pair = Shown(new(new(first.Id, one.Count, Middle: Usual.Middle(one, measure)), new(second.Id, two.Count, Middle: Usual.Middle(two, measure)))
             { Waits = !Usual.Whole(rows, measure, type, groupedBy) });
+        if (winds is not null)
+        {
+            string? Way(Func<BookRow, bool> group, string wind) => winds.To(told.Where(v => group(v.Row)).Select(v => v.Row), ("type", type), ("wind", wind));
+            pair = pair with { Sets = CountSets.Of(("first.count", Way(first.In, "2")), ("second.count", Way(second.In, "0"))) };
+        }
         if (!pair.Enough) return pair;
         // Rounded: the difference of two middles is a hair off the figures that are shown.
         var apart = Math.Round(Math.Abs(pair.First.Middle!.Value - pair.Second.Middle!.Value), 2);

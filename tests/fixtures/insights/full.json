@@ -815,197 +815,314 @@
         {
           "date": "2025-05-15",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-05-15"
+          }
         },
         {
           "date": "2025-05-22",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-05-22"
+          }
         },
         {
           "date": "2025-06-03",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-06-03"
+          }
         },
         {
           "date": "2025-06-10",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-06-10"
+          }
         },
         {
           "date": "2025-06-18",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-06-18"
+          }
         },
         {
           "date": "2025-06-25",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-06-25"
+          }
         },
         {
           "date": "2025-07-04",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-07-04"
+          }
         },
         {
           "date": "2025-07-12",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-07-12"
+          }
         },
         {
           "date": "2025-07-19",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-07-19"
+          }
         },
         {
           "date": "2025-07-26",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-07-26"
+          }
         },
         {
           "date": "2025-08-03",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-08-03"
+          }
         },
         {
           "date": "2025-08-12",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-08-12"
+          }
         },
         {
           "date": "2025-08-19",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-08-19"
+          }
         },
         {
           "date": "2025-08-26",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-08-26"
+          }
         },
         {
           "date": "2025-09-04",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-09-04"
+          }
         },
         {
           "date": "2025-09-11",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-09-11"
+          }
         },
         {
           "date": "2025-09-19",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-09-19"
+          }
         },
         {
           "date": "2025-09-27",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-09-27"
+          }
         },
         {
           "date": "2025-10-04",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-10-04"
+          }
         },
         {
           "date": "2025-10-11",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-10-11"
+          }
         },
         {
           "date": "2025-10-18",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-10-18"
+          }
         },
         {
           "date": "2025-10-25",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-10-25"
+          }
         },
         {
           "date": "2025-11-01",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-11-01"
+          }
         },
         {
           "date": "2025-11-08",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-11-08"
+          }
         },
         {
           "date": "2025-11-14",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-11-14"
+          }
         },
         {
           "date": "2025-11-21",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-11-21"
+          }
         },
         {
           "date": "2025-11-27",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-11-27"
+          }
         },
         {
           "date": "2025-12-03",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-03"
+          }
         },
         {
           "date": "2025-12-08",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-08"
+          }
         },
         {
           "date": "2025-12-14",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-14"
+          }
         },
         {
           "date": "2025-12-19",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-19"
+          }
         },
         {
           "date": "2025-12-22",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-22"
+          }
         },
         {
           "date": "2025-12-25",
           "flights": 2,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-25"
+          }
         },
         {
           "date": "2025-12-28",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-28"
+          }
         },
         {
           "date": "2025-12-31",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-12-31"
+          }
         },
         {
           "date": "2026-01-02",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2026-01-02"
+          }
         },
         {
           "date": "2026-01-05",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2026-01-05"
+          }
         },
         {
           "date": "2026-01-07",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2026-01-07"
+          }
         },
         {
           "date": "2026-01-09",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2026-01-09"
+          }
         }
       ]
     },
@@ -1146,7 +1263,225 @@
           "imported": 0
         }
       ],
-      "noStart": 1
+      "noStart": 1,
+      "byHour": [
+        {
+          "at": 0,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 1,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 2,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 3,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 4,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 5,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 6,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 7,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 8,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 9,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 10,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 11,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 12,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 13,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 14,
+          "flights": 1,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=14"
+          }
+        },
+        {
+          "at": 15,
+          "flights": 3,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=15"
+          }
+        },
+        {
+          "at": 16,
+          "flights": 6,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=16"
+          }
+        },
+        {
+          "at": 17,
+          "flights": 6,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=17"
+          }
+        },
+        {
+          "at": 18,
+          "flights": 11,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=18"
+          }
+        },
+        {
+          "at": 19,
+          "flights": 6,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=19"
+          }
+        },
+        {
+          "at": 20,
+          "flights": 6,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=20"
+          }
+        },
+        {
+          "at": 21,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 22,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 23,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        }
+      ],
+      "byWeekday": [
+        {
+          "at": 0,
+          "flights": 3,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=0"
+          }
+        },
+        {
+          "at": 1,
+          "flights": 4,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=1"
+          }
+        },
+        {
+          "at": 2,
+          "flights": 5,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=2"
+          }
+        },
+        {
+          "at": 3,
+          "flights": 7,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=3"
+          }
+        },
+        {
+          "at": 4,
+          "flights": 7,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=4"
+          }
+        },
+        {
+          "at": 5,
+          "flights": 10,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=5"
+          }
+        },
+        {
+          "at": 6,
+          "flights": 3,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=6"
+          }
+        }
+      ]
     },
     "milestones": [
       {
@@ -1369,6 +1704,10 @@
           ]
         }
       ]
+    },
+    "sets": {
+      "stable.stable": "last=20;app=stable",
+      "stable.judged": "last=20"
     }
   },
   "types": [
@@ -1506,7 +1845,10 @@
             "counted": 16,
             "of": 16
           },
-          "lastFlown": "2025-12-31"
+          "lastFlown": "2025-12-31",
+          "sets": {
+            "flights": "type=XTWN;reg=XX-QAA"
+          }
         },
         {
           "registration": "XX-QAB",
@@ -1521,7 +1863,10 @@
             "counted": 8,
             "of": 8
           },
-          "lastFlown": "2026-01-07"
+          "lastFlown": "2026-01-07",
+          "sets": {
+            "flights": "type=XTWN;reg=XX-QAB"
+          }
         }
       ],
       "trend": {
@@ -1858,6 +2203,11 @@
         "source": "The Aeronautical Journal: a typical limit for a large airliner",
         "quality": "general",
         "general": true
+      },
+      "sets": {
+        "flights": "type=XTWN",
+        "stable.stable": "type=XTWN;last=20;app=stable",
+        "stable.judged": "type=XTWN;last=20"
       }
     },
     {
@@ -1942,7 +2292,10 @@
             "counted": 7,
             "of": 8
           },
-          "lastFlown": "2026-01-09"
+          "lastFlown": "2026-01-09",
+          "sets": {
+            "flights": "type=XTRI;reg=XX-QAC"
+          }
         },
         {
           "registration": "XX-QAD",
@@ -1957,7 +2310,10 @@
             "counted": 4,
             "of": 4
           },
-          "lastFlown": "2026-01-02"
+          "lastFlown": "2026-01-02",
+          "sets": {
+            "flights": "type=XTRI;reg=XX-QAD"
+          }
         }
       ],
       "trend": {
@@ -2147,6 +2503,11 @@
         "source": "The Aeronautical Journal: a typical limit for a large airliner",
         "quality": "general",
         "general": true
+      },
+      "sets": {
+        "flights": "type=XTRI",
+        "stable.stable": "type=XTRI;last=20;app=stable",
+        "stable.judged": "type=XTRI;last=20"
       }
     },
     {
@@ -2203,7 +2564,10 @@
             "counted": 4,
             "of": 4
           },
-          "lastFlown": "2026-01-05"
+          "lastFlown": "2026-01-05",
+          "sets": {
+            "flights": "type=XQUD;reg=XX-QAE"
+          }
         }
       ],
       "trend": {
@@ -2284,6 +2648,11 @@
         "source": "The Aeronautical Journal: a typical limit for a large airliner",
         "quality": "general",
         "general": true
+      },
+      "sets": {
+        "flights": "type=XQUD",
+        "stable.stable": "type=XQUD;last=20;app=stable",
+        "stable.judged": "type=XQUD;last=20"
       }
     }
   ],
@@ -2408,6 +2777,13 @@
           "of": 15,
           "asMuch": 0,
           "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAA",
+          "runways.of": "to=XQAA",
+          "taxiOut.of": "from=XQAA",
+          "stable.stable": "to=XQAA;app=stable",
+          "stable.judged": "to=XQAA"
         }
       },
       {
@@ -2494,6 +2870,13 @@
           "of": 8,
           "asMuch": 0,
           "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAB",
+          "runways.of": "to=XQAB",
+          "taxiOut.of": "from=XQAB",
+          "stable.stable": "to=XQAB;app=stable",
+          "stable.judged": "to=XQAB"
         }
       },
       {
@@ -2560,6 +2943,13 @@
           "of": 4,
           "asMuch": 0,
           "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAD",
+          "runways.of": "to=XQAD",
+          "taxiOut.of": "from=XQAD",
+          "stable.stable": "to=XQAD;app=stable",
+          "stable.judged": "to=XQAD"
         }
       },
       {
@@ -2626,6 +3016,13 @@
           "of": 4,
           "asMuch": 0,
           "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAE",
+          "runways.of": "to=XQAE",
+          "taxiOut.of": "from=XQAE",
+          "stable.stable": "to=XQAE;app=stable",
+          "stable.judged": "to=XQAE"
         }
       },
       {
@@ -2692,6 +3089,9 @@
           "of": 4,
           "asMuch": 0,
           "waits": false
+        },
+        "sets": {
+          "taxiOut.of": "from=XQAF"
         }
       },
       {
@@ -2753,6 +3153,9 @@
           "of": 3,
           "asMuch": 0,
           "waits": false
+        },
+        "sets": {
+          "taxiOut.of": "from=XQAC"
         }
       }
     ],
@@ -2772,7 +3175,10 @@
           "of": 15
         },
         "weight": 4,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAB"
+        }
       },
       {
         "a": "XQAA",
@@ -2789,7 +3195,10 @@
           "of": 4
         },
         "weight": 2,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAD"
+        }
       },
       {
         "a": "XQAA",
@@ -2806,7 +3215,10 @@
           "of": 4
         },
         "weight": 2,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAE"
+        }
       },
       {
         "a": "XQAA",
@@ -2823,7 +3235,10 @@
           "of": 4
         },
         "weight": 2,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAF"
+        }
       },
       {
         "a": "XQAC",
@@ -2840,7 +3255,10 @@
           "of": 4
         },
         "weight": 2,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAC-XQAD"
+        }
       },
       {
         "a": "XQAE",
@@ -2857,7 +3275,10 @@
           "of": 4
         },
         "weight": 2,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAE-XQAF"
+        }
       },
       {
         "a": "XQAA",
@@ -2874,7 +3295,10 @@
           "of": 3
         },
         "weight": 2,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAC"
+        }
       }
     ],
     "places": [
@@ -4772,7 +5196,11 @@
           "judged": 12,
           "unjudged": 0
         },
-        "since": null
+        "since": null,
+        "sets": {
+          "misses.missed": "type=XTRI;last=20;missed=stable",
+          "misses.judged": "type=XTRI;last=20"
+        }
       }
     ],
     "choices": [
@@ -4812,6 +5240,10 @@
           "missed": 4,
           "judged": 12,
           "unjudged": 0
+        },
+        "sets": {
+          "misses.missed": "type=XTRI;last=20;missed=stable",
+          "misses.judged": "type=XTRI;last=20"
         }
       },
       {
@@ -4823,6 +5255,9 @@
           "missed": 0,
           "judged": 12,
           "unjudged": 0
+        },
+        "sets": {
+          "misses.judged": "type=XTRI;last=20"
         }
       },
       {
@@ -4834,7 +5269,8 @@
           "missed": 0,
           "judged": 11,
           "unjudged": 1
-        }
+        },
+        "sets": null
       },
       {
         "id": "descent",
@@ -4845,6 +5281,10 @@
           "missed": 2,
           "judged": 12,
           "unjudged": 0
+        },
+        "sets": {
+          "misses.missed": "type=XTRI;last=20;missed=descent",
+          "misses.judged": "type=XTRI;last=20"
         }
       },
       {
@@ -4856,6 +5296,10 @@
           "missed": 3,
           "judged": 12,
           "unjudged": 0
+        },
+        "sets": {
+          "misses.missed": "type=XTRI;last=20;missed=pushback",
+          "misses.judged": "type=XTRI;last=20"
         }
       }
     ]
@@ -5202,7 +5646,11 @@
           "word": null
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": {
+          "count": "type=XTRI;last=20",
+          "of": "type=XTRI;last=20"
+        }
       },
       {
         "id": "runway",
@@ -5224,7 +5672,8 @@
         "reason": "noRunwayData",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "stable",
@@ -5252,7 +5701,12 @@
           "knownGoAround": 12
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": {
+          "count": "type=XTRI;last=20",
+          "of": "type=XTRI;last=20",
+          "values.stable": "type=XTRI;last=20;app=stable"
+        }
       },
       {
         "id": "descent",
@@ -5284,7 +5738,13 @@
           }
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": {
+          "count": "type=XTRI;last=20",
+          "of": "type=XTRI;last=20",
+          "values.within": "type=XTRI;last=20;down=on",
+          "values.late": "type=XTRI;last=20;down=late"
+        }
       },
       {
         "id": "wind",
@@ -5306,7 +5766,8 @@
         "reason": "noRunwayData",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "night",
@@ -5343,6 +5804,7 @@
             },
             "waits": false,
             "difference": null,
+            "sets": null,
             "enough": false
           },
           "centreline": {
@@ -5360,12 +5822,14 @@
             },
             "waits": false,
             "difference": null,
+            "sets": null,
             "enough": false
           },
           "difference": null
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "plan",
@@ -5399,7 +5863,11 @@
           }
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": {
+          "count": "type=XTRI;last=20",
+          "of": "type=XTRI;last=20"
+        }
       },
       {
         "id": "told",
@@ -5421,7 +5889,8 @@
         "reason": "notKept",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "route",
@@ -5450,7 +5919,11 @@
           "before": 3
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": {
+          "count": "type=XTRI;from=XQAB;to=XQAA",
+          "values.times": "type=XTRI;from=XQAB;to=XQAA"
+        }
       },
       {
         "id": "fuel",
@@ -5470,7 +5943,8 @@
         "reason": "fuelUnproven",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "evening",
@@ -5500,7 +5974,8 @@
           "middleOf": 20
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "atc",
@@ -5520,7 +5995,8 @@
         "reason": "notKept",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       }
     ],
     "goesWith": null
@@ -5578,6 +6054,12 @@
           "value": 159,
           "counted": 4,
           "of": 4
+        },
+        "sets": {
+          "flights": "month=2026-01",
+          "stable.stable": "month=2026-01;app=stable",
+          "stable.judged": "month=2026-01",
+          "route.flights": "route=XQAA-XQAB;month=2026-01"
         }
       },
       {
@@ -5631,6 +6113,12 @@
           "value": 336,
           "counted": 9,
           "of": 9
+        },
+        "sets": {
+          "flights": "month=2025-12",
+          "stable.stable": "month=2025-12;app=stable",
+          "stable.judged": "month=2025-12",
+          "route.flights": "route=XQAA-XQAB;month=2025-12"
         }
       },
       {
@@ -5679,6 +6167,11 @@
           "value": 206,
           "counted": 5,
           "of": 5
+        },
+        "sets": {
+          "flights": "month=2025-11",
+          "stable.stable": "month=2025-11;app=stable",
+          "stable.judged": "month=2025-11"
         }
       },
       {
@@ -5732,6 +6225,12 @@
           "value": 150,
           "counted": 4,
           "of": 4
+        },
+        "sets": {
+          "flights": "month=2025-10",
+          "stable.stable": "month=2025-10;app=stable",
+          "stable.judged": "month=2025-10",
+          "route.flights": "route=XQAA-XQAB;month=2025-10"
         }
       },
       {
@@ -5780,6 +6279,11 @@
           "value": 155,
           "counted": 4,
           "of": 4
+        },
+        "sets": {
+          "flights": "month=2025-09",
+          "stable.stable": "month=2025-09;app=stable",
+          "stable.judged": "month=2025-09"
         }
       },
       {
@@ -5833,6 +6337,12 @@
           "value": 121,
           "counted": 3,
           "of": 4
+        },
+        "sets": {
+          "flights": "month=2025-08",
+          "stable.stable": "month=2025-08;app=stable",
+          "stable.judged": "month=2025-08",
+          "route.flights": "route=XQAA-XQAB;month=2025-08"
         }
       },
       {
@@ -5894,6 +6404,12 @@
           "value": 134,
           "counted": 4,
           "of": 4
+        },
+        "sets": {
+          "flights": "month=2025-07",
+          "stable.stable": "month=2025-07;app=stable",
+          "stable.judged": "month=2025-07",
+          "route.flights": "route=XQAA-XQAB;month=2025-07"
         }
       },
       {
@@ -5964,6 +6480,11 @@
           "value": 165,
           "counted": 4,
           "of": 4
+        },
+        "sets": {
+          "flights": "month=2025-06",
+          "stable.stable": "month=2025-06;app=stable",
+          "stable.judged": "month=2025-06"
         }
       },
       {
@@ -6032,6 +6553,12 @@
           "value": 75,
           "counted": 2,
           "of": 2
+        },
+        "sets": {
+          "flights": "month=2025-05",
+          "stable.stable": "month=2025-05;app=stable",
+          "stable.judged": "month=2025-05",
+          "route.flights": "route=XQAA-XQAB;month=2025-05"
         }
       }
     ],
@@ -6088,6 +6615,12 @@
             "value": 159,
             "counted": 4,
             "of": 4
+          },
+          "sets": {
+            "flights": "year=2026",
+            "stable.stable": "year=2026;app=stable",
+            "stable.judged": "year=2026",
+            "route.flights": "route=XQAA-XQAB;year=2026"
           }
         },
         "airMinutes": [
@@ -6293,6 +6826,12 @@
             "value": 1341,
             "counted": 35,
             "of": 36
+          },
+          "sets": {
+            "flights": "year=2025",
+            "stable.stable": "year=2025;app=stable",
+            "stable.judged": "year=2025",
+            "route.flights": "route=XQAA-XQAB;year=2025"
           }
         },
         "airMinutes": [

@@ -61,7 +61,7 @@ public static class FlightWords
     /// <param name="briefing">Null for a flight from before it was kept: then the two lines are left out.</param>
     /// <param name="rough">Null where it can't be told if it came: then its line is left out.</param>
     /// <param name="nameOf">What the weather program with this id is called; null when it is not known.</param>
-    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, RoughMet? rough, Func<string, string?>? nameOf = null)
+    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, RoughCame? rough, Func<string, string?>? nameOf = null)
     {
         List<BriefLine> lines = [];
         List<BriefRow> rows = [];
