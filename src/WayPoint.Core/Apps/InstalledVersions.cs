@@ -10,7 +10,7 @@ namespace WayPoint.Core.Apps;
 /// </summary>
 public sealed class InstalledVersions : IAsyncDisposable
 {
-    private sealed record Kept(AppVersionFile? File, string? Text);
+    private sealed record Kept(AppVersionFile? File, string? Text, bool Failed = false);
 
     private readonly IAppVersions _files;
     private readonly IInstalledApps _apps;
@@ -85,7 +85,7 @@ public sealed class InstalledVersions : IAsyncDisposable
                 // One that opens meanwhile ends the look; the first minute after it goes on.
                 if (_flightOpen()) return;
                 ct.ThrowIfCancellationRequested();
-                kept[app.Id] = Reading(app, ways.Find(app.Id));
+                kept[app.Id] = Tried(app, ways.Find(app.Id));
             }
             _kept = kept;
             var all = kept.ToDictionary(k => k.Key, k => k.Value.Text);
@@ -94,6 +94,17 @@ public sealed class InstalledVersions : IAsyncDisposable
             Changed?.Invoke();
         }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested) { _log($"App versions: the installed ones were not read ({e.GetType().Name})."); }
+    }
+
+    /// <summary>What goes wrong with one app costs that app its version and no other one, and is logged once, not every minute.</summary>
+    private Kept Tried(AppPlace app, AppVersionWay? way)
+    {
+        try { return Reading(app, way); }
+        catch (Exception e)
+        {
+            if (!(_kept.TryGetValue(app.Id, out var before) && before.Failed)) _log($"App versions: an installed one was not read ({e.GetType().Name}).");
+            return new(null, null, true);
+        }
     }
 
     private Kept Reading(AppPlace app, AppVersionWay? way)

@@ -109,9 +109,38 @@ public sealed class AppVersionsTests : IDisposable
     [InlineData("""{"Version":null}""", null)]
     [InlineData("""{"Inside":{"Version":"1.2.3"}}""", null)]
     [InlineData("""["Version"]""", null)]
+    [InlineData("""{"Version":"\uD800"}""", null)]
     [InlineData("""{"Version":"1.2.3" """, null)]
     [InlineData("", null)]
     public void One_field_of_the_app_s_own_file_is_read(string json, string? version) => Assert.Equal(version, Read(_windows, Own, App("Example", json)));
+
+    [Fact]
+    public void Bytes_that_are_no_text_are_no_version()
+    {
+        var program = App("Example");
+        File.WriteAllBytes(OwnFile("Example"), [.. """{"Version":"1."""u8, 0xFF, 0xC0, .. "\"}"u8]);
+        Assert.Null(Read(_windows, Own, program));
+    }
+
+    /// <summary>Broken in a way nobody thought of: that app has no version, the others keep theirs, and the log has one line of it.</summary>
+    [Fact]
+    public async Task One_app_that_fails_costs_no_other_one_its_version()
+    {
+        _pc.Put("one", "1.0");
+        _pc.Put("broken", "2.0");
+        _pc.Put("three", "3.0");
+        _pc.FailsFor = "broken";
+        _pc.Fails = new InvalidOperationException("broken says 2.0");
+        await using var installed = Installed();
+        installed.Start();
+        await After(AppVersions.First);
+        await After(AppVersions.Again);
+        Assert.Equal(("1.0", null, "3.0"), (installed.All["one"], installed.All["broken"], installed.All["three"]));
+        Assert.Equal("App versions: an installed one was not read (InvalidOperationException).", Assert.Single(_log));
+        _pc.Fails = null;
+        await After(AppVersions.Again);
+        Assert.Equal("2.0", installed.All["broken"]);
+    }
 
     // K3-R2: a planted file is read outside the app's own place.
 
@@ -210,6 +239,8 @@ public sealed class AppVersionsTests : IDisposable
         public int Scans, Reads;
         public Func<Task> Scan = () => Task.CompletedTask;
         public Exception? Fails;
+        /// <summary>The one that fails; null for each.</summary>
+        public string? FailsFor;
         public ConcurrentDictionary<string, (string? Text, int Changed)> Files { get; } = new();
         public List<AppPlace> Apps { get; } = [];
         public IReadOnlyList<AppRecord> Records { get; set; } = [];
@@ -233,7 +264,7 @@ public sealed class AppVersionsTests : IDisposable
         public string? Read(AppVersionWay? way, AppVersionFile file)
         {
             Interlocked.Increment(ref Reads);
-            if (Fails is { } e) throw e;
+            if (Fails is { } e && (FailsFor is null || FailsFor == file.Path)) throw e;
             return Files[file.Path].Text;
         }
     }
@@ -451,10 +482,8 @@ public sealed class AppVersionsTests : IDisposable
         _pc.Put(program, "1.2.4");
         _pc.Fails = new InvalidOperationException($"{program} says 1.2.4");
         await After(AppVersions.Again);
-        Assert.NotEmpty(_log);
-        Assert.All(_log, line => Assert.Equal("App versions: the installed ones were not read (InvalidOperationException).", line));
-        // The look that failed took nothing away and did not end the looks.
-        Assert.Equal("1.2.3", installed.All["example-app"]);
+        Assert.Equal("App versions: an installed one was not read (InvalidOperationException).", Assert.Single(_log));
+        Assert.Null(installed.All["example-app"]);
         _pc.Fails = null;
         await After(AppVersions.Again);
         Assert.Equal("1.2.4", installed.All["example-app"]);
@@ -480,10 +509,11 @@ public sealed class AppVersionsTests : IDisposable
         var apps = new AppsService(new(pc, pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), _clock), setup, detector);
         var told = 0;
         apps.Looked += () => told++;
-        Assert.False(apps.Scanned);
+        IInstalledApps installed = apps;
+        Assert.False(installed.Scanned);
         Assert.Empty(apps.Records);
         await apps.ScanAsync();
-        Assert.Equal((true, 1, "1.0"), (apps.Scanned, told, Assert.Single(apps.Records).DisplayVersion));
+        Assert.Equal((true, 1, "1.0"), (installed.Scanned, told, Assert.Single(apps.Records).DisplayVersion));
 
         var tools = known.Apps.Where(a => a.Tool is { } tool && detector.Executable(tool) is not null).Select(a => a.Id).ToList();
         Assert.NotEmpty(tools);
@@ -496,8 +526,35 @@ public sealed class AppVersionsTests : IDisposable
         Assert.Equal((added, null), (apps.Places().Single(p => p.Id == id).Program, apps.Places().Single(p => p.Id == id).Known));
         Assert.Equal(AppResult.Ok, await apps.ChangeAsync(id, new(false, null, null), setup.Version));
         Assert.Equal(2, told);
+        // The pilot approved the file it was moved to.
+        const string moved = @"C:\Invented\Moved\mine.exe";
+        Assert.Equal(SetupResult.Ok, await apps.ApproveAsync(id, moved, new string('a', 64)));
+        Assert.Equal((3, moved), (told, apps.Places().Single(p => p.Id == id).Program));
         Assert.Equal(AppResult.Ok, await apps.ForgetAsync(id, setup.Version));
-        Assert.Equal(3, told);
+        Assert.Equal(4, told);
         Assert.DoesNotContain(apps.Places(), p => p.Id == id);
+    }
+
+    /// <summary>Flows looks by itself when it is first opened: the look in the background a minute after the start is not the pilot's.</summary>
+    [Fact]
+    public async Task The_scan_in_the_background_is_not_the_first_look_of_the_page()
+    {
+        const string later = @"C:\Invented\Later\later.exe";
+        var pc = new FixedApps(WayPoint.App.Services.KnownApps);
+        var detector = new FixedProgramDetector(Support.Programs);
+        var setup = new SetupService(new JsonSettingsStore(_folder.Path, _log.Enqueue), new WayPoint.Core.Plans.PlanReader(null!), detector);
+        var apps = new AppsService(new(pc, pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), _clock), setup, detector);
+        IInstalledApps background = apps;
+        await background.ScanAsync();
+        Assert.True(background.Scanned);
+        Assert.False(apps.View(true).Scanned);
+        // Installed after that look.
+        pc.Put(later, "Later");
+        pc.Listed.Add(new("Later", later, ""));
+        Assert.Contains((await apps.ChoicesAsync("installed")).Apps, a => a.Name == "Later");
+        Assert.True(apps.View(true).Scanned);
+        // From here on the page looks again only when it is asked to.
+        pc.Listed.RemoveAll(a => a.Target == later);
+        Assert.Contains((await apps.ChoicesAsync("installed")).Apps, a => a.Name == "Later");
     }
 }
