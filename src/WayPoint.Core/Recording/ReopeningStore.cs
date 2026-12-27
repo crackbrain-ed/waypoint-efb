@@ -88,6 +88,7 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
     public TrackEnds LoadEnds(string id) => Inner.LoadEnds(id);
     public IReadOnlyList<CoachingRow> LoadCoaching() => Inner.LoadCoaching();
     public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => Inner.SaveCoaching(kind, rows);
+    public DateTimeOffset? LoadSince(string topic) => Inner.LoadSince(topic);
     public IReadOnlyList<ImportedSession> LoadImported(string origin) => Inner.LoadImported(origin);
     public int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) => Inner.SaveImported(origin, source, sessions, at);
     public int RemoveImported(string origin) => Inner.RemoveImported(origin);

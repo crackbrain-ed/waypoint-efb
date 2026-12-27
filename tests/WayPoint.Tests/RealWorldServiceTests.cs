@@ -216,7 +216,7 @@ public sealed class RealWorldServiceTests : IDisposable
         Twin(Found() with { Number = trace, LookedAt = _clock.GetUtcNow().AddDays(-40) });
         var backups = Path.Combine(_folder.Path, StoreBackup.FolderName);
         Directory.CreateDirectory(backups);
-        string[] copies = [FlightStore.CopyOf(_folder.Db, 10), Path.Combine(backups, "waypoint-20251201T100000Z-v10.sqlite")];
+        string[] copies = [FlightStore.CopyOf(_folder.Db, FlightStore.NewestVersion), Path.Combine(backups, $"waypoint-20251201T100000Z-v{FlightStore.NewestVersion}.sqlite")];
         foreach (var copy in copies)
         {
             File.WriteAllBytes(copy, RealAnswersTests.Raw(_folder.Db));
