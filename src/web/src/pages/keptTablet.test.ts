@@ -1,12 +1,13 @@
 // R6, the rule of the tablet's version: every route that opens a window on the PC waits for the page's question, and nothing goes out behind it.
-// The other rules that are kept are in kept.test.ts.
+// And its wallpapers come out of files. The other rules that are kept are in kept.test.ts.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
+import type { Snapshot } from '../state.ts';
 import { WINDOW_ROUTES } from '../onThePc.ts';
 
 process.env.WAYPOINT_PAGE = 'tablet';
-const line = await import('../testing/line.ts'), { load } = await import('../testing/snapshots.ts'), { act, close, document, source } = await import('../testing/dom.ts');
+const line = await import('../testing/line.ts'), { load } = await import('../testing/snapshots.ts'), { act, close, document, source, window } = await import('../testing/dom.ts'), { lit } = await import('../testing/look.ts');
 // The page's own module: what is imported by its path is another copy.
 const { post } = await source('/src/answer.ts') as typeof import('../answer.ts');
 const { tick } = line, ends: (() => void)[] = [];
@@ -16,7 +17,7 @@ afterEach(() => { ends.splice(0).forEach((end) => end()); });
 const SAYS = "This opens on your PC's screen. It can cover the sim.";
 const question = () => [...document.querySelectorAll<HTMLElement>('.wl-dialog')].find((d) => d.querySelector('[data-press="pc.open"]')) ?? null;
 const answer = async (id: 'pc.open' | 'pc.notNow') => { act(() => question()!.querySelector<HTMLElement>(`[data-press="${id}"]`)!.click()); await tick(); };
-const open = async (more: object = {}) => { const all = await line.openLine(load('start-empty'), { lock: { here: 'device', ...more } }); ends.push(all.end); return all; };
+const open = async (more: object = {}, told = load('start-empty'), gets: Record<string, () => unknown> = {}) => { const all = await line.openLine(told, { lock: { here: 'device', ...more }, gets }); ends.push(all.end); return all; };
 /** Sends it as the page does, and holds what became of it. */
 const goes = async (url: string, body?: unknown) => { const out: { code?: string; message?: string } = {}; act(() => void post(url, body).catch((e) => Object.assign(out, { code: e.code, message: e.message }))); await tick(); return out; };
 
@@ -64,4 +65,38 @@ test('risk R6: locked, or as the page locks, nothing goes out', async () => {
   assert.deepEqual([sent, told.code, question()], [[], 'not-now', null]);
   await assert.rejects(post('/api/backup/folder'), { code: 'not-now' });
   assert.deepEqual(sent, []);
+});
+
+test("risk 1: the tablet draws the PC's picture from the file of each scene, and where no file comes the plain ground", async () => {
+  const { compose, shippedWallpapers } = await source('/src/wallpapers.ts') as typeof import('../wallpapers.ts'), { drawingText, sceneText, slots, types } = await source('/src/wallpaperArt.ts') as typeof import('../wallpaperArt.ts');
+  const { place, resolve, sceneDataUrl } = await source('/src/wallpaperAircraft.ts') as typeof import('../wallpaperAircraft.ts'), folder = new URL('../../../../design-system/wallpapers/', import.meta.url), asked: string[] = [];
+  const shown = { ...load('vatsim-cruise'), wallpaper: { id: 'dusk-city', own: false, strength: 45, tint: 'theme', showAircraft: true } } as Snapshot, src = shippedWallpapers[0].src;
+  let come = (_: Response) => {};
+  lit({ 'dusk-city': [[4, 4, 4]] });
+  const gets = { [src]: () => { asked.push(src); return new Promise<Response>((ok) => { come = ok; }); } };
+  const bare = await open({}, { ...shown, wallpaper: { ...shown.wallpaper!, showAircraft: false } }, gets), seen = () => bare.page.find<HTMLElement>('.wl-sky-ground').style.getPropertyValue('--wl-sky-ground-veil');
+  for (let i = 0; i < 20; i++) await tick();
+  const alone = seen();
+  act(() => bare.page.update(shown));
+  for (let i = 0; i < 20; i++) await tick();
+  assert.deepEqual([seen(), asked.splice(0)], [alone, [src]], 'an aircraft that comes later changes nothing before it is there');
+  come(new Response('', { status: 404 }));
+  await tick();
+  ends.splice(0).forEach((end) => end());
+  const { page } = await open({}, shown, gets);
+  const picture = () => page.all('.wl-sky-ground__picture'), veil = () => page.find<HTMLElement>('.wl-sky-ground').style.getPropertyValue('--wl-sky-ground-veil'), first = veil();
+  for (let i = 0; i < 20; i++) await tick();
+  assert.equal(veil(), first, 'while the file is on its way how much shows stays');
+  come(new Response('', { status: 404 }));
+  for (let i = 0; i < 20; i++) await tick();
+  assert.ok(Number(alone) < Number(first) && veil() === alone, 'the scene alone, with its own light');
+  assert.deepEqual([picture().map((i) => i.getAttribute('src')), asked], [[src], [src]]);
+  act(() => { picture()[0].dispatchEvent(new window.Event('error')); });
+  assert.deepEqual([picture().length, page.all('.wl-sky-ground__sky').length], [0, 1]);
+  Object.assign(globalThis, { fetch: async (url: string) => { asked.push(url); return new Response(readFileSync(new URL(`${shippedWallpapers.find((w) => w.src === url)!.id}.svg`, folder))); } });
+  for (const { id } of shippedWallpapers) for (const phase of [undefined, 'approach'] as const) {
+    const slot = slots[id], aircraft = resolve('A320', types), drawing = await drawingText(aircraft[slot.view === 'plan' ? 'plan' : 'side'].file);
+    assert.ok((await compose(id, 'A320', phase))!.url === sceneDataUrl(place({ scene: await sceneText(id), slot, aircraft, drawing, phase })), `${id} ${phase}`);
+  }
+  assert.deepEqual(asked.slice(1), shippedWallpapers.map((w) => w.src), 'each file once, and the one that did not come again');
 });

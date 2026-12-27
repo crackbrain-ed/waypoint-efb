@@ -8,6 +8,7 @@ import winterDawn from '../../../design-system/wallpapers/winter-dawn.svg';
 import springHills from '../../../design-system/wallpapers/spring-hills.svg';
 import summerCoast from '../../../design-system/wallpapers/summer-coast.svg';
 import autumnHills from '../../../design-system/wallpapers/autumn-hills.svg';
+import { fileText } from './answer.ts';
 import { place, resolve, sceneDataUrl, type Phase } from './wallpaperAircraft.ts';
 import { drawingText, sceneText, slots, types } from './wallpaperArt.ts';
 
@@ -25,6 +26,18 @@ export const shippedWallpapers = [
   { id: 'autumn-hills', name: 'Autumn hills', src: autumnHills },
 ];
 
+/** The scenes the tablet has read, as text. */
+const read = new Map<string, Promise<string>>();
+/** A scene's text out of the file that shows it. One that did not come is asked for again the next time. */
+function sceneFile(id: string): Promise<string> {
+  const had = read.get(id), src = shippedWallpapers.find((w) => w.id === id)?.src;
+  if (had) return had;
+  const now = (src ? fileText(src) : Promise.resolve(null)).then((text) => { if (text === null) throw new Error('not-loaded'); return text; });
+  read.set(id, now);
+  now.catch(() => { read.delete(id); });
+  return now;
+}
+
 export interface Composed { key: string; url: string }
 
 /** The scene with the booked aircraft in its slot, as a picture URL; null when the art for it is missing. */
@@ -32,6 +45,7 @@ export async function compose(id: string, code: string, phase: Phase | undefined
   const slot = slots[id];
   if (!slot) return null;
   const aircraft = resolve(code, types);
-  const [scene, drawing] = await Promise.all([sceneText(id), drawingText(aircraft[slot.view === 'plan' ? 'plan' : 'side'].file)]);
+  // The tablet reads its whole script before it draws, so the scenes are not in it.
+  const [scene, drawing] = await Promise.all([__TABLET__ ? sceneFile(id) : sceneText(id), drawingText(aircraft[slot.view === 'plan' ? 'plan' : 'side'].file)]);
   return { key: `${id}|${aircraft.id}|${phase ?? 'slot'}`, url: sceneDataUrl(place({ scene, slot, aircraft, drawing, phase })) };
 }

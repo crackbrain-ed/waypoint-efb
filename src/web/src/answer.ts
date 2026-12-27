@@ -320,12 +320,16 @@ export const postAppBrowse = () => post<{ app: AppChoice | null }>('/api/apps/br
 /** The answer to a notice; `start` approves a changed file. */
 export const postAppNotice = (key: string, start: boolean) => post<Snapshot>(`/api/apps/notices/${key}`, { start });
 
-/** A picture that needs the token, so it can't be an address in an <img>; null when there is none to show. */
-async function picture(url: string): Promise<Blob | null> {
-  const response = await fetch(url, credentials.token ? { headers: { 'X-WayPoint-Token': credentials.token } } : undefined)
-    .catch(() => null);
-  return response?.ok ? response.blob() : null;
+/** A file of wayPoint's own; null when it does not come. */
+async function file(url: string, init?: RequestInit): Promise<Response | null> {
+  const response = await fetch(url, init).catch(() => null);
+  return response?.ok ? response : null;
 }
+/** A picture that needs the token, so it can't be an address in an <img>; null when there is none to show. */
+const picture = async (url: string): Promise<Blob | null> =>
+  (await file(url, credentials.token ? { headers: { 'X-WayPoint-Token': credentials.token } } : undefined))?.blob() ?? null;
+/** The text of a file that came with the page: open like the page itself, so no token goes along. */
+export const fileText = async (url: string): Promise<string | null> => (await file(url))?.text() ?? null;
 
 /** One of the pilot's own wallpapers, and its thumbnail. */
 export const getWallpaper = (id: string) => picture(`/api/wallpapers/${id}`);

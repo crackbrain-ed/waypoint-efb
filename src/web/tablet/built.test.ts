@@ -1,4 +1,4 @@
-// What tablet/built.mjs lets through of fonts: the page's typeface, whole, in both pages, and no other.
+// What tablet/built.mjs lets through of fonts: the page's typeface, whole, in both pages, and no other. And of wallpapers: their files, and no text of them in the script.
 // Each case runs the guard itself on a small finished page of its own, laid out as the build lays it out.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -20,6 +20,10 @@ const face = (file: string, base: string) => {
   const [, family, weight] = /^(\w+)-([A-Za-z]+)-/.exec(file)!;
   return `@font-face{font-family:"${family.replace('Mono', ' Mono')}";font-weight:${{ Regular: 400, Bold: 700 }[weight]};src:url("${base}${file}")}`;
 };
+
+/** The scenes of the wallpapers, and a script that asks for their files. */
+const WALLPAPERS = join(root, 'design-system/wallpapers'), scenes = readdirSync(WALLPAPERS).filter((f) => f.endsWith('.svg'));
+const asks = JSON.stringify(scenes.map((f) => `/tablet/assets/${hashed(f)}`));
 
 /** Puts a file of the typeface's monospace sister beside it, with a face or without. */
 const mono = (b: Built, page: Page, withFace: boolean) => {
@@ -46,7 +50,10 @@ function guard(change: (built: Built) => void = () => {}) {
   writeFileSync(join(pc, 'index-1.css'), '.wl-button{margin:0}');
   writeFileSync(page, '<!doctype html><html lang="en" data-tablet><script src="/tablet/assets/filler-1.js"></script><script defer src="/tablet/assets/helper-1.js"></script><script defer src="/tablet/assets/index-1.js"></script><link rel="stylesheet" href="/tablet/assets/index-1.css">');
   cpSync(join(root, 'src/web/tablet/filler.js'), join(tablet, 'filler-1.js'));
-  for (const f of ['helper-1.js', 'index-1.js']) writeFileSync(join(tablet, f), '');
+  writeFileSync(join(tablet, 'helper-1.js'), '');
+  mkdirSync(join(at, 'design-system/wallpapers'));
+  for (const f of scenes) { cpSync(join(WALLPAPERS, f), join(at, 'design-system/wallpapers', f)); cpSync(join(WALLPAPERS, f), join(tablet, hashed(f))); }
+  writeFileSync(join(tablet, 'index-1.js'), asks);
   writeFileSync(join(tablet, 'index-1.css'), '');
 
   const built: Built = { pc, tablet, style: (of, css) => appendFileSync(join(of === 'pc' ? pc : tablet, 'index-1.css'), css) };
@@ -94,7 +101,11 @@ for (const [page, name] of [['pc', "the PC's page"], ['tablet', "the tablet's ve
   );
 }
 refused.push(
-  ['a script of more than 1.3 times what the tablet had before V1', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ' '.repeat(Math.floor(1559234 * 1.3) + 1)), /the tablet's script has 2027005 bytes, 1\.300 times/],
+  ['a script of more than 1.3 times what the tablet had before V1', (b) => writeFileSync(join(b.tablet, 'index-1.js'), asks.padEnd(Math.floor(1559234 * 1.3) + 1)), /the tablet's script has 2027005 bytes, 1\.300 times/],
+  ['the text of a scene in the script', (b) => appendFileSync(join(b.tablet, 'index-1.js'), `const s='${readFileSync(join(WALLPAPERS, scenes[3]), 'utf8').trim()}';`), new RegExp(`no text of ${scenes[3]} in the script`)],
+  ['the tablet\'s version without a scene', (b) => rmSync(join(b.tablet, hashed(scenes[0]))), /the scenes of the wallpapers: every file once/],
+  ['a scene with one byte changed', (b) => oneByte(join(b.tablet, hashed(scenes[1]))), new RegExp(`${hashed(scenes[1])} as it is in the repository`)],
+  ['a script that asks for no file of a scene', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ''), /the script asks for above-the-clouds/],
   ['a font file outside the PC\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.pc, '../B612-Bold.ttf')), /the typeface in the PC's page: its three files and no other/],
   ['a font file outside the tablet\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.tablet, '../B612-Bold.ttf')), /every font file lies beside the styles/],
   ['a style from another host', (b) => b.style('pc', '@import url(https://fonts.example/b612.css);'), /the page's styles fetch no other style/],
