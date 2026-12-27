@@ -177,6 +177,8 @@ const pageRecords: Record<string, [record: string, file: string]> = {
     'LandingPage', 'RunwayPage', 'StablePage', 'DescentPage', 'WindPage', 'NightPage', 'PlanPage', 'ToldPage', 'RoutePage', 'EveningPage', 'AtcPage'].map((n) => [n, [n, 'Insights/AnswerPages.cs']])),
   Seen: ['SeenView', 'Insights/AnswerPages.cs'], AnswerPageOf: ['AnswerPageView', 'Insights/AnswerPages.cs'], StepMiddle: ['StepMiddle', 'Insights/Answers.cs'],
   FlightPage: ['FlightPageView', 'Insights/FlightPage.cs'], PlaceView: ['PlaceView', 'Insights/FlightPage.cs'], WayWind: ['WayWind', 'Insights/FlightPage.cs'], GapsView: ['GapsView', 'Insights/FlightPage.cs'],
+  InsideParts: ['InsideView', 'Insights/InsideParts.cs'], TaxiInside: ['TaxiInside', 'Insights/InsideParts.cs'], BesideFlights: ['BesideView', 'Insights/Beside.cs'],
+  ...Object.fromEntries(['BesideFlight', 'HeightPoint', 'HeightLine'].map((n) => [n, [n, 'Insights/Beside.cs']])),
   Gap: ['Gap', 'Insights/Gaps.cs'], ToldSide: ['ToldSide', 'Insights/ToldAndMet.cs'], WindPoint: ['WindPoint', 'Insights/ToldAndMet.cs'],
   RealTable: ['RealTableView', 'Session/RealViews.cs'], ComparedValues: ['ComparedValues', 'RealWorld/RealComparison.cs'],
   FlightSetView: ['FlightSetView', 'Insights/FlightSet.cs'], SetSide: ['SetSide', 'Insights/FlightSet.cs'], AnswerFigure: ['AnswerFigure', 'Insights/Answers.cs'],

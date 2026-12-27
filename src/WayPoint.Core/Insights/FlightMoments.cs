@@ -54,7 +54,7 @@ public sealed record RoughMet(double From, double To, double PeakG, ToldSide Tol
 public static class FlightMoments
 {
     /// <summary>A sample older than this says nothing of a minute.</summary>
-    private const double SampleSeconds = 10;
+    internal const double SampleSeconds = 10;
 
     /// <param name="track">Null: it can't be read.</param>
     /// <param name="briefing">Null: nothing of what was told is kept with this flight.</param>
@@ -150,6 +150,22 @@ public static class FlightMoments
     private static double Tenth(double value) => Math.Round(value, 1, MidpointRounding.AwayFromZero) + 0.0;
     private static double? Whole(double? value) => value is { } v ? Answers.Whole(v) : null;
 
+    /// <summary>A height as it is shown.</summary>
+    internal static double? ToHundred(double? feet) => feet is { } f ? Math.Round(f / 100, MidpointRounding.AwayFromZero) * 100 + 0.0 : null;
+
+    /// <summary>The last row at or before a moment, or -1.</summary>
+    private static int Newest(IReadOnlyList<TrackRow> rows, DateTimeOffset at)
+    {
+        var (low, high) = (0, rows.Count);
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+            if (rows[middle].At <= at) low = middle + 1;
+            else high = middle;
+        }
+        return low - 1;
+    }
+
     /// <summary>What the recording and the plan say of a moment.</summary>
     private sealed class Samples
     {
@@ -176,7 +192,7 @@ public static class FlightMoments
             double? Part(Func<double, double, double, double> of) => s is { WindFromDeg: { } from, WindSpeedKt: { } kt } && course is { } way ? Answers.Whole(of(from, kt, way)) : null;
             return none with
             {
-                Height = s.AltitudeFt is { } feet ? Math.Round(feet / 100, MidpointRounding.AwayFromZero) * 100 + 0.0 : null, Ground = s.OnGround, Speed = Whole(s.GroundSpeedKt),
+                Height = ToHundred(s.AltitudeFt), Ground = s.OnGround, Speed = Whole(s.GroundSpeedKt),
                 Wind = Whole(s.WindSpeedKt), Along = Part(WindParts.Along), Across = Part(WindParts.Across), Plan = Whole(PlanAt(row)),
             };
         }
@@ -189,19 +205,6 @@ public static class FlightMoments
             if (next < 0) next = _points.Count;
             var near = _points.Skip(next - 1).Take(next == 0 ? 1 : 2).Select(p => (Nm: Sim.Geo.DistanceNm(lat, lon, p.Lat, p.Lon), p.ToldKt)).Where(p => p.Nm <= ToldAndMet.PassedNm).ToList();
             return near.Count == 0 ? null : near.MinBy(p => p.Nm).ToldKt;
-        }
-
-        /// <summary>The last row at or before a moment, or -1.</summary>
-        private static int Newest(IReadOnlyList<TrackRow> rows, DateTimeOffset at)
-        {
-            var (low, high) = (0, rows.Count);
-            while (low < high)
-            {
-                var middle = (low + high) / 2;
-                if (rows[middle].At <= at) low = middle + 1;
-                else high = middle;
-            }
-            return low - 1;
         }
     }
 }

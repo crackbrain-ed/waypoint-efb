@@ -421,6 +421,7 @@ public sealed class InsightsHostTests : IDisposable
             while (!looks.IsCompleted) { await Sample(); between.Add(parts.Read); }
             var pages = await looks;
             Assert.All(pages.Where((_, i) => i % 2 == 0), page => Assert.Equal(("long", JsonValueKind.Object), (page.GetProperty("flight").GetProperty("id").GetString(), page.GetProperty("gaps").ValueKind)));
+            Assert.Equal(120, pages[0].GetProperty("height").GetProperty("points").GetArrayLength());
             Assert.All(pages.Where((_, i) => i % 2 == 1), page => Assert.Equal(("long", JsonValueKind.Null), (page.GetProperty("id").GetString(), page.GetProperty("reason").ValueKind)));
             // Never the whole track in one turn, and the samples went in between the parts.
             Assert.InRange(parts.Largest, 1000, 4000);

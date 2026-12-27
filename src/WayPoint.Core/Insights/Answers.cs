@@ -410,7 +410,7 @@ public static class Answers
         };
     }
 
-    /// <summary>The newest evening, and each of its steps over the 20 evenings before it. Null: no flight has an evening.</summary>
+    /// <summary>The newest evening, and each of its steps over the 20 evenings before it. Null: no flight has an evening. For an older one the rows end with it.</summary>
     internal static (BookRow Row, AccountView Account, IReadOnlyList<StepMiddle> Steps)? StepsOf(IReadOnlyList<BookRow> rows)
     {
         // Only a flight with a Dispatch and an off blocks after it has an evening.
