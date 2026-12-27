@@ -38,18 +38,27 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   const { view, failed, again, change } = useView(book, newestOf(told));
   const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
   // The page's code may come after the place was pressed; what had the focus is gone then.
-  const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id'] } | null>(null);
+  const id = `${book.depth} ${keyOf(sub)}`, was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null);
   useLayoutEffect(() => {
-    const last = was.current, at = page.current!, { left } = book.kept, under = isDown(sub), step = last !== null && (under || !!left);
+    const last = was.current, at = page.current!, { kept } = book, { left } = kept, under = isDown(sub), step = last !== null && (under || !!left);
     // A step has its focus and its height only once the page it leads to is drawn.
     if (last?.id === id || (step && !(view && (Part || why)) && !failed)) return;
-    was.current = { id, part: entry.id };
+    was.current = { id, part: entry.id, depth: book.depth };
     const title = () => (under ? panelIn(at).querySelector<HTMLElement>('h2[tabindex]') : last && at.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')) ?? at.querySelector<HTMLElement>('h1');
     if (step) {
-      delete book.kept.left;
-      ((left?.press && pressed(at, left.press)[left.nth]) || title())?.focus({ preventScroll: true });
-      at.querySelector('main')!.scrollTop = left?.scroll ?? 0;
-    } else if (last?.part !== entry.id && (document.activeElement ?? document.body) === document.body) title()?.focus();
+      const main = at.querySelector('main')!, stand = (by: typeof left) => {
+        ((by?.press && pressed(at, by.press)[by.nth]) || title())?.focus({ preventScroll: true });
+        main.scrollTop = by?.scroll ?? 0;
+      };
+      stand(kept.reading ? undefined : left);
+      // The page is long enough only with what it reads. The pilot who has gone on meanwhile is not taken back.
+      const on = document.activeElement;
+      if (kept.reading && left) kept.ready = () => { if (main.scrollTop === 0 && document.activeElement === on) stand(left); };
+      return;
+    }
+    // Come back after a reload, which leaves nothing of where the page was left: its top.
+    if (last && book.depth < last.depth) at.querySelector('main')!.scrollTop = 0;
+    if (last?.part !== entry.id && (document.activeElement ?? document.body) === document.body) title()?.focus();
   });
   // Until the page of a place is made, a press opens its tab.
   const down = (to: Sub) => {

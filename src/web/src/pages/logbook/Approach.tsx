@@ -9,9 +9,11 @@ import { GateDots } from '../../ui/data/GateDots.tsx';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useApproaches } from './useApproaches.ts';
+import { useReading } from './useKept.ts';
 
 export default function Approach({ view, lost, approaches, up }: TabProps) {
   const { flown, failed, again } = useApproaches(approaches, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = depth && gatesOf(view);
+  useReading(!flown && !failed);
   return (
     <>
       <section className="wl-page-insights__section" aria-labelledby="approach">

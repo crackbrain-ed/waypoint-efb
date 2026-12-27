@@ -2,6 +2,7 @@
 // The pages that are not made yet are stood in for by parts of the test.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
+import { useState } from 'react';
 import { act, close, createElement, document, source, window, type Page } from '../../testing/dom.ts';
 import { openLine } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
@@ -13,7 +14,7 @@ import type { TabEntry, TabProps } from './tab.ts';
 const told: ((e: { data: unknown }) => void)[] = [];
 Object.assign(globalThis, { chrome: { webview: { addEventListener: (_: string, f: (e: { data: unknown }) => void) => { told.push(f); }, removeEventListener: (_: string, f: (e: { data: unknown }) => void) => { told.splice(told.indexOf(f), 1); } } } });
 const { parts } = await source('/src/pages/logbook/tab.ts') as typeof import('./tab.ts'), made = [...parts];
-const { useKept } = await source('/src/pages/logbook/useKept.ts') as typeof import('./useKept.ts');
+const { useKept, useReading } = await source('/src/pages/logbook/useKept.ts') as typeof import('./useKept.ts');
 const { questions } = await source('/src/book.ts') as typeof import('../../book.ts');
 let end = () => {};
 after(close);
@@ -52,6 +53,8 @@ async function reload() {
 const openAt = (at: string, state: unknown = null) => { window.history.replaceState(state, '', at); return reload(); };
 /** Something from before wayPoint, then the question "stable" by its press on Insights. */
 async function openStable() {
+  // One page at a time hears the browser's steps.
+  end();
   window.history.replaceState({ before: 1 }, '', '/');
   window.history.pushState(null, '', '/');
   const line = await openLogbook({ told: load('start-recent'), insights: view, history: historyAt() }, 'Insights', { debrief: core.debrief }), { page } = line, by = page.find('[data-press="ins.20.depth"]');
@@ -150,6 +153,65 @@ test('risk 2: three steps down and three back, by the page and by the browser, a
     await up();
     assert.deepEqual([page.all('#last-20').length, search()], [1, '?p=logbook&tab=Insights']);
     await noneLeft(by);
+  }
+});
+
+test('risk 2: Back, Forward and Back again find the height and the press each time, and they are of that place alone', async () => {
+  makeAll();
+  const page = await openStable();
+  main(page).scrollTop = 300;
+  await press(page, 'flight');
+  const stands = () => [title(page), main(page).scrollTop, (document.activeElement as HTMLElement).dataset.press];
+  for (let i = 0; i < 2; i++) {
+    await go(-1);
+    assert.deepEqual(stands(), ['stable', 300, 'test.flight']);
+    main(page).scrollTop = 40;
+    await go(1);
+    assert.deepEqual([...stands(), document.activeElement!.textContent], ['f-1', 0, undefined, 'f-1']);
+  }
+  // Another place on the same step has none of it.
+  await go(-1);
+  await go(-1);
+  assert.equal(main(page).scrollTop, 120);
+  page.click(page.find('[data-press="ins.20.depth"]'));
+  await long();
+  assert.deepEqual([title(page), main(page).scrollTop, document.activeElement!.textContent], ['stable', 0, 'stable']);
+});
+
+test('risk 2: after a reload Back opens the page before at its top', async () => {
+  makeAll();
+  await openStable();
+  let page = await reload();
+  main(page).scrollTop = 250;
+  await go(-1);
+  assert.deepEqual([page.all('#last-20').length, main(page).scrollTop], [1, 0]);
+  await press(await openStable(), 'flight');
+  page = await reload();
+  main(page).scrollTop = 250;
+  await go(-1);
+  assert.deepEqual([title(page), main(page).scrollTop], ['stable', 0]);
+});
+
+test('risk 2: a page that reads for itself has its height and its press once that is there, unless the pilot has gone on', async () => {
+  makeAll();
+  let come = () => {};
+  const Late = ({ down }: TabProps) => {
+    const [there, set] = useState(false);
+    come = () => set(true);
+    useReading(!there);
+    return createElement('div', {}, createElement('h2', { tabIndex: -1 }, 'late'), there && createElement('button', { type: 'button', 'data-press': 'test.flight', onClick: () => down({ tab: 'logbook', flight: 'f-1' }) }));
+  };
+  Object.assign(parts.find((e) => e.id === 'answer')!, { load: async () => ({ default: Late }) });
+  const page = await openStable();
+  for (const goneOn of [false, true]) {
+    act(() => come());
+    main(page).scrollTop = 300;
+    await press(page, 'flight');
+    await go(-1);
+    assert.deepEqual([main(page).scrollTop, document.activeElement!.textContent], [0, 'late']);
+    if (goneOn) main(page).scrollTop = 30;
+    act(() => come());
+    assert.deepEqual([main(page).scrollTop, (document.activeElement as HTMLElement).dataset.press], goneOn ? [30, undefined] : [300, 'test.flight']);
   }
 });
 
