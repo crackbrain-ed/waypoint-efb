@@ -6,6 +6,7 @@ import type { Question } from '../../book.ts';
 import type { Band, Insights, LogRow, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
 import type { NameOf } from '../logbook.ts';
+import { isAnswered } from './answers.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
@@ -57,17 +58,19 @@ function landingFigures(view: Insights): Figure[] {
   const rateFigure = medianRate === null ? { sign: view.withoutValues ? NOT_WORKED_OUT : NONE } : { figure: numberText(medianRate), unit: 'ft/min' };
   if (last10.value === null) {
     const touch = touchOf({ g: null, word: null, rate: medianRate }, view.band);
-    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, asks: TOUCHDOWN, ...(touch && { note: [`${touch.word[0].toUpperCase()}${touch.word.slice(1)}, G not recorded`, rateNote].filter(Boolean).join('. ') }) }];
+    return [{ ...byRate, label: 'Landing, last 10', ...rateFigure, ...touchdown(view), ...(touch && { note: [`${touch.word[0].toUpperCase()}${touch.word.slice(1)}, G not recorded`, rateNote].filter(Boolean).join('. ') }) }];
   }
   const shown = last10.value.toFixed(2), word = wordOf(Number(shown), view);
   return [{
-    id: 'g', asks: TOUCHDOWN, label: 'Landing, last 10', figure: shown, unit: word ? `G, ${word}` : 'G',
+    id: 'g', ...touchdown(view), label: 'Landing, last 10', figure: shown, unit: word ? `G, ${word}` : 'G',
     note: list(first10 === null ? `the median of ${plural(last10.counted, 'landing')}` : `the median; it was ${first10.toFixed(2)} over your first 10`, untold(last10)),
     how: { title: 'Landing, last 10', measure: measuredBy(view, `The median of the G at touchdown over your last 10 landings. ${G_METHOD} ${limits(view)}`.trim()) },
   }, { ...byRate, label: 'Rate, last 10', ...rateFigure, note: rateNote }];
 }
 
-const TOUCHDOWN = { id: 'landing' as const, text: 'All landings' }, STABLE = { id: 'stable' as const, text: 'All approaches' };
+/** Its page stands only while the question has an answer. */
+const touchdown = (view: Insights) => (isAnswered(view, 'landing') ? { asks: { id: 'landing' as const, text: 'All landings' } } : {});
+const STABLE = { id: 'stable' as const, text: 'All approaches' };
 
 /** The figures under the sentence. Before the first recorded flight only what counts an import is there. */
 export function figuresOf(view: Insights): Figure[] {

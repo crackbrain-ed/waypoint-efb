@@ -1,0 +1,12 @@
+[
+  "The same route again?",
+  "{from} before",
+  "{from} to {to}",
+  "This time can't be told",
+  "{minutes} this time",
+  "{departure} to {arrival}{null} {Boolean}.",
+  ", {times} times.",
+  "{to} once so far.",
+  "This route",
+  "Same way, same type of aircraft. Newest first."
+]

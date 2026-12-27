@@ -8,6 +8,8 @@ import type { LockState } from '../answer.ts';
 import type { Snapshot } from '../state.ts';
 import { aircraftViews } from './aircraftViews.ts';
 import { airportsViews, directory } from './airportsViews.ts';
+import { answerCases } from './answerCases.ts';
+import { answerOf } from './answerViews.ts';
 import { approachViews } from './approachViews.ts';
 import { beforeGets, beforeViews, FIRST, calledNames, type BeforeView } from './beforeViews.ts';
 import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debriefViews.ts';
@@ -222,6 +224,11 @@ export const pageViews: Record<string, Views> = {
     return book('Flights', view, { ...(atFoot.includes(name) && { to: 'foot' }), ...(view.asks && { presses: [{ press: 'button', text: 'Remove the imported history' }] }) });
   }),
   insights: each(homeViews as Record<string, () => LogbookView>, (make) => book('Insights', make())),
+  'insights-answers': each(some(homeViews as never, ['last', 'one flight', 'three', 'new type', 'fast', 'waiting', 'without a G', 'odd']) as never as Record<string, () => LogbookView>, (make) => book('Insights', flown(make().insights), parts('answers'))),
+  'insights-answer': each(answerCases, (make) => {
+    const { insights, id, page } = make(), now = answerOf(insights, id);
+    return book(`Insights&q=${id}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
+  }),
   'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
   'insights-form': {
     ...each(formViews, (make) => book('Insights', flown(make()), parts('form', 'focus'))),

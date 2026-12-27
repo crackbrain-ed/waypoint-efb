@@ -1,6 +1,6 @@
 // What the new Logbook gets from the page around it: where the pilot is in it, the ways out of it, and the calls to the core.
 import { createContext } from 'react';
-import type { ApproachesView, Coaching, GoalChoice, Insights, MuteTopic } from './state.ts';
+import type { AnswerPageOf, ApproachesView, Coaching, GoalChoice, Insights, MuteTopic, Seen } from './state.ts';
 import type { HistoryCalls } from './useHistory.ts';
 
 export type Tab = 'home' | 'you' | 'aircraft' | 'type' | 'airports' | 'airport' | 'evenings' | 'logbook';
@@ -17,6 +17,9 @@ export interface Kept { choices: Map<string, unknown>; left?: { scroll: number; 
 export interface InsightsCalls {
   insights: () => Promise<Insights>;
   approaches: () => Promise<ApproachesView>;
+  /** The page of a question, and that it was opened. */
+  answerPage: <Id extends Question>(id: Id) => Promise<AnswerPageOf<Id>>;
+  seen: (id: Question) => Promise<Seen>;
   saveGoals: (goals: GoalChoice[], version: string) => Promise<Coaching>;
   mute: (topic: MuteTopic, forGood: boolean) => Promise<Coaching>;
   unmute: (topic: MuteTopic) => Promise<Coaching>;

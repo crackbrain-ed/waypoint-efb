@@ -407,6 +407,7 @@ export const insights = {
   scoreMethod: (i: Insights) => i.scoreMethod,
   through: (i: Insights) => i.through,
   last: (i: Insights) => i.last,
+  answers: (i: Insights) => i.answers.answers,
   latest: (i: Insights) => i.home.latest,
   latestNotes: (i: Insights) => i.home.latest?.notes,
   latestProfile: (i: Insights) => i.home.latest?.profile.points,
