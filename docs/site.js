@@ -224,13 +224,13 @@ arrive("#runway", "#landing", "touchdown", "wayPointTouchdown", "landing", "onTo
 arrive("#stand", "#blocks", "blocks", "wayPointBlocks", "parking", "onBlocks", 4.4);
 const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = [$(".dispatch", screen), $(".check", screen)];
 const SAY = [
-  ["The flight is chosen. Nothing is booked yet.", "Press Dispatch on the screen."],
-  ["vAMSYS asks if you are a person.", "Its page comes forward and you answer it yourself. Press the blue button."],
-  ["Booked. Nothing to press.", "vAMSYS has the booking and SimBrief has the plan. wayPoint reads it, then files it on VATSIM."],
-  ["The programs start, one after the other.", "Active Sky first, then MSFS 2024, then vPilot, which connects, then Pegasus."],
-  ["On the stand in " + FL.fromCity + ", on VATSIM.", "Boarding and refuelling have begun. wayPoint reads GSX. It never commands it."]
+  ["You choose your flight", "Now press Dispatch, and wayPoint takes over."],
+  ["wayPoint books it", "The airline’s site asks if you are a person. That is the one thing you answer."],
+  ["wayPoint gets the plan", "Your SimBrief plan is made, then filed on VATSIM. You press nothing."],
+  ["wayPoint starts everything", "Weather, the sim, vPilot and Pegasus, in the right order. It also connects you to VATSIM."],
+  ["You are ready to fly", "All you did was press Dispatch and answer one question. Boarding has begun."]
 ];
-const next = $("#next"), GO = [, , "Next: the apps start", "Next: at the stand", "Back to the start"];
+const next = $("#next"), GO = ["Press Dispatch", "Answer the check", "Next", "Next", "See it again"];
 const TIME = [FL.readyT, FL.checkT, FL.planT, FL.appsT, FL.standT];
 let step = 0;
 function show(n) {
@@ -246,8 +246,7 @@ function show(n) {
   hot.forEach((b, i) => b.hidden = i != n);
   $("#press").dataset.clock = TIME[n];
   tell();
-  next.hidden = n < 2;
-  next.textContent = GO[n] || "";
+  next.textContent = GO[n];
 }
 const see = () => {
   const r = screen.getBoundingClientRect(), y = innerWidth < 720 ? r.top - $(".said").offsetHeight - 58 : r.height > innerHeight - 60 ? r.top + r.height * (innerWidth < 1040 ? 0.24 : 0) - 60 : r.top - 60;
@@ -255,7 +254,7 @@ const see = () => {
 };
 hot[0].onclick = () => {
   show(1);
-  hot[1].focus({ preventScroll: true });
+  next.focus({ preventScroll: true });
   see();
 };
 hot[1].onclick = () => {
@@ -265,11 +264,11 @@ hot[1].onclick = () => {
 };
 next.onclick = () => {
   show((step + 1) % 5);
-  if (!step) hot[0].focus({ preventScroll: true });
   see();
 };
 steps.forEach((b, i) => b.onclick = () => show(i));
-$("#steps").hidden = false;
+$("#steps").hidden = next.hidden = false;
+next.textContent = GO[0];
 const page = $("#flowpage"), wide = matchMedia("(min-width:1300px)"), NAME = ["Book the flight", "File the plan", "Start your apps", "Connect to the network", "Send the report"], mine = [1, 1, 1, 1, 1], ALT = page.alt;
 const sw = NAME.map((n, i) => {
   const b = Object.assign(document.createElement("button"), { type: "button", className: "hot switch" });
