@@ -33,5 +33,9 @@
   .wl-chart__sign { display: inline-flex; align-items: center; gap: var(--wl-space-1); margin-right: var(--wl-space-4); }
   .wl-chart__swatch { flex: none; width: var(--wl-size-icon); height: var(--wl-size-tick); }
   .wl-chart__said { min-height: var(--wl-space-5); }
+  /* Where a press chooses: the column of the chosen one, and under the drawing what is said of it with the way on. */
+  .wl-chart__picked { fill: var(--wl-color-raised); stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-chart__on { padding: var(--wl-space-3) 0; }
+  .wl-chart__say { display: inline; margin-right: var(--wl-space-4); }
   .wl-chart__empty { color: var(--wl-color-muted); }
 }

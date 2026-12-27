@@ -173,6 +173,8 @@ export type SetupPost =
   | ['vpilot/connect', { on: boolean }]
   | ['done', { later: boolean }]
   | ['window', { on: boolean } | { keepAwake: boolean } | { closeToTray: boolean } | { startWithWindows: boolean }]
+  /** Whether wayPoint tells of newer versions of the pilot's apps. */
+  | ['app-versions', { on: boolean }]
   /** Windows' sound with the notifications. */
   | ['notifications/sound', { on: boolean }]
   /** What wayPoint calls the pilot; empty clears it. Taken from wayPoint's own window only. */

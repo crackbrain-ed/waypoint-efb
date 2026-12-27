@@ -19,7 +19,7 @@ public static class VersionCompare
     /// <param name="leftOut">The version the pilot wants to hear nothing of: only a higher one is told.</param>
     public static VersionVerdict Judge(AppVersionWay? way, string? installed, AppVersionList? list, DateOnly today, string? leftOut = null)
     {
-        if (way is null || list is null || Days(list.Made, today) > AppVersions.OldAfterDays || !list.Apps.TryGetValue(way.Id, out var app)
+        if (way is null || list is null || list.TooOld(today) || !list.Apps.TryGetValue(way.Id, out var app)
             || way.Installed.Numbers(Bare(way, installed)) is not { } own || way.Listed.Numbers(app.Version) is not { } newest) return VersionVerdict.CantTell;
         var order = Compare(own, newest);
         if (order == 0) return VersionVerdict.Same;

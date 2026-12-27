@@ -1,6 +1,6 @@
 import { freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
 import { fewOf, recorded } from '../lib/shown.ts';
-import { Band, BestMark, Chart, Dot, FootWords, Line, sideOf, SideWords, type Sign, type Signs } from './Chart.tsx';
+import { Band, BestMark, Chart, chosenAt, Dot, FootWords, Line, sideOf, SideWords, type Picked, type Sign, type Signs } from './Chart.tsx';
 import { GATE_ROW, GateMarks, type Gate } from './GateDots.tsx';
 
 /** A second value of a flight: where it stands on the same scale, and its words for the table. */
@@ -43,7 +43,7 @@ interface Data {
   points: readonly TrendPoint[];
   /** `text` stands under the band where there are no words at the side. */
   band?: { from: number; to: number; text?: string };
-  /** What the height of the chart holds. A value beyond it makes it larger. */
+  /** What the height of the chart holds. A value, a goal or an end of the band beyond it makes it larger. */
   scale: { from: number; to: number };
   /** The words at the side, the most important first; one beyond the scale is left out. With `lines` a line across at each. */
   side?: readonly { at: number; text: string }[];
@@ -66,10 +66,12 @@ interface Data {
   second?: string;
   /** The chosen point. */
   value: string;
+  /** One that is not among the points gives way to the newest. */
+  gives?: boolean;
   /** The two columns of its table, for who can't see the line. */
   head: readonly [string, string];
 }
-export interface TrendLineProps extends Data {
+export interface TrendLineProps extends Omit<Data, 'gives'> {
   /** The chart in one sentence, for as many landings as are shown: a phone has the last ten. */
   label: (shown: number) => string;
   signs?: TrendKey;
@@ -77,6 +79,8 @@ export interface TrendLineProps extends Data {
   onPick: (id: string) => void;
   /** Enter on the chosen point, or a second press on it. */
   onOpen?: (id: string) => void;
+  /** The way on as a press of its own. With it only a press chooses, as in the other drawings of the answers. */
+  open?: Picked['open'];
 }
 
 /** The rows under the scale. The one for another measure is there only where a flight needs it. */
@@ -130,10 +134,10 @@ function monthsOf(points: readonly TrendPoint[], x: (i: number) => number) {
 
 function draw(data: Data, box: Box) {
   const { form = 'line', points, band, scale, side = [], lines, goal, value } = data, n = points.length, rows = rowsOf(data), dots = form === 'dots', tall = isTall(data);
-  const held = [...points.flatMap((p) => [p.value, p.usual?.value, p.second?.value]), goal?.from, goal?.to].filter((v) => v !== null && v !== undefined);
+  const held = [...points.flatMap((p) => [p.value, p.usual?.value, p.second?.value]), goal?.from, goal?.to, band?.from, band?.to].filter((v) => v !== null && v !== undefined);
   const range = { from: Math.min(scale.from, ...held), to: Math.max(scale.to, ...held) };
   const x = (i: number) => xAt(i, n, box), on = (v: number | null | undefined, i: number): Point | null => (v === null || v === undefined ? null : { x: x(i), y: yAt(v, range, box) });
-  const spots = points.map((p, i) => on(p.value, i)), at = points.findIndex((p) => p.id === value), chosen = points[at], spot = spots[at], size = dots ? 3.5 : 4;
+  const spots = points.map((p, i) => on(p.value, i)), at = data.gives ? chosenAt(points, value) : points.findIndex((p) => p.id === value), chosen = points[at], spot = spots[at], size = dots ? 3.5 : 4;
   const free = freeRoom(box.width), words = side.filter((w) => w.at >= range.from && w.at <= range.to && free({ x: box.left - 8, y: yAt(w.at, range, box) + 5, anchor: 'end' }, w.text));
   const row = (i: number) => box.bottom + 8 + (i + 0.5) * GATE_ROW, first = rows.other ? 1 : 0, under = rows.other ? row(0) : box.bottom + 6;
   const half = chosen ? wordWidth(chosen.figure, true) / 2 : 0;
@@ -169,9 +173,10 @@ function draw(data: Data, box: Box) {
 }
 
 /** One measure over many flights, with its band. A finger, the mouse or the keys choose a flight. Fewer than two that were recorded are not drawn. */
-export function TrendLine({ label, signs, press, onPick, onOpen, ...data }: TrendLineProps) {
+export function TrendLine({ label, signs, press, onPick, onOpen, open, ...given }: TrendLineProps) {
+  const pressed = open !== undefined, data: Data = pressed ? { ...given, gives: true } : given;
   if (recorded(data.points) < 2) return null;
   const rows = rowsIn(data);
   return <Chart label={(shown) => label(shown.points.length)} data={data} draw={draw} table={table} short={data.form && data.form !== 'line' ? undefined : lately} edges={edges} height={rows ? () => 200 + rows * GATE_ROW : undefined}
-    signs={signs && signsOf(signs)} pick={{ of: pointsOf, value: data.value, press, onPick, onOpen }} />;
+    signs={signs && signsOf(signs)} pick={{ of: pointsOf, value: data.value, press, onPick, onOpen, open, pressed }} />;
 }
