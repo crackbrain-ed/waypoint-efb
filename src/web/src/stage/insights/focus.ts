@@ -93,8 +93,10 @@ function drawingOf(goal: GoalView, view: Insights): FocusDrawing | null {
   const { by, label, head, scale, band, side, key } = drawnBy(goal), points = flown.map(({ row, met }) => pointOf(row, met, goal.id, by, view)), told = points.filter((p) => p.value !== null);
   if (!told.length) return null;
   if (told.length === 1) return { kind: 'alone', id: told[0].id, said: told[0].said };
+  // No G is too little: the aim reaches down as far as the scale does.
+  const aim = goal.id === 'touchdown' ? { ...band, from: Math.min(band.from, ...told.map((p) => p.value!)) } : band;
   const signs = goal.id === 'descent' ? { in: 'stable at 1,000 ft', out: 'not stable', before: 'the gate not recorded' } : { in: 'met', out: 'missed' };
-  return { kind: 'dots', label: `${label} on ${over}`, points, chart: { form: 'dots', band, scale, side, lines: true, head: ['Day', head], signs: { ...signs, none: 'not counted', newest: 'the newest', band: key } } };
+  return { kind: 'dots', label: `${label} on ${over}`, points, chart: { form: 'dots', band: aim, scale, side, lines: true, head: ['Day', head], signs: { ...signs, none: 'not counted', newest: 'the newest', band: key } } };
 }
 
 // ---- What is said of it.
@@ -119,26 +121,31 @@ export interface FocusSay {
   change: boolean;
 }
 
+/** The core says it with the same words in a sentence of its own (Together.cs, FocusGoals.cs). */
+const ALL_TYPES = 'Counted over all your types.';
+
 /** Beside a goal of the touchdown, so that a soft landing far down the runway is not all that is seen. */
 function placeSay({ values: { point, before } }: PlaceNote): string {
   if (point === 0) return before ? 'Your last touchdown was just before the threshold.' : 'Your last touchdown was just past the threshold.';
   return `Your last touchdown was about ${formatNumber(Math.abs(point))} ft ${before ? 'before' : 'past'} the threshold.`;
 }
 
-/** "Missed on 12 of 20 flights on the XTWN, 8 of them late." Which side a start of descent was missed on goes by the same flights. */
-function missedSay({ id, type, flights, misses }: GoalView, view: Insights): string {
+/** "Missed on 12 of 20 flights on the XTWN, 8 of them late." `tail`: over which types, where no other sentence says so. Which side a start of descent was missed on goes by the same flights. */
+function missedSay({ id, type, flights, misses }: GoalView, view: Insights, tail: boolean): string {
   const { missed, judged } = misses!, at = view.measures.indexOf('descent');
   const late = id === 'descent' ? flights.filter((f) => f.met === false && (view.logbook.find((r) => r.id === f.id)?.measures[at] ?? 0) > 0).length : null;
   const side = late === null || !missed ? '' : missed === 1 ? `, ${late ? 'late' : 'early'}` : late === 0 ? ', all of them early' : `, ${late === missed ? 'all' : late} of them late`;
-  return `Missed on ${missed || 'none'} of ${plural(judged, 'flight')}${type ? ` on the ${type}` : ''}${side}.${!type && view.types.length > 1 ? ' Counted over all your types.' : ''}`;
+  return `Missed on ${missed || 'none'} of ${plural(judged, 'flight')}${type ? ` on the ${type}` : ''}${side}.${tail && !type && view.types.length > 1 ? ` ${ALL_TYPES}` : ''}`;
 }
 
+/** The goal under which stands what goes with it: the first of the two the core's sentence speaks of. */
+const linkedOf = ({ coaching, answers }: Insights) => (answers.goesWith ? coaching.goals.find((g) => (g.id === 'descent' || g.id === 'stable') && g.misses?.judged)?.id : undefined);
+
 function goalSay(goal: GoalView, view: Insights): GoalSay {
-  const { id, from, to, chosen, misses, since } = goal, { name, q, asks } = goals[id], out = misses?.unjudged ?? 0, { goesWith } = view.answers;
-  // What goes with it is the core's sentence, and stands with the two goals it speaks of.
-  const linked = (id === 'descent' || id === 'stable') && goesWith ? goesWith.words : null, aim = `The aim is ${aimOf(goal)}.`;
+  const { id, from, to, chosen, misses, since } = goal, { name, q, asks } = goals[id], out = misses?.unjudged ?? 0, under = linkedOf(view);
+  const linked = under === id ? view.answers.goesWith!.words : null, aim = `The aim is ${aimOf(goal)}.`;
   const counted = !misses ? [`${COUNTED_ONCE}${view.waiting ? `: ${toGo(view.waiting)}` : ''}.`, aim]
-    : !misses.judged ? [out ? `Not known yet. ${aim}` : `Not enough flights yet. ${aim}`] : [`${missedSay(goal, view)} ${linked ?? aim}`];
+    : !misses.judged ? [out ? `Not known yet. ${aim}` : `Not enough flights yet. ${aim}`] : [`${missedSay(goal, view, !under)} ${linked ?? aim}`];
   return {
     id, name, lines: [...counted, ...(goal.try?.kind === 'place' ? [placeSay(goal.try)] : []), ...(since && misses ? [since.words] : [])],
     quiet: out ? `${plural(out, 'flight')} can't be judged and ${out === 1 ? 'is' : 'are'} not counted.` : null,
@@ -158,7 +165,10 @@ export function focusSay(view: Insights): FocusSay {
   if (!coaching.open) return none(`wayPoint names one thing after 10 flights on one type, or 20 in all. ${soFar(view)}`);
   if (!coaching.goals.length && coaching.waiting) return none(`wayPoint names one thing once your older flights are worked out: ${toGo(coaching.waiting)}. You can already choose one with Change.`);
   if (!coaching.goals.length) return none("wayPoint can't name one yet: in your last flights it found nothing missed 3 times. You can still choose one with Change.");
-  return { goals: coaching.goals.map((g) => goalSay(g, view)), said: [], change: true };
+  // Over which types stands once, in the first sentence that says it.
+  let told = false;
+  const once = (line: string) => line.split(` ${ALL_TYPES}`).reduce((all, rest) => { const again = told; told = true; return `${all}${again ? '' : ` ${ALL_TYPES}`}${rest}`; });
+  return { goals: coaching.goals.map((g) => goalSay(g, view)).map((g) => ({ ...g, lines: g.lines.map(once) })), said: [], change: true };
 }
 
 // ---- The page that sets them.

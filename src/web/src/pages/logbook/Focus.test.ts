@@ -4,7 +4,7 @@ import { after, afterEach, test } from 'node:test';
 import { act, close, document, media, source, window, type Page } from '../../testing/dom.ts';
 import { FEW_SINCE, focusViews, GOES, newer, SINCE } from '../../testing/focusViews.ts';
 import { formViews } from '../../testing/formViews.ts';
-import { coached, counted, measured, named } from '../../testing/goals.ts';
+import { coached, counted, measured, named, since } from '../../testing/goals.ts';
 import { latest } from '../../testing/homeViews.ts';
 import { tick } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
@@ -94,11 +94,28 @@ test('a value just over the aim says so, and one whose gate was not recorded has
   assert.match(drawing.points.at(-1)!.said, /: just over 2 min late,/);
   assert.equal(drawing.points.at(-2)!.sign, 'before');
   assert.match(drawing.points.at(-2)!.said, /the gate at 1,000 ft not recorded\.$/);
+  // A landing under 1 G is met, and lies in the aim.
+  view.logbook[0].measures[view.measures.indexOf('touchdown')] = 0.96;
+  const soft = focusSay(coached(view, [counted(view, { id: 'touchdown' })])).goals[0].drawing!;
+  assert.ok(soft.kind === 'dots' && soft.points.at(-1)!.inBand);
+  assert.deepEqual(soft.chart.band, { from: 0.96, to: 1.5 });
 });
 
 test('what goes with a miss is the core\'s sentence alone, with the goals it speaks of, and no word of a cause', () => {
   const view = focusViews.goal(), with_ = (id: 'stable' | 'descent' | 'touchdown') => focusSay(coached(view, [named(view, id)])).goals[0].lines.join(' ');
   assert.ok(with_('stable').includes(GOES) && with_('descent').includes(GOES) && !with_('touchdown').includes('All others'));
+  // With two types, over which types is said once, and the link under one goal.
+  const ALL = 'Counted over all your types.', PART = 'Counted over 2 of your 3 types.', times = (text: string, part: string) => text.split(part).length - 1, mixed = `Missed on 2 of 3 flights since you picked it. ${ALL} Too few to call it a change.`;
+  for (const over of [ALL, PART, null]) for (const inSince of [false, true]) for (const ids of [['descent'], ['stable'], ['descent', 'stable'], ['stable', 'descent'], ['touchdown', 'descent'], ['stable', 'pushback'], ['touchdown', 'pushback']] as const) {
+    const two = focusViews.goal(), linked = !!over && ids.some((id) => id === 'descent' || id === 'stable'), name = `${over}, ${inSince}, ${ids}`;
+    two.types = [two.types[0], { ...two.types[0], key: 'XJET' }];
+    two.answers = { ...two.answers, goesWith: over ? { ...two.answers.goesWith!, words: GOES.replace(PART, over) } : null };
+    const said = focusSay(coached(two, ids.map((id) => counted(two, { id }, inSince ? { since: since([2, 3], [6, 17], mixed) } : {})))).goals.flatMap((g) => g.lines).join('\n');
+    assert.equal(times(said, 'All others:'), linked ? 1 : 0, name);
+    assert.equal(times(said, ALL), linked && over === PART && !inSince ? 0 : 1, name);
+    assert.equal(times(said, PART), linked && over === PART ? 1 : 0, name);
+    assert.doesNotMatch(said, / {2}|undefined/, name);
+  }
   for (const make of Object.values(focusViews)) assert.doesNotMatch(JSON.stringify(focusSay(make())), /because|leads to|due to|better|worse|fewer/i);
 });
 
@@ -214,9 +231,12 @@ test("wayPoint's pick and no goal send none, Cancel sends nothing, and the first
   first('none');
   press('ins.goals.save');
   assert.deepEqual(sent[0].body, { goals: [], version: 'v1' });
+  const spins = () => [0, 1].map((n) => one('ins.goals.save', n).getAttribute('aria-busy') === 'true');
+  assert.deepEqual(spins(), [true, false], 'the press that was pressed');
   await sent[0].answer({ error: { code: 'busy', message: 'Not now.' } }, 409);
   press('ins.goals.save', 1);
   assert.deepEqual(sent[1].body, { goals: [], version: 'v1' });
+  assert.deepEqual(spins(), [false, true]);
   end();
 });
 

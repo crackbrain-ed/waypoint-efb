@@ -14,22 +14,23 @@ import { useGoals } from './useGoals.ts';
 const LIST = { close: words.close, reading: words.reading, none: words.none, most: '', count: String };
 
 export default function Goal({ view, lost, actions, again, change, up }: TabProps) {
-  const { coaching } = view, { lead, rows } = goalPage(view), { busy, sent, why, send } = useGoals({ actions, again, change });
+  const { coaching } = view, { lead, rows } = goalPage(view), { busy, why, send } = useGoals({ actions, again, change });
   // The version of the goals the pilot has seen. One that arrives meanwhile must not make this draft current: only a refusal shows the newer goals.
   const [seen, see] = useState(coaching.version), [draft, setDraft] = useState<Draft>(() => draftOf(coaching)), [stale, setStale] = useState<'asked' | 'shown' | null>(null);
   if (stale === 'asked' && seen !== coaching.version) { see(coaching.version); setStale('shown'); }
-  const here = useRef(true);
+  const here = useRef(true), [picked, setPicked] = useState(false);
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   // Why nothing was saved stays until the next Save, with the newer goals: a change of the draft must not hide what Save would replace.
   const set = (part: Partial<Draft>) => setDraft((now) => ({ ...now, ...part }));
-  const save = async (goals: GoalChoice[]) => {
+  const save = async (goals: GoalChoice[], pick = false) => {
+    setPicked(pick);
     setStale(null);
     const end = await send(goals, seen);
     // The browser's Back may have left the page meanwhile.
     if (end === 'saved' && here.current) up();
     if (end === 'changed') setStale('asked');
   };
-  const said = why ?? (lost ? words.lost : null), first = draft.first ?? NONE, sentPick = sent?.length === 0, still = busy && !lost;
+  const said = why ?? (lost ? words.lost : null), first = draft.first ?? NONE, still = busy && !lost;
   return (
     <>
       <section className="wl-page-insights-focus__page" aria-labelledby="goal">
@@ -54,8 +55,8 @@ export default function Goal({ view, lost, actions, again, change, up }: TabProp
           {hasBand(draft) && <SelectBox label={words.band} explain={words.bandExplain} placeholder={words.choose} value={bandChoice(draft.band)} options={bandOptions(coaching)} words={LIST} press="ins.goals.band" disabled={busy} onPick={(id) => set({ band: bandOf(coaching, id) ?? draft.band })} />}
           {said && <Sentence tone="failed" icon="failed" second={stale === 'shown' && why ? nowSay(coaching) : undefined}>{said}</Sentence>}
           <div className="wl-page-insights-focus__presses">
-            <Button press="ins.goals.save" busy={busy && !sentPick} disabled={busy || lost} onPress={() => void save(goalsOf(draft))}>{words.save}</Button>
-            <Button kind="quiet" press="ins.goals.save" busy={sentPick} disabled={busy || lost} onPress={() => void save([])}>{words.pick}</Button>
+            <Button press="ins.goals.save" busy={busy && !picked} disabled={busy || lost} onPress={() => void save(goalsOf(draft))}>{words.save}</Button>
+            <Button kind="quiet" press="ins.goals.save" busy={busy && picked} disabled={busy || lost} onPress={() => void save([], true)}>{words.pick}</Button>
             <Button kind="link" press="ins.goals.cancel" disabled={still} onPress={up}>{words.cancel}</Button>
           </div>
         </div>

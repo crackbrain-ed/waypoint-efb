@@ -21,5 +21,5 @@ export function useGoals({ actions, again, change }: Pick<TabProps, 'actions' | 
     again();
     return 'changed';
   };
-  return { busy: !!running, sent: running ? (running.args as { goals: GoalChoice[] }).goals : null, why, send };
+  return { busy: !!running, why, send };
 }
