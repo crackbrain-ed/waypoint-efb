@@ -172,7 +172,8 @@ export interface FlightWords { landing: string | null; stable: string | null; ti
 export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
-  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread' | 'noRunwayMatch' | 'noPlaceHere' | 'placeUnsure' | 'runwayUnsure' | 'before1016';
+  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread' | 'noRunwayMatch' | 'noPlaceHere' | 'placeUnsure' | 'runwayUnsure' | 'before1016'
+  | 'notKept' | 'notRead' | 'notThere' | 'otherWay';
 /** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
 export type PartId = 'stable' | 'touchdown' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';

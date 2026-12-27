@@ -218,6 +218,44 @@ public sealed class ToldAtLandingTests
         Assert.Equal((false, false, null, null), (told.ForecastRead, told.WarningsRead, told.Forecast, told.Report));
     }
 
+    /// <summary>C6: the four values of a flight are worked out once, as it completes, with what was kept at its landing.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void What_was_told_and_what_came_are_kept_with_the_flights_values(bool ticks)
+    {
+        using var drive = Down(Read(Taf(), true, Rough(20000, 30000)));
+        drive.Sky("XEXB", Metar).On(2310);
+        // The flight can be over before the next look at the briefing.
+        if (ticks) drive.On(3000);
+        else foreach (var signal in Example().Signals(TimeSpan.FromSeconds(2311))) drive.Session.Handle(signal);
+        Assert.Equal(FlightStatus.Completed, drive.Snapshot.Flight!.Status);
+        var rough = drive.Briefing!.Rough!;
+        Assert.Equal((drive.Briefing.RoughToldOn, true), (rough.On, rough.ToNm > rough.FromNm));
+        var metrics = drive.Session.Debrief(drive.Session.FlightId!, At(3000)).Debrief!.Metrics;
+        Assert.Equal((0d, 0d, 1d), (metrics["told.storm"].Value, metrics["met.storm"].Value, metrics["told.rough"].Value));
+        // The recording of this flight has no G on the way.
+        Assert.Equal((null, "notRecorded"), (metrics["met.rough"].Value, metrics["met.rough"].Reason));
+    }
+
+    /// <summary>C6: a warning with its level and place is kept as told at once, also when the aircraft is never seen in it.</summary>
+    [Theory]
+    [InlineData(20000, true)]
+    [InlineData(null, false)]
+    public void A_warning_on_the_route_is_kept_as_told_before_the_aircraft_is_there(int? from, bool placed)
+    {
+        var next = Read(Taf(), true, Rough(from, from + 10000));
+        using var drive = new Drive(() => Plans.Setup) { Weather = new Given(() => next) }.StartOffline().Read("matching.json").Play(200);
+        drive.Real();
+        Assert.Null(drive.Briefing!.Rough);
+        Assert.Equal(placed, drive.Briefing.RoughToldOn is not null);
+        Assert.Equal(placed, drive.Briefing.RoughUnplacedOn is null);
+        // A later read without it doesn't take it back.
+        next = Read(Taf());
+        drive.On(2300).Real();
+        Assert.Equal(placed, drive.Briefing!.RoughToldOn is not null);
+    }
+
     /// <summary>B8, risk 4.</summary>
     [Fact]
     public void A_long_text_is_cut()

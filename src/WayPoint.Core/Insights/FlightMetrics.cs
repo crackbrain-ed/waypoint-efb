@@ -19,7 +19,7 @@ public static class FlightMetrics
     public const string GoArounds = "approach.goArounds";
     public static IReadOnlyList<int> Gates { get; } = [1000, 500];
 
-    private const string Track = "track", Plan = "plan", Both = "track+plan", Runways = "track+runways";
+    private const string Track = "track", Plan = "plan", Both = "track+plan", Runways = "track+runways", Briefing = "briefing";
     private const double GlideSlopeStop = 119, LocaliserStop = 127;
     private const double StretchSeconds = 30;
     private const double AtAirportNm = 1;
@@ -27,8 +27,9 @@ public static class FlightMetrics
 
     /// <param name="planUnread">There is a plan, and it can't be read now.</param>
     /// <param name="runways">Null: no runway is known.</param>
+    /// <param name="briefing">Null: nothing of what was told is kept with this flight.</param>
     public static IReadOnlyList<Metric> From(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, PlanSummary? plan, bool planUnread = false,
-        RunwayDirectory? runways = null)
+        RunwayDirectory? runways = null, BriefingRecord? briefing = null)
     {
         var noPlan = planUnread ? Reasons.PlanUnread : Reasons.NoPlan;
         var metrics = new List<Metric>();
@@ -158,6 +159,18 @@ public static class FlightMetrics
         }
         Late("offBlocksLate", view.OffBlocksAt, times?.SchedOut, 0);
         Late("onBlocksLate", view.OnBlocksAt, times?.SchedIn, loop.Seconds);
+
+        var points = plan is not null && view.TakeOffAt is { } left && view.LandedAt is { } down ? ToldAndMet.WindAlong(plan, rows, left, down).Where(p => p.ToldKt is not null).ToList() : [];
+        Flight("windPassed", "share", Both, Confidence.Computed, points.Count == 0 ? null : points.Count(p => p.MetKt is not null) / (double)points.Count,
+            plan is null ? noPlan : view.TakeOffAt is null || view.LandedAt is null ? noAirTime : Reasons.NoPlanWind);
+
+        var weather = ToldAndMet.Of(rows, timeline, flight.Stages, briefing, plan, noPlan, view.TakeOffAt, view.LandedAt, final, noTouchdown);
+        void Weather(string key, string unit, string sources, Confidence confidence, ToldSide side) =>
+            Add(key, unit, sources, confidence, side.Value, side.Reason ?? Reasons.NotRecorded, null);
+        Weather(MetricKeys.ToldStorm, "told", Briefing, Confidence.Planned, weather.StormTold);
+        Weather(MetricKeys.MetStorm, "met", Briefing, Confidence.Computed, weather.StormMet);
+        Weather(MetricKeys.ToldRough, "told", Briefing, Confidence.Planned, weather.RoughTold);
+        Weather(MetricKeys.MetRough, "met", Track, Confidence.Computed, weather.RoughMet);
 
         Add("flight.fuelBurn", "kg", Track, Confidence.Computed, null, Reasons.FuelUnproven, null);
         return metrics;
@@ -306,7 +319,7 @@ public static class FlightMetrics
     }
 
     /// <summary>A wind from <paramref name="from"/> along a course, both from true north: negative is headwind.</summary>
-    private static double Along(double from, double speed, double course) => -speed * Math.Cos((from - course) * Math.PI / 180);
+    internal static double Along(double from, double speed, double course) => -speed * Math.Cos((from - course) * Math.PI / 180);
 
     /// <summary>
     /// The recorded wind along the track, over stretches of about 30 s weighted by unpaused time. Null when less

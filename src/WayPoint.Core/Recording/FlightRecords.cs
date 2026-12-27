@@ -319,6 +319,8 @@ public sealed record BriefingRecord
     /// warning doesn't take it back: the pilot was told.
     /// </summary>
     public string? RoughUnplacedOn { get; init; }
+    /// <summary>The same for one with its level and place. Without a <see cref="Rough"/> the aircraft was never seen in it.</summary>
+    public string? RoughToldOn { get; init; }
     /// <summary>Kept once, at the landing. Null for a flight from before it was kept, and when wayPoint was not there at the landing.</summary>
     public ToldAtLanding? AtLanding { get; init; }
 }
@@ -357,7 +359,13 @@ public sealed record ToldAtis(DateTimeOffset? MadeAt, DateTimeOffset? ReadAt, bo
 
 public sealed record StormSpell(DateTimeOffset From, DateTimeOffset To);
 /// <param name="Near">The waypoint of the plan nearest to it.</param>
-public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffset To);
+public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffset To)
+{
+    /// <summary>The plan it was told on, and from where to where along that plan's route it was told. Null where that was not kept, or the plan was another one later.</summary>
+    public string? On { get; init; }
+    public double? FromNm { get; init; }
+    public double? ToNm { get; init; }
+}
 /// <param name="Source">atis, or the id of the plugin with the sim's weather.</param>
 /// <param name="Rain">light, moderate, heavy, or null for none.</param>
 public sealed record LastReport(string Source, DateTimeOffset At, string? Rain, bool Storms, double? GustKt);

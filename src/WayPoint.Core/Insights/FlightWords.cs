@@ -29,7 +29,7 @@ public static class FlightWords
     /// <summary>Less wind than this is not worth a side, kt.</summary>
     private const double LeastWindKt = 3;
     /// <summary>A peak of less is the ordinary air. Placeholder: to be set from real flights through a warned stretch.</summary>
-    private const double RoughG = 1.3;
+    internal const double RoughG = 1.3;
     /// <summary>Within this of the track a wind has no side; within this of a right angle it has no head or tail.</summary>
     private const double StraightDeg = 10, AcrossDeg = 75;
 

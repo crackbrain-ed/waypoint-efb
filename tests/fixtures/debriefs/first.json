@@ -1671,6 +1671,36 @@
       "confidence": "cantTell",
       "reason": "noPlan"
     },
+    "flight.windPassed": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "told.storm": {
+      "value": null,
+      "unit": "told",
+      "confidence": "cantTell",
+      "reason": "notKept"
+    },
+    "met.storm": {
+      "value": null,
+      "unit": "met",
+      "confidence": "cantTell",
+      "reason": "notKept"
+    },
+    "told.rough": {
+      "value": null,
+      "unit": "told",
+      "confidence": "cantTell",
+      "reason": "notKept"
+    },
+    "met.rough": {
+      "value": 0,
+      "unit": "met",
+      "confidence": "computed",
+      "reason": null
+    },
     "flight.fuelBurn": {
       "value": null,
       "unit": "kg",

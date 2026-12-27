@@ -46,6 +46,8 @@ public sealed partial class FlightSession
         public AirportWeatherView? LastReport;
         /// <summary>See <see cref="BriefingRecord.RoughUnplacedOn"/>; here until it is kept.</summary>
         public string? RoughUnplacedOn;
+        /// <summary>See <see cref="BriefingRecord.RoughToldOn"/>; here until it is kept.</summary>
+        public string? RoughToldOn;
         public BriefingRecord Kept = new();
         public bool KeptRead;
         /// <summary>When keeping it last failed.</summary>
@@ -89,10 +91,16 @@ public sealed partial class FlightSession
         (state.Touching, state.Holding) = (RouteWarnings.Touching(plan, state.Read.Warnings ?? []), null);
         state.Lying = RouteWarnings.Lying(plan, state.Touching);
         // Of this read itself: what it had is told also where the one before it stays. Kept at once, for a restart on the ground.
-        if (read.Warnings is not { } told || RouteWarnings.On(plan, told)?.Any(w => w.Kind == "turbulence" && (w.Near is null || !w.LevelTold)) != true) return;
-        state.RoughUnplacedOn = plan.RequestId;
-        if (!_rowsUnread && KeptIsRead(flight, state)) Keep(flight, state, state.Kept with { RoughUnplacedOn = plan.RequestId }, now);
+        if (read.Warnings is not { } told || RouteWarnings.On(plan, told)?.Where(w => w.Kind == "turbulence").ToLookup(w => w is { Near: not null, LevelTold: true }) is not { Count: > 0 } rough) return;
+        if (rough[false].Any()) state.RoughUnplacedOn = plan.RequestId;
+        if (rough[true].Any()) state.RoughToldOn = plan.RequestId;
+        if (!_rowsUnread && KeptIsRead(flight, state)) Keep(flight, state, WithRough(state), now);
     }
+
+    private static BriefingRecord WithRough(BriefState state) => state.Kept with
+    {
+        RoughUnplacedOn = state.RoughUnplacedOn ?? state.Kept.RoughUnplacedOn, RoughToldOn = state.RoughToldOn ?? state.Kept.RoughToldOn,
+    };
 
     private bool KeptIsRead(StoredFlight flight, BriefState state)
     {
@@ -109,7 +117,7 @@ public sealed partial class FlightSession
             || !Reached(flight, FlightStage.Climb, FlightStage.Cruise, FlightStage.Descent, FlightStage.Approach) || HasLanded(flight)) return;
         var state = BriefOf(flight);
         if (!KeptIsRead(flight, state)) return;
-        var kept = state.RoughUnplacedOn is { } unplaced ? state.Kept with { RoughUnplacedOn = unplaced } : state.Kept;
+        var kept = WithRough(state);
         if (state.Read?.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast && ForecastDocument.At(forecast, HeldLanding(flight, plan, now) ?? now) is { } told)
             kept = kept with { Storms = told is { From: { } from, To: { } to } ? new(from, to) : null };
         // The time is the aircraft's own in the warned stretch, not the plan's.
@@ -118,8 +126,8 @@ public sealed partial class FlightSession
         {
             var minute = new DateTimeOffset(now.UtcTicks / TimeSpan.TicksPerMinute * TimeSpan.TicksPerMinute, TimeSpan.Zero);
             // The first stretch is the one that is told of: a second does not take its place.
-            if (kept.Rough is null) kept = kept with { Rough = new(rough.Near!, minute, minute.AddMinutes(1)) };
-            else if (kept.Rough.Near == rough.Near) kept = kept with { Rough = kept.Rough with { To = minute.AddMinutes(1) } };
+            if (kept.Rough is null) kept = kept with { Rough = new(rough.Near!, minute, minute.AddMinutes(1)) { On = plan.RequestId, FromNm = rough.FromNm, ToNm = rough.ToNm } };
+            else if (kept.Rough.Near == rough.Near) kept = kept with { Rough = Longer(kept.Rough, rough, plan.RequestId) with { To = minute.AddMinutes(1) } };
         }
         if (Reached(flight, FlightStage.Descent, FlightStage.Approach) && WeatherOf(flight, now)?.Arrival is { Given: true, Report: { } report } weather)
         {
@@ -133,6 +141,11 @@ public sealed partial class FlightSession
         }
         Keep(flight, state, kept, now);
     }
+
+    /// <summary>The whole of what was told, where a later read has it longer. The miles of two plans are not the same.</summary>
+    private static RoughStretch Longer(RoughStretch kept, RouteWarning told, string plan) => kept.On == plan
+        ? kept with { FromNm = Math.Min(kept.FromNm ?? told.FromNm, told.FromNm), ToNm = Math.Max(kept.ToNm ?? told.ToNm, told.ToNm) }
+        : kept with { On = null, FromNm = null, ToNm = null };
 
     private void Keep(StoredFlight flight, BriefState state, BriefingRecord kept, DateTimeOffset now)
     {
