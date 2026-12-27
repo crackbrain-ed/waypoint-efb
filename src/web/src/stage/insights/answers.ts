@@ -25,7 +25,14 @@ const wordsFor = (id: Question) => asked[id] as unknown as QuestionWords<Questio
 export const words = { title: 'Your flights answer', changed: 'changed', unread: "This answer can't be read now.", again: 'Try again', how: 'How this is measured' };
 
 export const answerIn = ({ answers: { answers } }: Insights, id: Question): Answer | undefined => answers.find((a) => a.id === id);
-/** It has a page. A question that waits or can't be told has none. */
+/** An approach was recorded, or may be in the older flights that are still being worked out. A touchdown that was seen has its approach before it. */
+const hasApproach = ({ logbook, answers: { type } }: Insights, { state, toGo }: Answer) => (state === 'waiting' && toGo > 0 && logbook.length > 0)
+  || logbook.some((r) => (type === null || r.aircraft === type) && [r.stable1000, r.stable500, r.rate, r.g].some((v) => v !== null));
+/** It has a page. A question that waits or can't be told has none, but for the approaches: they are drawn all the same. */
+export function hasPage(view: Insights, id: Question): boolean {
+  const answer = answerIn(view, id);
+  return answer?.state === 'answered' || (id === 'stable' && !!answer && hasApproach(view, answer));
+}
 export const isAnswered = (view: Insights, id: Question): boolean => answerIn(view, id)?.state === 'answered';
 
 /** The reasons as they are said of the last flight, and of more than one runway. */

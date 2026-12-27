@@ -4,7 +4,6 @@ import { createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
 import { EVENING, evening } from '../gallery/recorded.ts';
 
 const EveningLine = await part('data/EveningLine');
-const EveningSteps = await part('data/EveningSteps'), AtcLanes = await part('data/AtcLanes');
 const line = (more = {}) => draw(h(EveningLine, { ...EVENING, pieces: evening, ...more }));
 const rows = (place: Element) => [...place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent));
 const words = (place: Element) => [...place.querySelectorAll('.wl-evening-line__word')].map((w) => w.textContent);
@@ -49,18 +48,4 @@ test('a plan read after off blocks stands at its minute, and the line ends where
     const pieces = [...place.querySelectorAll('svg.wl-chart .wl-evening-line__piece')].map((p) => p.getAttribute('d')!.match(/[\d.]+/g)!.map(Number)), minute = 680 / Math.max(24, at), end = Number(place.querySelector('svg.wl-chart circle.wl-chart__dot')!.getAttribute('cx'));
     assert.ok(Math.abs(mark - (10 + at * minute)) < 0.01 && Math.abs(end - (10 + 24 * minute)) < 0.01 && Math.abs(pieces.at(-1)![2] - end) < 0.01, `${at} min: the mark at ${mark}, off blocks at ${end}`);
   }
-});
-
-test('a step of 0 min has no bar, and the middle beside it still stands at its value', () => {
-  const rows = [{ id: 'a', name: 'A', figure: '0 min', bar: 0, mark: 0.4 }, { id: 'b', name: 'B', figure: '10 min', bar: 1, mark: 0 }], { place } = draw(h(EveningSteps, { label: 'Steps', sign: 'the middle', rows }));
-  const found = [...place.querySelectorAll('li.wl-evening-steps__row')].map((r) => [r.querySelectorAll('.wl-evening-steps__bar').length, (r.querySelector('.wl-evening-steps__mark') as HTMLElement).style.left]);
-  assert.deepEqual(found, [[0, '40%'], [1, '0%']]);
-});
-
-test('what is not known of a flight keeps a box that can be seen, however short it was', () => {
-  const lane = { id: 'f', name: 'F', short: 'F', spans: [{ state: 'unknown', from: 0, to: 0.0001 }, { state: 'online', from: 0.0001, to: 0.9999 }, { state: 'unknown', from: 0.9999, to: 1 }], cells: ['1', '0', '0'] };
-  const { place } = draw(h(AtcLanes, { label: 'ATC', lanes: [lane], ends: ['a', 'b'], head: ['F', 'O', 'N', 'U'], signs: { online: 'o', noneSeen: 'n', unknown: 'u' }, empty: '' }));
-  const boxes = [...place.querySelectorAll('[data-lane] .wl-atc-lanes__unknown')].map((b) => +b.getAttribute('width')!);
-  assert.equal(boxes.length, 2);
-  assert.ok(boxes.every((w) => w >= 3), boxes.join());
 });

@@ -18,6 +18,9 @@ export interface QuestionWords<Id extends QuestionId> {
   measure: string;
 }
 
+/** From so many flights on a type on something can be called changed, and the first ten stand beside the last ten. */
+export const CHANGED_FROM = 60;
+
 export const none = 'No difference worth naming.';
 /** Beside the values of two groups that are apart, but no farther than chance may have them. */
 export const chance = 'That can be chance so far.';

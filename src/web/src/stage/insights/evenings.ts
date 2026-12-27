@@ -4,7 +4,7 @@ import { blockText, caughtText, dayName, dayText, PIECE_WORDS, plural, routeText
 import type { Account, AccountPart, Evening, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
 import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
 import { answerIn, answerSay, isAnswered } from './answers.ts';
-import { CHANGED_FROM } from './landings.ts';
+import { CHANGED_FROM } from './answers/words.ts';
 import { measuredBy } from './measured.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 

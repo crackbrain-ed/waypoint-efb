@@ -16,7 +16,7 @@ export interface Last20Data {
 export function Last20Part({ words, chart, label, points, all, few: ten }: Last20Data) {
   const newest = points.at(-1)!, [value, setValue] = useState(newest.id), [place, { shown, few, line }] = useShown(points);
   return (
-    <div className="wl-page-logbook__wide">
+    <div className="wl-page-logbook__all">
       <section className="wl-page-insights__section" aria-labelledby="last-20" ref={place}>
         <div className="wl-page-insights__head">
           <h2 className="wl-page-logbook__title" id="last-20">{line && shown.length > 1 ? words.many.replace('#', `${shown.length}`) : words.one}</h2>

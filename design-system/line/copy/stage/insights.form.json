@@ -1,8 +1,11 @@
 [
-  "Your form",
   ", was {}",
   "first 10 flights",
   "your flight",
   "last {}",
-  "your aim"
+  "your aim",
+  "First 10 and last 10 flights",
+  "Last {flights} flights",
+  "Counted over all your types.",
+  "In your aim"
 ]

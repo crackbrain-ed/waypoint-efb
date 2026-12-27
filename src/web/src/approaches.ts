@@ -3,16 +3,13 @@
 import type { ApproachPoint, FlownApproach, LogRow, Reason } from './state.ts';
 import { dayName } from './insights.ts';
 import { REASON_WORDS } from './score.ts';
-import { across, atGate, flapsAt, flapSegments, FROM_NM, FT_PER_NM, gearAt, offPath as off, speedOf, type Segment } from './ui/lib/approach.ts';
+import { across, atGate, flapsAt, flapSegments, FROM_NM, FT_PER_NM, gearAt, offPath as off, pathOf, speedOf, USUAL_FROM, usualOf, type Segment } from './ui/lib/approach.ts';
 import { formatNumber } from './wire/format.ts';
 
-export { atGate, flapsAt, flapSegments, gearAt, speedOf };
+export { atGate, flapsAt, flapSegments, gearAt, pathOf, speedOf, USUAL_FROM, usualOf };
 
 /** The lane shows this much above and below the path; within the second figure is settled, from the third distance on. */
 const LANE_FT = 200, SETTLED_FT = 60, SETTLED_FROM_NM = 4;
-/** Too few approaches to call anything usual. */
-const USUAL_FROM = 3;
-
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** The flown line; a stretch without a height is a gap. What is off the lane runs out of it, it is not bent to its edge. */
@@ -103,7 +100,7 @@ export function lanes(approaches: FlownApproach[], today: string): ApproachLanes
 }
 
 /** "16 of 19 stable by 1,000 ft. 1 not recorded." */
-export function gatesText(rows: LogRow[]): string {
+export function gatesText(rows: readonly Pick<LogRow, 'stable1000'>[]): string {
   const judged = rows.filter((r) => r.stable1000 !== null);
   const left = rows.length - judged.length;
   return `${judged.length ? `${judged.filter((r) => r.stable1000).length} of ${judged.length} stable by 1,000 ft.` : ''}${left ? ` ${left} not recorded.` : ''}`.trim();

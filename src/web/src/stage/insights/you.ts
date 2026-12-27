@@ -6,7 +6,7 @@ import type { Question } from '../../book.ts';
 import type { Band, Insights, LogRow, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
 import type { NameOf } from '../logbook.ts';
-import { isAnswered } from './answers.ts';
+import { hasPage } from './answers.ts';
 import { everyLanding } from './everyLanding.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { hardFrom, sidesFor } from './last20.ts';
@@ -69,9 +69,9 @@ function landingFigures(view: Insights): Figure[] {
   }, { ...byRate, label: 'Rate, last 10', ...rateFigure, note: rateNote }];
 }
 
-/** Its page stands only while the question has an answer. */
-const touchdown = (view: Insights) => (isAnswered(view, 'landing') ? { asks: { id: 'landing' as const, text: 'All landings' } } : {});
-const STABLE = { id: 'stable' as const, text: 'All approaches' };
+/** Only while the question has a page. */
+const touchdown = (view: Insights) => (hasPage(view, 'landing') ? { asks: { id: 'landing' as const, text: 'All landings' } } : {});
+const approaches = (view: Insights) => (hasPage(view, 'stable') ? { asks: { id: 'stable' as const, text: 'All approaches' } } : {});
 
 /** The figures under the sentence. Before the first recorded flight only what counts an import is there. */
 export function figuresOf(view: Insights): Figure[] {
@@ -82,7 +82,7 @@ export function figuresOf(view: Insights): Figure[] {
       how: { title: 'Online hours', measure: measuredBy(view, say(`The time connected of the sessions imported from {network}, without those wayPoint recorded as flights. Method ${imported.method}.`), { imported: true }) },
     }] : []),
     ...(flew ? [...landingFigures(view), {
-      id: 'stable', asks: STABLE, label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
+      id: 'stable', ...approaches(view), label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}` } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
       note: `of your last approaches${stable.cantTell && (stable.judged || !view.withoutValues) ? `; ${stable.cantTell} not judged` : ''}`,
       how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, 'Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path.') },
     }] : []),
