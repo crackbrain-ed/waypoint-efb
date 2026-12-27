@@ -380,10 +380,29 @@ public class ToldAndMetTests
         // Flown straight past three points 48 miles to the south.
         var plan = PlanOf(flown, Fix("AAA", 200), Fix("BBB", 600, -35.8), Fix("CCC", 1000, -35.8), Fix("DDD", 1400, -35.8), Fix("EEE", 1800));
         Is(0, Told(flown, "told.rough", Briefing, plan));
+        // As long as no point left out lies more than 60 miles away.
+        PlanSummary Bend(double miles) => PlanOf(flown, Fix("AAA", 200), Fix("BBB", 600, -35 - miles / 60), Fix("CCC", 1000, -35 - miles / 60), Fix("DDD", 1400, -35 - miles / 60), Fix("EEE", 1800));
+        Is(0, Told(flown, "told.rough", Briefing, Bend(59)));
+        Is("otherWay", Told(flown, "told.rough", Briefing, Bend(61)));
         // What was told for the part left out was not met.
         Is("notThere", Told(flown, "met.rough", Stretch(800, 1100), plan));
         // The same with no point where the direct begins.
         Is("otherWay", Told(flown, "told.rough", Briefing, plan with { Origin = plan.Origin with { Lat = -35.8 }, Fixes = [.. plan.Fixes.Skip(1).Take(3)], Destination = plan.Destination with { Lat = -35.8 } }));
+    }
+
+    /// <summary>Risk 1: the way out of the told stretch doesn't take back what came in it.</summary>
+    [Fact]
+    public void Risk_1_rough_air_in_the_told_stretch_came_also_when_the_route_was_left_later()
+    {
+        var at = 0;
+        Flown Left(double from)
+        {
+            var flown = Fly(s => { at = s.T; Peak(s, 1.35, 1); });
+            return flown.Between(at + from, at + 300, s => s with { Latitude = -36 });
+        }
+        Is(1, Told(Left(100), "met.rough", Stretch(at - 60, at + 200)));
+        // It was off the route in that second.
+        Is("notThere", Told(Left(-30), "met.rough", Stretch(at - 60, at + 200)));
     }
 
     [Fact]
@@ -457,6 +476,46 @@ public class ToldAndMetTests
         Assert.Equal([At(500), null, At(600), At(850), At(1700)], points.Select(p => p.At));
         // From behind on the way out, from ahead on the way back.
         Assert.Equal([20d, null, 20, 20, -20], points.Select(p => p.MetKt is { } kt ? Math.Round(kt) : (double?)null));
+    }
+
+    /// <summary>The rows that are left out on the way hold no nearer one: on a track that bends, stands and jumps.</summary>
+    [Fact]
+    public void The_nearest_row_is_the_one_a_look_at_every_row_finds()
+    {
+        var flown = Fly();
+        flown = flown with
+        {
+            Rows = flown.Rows.Select((r, i) => r with
+            {
+                Sample = r.Sample with { Latitude = -35 + 0.9 * Math.Sin(i / 170d), Longitude = -25 + 2.5 * Math.Sin(i / 700d) + (i > 1500 ? 0.8 : 0), WindFromDeg = 270, WindSpeedKt = 20 },
+            }).ToList(),
+        };
+        var random = new Random(5);
+        var passed = 0;
+        for (var n = 0; n < 200; n++)
+        {
+            var fix = new PlanFix("AAA", -36.2 + 2.4 * random.NextDouble(), -25.5 + 4.5 * random.NextDouble(), 20000, 100, 0);
+            var nearest = flown.Rows.Where(r => r.At >= At(10)).MinBy(r => Geo.DistanceNm(r.Sample.Latitude!.Value, r.Sample.Longitude!.Value, fix.Lat, fix.Lon))!;
+            var near = Geo.DistanceNm(nearest.Sample.Latitude!.Value, nearest.Sample.Longitude!.Value, fix.Lat, fix.Lon) <= ToldAndMet.PassedNm;
+            Assert.Equal(near ? nearest.At : null, Assert.Single(Wind(flown, PlanOf(flown, fix))).At);
+            if (near) passed++;
+        }
+        Assert.InRange(passed, 20, 180);
+    }
+
+    /// <summary>Every flight of the book is worked out with it: 16 hours and 120 points were 450 ms with a look at every row.</summary>
+    [Fact]
+    public void Sixteen_hours_of_track_take_little_time()
+    {
+        var flown = Script.TakeOff().Hold(57600).Done;
+        var plan = PlanOf(flown, [.. Enumerable.Range(1, 120).Select(i => Fix("P" + i, i * 480))]);
+        var best = Enumerable.Range(0, 5).Min(_ =>
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            Assert.All(Wind(flown, plan), p => Assert.NotNull(p.MetKt));
+            return clock.ElapsedMilliseconds;
+        });
+        Assert.True(best < 200, $"{best} ms");
     }
 
     [Fact]

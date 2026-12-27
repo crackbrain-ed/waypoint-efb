@@ -71,6 +71,8 @@ public static class InsightsRules
     public const int RunwayLandings = 2, AirportLandings = 3;
     /// <summary>How much of a stretch told to be rough has to be flown before "did not come" is said. First value.</summary>
     public const double RoughFlownShare = 0.8;
+    /// <summary>A direct is on the planned route while no point of the plan it leaves out lies farther than this from it. First value.</summary>
+    public const double DirectLeavesOutNm = 60;
     /// <summary>How many of the plan's points with a wind have to be passed before its wind is set beside the one met. First value.</summary>
     public const double WindPassedShare = 0.8;
     public const int CaughtDays = 30;
