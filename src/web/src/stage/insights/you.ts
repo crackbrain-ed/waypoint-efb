@@ -100,6 +100,9 @@ export function figuresOf(view: Insights): Figure[] {
   ];
 }
 
+/** Said where a best score or a median goes over landings of both kinds, and only there. */
+const TWO_KINDS = 'Before 1.0.16 the place on the runway did not count in the landing score.';
+
 // ---- Every landing
 
 interface Told { value: number; figure: string }
@@ -157,6 +160,7 @@ export function landingsOf(view: Insights) {
       ...(goal ? [same(goal, band) ? 'Your goal is the same band.' : `Your goal is ${bandText(goal)}.`] : []),
       ...(rangeFrom !== null && rangeTo !== null ? [`Your own range: ${bandText({ from: rangeFrom, to: rangeTo })}, the middle half of your last 20.`] : []),
       ...(without > 0 ? [`${plural(without, 'landing')} without a landing rate.`] : []),
+      ...(you.trend.bestMixed && points.some((p) => p.best) ? [TWO_KINDS] : []),
     ],
     how: {
       title: words.landings,
@@ -177,7 +181,7 @@ export function scoresOf(view: Insights) {
     };
   });
   return {
-    sub: ready ? `Your last ${plural(scores.length, 'flight')}. Each score comes from its parts; open a flight to see them.` : 'A score starts with your fourth flight on a type. Until then, the parts.',
+    sub: ready ? `Your last ${plural(scores.length, 'flight')}. Each score comes from its parts; open a flight to see them.${view.home.scoresMixed ? ` ${TWO_KINDS}` : ''}` : 'A score starts with your fourth flight on a type. Until then, the parts.',
     chart: ready ? {
       label: 'Landing score and flight score of your last # flights', head: ['Day', 'Landing score'] as [string, string], scale: { from: 50, to: 100 }, side: [100, 80, 60].map((at) => ({ at, text: `${at}` })), lines: true, usual: 'Usual, last 5', second: 'Flight score', none: 'No score',
       signs: { line: 'landing score', newest: 'the last flight', second: 'flight score', usual: 'usual landing score, last 5', none: 'no score' }, points, first: [...points].reverse().find((p) => p.value !== null)!.id,
@@ -269,7 +273,7 @@ const NEWEST = 6;
 export function milestonesOf(view: Insights) {
   const { milestones, next } = view.you;
   return {
-    sub: 'Firsts, streaks and round numbers, from your own logbook.',
+    sub: `Firsts, streaks and round numbers, from your own logbook.${view.you.trend.bestMixed && milestones.some((m) => m.kind === 'bestScore') ? ` ${TWO_KINDS}` : ''}`,
     rows: milestones.map((m, i) => { const { icon, name, when } = milestoneText(m, view.today); return { id: `${m.kind} ${m.date} ${i}`, icon: icon === 'star' ? 'award' : icon, name, when }; }),
     next: next ? { id: 'next', icon: 'timer', name: plural(next.hours, 'hour'), when: `${plural(next.toGo, 'hour')} to go` } : null,
     few: milestones.length > NEWEST + 1 ? { count: NEWEST, all: `Show all ${milestones.length}` } : null,

@@ -65,7 +65,7 @@ test('risk 3: a score that was not worked out is words, never a number', () => {
   const { score } = lastFlight(latest())!;
   assert.deepEqual(score!.number, { figure: '77', of: 'landing score, from 3 of 5 parts' });
   assert.deepEqual(score!.parts.map((p) => [p.name, p.points && `${p.points} ${p.of}`, p.why]), [
-    ['Stable at the gates', '18 of 35', undefined], ['Touchdown', '25 of 25', undefined], ['Pitch and bank', '15 of 15', undefined], ['Touchdown point', null, 'no runway data'],
+    ['Stable at the gates', '18 of 35', undefined], ['Touchdown', '25 of 25', undefined], ['Pitch and bank', '15 of 15', undefined], ['Touchdown point', null, 'Not counted for flights before 1.0.16.'],
   ]);
 });
 

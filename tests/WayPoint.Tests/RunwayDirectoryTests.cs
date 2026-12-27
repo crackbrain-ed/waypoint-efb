@@ -20,7 +20,7 @@ public sealed class RunwayDirectoryTests
         return buffer.ToArray();
     }
 
-    private static RunwayDirectory Read(params string[] rows) => new(() => new MemoryStream(Pack(Text(rows))));
+    internal static RunwayDirectory Read(params string[] rows) => new(() => new MemoryStream(Pack(Text(rows))));
 
     /// <summary>No runway, no exception and one line in the log, however often it is asked.</summary>
     private static string Refused(byte[] file)

@@ -38,7 +38,7 @@ public static class LogbookQueries
         return new(InsightsRules.Method, draft.Name, now, today, rows.Count, unreadable, rows.Count == 0 ? null : rows[^1].Date,
             new(draft.BandFromFpm, draft.BandToFpm),
             new(Week(rows, today, draft), Scores(rows), Form(rows))
-                { Run = rows.Count < InsightsRules.RunFlights ? null : Milestones.TouchdownRun(rows) },
+                { Run = rows.Count < InsightsRules.RunFlights ? null : Milestones.TouchdownRun(rows), ScoresMixed = ScoresMixed(rows) },
             You(rows, today, draft, counted),
             Types(rows, draft),
             Airports(rows, counted),
@@ -79,6 +79,23 @@ public static class LogbookQueries
         return points.TakeLast(InsightsRules.Last).ToList();
     }
 
+    /// <summary>
+    /// Whether <see cref="Scores"/> puts landing scores without the place on the runway beside ones that count it: those shown, and the
+    /// earlier ones their medians go over.
+    /// </summary>
+    public static bool ScoresMixed(IReadOnlyList<BookRow> rows)
+    {
+        var shown = rows.TakeLast(InsightsRules.Last).Count(r => r.Landing.Number is not null);
+        return shown > 0 && Mixed(rows.Where(r => r.Landing.Number is not null).TakeLast(shown + InsightsRules.ShortWindow - 1));
+    }
+
+    /// <summary>Landing scores of both kinds: from before 1.0.16, when the place did not count, and later ones in which it does.</summary>
+    private static bool Mixed(IEnumerable<BookRow> scored)
+    {
+        var parts = scored.SelectMany(r => r.Landing.Parts).Where(p => p.Id is "aiming" or "centreline").ToList();
+        return parts.Any(p => p.Reason == Reasons.Before1016) && parts.Any(p => p.Points is not null);
+    }
+
     /// <summary>A point per told touchdown rate.</summary>
     /// <param name="draw">How many of the newest points are drawn; the median is worked out over all of them.</param>
     public static TrendView Trend(IReadOnlyList<BookRow> rows, ScoreDraft draft, int? draw = null)
@@ -91,7 +108,7 @@ public static class LogbookQueries
         var points = told.Select((r, i) => new TrendPoint(r.Flight.Id, r.Date, r.Rate!.Value, Milestones.InBand(r.Rate.Value, draft),
             medians[i], r.Flight.Id == rows[^1].Flight.Id, r.Flight.Id == best)
             { G = r.Touchdown.G, Word = r.Touchdown.Word }).ToList();
-        return new(draw is { } n ? points.TakeLast(n).ToList() : points, rows.Count);
+        return new(draw is { } n ? points.TakeLast(n).ToList() : points, rows.Count) { BestMixed = best is not null && Mixed(scored) };
     }
 
     public static RateView Rates(IReadOnlyList<BookRow> rows)

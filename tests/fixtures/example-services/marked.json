@@ -1758,6 +1758,13 @@
           "title": "Radar <b onclick=x>y</b> XEXB is online",
           "body": "119.100 · at XEXB, your destination",
           "at": "2026-01-10T10:07:03+00:00"
+        },
+        {
+          "id": "landing:1768041860000",
+          "kind": "landing",
+          "title": "Your landing",
+          "body": "Landing rate 150 ft/min. wayPoint can't tell the G.",
+          "at": "2026-01-10T10:44:57+00:00"
         }
       ],
       "twin": {
@@ -2215,7 +2222,7 @@
     },
     "flownLevelFt": 25000,
     "aways": [],
-    "method": "draft 2",
+    "method": "draft 3",
     "metrics": {
       "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},
       "landing.pitch": {"value":3.2,"unit":"°","confidence":"measured","reason":null},
@@ -2223,9 +2230,12 @@
       "landing.g": {"value":null,"unit":"g","confidence":"cantTell","reason":"notRecorded"},
       "landing.windFrom": {"value":250,"unit":"°","confidence":"measured","reason":null},
       "landing.windSpeed": {"value":10,"unit":"kt","confidence":"measured","reason":null},
-      "landing.point": {"value":null,"unit":"m","confidence":"cantTell","reason":"noRunwayData"},
-      "landing.centreline": {"value":null,"unit":"m","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.runway": {"value":null,"unit":"code","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.point": {"value":null,"unit":"ft","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.centreline": {"value":null,"unit":"ft","confidence":"cantTell","reason":"noRunwayData"},
       "landing.crosswind": {"value":null,"unit":"kt","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.headwind": {"value":null,"unit":"kt","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.exact": {"value":null,"unit":"exact","confidence":"cantTell","reason":"noRunwayData"},
       "gate1000.speed": {"value":156.0614525139665,"unit":"kt","confidence":"computed","reason":null},
       "gate1000.speedChange": {"value":-10.167597765363126,"unit":"kt","confidence":"computed","reason":null},
       "gate1000.speedSpread": {"value":10.893854748603331,"unit":"kt","confidence":"computed","reason":null},
@@ -2271,8 +2281,8 @@
         {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
         {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
         {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
-        {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
-        {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
+        {"id":"aiming","max":15,"points":null,"reason":"before1016","missing":[]},
+        {"id":"centreline","max":10,"points":null,"reason":"before1016","missing":[]}
       ]
     },
     "flight": {
@@ -2336,7 +2346,16 @@
       "rows": [],
       "foot": "Recorded flight, plan"
     },
-    "limits": {"pitchMinDeg":0,"pitchMaxDeg":10,"bankMaxDeg":5,"gMax":1.5,"levelFt":500,"needleShare":0.5,"speedChangeKt":5},
+    "limits": {
+      "pitchMinDeg": 0,
+      "pitchMaxDeg": 10,
+      "bankMaxDeg": 5,
+      "gMax": 1.5,
+      "levelFt": 500,
+      "needleShare": 0.5,
+      "speedChangeKt": 5,
+      "place": {"aimingNoneFrom":500,"aimingFullFrom":1000,"aimingFullTo":2000,"aimingNoneTo":3500,"centrelineFull":15,"centrelineNone":60,"aboutAlong":150,"aboutAcross":15}
+    },
     "band": {"from":100,"to":300},
     "type": {"name":"XTWN","number":1},
     "first": {"landedAt":"XEXB","registration":"X-EXMP","connected":true},
@@ -2472,7 +2491,7 @@
   },
   "insights": {
     "method": "insights 1",
-    "scoreMethod": "draft 2",
+    "scoreMethod": "draft 3",
     "now": "2026-01-10T10:59:55+00:00",
     "today": "2026-01-10",
     "flights": 1,
@@ -2740,7 +2759,7 @@
         },
         "flownLevelFt": 25000,
         "aways": [],
-        "method": "draft 2",
+        "method": "draft 3",
         "metrics": {
           "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},
           "landing.pitch": {"value":3.2,"unit":"°","confidence":"measured","reason":null},
@@ -2748,9 +2767,12 @@
           "landing.g": {"value":null,"unit":"g","confidence":"cantTell","reason":"notRecorded"},
           "landing.windFrom": {"value":250,"unit":"°","confidence":"measured","reason":null},
           "landing.windSpeed": {"value":10,"unit":"kt","confidence":"measured","reason":null},
-          "landing.point": {"value":null,"unit":"m","confidence":"cantTell","reason":"noRunwayData"},
-          "landing.centreline": {"value":null,"unit":"m","confidence":"cantTell","reason":"noRunwayData"},
+          "landing.runway": {"value":null,"unit":"code","confidence":"cantTell","reason":"noRunwayData"},
+          "landing.point": {"value":null,"unit":"ft","confidence":"cantTell","reason":"noRunwayData"},
+          "landing.centreline": {"value":null,"unit":"ft","confidence":"cantTell","reason":"noRunwayData"},
           "landing.crosswind": {"value":null,"unit":"kt","confidence":"cantTell","reason":"noRunwayData"},
+          "landing.headwind": {"value":null,"unit":"kt","confidence":"cantTell","reason":"noRunwayData"},
+          "landing.exact": {"value":null,"unit":"exact","confidence":"cantTell","reason":"noRunwayData"},
           "gate1000.speed": {"value":156.0614525139665,"unit":"kt","confidence":"computed","reason":null},
           "gate1000.speedChange": {"value":-10.167597765363126,"unit":"kt","confidence":"computed","reason":null},
           "gate1000.speedSpread": {"value":10.893854748603331,"unit":"kt","confidence":"computed","reason":null},
@@ -2796,8 +2818,8 @@
             {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
             {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
             {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
-            {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
-            {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
+            {"id":"aiming","max":15,"points":null,"reason":"before1016","missing":[]},
+            {"id":"centreline","max":10,"points":null,"reason":"before1016","missing":[]}
           ]
         },
         "flight": {
@@ -2861,7 +2883,16 @@
           "rows": [],
           "foot": "Recorded flight, plan"
         },
-        "limits": {"pitchMinDeg":0,"pitchMaxDeg":10,"bankMaxDeg":5,"gMax":1.5,"levelFt":500,"needleShare":0.5,"speedChangeKt":5},
+        "limits": {
+          "pitchMinDeg": 0,
+          "pitchMaxDeg": 10,
+          "bankMaxDeg": 5,
+          "gMax": 1.5,
+          "levelFt": 500,
+          "needleShare": 0.5,
+          "speedChangeKt": 5,
+          "place": {"aimingNoneFrom":500,"aimingFullFrom":1000,"aimingFullTo":2000,"aimingNoneTo":3500,"centrelineFull":15,"centrelineNone":60,"aboutAlong":150,"aboutAcross":15}
+        },
         "band": {"from":100,"to":300},
         "type": {"name":"XTWN","number":1},
         "first": {"landedAt":"XEXB","registration":"X-EXMP","connected":true},
@@ -2957,7 +2988,8 @@
           "attribution": "Data: adsb.lol (ODbL)"
         }
       },
-      "run": null
+      "run": null,
+      "scoresMixed": false
     },
     "you": {
       "since": "2026-01-10",
@@ -2969,7 +3001,7 @@
       "rate": {"last10":{"value":150,"counted":1,"of":1},"first10":null,"rangeFrom":null,"rangeTo":null},
       "stable": {"stable":0,"judged":1,"cantTell":0},
       "airports": 2,
-      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
+      "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1,"bestMixed":false},
       "squares": [{"date":"2026-01-10","high":false,"low":false,"latest":true}],
       "calendar": {
         "from": "2025-01-11",
@@ -3014,7 +3046,7 @@
             "lastFlown": "2026-01-10"
           }
         ],
-        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1},
+        "trend": {"points":[{"id":"{flight}","date":"2026-01-10","rate":150,"inBand":true,"median":null,"latest":true,"best":false,"g":null,"word":null}],"of":1,"bestMixed":false},
         "g": {"value":null,"counted":0,"of":1},
         "landings": [],
         "limit": {"g":1.75,"source":"The Aeronautical Journal: a typical limit for a large airliner","quality":"general","general":true}

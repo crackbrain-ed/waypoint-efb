@@ -1,7 +1,7 @@
 namespace WayPoint.Core.Insights;
 
 /// <summary>
-/// "draft 2": every number of the scores and notes, in one place. Those marked S are from the specification's 8.5,
+/// "draft 3": every number of the scores and notes, in one place. Those marked S are from the specification's 8.5,
 /// those marked D were added here for the owner to settle. Metrics read the gate window, the lowest height, the
 /// go-around climb and the wind coverage too: changing one of those needs a new <see cref="FlightMetrics.Method"/>.
 /// </summary>
@@ -9,7 +9,7 @@ public sealed record ScoreDraft
 {
     public static ScoreDraft Current { get; } = new();
 
-    public string Name { get; init; } = "draft 2";
+    public string Name { get; init; } = "draft 3";
 
     // Landing weights (S).
     public double StableWeight { get; init; } = 35;
@@ -51,6 +51,18 @@ public sealed record ScoreDraft
     public double PitchMinDeg { get; init; } = 0;
     public double PitchMaxDeg { get; init; } = 10;
     public double BankMaxDeg { get; init; } = 5;
+
+    /// <summary>
+    /// Feet past the threshold: full between the second and the third, evenly down to none at the first and the last (D). A place that
+    /// is only "about" widens each limit by its own error: <see cref="RunwayMatch.AboutAlongFt"/>.
+    /// </summary>
+    public double AimingNoneFromFt { get; init; } = 500;
+    public double AimingFullFromFt { get; init; } = 1000;
+    public double AimingFullToFt { get; init; } = 2000;
+    public double AimingNoneToFt { get; init; } = 3500;
+    /// <summary>Feet off the centreline: full within, none from; widened by <see cref="RunwayMatch.AboutAcrossFt"/> in the same way (D).</summary>
+    public double CentrelineFullFt { get; init; } = 15;
+    public double CentrelineNoneFt { get; init; } = 60;
 
     /// <summary>Flew the plan: climb, descent and level a third each; this many must be tellable (D).</summary>
     public int PlanThirdsNeeded { get; init; } = 2;

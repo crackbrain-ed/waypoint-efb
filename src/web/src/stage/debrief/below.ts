@@ -3,10 +3,10 @@
 import { debriefText } from '../../debrief.ts';
 import type { Vital } from '../../flightScreen.ts';
 import { MUTE_LABELS } from '../../insights.ts';
-import { NO_RUNWAY, PARTS, planNodes } from '../../insightsHome.ts';
+import { PARTS, planNodes } from '../../insightsHome.ts';
 import { fieldAltitude, levels, probeAt } from '../../planProfile.ts';
 import { compareButton, summaryFacts } from '../../realFlight.ts';
-import { firstFlight, noteText, PART_NAMES, scorePanel, touchdownSay, verdicts } from '../../score.ts';
+import { firstFlight, noteText, PART_NAMES, placeText, REASON_WORDS, scorePanel, touchdownSay, verdicts } from '../../score.ts';
 import type { Debrief, MuteTopic, Score } from '../../state.ts';
 import { cleared, known, NOT_IN_DATA, NOT_KEPT } from '../../twin.ts';
 import { altitudeText, formatNumber, formatTime, windText } from '../../wire/format.ts';
@@ -52,13 +52,13 @@ const vital = (v: Vital): Fact => {
 
 function touch(d: Debrief, text: ReturnType<typeof debriefText>['touchdown']): Below['touch'] {
   const told = touchdownSay(d), at = d.figures.touchdown, metric = (key: string) => d.metrics[key]?.value ?? null, all = Object.fromEntries(text.vitals.map((v) => [v.key, vital(v)]));
-  const point = metric('landing.point'), from = metric('landing.windFrom'), speed = metric('landing.windSpeed'), word = at?.word;
+  const point = placeText(d), from = metric('landing.windFrom'), speed = metric('landing.windSpeed'), word = at?.word;
   return {
     sub: text.sub, say: told && `${told.strong}${told.rest}`, how: { title: 'Touchdown', measure: text.measure },
     facts: [
       { ...all.g, ...(word && at?.peakG != null && { note: word }) }, all.landingRate, all.pitch, all.bank,
       from !== null && speed !== null ? { id: 'wind', label: 'Wind at touchdown', text: windText(from, speed) } : { id: 'wind', label: 'Wind at touchdown', text: d.figures.readable ? NOT_RECORDED : NOT_KNOWN, missing: true },
-      point !== null ? { id: 'point', label: 'Touchdown point', text: `${formatNumber(Math.round(point))} ${d.metrics['landing.point']?.unit ?? 'm'} past the threshold` } : { id: 'point', label: 'Touchdown point', text: d.figures.readable ? NOT_RECORDED : NOT_KNOWN, note: NO_RUNWAY, missing: true },
+      point !== null ? { id: 'point', label: 'Touchdown point', text: point } : { id: 'point', label: 'Touchdown point', text: d.figures.readable ? NOT_RECORDED : NOT_KNOWN, note: REASON_WORDS[d.metrics['landing.point']?.reason ?? 'notRecorded'], missing: true },
     ].filter((f) => f !== undefined),
   };
 }

@@ -1,6 +1,6 @@
 {
   "method": "insights 1",
-  "scoreMethod": "draft 2",
+  "scoreMethod": "draft 3",
   "now": "2026-01-10T10:00:00\u002B00:00",
   "today": "2026-01-10",
   "flights": 1,
@@ -85,7 +85,8 @@
       "touchdownTo": 1.5
     },
     "latest": null,
-    "run": null
+    "run": null,
+    "scoresMixed": false
   },
   "you": {
     "since": "2026-01-09",
@@ -128,7 +129,8 @@
           "word": "good"
         }
       ],
-      "of": 1
+      "of": 1,
+      "bestMixed": false
     },
     "squares": [
       {
@@ -299,7 +301,8 @@
             "word": "good"
           }
         ],
-        "of": 1
+        "of": 1,
+        "bestMixed": false
       },
       "g": {
         "value": 1.21,

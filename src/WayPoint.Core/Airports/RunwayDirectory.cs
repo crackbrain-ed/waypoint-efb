@@ -53,6 +53,11 @@ public sealed partial class RunwayDirectory
     public IReadOnlyList<RunwayEnd> Ends(string? icao) =>
         icao is not null && _held.Value.Ends.TryGetValue(icao.Trim().ToUpperInvariant(), out var ends) ? ends : [];
 
+    /// <summary>The runway ends of every airport that has one within <paramref name="nm"/> of a position.</summary>
+    public IReadOnlyList<RunwayEnd> Near(double lat, double lon, double nm) => _held.Value.Ends.Values
+        .Where(ends => ends.Any(e => Math.Abs(e.Lat - lat) * 60 <= nm + 1 && Sim.Geo.DistanceNm(lat, lon, e.Lat, e.Lon) <= nm))
+        .SelectMany(ends => ends).ToList();
+
     private static Held Load(Func<Stream?> open, Action<string>? log)
     {
         try

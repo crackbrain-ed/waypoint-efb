@@ -1,3 +1,4 @@
+using WayPoint.Core.Airports;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -18,14 +19,16 @@ public static class FlightMetrics
     public const string GoArounds = "approach.goArounds";
     public static IReadOnlyList<int> Gates { get; } = [1000, 500];
 
-    private const string Track = "track", Plan = "plan", Both = "track+plan";
+    private const string Track = "track", Plan = "plan", Both = "track+plan", Runways = "track+runways";
     private const double GlideSlopeStop = 119, LocaliserStop = 127;
     private const double StretchSeconds = 30;
     private const double AtAirportNm = 1;
     private const double SlowestKt = 100;
 
     /// <param name="planUnread">There is a plan, and it can't be read now.</param>
-    public static IReadOnlyList<Metric> From(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, PlanSummary? plan, bool planUnread = false)
+    /// <param name="runways">Null: no runway is known.</param>
+    public static IReadOnlyList<Metric> From(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, PlanSummary? plan, bool planUnread = false,
+        RunwayDirectory? runways = null)
     {
         var noPlan = planUnread ? Reasons.PlanUnread : Reasons.NoPlan;
         var metrics = new List<Metric>();
@@ -67,8 +70,20 @@ public static class FlightMetrics
         Landing("g", "g", touchdown?.PeakG);
         Landing("windFrom", "°", touchdown?.WindFromDeg, Reasons.NoWind);
         Landing("windSpeed", "kt", touchdown?.WindSpeedKt, Reasons.NoWind);
-        foreach (var (key, unit) in new[] { ("point", "m"), ("centreline", "m"), ("crosswind", "kt") })
-            Add("landing." + key, unit, Track, Confidence.Measured, null, Reasons.NoRunwayData, null);
+
+        var (runway, noRunway) = touchdown is null ? (null, noTouchdown) : RunwayMatch.Of(rows, timeline, touchdown, runways ?? RunwayDirectory.Empty);
+        var noPlace = runway?.NoPlace ?? Reasons.NotRecorded;
+        void OnRunway(string key, string unit, double? value, string reason) =>
+            Add(key, unit, Runways, Confidence.Computed, value, noRunway ?? reason, null);
+        // The wind is from true north, as the runway's heading is.
+        double? Wind(Func<double, double> part) => runway is not null && touchdown is { WindFromDeg: { } from, WindSpeedKt: { } speed }
+            ? speed * part((from - runway.HeadingDeg) * Math.PI / 180) : null;
+        OnRunway(MetricKeys.LandingRunway, "code", runway?.Code, Reasons.NoRunwayMatch);
+        OnRunway(MetricKeys.LandingPoint, "ft", runway?.Place?.PointFt, noPlace);
+        OnRunway(MetricKeys.LandingCentreline, "ft", runway?.Place?.CentrelineFt, noPlace);
+        OnRunway(MetricKeys.LandingCrosswind, "kt", Wind(turn => -Math.Sin(turn)), Reasons.NoWind);
+        OnRunway(MetricKeys.LandingHeadwind, "kt", Wind(Math.Cos), Reasons.NoWind);
+        OnRunway(MetricKeys.LandingExact, "exact", runway?.Place is { } place ? (place.Exact ? 1 : 0) : null, noPlace);
 
         foreach (var feet in Gates)
             Gate(metrics, feet, rows, final, touchdown is null ? noTouchdown : null, landingFault);
