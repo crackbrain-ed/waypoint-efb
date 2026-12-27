@@ -51,26 +51,30 @@ export function useEnds(id: string | null, src: string | undefined): Ends | null
 
 /** A picture whose light is not known, or not yet: it may have black and white anywhere. */
 const UNREAD = { cols: 1, rows: 1, side: 1, wide: 1, high: 1, least: [0, 0, 0], most: [255, 255, 255] };
-/** The scene with the booked aircraft in it, once it is made and its light is read: until then what was drawn before stays, with its own light. The scene alone where it can't be made. */
-function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { key: string; url: string; ends: Ends | null } | null {
-  const [made, setMade] = useState<{ of: string; key: string; url: string; ends: Ends | null } | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
+/** The scene with the booked aircraft in it, once it is made and its light is read: until then what was drawn before stays, with its own light. The scene alone where it can't be made. `waits`: the first one is on its way, and the scene alone was not to be seen before. */
+function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { scene: { key: string; url: string; ends: Ends | null } | null; waits: boolean } {
+  const [made, setMade] = useState<{ of: string; key: string; url: string; ends: Ends | null } | null>(null), [without, setWithout] = useState<string | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
   useEffect(() => {
-    if (id === null || code === null) return setMade(null);
+    if (id === null || code === null) { setWithout(id); return setMade(null); }
     let gone = false;
     compose(id, code, phase).then(async (next) => {
       const ends = next && await pictureLight(next.key, next.url);
-      if (!gone && next) setMade({ of: id, key: next.key, url: next.url, ends });
-    }).catch(() => {});
+      if (gone) return;
+      if (next) setMade({ of: id, key: next.key, url: next.url, ends });
+      setWithout(next ? null : id);
+    }).catch(() => { if (!gone) setWithout(id); });
     return () => { gone = true; };
   }, [id, code, phase]);
-  return code !== null && made?.of === id ? made : null;
+  const scene = code !== null && made?.of === id ? made : null;
+  return { scene, waits: code !== null && !scene && without !== id };
 }
 
 export function Behind({ told, pictures, children }: { told: Told; pictures: Pictures; children: ReactNode }) {
   const now = behindOf(told), theme = useTheme(), [draft, setDraft] = useState<Draft>({}), { thumb, ownUrl } = pictures;
   const id = now?.shown.id ?? null, own = !!now?.shown.own, plain = id === null ? undefined : own ? ownUrl : shippedSrc(id);
-  const scene = useScene(own ? null : id, aircraftFor(now?.shown, told, false)), src = scene?.url ?? plain;
-  const alone = useEnds(id, plain), ends = scene ? scene.ends : alone, tint = tintOf(now?.shown.tint, theme);
+  const { scene, waits } = useScene(own ? null : id, aircraftFor(now?.shown, told, false)), src = scene?.url ?? plain;
+  // The tablet reads the scene from its file first, and its light would come between: how much shows would change twice as the page opens.
+  const alone = useEnds(id, plain), ends = scene ? scene.ends : __TABLET__ && waits ? null : alone, tint = tintOf(now?.shown.tint, theme);
   const limit = useMemo(() => showLimit(ends, theme, tint), [ends, theme, tint?.join()]), light = useMemo(() => (id === null ? null : { id, ends }), [id, ends]);
   const strength = now?.shown.strength ?? 0, most = canFade() ? MOST_SHOWN : limit, share = Math.min(most, draft.show ?? shownOf(strength, most)), behind = Math.min(limit, share), solid = draft.solid ?? now?.solid ?? 100;
   // What every word can be read on at the slider's highest value needs no fade.
