@@ -1,6 +1,21 @@
-/* The tab You: its sentence, the figures with a note under each, and the firsts. */
+/* The tab You and the page of a year: the heading, the figures with a note under each, the lines of the months and the marks, and the firsts. */
 @layer wl-pages {
-  .wl-page-insights-you__say { grid-column: 1 / -1; font: var(--wl-type-lead); }
+  .wl-page-insights-you { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-16); }
+  .wl-page-insights-you__top:focus-visible, .wl-page-insights-you__title:focus-visible { outline: none; }
+  .wl-page-insights-you__top { font: var(--wl-type-title); }
+  .wl-page-insights-you__title { font: var(--wl-type-value); }
+  .wl-page-insights-you__say { font: var(--wl-type-lead); }
+  .wl-page-insights-you__quiet { color: var(--wl-color-muted); font: var(--wl-type-control); }
+  .wl-page-insights-you__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4); }
+  .wl-page-insights-you__years { display: grid; grid-auto-flow: column; justify-content: end; gap: var(--wl-space-5); }
+  /* A name, what it was, and the day of it. */
+  .wl-page-insights-you__lines { border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-page-insights-you__line { display: grid; grid-template-columns: var(--wl-size-label) minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--wl-space-5); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-3) 0; border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); font: var(--wl-type-control); text-align: left; overflow-wrap: break-word; }
+  .wl-page-insights-you__line[data-press]:hover { background: var(--wl-color-raised); }
+  .wl-page-insights-you__year .wl-page-insights-you__line { grid-template-columns: var(--wl-size-menu) minmax(0, 1fr); }
+  .wl-page-insights-you__more { grid-column: 2; }
+  .wl-page-insights-you__month { font: var(--wl-type-lead-strong); }
+  .wl-page-insights-you__type { display: grid; grid-template-columns: calc(var(--wl-size-hit) * 4) calc(var(--wl-size-hit) * 3) minmax(0, 1fr); gap: var(--wl-space-1) var(--wl-space-4); padding-bottom: var(--wl-space-1); }
   .wl-page-insights-you__figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--wl-size-box), 1fr)); gap: var(--wl-space-5) var(--wl-space-8); padding-top: var(--wl-space-3); }
   .wl-page-insights-you__figure { min-width: 0; }
   .wl-page-insights-you__note { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
@@ -12,5 +27,14 @@
   .wl-page-insights-you__when { color: var(--wl-color-muted); text-align: right; }
   /* Beside a long day the name of a first has room for one word: the day goes under it. */
   @media (max-width: 1160px) { .wl-page-insights-you__first { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr); gap: 0 var(--wl-space-3); } .wl-page-insights-you__when { grid-column: 2; text-align: left; } }
-  @media (max-width: 700px) { .wl-page-insights-you__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-4) var(--wl-space-5); } .wl-page-insights-you__hours { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1000px) {
+    .wl-page-insights-you__type { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--wl-space-4); }
+    .wl-page-insights-you__type > :last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    .wl-page-insights-you { gap: var(--wl-space-10); }
+    .wl-page-insights-you__years { grid-auto-flow: row; gap: 0; }
+    .wl-page-insights-you__line, .wl-page-insights-you__year .wl-page-insights-you__line { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .wl-page-insights-you__more { grid-column: 1; }
+    .wl-page-insights-you__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-4) var(--wl-space-5); } .wl-page-insights-you__hours { grid-template-columns: minmax(0, 1fr); } }
 }

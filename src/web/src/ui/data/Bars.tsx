@@ -22,6 +22,8 @@ export interface BarColumn {
   figure: string;
   /** Null: not recorded. That is a small point under the columns, never a column of 0. */
   value: number | null;
+  /** Its time is still to come: only its name stands there, with nothing over it. */
+  coming?: true;
   /** The pieces of a stack from the bottom up, one for each name of `series`. */
   parts?: readonly Amount[];
   /** The point of the line over this column. */
@@ -98,6 +100,7 @@ function draw({ columns, line, marked, ticks = [], chosen }: Data, box: Box) {
       <SideWords box={box} scale={range} words={ticks} lines />
       {columns.map((c, i) => {
         const x = xAt(i, n, box), left = x - wide / 2, high = y(heightOf(c)), look = c.id === marked?.id ? 'bar-marked' : line === undefined ? 'bar' : 'bar-quiet';
+        if (c.coming) return null;
         if (c.value === null) return <Dot x={x} y={box.bottom - 4} kind="none" key={c.id} />;
         let from = 0;
         return (
@@ -125,7 +128,7 @@ const signs = ({ columns, series = [], line, bar, marked, none }: Data): Signs =
   return [
     ...series.slice(0, STACK.length).map((text, i) => ({ kind: STACK[i], text })), ...(bar && (there || line !== undefined) ? [{ kind: line === undefined ? 'bar' as const : 'bar-quiet' as const, text: bar }] : []),
     ...(there && marked.text ? [{ kind: 'bar-marked' as const, text: marked.text }] : []), ...(line !== undefined && columns.some((c) => c.line) ? [{ kind: 'line' as const, text: line }] : []),
-    ...(none && columns.some((c) => c.value === null) ? [{ kind: 'none' as const, text: none }] : []),
+    ...(none && columns.some((c) => c.value === null && !c.coming) ? [{ kind: 'none' as const, text: none }] : []),
   ];
 };
 

@@ -8,7 +8,7 @@ import { FlightList, type ListedFlight } from '../../data/FlightList.tsx';
 import { ProfileChart, type ProfileChartProps } from '../../data/ProfileChart.tsx';
 import { ScoreBar, type ScoreBarProps } from '../../data/ScoreBar.tsx';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
-import { FocusPart, FormPart, NextPart, type FormData } from '../formPart.tsx';
+import { FocusPart, FormPart, type FormData } from '../formPart.tsx';
 import { Last20Part, type Last20Data } from '../last20Part.tsx';
 import { PassportPart, RhythmPart, type PassportData } from '../passportPart.tsx';
 import { BroughtInPart, How, nothing, OfferPart, type BroughtIn, type HowFacts, type HowWords, type Offer } from '../bookParts.tsx';
@@ -57,7 +57,7 @@ export default function Scene({ view = 'last' }: { view?: string }) {
   const { last, last20, habits, been, how, start, first, imported } = drawn[view], begin = start && <div><Button press="log.start" onPress={nothing}>{start}</Button></div>;
   return (
     <BookPage frame={frame} tab="home">
-      {last && <div className="wl-page-logbook"><Flown {...last} />{last20 && <Last20Part {...last20} />}{habits && <><FormPart {...habits.form} /><FocusPart {...habits.focus} /><NextPart {...habits.next} /></>}{been && <><PassportPart {...been.passport} /><RhythmPart {...been.rhythm} /></>}</div>}
+      {last && <div className="wl-page-logbook"><Flown {...last} />{last20 && <Last20Part {...last20} />}{habits && <><FormPart {...habits.form} /><FocusPart {...habits.focus} /></>}{been && <><PassportPart {...been.passport} /><RhythmPart {...been.rhythm} /></>}</div>}
       {how && <div data-v="ins.how"><div data-v="ins.g.how"><How title={how.title} measure={how.measure} said={{ ...measured, link: how.link }} /></div></div>}
       {first && (
         <>

@@ -21,20 +21,20 @@ export function Muted({ notes, lost, actions, change }: Pick<TabProps, 'lost' | 
     else if (out.end === 'lost') setWhy({ topic, says: words.lost });
   };
   return (
-    <>
-      {notes.length > 0 && (
-        <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="muted">
-          <h2 className="wl-page-logbook__title" id="muted">{words.muted}</h2>
-          <ul data-v="you.muted">
+    <section className="wl-page-insights__section" aria-labelledby="muted">
+      <h2 className="wl-page-insights-you__title" id="muted">{words.muted}</h2>
+      <div data-v="you.muted">
+        {notes.length ? (
+          <ul>
             {notes.map(({ topic, name, until }) => (
               <Row label={name} state={until} says={why?.topic === topic ? why.says : undefined} key={topic}>
                 <Button kind="link" press="ins.unmute" busy={running.includes(topic)} disabled={lost || running.includes(topic)} onPress={() => void turnOn(topic)}>{words.on}</Button>
               </Row>
             ))}
           </ul>
-        </section>
-      )}
+        ) : <p>{words.noMuted}</p>}
+      </div>
       {on && <p className="wl-said" tabIndex={-1} ref={said}>{on.says}</p>}
-    </>
+    </section>
   );
 }

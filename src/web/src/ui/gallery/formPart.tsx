@@ -4,16 +4,14 @@ import { Sentence } from '../base/Sentence.tsx';
 import { Tag } from '../base/Tag.tsx';
 import { ChartKey, type Signs } from '../data/Chart.tsx';
 import { FormTape, type FormTapeProps } from '../data/FormTape.tsx';
-import { Progress } from '../data/Progress.tsx';
 import { SelectBox } from '../form/SelectBox.tsx';
 import { Popover } from '../overlay/Popover.tsx';
 import { nothing } from './bookParts.tsx';
 
-/** The form, the focus and what is next, from data that was worked out once. The tests of the scenes that draw them hold them to the page. */
+/** The form and the focus, from data that was worked out once. The tests of the scenes that draw them hold them to the page. */
 export interface FormData {
   form: { title: string; signs: Signs; rows: (Omit<FormTapeProps, 'children'> & { id: string; before: string; value: string; after: string; tag?: string })[] };
   focus: { title: string; change?: string; goals: { id: string; name: string; count?: string; notes: string[] }[] };
-  next: { title: string; rows: { id: string; name: string; left: string; share: number }[] };
 }
 type Named = { id: string; text: string };
 export interface SheetData {
@@ -75,12 +73,3 @@ export function FocusPart({ title, change, goals, sheet }: FormData['focus'] & {
     </div>
   );
 }
-
-export const NextPart = ({ title, rows }: FormData['next']) => (
-  <div className="wl-page-logbook__wide">
-    <section className="wl-page-insights__section" aria-labelledby="next">
-      <div className="wl-page-insights__head"><h2 className="wl-page-logbook__title" id="next">{title}</h2></div>
-      <ul className="wl-page-insights-form__rows" data-v="ins.next">{rows.map(({ id, ...row }) => <li key={id}><Progress {...row} /></li>)}</ul>
-    </section>
-  </div>
-);
