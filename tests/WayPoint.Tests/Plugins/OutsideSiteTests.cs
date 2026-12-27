@@ -74,6 +74,7 @@ public sealed class OutsideSiteTests : IDisposable
             "fr24: Flightradar24, asked Flightradar24, ask", "adsblol: AdsbLol, asked adsb.lol, ask",
             "wayPoint: WayPoint, checked for a new version, check", "wayPoint: WayPointFile, checked for a new version, check",
             "forecast: RealWeather, read the forecast, read", "wayPoint: AppVersions, read the list of app versions, read",
+            "wayPoint: AppProject, asked GitHub about the projects of your apps, ask",
         ], said);
         // The names the core still asks by.
         Assert.Equal((OutsideSite.SimBrief, OutsideSite.VatsimEvents, OutsideSite.VamsysBooking, OutsideSite.VamsysJumpseat),
@@ -440,7 +441,7 @@ public sealed class OutsideSiteTests : IDisposable
         var plugins = Made([.. all.Select(a => a.Manifest)]);
         Assert.Equal(all.Select(a => a.Failed), Registries.Start(plugins, _ => { }).All.Select(p => p.Failed));
         // The limiter has the same ones.
-        Assert.Equal(["one: one", "one: pilots", "twelve: two", ": WayPoint", ": WayPointFile", ": AppVersions"], PluginRegistry.SitesDeclaredBy(plugins).All.Select(s => $"{s.Plugin}: {s.Limit.Key}"));
+        Assert.Equal(["one: one", "one: pilots", "twelve: two", ": WayPoint", ": WayPointFile", ": AppVersions", ": AppProject"], PluginRegistry.SitesDeclaredBy(plugins).All.Select(s => $"{s.Plugin}: {s.Limit.Key}"));
     }
 
     [Fact]

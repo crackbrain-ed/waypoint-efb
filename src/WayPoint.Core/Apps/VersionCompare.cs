@@ -59,6 +59,9 @@ public static class VersionCompare
     internal static bool Covers(AppVersionWay way, string? answered, string version) =>
         way.Listed.Numbers(answered) is { } one && way.Listed.Numbers(version) is { } two && Compare(one, two) >= 0;
 
+    /// <summary>Below 0 when the first is the lower one. Both fit the pattern.</summary>
+    internal static int Order(VersionPattern pattern, string one, string other) => Compare(pattern.Numbers(one)!, pattern.Numbers(other)!);
+
     private static int Compare(IReadOnlyList<int> one, IReadOnlyList<int> other)
     {
         for (var i = 0; i < Math.Max(one.Count, other.Count); i++)

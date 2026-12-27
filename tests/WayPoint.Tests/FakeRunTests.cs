@@ -419,7 +419,7 @@ public sealed class WiringTests : IDisposable
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.NotNull(s.FakeNetwork);
         // Neither wayPoint's own version nor the list of the apps' versions is read.
-        Assert.True(s.Latest is null && s.AppVersions is null);
+        Assert.True(s.Latest is null && s.AppVersions is null && s.AppProjects is null);
         // One watch for all, so a started program is seen.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Same(s.Watch, s.StartingWatch);
@@ -447,6 +447,7 @@ public sealed class WiringTests : IDisposable
         Assert.Same(s.Networks("vatsim"), s.History);
         Assert.Null(s.FakeNetwork);
         Assert.IsType<WayPoint.Core.Updates.AppVersionsFile>(s.AppVersions);
+        Assert.IsType<WayPoint.Core.Apps.ProjectReleases>(s.AppProjects);
         Assert.IsType<WindowsAppVersions>(s.Apps.Versions);
         // One process list for both.
         Assert.Same(s.Watch, s.ClosingWatch);
