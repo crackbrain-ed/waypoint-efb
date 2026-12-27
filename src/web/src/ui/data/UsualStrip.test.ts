@@ -17,6 +17,8 @@ test('the whole range, the usual on it and a mark for this flight, in a row with
   const [low, high] = ends(place, 'usual'), [at] = ends(place, 'flight'), [from, to] = ends(place, 'range');
   assert.ok(from < low && low < high && high < at && at < to, 'later than usual, and there was a later one');
   assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ['your usual', 'this flight']);
+  const mixed = usualRows(20).map((r, i) => (i ? r : { ...r, usual: null }));
+  assert.deepEqual([...show(mixed).querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ['your usual', 'this flight', 'earlier flights']);
 });
 
 test('a value outside is told by its name, and only where there is a usual', () => {
@@ -36,7 +38,7 @@ test('under ten values there are only ticks, also when a usual is handed in', ()
 
 test('risk 2: all values equal, one value, none and one that can\'t be told draw without a fault', () => {
   const alike = show([{ ...first, value: 3, before: Array(12).fill(3), usual: { from: 3, to: 3 }, outside: false }]);
-  assert.deepEqual([ends(alike, 'flight'), ends(alike, 'usual'), ends(alike, 'middle')], [[50, 50], [50, 50], [50, 50]]);
+  assert.deepEqual([ends(alike, 'flight'), ends(alike, 'usual'), ends(alike, 'end')], [[50, 50], [50, 50], [50, 50]]);
   assert.deepEqual(ends(show([{ ...first, value: 3, before: [3], usual: null }]), 'tick'), [50, 50]);
   assert.equal(show([{ ...first, before: [], usual: null }]).querySelectorAll('li svg').length, 0);
   const unknown = show([{ ...first, value: null, figure: "can't tell", before: [3], usual: null }]);
@@ -54,7 +56,7 @@ test('the mark and both ends of the usual stand at their values, however slim th
     const place = show([{ ...first, value, before: [0, 25, 50, 75, 100, ...Array<number>(15).fill(from)], usual: { from, to } }]), what = `${value} beside ${from} to ${to}`;
     near(ends(place, 'flight')[0], true100(value, 0, 100), what);
     ends(place, 'usual').forEach((end, i) => near(end, true100([from, to][i], 0, 100), what));
-    if (to - from <= 10) near(ends(place, 'middle')[0], true100((from + to) / 2, 0, 100), what);
+    if (to - from < 10) near(ends(place, 'end')[0], true100(from, 0, 100), what);
   }
 });
 
@@ -65,11 +67,11 @@ test('an end of the usual beyond all values makes the range longer and is not cu
   near(ends(show([{ ...first, value: 12, before: [10, 20], usual: { from: 0, to: 100 } }]), 'flight')[0], true100(12, 10, 20), 'with few values');
 });
 
-test('the mark lies over the usual and is higher', () => {
+test('the mark lies over the usual, and a slim usual is seen over and under it at its true place', () => {
   for (const row of [first, ...narrowRows]) {
     const lines = [...show([row]).querySelectorAll('svg.wl-usual-strip__strip > *')], high = (line: Element) => Number(line.getAttribute('y2')) - Number(line.getAttribute('y1'));
-    assert.deepEqual(lines.map((l) => l.getAttribute('class')!.split('__')[1]), ['range', 'usual', ...(row === first ? [] : ['middle']), 'flight'], row.name);
-    assert.ok(high(lines.at(-1)!) >= 8 + (row === first ? 0 : high(lines[2])), row.name);
+    assert.deepEqual(lines.map((l) => l.getAttribute('class')!.split('__')[1]), ['range', 'usual', ...(row === first ? [] : ['end']), 'flight'], row.name);
+    assert.ok(row === first ? high(lines.at(-1)!) >= 8 : high(lines[2]) >= 10 + high(lines.at(-1)!), row.name);
   }
 });
 

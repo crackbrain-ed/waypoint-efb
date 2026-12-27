@@ -35,7 +35,7 @@ export interface UsualStripProps {
 const AIR = 2;
 /** At an end with values beyond it there is room for their sign. */
 const ROOM = 12;
-/** From so many percent on a usual is wider than it is thick, also on a phone. */
+/** Under so many percent a usual could be hidden by the mark on it or beside it, on a phone too. */
 const WIDE = 10;
 /** An SVG that takes the width it gets: all places along it are in percent, so nothing is measured. */
 const upright = (kind: string, x: string, half: number, key?: number): ReactNode => <line className={`wl-usual-strip__${kind}`} x1={x} x2={x} y1={12 - half} y2={12 + half} key={key} />;
@@ -43,6 +43,7 @@ const upright = (kind: string, x: string, half: number, key?: number): ReactNode
 const beyond = (kind: 'before' | 'newest', way: number, size: number): ReactNode => (
   <svg x={way > 0 ? '100%' : '0%'} overflow="visible" key={`${kind}${way}`}><path className="wl-usual-strip__beyond" data-kind={kind} d={outward(way * -size, 12, { x: way, y: 0 }, size)} /></svg>
 );
+const isSlim = (row: UsualRow) => { const { usual, low, high } = scaleOf(row); return usual !== null && (high === low || (usual.to - usual.from) / (high - low) < WIDE / 100); };
 const hasUsual = ({ before, usual }: UsualRow) => usual !== null && before.length >= USUAL_FROM;
 
 /** The scale of a row, and what lies beyond it. */
@@ -68,9 +69,9 @@ function Strip({ row }: { row: UsualRow }) {
   return (
     <svg className="wl-usual-strip__strip" aria-hidden="true">
       <line className="wl-usual-strip__range" x1={pc(left)} x2={pc(right)} y1="12" y2="12" />
-      {/* Everything stands at its value. A piece as wide as the usual is thick, around its true middle, shows also a slim one on both sides of the mark. */}
+      {/* Everything stands at its value. A slim usual has a thin line at each end, higher than the mark: it is seen over and under a mark that lies on it or just beside it, and which side it is on. */}
       {usual ? <line className="wl-usual-strip__usual" x1={pc(from)} x2={pc(to)} y1="12" y2="12" /> : [...new Set(before)].map((v) => upright('tick', pc(at(v)), 6, v))}
-      {usual && to - from < WIDE && upright('middle', pc((from + to) / 2), 4)}
+      {usual && to - from < WIDE && [...new Set([from, to])].map((x) => upright('end', pc(x), 16, x))}
       {value !== null && !flight && upright('flight', pc(at(value)), 10)}
       {flight !== 0 && beyond('newest', flight, 7)}
       {[-1, 1].map((end) => far.some((v) => way(v) === end) && beyond('before', end, 4))}
@@ -93,7 +94,7 @@ export function UsualStrip({ rows, signs, note }: UsualStripProps) {
           </li>
         ))}
       </ul>
-      {rows.some(hasUsual) && <ChartKey signs={[{ kind: { drawn: <path className="wl-usual-strip__usual" d="M1 8H23" /> }, text: signs.usual }, { kind: { drawn: <path className="wl-usual-strip__flight" d="M12 0V16" />, air: 10 }, text: signs.flight }]} />}
+      {rows.some(hasUsual) && <ChartKey signs={[{ kind: { drawn: rows.some(isSlim) ? <><path className="wl-usual-strip__usual" d="M1 8H15" /><path className="wl-usual-strip__end" d="M20 0V16" /></> : <path className="wl-usual-strip__usual" d="M1 8H23" /> }, text: signs.usual }, { kind: { drawn: <path className="wl-usual-strip__flight" d="M12 0V16" />, air: 10 }, text: signs.flight }, ...(rows.some((r) => !hasUsual(r) && r.before.length) ? [{ kind: { drawn: <path className="wl-usual-strip__tick" d="M12 2V14" />, air: 10 }, text: signs.earlier[1] }] : [])]} />}
       {far.length > 0 && <Beyond text={`${signs.beyond} ${far.join('; ')}.`} />}
       {note && <p className="wl-usual-strip__note">{note}</p>}
     </div>
