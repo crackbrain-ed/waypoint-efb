@@ -418,7 +418,7 @@ public sealed class NotifyTestTests
         Assert.Equal("""{"state":"noFlight","windowsOff":false}""", await host.Http.GetStringAsync(SimPath));
         Assert.Equal("""{"windows":true,"sim":true,"windowsOff":false}""", (await host.Post(TestPath)).Body.GetRawText());
         foreach (var state in Enum.GetNames<SimPlace>()) Assert.Matches("^[A-Za-z]+$", state);
-        var (_, refused) = await host.Post(WherePath, new { where = @"C:\Users\example" });
+        var (_, refused) = await host.Post(WherePath, new { where = @"D:\Pilots\example" });
         Assert.DoesNotContain("example", refused.GetRawText());
     }
 }
