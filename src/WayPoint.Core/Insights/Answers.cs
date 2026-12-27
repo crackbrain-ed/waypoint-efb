@@ -117,7 +117,7 @@ public static class Answers
 {
     public const string Answered = "answered", Waiting = "waiting", CantTell = "cantTell";
     /// <summary>Its landings are on runways whose scenery does not fit the list: how far off the centreline can't be told there.</summary>
-    public const string SceneryBeside = "sceneryBeside";
+    public const string SceneryBeside = Reasons.SceneryBeside;
     public const string Flying = "flying", Plan = "plan", Evening = "evening";
 
     /// <summary>The questions in the order they are shown, with what of a flight each rests on: the D and N numbers of the list of what is kept.</summary>

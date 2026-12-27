@@ -5,7 +5,11 @@ namespace WayPoint.Core.Insights;
 /// <param name="FromSim">The sim was read now. False: it was not, and this is where the last flight ended.</param>
 /// <param name="Reason">noFlight, reading, endUnknown, notKnown (the directory has no such airport) or simUnsure (no airport there, or two).</param>
 /// <param name="On">The day of the last flight. Null when it is the sim's place.</param>
-public sealed record StandView(string? Code, bool FromSim, string? Reason, DateOnly? On);
+public sealed record StandView(string? Code, bool FromSim, string? Reason, DateOnly? On)
+{
+    /// <summary>It as it is said.</summary>
+    public string Words => FlyNext.Say(this);
+}
 
 /// <summary>One flight to think about from where the pilot stands. It is an idea from the pilot's own flights: nothing is planned or booked by it.</summary>
 /// <param name="Kind">way, place or type.</param>
@@ -21,7 +25,11 @@ public sealed record StandView(string? Code, bool FromSim, string? Reason, DateO
 /// <param name="LeftOut">Airports of the flights are not among <paramref name="Of"/>, for the directory does not know them.</param>
 /// <param name="BySession">It was last seen in a session brought in, not on a flight with wayPoint.</param>
 public sealed record FlyNextOffer(string Kind, string From, string To, DateOnly On, double? AirMinutes = null, int Landings = 0, string? Type = null,
-    DateOnly? RouteOn = null, int Of = 0, int AsLong = 0, int Unknown = 0, int Unreadable = 0, bool LeftOut = false, bool BySession = false);
+    DateOnly? RouteOn = null, int Of = 0, int AsLong = 0, int Unknown = 0, int Unreadable = 0, bool LeftOut = false, bool BySession = false)
+{
+    /// <summary>Why it is offered, as it is said.</summary>
+    public string Words => FlyNext.Say(this);
+}
 
 /// <param name="Offers">Three at most, no place twice. Empty while where the pilot stands can't be told, or flights are still to be read.</param>
 /// <param name="ToCome">Flights still to be read.</param>

@@ -26,7 +26,31 @@ public sealed record InsightsView(
     public int WithoutValues { get; init; }
     /// <summary>Of these, the ones that are still to be read. While it is not 0 only the logbook's rows and the goals say something, of the flights read so far.</summary>
     public int Unread { get; init; }
+
+    /// <summary>The newest flight beside the ones before it. Null without a flight.</summary>
+    public LastFlightView? Last { get; init; }
+    /// <summary>What the pilot's flights say of the one that is planned or booked. Null when none is; then there is <see cref="FlyNext"/>. Never both.</summary>
+    public BeforeView? Before { get; init; }
+    public FlyNextView? FlyNext { get; init; }
+    public required AnswersView Answers { get; init; }
+    public required ChaptersView Chapters { get; init; }
+    /// <summary>Null while there are too few flights for a mark, and while some are still to be read.</summary>
+    public MarksView? Marks { get; init; }
+    /// <summary>The ids of <see cref="LogRow.Measures"/>, in their order.</summary>
+    public IReadOnlyList<string> Measures { get; } = Usual.Order;
 }
+
+/// <param name="Usual">Its measures beside what is usual, and which one stood out.</param>
+/// <param name="Account">Its minutes between the plan and the stand.</param>
+public sealed record LastFlightView(string Id, UsualView Usual, AccountView Account);
+
+/// <summary>What the first page takes from beside the logbook.</summary>
+/// <param name="Next">The flight that is planned or booked. Null: none is.</param>
+/// <param name="Unfinished">As <see cref="OwnFlights"/> has it.</param>
+/// <param name="SimNow">Where the aircraft stands, read from the sim in this moment. Null: not read.</param>
+/// <param name="Seen">When each answer was opened last, as <see cref="Insights.Answers.Of"/> asks it.</param>
+public sealed record BesideTheBook(PlacesFlown Places, NextFlight? Next, IReadOnlyList<DateTimeOffset> Unfinished, (double Lat, double Lon)? SimNow,
+    IReadOnlyDictionary<(string Id, string? Type), DateTimeOffset> Seen);
 
 public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores, FormView Form)
 {
@@ -149,11 +173,16 @@ public sealed record AirportView(
 {
     /// <summary>The median G at touchdown.</summary>
     public required Figure G { get; init; }
+    /// <summary>The runways landed on. Null without a landing, and while one of them is still to be worked out.</summary>
+    public RunwaysThere? Runways { get; init; }
+    /// <summary>The most wind across at a landing there. Null without a landing.</summary>
+    public MostView? Across { get; init; }
 }
 /// <summary>Taxi in of one landing, and taxi out of the next departure from there before another landing there.</summary>
 public sealed record Visit(DateOnly Date, double? In, double? Out);
 /// <summary>Both directions together. <paramref name="Weight"/> is 1 to 4; a local flight has one code twice.</summary>
 public sealed record RouteView(string A, string B, int Flights, Figure BlockMinutes, Figure AgainstPlan, int Weight, bool Local);
+/// <summary>Its place as a globe draws it: to about a mile.</summary>
 public sealed record MapPlace(string Code, double Lat, double Lon, int Flights);
 
 /// <param name="Median">Of the last 20 told; counted and of are over every flight.</param>
@@ -184,6 +213,21 @@ public sealed record LogRow(
     public double? G { get; init; }
     public string? Word { get; init; }
     public string? GReason { get; init; }
+    /// <summary>
+    /// The id of the measure that stood out, or one of three words: nothing (all that can be told were inside the usual), tooFew (flights on
+    /// the type before it) and waits (something it rests on is still to come).
+    /// </summary>
+    public required string StoodOut { get; init; }
+    /// <summary>Each measure as it is shown, in the order of <see cref="InsightsView.Measures"/>. Null: can't tell.</summary>
+    public required IReadOnlyList<double?> Measures { get; init; }
+    /// <summary>"24L". Null: can't tell.</summary>
+    public string? Runway { get; init; }
+    /// <summary>The wind across it, in whole knots without its side.</summary>
+    public double? Across { get; init; }
+    /// <summary>Feet from the centreline as in the measures, plus to the right. Null: can't tell.</summary>
+    public double? Side { get; init; }
+    /// <summary>The place is the sim's own; false: it is "about". Null without a place.</summary>
+    public bool? Exact { get; init; }
 }
 
 /// <param name="Version">The stored goals as this view shows them; a change posts it back.</param>
@@ -195,7 +239,13 @@ public sealed record CoachingView(
 {
     /// <summary>Flights still to be read or worked out that wayPoint's own pick of a goal has to look at: until it is 0 it names none.</summary>
     public int Waiting { get; init; }
+    /// <summary>How often each goal on offer was missed in the last 20 flights on the type flown last, or of all types while that one has under 10. Empty until the goals open.</summary>
+    public IReadOnlyList<GoalMisses> Missed { get; init; } = [];
 }
+/// <param name="Misses">Null: one of these flights is still to come.</param>
+public sealed record GoalMisses(string Id, double? From, double? To, string? Type, MissView? Misses);
+/// <param name="Met">Null: it can't be judged.</param>
+public sealed record GoalFlight(string Id, bool? Met);
 /// <param name="Chosen">False for wayPoint's own pick.</param>
 /// <param name="Type">The type whose flights are counted. Null: all flights.</param>
 /// <param name="Last">The last five flights it can be judged on, oldest first.</param>
@@ -205,6 +255,12 @@ public sealed record GoalView(
 {
     /// <summary>A flight that belongs to the last five is still to come, so none is counted.</summary>
     public bool Waits { get; init; }
+    /// <summary>The last 20 flights it is counted over, oldest first. Empty while one of them is still to come.</summary>
+    public IReadOnlyList<GoalFlight> Flights { get; init; } = [];
+    /// <summary>How often it was missed on those. Null while one of them is still to come.</summary>
+    public MissView? Misses { get; init; }
+    /// <summary>Its misses since the pilot picked it, and before. Null for wayPoint's own pick.</summary>
+    public SinceView? Since { get; init; }
 }
 /// <param name="Until">Null: for good.</param>
 public sealed record MutedView(string Topic, DateOnly? Until);

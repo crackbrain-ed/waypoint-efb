@@ -36,7 +36,7 @@ public static class LogbookQueries
         new(gates.Count(g => g == true), gates.Count(g => g is not null), gates.Count(g => g is null));
 
     public static InsightsView View(IReadOnlyList<BookRow> rows, int completed, int unreadable, CoachingView coaching,
-        DateTimeOffset now, TimeZoneInfo zone, ScoreDraft draft, IReadOnlyList<ImportedSession>? imported = null, int unread = 0)
+        DateTimeOffset now, TimeZoneInfo zone, ScoreDraft draft, IReadOnlyList<ImportedSession>? imported = null, int unread = 0, BesideTheBook? beside = null)
     {
         // Half a book is no book: until each flight is read nothing is added up.
         var all = rows;
@@ -44,6 +44,9 @@ public static class LogbookQueries
         imported ??= [];
         // Everything that is not handed these counts recorded flights alone.
         var counted = ImportedHistory.Counted(imported, rows, zone);
+        var usual = Usual.Of(all, BookRow.CentrelineTold);
+        // These say themselves how many flights are still to be read, so they are handed the ones that are there.
+        var own = beside is null ? null : new OwnFlights(all, unread, unreadable, beside.Unfinished, counted);
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         return new(InsightsRules.Method, draft.Name, now, today, all.Count + unread, unreadable, all.Count == 0 ? null : all[^1].Date,
             new(draft.BandFromFpm, draft.BandToFpm),
@@ -53,19 +56,50 @@ public static class LogbookQueries
             Types(rows, draft),
             Airports(rows, counted),
             EveningsOf(rows, today, zone),
-            all.Reverse().Select(Row).ToList(),
+            all.Zip(usual, Row).Reverse().ToList(),
             coaching,
             ImportedHistory.View(imported, counted, rows, Codes(rows).ToHashSet()))
             {
                 Waiting = all.Count(r => r.Flight.Waits) + unread, Unread = unread,
                 WithoutValues = all.Count(r => r.Flight.WaitsFor(MetricKeys.Score)) + unread,
+                Last = all.Count == 0 ? null : new(all[^1].Flight.Id, usual[^1], Account(all[^1])),
+                Before = own is not null && beside!.Next is { } next ? BeforeYouGo.Of(next, own, beside.Places, coaching.Goals) : null,
+                FlyNext = own is not null && beside!.Next is null ? FlyNext.Of(own, beside.Places, beside.SimNow) : null,
+                Answers = Answers.Of(all, unread, BookRow.CentrelineTold, beside?.Seen ?? new Dictionary<(string, string?), DateTimeOffset>()),
+                Chapters = InWholeMinutes(Chapters.Of(all, unreadable, counted)),
+                Marks = Marks.Of(all, unreadable),
             };
     }
 
-    public static LogRow Row(BookRow r) => new(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.ToReason, r.Aircraft,
+    private static AccountView Account(BookRow row)
+    {
+        var account = EveningAccount.Of(row);
+        return account with { NewPlanAt = account.NewPlanAt.Select(WholeMinutes).ToList() };
+    }
+
+    private static double WholeMinutes(double minutes) => Math.Round(minutes, MidpointRounding.AwayFromZero);
+
+    /// <summary>The sums of the months and the years, as fine as a page has them.</summary>
+    private static ChaptersView InWholeMinutes(ChaptersView view)
+    {
+        static Figure Whole(Figure figure) => figure with { Value = figure.Value is { } v ? WholeMinutes(v) : null };
+        static ChapterView Of(ChapterView c) => c with { AirMinutes = Whole(c.AirMinutes), PushbackMinutes = Whole(c.PushbackMinutes) };
+        return view with
+        {
+            Months = view.Months.Select(Of).ToList(),
+            Years = view.Years.Select(y => y with { Year = Of(y.Year), AirMinutes = y.AirMinutes.Select(Whole).ToList() }).ToList(),
+        };
+    }
+
+    public static LogRow Row(BookRow r, UsualView usual) => new(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.ToReason, r.Aircraft,
         r.Flight.Registration, r.Flight.Callsign, r.BlockMinutes, r.Rate, new(r.Landing.State, r.Landing.Number),
         new(r.Score.State, r.Score.Number), r.Stable1000, r.Stable500)
-    { G = r.Touchdown.G, Word = r.Touchdown.Word, GReason = r.Touchdown.Reason };
+    { G = r.Touchdown.G, Word = r.Touchdown.Word, GReason = r.Touchdown.Reason,
+        StoodOut = usual.StoodOut ?? (usual.Waits ? "waits" : usual.Ready ? "nothing" : "tooFew"),
+        Measures = usual.Measures.Select(m => m.Value).ToList(),
+        Runway = BeforeYouGo.RunwayOf(r), Across = Together.WindAcross(r),
+        Side = Usual.Value(r, Usual.Centreline, BookRow.CentrelineTold) is { } off ? off * Math.Sign(r.Flight.Metric(MetricKeys.LandingCentreline)!.Value) + 0.0 : null,
+        Exact = (r.Flight.Metric(MetricKeys.LandingPoint) ?? r.Flight.Metric(MetricKeys.LandingCentreline)) is null ? null : r.Flight.Metric(MetricKeys.LandingExact) == 1 };
 
     public static WeekView Week(IReadOnlyList<BookRow> rows, DateOnly today, ScoreDraft draft)
     {
@@ -269,7 +303,11 @@ public static class LogbookQueries
                 MedianOf(visits.Select(v => v.In).ToList()),
                 MedianOf(departures.Select(r => Minutes(r.Flight.OffBlocks, r.Flight.TakeOff)).ToList()),
                 visits, counted.Count(c => c.From == code || c.To == code))
-            { G = Middle(landings, r => r.Touchdown.G, "landing.g") };
+            {
+                G = Middle(landings, r => r.Touchdown.G, "landing.g"),
+                Runways = landings.Count > 0 && BookRow.Whole(landings, MetricKeys.LandingRunway) ? BeforeYouGo.Counted(landings) : null,
+                Across = landings.Count > 0 ? Marks.Across(landings) : null,
+            };
         }).OrderByDescending(a => a.Flights).ThenBy(a => a.Code, StringComparer.Ordinal).ToList();
 
         var routes = rows.Where(r => r.Flight.Departure is not null && r.To is not null)
@@ -283,7 +321,7 @@ public static class LogbookQueries
             // The newest recorded position there.
             var newest = rows.Reverse().Select(r => r.To == code && r.Flight.LastPlace is { } end ? end
                 : r.Flight.Departure == code ? r.Flight.FromPlace : null).FirstOrDefault(p => p is not null);
-            return newest is null ? null : new MapPlace(code, newest.Lat, newest.Lon, airports.Single(a => a.Code == code).Flights);
+            return newest is null ? null : new MapPlace(code, Math.Round(newest.Lat, 2), Math.Round(newest.Lon, 2), airports.Single(a => a.Code == code).Flights);
         }).OfType<MapPlace>().ToList();
 
         var home = rows.Select(r => r.Flight.Departure).OfType<string>().GroupBy(c => c).OrderByDescending(g => g.Count())

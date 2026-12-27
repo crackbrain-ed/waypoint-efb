@@ -172,6 +172,9 @@ public sealed class ImportedHistoryTests
             you.Remove("airports");
             node["airports"]!.AsObject().Remove("airports");
             node.AsObject().Remove("imported");
+            // A month says how many sessions began in it, and counts them in nothing else.
+            foreach (var month in node["chapters"]!["months"]!.AsArray().Concat(node["chapters"]!["years"]!.AsArray().Select(y => y!["year"])))
+                month!.AsObject().Remove("imported");
         }
         Assert.Equal(without.ToJsonString(), with.ToJsonString());
     }

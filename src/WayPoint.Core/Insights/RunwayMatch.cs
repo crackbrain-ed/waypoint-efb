@@ -65,7 +65,8 @@ public static partial class RunwayMatch
     private const double FeetPerNm = 6076.12, FeetPerSecondPerKt = FeetPerNm / 3600;
 
     private const int SceneryLandings = 5;
-    private const double SceneryFt = 60;
+    /// <summary>Farther off than this, to the same side every time, is the scenery and not the pilot.</summary>
+    public const double SceneryFt = 60;
 
     /// <summary>
     /// The scenery of a runway does not fit the list: 5 or more landings on one end, every one of them over 60 ft off to the same
@@ -73,7 +74,11 @@ public static partial class RunwayMatch
     /// </summary>
     /// <param name="centrelinesFt">Of all landings on that end that have one.</param>
     public static bool SceneryIsBeside(IReadOnlyCollection<double> centrelinesFt) =>
-        centrelinesFt.Count >= SceneryLandings && (centrelinesFt.All(c => c > SceneryFt) || centrelinesFt.All(c => c < -SceneryFt));
+        centrelinesFt.Count >= SceneryLandings && SceneryMayBeBeside(centrelinesFt);
+
+    /// <summary>So far every landing on that end is that far off to the same side. One that is not says for good that the scenery fits.</summary>
+    internal static bool SceneryMayBeBeside(IReadOnlyCollection<double> centrelinesFt) =>
+        centrelinesFt.All(c => c > SceneryFt) || centrelinesFt.All(c => c < -SceneryFt);
 
     /// <returns>The runway, or the reason it can't be told.</returns>
     internal static (LandingRunway? Runway, string? Reason) Of(IReadOnlyList<TrackRow> rows, Timeline timeline, TouchdownView touchdown,

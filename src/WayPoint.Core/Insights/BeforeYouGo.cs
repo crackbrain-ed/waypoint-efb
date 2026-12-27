@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace WayPoint.Core.Insights;
 
@@ -27,7 +28,11 @@ public sealed record BeenThere(
 /// <param name="Sure">False: a later one may have been, that can't be told.</param>
 public sealed record LastLanding(string Id, DateOnly Date, string? Type, string? Runway, double? Across, double? G, bool Sure);
 
-public sealed record RunwayCount(string Runway, int Landings);
+public sealed record RunwayCount(string Runway, int Landings)
+{
+    /// <summary>Its scenery does not fit the list: how far off its centreline a landing was can't be told.</summary>
+    public bool SceneryBeside { get; init; }
+}
 /// <param name="Runways">The one landed on most first; of two as often, the one of the last landing.</param>
 /// <param name="Counted">Landings whose runway is known, out of <paramref name="Of"/>.</param>
 public sealed record RunwaysThere(IReadOnlyList<RunwayCount> Runways, int Counted, int Of);
@@ -40,13 +45,15 @@ public sealed record RouteTimes(double From, double To, int Counted, int Of, str
 /// <param name="TaxiIn">The middle, in whole minutes, from 3 on.</param>
 /// <param name="Stable">At 1,000 ft, from 3 that can be judged.</param>
 /// <param name="Waiting">Flights that count here and lack values, because they are still being worked out.</param>
-/// <param name="Goals">As the page has them.</param>
+/// <param name="Goals">As the page has them, so they are not sent again.</param>
 public sealed record BeforeView(
     string? From, string To, string? Type, BeenThere Been, LastLanding? Last, RunwaysThere? Runways, Figure? TaxiIn, double? TaxiInPlan,
-    StableShare? Stable, RouteTimes? AirTime, int Waiting, IReadOnlyList<GoalView> Goals)
+    StableShare? Stable, RouteTimes? AirTime, int Waiting, [property: JsonIgnore] IReadOnlyList<GoalView> Goals)
 {
     /// <summary>They lack the runway alone: the other lines are told.</summary>
     public bool OnlyRunways { get; init; }
+    /// <summary>It as it is said.</summary>
+    public IReadOnlyList<GoLine> Lines => BeforeYouGo.Say(this);
 }
 
 /// <summary>One line as it is said. The page puts the name of the line and the day before it.</summary>
@@ -110,12 +117,14 @@ public static class BeforeYouGo
         row.Flight.Metric(MetricKeys.LandingRunway) is { } code && code == Math.Floor(code) && code is >= 10 and <= 363 && code % 10 <= 3
             ? ((int)code / 10).ToString("00", CultureInfo.InvariantCulture) + ((int)code % 10) switch { 1 => "L", 2 => "C", 3 => "R", _ => "" } : null;
 
-    private static RunwaysThere? RunwaysOf(IReadOnlyList<BookRow> landings)
+    private static RunwaysThere? RunwaysOf(IReadOnlyList<BookRow> landings) =>
+        landings.Count >= InsightsRules.RunwayLandings && Counted(landings) is { Counted: > 0 } counted ? counted : null;
+
+    internal static RunwaysThere Counted(IReadOnlyList<BookRow> landings)
     {
-        var told = landings.Select((r, i) => (Name: RunwayOf(r), At: i)).Where(r => r.Name is not null).ToList();
-        return landings.Count < InsightsRules.RunwayLandings || told.Count == 0 ? null
-            : new(told.GroupBy(r => r.Name!).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(r => r.At))
-                .Select(g => new RunwayCount(g.Key, g.Count())).ToList(), told.Count, landings.Count);
+        var told = landings.Select((r, i) => (Name: RunwayOf(r), At: i, r.SceneryBeside)).Where(r => r.Name is not null).ToList();
+        return new(told.GroupBy(r => r.Name!).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(r => r.At))
+            .Select(g => new RunwayCount(g.Key, g.Count()) { SceneryBeside = g.Any(r => r.SceneryBeside) }).ToList(), told.Count, landings.Count);
     }
 
     private static double? TaxiIn(BookRow row) => row.Flight is { Landed: { } landed, OnBlocks: { } on } && on > landed ? (on - landed).TotalMinutes : null;

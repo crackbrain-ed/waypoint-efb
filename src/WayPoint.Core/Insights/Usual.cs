@@ -47,6 +47,9 @@ public static class Usual
         new(Pushback, 1, false, [], r => Evenings.Minutes(r.Flight), Ground: true),
     ];
 
+    /// <summary>The measures' ids, in the order each flight has them.</summary>
+    public static IReadOnlyList<string> Order { get; } = Measures.Select(m => m.Id).ToList();
+
     /// <summary>One view for each row, in their order. Each flight is judged by the ones before it alone.</summary>
     /// <param name="rows">Oldest first.</param>
     /// <param name="centrelineTold">False for a landing on a runway whose scenery does not fit the list: its centreline can't be told.</param>

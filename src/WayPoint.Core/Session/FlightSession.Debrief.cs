@@ -38,8 +38,9 @@ public sealed partial class FlightSession
             var completed = store.LoadCompleted(flight.Source);
             var listed = completed.FirstOrDefault(f => f.Id == id);
             var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
+            var counts = ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016));
             var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
-                ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016))), draft);
+                counts, counts && IsBesideScenery(flight, metrics, draft)), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;
@@ -77,6 +78,11 @@ public sealed partial class FlightSession
             return (CommandResult.StoreUnavailable, null);
         }
     }
+
+    /// <summary>As the logbook has it, for the score is one on both. Only a landing that far off needs the others looked at.</summary>
+    private bool IsBesideScenery(StoredFlight flight, IReadOnlyList<Metric> metrics, ScoreDraft draft) =>
+        flight.Source == _source && Math.Abs(metrics.FirstOrDefault(m => m.Key == MetricKeys.LandingCentreline)?.Value ?? 0) > RunwayMatch.SceneryFt
+        && Book(TimeZoneInfo.Utc, draft).Rows.Any(r => r.Flight.Id == flight.Id && r.SceneryBeside);
 
     /// <summary>Works out and stores a flight's metrics as it completes. Recording goes on whatever happens.</summary>
     private void Measure(StoredFlight flight, DateTimeOffset now)
