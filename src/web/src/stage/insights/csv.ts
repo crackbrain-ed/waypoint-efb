@@ -30,4 +30,4 @@ const written = (cell: Cell): string => (typeof cell === 'number' ? `${cell}` : 
 
 /** The newest first, as in the list. */
 export const csvOf = (view: Insights): string => [columns.map(([name]) => name), ...view.logbook.map((row) => columns.map(([, cell]) => written(cell(row, view))))].map((cells) => cells.join(',')).join('\r\n');
-export const csvSay = `Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. Nothing is sent or saved. The columns: ${columns.map(([name]) => name).join(', ')}.`;
+export const csvSay = `Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: ${columns.map(([name]) => name).join(', ')}.`;
