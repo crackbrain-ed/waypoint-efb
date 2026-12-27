@@ -35,15 +35,15 @@ export const flightName = ({ date, from, end }: Pick<LandedOn, 'date' | 'from' |
 const besideAt = ({ airports }: Insights, end: string | null, runway: string | null): NonNullable<AirportStats['runways']>['runways'][number] | undefined =>
   airports.airports.find((a) => a.code === end)?.runways?.runways.find((r) => r.runway === runway && r.sceneryBeside);
 const MOST = 3;
-/** The runways whose scenery lies beside wayPoint's data, each by its name: "24", or "24 at XEXB". Null without one. */
-export const besideSay = (names: readonly string[]): string | null => {
+/** The runways whose scenery lies beside wayPoint's data, each by its name: "24", or "24 at XEXB". `landings`: how many of those shown it is about. Null without one. */
+export const besideSay = (names: readonly string[], landings?: number): string | null => {
   const some = names.slice(0, MOST), left = names.length - some.length, all = left ? [...some, `${left} more`] : some;
-  return all.length ? `The scenery of runway ${all.length > 1 ? `${all.slice(0, -1).join(', ')} and ` : ''}${all.at(-1)} doesn't fit wayPoint's data, so nothing is said of the centreline there.` : null;
+  return all.length ? `The scenery of runway ${all.length > 1 ? `${all.slice(0, -1).join(', ')} and ` : ''}${all.at(-1)} doesn't fit wayPoint's data, so nothing is said of the centreline there${landings === undefined ? '' : `, at ${plural(landings, 'landing')}`}.` : null;
 };
 /** The same for these flights, wherever they landed. The airport's own page tells it by the core's count of its runways, and so does this. */
 export function besideOf(flights: readonly PageFlight[], view: Insights): string | null {
   const rows = new Map(view.logbook.map((r) => [r.id, r])), names = flights.flatMap(({ id }) => { const row = rows.get(id), end = row ? landedAt(row) : null; return row && besideAt(view, end, row.runway) ? [`${row.runway} at ${end}`] : []; });
-  return besideSay([...new Set(names)]);
+  return besideSay([...new Set(names)], names.length);
 }
 
 /** The drawing of these landings, given from the newest to the oldest. Null: none of them has a place on its runway. */

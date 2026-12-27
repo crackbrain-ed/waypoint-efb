@@ -1,7 +1,7 @@
 // How you touch down, where on the runway, with the wind across and at night (E6): the four pages under their answer.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { act, close, source, window, type Page } from '../../testing/dom.ts';
+import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { openLanding } from '../../testing/landingPages.ts';
 import { drawnFor } from '../../testing/landingScene.ts';
 import { bookOf, landingCases, landingPage, type LandingCase, type LandingId } from '../../testing/landingViews.ts';
@@ -9,7 +9,7 @@ import { settle } from '../../testing/logbook.ts';
 import { loadDebrief } from '../../testing/snapshots.ts';
 
 after(close);
-const { pageOf } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
+const { answerSay, pageOf } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
 const names = Object.keys(landingCases) as (keyof typeof landingCases)[], of = (id: LandingId) => names.map((n) => [n, landingCases[n]()] as [string, LandingCase]).filter(([, c]) => c.id === id);
 /** What a landing says of itself, wherever it is chosen. */
 function pointsOf(one: LandingCase): { id: string; said: string }[] {
@@ -35,7 +35,7 @@ test('risk 1: "about" stands in every sentence with a place that was worked out,
   assert.ok(about > 100 && own > 5, `${about} and ${own}`);
 });
 
-const chartOf = (page: Page) => page.find('[data-press="ins.landing.pick"]'), said = (page: Page) => page.text('.wl-chart__say').replace(/\s+/g, ' ');
+const chartOf = (page: Page): HTMLElement => page.find('[data-press="ins.landing.pick"]'), said = (page: Page) => page.text('.wl-chart__say').replace(/\s+/g, ' ');
 const key = (page: Page, name: string) => act(() => { chartOf(page).dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
 test('risk 2: of 300 landings the newest is named first, and each is reached by the arrow keys', async () => {
   const view = bookOf(300), base = landingCases.touchdown(), one: LandingCase = { ...base, insights: { ...base.insights, logbook: view.logbook }, given: { ...base.given, page: landingPage(view) } as LandingCase['given'] };
@@ -48,6 +48,18 @@ test('risk 2: of 300 landings the newest is named first, and each is reached by 
   page.click(page.find('[data-press="ins.landing.open"]'));
   await settle();
   assert.deepEqual(page.asked, [rows[1].id]);
+  // Enter on the drawing opens it too, and the way back finds the drawing.
+  page.click(page.find('[data-press="deb.back"]'));
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('.wl-page-insights__landings').length;) await settle();
+  for (let i = 0; i < 4; i++) await settle();
+  chartOf(page).focus();
+  key(page, 'Enter');
+  await settle();
+  page.click(page.find('[data-press="deb.back"]'));
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('.wl-page-insights__landings').length;) await settle();
+  for (let i = 0; i < 4; i++) await settle();
+  assert.ok(document.activeElement === chartOf(page), document.activeElement?.outerHTML.slice(0, 80));
+  assert.ok(said(page).includes('G'));
   end();
 });
 
@@ -62,9 +74,16 @@ test('softer is not better: no landing leads, no word praises, and "changed" is 
   assert.deepEqual(drawnFor(landingCases.touchdown()).changed, ['17 of your last 20 landings were lower in G than 30 of the 40 before them, since 2 Dec 2025.']);
 });
 
-test('few landings stand alone: no range and no counts under five, the first ten beside the last ten from sixty, and the only one has its words and its press', async () => {
+test('few landings stand alone: no range and no counts under five, the first ten beside the last ten from sixty, the aim only when it is set, and the only one has its words and its press', async () => {
   const idsFor = (n: number) => { const view = bookOf(n), base = landingCases.touchdown(), { figures, notes } = drawnFor({ ...base, insights: { ...base.insights, logbook: view.logbook }, given: { ...base.given, page: landingPage(view) } as LandingCase['given'] }); return [figures.map((f) => f.id).join(), notes.length]; };
   assert.deepEqual([idsFor(4), idsFor(5), idsFor(59), idsFor(60)], [['last', 0], ['last,range', 1], ['last,usual,range', 1], ['last,usual,range,tens', 1]]);
+  const odd = drawnFor(landingCases['touchdown odd']()).figures, figure = (id: string) => odd.find((f) => f.id === id);
+  assert.deepEqual([odd[0].label, figure('aim')?.figure], ['On 7 Jan', 'up to 1.50']);
+  assert.match(figure('aim')!.under!, /^in your aim: 1\.\d\d G, last 10$/);
+  assert.match(figure('usual')!.under!, /of the 20 before 10 Jan, XEXB to XEXA$/, 'not before the landing beside it');
+  assert.match(drawnFor(landingCases.runway()).figures.at(-1)!.under!, /^\d+ under 5 ft, of 20 with a centreline$/);
+  const { insights } = landingCases['touchdown odd'](), none = { ...insights.answers.answers.find((a) => a.id === 'landing')!, state: 'cantTell', reason: 'notRecorded', values: null } as Parameters<typeof answerSay>[0];
+  assert.equal(answerSay(none, insights), "Can't tell. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
   const { page, end } = await openLanding(landingCases['runway one'](), { debrief: async () => loadDebrief('example') });
   assert.match(page.text('[data-v="ins.landing.drawing"]'), /10 Jan, XEXB to XEXA, runway 24: about 2,100 ft past the threshold, 10 ft right, 1\.24 G/);
   page.click(page.find('[data-press="ins.landing.open"]'));
@@ -76,7 +95,8 @@ test('few landings stand alone: no range and no counts under five, the first ten
 test("where the scenery doesn't fit, the landings leave the centreline out and the page says it once", () => {
   for (const name of ['runway odd', 'wind odd', 'night odd'] as const) {
     const one = landingCases[name](), { notes } = drawnFor(one), at = new Set(one.insights.logbook.filter((r) => r.runway === '15').map((r) => r.id));
-    assert.deepEqual(notes, ["The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there."], name);
+    const shown = (one.given.page as { landings: { id: string }[] }).landings.filter((l) => at.has(l.id)).length;
+    assert.deepEqual(notes, [`The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at ${shown} landings.`], name);
     for (const { id, said: words } of pointsOf(one).filter((p) => at.has(p.id))) assert.doesNotMatch(words, / ft (left|right|off)|on the centreline/, words);
   }
 });

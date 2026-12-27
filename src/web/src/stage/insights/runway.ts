@@ -20,7 +20,7 @@ function figuresOf({ landings, beyond, beyondOf, left, right, sideOf }: RunwayPa
     // Under 5 ft has no side.
     { id: 'side', label: 'Off the centreline', ...(side === null ? { sign: NOT_KNOWN } : side ? { figure: `${about(last)}${formatNumber(Math.abs(side))}`, unit: 'ft', under: side > 0 ? 'right' : 'left' } : { figure: feetOff(0) }) },
     ...(beyond === null ? [] : [{ id: 'beyond', label: 'More than 2,500 ft past', figure: `${beyond} of ${beyondOf}` }]),
-    ...(left === null || right === null ? [] : [{ id: 'sides', label: 'Side', figure: `${left} left, ${right} right`, under: on ? `${on} under 5 ft off` : undefined }]),
+    ...(left === null || right === null ? [] : [{ id: 'sides', label: 'Side', figure: `${left} left, ${right} right`, under: `${on ? `${on} under 5 ft, ` : ''}of ${sideOf} with a centreline` }]),
   ].map((f) => ({ ...f, ...(f.figure && { figure: capital(f.figure) }) }));
 }
 

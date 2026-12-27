@@ -12,6 +12,8 @@ export interface QuestionWords<Id extends QuestionId> {
   waits?: (answer: AnswerOf<Id>, view: Insights) => string;
   /** Why it can't be told, where it has more to say than the reason. */
   cantTell?: string;
+  /** What there is of it all the same, after the reason why it can't be told. */
+  allTheSame?: (answer: AnswerOf<Id>, view: Insights) => string | null;
   /** "How this is measured" on its page. */
   measure: string;
 }

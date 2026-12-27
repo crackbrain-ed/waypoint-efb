@@ -3,6 +3,7 @@
 import { dayText, monthWord, plural } from '../../insights.ts';
 import type { Insights, LandingPage, LandingWord, TouchdownOn } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
+import { ratesAlone } from './answers/landing.ts';
 import { typeName } from './answers/words.ts';
 import { answerIn } from './answers.ts';
 import { ALONE, CHANGED_FROM, changedOf, lastLabel, nameOf, type LandingDrawn, type LandingFigure } from './landings.ts';
@@ -13,10 +14,14 @@ export const G_SIDE = [{ at: 1.5, text: '1.50 G' }, { at: 1.2, text: '1.20 G' }]
 const list = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ');
 
 function figuresOf({ landings, usual, form }: LandingPage, view: Insights): LandingFigure[] {
-  const last = landings.at(-1)!, all = landings.map((l) => l.g), [first10, last10] = [form.first10, form.last10.value];
+  const { type } = answerIn(view, 'landing')!, last = landings.at(-1)!, all = landings.map((l) => l.g), [first10, last10] = [form.first10, form.last10.value];
+  // What is usual counts before the newest flight on the type, also when that one has no G and is not the landing shown first.
+  const newest = view.logbook.find((r) => r.aircraft === type), before = !newest || newest.id === last.id ? 'it' : nameOf(newest, view), { touchdownTo } = view.home.form;
+  const aim = view.coaching.goals.some((g) => g.id === 'touchdown' && g.chosen);
   return [
     { id: 'last', label: lastLabel(last, view), figure: last.g.toFixed(2), unit: 'G', under: list(last.word, rateOf(last.rate)) || undefined },
-    ...(usual?.usual ? [{ id: 'usual', label: 'Your usual', figure: `${usual.usual.from.toFixed(2)} to ${usual.usual.to.toFixed(2)}`, unit: 'G', under: `${usual.usual.inside} of the ${usual.usual.all} before it` }] : []),
+    ...(usual?.usual ? [{ id: 'usual', label: 'Your usual', figure: `${usual.usual.from.toFixed(2)} to ${usual.usual.to.toFixed(2)}`, unit: 'G', under: `${usual.usual.inside} of the ${usual.usual.all} before ${before}` }] : []),
+    ...(aim ? [{ id: 'aim', label: 'Your aim', figure: `up to ${touchdownTo.toFixed(2)}`, unit: 'G', under: last10 === null ? undefined : `${Number(last10.toFixed(2)) <= touchdownTo ? 'in' : 'outside'} your aim: ${last10.toFixed(2)} G, last ${form.last10.counted}` }] : []),
     ...(landings.length >= ALONE ? [{ id: 'range', label: 'All of them', figure: `${Math.min(...all).toFixed(2)} to ${Math.max(...all).toFixed(2)}`, unit: 'G', under: plural(all.length, 'landing') }] : []),
     ...(form.told >= CHANGED_FROM && first10 !== null && last10 !== null ? [{ id: 'tens', label: 'First ten and last ten', figure: `${first10.toFixed(2)} and ${last10.toFixed(2)}`, unit: 'G', under: 'the middle of each' }] : []),
   ];
@@ -27,7 +32,7 @@ const saidOf = (l: TouchdownOn, view: Insights) => `${nameOf(l, view)}: ${list(g
 export function landingDrawn(page: LandingPage, view: Insights): LandingDrawn {
   const { landings, toGo } = page, { type } = answerIn(view, 'landing')!, n = landings.length, hard = landings.some((l) => l.word === 'hard');
   // Recorded with a rate alone: they stand on no scale of G.
-  const without = type === null ? 0 : view.logbook.filter((r) => r.aircraft === type && r.g === null && r.rate !== null).length;
+  const without = ratesAlone(view, type);
   const counts = WORDS.map((w) => [landings.filter((l) => l.word === w).length, w] as const).filter(([count]) => count > 0);
   return {
     figures: figuresOf(page, view), changed: changedOf(view, 'landing'), says: ['Softer is not better: a long flare costs runway.'],

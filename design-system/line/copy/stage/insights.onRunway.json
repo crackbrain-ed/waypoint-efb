@@ -23,7 +23,8 @@
   "touchdown not recorded",
   "centreline not known",
   "{} more",
-  "The scenery of runway {}{} doesn't fit wayPoint's data, so nothing is said of the centreline there.",
   "{} and",
-  "{} at {}"
+  "{} at {}",
+  "The scenery of runway {}{} doesn't fit wayPoint's data, so nothing is said of the centreline there{}.",
+  ", at {}"
 ]

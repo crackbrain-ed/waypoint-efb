@@ -8,7 +8,7 @@
  "drawn": {
   "touchdown": {
    "question": "How do I touch down?",
-   "answer": "1.23 G in the middle of your last 20.",
+   "answer": "1.23 G in the middle of your last 20.",
    "how": {
     "title": "How do I touch down?",
     "measure": {
@@ -2619,7 +2619,7 @@
   },
   "touchdown odd": {
    "question": "How do I touch down?",
-   "answer": "1.25 G in the middle of your last 20.",
+   "answer": "1.25 G in the middle of your last 20.",
    "how": {
     "title": "How do I touch down?",
     "measure": {
@@ -2633,31 +2633,38 @@
    "figures": [
     {
      "id": "last",
-     "label": "Last flight",
-     "figure": "1.24",
+     "label": "On 7 Jan",
+     "figure": "1.27",
      "unit": "G",
-     "under": "good, 168 ft/min"
+     "under": "good, 192 ft/min"
     },
     {
      "id": "usual",
      "label": "Your usual",
      "figure": "1.16 to 1.37",
      "unit": "G",
-     "under": "16 of the 20 before it"
+     "under": "16 of the 20 before 10 Jan, XEXB to XEXA"
+    },
+    {
+     "id": "aim",
+     "label": "Your aim",
+     "figure": "up to 1.50",
+     "unit": "G",
+     "under": "in your aim: 1.25 G, last 10"
     },
     {
      "id": "range",
      "label": "All of them",
      "figure": "1.15 to 1.82",
      "unit": "G",
-     "under": "23 landings"
+     "under": "22 landings"
     }
    ],
    "changed": [],
    "says": [
     "Softer is not better: a long flare costs runway."
    ],
-   "title": "XTWN, 23 landings",
+   "title": "XTWN, 22 landings",
    "sub": null,
    "empty": null,
    "chart": {
@@ -2995,34 +3002,20 @@
         "value": 1.25,
         "figure": "1.25 G"
        }
-      },
-      {
-       "id": "f0",
-       "name": "10 Jan",
-       "value": 1.24,
-       "inBand": true,
-       "figure": "1.24 G",
-       "also": "168 ft/min",
-       "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 168 ft/min, 9 kt across.",
-       "strong": "1.24 G",
-       "usual": {
-        "value": 1.25,
-        "figure": "1.25 G"
-       }
       }
      ]
     }
    },
    "only": null,
    "notes": [
-    "7 soft, 15 good, 1 hard.",
+    "7 soft, 14 good, 1 hard.",
     "12 older flights on this type are still being worked out."
    ],
    "groups": null
   },
   "touchdown three": {
    "question": "How do I touch down?",
-   "answer": "1.24 G, a good landing.",
+   "answer": "1.24 G, a good landing.",
    "how": {
     "title": "How do I touch down?",
     "measure": {
@@ -3129,7 +3122,7 @@
   },
   "touchdown one": {
    "question": "How do I touch down?",
-   "answer": "1.24 G, a good landing.",
+   "answer": "1.24 G, a good landing.",
    "how": {
     "title": "How do I touch down?",
     "measure": {
@@ -3166,7 +3159,7 @@
   },
   "runway": {
    "question": "Where on the runway do I come down?",
-   "answer": "About 1,900 ft past the threshold, 10 ft off the centreline.",
+   "answer": "About 1,900 ft past the threshold, 10 ft off the centreline.",
    "how": {
     "title": "Where on the runway do I come down?",
     "measure": {
@@ -3201,7 +3194,7 @@
      "id": "sides",
      "label": "Side",
      "figure": "5 left, 8 right",
-     "under": "7 under 5 ft off"
+     "under": "7 under 5 ft, of 20 with a centreline"
     }
    ],
    "changed": [],
@@ -3437,7 +3430,7 @@
   },
   "runway odd": {
    "question": "Where on the runway do I come down?",
-   "answer": "About 1,900 ft past the threshold, 10 ft off the centreline.",
+   "answer": "About 1,900 ft past the threshold, 10 ft off the centreline.",
    "how": {
     "title": "Where on the runway do I come down?",
     "measure": {
@@ -3472,7 +3465,7 @@
      "id": "sides",
      "label": "Side",
      "figure": "4 left, 4 right",
-     "under": "3 under 5 ft off"
+     "under": "3 under 5 ft, of 11 with a centreline"
     }
    ],
    "changed": [],
@@ -3704,13 +3697,13 @@
    "empty": null,
    "only": null,
    "notes": [
-    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there."
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 9 landings."
    ],
    "groups": null
   },
   "runway one": {
    "question": "Where on the runway do I come down?",
-   "answer": "About 2,100 ft past the threshold, 10 ft off the centreline.",
+   "answer": "About 2,100 ft past the threshold, 10 ft off the centreline.",
    "how": {
     "title": "Where on the runway do I come down?",
     "measure": {
@@ -3802,7 +3795,7 @@
   },
   "wind": {
    "question": "What does crosswind do to my landings?",
-   "answer": "About 20 ft off the centreline with 10 kt across, under 5 ft with under 5 kt.",
+   "answer": "About 20 ft off the centreline with 10 kt across, under 5 ft with under 5 kt.",
    "how": {
     "title": "What does crosswind do to my landings?",
     "measure": {
@@ -4304,7 +4297,7 @@
   },
   "wind odd": {
    "question": "What does crosswind do to my landings?",
-   "answer": "About 20 ft off the centreline with 10 kt across, about 10 ft with under 5 kt. That can be chance so far.",
+   "answer": "About 20 ft off the centreline with 10 kt across, about 10 ft with under 5 kt. That can be chance so far.",
    "how": {
     "title": "What does crosswind do to my landings?",
     "measure": {
@@ -4848,7 +4841,7 @@
     }
    },
    "notes": [
-    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there."
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 29 landings."
    ],
    "groups": {
     "title": "All your landings on this type",
@@ -4906,7 +4899,7 @@
   },
   "night": {
    "question": "Do I land differently at night?",
-   "answer": "1.23 G at night, 1.26 G by day. That can be chance so far.",
+   "answer": "1.23 G at night, 1.26 G by day. That can be chance so far.",
    "how": {
     "title": "Do I land differently at night?",
     "measure": {
@@ -5393,7 +5386,7 @@
   },
   "night odd": {
    "question": "Do I land differently at night?",
-   "answer": "1.24 G at night, 1.26 G by day. That can be chance so far.",
+   "answer": "1.24 G at night, 1.26 G by day. That can be chance so far.",
    "how": {
     "title": "Do I land differently at night?",
     "measure": {
@@ -5824,7 +5817,7 @@
     }
    },
    "notes": [
-    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there."
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 18 landings."
    ],
    "groups": {
     "title": "All your landings on this type since 1.0.16",

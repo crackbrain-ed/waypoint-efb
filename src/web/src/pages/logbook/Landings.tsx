@@ -26,7 +26,7 @@ function Drawing({ kind, line, pick }: LandingChart & { pick: Picked & { onOpen:
 
 function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, only, notes, groups }, open }: { drawn: LandingDrawn } & Pick<TabProps, 'open'>) {
   // The drawing chooses the newest first.
-  const [picked, pick] = useKept('answer.landing', ''), { page, opens } = useLeft(open, 'ins.landing.open', 'answer.left');
+  const [picked, pick] = useKept('answer.landing', ''), { page, opens } = useLeft(open, 'ins.landing.open', 'ins.landing.pick', 'answer.left');
   return (
     <div className="wl-page-insights__landings" ref={page}>
       {(figures.length > 0 || says.length > 0) && (

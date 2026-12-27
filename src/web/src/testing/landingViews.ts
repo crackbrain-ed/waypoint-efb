@@ -2,6 +2,7 @@
 // the core works out from them.
 import type { AnswerPages, AnswerPageOf, AnswerValues, Insights, LandingWord, LogRow, NightOn, Pair, PlaceOn, TouchdownOn } from '../state.ts';
 import { answer, answered, CHANGE, pair, withOne } from './answerViews.ts';
+import { goal } from './formViews.ts';
 import { latest } from './homeViews.ts';
 
 export type LandingId = 'landing' | 'runway' | 'wind' | 'night';
@@ -82,8 +83,8 @@ function landingCase(view: Insights, toGo = 0) { const page = landingPage(view, 
 
 export const landingCases = {
   touchdown: () => { const view = bookOf(179); return landingCase(view); },
-  /** Some firm, one beyond the scale, one without a G, and older flights still to come. */
-  'touchdown odd': () => { const view = bookOf(24, (r, _, back) => { if (back === 3) Object.assign(r, { g: 1.82, word: 'hard', rate: 612 }); if (back === 6) Object.assign(r, { g: null, word: null, gReason: 'notRecorded' }); if (back === 1) Object.assign(r, { to: null, landedAt: null, toReason: 'noAirport' }); }); return landingCase(view, 12); },
+  /** Some firm, one beyond the scale, two without a G, the newest among them, an aim, and older flights still to come. */
+  'touchdown odd': () => { const view = bookOf(24, (r, _, back) => { if (back === 3) Object.assign(r, { g: 1.82, word: 'hard', rate: 612 }); if (back === 6) Object.assign(r, { g: null, word: null, gReason: 'notRecorded' }); if (back === 1) Object.assign(r, { to: null, landedAt: null, toReason: 'noAirport' }); if (back === 0) Object.assign(r, { g: null, word: null, gReason: 'notRecorded' }); }); view.coaching = { ...view.coaching, goals: [goal('touchdown', [true, true, true, true, true])] }; return landingCase(view, 12); },
   'touchdown three': () => { const view = bookOf(3); return caseOf(view, 'landing', landingPage(view)); },
   'touchdown one': () => { const view = bookOf(1); return caseOf(view, 'landing', landingPage(view)); },
   runway: () => { const view = bookOf(40); return runwayCase(view); },

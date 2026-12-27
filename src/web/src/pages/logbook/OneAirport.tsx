@@ -45,7 +45,7 @@ function Landings({ rows, open }: { rows: NonNullable<AirportPage['landings']> }
 }
 
 export default function OneAirport({ view, code, onSub, open }: TabProps) {
-  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), { page, opens } = useLeft(open, 'ap.landing', 'ap.left');
+  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), { page, opens } = useLeft(open, 'ap.landing', 'ap.runway', 'ap.left');
   // The arrow that was pressed is gone, and the focus with it, or the page has put it on the tab: it goes on at the airport, which is read out then.
   useLayoutEffect(() => { const at = document.activeElement ?? document.body; if (at === document.body || at.matches('[role="tab"]')) title.current?.focus(); }, [code]);
   if (!airport) return null;
