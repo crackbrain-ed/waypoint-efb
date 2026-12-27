@@ -112,13 +112,13 @@ public interface IFlightStore : IDisposable
 /// <summary>Every flight in one SQLite file. Times are UTC milliseconds.</summary>
 public sealed class FlightStore : IFlightStore
 {
-    private const int Version = 11;
+    private const int Version = 12;
     /// <summary>The newest format this wayPoint reads.</summary>
     public const int NewestVersion = Version;
     /// <summary>The oldest version this wayPoint works with, when the copy before the step to <see cref="Version"/> can't be made.</summary>
     private const int Works = 9;
     /// <summary>The versions that brought what a file still below them goes without.</summary>
-    private const int WithViews = 10, WithGaps = 11;
+    private const int WithViews = 10, WithGaps = 11, WithServices = 12;
     /// <summary>The topic of the row that says from when each time away and each loss of contact was kept.</summary>
     public const string Since1016 = "1.0.16";
     /// <summary>The kind of the rows in coaching that say from when something was kept: no goal and no mute.</summary>
@@ -149,7 +149,7 @@ public sealed class FlightStore : IFlightStore
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, at INTEGER NOT NULL,
             kind TEXT NOT NULL, detail TEXT, segment INTEGER NOT NULL,
             PRIMARY KEY (flight_id, seq));
-        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\n" + GapsTable + "\n" + MarkClean + "\n" + Reached(Version);
+        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\n" + GapsTable + "\n" + ServicesTable + "\n" + MarkClean + "\n" + Reached(Version);
 
     /// <summary>
     /// Stands in the file's header once nothing dropped can be in its free space: from the start in a new file, after
@@ -220,6 +220,14 @@ public sealed class FlightStore : IFlightStore
         INSERT INTO coaching VALUES ('{Since}', '{Since1016}', CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER), NULL, NULL, NULL);
         """;
 
+    /// <summary>When the services at the stand and the pushback ran, by the source that said so.</summary>
+    private const string ServicesTable = """
+        CREATE TABLE service_times (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, source TEXT NOT NULL, service TEXT,
+            from_at INTEGER, to_at INTEGER, phase TEXT,
+            PRIMARY KEY (flight_id, seq));
+        """;
+
     private const string CancelledTable = """
         CREATE TABLE cancelled_flights (
             cancelled_at INTEGER NOT NULL, static_id TEXT NOT NULL, airline INTEGER NOT NULL, request_ids TEXT NOT NULL);
@@ -266,6 +274,7 @@ public sealed class FlightStore : IFlightStore
         RealWorldTables,
         ViewTables,
         GapsTable,
+        ServicesTable,
     ];
 
     private static string Reached(int version) => $"PRAGMA user_version = {version};";
@@ -548,6 +557,7 @@ public sealed class FlightStore : IFlightStore
         flight.NextStageSeq = Next("stage_changes");
         flight.NextEventSeq = Next("events");
         flight.Gaps = ReadGaps(flight.Id);
+        flight.Services = ReadServices(flight.Id);
     }
 
     /// <summary>A damaged row is left out: it never costs the flight.</summary>
@@ -570,6 +580,31 @@ public sealed class FlightStore : IFlightStore
         Run("DELETE FROM gaps WHERE flight_id = $id", tx, ("$id", id));
         for (var i = 0; i < gaps.Count; i++)
             Insert(tx, "gaps", id, i, Text(gaps[i].Kind), Ms(gaps[i].From), Ms(gaps[i].To), Text(gaps[i].Stage), gaps[i].Segment);
+    }
+
+    /// <summary>A damaged row is left out: it never costs the flight.</summary>
+    private IReadOnlyList<ServiceRow> ReadServices(string id)
+    {
+        if (_at < WithServices) return [];
+        List<ServiceRow> services = [];
+        using var command = Command("SELECT * FROM service_times WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
+        using var row = command.ExecuteReader();
+        DateTimeOffset? Time(string column) => row[column] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+        while (row.Read())
+        {
+            var (service, phase) = (OldNames.Read<StandService>(row["service"] as string), row["phase"] as string);
+            if (OldNames.Read<ServiceSource>(row["source"] as string) is { } source && (source == ServiceSource.Handling ? service is not null : phase is not null))
+                services.Add(new(source, service, Time("from_at"), Time("to_at"), phase));
+        }
+        return services;
+    }
+
+    private void WriteServices(string id, IReadOnlyList<ServiceRow> services, SqliteTransaction tx)
+    {
+        if (_at < WithServices) return;
+        Run("DELETE FROM service_times WHERE flight_id = $id", tx, ("$id", id));
+        for (var i = 0; i < services.Count; i++)
+            Insert(tx, "service_times", id, i, Text(services[i].Source), Text(services[i].Service), Ms(services[i].From), Ms(services[i].To), services[i].Phase);
     }
 
     /// <summary>Nothing of a flight that is over stays open: it ends at the last sample. What began only then is none.</summary>
@@ -616,6 +651,7 @@ public sealed class FlightStore : IFlightStore
         if (batch.Plan is { } plan) WritePlan(id, plan, tx);
         if (batch.Network is { } network) WriteNetwork(id, network, tx);
         if (batch.Gaps is { } gaps) WriteGaps(id, gaps, tx);
+        if (batch.Services is { } services) WriteServices(id, services, tx);
         EndGaps(batch.Flight, tx);
     }));
 
@@ -936,6 +972,7 @@ public sealed class FlightStore : IFlightStore
         foreach (var table in ChildTables.Concat(["plans", "external_records", "checks", "asks", "metrics"]))
             Run($"DELETE FROM {table} WHERE flight_id = $id", tx, ("$id", id));
         if (_at >= WithGaps) Run("DELETE FROM gaps WHERE flight_id = $id", tx, ("$id", id));
+        if (_at >= WithServices) Run("DELETE FROM service_times WHERE flight_id = $id", tx, ("$id", id));
     }
 
     private static readonly TimeSpan CallsKept = TimeSpan.FromDays(400);

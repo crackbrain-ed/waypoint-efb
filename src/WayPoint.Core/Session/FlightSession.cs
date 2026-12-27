@@ -809,6 +809,7 @@ public sealed partial class FlightSession
         flight.State.Segment++;
         flight.State.SegmentCause = cause;
         ContactLost(flight, lost.Value);
+        flight.Services = ServiceWatch.Cut(flight.Services);
         // Where it stood goes with the detector, so nothing after this can be compared with it.
         flight.State.MovedUnseen = true;
         _generation++;
@@ -852,6 +853,8 @@ public sealed partial class FlightSession
             (next.NextSampleSeq, next.NextStageSeq, next.NextEventSeq) = (flight.NextSampleSeq, flight.NextStageSeq, flight.NextEventSeq);
             _recorder.Release();
             next.Gaps = flight.Gaps;
+            // The services were read from the sim that is gone. A list of its own is written, also an empty one: it clears the rows in the file.
+            next.Services = new List<ServiceRow>();
             Hold(next, at);
             _rowsUnread = true;
         }
@@ -935,8 +938,13 @@ public sealed partial class FlightSession
         }
         if (ShownAutopilot(sample) == true) _autopilotDriven = true;
         SyncValues();
-        if (_flight is { Status: FlightStatus.Open } && Plan is { } flow)
+        if (_flight is { Status: FlightStatus.Open } flight && Plan is { } flow)
+        {
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
+            // Until the take-off: what is called at the stand after the landing is no service of this departure.
+            if (usable && !_presence.MainMenu && !flight.State.Detector.AirborneSeen && !HasFlown(flight))
+                KeepServices(flight, flow.Served(flight.Services, at));
+        }
         if (_flight is null || Finished || (Waiting && !_pickingUp) || _flight.State.Stopped) return;
         if (_presence.MainMenu || FlightPresence.AtNullIsland(sample)) return;
         // Loading screens are not the started flight.
@@ -1078,6 +1086,13 @@ public sealed partial class FlightSession
             ContactLost(flight, last);
         }
         flight.Gaps = Gaps.Back(flight.Gaps, at, _rules.NoDataAfter);
+    }
+
+    private void KeepServices(StoredFlight flight, IReadOnlyList<ServiceRow> services)
+    {
+        if (ReferenceEquals(services, flight.Services)) return;
+        flight.Services = services;
+        _recorder.Touch();
     }
 
     private void AddStage(StageChange change, DateTimeOffset noticedAt, int segment)
