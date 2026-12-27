@@ -695,7 +695,7 @@
     {
      "key": "notify-test",
      "label": "Send a test",
-     "note": "It comes at once, also while wayPoint is in front.",
+     "note": "It also comes while wayPoint is in front.",
      "control": {
       "kind": "button",
       "quiet": true,
@@ -4577,7 +4577,7 @@
     {
      "key": "notify-test",
      "label": "Send a test",
-     "note": "It comes at once, also while wayPoint is in front.",
+     "note": "It also comes while wayPoint is in front.",
      "control": {
       "kind": "button",
       "quiet": true,
@@ -5782,7 +5782,7 @@
     {
      "key": "notify-test",
      "label": "Send a test",
-     "note": "It comes at once, also while wayPoint is in front.",
+     "note": "It also comes while wayPoint is in front.",
      "control": {
       "kind": "button",
       "quiet": true,

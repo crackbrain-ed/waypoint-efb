@@ -61,6 +61,8 @@ public static class WebServer
 
         /// <summary>"Send a test" of the notifications. It gives nothing while there is nobody to send one.</summary>
         public Func<Task<NotifyTested?>?>? NotifyTest { get; init; }
+        /// <summary>Whether Windows' own settings show wayPoint's notifications; null is "can't tell".</summary>
+        public Func<bool?>? WindowsShows { get; init; }
 
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }

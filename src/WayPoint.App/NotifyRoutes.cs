@@ -13,6 +13,9 @@ internal static class NotifyRoutes
 {
     private const string OnThePc = "Where the notifications appear is changed on the PC.";
 
+    /// <summary>Also a line of the page (stage/setNotify.ts).</summary>
+    private const string WindowsOff = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
+
     private sealed record WhereBody(string? Where, string? Version);
 
     public static void Map(WebApplication app, WebServer.WebParts parts, SetupService setup, Func<SetupResult, IResult> told)
@@ -26,16 +29,19 @@ internal static class NotifyRoutes
             return await test switch
             {
                 null => WebServer.Refused(409, "test-too-soon", "The last test was a moment ago. Press again in a few seconds."),
+                { Windows: false, Sim: false, WindowsOff: true } => WebServer.Refused(503, "windows-off", WindowsOff),
                 { Windows: false, Sim: false } => WebServer.Refused(503, "test-not-sent", "Windows didn't take the test. Nothing was sent."),
                 var went => Results.Json(went, Snapshot.Json),
             };
         }), "A test of the notifications is sent on the PC.");
         if (parts.Tablet is not { } tablet) return;
-        WebServer.PcOnlyRoute(app.MapGet("/api/setup/notifications/sim", () =>
+        WebServer.PcOnlyRoute(app.MapGet("/api/setup/notifications/sim", async () =>
         {
             var (loaded, alive, settled) = parts.Cards?.State ?? default;
+            // Not on the thread of the request: Windows may take its time.
+            var shows = parts.WindowsShows is { } read ? await Task.Run(read) : null;
             var now = SimPlaces.Of(tablet.View().State, tablet.SimRuns, loaded, alive, settled);
-            return Results.Json(new { state = System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(now.ToString()) }, Snapshot.Json);
+            return Results.Json(new { state = System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(now.ToString()), windowsOff = shows == false }, Snapshot.Json);
         }), OnThePc);
     }
 }

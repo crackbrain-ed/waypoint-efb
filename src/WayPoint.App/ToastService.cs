@@ -10,8 +10,9 @@ namespace WayPoint.App;
 /// <summary>What a press on a notification asks of the window: the flight at its ask, or a debrief.</summary>
 public sealed record WindowOpen(string Open, string? Id = null);
 
-/// <summary>Where the test of the notifications went. Neither: Windows refused it.</summary>
-public sealed record NotifyTested(bool Windows, bool Sim);
+/// <summary>Where the test of the notifications went. Neither: Windows refused it, or its settings are off.</summary>
+/// <param name="WindowsOff">It was for Windows too, and Windows' own settings hide wayPoint's notifications.</param>
+public sealed record NotifyTested(bool Windows, bool Sim, bool WindowsOff = false);
 
 /// <summary>
 /// Watches the snapshots for the notifications and sends each where <see cref="Places"/> says, while the wayPoint window is not in front;
@@ -148,15 +149,20 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
         var on = settings();
         var toast = new Toast(TestTag, ToastKind.Test, "Test from wayPoint", "This is how a notification looks here.", []) { Silent = !on.Sound };
         var place = Places.OfTest(on.Where, CardPossible(hub.Latest));
+        var off = false;
         var windows = place.Windows && await InWindows();
         var sim = place.Card && await InSim();
         if (!windows && !sim && !place.Windows) windows = await InWindows();
-        return new(windows, sim);
+        return new(windows, sim, off);
 
         // Not on the thread of the request: Windows may take its time.
         Task<bool> InWindows() => Task.Run(() =>
         {
-            try { return Sender.Show(toast); }
+            try
+            {
+                off = Sender.Shows() == false;
+                return !off && Sender.Show(toast);
+            }
             catch (Exception e)
             {
                 log($"Notifications: {e.GetType().Name}.");

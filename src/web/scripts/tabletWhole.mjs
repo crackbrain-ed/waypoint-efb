@@ -198,7 +198,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
     const answered = [];
     const both = await wait(async () => { const [status, went] = await send(); answered.push(status, went); return status === 200 && went.sim ? went : sleep(5100); }, 40000);
     const shown = (await cardsIn()).filter((c) => c.show);
-    say(same(both, { windows: true, sim: true }) && shown.length === 1 && shown[0].card.includes('est from wayPoint') && shown[0].card.includes('his is how a notification looks here'), '"Send a test" is a card in the sim, and the answer says so', [JSON.stringify(answered), JSON.stringify(shown)]);
+    say(same(both, { windows: true, sim: true, windowsOff: false }) && shown.length === 1 && shown[0].card.includes('est from wayPoint') && shown[0].card.includes('his is how a notification looks here'), '"Send a test" is a card in the sim, and the answer says so', [JSON.stringify(answered), JSON.stringify(shown)]);
     const again = await send();
     say(again[0] === 409 && (await cardsIn()).filter((c) => c.show).length === 1, 'pressed again at once, no second one comes', [JSON.stringify(again)]);
     const gone = await wait(async () => { const all = await cardsIn(), at = all.findIndex((c) => c.show); return all.slice(at + 1).some((c) => c.hide === all[at].show); }, 14000);

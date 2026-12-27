@@ -64,6 +64,6 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'reset.allowed': [RESET, 'View.Allowed'], 'reset.reason': [RESET, 'View.Reason'],
   'backup.on': [BACKUP, 'BackupView.On'], 'backup.last': [BACKUP, 'BackupView.Last'],
   'tablet.state': [TABLET, 'TabletView.State'], 'tablet.reason': [TABLET, 'TabletView.Reason'],
-  // The first is written where it is answered, without a record of its own.
-  'notify.sim': ['WayPoint.App/NotifyRoutes.cs', { text: 'Results.Json(new { state = ' }], 'notify.sent': [NOTIFY, 'NotifyTested.Windows'],
+  // The first two are written where they are answered, without a record of their own.
+  'notify.sim': ['WayPoint.App/NotifyRoutes.cs', { text: 'Results.Json(new { state = ' }], 'notify.windowsOff': ['WayPoint.App/NotifyRoutes.cs', { text: 'windowsOff = shows == false }' }], 'notify.sent': [NOTIFY, 'NotifyTested.Windows'],
 };

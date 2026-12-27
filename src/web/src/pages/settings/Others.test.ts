@@ -93,15 +93,22 @@ test('a switch of the window or of a notification goes through its route with th
 });
 
 const note = (row: HTMLElement) => row.querySelector('.wl-row__note')!.textContent;
+const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
 test('N4: the line under Where is what the core says of MSFS, and the tablet is added from there', async () => {
   const says = {
     ready: 'MSFS: ready', settling: 'MSFS: ready in a few seconds', silent: "MSFS: wayPoint's app in the tablet is not answering", noFlight: 'MSFS: waiting for a flight', notRunning: 'MSFS: not running',
-    cantTell: "MSFS: can't tell whether it is running", add: 'MSFS: add wayPoint to the tablet first', missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
+    cantTell: "MSFS: can't tell whether it can show one now", add: 'MSFS: add wayPoint to the tablet first', missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
     adds: 'MSFS: close MSFS once, wayPoint then adds its app', updates: 'MSFS: close MSFS once, wayPoint then updates its app',
   };
   for (const [state, words] of Object.entries(says)) {
     const { row, control, end } = await open({ notify: { state: state as keyof typeof says } });
     assert.deepEqual([state, note(row('notify-where')), !!control('notify-where', 'set.tablet.add')], [state, words, state === 'add']);
+    end();
+  }
+  // Windows' own settings hide them: said beside what MSFS can do.
+  for (const [state, words] of [['ready', says.ready], ['missing', says.missing.slice(0, -1)]] as const) {
+    const { row, end } = await open({ notify: { state, windowsOff: true } });
+    assert.equal(note(row('notify-where')), `${words}. ${WINDOWS_OFF}`);
     end();
   }
   const { row, press, sent, all, end } = await open({ notify: { state: 'add' } });
@@ -135,15 +142,15 @@ test('N4: Where goes through its route with the version, and is Automatic for a 
 });
 
 test('N4: Send a test says where it went, as the core answers, and never before', async () => {
-  const { row, sent, press, pick, holds, text, end } = await open({ notify: { state: 'ready' } }), before = 'It comes at once, also while wayPoint is in front.';
+  const { row, sent, press, pick, holds, text, end } = await open({ notify: { state: 'ready' } }), before = 'It also comes while wayPoint is in front.';
   assert.equal(note(row('notify-test')), before);
-  for (const [went, words] of [[{ windows: true, sim: true }, 'Sent to Windows and MSFS'], [{ windows: false, sim: true }, 'Sent to MSFS'], [{ windows: true, sim: false }, 'Sent to Windows']] as const) {
+  for (const [went, words] of [[{ windows: true, sim: true }, 'Sent to Windows and MSFS'], [{ windows: false, sim: true }, 'Sent to MSFS'], [{ windows: true, sim: false }, 'Sent to Windows'], [{ windows: false, sim: true, windowsOff: true }, `Sent to MSFS. ${WINDOWS_OFF}`]] as const) {
     await press('notify-test', 'set.notify.test');
     // Pressed again and again while it is on its way: one goes out.
     for (let i = 0; i < 9; i++) await press('notify-test', 'set.notify.test');
     assert.equal(sent.length, 1);
     const post = sent.pop()!;
-    assert.deepEqual([post.url, post.body ?? null, note(row('notify-test'))], ['/api/setup/notifications/test', null, before]);
+    assert.deepEqual([post.url, post.body ?? null, note(row('notify-test'))], ['/api/setup/notifications/test', null, 'Sending']);
     await post.answer(went);
     await tick();
     assert.equal(note(row('notify-test')), words);
@@ -152,6 +159,10 @@ test('N4: Send a test says where it went, as the core answers, and never before'
   await sent.pop()!.answer(refusal('test-too-soon', 'Press again in a few seconds.'), 409);
   await tick();
   assert.ok(note(row('notify-test')) === before && text('notify-test').includes('Press again in a few seconds.'));
+  await press('notify-test', 'set.notify.test');
+  await sent.pop()!.answer(refusal('windows-off', WINDOWS_OFF), 503);
+  await tick();
+  assert.ok(note(row('notify-test')) === before && text('notify-test').includes(WINDOWS_OFF));
   // Another choice: the old answer says nothing about it.
   await press('notify-test', 'set.notify.test');
   await sent.pop()!.answer({ windows: true, sim: false });

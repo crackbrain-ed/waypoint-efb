@@ -33,6 +33,8 @@ public interface IToastSender
     /// <returns>False when it could not be shown.</returns>
     bool Show(Toast toast);
     void Hide(string tag);
+    /// <summary>Whether Windows shows wayPoint's notifications, by its own settings. Null: it could not be read.</summary>
+    bool? Shows() => null;
 }
 
 public abstract record ToastChange

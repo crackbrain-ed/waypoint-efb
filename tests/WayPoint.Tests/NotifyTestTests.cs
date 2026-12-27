@@ -18,6 +18,8 @@ public sealed class NotifyTestTests
     {
         public List<Toast> Shown { get; } = [];
         public bool Refuses, Breaks;
+        public bool? Setting;
+        public bool? Shows() => Setting;
         public bool Show(Toast toast)
         {
             if (Breaks) throw new InvalidOperationException("secretwords");
@@ -202,7 +204,10 @@ public sealed class NotifyTestTests
     [InlineData("removes", true, true, false, false, "Missing")]
     [InlineData("notFound", false, false, false, false, "Missing")]
     [InlineData("foreign", true, false, false, false, "Missing")]
-    [InlineData("failed", true, false, false, false, "Missing")]
+    [InlineData("failed", true, false, false, false, "CantTell")]
+    [InlineData("failed", null, true, false, false, "CantTell")]
+    [InlineData("failed", false, false, false, false, "NotRunning")]
+    [InlineData("failed", true, true, true, true, "Ready")]
     [InlineData("leftOut", null, false, false, false, "Missing")]
     public void How_the_sim_stands_from_its_facts(string tablet, bool? running, bool loaded, bool alive, bool settled, string state) =>
         Assert.Equal(state, SimPlaces.Of(tablet, running, loaded, alive, settled).ToString());
@@ -220,12 +225,12 @@ public sealed class NotifyTestTests
                 }
     }
 
-    private static Task<Host> Start(string? pin = null, Func<Task<NotifyTested?>?>? test = null, SimCards? cards = null, Func<bool?>? running = null) =>
+    private static Task<Host> Start(string? pin = null, Func<Task<NotifyTested?>?>? test = null, SimCards? cards = null, Func<bool?>? running = null, Func<bool?>? shows = null) =>
         Host.Start(new QuietSource(), pin: pin, parted: p =>
         {
             var held = new HeldTabletPackage();
             held.Apply(true);
-            return p with { NotifyTest = test, Cards = cards, Tablet = new(new(held, running ?? (() => true), held), p.Setup!, _ => { }) };
+            return p with { NotifyTest = test, WindowsShows = shows, Cards = cards, Tablet = new(new(held, running ?? (() => true), held), p.Setup!, _ => { }) };
         });
 
     private static async Task<string?> State(Host host) => (await host.Http.GetFromJsonAsync<JsonElement>(SimPath)).GetProperty("state").GetString();
@@ -302,7 +307,48 @@ public sealed class NotifyTestTests
         now = () => Task.FromResult<NotifyTested?>(new(false, false));
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "test-not-sent"), await host.Post(TestPath) is var (s3, b3) ? (s3, b3.Code()) : default);
         now = () => Task.FromResult<NotifyTested?>(new(true, false));
-        Assert.Equal("""{"windows":true,"sim":false}""", (await host.Post(TestPath)).Body.GetRawText());
+        Assert.Equal("""{"windows":true,"sim":false,"windowsOff":false}""", (await host.Post(TestPath)).Body.GetRawText());
+        now = () => Task.FromResult<NotifyTested?>(new(false, false, true));
+        var (off, why) = await host.Post(TestPath);
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "windows-off"), (off, why.Code()));
+        Assert.Contains("Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.", why.GetProperty("error").GetProperty("message").GetString());
+    }
+
+    /// <summary>Switched off in Windows' own settings, nothing was sent to Windows. Not readable is no reason to say so.</summary>
+    [Fact]
+    public async Task With_Windows_settings_off_no_answer_says_Windows_showed_it()
+    {
+        foreach (var (where, sim) in new[] { (NotifyWhere.Windows, false), (NotifyWhere.Automatic, true), (NotifyWhere.Both, true) })
+        {
+            var rig = new Rig(where);
+            rig.Windows.Setting = false;
+            rig.Seconds(11);
+            var going = rig.Service.TestAsync();
+            for (var n = 0; n < 200 && !going.IsCompleted; n++) { await Task.Delay(5); rig.Second(); }
+            Assert.Equal((where, new NotifyTested(false, sim, true)), (where, await going));
+            Assert.Empty(rig.Windows.Shown);
+        }
+        // Only for MSFS: what Windows would do is not asked.
+        var only = new Rig(NotifyWhere.Sim);
+        only.Windows.Setting = false;
+        only.Seconds(11);
+        Assert.Equal((false, true), await only.Press());
+        foreach (var can in new bool?[] { true, null })
+        {
+            var rig = new Rig(NotifyWhere.Windows);
+            rig.Windows.Setting = can;
+            Assert.Equal(new NotifyTested(true, false), await rig.Service.TestAsync());
+        }
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(null, false)]
+    [InlineData(false, true)]
+    public async Task The_status_says_that_Windows_hides_them_only_when_it_was_read(bool? shows, bool off)
+    {
+        await using var host = await Start(shows: () => shows);
+        Assert.Equal(off, (await host.Http.GetFromJsonAsync<JsonElement>(SimPath)).GetProperty("windowsOff").GetBoolean());
     }
 
     /// <summary>N4-R1.</summary>
@@ -359,7 +405,7 @@ public sealed class NotifyTestTests
             if (rig.Windows.Shown.Count > 0) rig.Second();
         }
         var (status, answer) = await press;
-        Assert.Equal((HttpStatusCode.OK, """{"windows":true,"sim":true}"""), (status, answer.GetRawText()));
+        Assert.Equal((HttpStatusCode.OK, """{"windows":true,"sim":true,"windowsOff":false}"""), (status, answer.GetRawText()));
         var (toast, card) = (Assert.Single(rig.Windows.Shown), Assert.Single(rig.Given));
         Assert.Equal(("Test from wayPoint", "This is how a notification looks here.", "Test from wayPoint", "This is how a notification looks here."), (toast.Title, toast.Body, card.Title, card.Text));
     }
@@ -369,8 +415,8 @@ public sealed class NotifyTestTests
     public async Task Risk_4_no_answer_names_a_path_or_a_user()
     {
         await using var host = await Start(test: () => Task.FromResult<NotifyTested?>(new(true, true)));
-        Assert.Equal("""{"state":"noFlight"}""", await host.Http.GetStringAsync(SimPath));
-        Assert.Equal("""{"windows":true,"sim":true}""", (await host.Post(TestPath)).Body.GetRawText());
+        Assert.Equal("""{"state":"noFlight","windowsOff":false}""", await host.Http.GetStringAsync(SimPath));
+        Assert.Equal("""{"windows":true,"sim":true,"windowsOff":false}""", (await host.Post(TestPath)).Body.GetRawText());
         foreach (var state in Enum.GetNames<SimPlace>()) Assert.Matches("^[A-Za-z]+$", state);
         var (_, refused) = await host.Post(WherePath, new { where = @"C:\Users\example" });
         Assert.DoesNotContain("example", refused.GetRawText());

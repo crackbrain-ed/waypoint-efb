@@ -215,7 +215,7 @@ internal static class Program
                 () => AppRestart.Restart(args, post, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Cards = cards, NotifyTest = () => toasts?.TestAsync(), Updates = (updater, () => post(TrayIcon.End)),
+                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Cards = cards, NotifyTest = () => toasts?.TestAsync(), WindowsShows = () => toasts?.Sender.Shows(), Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
                     Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);

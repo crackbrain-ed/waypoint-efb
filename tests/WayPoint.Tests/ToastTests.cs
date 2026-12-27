@@ -277,6 +277,23 @@ public class ToastTests
         Assert.Equal((1, 2), (asked, log.Count));
     }
 
+    /// <summary>Only read, by a stand-in: nothing is shown, and what can't be read is said of neither.</summary>
+    [Fact]
+    public void What_Windows_settings_say_is_read_and_changes_nothing()
+    {
+        List<string> log = [];
+        var setting = 0;
+        var toasts = new WindowsToasts(_ => { }, log.Add, () => 1, (_, _) => throw new InvalidOperationException(), _ => setting >= 0 ? setting : throw new System.Runtime.InteropServices.COMException());
+        foreach (var (now, shows) in new (int, bool?)[] { (0, true), (1, false), (2, false), (3, false), (4, false), (5, null), (-1, null), (0, true) })
+        {
+            setting = now;
+            Assert.Equal((now, shows), (now, toasts.Shows()));
+        }
+        Assert.Empty(log);
+        var none = new WindowsToasts(_ => { }, log.Add, () => throw new System.Runtime.InteropServices.COMException(), (_, _) => 1, _ => 0);
+        Assert.Null(none.Shows());
+    }
+
     [Fact]
     public void A_landing_rate_not_read_says_cant_tell()
     {

@@ -60,6 +60,7 @@ Simulator
 Sky
 Splash
 Store
+System
 Takeoff
 Telemetry
 Tower

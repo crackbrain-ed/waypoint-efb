@@ -77,6 +77,7 @@ public enum SimPlace
     Silent,
     NoFlight,
     NotRunning,
+    /// <summary>What decides it could not be read.</summary>
     CantTell,
     /// <summary>The app is not in the tablet, and "Add to the tablet" puts it there.</summary>
     Add,
@@ -100,10 +101,11 @@ public static class SimPlaces
         return tablet switch
         {
             "off" or "someLeft" => SimPlace.Add,
-            "added" or "adds" or "updates" when running == false => SimPlace.NotRunning,
+            "added" or "adds" or "updates" or "failed" when running == false => SimPlace.NotRunning,
             "adds" => SimPlace.Adds,
             "updates" => SimPlace.Updates,
             "added" => running is null ? SimPlace.CantTell : loaded ? SimPlace.Silent : SimPlace.NoFlight,
+            "failed" => SimPlace.CantTell,
             _ => SimPlace.Missing,
         };
     }

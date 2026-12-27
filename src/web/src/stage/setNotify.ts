@@ -36,7 +36,7 @@ const soundRow = (view: SetupView, where: Where): SettingRow => (where === 'tabl
   : switchRow({ ...SOUND, note: "Off: notifications come without Windows' sound.", on: setup.notifications(view)?.sound ?? true, press: 'set.notify.sound', mayPress: where === 'pc' }));
 
 /** What the core says of MSFS now, why it could not, and where the last test went. On the PC only. */
-export interface Placed { sim: Parameters<typeof reader.sim>[0] | null; why: string | null; sent: Parameters<typeof reader.sent>[0] | null }
+export interface Placed { sim: Parameters<typeof reader.sim>[0] | null; why: string | null; sent: Parameters<typeof reader.sent>[0] | null; sending: boolean }
 const PLACES = [['automatic', 'Automatic'], ['windows', 'Windows'], ['sim', 'MSFS'], ['both', 'Both']] as const;
 const SIM: Record<ReturnType<typeof reader.sim>, string> = {
   ready: 'MSFS: ready',
@@ -44,21 +44,23 @@ const SIM: Record<ReturnType<typeof reader.sim>, string> = {
   silent: "MSFS: wayPoint's app in the tablet is not answering",
   noFlight: 'MSFS: waiting for a flight',
   notRunning: 'MSFS: not running',
-  cantTell: "MSFS: can't tell whether it is running",
+  cantTell: "MSFS: can't tell whether it can show one now",
   add: 'MSFS: add wayPoint to the tablet first',
   missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
   adds: 'MSFS: close MSFS once, wayPoint then adds its app',
   updates: 'MSFS: close MSFS once, wayPoint then updates its app',
 };
+/** Windows' own settings hide them all; the core says the same of a test that went nowhere (NotifyRoutes.cs). */
+const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
 const WHERE = { key: 'notify-where', label: 'Where' }, TEST = 'Send a test';
 
 function whereRow(s: Snapshot, view: SetupView, where: Where, { sim, why }: Placed): SettingRow {
   if (where === 'tablet') return pcRow(WHERE.key, WHERE.label);
   const value = setup.notifications(view)?.where ?? 'automatic', unread = settingsUnread(s);
   if (where === 'device') return { ...WHERE, state: unread ? 'Could not be read' : PLACES.find(([id]) => id === value)?.[1], elsewhere: PC_ONLY };
-  const now = sim && notify.sim(sim);
+  const now = sim && notify.sim(sim), said = why !== null ? SIM.cantTell : now ? SIM[now] : undefined;
   return {
-    ...WHERE, wide: true, note: why !== null ? "MSFS: can't tell whether it can show one now" : now ? SIM[now] : undefined,
+    ...WHERE, wide: true, note: said && why === null && sim && notify.windowsOff(sim) ? `${said.replace(/\.$/, '')}. ${WINDOWS_OFF}` : said,
     ...(why !== null ? { links: [{ press: 'set.notify.read', args: {}, text: 'Read again', name: `Read again: ${WHERE.label}` }] } : now === 'add' ? { links: [{ press: 'set.tablet.add', args: {}, text: 'Add to the tablet' }] } : {}),
     ...(unread ? { state: 'Could not be read' } : { control: {
       kind: 'box', press: 'set.notify.where', args: {}, value, hint: 'Choose', explain: 'Automatic: in MSFS while MSFS is in front, else in Windows. Windows also shows what MSFS can\'t.',
@@ -66,10 +68,10 @@ function whereRow(s: Snapshot, view: SetupView, where: Where, { sim, why }: Plac
     } }),
   };
 }
-function testRow({ sent }: Placed): SettingRow {
-  const went = sent && notify.sent(sent);
+function testRow({ sent, sending }: Placed): SettingRow {
+  const went = sent && notify.sent(sent), told = went && (went.windows && went.sim ? 'Sent to Windows and MSFS' : went.sim ? 'Sent to MSFS' : 'Sent to Windows');
   return {
-    key: 'notify-test', label: TEST, note: went ? (went.windows && went.sim ? 'Sent to Windows and MSFS' : went.sim ? 'Sent to MSFS' : 'Sent to Windows') : 'It comes at once, also while wayPoint is in front.',
+    key: 'notify-test', label: TEST, note: sending ? 'Sending' : told ? (went?.windowsOff ? `${told}. ${WINDOWS_OFF}` : told) : 'It also comes while wayPoint is in front.',
     control: { kind: 'button', quiet: true, press: 'set.notify.test', args: {}, text: 'Send', name: TEST },
   };
 }
@@ -85,7 +87,7 @@ export const samples = () => [
 ];
 
 export interface Notices { rows: SettingRow[]; flight: SettingRow[] }
-export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<string>, where: Where, placed: Placed = { sim: null, why: null, sent: null }): Notices {
+export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<string>, where: Where, placed: Placed = { sim: null, why: null, sent: null, sending: false }): Notices {
   const opens = open.has(SAMPLES);
   return {
     rows: saidOnce([whereRow(s, view, where, placed), ...(where === 'pc' ? [testRow(placed)] : []), ...orUnread(s, [...noteSettings.map(({ key }) => row(view, key, first[key])), soundRow(view, where)])]),

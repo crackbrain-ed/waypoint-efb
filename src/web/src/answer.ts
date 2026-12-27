@@ -417,9 +417,9 @@ export const tabletCalls: TabletCalls = {
 };
 
 /** Whether MSFS can show a notification now, and if not, why. */
-export interface NotifySim { state: 'ready' | 'settling' | 'silent' | 'noFlight' | 'notRunning' | 'cantTell' | 'add' | 'missing' | 'adds' | 'updates' }
+export interface NotifySim { state: 'ready' | 'settling' | 'silent' | 'noFlight' | 'notRunning' | 'cantTell' | 'add' | 'missing' | 'adds' | 'updates'; windowsOff?: boolean }
 /** Where the test really went. */
-export interface NotifySent { windows: boolean; sim: boolean }
+export interface NotifySent { windows: boolean; sim: boolean; windowsOff?: boolean }
 export const notifyCalls = {
   sim: () => request<NotifySim>('/api/setup/notifications/sim'),
   test: () => post<NotifySent>('/api/setup/notifications/test'),

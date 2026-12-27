@@ -488,7 +488,7 @@ export const tablet = { state: (t: TabletView) => t.state, reason: (t: TabletVie
 
 /** Every reader, by the answer it reads. */
 /** Where the notifications can go now, and where the test went. */
-export const notify = { sim: (n: NotifySim) => n.state, sent: (n: NotifySent) => n };
+export const notify = { sim: (n: NotifySim) => n.state, windowsOff: (n: NotifySim) => n.windowsOff ?? false, sent: (n: NotifySent) => n };
 export const readers = { live, lists, setup, plugins, events, debrief, insights, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet, notify };
 type Readers = typeof readers;
 /** "live.now": the answer and the reader in it. */
