@@ -288,6 +288,9 @@ public sealed partial class FlightSession
         catch (StoreException e) { throw new StoreException("store-unavailable", e.Message, e); }
         Dictionary<string, LogbookFlight> read = [];
         var (unread, now) = (0, 0);
+        // First, for it may read flights into the book. The one that is still open to change is worked out with it.
+        var open = completed.Any(f => f.Id == OpenToChange) && !_unreadableFlights.Contains(OpenToChange!) ? ReadForBook(OpenToChange!) : null;
+        var beside = BesideScenery(open is null ? null : (open.Id, open.Metrics));
         foreach (var f in completed.Reverse())
         {
             if (_unreadableFlights.Contains(f.Id)) continue;
@@ -296,13 +299,13 @@ public sealed partial class FlightSession
             else
             {
                 now++;
-                if (ReadForBook(f.Id) is not { } flight) continue;
+                if ((f.Id == open?.Id ? open : ReadForBook(f.Id)) is not { } flight) continue;
                 read[f.Id] = flight;
                 if (f.Id == OpenToChange) continue;
                 InBook(flight);
             }
         }
         ReadLogbook();
-        return (BookRow.Of(completed, read, _airports, zone, draft, _recorder.Store.LoadSince(FlightStore.Since1016), unread, Places), completed.Count, unread);
+        return (BookRow.Of(completed, read, _airports, zone, draft, _recorder.Store.LoadSince(FlightStore.Since1016), unread, Places, beside), completed.Count, unread);
     }
 }

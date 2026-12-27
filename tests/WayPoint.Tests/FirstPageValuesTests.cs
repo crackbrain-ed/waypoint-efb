@@ -45,12 +45,12 @@ public sealed class FirstPageValuesTests : IDisposable
     [InlineData(5, 150, true, 20)]
     [InlineData(4, 150, false)]
     [InlineData(5, 20, false)]
-    public void Beside_the_scenery_the_centreline_is_out_of_the_score_in_the_debrief_and_the_logbook(int flights, double newest, bool beside, int later = 0)
+    public void Beside_the_scenery_the_centreline_is_out_of_the_score_in_the_debrief_and_the_logbook(int flights, double newest, bool beside, int between = 0)
     {
         using var store = QuickStore.Open(_folder.Db);
-        for (var i = 0; i < flights; i++) DebriefSessionTests.Store(store, "f" + i, i);
+        for (var i = 0; i < flights; i++) DebriefSessionTests.Store(store, "f" + i, i == 0 ? 0 : between + i);
         // As many as a look reads by itself, none of them on that runway.
-        for (var i = 1; i <= later; i++) DebriefSessionTests.Store(store, "later" + i, -i);
+        for (var i = 1; i <= between; i++) DebriefSessionTests.Store(store, "between" + i, i);
         As1016();
         Session(store).WorkOutBook();
         for (var i = 0; i < flights; i++)
@@ -64,9 +64,12 @@ public sealed class FirstPageValuesTests : IDisposable
 
         // Each as the first thing that is looked at after a start.
         var debriefs = Enumerable.Range(0, flights).ToDictionary(i => "f" + i, i => Session(store).Debrief("f" + i, At(3000)).Debrief!);
+        // The Logbook too: it reads the newest twenty, and the row of the last flight says its score at once.
+        var first = View(Session(store), worked: false).Logbook[0];
+        Assert.Equal(("f0", debriefs["f0"].Landing!.Number, beside), (first.Id, first.Landing.Number, first.Side is null));
         var session = Session(store);
         var view = View(session);
-        Assert.Equal(flights + later, view.Logbook.Count);
+        Assert.Equal(flights + between, view.Logbook.Count);
 
         foreach (var row in view.Logbook.Where(r => debriefs.ContainsKey(r.Id)))
         {
@@ -78,10 +81,10 @@ public sealed class FirstPageValuesTests : IDisposable
         }
         var there = view.Airports.Airports.Single(a => a.Code == "XEXB").Runways!;
         Assert.Equal(new RunwayCount("24L", flights) { SceneryBeside = beside }, Assert.Single(there.Runways));
-        Assert.Equal(later, there.Of - there.Counted);
+        Assert.Equal(between, there.Of - there.Counted);
 
         // While one more landing may still come on that end, what stood out is not said, and neither is a usual.
-        if (flights != 5 || !beside || later > 0) return;
+        if (flights != 5 || !beside || between > 0) return;
         // Nobody knows where it landed, so it may have been there.
         DebriefSessionTests.Store(store, "lost", 9);
         store.SaveMetrics("lost", store.LoadMetrics("f4").Select(m => m with { Method = "metrics 1" }).ToList());
