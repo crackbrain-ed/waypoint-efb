@@ -158,6 +158,31 @@ public sealed class AppScanTests
         Assert.StartsWith("x-", found.Id);
     }
 
+    [Theory]
+    [InlineData("FSLTL Traffic Injector")]
+    [InlineData("fsltl-trafficinjector")]
+    [InlineData("FSLTL-TrafficInjector")]
+    public void The_traffic_injector_is_found_by_either_name_of_its_shortcut(string name)
+    {
+        Has(@"C:\Invented\Traffic\program.exe");
+        _pc.Listed.Add(new(name, @"C:\Invented\Traffic\program.exe", ""));
+        var found = Assert.Single(Scan().Found);
+        Assert.Equal(("fsltl", "FSLTL Traffic Injector"), (found.Id, found.Name));
+    }
+
+    /// <summary>D1-R1: a part of the name, or a longer one, is another program.</summary>
+    [Theory]
+    [InlineData("fsltl")]
+    [InlineData("trafficinjector")]
+    [InlineData("fsltl-trafficinjector-tools")]
+    [InlineData("fsltl-trafficinjector Settings")]
+    public void A_name_that_only_shares_a_part_is_not_the_traffic_injector(string name)
+    {
+        Has(@"C:\Invented\Traffic\program.exe");
+        _pc.Listed.Add(new(name, @"C:\Invented\Traffic\program.exe", ""));
+        Assert.Null(Assert.Single(Scan().Found).Known);
+    }
+
     [Fact]
     public void A_shortcut_with_arguments_is_dropped_but_an_updaters_newest_copy_is_found()
     {
