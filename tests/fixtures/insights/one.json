@@ -147,7 +147,10 @@
         {
           "date": "2026-01-09",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2026-01-09"
+          }
         }
       ]
     },
@@ -162,7 +165,201 @@
           "imported": 0
         }
       ],
-      "noStart": 0
+      "noStart": 0,
+      "byHour": [
+        {
+          "at": 0,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 1,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 2,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 3,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 4,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 5,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 6,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 7,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 8,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 9,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 10,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 11,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 12,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 13,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 14,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 15,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 16,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 17,
+          "flights": 1,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=17"
+          }
+        },
+        {
+          "at": 18,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 19,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 20,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 21,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 22,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 23,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        }
+      ],
+      "byWeekday": [
+        {
+          "at": 0,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 1,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 2,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 3,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 4,
+          "flights": 1,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=4"
+          }
+        },
+        {
+          "at": 5,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 6,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        }
+      ]
     },
     "milestones": [
       {
@@ -239,6 +436,9 @@
           ]
         }
       ]
+    },
+    "sets": {
+      "stable.judged": "last=20"
     }
   },
   "types": [
@@ -284,7 +484,10 @@
             "counted": 1,
             "of": 1
           },
-          "lastFlown": "2026-01-09"
+          "lastFlown": "2026-01-09",
+          "sets": {
+            "flights": "type=XTWN;reg=XX-QAA"
+          }
         }
       ],
       "trend": {
@@ -320,6 +523,10 @@
         "source": "The Aeronautical Journal: a typical limit for a large airliner",
         "quality": "general",
         "general": true
+      },
+      "sets": {
+        "flights": "type=XTWN",
+        "stable.judged": "type=XTWN;last=20"
       }
     }
   ],
@@ -358,7 +565,10 @@
           "of": 0
         },
         "runways": null,
-        "across": null
+        "across": null,
+        "sets": {
+          "taxiOut.of": "from=XQAA"
+        }
       },
       {
         "code": "XQAB",
@@ -409,6 +619,11 @@
           "of": 1,
           "asMuch": 0,
           "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAB",
+          "runways.of": "to=XQAB",
+          "stable.judged": "to=XQAB"
         }
       }
     ],
@@ -428,7 +643,10 @@
           "of": 1
         },
         "weight": 1,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAB"
+        }
       }
     ],
     "places": [
@@ -812,7 +1030,8 @@
           "word": "good"
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "runway",
@@ -834,7 +1053,8 @@
         "reason": "noRunwayData",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "stable",
@@ -864,7 +1084,8 @@
           "knownGoAround": 1
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "descent",
@@ -896,7 +1117,8 @@
           }
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "wind",
@@ -932,11 +1154,13 @@
             },
             "waits": false,
             "difference": null,
+            "sets": null,
             "enough": false
           }
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "night",
@@ -973,6 +1197,7 @@
             },
             "waits": false,
             "difference": null,
+            "sets": null,
             "enough": false
           },
           "centreline": {
@@ -990,12 +1215,14 @@
             },
             "waits": false,
             "difference": null,
+            "sets": null,
             "enough": false
           },
           "difference": null
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "plan",
@@ -1029,7 +1256,8 @@
           }
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "told",
@@ -1051,7 +1279,8 @@
         "reason": "notKept",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "route",
@@ -1072,7 +1301,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "fuel",
@@ -1092,7 +1322,8 @@
         "reason": "fuelUnproven",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "evening",
@@ -1122,7 +1353,8 @@
           "middleOf": null
         },
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "atc",
@@ -1142,7 +1374,8 @@
         "reason": "notKept",
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       }
     ],
     "goesWith": null
@@ -1203,6 +1436,10 @@
           "value": 34,
           "counted": 1,
           "of": 1
+        },
+        "sets": {
+          "flights": "month=2026-01",
+          "stable.judged": "month=2026-01"
         }
       }
     ],
@@ -1262,6 +1499,10 @@
             "value": 34,
             "counted": 1,
             "of": 1
+          },
+          "sets": {
+            "flights": "year=2026",
+            "stable.judged": "year=2026"
           }
         },
         "airMinutes": [

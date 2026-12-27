@@ -49,7 +49,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'events.airlineLimit': [AIRLINE, 'AirlineEventsView.Limit'], 'events.network': [EVENTS, 'EventsView.Network'], 'events.networkAt': [EVENTS, 'EventsView.NetworkAt'],
   'events.networkReadAt': [EVENTS, 'EventsView.NetworkReadAt'], 'events.places': [EVENTS, 'EventsView.Places'],
   'debrief.real': [S, 'DebriefView.Real'],
-  'insights.latest': [INSIGHTS, 'HomeView.Latest'], 'insights.latestScore': [S, 'DebriefView.Landing'], 'insights.latestNotes': [S, 'DebriefView.Notes'],
+  'insights.latest': [INSIGHTS, 'HomeView.Latest'], 'insights.latestNotes': [S, 'DebriefView.Notes'],
   'insights.latestProfile': [S, 'ProfileView.Points'], 'insights.muted': [INSIGHTS, 'CoachingView.Muted'],
   'approaches.flown': [INSIGHTS, 'ApproachesView.Approaches'], 'approaches.points': [INSIGHTS, 'FlownApproach.Points'],
   'history.state': [HISTORY, 'HistoryStateView.State'], 'history.hasId': [HISTORY, 'HistoryStateView.HasId'], 'history.read': [HISTORY, 'HistoryStateView.Read'],

@@ -1,35 +1,39 @@
-// The last flight: its landing and what the core says of it, its score, its height over the plan, and two notes.
-import { lastFlight, lastWords, type Small } from '../../stage/insights/last.ts';
+// The last flight: what was different, its values beside what is usual, its evening over the plan, and two notes.
+import { lastFlight, lastWords, stripWords } from '../../stage/insights/last.ts';
+import { slipWords } from '../../stage/insights/slip.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
-import { Value } from '../../ui/base/Value.tsx';
-import { ProfileChart } from '../../ui/data/ProfileChart.tsx';
-import { ScoreBar } from '../../ui/data/ScoreBar.tsx';
+import { EveningSlip, type EveningSlipProps } from '../../ui/data/EveningSlip.tsx';
+import { UsualStrip } from '../../ui/data/UsualStrip.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
 import type { TabProps } from './tab.ts';
+import { useKept } from './useKept.ts';
 
 const drawing = (code: string | null) => (code === null ? null : skylineOf(code).replace('sky-', ''));
-const Figures = ({ small }: { small: Small[] }) => <ul className="wl-page-insights__small">{small.map(({ id, ...f }) => <li key={id}><Value wire="ins.last.answers" {...f} state={f.sign ? 'sign' : 'ok'} /></li>)}</ul>;
 
-export function LastFlight({ view, open }: Pick<TabProps, 'view' | 'open'>) {
-  const last = lastFlight(view);
+export function LastFlight({ view, open, down }: Pick<TabProps, 'view' | 'open' | 'down'>) {
+  // The part that was pressed is that of one flight: the next one begins with none.
+  const [picked, pick] = useKept<{ id: string; part: EveningSlipProps['value'] } | null>('last.part', null), last = lastFlight(view);
   if (!last) return null;
-  const { lead, say, small, score, profile, noProfile, notes, ends } = last;
+  const { id, lead: { landing, ...lead }, say, strip, slip, noSlip, notes, ends } = last;
   return (
     <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby="last-flight">
       <div className="wl-page-insights__landing">
         <h2 className="wl-page-logbook__quiet" id="last-flight" data-v="ins.last.head">{last.head}</h2>
-        <LeadValue wire="ins.g" figure={lead.figure} unit={lead.unit} state={lead.sign ? 'sign' : 'ok'} sign={lead.sign} />
+        <LeadValue wraps wire={landing ? 'ins.g' : 'ins.last.lead'} {...lead} state={lead.sign ? 'sign' : 'ok'} />
         {say && <div data-v="ins.last.say"><Sentence>{say}</Sentence></div>}
-        {small.length > 0 && <Figures small={small} />}
+        <div className="wl-page-insights__presses">
+          <Button kind="quiet" press="ins.last.flight" onPress={() => down({ tab: 'logbook', flight: id })}>{lastWords.flight}</Button>
+          <Button kind="quiet" press="ins.last.open" onPress={() => open(id)}>{lastWords.open}</Button>
+        </div>
       </div>
-      {score && <div className="wl-page-insights__score" data-v="ins.last.ring"><div data-v="ins.last.parts"><ScoreBar {...score} /></div></div>}
-      <div className="wl-page-insights__wide" data-v="ins.last.profile">{profile ? <ProfileChart {...profile} cities={{ from: drawing(ends.from), to: drawing(ends.to) }} /> : <p>{noProfile}</p>}</div>
-      <div className="wl-page-insights__wide wl-page-insights__foot">
-        {notes.length > 0 && <div className="wl-page-insights__notes" data-v="ins.last.notes">{notes.map((n) => <p key={n.kind}><b>{n.name}</b> {n.text}</p>)}</div>}
-        <Button kind="quiet" press="ins.last.open" onPress={() => open(last.id)}>{lastWords.open}</Button>
+      {strip && <div className="wl-page-insights__usual" data-v="ins.last.usual"><UsualStrip {...stripWords} {...strip} /></div>}
+      <div className="wl-page-insights__wide" data-v="ins.last.profile">
+        {slip ? <EveningSlip {...slipWords} {...slip} cities={{ from: drawing(ends.from), to: drawing(ends.to) }} value={picked?.id === id ? picked.part : null} press="ins.last.part" onPick={(part) => pick({ id, part })} /> : <p>{noSlip}</p>}
+        {slip?.notes.map((n) => <p className="wl-page-logbook__quiet" key={n}>{n}</p>)}
       </div>
+      {notes.length > 0 && <div className="wl-page-insights__wide wl-page-insights__notes" data-v="ins.last.notes">{notes.map((n) => <p key={n.kind}><b>{n.name}</b> {n.text}</p>)}</div>}
     </section>
   );
 }
