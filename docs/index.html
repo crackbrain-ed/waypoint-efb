@@ -2,697 +2,191 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wayPoint EFB · One button gets your sim flight ready</title>
-<meta name="description" content="wayPoint is a free, open-source Windows program for Microsoft Flight Simulator 2024. Press Dispatch: it books, plans and files the flight, starts your apps in order, connects vPilot, follows the flight and closes the apps after the sim.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self'; script-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#101c28">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PtdI6/36DhPdMEgjNWV5ExIEqFovVcjUHPeOyApfBhs='; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wayPoint EFB, a free app for Microsoft Flight Simulator 2024</title>
+<meta name="description" content="An electronic flight bag for your PC, your phone and the sim’s own tablet. Press Dispatch: wayPoint books the flight on vAMSYS, makes the SimBrief plan, files it on VATSIM, starts your apps and MSFS and connects vPilot. Free, for Windows. Booking works with vAMSYS airlines only.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="wayPoint EFB · One button gets your sim flight ready">
-<meta property="og:description" content="A free Windows program for Microsoft Flight Simulator 2024. It books, plans and files the flight, runs your apps in order and follows you to the gate.">
+<meta property="og:title" content="wayPoint EFB, a free app for Microsoft Flight Simulator 2024">
+<meta property="og:description" content="One press books, plans and files your flight, starts your apps and connects vPilot. Free, for Windows. Booking works with vAMSYS airlines only.">
 <meta property="og:url" content="https://crackbrain-ed.github.io/waypoint-efb/">
-<meta property="og:image" content="https://crackbrain-ed.github.io/waypoint-efb/img/ready.png">
-<meta property="og:image:alt" content="wayPoint's Fly page: the chosen flight with its aircraft and time, the steps from Book to Off blocks on one line, and the Dispatch button.">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23A9D8FF'/%3E%3Cstop offset='1' stop-color='%235FAEF0'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235FAEF0'/%3E%3Cstop offset='1' stop-color='%231F7BCB'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%232C86D3'/%3E%3Cstop offset='1' stop-color='%230B66B8'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='1' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%230A4F8F'/%3E%3Cstop offset='1' stop-color='%230B66B8'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='256' height='256' fill='%23fff'/%3E%3Ccircle cx='128' cy='128' r='40' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cpath d='M128 8 128 128 8 128Z' fill='url(%23a)'/%3E%3Cpath d='M128 8 248 128 128 128Z' fill='url(%23b)'/%3E%3Cpath d='M8 128 128 128 128 248Z' fill='url(%23c)'/%3E%3Cpath d='M248 128 128 128 128 248Z' fill='url(%23d)'/%3E%3C/g%3E%3C/svg%3E">
-<script>document.documentElement.className = 'live';</script>
-<style>
-/* Values of the design system Line (design-system/line/tokens.css and sky.json), Dark. */
-@font-face { font-family: "B612"; font-weight: 400; font-display: swap; src: url("fonts/B612-Regular.ttf") format("truetype"); }
-@font-face { font-family: "B612"; font-weight: 700; font-display: swap; src: url("fonts/B612-Bold.ttf") format("truetype"); }
-:root {
-  color-scheme: dark;
-  --ground: #0b0d10;
-  --raised: #20262e;
-  --picked: #343b45;
-  --rule: #343b45;
-  --edge: #7b8693;
-  --text: #f1f4f8;
-  --muted: #a3acb8;
-  --accent: #8ccbff;
-  --accent-strong: #a9d8ff;
-  --on-accent: #06121c;
-  --city-far: #22314a; --city-mass: #1c2736; --city-landmark: #314157;
-  --sky-top: rgb(16 28 40);
-  --sky-foot: rgb(31 51 69);
-  --face: "B612", "Segoe UI", sans-serif;
-  --r-s: 4px; --r-m: 8px;
-  --ease: cubic-bezier(.22, .9, .24, 1);
-  --page: 1200px;
-  --gutter: clamp(20px, 5vw, 48px);
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--ground); }
-body { margin: 0; color: var(--text); font: 400 16px/26px var(--face); overflow-x: hidden; }
-/* One sky behind the whole page, as in the program: the day's, from the top to the foot of the window. */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--sky-top), var(--sky-foot)); }
-[hidden] { display: none !important; }
-img, svg { display: block; max-width: 100%; }
-img { height: auto; }
-h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
-ol, ul { list-style: none; }
-strong, b { font-weight: 700; }
-a { color: var(--accent); text-underline-offset: 3px; }
-a:hover { color: var(--accent-strong); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-s); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: 16px; top: -64px; z-index: 100; padding: 8px 16px; background: var(--accent); color: var(--on-accent); border-radius: var(--r-m); font-weight: 700; text-decoration: none; }
-.skip:focus { top: 16px; color: var(--on-accent); }
-.wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
-section { padding: clamp(72px, 9vw, 120px) 0 0; }
-h2 { font-size: clamp(30px, 4.4vw, 56px); line-height: 1.14; font-weight: 700; text-wrap: balance; }
-h3 { font-size: 18px; line-height: 26px; font-weight: 700; }
-
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 1px solid var(--edge); border-radius: var(--r-m); color: var(--text); background: none; font: 700 16px/22px var(--face); text-decoration: none; cursor: pointer; }
-.btn:hover { background: var(--raised); color: var(--text); }
-.btn svg { width: 18px; height: 18px; flex: none; }
-.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.btn--primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
-
-/* Head */
-.top { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
-.brand:hover { color: var(--text); }
-.brand svg { width: 28px; height: 28px; }
-.top__to { display: inline-block; padding: 9px 0; }
-.first { padding-top: clamp(28px, 4vw, 48px); }
-.first__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 6vw, 80px); align-items: end; }
-h1 { font-size: clamp(31px, 4.2vw, 52px); line-height: 1.12; font-weight: 700; text-wrap: balance; }
-.first__lead { font-size: 18px; line-height: 28px; text-wrap: pretty; }
-.first__get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 18px; }
-.first__ver { color: var(--muted); font-size: 14px; line-height: 20px; }
-.first__ver a { color: inherit; }
-
-/* The film stands in a frame of its own and starts by itself, muted */
-.film { display: block; width: 100%; height: min((100vw - 2 * var(--gutter)) * .5625 + 74px, 749px, 92vh); min-height: 420px; margin-top: clamp(28px, 3vw, 40px); border: 0; border-radius: var(--r-m); background: var(--ground); }
-
-.first__lead + .first__lead { margin-top: 10px; }
-.first__new { margin-top: 8px; font-size: 14px; line-height: 20px; }
-
-/* One flight by hand, and with wayPoint. With a script both are one line: it winds through twelve steps, then wayPoint pulls it straight. */
-.why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); margin-top: clamp(24px, 3vw, 40px); }
-.why h3 { color: var(--muted); font-size: 16px; font-weight: 400; }
-.why ol { counter-reset: n; margin-top: 14px; }
-.why li + li { margin-top: 8px; }
-.why li:not(.is-way) { counter-increment: n; }
-.why li:not(.is-way) span::before { content: counter(n) " "; color: var(--muted); }
-.why__with li:not(.is-way) { font-size: 22px; line-height: 30px; font-weight: 700; }
-.why .is-way { color: var(--muted); }
-.why__line { display: none; }
-.why__top p { margin-bottom: 8px; color: var(--muted); font-size: 14px; line-height: 20px; }
-.why__pick { display: flex; width: max-content; padding: 3px; border: 1px solid var(--edge); border-radius: var(--r-m); }
-.why__pick button { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-s); color: var(--muted); background: none; font: 400 16px/22px var(--face); cursor: pointer; }
-.why__pick button:hover { color: var(--text); }
-.why__pick [aria-pressed="true"] { color: var(--text); background: var(--picked); font-weight: 700; }
-.why__foot { margin-top: 20px; max-width: 76ch; color: var(--muted); }
-.live .why { display: block; position: relative; height: 372px; margin-top: 28px; }
-.live .why h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.live .why ol { margin: 0; }
-.live .why__line { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--edge); stroke-width: 2; }
-.live .why__line path + path { stroke: var(--accent); stroke-width: 4; }
-.live .why li { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; }
-.live .why li::before { content: ""; position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border: 2px solid var(--text); border-radius: 50%; background: var(--ground); }
-.live .why li span { position: absolute; top: 18px; left: calc(var(--label, 200px) * -.5); width: var(--label, 200px); line-height: 22px; text-align: center; }
-.live .why__hand li { transition: opacity .3s; }
-.live .why__hand li.is-ahead { opacity: 0; }
-.live .why__hand li::before { border-color: var(--text); transform: scale(calc(1 - .45 * var(--t, 0))); }
-.live .why__hand li.is-taken::before { border-color: var(--accent); background: var(--accent); }
-.live .why__hand li span { opacity: calc(1 - 2.4 * var(--t, 0)); }
-.live .why__with li { opacity: calc(2.4 * var(--t, 0) - 1.4); }
-.live .why__with li:not(.is-way)::before { left: -11px; top: -11px; width: 22px; height: 22px; border-width: 3px; }
-.live .why__with li:not(.is-way) span { top: auto; bottom: 26px; left: -150px; width: 300px; font-size: clamp(22px, 2.4vw, 30px); line-height: 36px; }
-.live .why__with li:not(.is-way) span::before { color: var(--accent); }
-.live .why .is-way::before { content: none; }
-.live .why .is-way span { text-wrap: balance; left: calc(var(--wide) * -.5); width: var(--wide); }
-.live .why.is-tall { height: 536px; }
-.live .why.is-tall li span { top: -11px; left: 26px; width: 250px; text-align: left; }
-.live .why.is-tall .why__with li:not(.is-way) span { top: -18px; bottom: auto; left: 28px; width: 280px; font-size: 24px; }
-.live .why.is-tall .is-way span { top: -11px; left: 28px; width: var(--wide); }
-.intro { margin-top: 14px; max-width: 62ch; font-size: 18px; line-height: 28px; }
-
-/* Dispatch, as on the program's Fly page: a word, a sentence, the choices, and one line */
-.run__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
-.run__say { min-height: 84px; margin-top: 14px; max-width: 52ch; font-size: 20px; line-height: 28px; text-wrap: pretty; }
-.run__press { display: flex; flex: none; flex-direction: column; gap: 12px; width: 180px; margin-top: 6px; }
-.run__press .btn { padding: 0 12px; }
-.run__go.is-running { background: none; border-color: var(--edge); color: var(--text); }
-.run__go.is-running svg { display: none; }
-.picks { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 20px; }
-.picks fieldset { min-width: 0; margin: 0; padding: 0; border: 0; transition: opacity .3s; }
-.picks legend { padding: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 20px; }
-.picks__row { display: flex; padding: 2px; border: 1px solid var(--edge); border-radius: var(--r-m); }
-.picks label { position: relative; display: block; }
-.picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.picks span { display: block; min-height: 44px; padding: 9px 16px; border-radius: var(--r-s); color: var(--muted); }
-.picks input:checked + span { background: var(--picked); color: var(--text); font-weight: 700; }
-.picks input:hover + span { color: var(--text); }
-.picks input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.picks fieldset:disabled { opacity: .45; }
-.steps li { position: relative; padding: 0 0 22px 52px; }
-.steps button { display: block; padding: 0; border: 0; background: none; color: var(--text); font: 400 16px/24px var(--face); text-align: left; cursor: pointer; }
-.steps button svg { position: absolute; left: 0; top: 0; width: 34px; height: 34px; padding: 7px; border: 2px solid var(--edge); border-radius: 50%; background: var(--ground); }
-.steps button span { margin-left: 10px; color: var(--muted); }
-.steps p { color: var(--muted); }
-.line, .line__aircraft { display: none; }
-.live .steps { position: relative; height: 116px; margin-top: 44px; }
-.live .line { display: block; position: absolute; left: 0; right: 0; top: 17px; border-top: 2px dotted var(--edge); }
-.live .line i { position: absolute; left: 0; top: -3px; width: 100%; height: 4px; background: var(--accent); transform: scaleX(var(--done, 0)); transform-origin: 0 50%; transition: transform .7s var(--ease); }
-.live .line.is-flight i { transition: transform 2.8s cubic-bezier(.5, 0, .4, 1); }
-.live .line.is-reset i { transition: none; }
-.live .steps li { position: absolute; left: calc(var(--at, 0) * 100%); top: 0; width: 0; padding: 0; transition: left .5s var(--ease), opacity .3s, visibility .3s; }
-.live .steps li.is-off { opacity: 0; visibility: hidden; }
-.live .steps li p { display: none; }
-.live .steps button { position: absolute; left: -44px; top: -5px; width: 88px; padding: 49px 0 4px; font-size: 14px; line-height: 19px; text-align: center; }
-.live .steps button svg { left: 27px; top: 5px; transition: background .3s, color .3s, border-color .3s; }
-.live .steps button span { display: block; margin: 0; }
-.live .steps button:hover svg { border-color: var(--text); }
-.live .steps li.is-said b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.live .steps li.is-now svg { border-color: var(--accent); color: var(--accent); }
-.live .steps li.is-done svg { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.live .line__aircraft { display: block; position: absolute; left: calc(var(--at) * 100%); top: -38px; width: 104px; margin-left: -52px; color: var(--text); }
-.live .line__aircraft.is-off-blocks { transition: left 2.8s cubic-bezier(.5, 0, .4, 1); }
-/* The apps, as the program lists them under Start: a ring, a name, and what it is doing */
-.apps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 20px; margin-top: 20px; padding-top: 4px; }
-.apps li { position: relative; min-height: 50px; padding-left: 34px; transition: opacity .3s; }
-.apps li.is-off { display: none; }
-.apps b { display: block; line-height: 24px; }
-.apps span { display: block; color: var(--muted); font-size: 14px; line-height: 19px; }
-.apps i { position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border: 2px solid var(--edge); border-radius: 50%; transition: background .3s, border-color .3s; }
-.apps li.is-now i { border-color: var(--accent); border-right-color: transparent; animation: turn 1s linear infinite; }
-.apps li.is-now b, .apps li.is-now span { color: var(--accent); }
-.apps li.is-on i { border-color: var(--accent); background: var(--accent); }
-.apps li.is-on i::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 10px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-@keyframes turn { to { transform: rotate(360deg); } }
-.run__note { margin-top: 28px; max-width: 100ch; color: var(--muted); font-size: 14px; line-height: 20px; }
-
-/* The flight: one line across the window, with the aircraft to drag along it */
-.sky { display: none; }
-.leg { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px clamp(24px, 4vw, 56px); align-items: start; padding-top: 40px; }
-.leg h3 { font-size: 22px; line-height: 30px; }
-.leg p { margin-top: 8px; }
-.shot { display: block; }
-.shot img { width: 100%; border-radius: var(--r-m); }
-.live .sky { display: block; position: relative; height: clamp(180px, 17vw, 215px); margin-top: 12px; overflow: hidden; }
-.sky svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
-.sky__ahead { fill: none; stroke: var(--edge); stroke-width: 2; stroke-dasharray: 0 7; stroke-linecap: round; }
-.sky__flown { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
-.sky__plane { fill: var(--text); cursor: grab; touch-action: pan-y; }
-.sky__plane:active { cursor: grabbing; }
-.sky__hold { fill: transparent; }
-.sky__stop { position: absolute; width: 104px; min-height: 48px; margin-left: -52px; padding: 24px 0 0; border: 0; background: none; color: var(--muted); font: 400 14px/19px var(--face); text-align: center; cursor: pointer; }
-.sky__stop::before { content: ""; position: absolute; left: 45px; top: 3px; width: 14px; height: 14px; border: 2px solid var(--edge); border-radius: 50%; background: var(--ground); }
-.sky__stop:hover { color: var(--text); }
-.sky__stop.is-past::before { border-color: var(--accent); background: var(--accent); }
-.sky__stop[aria-current="true"]::before { opacity: 0; }
-.sky__stop[aria-current="true"] { color: var(--text); font-weight: 700; pointer-events: none; }
-.reads { display: none; }
-.live .stage { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px clamp(24px, 4vw, 56px); padding-top: 28px; }
-.live .reads { display: block; grid-column: 1; grid-row: 1; }
-.reads b { display: block; font-size: clamp(44px, 5.4vw, 68px); line-height: 1; font-variant-numeric: tabular-nums; }
-.reads b small { margin-left: 8px; color: var(--muted); font-size: 20px; font-weight: 400; }
-.reads span { display: block; margin-top: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.live .legs { grid-column: 1 / -1; grid-row: 1; display: grid; }
-.live .leg { grid-area: 1 / 1; grid-template-columns: subgrid; padding: 0; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; pointer-events: none; }
-.live .legs { grid-template-columns: subgrid; }
-.live .leg { grid-column: 1 / -1; }
-.live .leg.is-on { opacity: 1; visibility: visible; pointer-events: auto; }
-.live .leg__words { padding-top: 124px; }
-.invented { margin-top: 20px; color: var(--muted); font-size: 14px; line-height: 20px; }
-
-/* What else: words only, in two columns */
-.more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 6vw, 96px); margin-top: clamp(24px, 3vw, 40px); }
-.more li { padding: 16px 0; border-top: 1px solid var(--rule); }
-.more p { margin-top: 2px; color: var(--muted); }
-
-/* Get it */
-.get .btn { margin-top: 28px; }
-.get__small { margin-top: 14px; max-width: 76ch; }
-
-/* The small print */
-.fine { padding-bottom: 28px; }
-.fine p { max-width: 110ch; margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 21px; }
-
-footer { padding: 0 0 48px; color: var(--muted); font-size: 13px; line-height: 20px; }
-footer p { max-width: 118ch; }
-
-@media (max-width: 899px) {
-  .first__head, .leg { grid-template-columns: minmax(0, 1fr); }
-  .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .live .stage, .live .legs, .live .leg { grid-template-columns: minmax(0, 1fr); }
-  .live .legs { grid-row: 2; }
-  .live .leg__words { padding-top: 0; min-height: 164px; }
-}
-@media (max-width: 639px) {
-  .film { height: calc((100vw - 2 * var(--gutter)) * .5625 + 134px); min-height: 0; }
-  .run__top { display: block; }
-  .run__say { font-size: 18px; min-height: 112px; }
-  .run__press { flex-direction: row; width: 100%; margin-top: 20px; }
-  .run__press .btn { flex: 1; }
-  .picks { gap: 16px; }
-  .picks span { padding: 9px 13px; }
-  .live .steps button { left: -27px; width: 54px; font-size: 13px; }
-  .live .steps button svg { left: 10px; }
-  .live .steps { height: 84px; margin-top: 52px; }
-  .live .steps button span { display: none; }
-  .live .line__aircraft { top: -26px; width: 64px; margin-left: -32px; }
-  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .more { grid-template-columns: minmax(0, 1fr); }
-  .why { grid-template-columns: minmax(0, 1fr); }
-  .sky__stop { width: 68px; margin-left: -34px; font-size: 13px; }
-  .sky__stop::before { left: 27px; }
-  .live .leg__words { min-height: 176px; }
-  .shot { max-width: 340px; margin-inline: auto; }
-  .first__get .btn, .get .btn { width: 100%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-</style>
+<meta property="og:image" content="https://crackbrain-ed.github.io/waypoint-efb/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Drawing: a white airliner with a blue tail taxies at sunset. wayPoint EFB">
+<meta name="theme-color" content="#17162a">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.className='js'</script>
 </head>
 <body>
-<svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="wp-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9D8FF"/><stop offset="1" stop-color="#5FAEF0"/></linearGradient>
-    <linearGradient id="wp-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FAEF0"/><stop offset="1" stop-color="#1F7BCB"/></linearGradient>
-    <linearGradient id="wp-c" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2C86D3"/><stop offset="1" stop-color="#0B66B8"/></linearGradient>
-    <linearGradient id="wp-d" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0A4F8F"/><stop offset="1" stop-color="#0B66B8"/></linearGradient>
-    <mask id="wp-m"><rect width="256" height="256" fill="#fff"/><circle cx="128" cy="128" r="30" fill="#000"/></mask>
-    <symbol id="wp-mark" viewBox="0 0 256 256">
-      <g mask="url(#wp-m)">
-        <path d="M128 8 128 128 8 128Z" fill="url(#wp-a)"/>
-        <path d="M128 8 248 128 128 128Z" fill="url(#wp-b)"/>
-        <path d="M8 128 128 128 128 248Z" fill="url(#wp-c)"/>
-        <path d="M248 128 128 128 128 248Z" fill="url(#wp-d)"/>
-      </g>
-    </symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-ticket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></g></symbol>
-    <symbol id="i-route-plane" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(45 12 12)"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></g></g></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></g></symbol>
-    <symbol id="i-power" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></g></symbol>
-    <symbol id="i-headset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></g></symbol>
-    <symbol id="i-takeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z"/></g></symbol>
-    <symbol id="i-log-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></g></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18l14-9Z"/></g></symbol>
-    <linearGradient id="fade-r"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="fade-l"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/></linearGradient>
-    <mask id="west" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="120"><rect width="400" height="120" fill="url(#fade-r)"/></mask>
-    <mask id="east" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="120"><rect width="400" height="120" fill="url(#fade-l)"/></mask>
-    <symbol id="a320" viewBox="-191.8 -81.5 383.6 130.3"><path fill="currentColor" d="M187.8 5.5L186.8 7.8L185.8 9.9L184.5 11.4L183.2 12.4L181.8 13.2L180.3 14.1L178.8 14.7L177.3 15.3L175.8 15.9L174.2 16.4L172.6 16.9L171 17.4L169.4 17.8L167.8 18.2L166.2 18.5L164.6 18.7L163.1 19L161.5 19.2L159.9 19.4L158.3 19.6L156.7 19.8L155.1 20L153.4 20.1L151.8 20.2L150.3 20.3L148.9 20.4L147.4 20.5L145.9 20.6L144.4 20.6L142.9 20.7L141.2 20.7L139.6 20.7L137.9 20.7L136.2 20.7L134.5 20.7L132.8 20.7L131.1 20.7L129.5 20.7L127.8 20.7L126.2 20.7L124.5 20.7L122.9 20.7L100.4 20.7L77.9 20.7L55.5 20.7L33 20.7L10.5 20.7L-11.9 20.7L-34.4 20.7L-56.8 20.7L-59.2 20.6L-61.5 20.4L-63.9 20.2L-66.2 19.8L-68.5 19.5L-70.9 19.1L-73.2 18.7L-75.5 18.3L-77.9 18L-80.2 17.6L-82.6 17.2L-84.9 16.8L-87.2 16.4L-89.6 16L-91.9 15.5L-94.3 15.1L-96.4 14.7L-98.6 14.3L-100.9 13.8L-103 13.4L-105.2 12.9L-107.5 12.5L-109.7 12L-111.8 11.6L-112.9 11.3L-115.2 10.9L-117.4 10.4L-119.7 9.9L-121.9 9.4L-124.1 8.9L-126.4 8.4L-128.6 7.9L-130.9 7.4L-131.8 7.2L-134 6.7L-136.3 6.2L-138.5 5.7L-140.8 5.1L-143.1 4.6L-145.3 4.1L-147.6 3.5L-149.9 3L-150.4 2.8L-152.8 2.3L-155 1.7L-157.3 1.2L-159.7 0.6L-162 0L-164.3 -0.5L-166.5 -1.1L-168.9 -1.7L-171.2 -2.3L-173.6 -2.9L-176 -3.5L-178.4 -4.1L-180.7 -4.8L-183.1 -5.4L-185.5 -6L-187.8 -6.6L-187.8 -11.8L-185.5 -12.2L-183.1 -12.6L-180.7 -13L-178.4 -13.5L-176 -13.9L-173.6 -14.3L-171.2 -14.7L-168.9 -15L-166.5 -15.4L-164.3 -15.7L-162 -16.1L-159.7 -16.4L-157.3 -16.7L-155 -17L-152.8 -17.3L-150.4 -17.6L-149.9 -17.7L-147.6 -18L-145.3 -18.2L-143.1 -18.5L-140.8 -18.7L-138.5 -18.9L-136.3 -19.2L-134 -19.4L-131.8 -19.6L-130.9 -19.7L-128.6 -19.8L-126.4 -20L-124.1 -20.1L-121.9 -20.3L-119.7 -20.4L-117.4 -20.5L-115.2 -20.6L-112.9 -20.7L-111.8 -20.7L-109.7 -20.7L-107.5 -20.7L-105.2 -20.7L-103 -20.7L-100.9 -20.7L-98.6 -20.7L-96.4 -20.7L-94.3 -20.7L-91.9 -20.7L-89.6 -20.7L-87.2 -20.7L-84.9 -20.7L-82.6 -20.7L-80.2 -20.7L-77.9 -20.7L-75.5 -20.7L-73.2 -20.7L-70.9 -20.7L-68.5 -20.7L-66.2 -20.7L-63.9 -20.7L-61.5 -20.7L-59.2 -20.7L-56.8 -20.7L-34.4 -20.7L-11.9 -20.7L10.5 -20.7L33 -20.7L55.5 -20.7L77.9 -20.7L100.4 -20.7L122.9 -20.7L124.5 -20.7L126.2 -20.7L127.8 -20.6L129.5 -20.6L131.1 -20.5L132.8 -20.5L134.5 -20.3L136.2 -20.2L137.9 -20.1L139.6 -19.9L141.2 -19.7L142.9 -19.4L144.4 -19.2L145.9 -19L147.4 -18.8L148.9 -18.5L150.3 -18.2L151.8 -17.8L153.4 -17.3L155.1 -16.8L156.7 -16.2L158.3 -15.6L159.9 -14.9L161.5 -14.3L163.1 -13.5L164.6 -12.8L166.2 -12L167.8 -11.3L169.4 -10.5L171 -9.8L172.6 -9L174.2 -8.2L175.8 -7.4L177.3 -6.6L178.8 -5.7L180.3 -4.8L181.8 -3.7L183.2 -2.7L184.5 -1.6L185.8 0.2L186.8 2.7L187.8 5.5ZM-4.1 16.2L14.5 13.8L39.3 12.3L57.9 16.2L33.8 21.9L22.5 24.1L7.5 23.2L-3.7 21.9ZM-14.6 26.3L-3.7 21.9L7.5 20.6L22.5 19.7L33.8 21.9L15.1 26.3L6.2 27.9L-5.7 27.3ZM-25.4 30.8L-14.6 26.3L-5.7 25.4L6.2 24.8L15.1 26.3L-3.7 30.8L-10.2 31.8L-18.9 31.4ZM-34.7 34.6L-25.4 30.8L-18.9 30.1L-10.2 29.7L-3.7 30.8L-19.7 34.6L-24.2 35.2L-30.2 35ZM-4.1 9.2L-3.7 -4.7L7.5 -6L22.5 -6.9L33.8 -4.7L57.9 9.2L39.3 13.2L14.5 11.6ZM-14.6 -15.6L-5.7 -16.5L6.2 -17.1L15.1 -15.6L33.8 -4.7L22.5 -2.6L7.5 -3.4L-3.7 -4.7ZM-25.4 -26.4L-18.9 -27L-10.2 -27.5L-3.7 -26.4L15.1 -15.6L6.2 -14L-5.7 -14.6L-14.6 -15.6ZM-34.7 -35.7L-30.2 -36.1L-24.2 -36.4L-19.7 -35.7L-3.7 -26.4L-10.2 -25.4L-18.9 -25.8L-25.4 -26.4ZM-35 33.2L-31.7 33L-27.3 32.9L-23.9 33.2L-19.7 34.6L-24.2 34.9L-30.2 34.8L-34.7 34.6ZM-35.4 30.7L-33.5 30.5L-30.8 30.4L-28.9 30.7L-23.9 33.2L-27.3 33.5L-31.7 33.4L-35 33.2ZM-35.8 27.7L-35.2 27.5L-34.4 27.3L-33.8 27.7L-28.9 30.7L-30.8 31L-33.5 30.9L-35.4 30.7ZM-35 -37.4L-31.7 -37.7L-27.3 -37.9L-23.9 -37.4L-19.7 -35.7L-24.2 -35.2L-30.2 -35.4L-34.7 -35.7ZM-35.4 -40.2L-33.5 -40.5L-30.8 -40.7L-28.9 -40.2L-23.9 -37.4L-27.3 -36.9L-31.7 -37.1L-35 -37.4ZM-35.8 -43.5L-35.2 -43.8L-34.4 -44L-28.9 -40.2L-30.8 -39.7L-33.5 -39.9L-35.4 -40.2ZM-34.7 34.6L-30.2 34.4L-24.2 34.2L-19.7 34.6L-22.8 35.9L-26.2 36.3L-30.6 36.1L-33.9 35.9ZM-33.9 35.9L-30.6 35.7L-26.2 35.6L-22.8 35.9L-26.5 38.2L-28.4 38.5L-31 38.4L-33 38.2ZM-33 38.2L-31 38L-28.4 37.9L-26.5 38.2L-30.1 40.8L-30.7 41.1L-31.5 41L-32.1 40.8ZM-34.7 -35.7L-30.2 -36L-24.2 -36.2L-19.7 -35.7L-22.8 -34.6L-26.2 -34.1L-30.6 -34.3L-33.9 -34.6ZM-33.9 -34.6L-30.6 -34.9L-26.2 -35.1L-22.8 -34.6L-26.5 -32.6L-28.4 -32.1L-31 -32.3L-33 -32.6ZM-33 -32.6L-31 -32.9L-28.4 -33.1L-26.5 -32.6L-30.7 -29.7L-31.5 -29.9L-32.1 -30.2ZM74.4 27.7L73.4 37.6L72.5 44L70.8 44.4L69.1 44.6L67.4 44.7L65.7 44.8L64 44.8L62.2 44.8L60.7 44.8L59.1 44.8L57.5 44.8L55.9 44.7L54.3 44.6L52.7 44.5L51.3 44.3L49.8 43.9L48.4 43.6L47 43.2L45.5 42.8L45.5 23.7L47 23.4L48.4 23L49.8 22.7L51.3 22.4L52.7 22.2L54.3 22L55.9 21.9L57.5 21.9L59.1 21.9L60.7 21.8L62.2 21.8L64 21.8L65.7 21.9L67.4 21.9L69.1 22L70.8 22.1L72.5 22.3L73.4 22.7L74.4 22.6ZM74.4 3.7L73.4 13.7L72.5 20.1L70.8 20.5L69.1 20.7L67.4 20.8L65.7 20.9L64 20.9L62.2 20.9L60.7 20.9L59.1 20.9L57.5 20.9L55.9 20.8L54.3 20.7L52.7 20.6L51.3 20.4L49.8 20L48.4 19.6L47 19.2L45.5 18.9L45.5 -0.2L47 -0.5L48.4 -0.9L49.8 -1.2L51.3 -1.5L52.7 -1.7L54.3 -1.9L55.9 -2L57.5 -2L59.1 -2.1L60.7 -2.1L62.2 -2.1L64 -2.1L65.7 -2L67.4 -2L69.1 -1.9L70.8 -1.8L72.5 -1.6L73.4 -1.2L74.4 -1.3ZM46.5 39.3L44.8 39L43 38.7L41.3 38.4L39.5 38.1L37.8 37.7L36 37.4L34.3 37.1L32.5 36.8L32.5 29.9L34.3 29.6L36 29.3L37.8 28.9L39.5 28.6L41.3 28.3L43 28L44.8 27.7L46.5 27.4ZM46.5 15.4L44.8 15.1L43 14.8L41.3 14.5L39.5 14.1L37.8 13.8L36 13.5L34.3 13.2L32.5 12.9L32.5 6L34.3 5.7L36 5.4L37.8 5L39.5 4.7L41.3 4.4L43 4.1L44.8 3.8L46.5 3.5ZM33 35.3L31.3 34.7L29.6 34.1L27.9 33.5L27.9 33.2L29.6 32.6L31.3 32L33 31.4ZM33 11.4L31.3 10.8L29.6 10.2L27.9 9.5L27.9 9.3L29.6 8.7L31.3 8.1L33 7.5ZM45.5 24.3L31.6 30.5L12.6 22.1L36.1 20.1L65.7 22.7ZM45.5 0.4L31.6 6.6L12.6 -1.8L36.1 -3.8L65.7 -1.3ZM75.9 21.6L73.9 22.1L72 22.6L70.1 23.1L68.2 23.6L66.3 24.1L64.3 24.6L62.4 25L60.5 25.3L58.7 25.6L57 25.8L55.2 25.9L53.4 26.1L51.7 26.1L49.9 26.2L48.1 26.2L46.4 26.2L39.4 26.2L32.5 26.2L25.6 26.2L18.6 26.2L11.7 26.2L4.8 26.2L-2.2 26.2L-9.1 26.2L-11.3 26.2L-13.5 26.2L-15.7 26L-18 25.9L-20.2 25.7L-22.4 25.5L-24.6 25.2L-26.8 24.9L-28.7 24.5L-30.6 24.2L-32.6 23.8L-34.5 23.3L-36.4 22.9L-38.3 22.4L-40.2 22L-42.1 21.7L-42.1 14.6L-40.2 14.1L-38.3 13.7L-36.4 13.2L-34.5 12.6L-32.6 12.1L-30.6 11.6L-28.7 11.2L-26.8 10.8L-24.6 10.4L-22.4 10L-20.2 9.7L-18 9.4L-15.7 9.2L-13.5 9L-11.3 8.9L-9.1 8.8L-2.2 8.8L4.8 8.8L11.7 8.8L18.6 8.8L25.6 8.8L32.5 8.8L39.4 8.8L46.4 8.8L48.1 8.8L49.9 8.9L51.7 9L53.4 9.1L55.2 9.2L57 9.4L58.7 9.6L60.5 9.8L62.4 10.1L64.3 10.4L66.3 10.8L68.2 11.2L70.1 11.6L72 12L73.9 12.4L75.9 12.8ZM12.4 24.9L10.8 25.4L9.3 26L7.7 26.5L6.2 26.9L4.6 27.1L3.1 27.2L1.5 27.2L0 27.2L-1.5 27.2L-3 27.1L-4.5 27L-6 26.8L-7.5 26.5L-9.1 26L-10.8 25.5L-12.5 24.9L-12.5 24.5L-10.8 23.9L-9.1 23.3L-7.5 22.9L-6 22.6L-4.5 22.4L-3 22.2L-1.5 22.1L0 22.1L1.5 22.1L3.1 22.2L4.6 22.3L6.2 22.5L7.7 22.9L9.3 23.4L10.8 23.9L12.4 24.5ZM12.4 -2.6L10.8 -2L9.3 -1.5L7.7 -1L6.2 -0.6L4.6 -0.4L3.1 -0.2L1.5 -0.2L0 -0.2L-1.5 -0.2L-3 -0.3L-4.5 -0.5L-6 -0.7L-7.5 -1L-9.1 -1.4L-10.8 -2L-12.5 -2.6L-12.5 -3L-10.8 -3.5L-9.1 -4.1L-7.5 -4.6L-6 -4.8L-4.5 -5.1L-3 -5.2L-1.5 -5.3L0 -5.3L1.5 -5.3L3.1 -5.3L4.6 -5.2L6.2 -4.9L7.7 -4.6L9.3 -4.1L10.8 -3.5L12.4 -3ZM-0.9 28.5L-2.6 29L-4.3 29.6L-5.9 30L-7.6 30.3L-9.2 30.3L-10.9 30.3L-12.4 30.3L-13.9 30.2L-15.4 30L-16.9 29.7L-18.2 29.4L-19.6 28.9L-20.9 28.5L-20.9 28.1L-19.6 27.6L-18.2 27.2L-16.9 26.8L-15.4 26.6L-13.9 26.4L-12.4 26.3L-10.9 26.2L-9.2 26.2L-7.6 26.3L-5.9 26.5L-4.3 27L-2.6 27.5L-0.9 28.1ZM-0.9 -13.1L-2.6 -12.5L-4.3 -12L-5.9 -11.5L-7.6 -11.3L-9.2 -11.2L-10.9 -11.2L-12.4 -11.3L-13.9 -11.4L-15.4 -11.6L-16.9 -11.9L-18.2 -12.2L-19.6 -12.7L-20.9 -13.1L-20.9 -13.5L-19.6 -13.9L-18.2 -14.4L-16.9 -14.7L-15.4 -15L-13.9 -15.2L-12.4 -15.3L-10.9 -15.4L-9.2 -15.4L-7.6 -15.3L-5.9 -15.1L-4.3 -14.6L-2.6 -14.1L-0.9 -13.5ZM-14.2 32.1L-15.5 32.5L-16.8 32.9L-18 33.2L-19.3 33.4L-20.5 33.4L-21.8 33.4L-23.3 33.4L-24.8 33.2L-26.3 33L-27.8 32.6L-29.3 32.1L-29.3 31.7L-27.8 31.2L-26.3 30.8L-24.8 30.5L-23.3 30.4L-21.8 30.3L-20.5 30.3L-19.3 30.4L-18 30.6L-16.8 30.9L-15.5 31.3L-14.2 31.7ZM-14.2 -23.6L-15.5 -23.2L-16.8 -22.8L-18 -22.5L-19.3 -22.4L-20.5 -22.3L-21.8 -22.3L-23.3 -22.3L-24.8 -22.5L-26.3 -22.7L-27.8 -23.2L-29.3 -23.6L-29.3 -24L-27.8 -24.5L-26.3 -24.9L-24.8 -25.2L-23.3 -25.3L-21.8 -25.4L-20.5 -25.4L-19.3 -25.3L-18 -25.2L-16.8 -24.9L-15.5 -24.4L-14.2 -24ZM-178.1 -77.3L-172.9 -77.4L-165.9 -77.5L-160.6 -77.3L-105.9 -15.7L-124.1 -15.2L-148.6 -15.4L-166.8 -15.7ZM-177.9 -0.3L-169.2 -6.3L-157.2 -7.4L-141.1 -8.1L-129.1 -6.3L-164.9 -0.3L-168.8 0.3L-174 0.1ZM-177.9 -26.1L-174 -26.5L-168.8 -26.7L-164.9 -26.1L-129.1 -8.4L-141.1 -6.6L-157.2 -7.3L-169.2 -8.4ZM138.2 33.6L136.2 33.6L136.2 17.2L138.2 17.2ZM132.5 33.6L132.8 32.1L133.6 30.7L134.8 29.7L136.3 29.1L138 29.1L139.5 29.7L140.7 30.7L141.5 32.1L141.8 33.6L141.5 35.2L140.7 36.5L139.5 37.5L138 38.1L136.3 38.1L134.8 37.5L133.6 36.5L132.8 35.2ZM12.3 40.4L9.1 40.4L9.1 25.1L12.3 25.1ZM12.3 24.6L9.1 24.6L9.1 9.3L12.3 9.3ZM5 40.4L5.3 38.4L6.3 36.7L7.9 35.5L9.7 34.8L11.8 34.8L13.6 35.5L15.2 36.7L16.2 38.4L16.5 40.4L16.2 42.3L15.2 44L13.6 45.3L11.8 46L9.7 46L7.9 45.3L6.3 44L5.3 42.3ZM5 24.6L5.3 22.6L6.3 20.9L7.9 19.7L9.7 19L11.8 19L13.6 19.7L15.2 20.9L16.2 22.6L16.5 24.6L16.2 26.5L15.2 28.2L13.6 29.5L11.8 30.2L9.7 30.2L7.9 29.5L6.3 28.2L5.3 26.5Z"/></symbol>
-  </defs>
-</svg>
-<a class="skip" href="#main">Skip to the page</a>
+<a class="skip" href="#press">Skip to the app</a>
 
-<header class="wrap top">
-  <a class="brand" href="#main"><svg aria-hidden="true"><use href="#wp-mark"/></svg>wayPoint EFB</a>
-  <a class="top__to" href="https://github.com/crackbrain-ed/waypoint-efb">Source on GitHub</a>
-</header>
+<div class="bar" id="bar">
+  <a class="bar-name" href="#top"><img src="img/mark.svg" width="24" height="24" alt=""><span>wayPoint EFB</span></a>
+  <div class="route" aria-hidden="true"><b>LBSF</b><span class="track"><i class="flown"></i><svg class="craft" viewBox="0 0 44 16" width="44" height="16"><path d="M2 1h4l6 6h9L16 2h3l9 5h9c4 0 6 1.500 6 3s-3 2.500-6 2.500H27L18 16h-3l4-4H9C5 12 2 10 1 8h3z"/></svg></span><b>EHAM</b><span class="clock" id="clock">16:53Z</span></div>
+  <a class="get small" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download</a>
+</div>
 
-<main id="main">
+<main>
+<section class="cover" id="top" data-clock="16:53">
+  <div class="sky" id="cover"><noscript><img src="img/cover-still.webp" alt="Drawing: an airliner with a blue tail taxiing on a wet taxiway at sunset"></noscript></div>
+  <div class="words">
+    <h1><img src="img/mark.svg" width="44" height="44" alt="">wayPoint EFB is a free app for Microsoft Flight Simulator 2024</h1>
+    <div class="under"><p class="does">An electronic flight bag for your PC, your phone and the sim’s own tablet. One press books on vAMSYS, makes the SimBrief plan, files it on VATSIM, starts your apps and MSFS and connects vPilot. You choose the steps in Flows, and notifications call you when it needs you. Booking works with <b>vAMSYS airlines only</b>. The rest works for everyone, on VATSIM or offline.</p>
+    <a class="get" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download for Windows <small>Free, for Windows 10 or 11</small></a></div>
+  </div>
+  <img class="taxi" src="img/taxi.webp" width="384" height="196" alt="wayPoint while you taxi: Runway 27, wind 4 kt from the right. Taxi to runway 27.">
+</section>
 
-  <div class="first">
-    <div class="wrap">
-      <div class="first__head">
-        <h1>One button gets your sim flight ready.</h1>
-        <div>
-          <p class="first__lead">wayPoint is a free Windows program for Microsoft Flight Simulator 2024. You pick a flight and press Dispatch. It books, plans and files the flight, starts your apps and connects you to VATSIM. Then it watches the flight with you until you park.</p>
-          <p class="first__lead">Fly offline? It works too. You need no airline and no VATSIM.</p>
-          <div class="first__get">
-            <a class="btn" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download Setup.exe</a>
-            <p class="first__ver">Free and open source<br><a data-version="1.0.15" href="https://github.com/crackbrain-ed/waypoint-efb/releases/tag/v1.0.15">Version 1.0.15</a>, <time datetime="2026-12-27">27 December 2026</time></p>
-            <p class="first__new">New: not yet proven on a whole real flight. Booking on vAMSYS is at your own risk.</p>
-          </div>
-        </div>
-      </div>
-      <iframe class="film" src="film.html" title="Two Thursdays, a film about wayPoint, 1 min 34 s, starts without sound" allow="autoplay; fullscreen"></iframe>
+<section class="press" id="press" data-clock="16:12">
+  <div class="scene" id="desk"></div>
+  <div class="intro">
+    <h2>One press</h2>
+    <p>One press books the flight, plans it, files it, starts your programs in order and connects vPilot. Here it is 16:12Z, before this taxi. XMP123 with Example Air is an example.</p>
+  </div>
+  <div class="screen" id="screen" data-step="0">
+    <picture class="shot"><source media="(min-width:1040px)" srcset="img/ready-w.webp" width="2000" height="1170"><img src="img/ready-p.webp" width="1170" height="1734" alt="wayPoint, 16:12Z. LBSF to EHAM. Ready. Example Air, flight XMP123, an A320, off blocks 16:45Z, on VATSIM. Steps to come: Book, Plan, File, Start, Connect."></picture>
+    <picture class="shot"><source media="(min-width:1040px)" data-srcset="img/check-w.webp" width="2000" height="1170"><img data-src="img/check-p.webp" width="1170" height="1734" alt="wayPoint, 16:16Z. Booking. Your turn: vAMSYS asks for a security check. Press Do the security check: wayPoint goes on by itself after that."></picture>
+    <picture class="shot"><source media="(min-width:1040px)" data-srcset="img/planning-w.webp" width="2000" height="1170"><img data-src="img/planning-p.webp" width="1170" height="1734" alt="wayPoint, 16:16Z. Planning. Booked. wayPoint picks up the plan. Nothing to press."></picture>
+    <picture class="shot"><source media="(min-width:1040px)" data-srcset="img/starting-w.webp" width="2000" height="1170"><img data-src="img/starting-p.webp" width="1170" height="1734" alt="wayPoint, 16:21Z. Starting, apps 2 of 4. Active Sky and MSFS 2024 are running, vPilot is starting, Pegasus comes next."></picture>
+    <picture class="shot"><source media="(min-width:1040px)" data-srcset="img/stand-w.webp" width="2000" height="1170"><img data-src="img/stand-p.webp" width="1170" height="1734" alt="wayPoint, 16:26Z, on VATSIM. Off blocks in 19 min. Boarding and refuelling. Nothing for you now."></picture>
+    <button class="hot dispatch" type="button" hidden>Dispatch</button>
+    <button class="hot check" type="button" hidden>Do the security check</button>
+    <p class="pressit" aria-hidden="true"><span>Press it</span><svg viewBox="0 0 66 150" width="66" height="150"><g><path d="M4 12C34 6 48 34 46 142"/><path d="M33 128L46 143L59 128"/></g><g class="lit"><path d="M4 12C34 6 48 34 46 142"/><path d="M33 128L46 143L59 128"/></g></svg></p>
+  </div>
+  <div class="said">
+    <div class="line" id="said" aria-live="polite"><p class="pilot">The flight is chosen. Nothing is booked yet.</p><p class="plain js-only">Press Dispatch on the screen.</p></div>
+    <button class="next" id="next" type="button" hidden>Next</button>
+    <ol class="steps" id="steps" hidden>
+      <li><button type="button"><time>16:12</time> Ready</button></li><li><button type="button"><time>16:16</time> Booking</button></li><li><button type="button"><time>16:16</time> Planning</button></li><li><button type="button"><time>16:21</time> Starting</button></li><li><button type="button"><time>16:26</time> Stand</button></li>
+    </ol>
+  </div>
+</section>
+
+<section class="flows" id="flows" data-clock="16:26">
+  <div class="scene" id="table"></div>
+  <div class="tablet" id="tablet"><div class="glass" id="glass"><picture class="js-only"><source media="(min-width:1300px)" data-srcset="img/flows/w11111.webp" width="1544" height="1532"><img id="flowpage" data-src="img/flows/p11111.webp" width="1122" height="1302" alt="Flows in wayPoint. wayPoint does 6 of 6 steps: Book the flight, Make the plan, File the plan, Start your apps, Connect to the network, Send the report. You only press Dispatch."></picture><noscript><picture><source media="(min-width:1300px)" srcset="img/flows/w11111.webp" width="1544" height="1532"><img loading="lazy" src="img/flows/p11111.webp" width="1122" height="1302" alt="Flows in wayPoint. wayPoint does 6 of 6 steps: Book the flight, Make the plan, File the plan, Start your apps, Connect to the network, Send the report. You only press Dispatch."></picture></noscript></div></div>
+  <div class="paper" id="paper">
+    <h2>Flows</h2>
+    <p>You choose which steps wayPoint does and which stay yours, for each kind of flight.</p>
+    <p class="try" id="flowsaid" aria-live="polite" hidden>The switches work. Try one.</p>
+  </div>
+</section>
+
+<section class="notes" id="notes" data-clock="16:26">
+  <div class="scene" id="window"></div>
+  <div class="wall">
+    <h2>Notifications</h2>
+    <p>Windows tells you when wayPoint needs you, before it acts by itself, when a controller writes and when the flight is done. Each kind has a switch. The cards show the PC’s clock, here Sofia time.</p>
+  </div>
+  <div class="monitor" id="monitor"><div class="cards"><noscript class="late">
+    <img class="needs" src="img/card-needs.webp" width="1062" height="402" alt="Notification, 19:17: wayPoint needs you. Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows.">
+    <img class="connect" src="img/card-connect.webp" width="1062" height="414" alt="Notification, 19:25: Connecting vPilot in 10 s. XMP123 goes on VATSIM unless you stop it. Buttons: Stop, Open wayPoint.">
+    <img class="tod" src="img/card-tod.webp" width="1062" height="402" alt="Notification, 21:57: Top of descent in 10 min. You are away and off VATSIM. Press I’m back in wayPoint when you return.">
+    <img class="atc" src="img/card-atc.webp" width="1062" height="342" alt="Notification, 22:09: EHAA_ALL_CTR on 134.375. XMP123, contact me on 134.375 please.">
+    <img class="done" src="img/card-done.webp" width="1062" height="402" alt="Notification, 22:48: Flight done, XMP123. Report sent through Pegasus. Landing 150 ft/min, air time 2 h 37 min.">
+  </noscript></div></div>
+</section>
+
+<section class="reel" id="film" data-clock="16:57">
+  <div class="frame" id="takeoff" data-film=""><noscript><img src="img/takeoff-still.webp" alt="Drawing: seen from behind, a white airliner with a blue tail climbs away from a wet runway at sunset"></noscript></div>
+  <p class="when">16:57Z, take-off from Sofia, runway 27</p>
+</section>
+
+<section class="sim" id="sim" data-clock="17:36">
+  <div class="cabin" id="cabin"><noscript><img src="img/tablet-still.webp" alt="Drawing: a tablet at the side window of an airliner’s cockpit at dusk"></noscript>
+    <picture class="onglass"><source media="(min-width:1420px)" srcset="img/sim-w.webp" width="1440" height="842"><img loading="lazy" src="img/sim-p.webp" width="768" height="448" alt="wayPoint as the sim’s tablet shows it, 17:36Z. 752 NM to go. Severe turbulence near BABIT in about 5 min."></picture></div>
+  <div class="within">
+    <h2>Inside MSFS 2024</h2>
+    <p>wayPoint is an app in the sim’s own tablet and a panel in its toolbar, so you stay in the cockpit.</p>
+    <p>“Add to the tablet” in Settings puts both in. “Remove” takes them out. Do it while MSFS is closed.</p>
+  </div>
+</section>
+
+<section class="away" id="away" data-clock="19:00">
+  <div class="seat" id="seat"><noscript><img src="img/seat-still.webp" alt="Drawing: an airliner's cockpit at last light, the captain's seat is empty"></noscript></div>
+  <div class="tale">
+    <h2>Step away</h2>
+    <p>Leave the desk in cruise. Step away takes you off VATSIM and says when to be back. “I’m back” connects you again with the same callsign.</p>
+    <p>Before the top of descent, and before the next controller, Windows shows a notification on the PC. The phone does not ring.</p>
+    <p>Before you go you see who is likely on frequency next, and thunderstorms and turbulence ahead.</p>
+  </div>
+  <div class="phone" id="phone">
+    <img class="shot" loading="lazy" src="img/away-p.webp" width="1170" height="2532" alt="wayPoint on the phone, 19:00Z. Away. Be back in about 7 min. Top of descent about 19:07Z. You are away. wayPoint watches the flight and calls you.">
+    <img class="shot off" data-src="img/back-p.webp" width="1170" height="2532" alt="wayPoint on the phone, 19:05Z, on VATSIM. 140 NM to go. Amsterdam Radar, 134.375, likely in 3 min.">
+    <button class="hot back" type="button" hidden>I’m back</button>
+    <button class="hot again" type="button" hidden>Step away</button>
+  </div>
+  <p class="sr" id="backsaid" aria-live="polite"></p>
+</section>
+
+<section class="calling" id="call" data-clock="19:10">
+  <div class="lake" id="lake"><noscript><img src="img/call-still.webp" alt="Drawing: a white airliner with a blue tail over flat land with town lights, after sunset"></noscript></div>
+  <p class="freq">134.375</p>
+  <h2>When a controller writes</h2>
+  <div class="foot">
+    <picture class="turn"><source media="(min-width:1240px)" srcset="img/call-w.webp" width="1856" height="956"><img loading="lazy" src="img/call-p.webp" width="1170" height="930" alt="wayPoint, 19:10Z. Contact on 134.375. Your turn: Amsterdam Radar wants to talk to you. XMP123, contact me on 134.375 please. On the line ahead: Schiphol Approach, 121.205, likely. Schiphol Tower, 118.280, likely. Landing 19:34Z, on blocks 19:47Z."></picture>
+    <div class="caption"><p>The frequency becomes the biggest thing on the page, and Windows shows a notification on the PC. wayPoint does not hear voice and never answers for you.</p>
+    <p>You also see who is likely next. Here Schiphol Approach and Tower are already on the line.</p></div>
+  </div>
+</section>
+
+<section class="touch" id="landing" data-clock="19:34">
+  <div class="runway" id="runway"><noscript><img src="img/touchdown-still.webp" alt="Drawing: a white airliner with a blue tail touches down at night in the rain"></noscript></div>
+  <h2>Your landing</h2>
+  <picture class="figures lead"><source media="(min-width:1040px)" srcset="img/landing-w.webp" width="730" height="262"><img loading="lazy" src="img/landing-p.webp" width="1170" height="330" alt="wayPoint after the landing: good. 1.21 G, 150 ft/min."></picture>
+  <div class="after">
+    <p>While you still roll you see the G, the landing rate in feet per minute and one word: soft, good, firm or hard.</p>
+    <p>The debrief says what went well and one thing to try. After this flight: “Slow a little earlier, before the glide path.” </p>
+    <p class="more"><button class="next" id="landagain" type="button" hidden>Land again</button></p>
+  </div>
+</section>
+
+<section class="parked" id="blocks" data-clock="19:47">
+  <div class="stand" id="stand"><noscript><img src="img/blocks-still.webp" alt="Drawing: the airliner on its stand at night, stairs at the door, wet apron"></noscript></div>
+  <h2>On blocks</h2>
+  <p>wayPoint completes the flight in Pegasus, sends the report in your name and goes off VATSIM. It counts down 10 seconds before each press there; “Leave it to me” stops it. Close MSFS and the other programs close too, unless you press “Keep them open”.</p>
+  <button class="next" id="parkagain" type="button" hidden>Park again</button>
+  <img class="figures sent" loading="lazy" src="img/sent.webp" width="412" height="362" alt="wayPoint: landing 19:34Z, on blocks 19:47Z. Report sent. Off VATSIM.">
+</section>
+
+<section class="tens" id="approaches" data-clock="19:55">
+  <h2>Your last ten approaches</h2>
+  <p>The logbook lays them over each other: height against a 3 degree path, and speed above your own touchdown speed. The white line is this flight. Where the lines meet early, you were settled early.</p>
+  <picture><source media="(min-width:1240px)" srcset="img/approaches-w.webp" width="2500" height="940"><source media="(min-width:940px)" srcset="img/approaches-m.webp" width="1740" height="1180"><img loading="lazy" src="img/approaches-p.webp" width="1170" height="1230" alt="Two charts from 10 NM to the runway. Height against a 3 degree path: tonight about 50 ft above at 1,000 ft. Speed above your own touchdown speed: tonight settled by 3.5 NM, usually by 5.3 NM."></picture>
+</section>
+
+<section class="rest" id="more" data-clock="19:55">
+  <h2>Also in the app</h2>
+  <div class="item line"><div><h3>The whole flight on one line</h3><p>Turbulence, controllers, top of descent and landing stand where you meet them.</p></div><picture><source media="(min-width:1240px)" srcset="img/line-w.webp" width="1800" height="330"><img loading="lazy" src="img/line-p.webp" width="1062" height="498" alt="The line of the flight at 17:36Z: turbulence close ahead, then top of descent 19:07Z and landing 19:34Z."></picture></div>
+  <div class="item"><h3>What to do now</h3><p>Runway, squawk, frequency, altimeter, each in time.</p><picture><source media="(min-width:720px)" srcset="img/now.webp" width="1086" height="879"><img loading="lazy" src="img/now-p.webp" width="1086" height="306" alt="wayPoint, 17:02Z: 12,600 ft. Set standard. You are above the transition level."></picture></div>
+  <div class="item skies"><h3>Weather ahead</h3><p>Your destination in plain words, and thunderstorms on the way.</p><img loading="lazy" src="img/weather.webp" width="1062" height="384" alt="EHAM, light rain, 200 degrees 11 kt, QNH 1014."></div>
+  <div class="item log"><h3>Logbook</h3><p>Every flight with its landing, its debrief and one thing to try.</p><img loading="lazy" src="img/log.webp" width="1062" height="459" alt="Last flight: 1.21 G, a good landing."></div>
+  <div class="item"><h3>Phone and tablet</h3><p>The same pages on your Wi-Fi. Scan a code and set a PIN.</p></div>
+</section>
+
+<section class="end" id="get" data-clock="19:55">
+  <div class="scene" id="night"></div>
+  <div class="facts" id="facts">
+    <div class="take">
+      <h2>Get it</h2>
+      <a class="get" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download for Windows</a>
+      <p>wayPointEFB-win-Setup.exe, for Windows 10 or 11, x64. It updates when you say so, never during a flight.</p>
+      <p>There is also a <a href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Portable.zip">portable zip</a>. It never updates itself: it tells you there is a new version and opens the download page.</p>
+      <p class="fine">vAMSYS’s rules ban unauthorised automated access, and wayPoint has no approval from vAMSYS, so your account could be affected. Booking and sending the report are on at first; you can switch both off in Flows. wayPoint is not connected with vAMSYS, VATSIM, SimBrief or Microsoft.</p>
+    </div>
+    <div class="know">
+      <p><b>Windows will warn you.</b> The file is not signed, so Windows may say “Windows protected your PC”. Choose More info, then Run anyway. It needs no administrator rights.</p>
+      <p><b>What you need.</b> MSFS 2024. For the rest only what you use: a SimBrief ID, a VATSIM ID, your airline’s vAMSYS address, vPilot, Pegasus.</p>
+      <p><b>What it leaves alone.</b> It never writes into the aircraft or the running sim. The version for the sim’s tablet goes into your Community folder, only when you press for it.</p>
+      <p><b>What it knows about you.</b> No account, no tracking; nothing about you is sent to us. Logbook and settings stay on your PC. You sign in on the sites’ own pages; wayPoint never sees a password.</p>
+      <p><b>To remove it.</b> If you added it to the sim’s tablet, first press Remove in wayPoint’s Settings, with MSFS closed. Then Windows Settings, Apps, Installed apps, wayPoint EFB, Uninstall. Your logbook and settings stay, and so does wayPoint’s plugin in vPilot’s folder. To remove them too, do this before you uninstall: press “Erase everything” in wayPoint’s Settings, and switch off “Connect to the network” in Flows for the plugin.</p>
+      <p><b>Who makes it.</b> One simmer, who flies with it. Open source under the MIT licence, <a href="https://github.com/crackbrain-ed/waypoint-efb">on GitHub</a>.</p>
+      <p>The scenes on this page are drawn. Every page of wayPoint you can read here is a picture of the real app.</p>
     </div>
   </div>
-
-  <section aria-labelledby="h-why">
-    <div class="wrap">
-      <h2 id="h-why">What you do for one flight</h2>
-      <div class="picks why__top" hidden>
-        <fieldset><legend>How do you fly?</legend><div class="picks__row"><label><input type="radio" name="kind" value="offline"><span>Offline</span></label><label><input type="radio" name="kind" value="vatsim"><span>On VATSIM</span></label><label><input type="radio" name="kind" value="airline" checked><span>For an airline</span></label></div></fieldset>
-        <div role="group" aria-label="Show the flight"><p>Show it</p><div class="why__pick"><button type="button" aria-pressed="false">By hand</button><button type="button" aria-pressed="true">With wayPoint</button></div></div>
-      </div>
-      <div class="why">
-        <svg class="why__line" aria-hidden="true"><path/><path/></svg>
-        <div>
-          <h3>By hand</h3>
-          <ol class="why__hand">
-            <li data-for="airline"><span>Book it on vAMSYS</span></li>
-            <li><span>Plan it in SimBrief</span></li>
-            <li data-for="airline vatsim"><span>File it on VATSIM</span></li>
-            <li><span>Start Active Sky</span></li>
-            <li><span>Start the sim and wait</span></li>
-            <li data-for="airline vatsim"><span>Start vPilot and connect</span></li>
-            <li data-for="airline"><span>Start Pegasus and the flight</span></li>
-            <li data-for="offline" hidden><span>Start your other apps</span></li>
-            <li data-for="airline vatsim"><span>Look up who is online ahead</span></li>
-            <li data-step="fly"><span>Fly</span></li>
-            <li data-for="airline"><span>Send the report</span></li>
-            <li data-for="airline vatsim"><span>Disconnect vPilot</span></li>
-            <li><span>Close your apps</span></li>
-          </ol>
-        </div>
-        <div>
-          <h3>With wayPoint</h3>
-          <ol class="why__with">
-            <li><span>Pick the flight</span></li>
-            <li><span>Press Dispatch</span></li>
-            <li class="is-way"><span>wayPoint books, plans and files it, starts your apps and connects vPilot</span></li>
-            <li><span>Fly</span></li>
-            <li class="is-way"><span>The report is sent, your apps close</span></li>
-          </ol>
-        </div>
-      </div>
-      <p class="why__foot">If a site needs you, for a sign-in or a security check, wayPoint asks. You can also fly without a SimBrief plan.</p>
-    </div>
-  </section>
-
-  <section class="run" aria-labelledby="h-dispatch">
-    <div class="wrap">
-      <div class="run__top">
-        <div>
-          <h2 id="h-dispatch">See it work</h2>
-          <p class="run__say" aria-live="polite">What wayPoint does after you press Dispatch.</p>
-        </div>
-        <div class="run__press">
-        <button class="btn btn--primary run__go" type="button" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span>Dispatch</span></button>
-        <button class="btn run__keep" type="button" hidden>Keep them open</button>
-        </div>
-      </div>
-      <div class="picks" hidden>
-        <fieldset><legend>How do you fly?</legend><div class="picks__row"><label><input type="radio" name="fly" value="offline"><span>Offline</span></label><label><input type="radio" name="fly" value="vatsim"><span>On VATSIM</span></label><label><input type="radio" name="fly" value="airline" checked><span>For an airline</span></label></div></fieldset>
-      </div>
-    </div>
-    <div class="steps">
-      <div class="line" aria-hidden="true"><i></i></div>
-      <ol>
-        <li data-step="book"><button type="button"><svg aria-hidden="true"><use href="#i-ticket"/></svg><b>Book</b><span>vAMSYS</span></button><p>wayPoint fills in your airline's booking form on vAMSYS and presses Create Booking.</p></li>
-        <li data-step="plan"><button type="button"><svg aria-hidden="true"><use href="#i-route-plane"/></svg><b>Plan</b><span>SimBrief</span></button><p>SimBrief makes the plan for the same flight. wayPoint reads it back.</p></li>
-        <li data-step="file"><button type="button"><svg aria-hidden="true"><use href="#i-globe"/></svg><b>File</b><span>VATSIM</span></button><p>It compares VATSIM's form with the plan, then files it.</p></li>
-        <li data-step="start"><button type="button"><svg aria-hidden="true"><use href="#i-power"/></svg><b>Start</b><span>your apps</span></button><p>Your apps start once the flight is booked, planned and filed. What needs the sim waits for it.</p></li>
-        <li data-step="connect"><button type="button"><svg aria-hidden="true"><use href="#i-headset"/></svg><b>Connect</b><span>vPilot</span></button><p>It connects vPilot as XKW417, A320, and starts the flight in Pegasus. If someone already flies as XKW417, it says so first.</p></li>
-        <li data-step="fly"><button type="button"><svg aria-hidden="true"><use href="#i-takeoff"/></svg><b>Fly</b><span>you</span></button><p>The flight is yours. wayPoint follows it and calls you when ATC does.</p></li>
-        <li data-step="close"><button type="button"><svg aria-hidden="true"><use href="#i-log-out"/></svg><b>Close</b><span>your apps</span></button><p>When you close the sim, your apps close too. wayPoint asks each one and never forces it.</p></li>
-      </ol>
-      <svg class="line__aircraft" viewBox="-191.8 -81.5 383.6 130.3" aria-hidden="true"><use href="#a320" x="-191.8" y="-81.5" width="383.6" height="130.3"/></svg>
-    </div>
-    <div class="wrap">
-      <ul class="apps" aria-label="Your apps">
-        <li data-app="discord"><i aria-hidden="true"></i><b>Discord</b><span>chat</span></li>
-        <li data-app="sky"><i aria-hidden="true"></i><b>Active Sky</b><span>weather</span></li>
-        <li data-app="sim"><i aria-hidden="true"></i><b>MSFS 2024</b><span>the simulator</span></li>
-        <li data-app="vpilot"><i aria-hidden="true"></i><b>vPilot</b><span>your link to VATSIM</span></li>
-        <li data-app="pegasus"><i aria-hidden="true"></i><b>Pegasus</b><span>your airline's reports</span></li>
-        <li data-app="volanta"><i aria-hidden="true"></i><b>Volanta</b><span>flight map</span></li>
-      </ul>
-      <p class="run__note">Any app on your PC can join. You set when it starts, and whether it closes after the flight.</p>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-fly">
-    <div class="wrap"><h2 id="h-fly">Then it flies along</h2><p class="intro">One page shows what comes next, so you don't have to look for it.</p></div>
-    <div class="sky"></div>
-    <div class="wrap">
-      <div class="stage">
-        <p class="reads" aria-hidden="true"><b></b><span></span></p>
-        <ol class="legs">
-      <li class="leg" id="leg-stand">
-        <div class="leg__words"><h3>On stand</h3><p>142 passengers, FL360, alternate EDDL, and the controllers online at both ends. After Dispatch the weather comes too, in plain words.</p></div>
-        <picture class="shot"><source media="(max-width: 639px)" srcset="img/ready-phone.png" width="390" height="844"><img src="img/ready.png" width="1280" height="800" loading="lazy" decoding="async" alt="Fly before a flight: the chosen flight from LBSF to EHAM, a box each for the airline, the flight, the aircraft and the time, the network, what the airline sets, and the steps Book, Plan, File, Start, Connect and Off blocks on one line. The Dispatch button is at the top right."></picture>
-      </li>
-      <li class="leg" id="leg-cruise">
-        <div class="leg__words"><h3>Over Germany</h3><p>Rhein Radar is likely on 132.330 now, Schiphol Approach in 47 min. Turbulence ahead shows in amber. If a controller messages you, Windows tells you.</p></div>
-        <picture class="shot"><source media="(max-width: 639px)" srcset="img/cruise-phone.png" width="390" height="844"><img src="img/cruise.png" width="1280" height="800" loading="lazy" decoding="async" alt="Fly in cruise on VATSIM: 386 NM to go, level, speed, wind, fuel from the plan and the time of landing; who is likely on frequency now and next; a turbulence warning in amber. Below, the flight as one line with the aircraft on it, and the weather at the destination."></picture>
-      </li>
-      <li class="leg" id="leg-away">
-        <div class="leg__words"><h3>In the kitchen</h3><p>Step away takes you off VATSIM while the sim flies on. wayPoint calls you back before the descent and before the next controller. The same page is on your phone.</p></div>
-        <picture class="shot"><source media="(max-width: 639px)" srcset="img/away-phone.png" width="390" height="844"><img src="img/away.png" width="1280" height="800" loading="lazy" decoding="async" alt="Fly while you are away in cruise: be back in about 4 minutes, the time of top of descent, when the next ATC comes, and the button I'm back. The part of the line flown offline is grey, and a mark says where to be back."></picture>
-      </li>
-      <li class="leg" id="leg-gate">
-        <div class="leg__words"><h3>On stand again</h3><p>1.21 G, a good landing, stable at 500 ft. To try next time: slow a little earlier. The flight goes into a logbook on your PC.</p></div>
-        <picture class="shot"><source media="(max-width: 639px)" srcset="img/debrief-phone.png" width="390" height="844"><img src="img/debrief.png" width="1280" height="800" loading="lazy" decoding="async" alt="The debrief on Fly: a landing of 1.21 G at 150 ft/min, stable at 500 ft, the air time and the block time against the plan, the report sent, and the whole flight as one line. Below, the landing score and the flight score."></picture>
-      </li>
-        </ol>
-      </div>
-      <p class="invented">The flight and its airline are invented. The pages are the program's own.</p>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-more">
-    <div class="wrap">
-      <h2 id="h-more">What you get on top</h2>
-      <ul class="more">
-        <li><h3>Shows the ATC ahead</h3><p>Who is likely online where you are and next on your route, with the frequency.</p></li>
-        <li><h3>Warns about weather</h3><p>Thunderstorms and turbulence on your route, and the forecast for your destination.</p></li>
-        <li><h3>Reconnects you</h3><p>If VATSIM drops you, it asks, connects vPilot again, and files again if the plan is gone.</p></li>
-        <li><h3>Tells you how it went</h3><p>The landing, your times against the plan, one thing to try, and the real flight beside yours.</p></li>
-        <li><h3>Keeps your logbook</h3><p>Every flight, your landings over time and your last approaches. All on your PC.</p></li>
-        <li><h3>Reads your airline</h3><p>Its flights, fleet and events from vAMSYS, and a jumpseat to where your aircraft stands.</p></li>
-        <li><h3>Opens your charts</h3><p>One press opens your route in Navigraph Charts.</p></li>
-        <li><h3>Runs on your phone too</h3><p>And on a tablet, or in the sim's own tablet.</p></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="get" aria-labelledby="h-get">
-    <div class="wrap">
-      <h2 id="h-get">Get wayPoint</h2>
-      <a class="btn btn--primary" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download Setup.exe</a>
-      <p class="get__small">For Windows 10 and 11 with Microsoft Flight Simulator 2024. Setup needs no admin rights. Prefer no installer? Take the <a href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Portable.zip">portable zip</a>: unzip and run.</p>
-      <p class="get__small">Windows may show “Windows protected your PC” the first time, because the download is not code-signed yet. Choose More info, then Run anyway.</p>
-    </div>
-  </section>
-
-  <section class="fine" aria-label="Small print">
-    <div class="wrap">
-      <p><strong>vAMSYS.</strong> Its <a href="https://vamsys.co.uk/legal/acceptable-use">Acceptable Use Policy</a>, section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your account could be affected. Choosing vAMSYS on Fly already reads your airport, your airline's flights and its events there. To book yourself, switch off "Book the flight" in Flows.</p>
-      <p><strong>Not proven yet.</strong> No whole flight has been confirmed on the real sites, nor wayPoint's own presses there, nor a run with its windows hidden. The new flight page, Step away, ATC messages and Reconnect have not been tried on a real flight, and the app in the sim's tablet was tried only outside the sim. Keep an eye on vPilot itself.</p>
-      <p><strong>What it leaves alone.</strong> Nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft. No accounts, no telemetry.</p>
-    </div>
-  </section>
-
+</section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <p>wayPoint EFB is for flight simulation only, never for real flying. It is not affiliated with Microsoft, VATSIM, vAMSYS, SimBrief, Flightradar24 or any other tool named here. Their names belong to their owners. Airport data from <a href="https://ourairports.com/data/">OurAirports</a>, public domain. ATC sector outlines adapted from the <a href="https://github.com/vatsimnetwork/vatspy-data-project">VATSpy Data Project</a> and the <a href="https://github.com/vatsimnetwork/simaware-tracon-project">SimAware TRACON Project</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. wayPoint's own code: MIT license.</p>
-  </div>
-</footer>
-<script>
-/* Without a script everything stands on the page as a list. With one, the two lines can be worked. */
-const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-/* What you do for one flight: one line. By hand it winds through twelve steps; wayPoint pulls it straight, from its start to its end. */
-function why() {
-  const box = $('.why'), every = $$('.why__hand li'), top = $('.why__top'), left = $$('.why__with li'), [line, way] = $$('.why__line path'), [byHand, byWay] = $('.why__pick').children;
-  const says = { airline: left.map((li) => li.textContent), vatsim: [, , 'wayPoint plans and files it, starts your apps and connects vPilot', , 'vPilot disconnects, your apps close'], offline: [, , 'wayPoint plans it and starts your apps in the right order', , 'Your apps close'] };
-  let hand = every, fly = 8, at = null, drawn = 1, pulled = 1, frame = 0;
-  const ease = (x) => x * x * (3 - 2 * x), bound = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, x) => a + (b - a) * x;
-  /** Both shapes, with the steps on them: the winding one as points along its length, the straight one as the place each step moves to. */
-  const measure = () => {
-    const wide = box.clientWidth || 1000, n = hand.length, tall = wide < 804, points = [], knots = [];
-    const go = (x, y) => points.push([x, y]);
-    if (tall) {
-      const gap = Math.min(484 / (n - 1), 72), spot = (i) => [i % 2 ? 46 : 12, 14 + i * gap]; go(12, -20);
-      for (let i = 0; i < n; i++) { const [x, y] = spot(i); if (i) { const [a, b] = spot(i - 1); for (let k = 1; k < 12; k++) go(mix(a, x, ease(k / 12)), mix(b, y, k / 12)); } go(x, y); knots.push(points.length - 1); }
-      go(points.at(-1)[0], 522);
-    } else {
-      const cols = n > 9 ? 4 : 3, rows = n / cols, inset = 150, r = 60, y0 = (3 - rows) * r + 20, gap = (wide - 2 * inset) / (cols - 1); go(0, y0); box.style.setProperty('--label', Math.min(200, gap - 14) + 'px');
-      for (let row = 0; row < rows; row++) {
-        const y = y0 + row * 2 * r, back = row % 2 === 1;
-        for (let c = 0; c < cols; c++) { go(back ? wide - inset - c * gap : inset + c * gap, y); knots.push(points.length - 1); }
-        if (row < rows - 1) for (let k = 0; k <= 24; k++) { const a = -Math.PI / 2 + k / 24 * Math.PI; go(back ? r - Math.cos(a) * r : wide - r + Math.cos(a) * r, y + r + Math.sin(a) * r); }
-        else go(back ? 0 : wide, y);
-      }
-    }
-    const run = [0]; points.forEach(([x, y], i) => { if (i) run.push(run[i - 1] + Math.hypot(x - points[i - 1][0], y - points[i - 1][1])); });
-    const long = run.at(-1), wound = (s) => { let i = 1; while (i < run.length - 1 && run[i] < s * long) i++; const k = bound((s * long - run[i - 1]) / (run[i] - run[i - 1] || 1)); return [mix(points[i - 1][0], points[i][0], k), mix(points[i - 1][1], points[i][1], k)]; };
-    const steps = knots.map((i) => run[i] / long), two = [steps[0] * .3, steps[0] * .65];
-    // Where each stands on the straight line: start, Pick, Dispatch, what wayPoint does, Fly, what wayPoint does then, end.
-    const row = (many, mid, gap) => Array.from({ length: many }, (_, i) => mid + (i - (many - 1) / 2) * gap), then = n - 1 - fly;
-    const to = tall ? [-20, 34, 106, ...row(fly, 234, 24), 376, ...row(then, 448, 24), 522] : [0, .1, .36, ...row(fly, .5725, .035), .8, ...row(then, .91, .04), 1].map((x) => x * wide);
-    const from = [0, ...two, ...steps, 1], straight = (s) => { let i = 1; while (i < from.length - 1 && from[i] < s) i++; const v = mix(to[i - 1], to[i], bound((s - from[i - 1]) / (from[i] - from[i - 1]))); return tall ? [12, v] : [v, 170]; };
-    const all = [...new Set([...from, ...Array.from({ length: 241 }, (_, i) => i / 240)])].sort((a, b) => a - b);
-    box.classList.toggle('is-tall', tall); box.style.setProperty('--wide', (tall ? Math.min(wide - 44, 300) : wide * .27) + 'px'); left[4].style.setProperty('--wide', (tall ? Math.min(wide - 44, 300) : wide * .19) + 'px');
-    const mid = (i) => (steps[Math.floor(i)] + steps[Math.ceil(i)]) / 2;
-    at = { wound, straight, steps, two, all, rests: [mid((fly - 1) / 2), mid(fly + (then + 1) / 2)] };
-  };
-  /** The start is pulled first and the rest follows, as a rope does. */
-  const pull = (s) => ease(bound(pulled * 1.7 - s * .7)), place = (s) => { const [a, b] = at.wound(s), [x, y] = at.straight(s), k = pull(s); return [mix(a, x, k), mix(b, y, k)]; };
-  const path = (from, to) => { const s = [from, ...at.all.filter((x) => x > from && x < to), to]; return to > from ? 'M' + s.map((x) => place(x).map((v) => v.toFixed(1)).join(' ')).join('L') : ''; };
-  const put = (li, s) => { const [x, y] = place(s); li.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; li.style.setProperty('--t', pull(s).toFixed(3)); };
-  const draw = () => {
-    line.setAttribute('d', path(0, drawn)); way.setAttribute('d', path(at.two[1], at.two[1] + (1 - at.two[1]) * bound(pulled * 1.5 - .5)));
-    hand.forEach((li, i) => { put(li, at.steps[i]); li.classList.toggle('is-ahead', at.steps[i] > drawn); li.classList.toggle('is-taken', i !== fly && pull(at.steps[i]) > .5); });
-    [at.two[0], at.two[1], at.rests[0], at.steps[fly], at.rests[1]].forEach((s, i) => put(left[i], s));
-  };
-  /** From where the line is now to where it should be, in so many seconds. */
-  const move = (ink, tight, seconds, then) => {
-    cancelAnimationFrame(frame); const a = drawn, b = pulled; let start = null;
-    if (calm.matches) { drawn = ink; pulled = tight; draw(); return; }
-    const tick = (now) => { start ??= now; const k = bound((now - start) / 1000 / seconds); drawn = mix(a, ink, k); pulled = mix(b, tight, k); draw(); if (k < 1) frame = requestAnimationFrame(tick); else then?.(); };
-    frame = requestAnimationFrame(tick);
-  };
-  const say = (straight) => { byHand.setAttribute('aria-pressed', !straight); byWay.setAttribute('aria-pressed', straight); };
-  byHand.onclick = () => { eye?.disconnect(); say(false); move(1, 0, 1.8); };
-  byWay.onclick = () => { eye?.disconnect(); say(true); move(1, 1, 2.2); };
-  /** The steps of this kind of flight; the others go. */
-  const choose = (kind) => {
-    every.forEach((li) => { li.hidden = !(li.dataset.for ?? kind).split(' ').includes(kind); }); hand = every.filter((li) => !li.hidden); fly = hand.findIndex((li) => li.dataset.step === 'fly');
-    [2, 4].forEach((i) => { left[i].firstElementChild.textContent = says[kind][i]; }); measure();
-  };
-  /** Drawn by hand, a moment to read it, then pulled straight. */
-  const play = () => { drawn = pulled = 0; say(false); draw(); move(1, 0, hand.length * .3, () => move(1, 0, .9, () => { say(true); move(1, 1, 2.6); })); };
-  let eye = null; top.hidden = false; choose('airline');
-  if (!calm.matches && window.IntersectionObserver) {
-    drawn = pulled = 0; say(false);
-    eye = new IntersectionObserver((seen) => { if (!seen.at(-1).isIntersecting) return; eye.disconnect(); play(); }, { threshold: .6 }); eye.observe(box);
-  }
-  draw(); new ResizeObserver(() => { measure(); draw(); }).observe(box);
-  addEventListener('kind', (e) => { cancelAnimationFrame(frame); choose(e.detail); if (calm.matches || !window.IntersectionObserver) draw(); else if (top.contains(document.activeElement)) { eye?.disconnect(); play(); } else { eye?.disconnect(); drawn = pulled = 1; say(true); draw(); } });
-}
-
-/* One choice for both: offline, on VATSIM or for an airline */
-function kinds() {
-  const all = $$('[name=kind], [name=fly]');
-  all.forEach((one) => one.addEventListener('change', () => { all.forEach((o) => { o.checked = o.value === one.value; }); dispatchEvent(new CustomEvent('kind', { detail: one.value })); }));
-}
-
-/* Dispatch: which steps and which apps each kind of flight has, as the program's flows have them, and what happens in each */
-function dispatch() {
-  const steps = $$('.steps li'), apps = $$('.apps li'), go = $('.run__go'), keep = $('.run__keep'), form = $('.run .picks'), kind = form.querySelector('fieldset'), title = $('#h-dispatch'), say = $('.run__say'), line = $('.line'), plane = $('.line__aircraft');
-  say.textContent = 'Press Dispatch and watch the list get done. Nothing is booked from this page.';
-  const first = [title.textContent, say.textContent], when = new Map(apps.map((li) => [li, li.lastElementChild.textContent]));
-  let timer = 0, running = false;
-    const flight = () => { const how = form.querySelector(':checked').value; return { air: how === 'airline', net: how !== 'offline' }; };
-  const on = () => { const f = flight(); return steps.filter((li) => ({ book: f.air, file: f.net, connect: f.net })[li.dataset.step] ?? true); };
-  const step = (id) => steps.find((li) => li.dataset.step === id), at = (li) => +li.style.getPropertyValue('--at');
-  const app = (id, state, text) => { const li = apps.find((a) => a.dataset.app === id); li.classList.remove('is-now', 'is-on'); if (state) li.classList.add(state); li.lastElementChild.textContent = text ?? when.get(li); };
-  /** The line has a longer way between Fly and Close: that is the flight. */
-  const place = () => {
-    const now = on(), phone = innerWidth < 640, from = phone ? .08 : .09, to = phone ? .92 : .9, way = phone ? 1.3 : 1.9, all = now.length - 2 + way;
-    steps.forEach((li) => li.classList.toggle('is-off', !now.includes(li)));
-    now.forEach((li, i) => li.style.setProperty('--at', from + (to - from) * (i === now.length - 1 ? 1 : i / all)));
-    if (!plane.classList.contains('is-off-blocks')) plane.style.setProperty('--at', at(step('fly')));
-    const f = flight(); apps.forEach((li) => li.classList.toggle('is-off', { vpilot: !f.net, pegasus: !f.air }[li.dataset.app] ?? false));
-    kind.disabled = running;
-  };
-  const tell = (id, words) => { steps.forEach((s) => s.classList.toggle('is-said', s.dataset.step === id)); say.textContent = words; };
-  const end = () => { running = false; keep.hidden = true; go.classList.remove('is-running'); place(); };
-  const reset = () => {
-    clearTimeout(timer); end(); line.classList.remove('is-flight'); line.classList.add('is-reset'); line.style.setProperty('--done', 0); line.getBoundingClientRect(); line.classList.remove('is-reset');
-    steps.forEach((s) => s.classList.remove('is-now', 'is-done')); plane.classList.remove('is-off-blocks'); apps.forEach((li) => app(li.dataset.app)); app('discord', 'is-on', 'already running');
-    title.textContent = first[0]; go.lastChild.textContent = 'Dispatch'; tell(null, first[1]); place();
-  };
-  /** Every beat: its step, the word above, how long it stands, the sentence, and what the apps do. */
-  const wordsOf = (id) => {
-    const { air, net } = flight();
-    const other = { plan: !air && 'SimBrief makes the plan from your From and To. wayPoint reads it back.', start: !air && 'Your apps start once the flight is ' + (net ? 'planned and filed' : 'planned') + '. What needs the sim waits for it.',
-      connect: !air && 'It connects vPilot as XKW417, A320. If someone already flies as XKW417, it says so first.', fly: !net && 'The flight is yours. wayPoint follows it.' }[id];
-    return other || step(id).querySelector('p').textContent;
-  };
-  const beats = () => {
-    const { air, net } = flight(), wait = [net && 'vPilot', air && 'Pegasus', 'Volanta'].filter(Boolean), ids = [net && 'vpilot', air && 'pegasus', 'volanta'].filter(Boolean);
-    const list = wait.length > 1 ? wait.slice(0, -1).join(', ') + ' and ' + wait.at(-1) + ' wait' : wait[0] + ' waits';
-    return [
-      air && ['book', 'Booking', 3000, wordsOf('book')],
-      ['plan', 'Planning', 2600, wordsOf('plan')],
-      net && ['file', 'Filing', 2600, wordsOf('file')],
-      ['start', 'Starting', 2400, (net ? (air ? 'Booked, planned and filed. ' : 'Planned and filed. ') : 'Planned. ') + 'Active Sky starts first.', () => app('sky', 'is-now', 'starting')],
-      ['start', 'Starting', 3000, 'MSFS 2024 starts. ' + list + ' for it.', () => { app('sky', 'is-on', 'running'); app('sim', 'is-now', 'starting'); ids.forEach((id) => app(id, '', 'waits for the sim')); }],
-      ['start', 'Starting', 2000, 'The sim is ready. The rest starts.', () => { app('sim', 'is-on', 'running'); ids.forEach((id) => app(id, 'is-now', 'starting')); }],
-      net && ['connect', 'Connecting', 3800, wordsOf('connect'), () => { ids.forEach((id) => app(id, 'is-on', 'running')); app('vpilot', 'is-on', 'online as XKW417'); if (air) app('pegasus', 'is-on', 'tracking'); }],
-      ['fly', 'Flying', 3600, wordsOf('fly'), () => { if (!net) ids.forEach((id) => app(id, 'is-on', 'running')); if (air) app('pegasus', 'is-on', 'tracking'); plane.classList.add('is-off-blocks'); plane.style.setProperty('--at', at(step('close'))); }],
-      ['fly', 'Parked', 3000, air ? 'It sends the report in Pegasus' + (net ? ' and disconnects vPilot.' : '.') + ' The debrief is ready.' : (net ? 'It disconnects vPilot. ' : '') + 'The debrief is ready.', () => { if (net) app('vpilot', 'is-on', 'offline'); if (air) app('pegasus', 'is-on', 'report sent'); }],
-      ['close', 'Closing', 4200, 'You closed the sim. Your apps close in 30 s.', () => { app('sim', '', 'closed'); keep.hidden = false; }],
-      ['close', 'Done', 0, 'Your apps are closed. Discord stays open, as you chose.', () => { if (document.activeElement === keep) go.focus(); keep.hidden = true; ['sky', ...ids].forEach((id) => app(id, '', 'closed')); }],
-    ].filter(Boolean);
-  };
-  const run = () => {
-    reset(); running = true; go.classList.add('is-running'); go.lastChild.textContent = 'Stop'; place();
-    const all = beats(); let i = 0, now = null;
-    const next = () => {
-      const [id, word, long, words, does] = all[i++], li = step(id);
-      if (li !== now) { now?.classList.replace('is-now', 'is-done'); now = li; li.classList.add('is-now'); if (id !== 'close') line.style.setProperty('--done', at(li)); }
-      if (word === 'Flying') { line.classList.add('is-flight'); line.style.setProperty('--done', at(step('close'))); }
-      title.textContent = word; tell(id, words); does?.();
-      if (long) timer = setTimeout(next, long); else { li.classList.replace('is-now', 'is-done'); go.lastChild.textContent = 'Dispatch again'; end(); }
-    };
-    next();
-  };
-  go.hidden = form.hidden = false;
-  go.addEventListener('click', () => (running ? reset() : run()));
-  keep.addEventListener('click', () => { clearTimeout(timer); step('close').classList.replace('is-now', 'is-done'); title.textContent = 'Done'; tell('close', 'Your apps stay open.'); go.lastChild.textContent = 'Dispatch again'; end(); go.focus(); });
-  addEventListener('kind', reset);
-  steps.forEach((li) => li.querySelector('button').addEventListener('click', () => { if (!running) tell(li.dataset.step, wordsOf(li.dataset.step)); }));
-  addEventListener('resize', place); reset();
-}
-
-/* The flight from Sofia to Amsterdam: the times, miles and levels are those of the pages shown */
-function flight() {
-  const sky = $('.sky'), legs = $$('.leg'), reads = $('.reads'), NS = 'http://www.w3.org/2000/svg', MILES = 991;
-  $('.intro').append(' Drag the aircraft to Amsterdam.');
-  // Where along the window, minutes after midnight, miles flown, and the level in hundreds of feet.
-  const WAY = [[.1, 580, 0, 0], [.13, 614, 0, 0], [.25, 635, 118, 360], [.44, 701, 605, 360], [.66, 733, 840, 360], [.73, 737, 870, 360], [.87, 761, 991, 0], [.9, 769, 991, 0]];
-  const STOPS = [.1, .44, .66, .9];
-  const make = (name, set, put = svg) => { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(set)) e.setAttribute(k, v); put.append(e); return e; };
-  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); sky.append(svg);
-  const west = make('g', { mask: 'url(#west)' }), east = make('g', { mask: 'url(#east)' });
-  west.innerHTML = "<path fill=\"var(--city-far)\" d=\"M0 96C30 93 52 90 80 88C110 86 132 80 160 70C190 58 214 44 238 36C252 31 266 29 280 32C300 36 322 50 346 62C366 72 384 79 400 82V120H0Z\"/><path fill=\"var(--city-far)\" d=\"M0 100C40 98 70 92 104 90C130 89 150 94 176 96C210 98 240 92 270 92C320 92 360 96 400 98V120H0Z\"/><path fill=\"var(--city-mass)\" d=\"M0 120V104H18V120ZM18 120V98H34V120ZM36 120V101H58V120ZM60 120V94H74V120ZM76 120V100H96V120ZM98 120V96H116V120ZM118 120V102H142V120ZM144 120V97H160V120ZM162 120V103H182V120ZM184 120V99H198V120ZM306 120V99H324V120ZM326 120V95H340V120ZM342 120V101H364V120ZM366 120V97H382V120ZM384 120V102H400V120Z\"/><path fill=\"var(--city-landmark)\" d=\"M206 120V70H220V120ZM207 70A6 6 0 0 1 219 70ZM212.25 64V56H213.75V64ZM222 120V96H300V120ZM230 96V88H292V96ZM234 88V82H246V88ZM233.5 82A6.5 6.5 0 0 1 246.5 82ZM276 88V82H288V88ZM275.5 82A6.5 6.5 0 0 1 288.5 82ZM249 88V72H273V88ZM248 72A13 13 0 0 1 274 72ZM258 59.5V54H264V59.5ZM257.5 54A3.5 3.5 0 0 1 264.5 54ZM260.25 50.5V44H261.75V50.5Z\"/>";
-  east.innerHTML = "<path fill=\"var(--city-far)\" d=\"M0 94C40 88 90 86 140 90C200 94 250 84 310 84C350 84 380 88 400 90V120H0Z\"/><path fill=\"var(--city-mass)\" d=\"M0 120V102H40V98H150V102H186V120Z\"/><path fill=\"var(--city-landmark)\" d=\"M200 120V98Q244 70 288 98V120ZM324 120V60H336V120ZM316 58L320 44H340L344 58ZM318 44V41H342V44ZM329.25 41V30H330.75V41Z\"/><path fill=\"none\" stroke=\"var(--city-landmark)\" stroke-width=\"1.5\" d=\"M380 112V88\"/>";
-  const ahead = make('path', { class: 'sky__ahead' }), flown = make('path', { class: 'sky__flown' });
-  const plane = make('g', { class: 'sky__plane' }); make('rect', { class: 'sky__hold', x: -80, y: -44, width: 160, height: 88 }, plane);
-  const shape = make('use', { href: '#a320' }, plane);
-  const buttons = legs.map((leg, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sky__stop'; b.textContent = leg.querySelector('h3').textContent; b.addEventListener('click', () => fly(STOPS[i])); sky.append(b); return b; });
-  let W = 0, H = 0, at = STOPS[0], raf = 0, held = null, whole = 1, table = [];
-  const mix = (x) => { const i = Math.max(1, WAY.findIndex((p) => p[0] >= x)), a = WAY[i - 1], b = WAY[i], k = (x - a[0]) / (b[0] - a[0]); return a.map((v, n) => v + (b[n] - v) * k); };
-  const near = (x) => STOPS.reduce((best, s, i) => (Math.abs(s - x) < Math.abs(STOPS[best] - x) ? i : best), 0);
-  function size() {
-    W = sky.clientWidth; H = sky.clientHeight; if (!W) return;
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    const low = H - 58, high = 52, X = (k) => k * W, climb = (X(.25) - X(.13)) * .45, down = (X(.87) - X(.73)) * .45, scale = Math.min(1.15, Math.max(.44, W / 1100));
-    const d = 'M0 ' + low + 'H' + X(.13) + 'C' + (X(.13) + climb) + ' ' + low + ' ' + (X(.25) - climb) + ' ' + high + ' ' + X(.25) + ' ' + high + 'H' + X(.73) + 'C' + (X(.73) + down) + ' ' + high + ' ' + (X(.87) - down) + ' ' + low + ' ' + X(.87) + ' ' + low + 'H' + W;
-    ahead.setAttribute('d', d); flown.setAttribute('d', d); whole = flown.getTotalLength();
-    // The line by its place across the window: it never turns back.
-    table = Array.from({ length: 241 }, (_, i) => { const l = whole * i / 240, p = flown.getPointAtLength(l); return [p.x, p.y, l]; });
-    west.setAttribute('transform', 'translate(' + -60 * scale + ' ' + (low + 2 - 120 * scale) + ') scale(' + scale + ')');
-    east.setAttribute('transform', 'translate(' + (W - 380 * scale) + ' ' + (low + 2 - 120 * scale) + ') scale(' + scale + ')');
-    const wide = W < 640 ? 74 : 128; for (const [k, v] of Object.entries({ x: -wide / 2, y: -wide * .25, width: wide, height: wide * .34 })) shape.setAttribute(k, v);
-    buttons.forEach((b, i) => { b.style.left = X(STOPS[i]) + 'px'; b.style.top = point(X(STOPS[i]))[1] - 10 + 'px'; });
-    show();
-  }
-  function point(x) { const i = Math.min(table.length - 1, Math.max(1, table.findIndex((p) => p[0] >= x))), a = table[i - 1], b = table[i], k = b[0] === a[0] ? 0 : (x - a[0]) / (b[0] - a[0]); return a.map((v, n) => v + (b[n] - v) * k); }
-  function show() {
-    const x = at * W, [, y, l] = point(x), [, y0] = point(x - 14), [, y1] = point(x + 14), now = near(at), [, min, nm, level] = mix(Math.min(.9, Math.max(.1, at)));
-    flown.style.strokeDasharray = l + ' ' + whole;
-    plane.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + Math.atan2(y1 - y0, 28) * 57.3 * .6 + ')');
-    buttons.forEach((b, i) => { b.classList.toggle('is-past', STOPS[i] < at - .001); b.setAttribute('aria-current', i === now); });
-    legs.forEach((leg, i) => leg.classList.toggle('is-on', i === now));
-    const m = Math.round(min), go = Math.round(MILES - nm);
-    reads.firstChild.innerHTML = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + '<small>Z</small>';
-    reads.lastChild.textContent = nm <= 0 ? 'Sofia, LBSF' : go <= 0 ? 'Amsterdam, EHAM' : go + ' NM to go, ' + (level >= 100 ? 'FL' + String(Math.round(level / 10) * 10) : Math.round(level) * 100 + ' ft');
-  }
-  function fly(to) {
-    cancelAnimationFrame(raf); if (calm.matches) { at = to; show(); return; }
-    const from = at, long = 350 + Math.abs(to - from) * 2600; let t0 = 0;
-    const tick = (t) => { t0 ||= t; const k = Math.min(1, (t - t0) / long), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; at = from + (to - from) * e; show(); if (k < 1) raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-  }
-  plane.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); held = e.clientX - at * W; plane.setPointerCapture(e.pointerId); });
-  plane.addEventListener('pointermove', (e) => { if (held === null) return; at = Math.min(STOPS.at(-1), Math.max(STOPS[0], (e.clientX - held) / W)); show(); });
-  for (const end of ['pointerup', 'pointercancel']) plane.addEventListener(end, () => { if (held === null) return; held = null; fly(STOPS[near(at)]); });
-  new ResizeObserver(size).observe(sky); size();
-}
-why();
-kinds();
-dispatch();
-flight();
-</script>
+<script type="application/json" id="flight">{"fromCity":"Sofia","readyT":"16:12","checkT":"16:16","planT":"16:16","appsT":"16:21","standT":"16:26","awayT":"19:00","awayMin":"7","backT":"19:05","backMin":"3","radar":"Amsterdam Radar","freq":"134.375","blocksT":"19:47","flows":{"w":{"10000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"00000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[37.99,61.49,69.32,83.94,91.78]},"00001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]}},"p":{"10000":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10001":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10010":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10011":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10100":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10101":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10110":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10111":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11000":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11001":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11010":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11011":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11100":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11101":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11110":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11111":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"00000":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00001":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00010":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00011":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00100":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00101":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00110":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00111":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01000":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01001":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01010":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01011":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01100":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01101":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01110":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01111":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]}}}}</script>
+<script src="site.js"></script>
 </body>
 </html>
