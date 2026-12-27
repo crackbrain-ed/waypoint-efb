@@ -38,7 +38,7 @@ public sealed class ArrivalWatchTests
         Assert.Null(Look("B", Old));
         Assert.Equal("Information C: runway 24L, was 06R. QNH 1009, was 1013.", Look("C", New));
         var told = Assert.Single(Alerts);
-        Assert.Equal(("arrival:XEXA:C", ToastKind.ArrivalChanged, "Arrival changed · XEXA", false), (told.Id, told.Kind, told.Title, told.Loud));
+        Assert.Equal(($"arrival:XEXA:C:{At(_t).ToUnixTimeMilliseconds()}", ToastKind.ArrivalChanged, "Arrival changed · XEXA", false), (told.Id, told.Kind, told.Title, told.Loud));
         Look("C", New);
         Assert.Equal(told, Assert.Single(Alerts));
     }
@@ -116,17 +116,85 @@ public sealed class ArrivalWatchTests
     }
 
     [Fact]
-    public void A_newer_one_takes_the_place_of_those_it_tells_all_of()
+    public void There_is_one_alert_and_it_takes_over_what_still_holds_of_the_one_before()
     {
         Look("B", Old);
         Look("C", New);
-        Look("D", "LANDING RUNWAY 24L. QNH 1008.");
-        // The runway is told by C alone.
-        Assert.Equal(["arrival:XEXA:D", "arrival:XEXA:C"], Alerts.Select(a => a.Id));
-        Look("E", "LANDING RUNWAY 24L. QNH 1007.");
-        Assert.Equal(["arrival:XEXA:E", "arrival:XEXA:C"], Alerts.Select(a => a.Id));
-        Look("F", Old);
-        Assert.Equal("arrival:XEXA:F", Assert.Single(Alerts).Id);
+        Assert.Equal("Information D: runway 24L, was 06R. QNH 1001, was 1009.", Look("D", "LANDING RUNWAY 24L. QNH 1001."));
+        Assert.Single(Alerts);
+        // The runway can't be read here: nothing is said of it.
+        Assert.Equal("Information E: QNH 1000, was 1001.", Look("E", "QNH 1000."));
+        Assert.Single(Alerts);
+        Assert.Equal("Information F: runway 06R, was 24L. QNH 1000, was 1001.", Look("F", "LANDING RUNWAY 06R. QNH 1000."));
+        Assert.Equal("Information G: runway 24L, was 06R. QNH 1002, was 1000.", Look("G", "LANDING RUNWAY 24L. QNH 1002."));
+        Assert.Single(Alerts);
+    }
+
+    [Fact]
+    public void A_letter_without_a_text_that_can_be_read_does_not_hide_the_change()
+    {
+        Look("B", Old);
+        for (var i = 0; i < 8; i++) Assert.Null(Look("C", i % 2 == 0 ? "" : "WIND CALM"));
+        Assert.Equal("Information C: runway 24L, was 06R. QNH 1009, was 1013.", Look("C", New));
+    }
+
+    [Fact]
+    public void What_one_letter_leaves_out_is_compared_with_the_last_that_was_read_while_that_is_fresh()
+    {
+        Look("B", Old);
+        Assert.Equal("Information C: QNH 1009, was 1013.", Look("C", "QNH 1009."));
+        // The runway comes with the next read of the same letter.
+        Assert.Equal("Information C: runway 24L, was 06R. QNH 1009, was 1013.", Look("C", New));
+        Assert.Single(Alerts);
+        for (var i = 0; i < 5; i++) Look("D", "QNH 1009.");
+        // By now nobody can tell what it was.
+        Look("E", Old);
+        Assert.Equal("Information E: QNH 1013, was 1009.", Assert.Single(Alerts).Body);
+    }
+
+    [Theory]
+    [InlineData("LANDING RUNWAY 24L, 24R, AND 25L.")]
+    [InlineData("LANDING RUNWAY 24 LEFT.")]
+    [InlineData("LANDING RUNWAY 24L AND RIGHT.")]
+    [InlineData("LANDING RUNWAY 24\u200FL.")]
+    [InlineData("LANDING RUNWAY 24\u200F.")]
+    [InlineData("LANDING RUNWAY 24L/24R.")]
+    [InlineData("LANDING RUNWAY 24L OR 25L.")]
+    [InlineData("LANDING RUNWAY 24L - 25L.")]
+    [InlineData("LANDING RUNWAY 24L RUNWAY 25L.")]
+    [InlineData("LANDING RUNWAY 24L. RUNWAY TWO FIVE LEFT IN USE.")]
+    [InlineData("LANDING RUNWAY 24L. ARRIVALS 25L.")]
+    [InlineData("LANDING RUNWAY 24L AND TWO FIVE LEFT.")]
+    // A side left out: 24 is the other end of 06.
+    [InlineData("LANDING RUNWAY 24.")]
+    [InlineData("LANDING RUNWAY 06.")]
+    public void Runways_read_by_half_are_not_told(string half)
+    {
+        Look("B", Old);
+        Assert.Null(Look("C", half + " QNH 1013."));
+    }
+
+    [Theory]
+    [InlineData("LANDING RUNWAY 24L. DEPARTURE RUNWAY 25R. HOLD SHORT OF ALL RUNWAYS.")]
+    [InlineData("LANDING RUNWAY 24L, WIND 250 DEGREES 8 KNOTS.")]
+    [InlineData("RUNWAY IN USE 24L. TRANSITION LEVEL 70.")]
+    [InlineData("LANDING RWY 24L 25008KT 9999.")]
+    [InlineData("LANDING RUNWAY 24L. ILS RWY 24L.")]
+    public void Runways_read_whole_among_other_words_are_told(string whole)
+    {
+        Look("B", Old);
+        Assert.Equal("Information C: runway 24L, was 06R.", Look("C", whole));
+    }
+
+    [Theory]
+    [InlineData("06L, 06R", "24L, 24R, 25L, 25R", "Information C: runways 24L, 24R, 25L and 25R, was 06L and 06R. QNH 1009, was 1013.")]
+    [InlineData("06L, 06R, 07L, 07R", "24L, 24R, 25L, 25R", "Information C: runways 24L, 24R, 25L and 25R, was 4 runways. QNH 1009, was 1013.")]
+    [InlineData("06L, 06R, 07L, 07R", "24L, 24R, 25L, 25R, 26L, 26R, 27L", "Information C: 7 runways, was 4 runways. QNH 1009, was 1013.")]
+    public void Many_runways_are_counted_before_the_QNH_would_be_cut(string was, string now, string body)
+    {
+        Look("B", $"LANDING RUNWAYS {was}. QNH 1013.");
+        Assert.Equal(body, Look("C", $"LANDING RUNWAYS {now}. QNH 1009."));
+        Assert.InRange(body.Length, 1, ToastRules.BodyLength);
     }
 
     [Fact]
@@ -139,7 +207,7 @@ public sealed class ArrivalWatchTests
         Assert.NotNull(Look("D", Old));
         for (var i = 0; i < 4; i++) Look(null, null);
         Look("E", New);
-        Assert.Equal("arrival:XEXA:D", Assert.Single(Alerts).Id);
+        Assert.StartsWith("Information D: ", Assert.Single(Alerts).Body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -192,7 +260,8 @@ public sealed class ArrivalWatchTests
         const string two = "LANDING RUNWAY 24L. LANDING RUNWAY 24R. QNH 1013.";
         Look("B", Old);
         Assert.Null(Look("C", two));
-        Assert.Null(Look("D", New.Replace("1009", "1013")));
+        // What was read before them is still there.
+        Assert.Equal("Information D: runway 24L, was 06R.", Look("D", "LANDING RUNWAY 24L. QNH 1013."));
     }
 
     [Fact]

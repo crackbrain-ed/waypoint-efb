@@ -57,6 +57,33 @@ public sealed partial class PlanSessionTests
         Assert.Null(ArrivalAlert);
     }
 
+    /// <summary>A notification is shown once for each id: a letter that comes back has another.</summary>
+    [Fact]
+    public void Each_change_is_shown_also_when_a_letter_comes_back()
+    {
+        Cruise();
+        var rules = new ToastRules();
+        List<string> shown = [];
+        void Read(string letter, string text)
+        {
+            AtisList(Atis(letter, text));
+            var changes = rules.Look(At_(_t), new(), inFront: false);
+            shown.AddRange(changes.OfType<ToastChange.Show>().Where(c => c.Toast.Kind == ToastKind.ArrivalChanged).Select(c => c.Toast.Body[..13]));
+        }
+        Read("B", AtisOld);
+        Read("C", AtisNew);
+        Read("B", AtisOld);
+        Read("C", AtisNew);
+        Assert.Equal(["Information C", "Information B", "Information C"], shown);
+        // Once round the alphabet, from Z to A and on to the same letter.
+        shown.Clear();
+        var letters = Enumerable.Range(1, 26).Select(i => ((char)('A' + (2 + i) % 26)).ToString()).ToList();
+        foreach (var (i, letter) in letters.Index()) Read(letter, i % 2 == 0 ? AtisOld : AtisNew);
+        Assert.Equal(letters.Select(l => $"Information {l}"), shown);
+        Assert.Equal("C", letters[^1]);
+        Assert.Single(Flight(_t).Alerts!, a => a.Kind == ToastKind.ArrivalChanged);
+    }
+
     [Fact]
     public void On_the_ground_before_the_take_off_no_new_ATIS_is_told()
     {

@@ -13,13 +13,17 @@ namespace WayPoint.Core.Network;
 /// </summary>
 public sealed partial class ArrivalWatch(FlightAlerts alerts)
 {
-    /// <param name="ReadAt">When the station was last seen with a letter.</param>
-    private sealed record Said(string Station, string Letter, IReadOnlyList<string> Runways, int? Hpa, double? InHg, DateTimeOffset ReadAt);
+    /// <summary>A value as last read, and the letter it was read under. The runway and the QNH each have their own.</summary>
+    /// <param name="At">When it was read, or was last sure to be the one to compare with.</param>
+    private sealed record Kept<T>(T Value, string Letter, DateTimeOffset At);
+    private sealed record Qnh(string Text, bool Inches);
+    private sealed record Change<T>(T Was, T Now);
 
-    private string? _icao;
-    private Said? _said;
-    /// <summary>The alerts held, and what each tells.</summary>
-    private readonly List<(string Id, bool Runway, bool Qnh)> _told = [];
+    private string? _icao, _station;
+    private Kept<IReadOnlyList<string>>? _runways;
+    private Kept<Qnh>? _qnh;
+    /// <summary>The one alert held.</summary>
+    private (string Id, Change<IReadOnlyList<string>>? Runways, Change<Qnh>? Qnh)? _told;
 
     [GeneratedRegex(@"\A[A-Z0-9]{4}\z")]
     private static partial Regex Code();
@@ -28,76 +32,118 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
     [GeneratedRegex(@"\A(?:0[1-9]|[12][0-9]|3[0-6])[LCR]?\z")]
     private static partial Regex Runway();
 
+    private const string Word = @"(?:RUNWAYS?|RWYS?)";
+    private const string Spelled = @"(?:ZERO|ONE|TWO|THREE|TREE|FOUR|FIVE|FIFE|SIX|SEVEN|EIGHT|NINE|NINER)(?![A-Z])";
+    private const string Number = @"(?:0[1-9]|[12][0-9]|3[0-6])[LCR]?(?![0-9A-Z])";
+    /// <summary>A place where a runway is named, or landing is said with a number and no word for a runway.</summary>
+    [GeneratedRegex($@"\b{Word}(?![A-Z])[^0-9A-Z]*(?:IN\s+USE\b[^0-9A-Z]*)?(?:(?:IS|ARE)\b[^0-9A-Z]*)?(?:[0-9]|{Spelled})|\b(?:LANDING|LDG|ARRIVALS?|ARR)[^0-9A-Z]+[0-9]{{1,2}}[LCR]?(?![0-9A-Z])")]
+    private static partial Regex Named();
+    /// <summary>One that is read to its end, in the form <see cref="AtisRunway"/> reads.</summary>
+    [GeneratedRegex($@"\G{Word}\s+(?:IN USE\s+(?:IS\s+|ARE\s+)?)?{Number}(?:\s*(?:,|AND|&)\s*(?:{Word}\s+)?{Number})*")]
+    private static partial Regex ReadWhole();
+    /// <summary>More of a runway behind it: another number, or a side.</summary>
+    [GeneratedRegex($@"\G[^0-9A-Z]*(?:(?:AND|OR|PLUS)\b[^0-9A-Z]*)*(?:{Word}[^0-9A-Z]*)?(?:[0-9]{{1,2}}[LCR]?(?![0-9A-Z])|(?:LEFT|RIGHT|CENTER|CENTRE|[LCR])(?![0-9A-Z])|{Spelled})")]
+    private static partial Regex More();
+
     /// <summary>Once a second.</summary>
     /// <param name="station">Whose ATIS <paramref name="found"/> is. Two stations of one airport are not compared.</param>
     /// <param name="report">What was read from that ATIS; null when the report at hand is from elsewhere.</param>
-    /// <param name="quiet">A critical phase: it waits, and is then compared with the letter from before that phase.</param>
-    /// <param name="freshFor">After a longer gap it starts anew.</param>
+    /// <param name="quiet">A critical phase: it waits, and is then compared with what was read before that phase.</param>
+    /// <param name="freshFor">A value older than this is not compared with.</param>
     public void Look(string? icao, string? station, AtisFound? found, WeatherReport? report, FlightStage? stage, bool quiet, TimeSpan freshFor, DateTimeOffset now)
     {
         if (icao != _icao)
         {
-            DropAll();
-            (_icao, _said) = (icao, null);
+            Drop();
+            (_icao, _runways, _qnh) = (icao, null, null);
         }
-        if (stage is FlightStage.TaxiIn or FlightStage.OnStand) DropAll();
+        if (stage is FlightStage.TaxiIn or FlightStage.OnStand) Drop();
         if (icao is null || !Code().IsMatch(icao) || station is null
             || found is not { Read: true, Letter: { } letter, Text: { } text, ReadAt: { } at } || !OneLetter().IsMatch(letter)) return;
-        var next = new Said(station, letter, Runways(text), report?.QnhHpa, report?.QnhInHg, at);
-        if (_said is { } was && was.Station.Equals(station, StringComparison.OrdinalIgnoreCase) && at - was.ReadAt <= freshFor && was.Letter != letter)
+        if (!station.Equals(_station, StringComparison.OrdinalIgnoreCase)) (_station, _runways, _qnh) = (station, null, null);
+        if (at - _runways?.At > freshFor) _runways = null;
+        if (at - _qnh?.At > freshFor) _qnh = null;
+
+        var (runways, qnh) = (RunwaysOf(text), QnhOf(report));
+        // Nothing of it could be read, or it is not to be told yet: what was stays what the next is compared with.
+        if (quiet || stage is null || runways is null && qnh is null)
         {
-            if (quiet || stage is null)
-            {
-                _said = was with { ReadAt = at };
-                return;
-            }
-            if (stage is FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent or FlightStage.Approach) Tell(icao, was, next, now);
+            _runways = Wait(_runways, runways, letter, at);
+            _qnh = Wait(_qnh, qnh, letter, at);
+            return;
         }
-        _said = next;
+        // A side left out, not another runway: as if it had not been read.
+        if (runways is not null && _runways is { } held && held.Letter != letter && SideMissing(held.Value, runways)) runways = null;
+        var turned = runways is not null && _runways is { } r && r.Letter != letter && !Same(r.Value, runways) ? new Change<IReadOnlyList<string>>(r.Value, runways) : null;
+        var pressed = qnh is not null && _qnh is { } q && q.Letter != letter && q.Value.Inches == qnh.Inches && q.Value != qnh ? new Change<Qnh>(q.Value, qnh) : null;
+        if (runways is not null) _runways = new(runways, letter, at);
+        if (qnh is not null) _qnh = new(qnh, letter, at);
+        if ((turned is not null || pressed is not null) && stage is FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent) Tell(icao, letter, turned, pressed, runways, qnh, at, now);
     }
 
-    private static IReadOnlyList<string> Runways(string text)
+    private static Kept<T>? Wait<T>(Kept<T>? was, T? read, string letter, DateTimeOffset at) where T : class =>
+        read is not null && (was is null || was.Letter == letter) ? new(read, letter, at) : was is null ? null : was with { At = at };
+
+    /// <summary>Null when none was read, or when the words name more than was read: half of it would be a change that is none.</summary>
+    private static IReadOnlyList<string>? RunwaysOf(string text)
     {
         var named = AtisRunway.Read(text).Landing.Distinct().ToList();
-        return named.All(r => Runway().IsMatch(r)) ? named : [];
+        // A mark that is not drawn can stand inside a number.
+        if (text.Any(c => char.GetUnicodeCategory(c) == UnicodeCategory.Format)) return null;
+        if (named.Count == 0 || !named.All(r => Runway().IsMatch(r))) return null;
+        foreach (var sentence in text.ToUpperInvariant().Split('.', ';'))
+            foreach (Match m in Named().Matches(sentence))
+                if (ReadWhole().Match(sentence, m.Index) is not { Success: true } whole || More().IsMatch(sentence, whole.Index + whole.Length)) return null;
+        return named;
     }
 
-    private void Tell(string icao, Said was, Said next, DateTimeOffset now)
+    private static Qnh? QnhOf(WeatherReport? report) =>
+        report?.QnhInHg is { } inches ? new(inches.ToString("0.00", CultureInfo.InvariantCulture), true)
+            : report?.QnhHpa is { } hpa ? new(hpa.ToString(CultureInfo.InvariantCulture), false) : null;
+
+    private static bool Same(IReadOnlyList<string> one, IReadOnlyList<string> other) => one.ToHashSet().SetEquals(other);
+
+    /// <summary>"24" beside "24L" or "06R": where that runway has a side, this one has one too.</summary>
+    private static bool SideMissing(IReadOnlyList<string> one, IReadOnlyList<string> other)
     {
-        var runway = was.Runways.Count > 0 && next.Runways.Count > 0 && !was.Runways.ToHashSet().SetEquals(next.Runways)
-            ? $"runway{(next.Runways.Count > 1 ? "s" : "")} {Join(next.Runways)}, was {Join(was.Runways)}" : null;
-        var qnh = Qnh(was, next);
-        if (runway is null && qnh is null) return;
-        var id = $"arrival:{icao}:{next.Letter}";
-        // The older ones that tell nothing more than this one are over.
-        foreach (var old in _told.Where(t => t.Id == id || (runway is not null || !t.Runway) && (qnh is not null || !t.Qnh)).ToList())
-        {
-            _told.Remove(old);
-            alerts.Drop(old.Id);
-        }
-        _told.Add((id, runway is not null, qnh is not null));
-        alerts.Raise(new(id, ToastKind.ArrivalChanged, $"Arrival changed · {icao}",
-            $"Information {next.Letter}: {string.Join(". ", new[] { runway, qnh }.OfType<string>())}.", now));
+        return Bare(one, other) || Bare(other, one);
+
+        static bool Bare(IReadOnlyList<string> these, IReadOnlyList<string> those) => these.Where(r => r.Length == 2)
+            .Any(r => those.Any(o => o.Length == 3 && (Of(o) - Of(r)) % 18 == 0));
+        static int Of(string runway) => int.Parse(runway.AsSpan(0, 2), NumberStyles.None, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Null when it is the same, or not in the same unit on both sides.</summary>
-    private static string? Qnh(Said was, Said next)
+    /// <summary>One alert at a time: what the one before told and is still so goes into the new one.</summary>
+    private void Tell(string icao, string letter, Change<IReadOnlyList<string>>? turned, Change<Qnh>? pressed, IReadOnlyList<string>? runways, Qnh? qnh, DateTimeOffset at, DateTimeOffset now)
     {
-        var (before, after) = (was.InHg, next.InHg) switch
-        {
-            ({ } a, { } b) => (a.ToString("0.00", CultureInfo.InvariantCulture), b.ToString("0.00", CultureInfo.InvariantCulture)),
-            (null, null) => (was.Hpa?.ToString(CultureInfo.InvariantCulture), next.Hpa?.ToString(CultureInfo.InvariantCulture)),
-            _ => (null, null),
-        };
-        return before is null || after is null || before == after ? null : $"QNH {after}, was {before}";
+        if (runways is not null && _told?.Runways is { } before && Same(before.Now, runways)) turned ??= before;
+        if (qnh is not null && _told?.Qnh is { } last && last.Now == qnh) pressed ??= last;
+        Drop();
+        // With the time: a letter comes back, and a notification is shown once for each id.
+        var id = $"arrival:{icao}:{letter}:{at.ToUnixTimeMilliseconds()}";
+        _told = (id, turned, pressed);
+        alerts.Raise(new(id, ToastKind.ArrivalChanged, $"Arrival changed · {icao}", Body(letter, turned, pressed), now));
     }
+
+    /// <summary>In the length a notification has: the runways are counted before the QNH would be cut.</summary>
+    private static string Body(string letter, Change<IReadOnlyList<string>>? turned, Change<Qnh>? pressed)
+    {
+        var qnh = pressed is null ? null : $"QNH {pressed.Now.Text}, was {pressed.Was.Text}";
+        string With(string? runways) => $"Information {letter}: {string.Join(". ", new[] { runways, qnh }.OfType<string>())}.";
+        if (turned is null) return With(null);
+        var now = $"runway{(turned.Now.Count > 1 ? "s" : "")} {Join(turned.Now)}";
+        string[] ways = [$"{now}, was {Join(turned.Was)}", $"{now}, was {Few(turned.Was)}", $"{(turned.Now.Count > 1 ? "" : "runway ")}{Few(turned.Now)}, was {Few(turned.Was)}"];
+        return ways.Select(With).FirstOrDefault(b => b.Length <= ToastRules.BodyLength) ?? With(ways[^1]);
+    }
+
+    private static string Few(IReadOnlyList<string> runways) => runways.Count == 1 ? runways[0] : $"{runways.Count} runways";
 
     private static string Join(IReadOnlyList<string> runways) =>
         runways.Count == 1 ? runways[0] : $"{string.Join(", ", runways.SkipLast(1))} and {runways[^1]}";
 
-    private void DropAll()
+    private void Drop()
     {
-        alerts.DropAll(ToastKind.ArrivalChanged);
-        _told.Clear();
+        if (_told is { } told) alerts.Drop(told.Id);
+        _told = null;
     }
 }
