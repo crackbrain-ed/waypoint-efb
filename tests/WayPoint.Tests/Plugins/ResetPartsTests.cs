@@ -12,15 +12,15 @@ namespace WayPoint.Tests.Plugins;
 /// <summary>K25: what a reset takes of the plugins comes from what they declare, whatever has become of them.</summary>
 public sealed class ResetPartsTests : IDisposable
 {
-    /// <summary>The setup of 1.0.12, name by name.</summary>
+    /// <summary>The setup of 1.0.12, name by name, and the pilot's answers to newer versions of their apps.</summary>
     private static readonly string[] Of1012 =
     [
-        "app-profile", "devices.dat", "fr24.dat", "jumpseat.json", "keys", "pin.dat", "settings.json", "settings.unreadable.json", "simbrief-airframes.json",
+        "app-profile", "app-versions-told.json", "devices.dat", "fr24.dat", "jumpseat.json", "keys", "pin.dat", "settings.json", "settings.unreadable.json", "simbrief-airframes.json",
         "simbrief-profiles.json", "vamsys-airport.json", "wallpapers", "window-profile", "window.json",
     ];
 
     /// <summary>What stays when the settings are reset.</summary>
-    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "booking-presses.json", "logs", "backups", "replay"];
+    private static readonly string[] Kept = ["waypoint.sqlite", "aircraft.json", "pegasus-report.json", "vatsim-events.json", "outside-calls.json", "booking-presses.json", "app-versions.json", "logs", "backups", "replay"];
 
     private readonly TempFolder _data = new();
     public void Dispose() => _data.Dispose();
@@ -137,12 +137,14 @@ public sealed class ResetPartsTests : IDisposable
     [InlineData("replay")]
     [InlineData("reset.pending")]
     [InlineData("Example-one.json")]
-    // Another plugin's, a report's reminder, a network's events and wayPoint's own count of calls.
+    // Another plugin's, a report's reminder, a network's events, wayPoint's own count of calls and its list of app versions.
     [InlineData("other-one.json")]
     [InlineData("example-report.json")]
     [InlineData("example-events.json")]
     [InlineData("outside-calls.json", "outside")]
     [InlineData("booking-presses.json", "booking")]
+    [InlineData("app-versions.json", "app")]
+    [InlineData("app-versions-told.json", "app")]
     // Windows tells no letter case apart.
     [InlineData("oUtside-calls.json", "oUtside")]
     [InlineData("exAmple-one.json")]

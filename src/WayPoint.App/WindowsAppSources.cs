@@ -94,7 +94,7 @@ public sealed class WindowsAppSources : IAppSources, IAppFiles
                     {
                         using var entry = key.OpenSubKey(name, writable: false);
                         if (entry?.GetValue("DisplayName") is string display)
-                            found.Add(new(display, entry.GetValue("DisplayIcon") as string, entry.GetValue("InstallLocation") as string));
+                            found.Add(new(display, entry.GetValue("DisplayIcon") as string, entry.GetValue("InstallLocation") as string, entry.GetValue("DisplayVersion") as string));
                     }
                     catch (Exception e) when (e is System.Security.SecurityException or IOException or UnauthorizedAccessException) { }
                 }

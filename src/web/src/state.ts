@@ -610,7 +610,8 @@ export interface SetupView extends SetupBrief {
   wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
   notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
-    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean };
+    /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean;
+    /** Absent from a core before 1.0.16: on. */ landing?: boolean; topOfDescent?: boolean; arrivalChanged?: boolean; standReady?: boolean };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */
@@ -647,6 +648,25 @@ export interface AppRow {
   state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
   /** The start options, empty for none; only for an app the pilot added, on the PC. */
   options?: string;
+  /** The installed version as it is shown; absent when it was not read, or not looked at yet. */
+  version?: string;
+  /** Absent while nothing is said: before the first look, while a flight is open, and with the switch off. */
+  verdict?: 'newer' | 'leftOut' | 'same' | 'cantTell';
+  /** Only with `newer` and `leftOut`. */
+  newest?: string;
+  /** wayPoint can compare this app's version, and has looked for it. Absent when not. */
+  listed?: boolean;
+  /** What the app does by itself about a newer version, where its maker says so. */
+  saysItself?: 'asksAtStart' | 'showsIt';
+  /** The maker's page; only on the PC. */
+  page?: string;
+}
+
+/** The apps with a newer version. `flows`: by scenario, the ids of its flow in its order, with or without a newer version. */
+export interface AppUpdates {
+  /** `told`: the pilot said "Not now" to this version. */
+  apps: { id: string; name: string; installed: string; newest: string; told: boolean }[];
+  flows: Record<string, string[]>;
 }
 
 /** `canChange` is false away from the PC. */
@@ -820,7 +840,8 @@ export interface Starting {
 /** One passed-on value: a value with where it came from, or why there is none. */
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
-  id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'; title: string; body: string; at: string;
+  id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'
+    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady'; title: string; body: string; at: string;
 }
 
 /** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */
@@ -1017,6 +1038,8 @@ export interface Snapshot {
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** Newer versions of the pilot's apps; absent when there is none, and while a flight is open. */
+  appUpdates?: AppUpdates;
   /** A backup that failed, or one to put in the place of a damaged flights file; absent when there is nothing to say. */
   backup?: BackupNotice;
   /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */

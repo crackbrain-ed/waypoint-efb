@@ -136,7 +136,7 @@ public sealed partial class SessionWorker
                 return;
             }
             if (approved is not null && (moved_ || approved != app.Sha256)
-                && await _plans.Setup.ApproveAppAsync(id, path, approved) != SetupResult.Ok)
+                && await apps.ApproveAsync(id, path, approved) != SetupResult.Ok)
             {
                 // Not saved: nothing starts, and the question stays.
                 AppAnswered(id, AppStartResult.Changed, approved);

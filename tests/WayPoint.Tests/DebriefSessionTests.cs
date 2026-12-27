@@ -108,6 +108,7 @@ public sealed class DebriefSessionTests : IDisposable
         public TrackEnds LoadEnds(string id) => inner.LoadEnds(id);
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
+        public DateTimeOffset? LoadSince(string topic) => inner.LoadSince(topic);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
         public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);

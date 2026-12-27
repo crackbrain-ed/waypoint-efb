@@ -1,0 +1,9 @@
+/* RunwayView: The runway from above with each touchdown. */
+@layer wl-components {
+  .wl-runway-view__ground { fill: var(--wl-color-raised); }
+  .wl-runway-view__paint { fill: var(--wl-color-edge); opacity: .65; }
+  .wl-runway-view__centre, .wl-runway-view__tick { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-runway-view__centre { stroke-width: var(--wl-size-stroke); stroke-dasharray: 18 14; }
+  .wl-runway-view__newest { fill: none; stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
+  .wl-runway-view__larger { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
+}

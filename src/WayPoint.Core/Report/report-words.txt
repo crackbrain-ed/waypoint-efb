@@ -170,6 +170,7 @@ basis
 be
 becoming
 before
+begin
 begun
 being
 belongs
@@ -463,6 +464,7 @@ fuel
 full
 function
 gap
+gaps
 gate
 gauge
 gear
@@ -679,6 +681,7 @@ move
 moved
 moves
 ms
+msi
 much
 must
 mute
@@ -761,12 +764,14 @@ params
 parked
 parking
 part
+parts
 pass
 passengers
 password
 past
 paste
 path
+pattern
 paused
 pc
 pdf
@@ -950,6 +955,7 @@ several
 severe
 shape
 share
+shortly
 show
 showed
 shower
@@ -1152,6 +1158,7 @@ variables
 varied
 version
 version's
+versions
 view
 visibility
 wait

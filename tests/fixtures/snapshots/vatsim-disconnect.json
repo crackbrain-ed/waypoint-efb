@@ -1974,6 +1974,13 @@
         "title": "SUEO_FSS is online",
         "body": "126.700 \u00B7 on your route, you are likely in it",
         "at": "2026-01-10T10:02:00\u002B00:00"
+      },
+      {
+        "id": "landing:1768041860000",
+        "kind": "landing",
+        "title": "Your landing",
+        "body": "Landing rate 150 ft/min. wayPoint can\u0027t tell the G.",
+        "at": "2026-01-10T10:44:57\u002B00:00"
       }
     ]
   },

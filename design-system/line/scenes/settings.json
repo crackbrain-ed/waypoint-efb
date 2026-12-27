@@ -792,6 +792,20 @@
      }
     },
     {
+     "key": "notify-landing",
+     "label": "Your landing",
+     "note": "The landing rate and G, once you taxi in.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "landing"
+      },
+      "name": "Your landing",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -2479,6 +2493,20 @@
      }
     },
     {
+     "key": "notify-landing",
+     "label": "Your landing",
+     "note": "The landing rate and G, once you taxi in.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "landing"
+      },
+      "name": "Your landing",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -4103,6 +4131,20 @@
      }
     },
     {
+     "key": "notify-landing",
+     "label": "Your landing",
+     "note": "The landing rate and G, once you taxi in.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "landing"
+      },
+      "name": "Your landing",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -4449,6 +4491,20 @@
        "which": "away"
       },
       "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-landing",
+     "label": "Your landing",
+     "note": "The landing rate and G, once you taxi in.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "landing"
+      },
+      "name": "Your landing",
       "on": true
      }
     },
@@ -5902,6 +5958,20 @@
      }
     },
     {
+     "key": "notify-landing",
+     "label": "Your landing",
+     "note": "The landing rate and G, once you taxi in.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "landing"
+      },
+      "name": "Your landing",
+      "on": true
+     }
+    },
+    {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
      "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
@@ -6768,6 +6838,20 @@
        "which": "away"
       },
       "name": "While I'm away",
+      "on": true
+     }
+    },
+    {
+     "key": "notify-landing",
+     "label": "Your landing",
+     "note": "The landing rate and G, once you taxi in.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "landing"
+      },
+      "name": "Your landing",
       "on": true
      }
     },
