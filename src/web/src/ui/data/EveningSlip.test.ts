@@ -149,7 +149,6 @@ test('the aircraft, the marks and the parts stand at their true minute', () => {
   }
 });
 
-/** The words and signs the drawing has for the air. */
 test('risk 2: what the air was like stands in words, on the drawing where there is room and in the key always', () => {
   const words = (stream: typeof AHEAD) => { const { place } = show({ ...along(130), stream }); return { over: [...all(place, '[data-rough]'), ...all(place, '[data-most]')].map((t) => t.textContent), keys: signs(place), label: place.querySelector('caption')!.textContent! }; };
   const ahead = words(AHEAD), hole = words(HOLE);
@@ -158,6 +157,14 @@ test('risk 2: what the air was like stands in words, on the drawing where there 
   assert.ok(ahead.label.endsWith(AHEAD.said));
   assert.deepEqual([hole.over.includes('16 kt behind at most'), hole.keys.slice(1, 3)], [true, ['rough air told, did not come', 'rough air met, not told']]);
   assert.equal(all(show().place, '.wl-wind-stream, .wl-evening-slip__rough, .wl-evening-slip__atc, [data-told]').length, 0, 'nothing is known, nothing is drawn');
+});
+
+test('risk 4: where only the wind is not known the line goes on and the band is open', () => {
+  const { place } = show({ ...along(130), stream: HOLE }), xs = (d: string) => d.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 0), pieces = place.querySelector('.wl-wind-stream__band')!.getAttribute('d')!.split('M').slice(1).map(xs);
+  const rail = numbers(place.querySelector(`${svg}.wl-evening-slip__flown[data-rail]`)!), x = (minute: number) => rail[0] + (minute / 185) * (rail[2] - rail[0]), wind = HOLE.wind, gap = wind.findIndex((w) => w.kt === null);
+  assert.equal(pieces.length, 2);
+  const [from, to] = [wind[gap - 1].at, wind.slice(gap).find((w) => w.kt !== null)!.at];
+  assert.ok(Math.abs(Math.max(...pieces[0]) - x(from)) < 1 && Math.abs(Math.min(...pieces[1]) - x(to)) < 1, `${Math.max(...pieces[0])} ${Math.min(...pieces[1])}, ${x(from)} ${x(to)}`);
 });
 
 test('risk 2: a finger that moves sideways moves the aircraft, one that moves up leaves it and the page scrolls', () => {
