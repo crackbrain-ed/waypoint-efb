@@ -34,10 +34,6 @@
   "Where you have flown",
   "On the globe",
   "{} yet.",
-  {
-    "says": "{} only filed, imported from {network}",
-    "reads": "{} only filed, imported from VATSIM"
-  },
   "more airport",
   "Turn it with a finger, the mouse or the arrow keys.{}",
   "A thicker line is a route flown more often.",
