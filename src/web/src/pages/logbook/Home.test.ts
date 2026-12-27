@@ -52,7 +52,7 @@ const mutedNote = () => { const view = latest(); view.coaching = { ...view.coach
 
 test("the page is whole: every section in its place, and nothing of today's page", async () => {
   const { page, end } = await open(latest());
-  assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'last-20', 'form', 'focus', 'next', 'passport', 'rhythm']);
+  assert.deepEqual(page.all('.wl-page-logbook h2').map((h) => h.id), ['last-flight', 'last-20', 'form', 'focus', 'passport', 'rhythm']);
   assert.equal(page.all('.wl-page-logbook__part > [data-v="ins.how"]:last-child').length, 1);
   end();
 });
@@ -84,7 +84,7 @@ test('a flight on a network says so in its head, and one offline does not', asyn
 });
 
 test('the places of the sections: their order', () => {
-  assert.deepEqual(homeOrder.map((s) => s.id), ['last20', 'form', 'focus', 'next', 'passport', 'rhythm']);
+  assert.deepEqual(homeOrder.map((s) => s.id), ['last20', 'form', 'focus', 'passport', 'rhythm']);
 });
 
 test("when the newest flight can't be read the head, its sentence and the rest of the page stand", async () => {

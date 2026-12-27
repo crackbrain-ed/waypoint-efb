@@ -238,6 +238,5 @@ test('risk 4: no row of the form and no count has the tone of a caution or a fau
   assert.ok(words.every((w) => w.getAttribute('data-quiet') === 'true'));
   assert.equal(page.all('[data-v="ins.form"] [data-tone="caution"], [data-v="ins.form"] [data-tone="failed"], [data-v="ins.focus"] [data-tone]').length, 0);
   assert.equal(page.all('[data-v="ins.form"] .wl-form-tape__tape').length, 5);
-  assert.equal(page.all('[data-v="ins.next"] .wl-progress').length, 2);
   end();
 });
