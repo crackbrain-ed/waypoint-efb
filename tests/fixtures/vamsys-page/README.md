@@ -14,8 +14,8 @@ For reading the airline's lists: `two-pages` (a page size and a next page), `no-
 list from the second read on), `very-long` (more flights than are kept), `no-from`, `no-list-zone`, `fleet-booked` and `no-times` (flights without a
 time, one with the callsign of another that has one).
 
-For the jumpseat (`jumpseat.html`, the box as seen on 20 December 2026): `elsewhere` goes the whole way; `jumpseat-none`,
-`jumpseat-two`, `jumpseat-slow`, `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits`, `jumpseat-booked`, `jumpseat-no-button`,
+For the jumpseat (`jumpseat.html`, the box as seen on 20 December 2026, its list as seen on 27 December 2026): `elsewhere` goes the whole way; `jumpseat-none`,
+`jumpseat-two`, `jumpseat-slow`, `jumpseat-loading`, `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits`, `jumpseat-booked`, `jumpseat-no-button`,
 `jumpseat-there`, `jumpseat-silent`, `jumpseat-refused` (the message's look is a guess), `jumpseat-lost`, `jumpseat-no-from` and
 `jumpseat-airline` (the site is open at another airline since the list was read, with the same flights and airport).
 

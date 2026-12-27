@@ -552,6 +552,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `jumpseat-none` | The airport is not offered: the search lists others, and nothing is pressed |
 | `jumpseat-two` | Two entries with the code: the window is shown |
 | `jumpseat-slow` | The airports come 5 s after the search |
+| `jumpseat-loading` | The first airports take 6 s, and a search typed before they are there is lost |
 | `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits` | A charge, a field or a second **Submit** in the box: nothing pressed, the window is shown |
 | `jumpseat-booked` | A booking is open, so there is no **Jumpseat** button |
 | `jumpseat-no-button` | No **Jumpseat** button |

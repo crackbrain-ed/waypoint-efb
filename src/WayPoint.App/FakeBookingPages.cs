@@ -26,7 +26,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         // A booking is open: the menu in its real shape, folded away.
         "open-booking",
         // For the jumpseat, which "elsewhere" offers as the real page does.
-        "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
+        "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-loading", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
         "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline",
         // The pilot's airlines on the choice page, as seen on 20 December 2026.
         "airlines", "one-airline", "airlines-unreadable", "airlines-open-booking", "airline-changed", "airlines-silent",
@@ -49,7 +49,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
     private readonly object _gate = new();
     private WebApplication? _web;
     private Uri? _origin;
-    private readonly List<string> _presses = [];
+    private readonly List<string> _presses = [], _downs = [];
     private int _created, _lists, _jumpseats;
     /// <summary>Where a jumpseat took the pilot.</summary>
     private volatile string? _landed;
@@ -66,6 +66,9 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
 
     /// <summary>The name of every element clicked, in order.</summary>
     public IReadOnlyList<string> Presses { get { lock (_presses) return _presses.ToList(); } }
+
+    /// <summary>The name of every element the mouse went down on, in order.</summary>
+    public IReadOnlyList<string> Downs { get { lock (_presses) return _downs.ToList(); } }
 
     private volatile string? _bookedFlight;
 
@@ -92,7 +95,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             var web = builder.Build();
             web.MapPost("/press", (HttpContext c) =>
             {
-                lock (_presses) _presses.Add(c.Request.Query["name"].ToString());
+                lock (_presses) (c.Request.Query["on"] == "mousedown" ? _downs : _presses).Add(c.Request.Query["name"].ToString());
                 return Results.NoContent();
             });
             web.MapGet(Center + "/routes", (Delegate)Routes);
@@ -233,12 +236,18 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             ("{rows}", rows), ("{next}", next));
     }
 
-    /// <summary>As the real box: the airports come a moment after a touch, and what is typed finds loosely, so a code nobody has lists others.</summary>
+    /// <summary>
+    /// As the real box, seen on 27 December 2026: the airports come a moment after a touch, the first 50 of them alone. The others come
+    /// by the search, which hears nothing before its field had a focus event, and what is typed while the airports load is lost. It finds
+    /// loosely, so a code nobody has lists others. An airport is taken as the mouse goes down on it, not by a click, and the list is drawn anew.
+    /// </summary>
     private string JumpseatScript => $$"""
         var mode = '{{mode}}';
         var id = function (n) { return document.getElementById(n); };
-        var places = ['XEXD / XEXA - Example Coast Airport', 'XEXA / XEA - Example Field', 'XEXB / XHB - Example Harbour Airport', 'XEXE / XEE - Example Isle'];
-        if (mode === 'jumpseat-none') places.splice(1, 1);
+        var places = [];
+        for (var n = 1; n <= 55; n++) places.push('XA' + (n < 10 ? '0' : '') + n + ' / XA' + n + ' - Example Strip');
+        places.push('XEXD / XEXA - Example Coast Airport', 'XEXA / XEA - Example Field', 'XEXB / XHB - Example Harbour Airport', 'XEXE / XEE - Example Isle');
+        if (mode === 'jumpseat-none') places.splice(56, 1);
         if (mode === 'jumpseat-two') places.push('XEXA / XEZ - Example Field Water Aerodrome');
         var show = function (found) {
           id('places').textContent = '';
@@ -246,31 +255,47 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             var item = document.createElement('div');
             item.setAttribute('role', 'option');
             item.textContent = a;
-            item.addEventListener('click', function () {
+            item.addEventListener('mousedown', function () {
               id('place').firstElementChild.textContent = a;
+              // The picker then holds a button of its own beside the airport.
+              while (id('place').children[1]) id('place').children[1].remove();
+              var remove = document.createElement('button');
+              remove.type = 'button';
+              remove.textContent = 'Remove item';
+              id('place').appendChild(remove);
               id('down').hidden = true;
               id('place').setAttribute('aria-expanded', 'false');
               if (mode === 'jumpseat-submits') id('send').after(id('send').cloneNode(true));
+              show(places.slice(0, 50));
             });
             id('places').appendChild(item);
           });
         };
         if (id('jump')) id('jump').addEventListener('click', function () { setTimeout(function () { id('box').hidden = false; }, 300); });
+        // An option of the list itself, as on the real page.
+        var loading = false, loads = function (found, after) {
+          show(['Loading...']);
+          loading = true;
+          setTimeout(function () { loading = false; show(found); }, after);
+        };
         var loaded = false;
         id('place').addEventListener('pointerdown', function () {
-          if (!loaded) setTimeout(function () { show(places.slice(0, 1).concat(places.slice(-1))); }, 500);
+          if (!loaded) loads(places.slice(0, 50), mode === 'jumpseat-loading' ? 6000 : 500);
           loaded = true;
         });
         id('place').addEventListener('click', function () {
           id('down').hidden = !id('down').hidden;
           id('place').setAttribute('aria-expanded', String(!id('down').hidden));
         });
+        var focused = false;
+        id('find').addEventListener('focus', function () { focused = true; });
+        id('find').addEventListener('blur', function () { focused = false; });
         id('find').addEventListener('input', function () {
+          if (!focused || loading) return;
           var text = id('find').value.toLowerCase();
           var found = places.filter(function (a) { return a.toLowerCase().indexOf(text) >= 0; });
           if (mode === 'jumpseat-slow') return setTimeout(function () { show(found); }, 5000);
-          id('places').textContent = 'Loading...';
-          setTimeout(function () { show(found.length ? found : places.slice(0, 2)); }, 700);
+          loads(found.length ? found : places.slice(0, 2), 700);
         });
         id('cancel').addEventListener('click', function () { id('box').hidden = true; });
         id('send').addEventListener('click', function () {
@@ -463,12 +488,13 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         var nonce = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
         // Every click is told, by the script's too.
         var record = """
-            document.addEventListener('click', function (e) {
+            var told = function (e) {
               var el = e.target.closest('button, a, input, select, [role=option], [role=button]') || e.target;
               // What shows of it: a button's hidden words are not its name.
               var name = (el.getAttribute('aria-label') || el.innerText || el.textContent || el.value || el.id || '').trim();
-              fetch('/press?name=' + encodeURIComponent(name), { method: 'POST', keepalive: true });
-            }, true);
+              fetch('/press?on=' + e.type + '&name=' + encodeURIComponent(name), { method: 'POST', keepalive: true });
+            };
+            ['click', 'mousedown'].forEach(function (type) { document.addEventListener(type, told, true); });
             """;
         // The waits of the page's scripts, shortened with the clock of the window that looks at it. Only setTimeout is:
         // a page that uses setInterval, requestAnimationFrame or Date.now runs unscaled.
