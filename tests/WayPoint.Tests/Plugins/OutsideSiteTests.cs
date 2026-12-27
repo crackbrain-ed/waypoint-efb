@@ -73,7 +73,7 @@ public sealed class OutsideSiteTests : IDisposable
             "vamsys: VamsysPage, read vAMSYS, read", "vamsys: VamsysBooking, pressed Book, press", "vamsys: VamsysJumpseat, pressed Jumpseat, press",
             "fr24: Flightradar24, asked Flightradar24, ask", "adsblol: AdsbLol, asked adsb.lol, ask",
             "wayPoint: WayPoint, checked for a new version, check", "wayPoint: WayPointFile, checked for a new version, check",
-            "forecast: RealWeather, read the forecast, read",
+            "forecast: RealWeather, read the forecast, read", "wayPoint: AppVersions, read the list of app versions, read",
         ], said);
         // The names the core still asks by.
         Assert.Equal((OutsideSite.SimBrief, OutsideSite.VatsimEvents, OutsideSite.VamsysBooking, OutsideSite.VamsysJumpseat),
@@ -431,6 +431,7 @@ public sealed class OutsideSiteTests : IDisposable
             // Every page that is nobody's belongs to one.
             (Asks(With("six", pilots with { Key = "other" })), held),
             (With("seven", Site("WayPoint", 15, "seven.example")), wrong), (With("eight", Site("waypointfile", 15, "eight.example")), wrong),
+            (With("thirteen", Site("appVersions", 15, "thirteen.example")), wrong), (With("fourteen", Site("fourteen", 15, "raw.githubusercontent.com")), wrong),
             (With("nine", Site("nine", 15, "github.com")), wrong), (With("ten", Site("ten", 15, "objects.githubusercontent.com")), wrong),
             (With("eleven") with { Claims = [new(ClaimKind.Host, "github.com")] }, "it claims something that is not valid"),
             // What a refused one named is held by nobody.
@@ -439,7 +440,7 @@ public sealed class OutsideSiteTests : IDisposable
         var plugins = Made([.. all.Select(a => a.Manifest)]);
         Assert.Equal(all.Select(a => a.Failed), Registries.Start(plugins, _ => { }).All.Select(p => p.Failed));
         // The limiter has the same ones.
-        Assert.Equal(["one: one", "one: pilots", "twelve: two", ": WayPoint", ": WayPointFile"], PluginRegistry.SitesDeclaredBy(plugins).All.Select(s => $"{s.Plugin}: {s.Limit.Key}"));
+        Assert.Equal(["one: one", "one: pilots", "twelve: two", ": WayPoint", ": WayPointFile", ": AppVersions"], PluginRegistry.SitesDeclaredBy(plugins).All.Select(s => $"{s.Plugin}: {s.Limit.Key}"));
     }
 
     [Fact]
