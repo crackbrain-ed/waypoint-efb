@@ -1,14 +1,13 @@
-// The pictures of the website and the README, taken from the built program with its example flight, in headless Edge. No other picture belongs there.
-// They show one flight, from Sofia to Amsterdam, which siteFlight.mjs makes from the example flight and the page lets you fly.
+// The picture of the README, taken from the built program with its example flight, in headless Edge.
+// It shows a flight from Sofia to Amsterdam, which siteFlight.mjs makes from the example flight. The website brings pictures of its own.
 // It only reads: scripts/held.mjs lets no request out and nothing be sent. The program runs with a folder and a port of its own.
 // The greeting never has a name, and no path of this PC and no sign-in is on any page: what is shown is the invented data of src/testing.
 //
-//   node scripts/sitePictures.mjs                       every picture into docs/img
-//   node scripts/sitePictures.mjs --only cruise [away]  only these
+//   node scripts/sitePictures.mjs                       the picture into docs/img
 //   node scripts/sitePictures.mjs --exe <WayPoint.App.exe>  from a program built elsewhere
 //   node scripts/sitePictures.mjs --out <folder>         to look at first
 //
-// Take them again right before a release: they show the pages as they were on the day they were taken.
+// Take it again right before a release: it shows the page as it was on the day it was taken.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,21 +16,18 @@ import { pageViews } from '../src/testing/pageViews.ts';
 import { loadSetup } from '../src/testing/snapshots.ts';
 import { aircraftSeen } from '../src/ui/gallery/readable.ts';
 import { startEdge } from './edge.mjs';
-import { before, cruising, flownAlready, ready } from './siteFlight.mjs';
+import { before, cruising } from './siteFlight.mjs';
 import { atSize, guard, hasRead, openHeld } from './held.mjs';
 import { saidWrong } from './saidWrong.mjs';
 import { STAND } from './pictures.mjs';
 import { startProgram } from './views.mjs';
 
-/** The sizes the page has them in: a window on the PC, and a phone. */
-const SIZES = { wide: [1280, 800], phone: [390, 844] };
+/** The size the README has it in: a window on the PC. */
+const SIZES = { wide: [1280, 800] };
 /** The page as the program draws it: with its sky, and with nothing hidden, which some scenes have for their own reasons. */
 const real = (held, more = {}) => ({ ...held, flat: undefined, hides: undefined, tiles: undefined, says: undefined, ...more });
 const PICTURES = {
-  ready: () => real(ready()),
   cruise: () => real(cruising(before('RDG'), pageViews.cruise.flying(), true)),
-  away: () => real(cruising(151, pageViews.away.away())),
-  debrief: () => real(flownAlready(pageViews.debrief.done())),
 };
 
 const { values: { exe, out, only } } = parseArgs({ allowPositionals: false, options: { exe: { type: 'string' }, out: { type: 'string' }, only: { type: 'string', multiple: true } } });
