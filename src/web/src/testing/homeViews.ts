@@ -1,6 +1,7 @@
 // What the top of Insights is drawn from in its tests, its scene and the check of the maps: the invented flights of the Logbook with a debrief.
 import type { Account, AccountPart, Debrief, Insights, Measure, MeasureId, UsualOfFlight } from '../state.ts';
 import { answer, answered, pair, withOne } from './answerViews.ts';
+import { ideas, wayBack } from './goSays.ts';
 import { slip } from '../ui/gallery/slip.ts';
 import { historyAt, logbookViews, twenty, type LogbookView } from './logbookViews.ts';
 import { load, loadDebrief, loadInsights } from './snapshots.ts';
@@ -68,12 +69,12 @@ export function latest(change: (d: Debrief) => void = () => {}, more: Partial<In
   record(d, flown);
   change(d);
   view.you = { ...view.you, calendar: { ...view.you.calendar, days: daysOf(view.logbook.map((r) => r.date)) } };
-  return answered({ ...view, last: { id: d.id, usual: usualOf(VALUES, 'descent'), account: accountOf(flown) }, home: { ...view.home, latest: d, run: { now: 16, longest: 16 } } });
+  return answered({ ...view, before: null, flyNext: ideas(), last: { id: d.id, usual: usualOf(VALUES, 'descent'), account: accountOf(flown) }, home: { ...view.home, latest: d, run: { now: 16, longest: 16 } } });
 }
 /** The same with other values, and what stood out of them. */
 const beside = (view: Insights, usual: UsualOfFlight, account: Partial<Account> = {}): Insights => ({ ...view, last: { ...view.last!, usual, account: { ...view.last!.account, ...account } } });
 /** Only the first `flights` of the book. */
-const few = (flights: number): Insights => { const view = latest(); return beside(answered({ ...view, flights, logbook: view.logbook.slice(0, flights), home: { ...view.home, run: null } }), usualOf(VALUES, null, flights - 1)); };
+const few = (flights: number): Insights => { const view = latest(); return beside(answered({ ...view, flyNext: wayBack(), flights, logbook: view.logbook.slice(0, flights), home: { ...view.home, run: null } }), usualOf(VALUES, null, flights - 1)); };
 export const onlyGround = (): Insights => beside(latest(() => {}, {}, { ...EVENING, down: 2 }), usualOf({ ...INSIDE, pushback: 64 }, 'pushback'));
 export const nothing = (change: (d: Debrief) => void = () => {}): Insights => beside(latest(change, {}, USUAL), usualOf(INSIDE, null));
 export const first = () => few(1);

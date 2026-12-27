@@ -1408,6 +1408,38 @@
     ]
    }
   },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
+  },
   "been": {
    "rhythm": {
     "title": "Your rhythm",
@@ -2917,6 +2949,38 @@
     ]
    }
   },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
+  },
   "been": {
    "rhythm": {
     "title": "Your rhythm",
@@ -4422,6 +4486,38 @@
     ]
    }
   },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
+  },
   "been": {
    "rhythm": {
     "title": "Your rhythm",
@@ -5499,6 +5595,22 @@
      }
     ]
    }
+  },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    }
+   ]
   },
   "been": {
    "rhythm": {
@@ -6618,6 +6730,22 @@
      }
     ]
    }
+  },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    }
+   ]
   },
   "been": {
    "rhythm": {
@@ -8018,6 +8146,38 @@
      }
     ]
    }
+  },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
   },
   "been": {
    "rhythm": {
@@ -9530,6 +9690,38 @@
     ]
    }
   },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
+  },
   "been": {
    "rhythm": {
     "title": "Your rhythm",
@@ -11035,6 +11227,38 @@
      }
     ]
    }
+  },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
   },
   "been": {
    "rhythm": {
@@ -12542,6 +12766,38 @@
     ]
    }
   },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
+  },
   "been": {
    "rhythm": {
     "title": "Your rhythm",
@@ -13409,6 +13665,22 @@
      }
     ]
    }
+  },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    }
+   ]
   },
   "been": {
    "rhythm": {
@@ -14921,6 +15193,38 @@
     ]
    }
   },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
+  },
   "been": {
    "rhythm": {
     "title": "Your rhythm",
@@ -16425,6 +16729,38 @@
      }
     ]
    }
+  },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
   },
   "been": {
    "rhythm": {
@@ -17933,6 +18269,38 @@
     ]
    }
   },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
+  },
   "been": {
    "rhythm": {
     "title": "Your rhythm",
@@ -18933,6 +19301,38 @@
      }
     ]
    }
+  },
+  "go": {
+   "kind": "next",
+   "title": "Fly next",
+   "sub": "From XEXA, where your last flight with wayPoint ended. The sim is not read now.",
+   "none": null,
+   "ideas": [
+    {
+     "from": "XEXA",
+     "to": "XEXB",
+     "route": "XEXA to XEXB",
+     "why": "The way you came, 1:41 h in the air.",
+     "when": "On 10 Jan.",
+     "press": "Plan XEXA to XEXB"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXC",
+     "route": "XEXA to XEXC",
+     "why": "Longest not seen of 6 airports from your flights with wayPoint, 2 landings there.",
+     "when": "Last on 17 Mar 2025.",
+     "press": "Plan XEXA to XEXC"
+    },
+    {
+     "from": "XEXA",
+     "to": "XEXE",
+     "route": "XEXA to XEXE",
+     "why": "XPRP, longest not flown of 2 types with wayPoint.",
+     "when": "Last on 11 Oct 2025, on this route on 16 Sep 2025.",
+     "press": "Plan XEXA to XEXE"
+    }
+   ]
   },
   "been": {
    "rhythm": {
