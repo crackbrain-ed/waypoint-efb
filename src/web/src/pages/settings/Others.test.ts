@@ -381,6 +381,19 @@ test('the newer versions of the apps: the day of the list, that it is too old, a
   end();
 });
 
+test('risk H2-R3: with a project saved the row says who is asked, and without one that nothing is sent', async () => {
+  const { holds, press, sent, text, end } = await open();
+  for (const [projects, says, not] of [[true, 'GitHub is asked only about the projects you named in Flows.', 'Nothing about your apps is sent.'], [undefined, 'Nothing about your apps is sent.', 'the projects you named'], [false, 'Nothing about your apps is sent.', 'the projects you named']] as const) {
+    holds.view = { ...holds.view, appVersions: { on: true, projects } };
+    await press('waypoint-appVersions', 'set.appVersions');
+    await sent.pop()!.answer(holds.view);
+    await tick();
+    const told = text('waypoint-appVersions');
+    assert.deepEqual([told.includes(says), told.includes(not)], [true, false], String(projects));
+  }
+  end();
+});
+
 test('K5-R2: a phone sees how the newer versions of the apps stand, and has no switch there', async () => {
   const { snapshot, view, catalogue, others: all } = settingsViews.waypointOnDevice();
   const { page, row, text, end } = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others: all }, lock: { here: 'device', pinSet: true } });

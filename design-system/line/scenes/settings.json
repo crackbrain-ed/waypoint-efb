@@ -5269,6 +5269,179 @@
    }
   ]
  },
+ "waypointProjects": {
+  "at": "waypoint",
+  "header": {
+   "route": null,
+   "meta": "Example flight, Example Twinjet",
+   "clock": "10:01Z",
+   "old": false
+  },
+  "to": "wayPoint",
+  "waypoint": [
+   {
+    "key": "waypoint-version",
+    "label": "Version",
+    "state": "x.y.z, build 1, MIT licence",
+    "note": "wayPoint 1.2.0 is out. You have 1.1.0.",
+    "more": "Last checked 10:00Z",
+    "control": {
+     "kind": "button",
+     "quiet": true,
+     "press": "update.press",
+     "args": {
+      "press": "install"
+     },
+     "text": "Update and restart"
+    },
+    "links": [
+     {
+      "press": "update.press",
+      "args": {
+       "press": "check"
+      },
+      "text": "Check now"
+     }
+    ]
+   },
+   {
+    "key": "waypoint-appVersions",
+    "label": "Tell me about newer versions of my apps",
+    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. GitHub is asked only about the projects you named in Flows.",
+    "control": {
+     "kind": "switch",
+     "press": "set.appVersions",
+     "args": {},
+     "name": "Tell me about newer versions of my apps",
+     "on": true
+    },
+    "more": "List of 1 Jan."
+   },
+   {
+    "key": "waypoint-report",
+    "label": "Problems and ideas",
+    "control": {
+     "kind": "button",
+     "press": "report.open",
+     "args": {
+      "kind": "problem"
+     },
+     "text": "Report a problem"
+    },
+    "links": [
+     {
+      "press": "report.open",
+      "args": {
+       "kind": "idea"
+      },
+      "text": "Suggest an improvement"
+     }
+    ]
+   },
+   {
+    "key": "reset-settings",
+    "label": "Reset settings",
+    "note": "Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.",
+    "still": false,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "settings"
+     },
+     "text": "Reset",
+     "name": "Reset settings"
+    }
+   },
+   {
+    "key": "reset-everything",
+    "label": "Erase everything",
+    "note": "The same, plus the logbook, its backups, recorded flights and logs.",
+    "still": false,
+    "control": {
+     "kind": "button",
+     "press": "set.reset.open",
+     "args": {
+      "kind": "everything"
+     },
+     "text": "Erase",
+     "name": "Erase everything"
+    }
+   },
+   {
+    "key": "reset-never",
+    "label": "",
+    "text": "Nothing on Example Airlines, Example Plans or Example Network is cancelled. The sim, your apps and the Example Client plugin stay."
+   },
+   {
+    "key": "waypoint-pages",
+    "label": "",
+    "outs": [
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb",
+      "words": "Source code on GitHub",
+      "press": "set.page",
+      "page": [
+       "about-code"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/releases",
+      "words": "What is new in each release",
+      "press": "set.page",
+      "page": [
+       "about-releases"
+      ]
+     },
+     {
+      "url": "github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md",
+      "words": "Licences of what wayPoint ships",
+      "press": "set.page",
+      "page": [
+       "about-licences"
+      ]
+     },
+     {
+      "url": "crackbrain-ed.github.io/waypoint-efb/",
+      "words": "The wayPoint page",
+      "press": "set.page",
+      "page": [
+       "about-page"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/vatspy-data-project",
+      "words": "VATSpy Data Project",
+      "press": "set.page",
+      "page": [
+       "about-vatspy"
+      ]
+     },
+     {
+      "url": "github.com/vatsimnetwork/simaware-tracon-project",
+      "words": "SimAware TRACON Project",
+      "press": "set.page",
+      "page": [
+       "about-tracon"
+      ]
+     },
+     {
+      "url": "creativecommons.org/licenses/by-sa/4.0/",
+      "words": "CC BY-SA 4.0",
+      "press": "set.page",
+      "page": [
+       "about-cc"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "waypoint-legal",
+    "label": "",
+    "text": "For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4.0."
+   }
+  ]
+ },
  "topOnDevice": {
   "at": "look",
   "open": false,

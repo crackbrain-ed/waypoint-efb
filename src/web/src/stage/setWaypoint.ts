@@ -47,8 +47,8 @@ function appVersionsRows({ s, view, where }: WaypointTold): SettingRow[] {
   const key = 'waypoint-appVersions', label = 'Tell me about newer versions of my apps';
   if (where === 'tablet') return [pcRow(key, label)];
   if (!view) return [];
-  const { on = true, made, tooOld } = setup.appVersions(view) ?? {};
-  const row = switchRow({ key, label, note: 'wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.', on, press: 'set.appVersions', mayPress: where === 'pc' });
+  const { on = true, made, tooOld, projects } = setup.appVersions(view) ?? {};
+  const row = switchRow({ key, label, note: `wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. ${projects ? 'GitHub is asked only about the projects you named in Flows.' : 'Nothing about your apps is sent.'}`, on, press: 'set.appVersions', mayPress: where === 'pc' });
   return orUnread(s, [made ? { ...row, more: tooOld ? `List of ${shortDate(made)}, too old to use.` : `List of ${shortDate(made)}.` } : row]);
 }
 

@@ -42,7 +42,7 @@ interface Drawn {
 /** An invented address of the PC. No address stands in the design system. */
 const PHONE = 'http://192.168.0.20:48800';
 const all = JSON.parse(JSON.stringify(settings).replaceAll('{phone}', PHONE).replaceAll('{picture}', evening)) as Record<string, Drawn>, words = { saving: 'Saving', saved: 'Saved' };
-export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'topOnDevice', 'phoneOnDevice', 'waypointOnDevice', 'waypointInFlight'];
+export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'waypointProjects', 'topOnDevice', 'phoneOnDevice', 'waypointOnDevice', 'waypointInFlight'];
 
 export default function Scene({ view = 'accounts' }: { view?: string }) {
   const { title, at: section, open, places, place, header, accounts, over, parts, to, look, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };
