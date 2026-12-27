@@ -13,11 +13,20 @@ namespace WayPoint.Core.Network;
 /// </summary>
 public sealed partial class ArrivalWatch(FlightAlerts alerts)
 {
-    /// <summary>A value as last read, and the letter it was read under. The runway and the QNH each have their own.</summary>
+    /// <summary>From so much on another QNH is told, against the one last told or first known.</summary>
+    public const int StepHpa = 2, StepHundredthsInHg = 6;
+
+    /// <summary>What the next is compared with, and the letter it was looked at under: the runways as last read, the QNH as last told or first known.</summary>
     private sealed record Kept<T>(T Value, string Letter);
-    private sealed record Qnh(string Text, bool Inches);
+    /// <param name="Value">In whole hPa, or whole hundredths of an inch.</param>
+    private sealed record Qnh(int Value, bool Inches)
+    {
+        public string Text => Inches ? (Value / 100m).ToString("0.00", CultureInfo.InvariantCulture) : Value.ToString(CultureInfo.InvariantCulture);
+        public bool IsAStepFrom(Qnh other) => Inches == other.Inches && Math.Abs(Value - other.Value) >= (Inches ? StepHundredthsInHg : StepHpa);
+    }
+    /// <param name="Was">Null: it is said as it is now, and not called changed.</param>
     /// <param name="Shown">An alert with it was shown: the next one says only that it is still so.</param>
-    private sealed record Change<T>(T Was, T Now, bool Shown = false);
+    private sealed record Change<T>(T? Was, T Now, bool Shown = false) where T : class;
 
     private string? _icao, _station;
     private DateTimeOffset? _seenAt;
@@ -68,22 +77,32 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
         // It is not to be told yet: what was stays what the next is compared with.
         if (quiet || stage is null)
         {
-            _runways = Wait(_runways, runways, letter);
-            _qnh = Wait(_qnh, qnh, letter);
+            if (runways is not null && (_runways is null || _runways.Letter == letter)) _runways = new(runways, letter);
+            if (_qnh is null && qnh is not null) _qnh = new(qnh, letter);
             return;
         }
         // A side left out, not another runway: as if it had not been read.
         if (runways is not null && _runways is { } held && held.Letter != letter && SideMissing(runways, held.Value)) runways = null;
+        if (stage is not (FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent))
+        {
+            if (runways is not null) _runways = new(runways, letter);
+            if (qnh is not null) _qnh = new(qnh, letter);
+            return;
+        }
         var turned = runways is not null && _runways is { } r && r.Letter != letter && !Same(r.Value, runways) && !SideAdded(r.Value, runways)
             ? new Change<IReadOnlyList<string>>(r.Value, runways) : null;
-        var pressed = qnh is not null && _qnh is { } q && q.Letter != letter && q.Value.Inches == qnh.Inches && q.Value != qnh ? new Change<Qnh>(q.Value, qnh) : null;
         if (runways is not null) _runways = new(runways, letter);
-        if (qnh is not null) _qnh = new(qnh, letter);
-        if ((turned is not null || pressed is not null) && stage is FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent) Tell(icao, letter, turned, pressed, runways, qnh, at, now);
+        Change<Qnh>? pressed = null;
+        if (qnh is not null)
+        {
+            var known = _qnh?.Value is { } k && k.Inches == qnh.Inches ? k : null;
+            if (known is not null && qnh.IsAStepFrom(known) && (turned is not null || _qnh!.Letter != letter)) pressed = new(known, qnh);
+            else if (known is not null && turned is not null && qnh != known) pressed = new(null, qnh);
+            // A smaller change, and other words under the same letter, are not told: what was told stays.
+            _qnh = new(pressed?.Now ?? known ?? qnh, letter);
+        }
+        if (turned is not null || pressed is not null) Tell(icao, letter, turned, pressed, runways, qnh, at, now);
     }
-
-    private static Kept<T>? Wait<T>(Kept<T>? was, T? read, string letter) where T : class =>
-        read is not null && (was is null || was.Letter == letter) ? new(read, letter) : was;
 
     /// <summary>Null when none was read, or when the words name more than was read: half of it would be a change that is none.</summary>
     private static IReadOnlyList<string>? RunwaysOf(string text)
@@ -99,8 +118,8 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
     }
 
     private static Qnh? QnhOf(WeatherReport? report) =>
-        report?.QnhInHg is { } inches ? new(inches.ToString("0.00", CultureInfo.InvariantCulture), true)
-            : report?.QnhHpa is { } hpa ? new(hpa.ToString(CultureInfo.InvariantCulture), false) : null;
+        report?.QnhInHg is { } inches ? new((int)Math.Round(inches * 100), true)
+            : report?.QnhHpa is { } hpa ? new(hpa, false) : null;
 
     private static bool Same(IReadOnlyList<string> one, IReadOnlyList<string> other) => one.ToHashSet().SetEquals(other);
 
@@ -132,13 +151,14 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
     /// <summary>In the length a notification has: the runways are counted before the QNH would be cut.</summary>
     private static string Body(string letter, Change<IReadOnlyList<string>>? turned, Change<Qnh>? pressed)
     {
-        var qnh = pressed is null ? null : pressed.Shown ? $"QNH still {pressed.Now.Text}" : $"QNH {pressed.Now.Text}, was {pressed.Was.Text}";
+        var qnh = pressed is null ? null : pressed.Shown ? $"QNH still {pressed.Now.Text}"
+            : $"QNH {pressed.Now.Text}{(pressed.Was is { } before ? $", was {before.Text}" : "")}";
         string With(string? runways) => $"Information {letter}: {string.Join(". ", new[] { runways, qnh }.OfType<string>())}.";
         if (turned is null) return With(null);
         var word = turned.Now.Count > 1 ? "runways" : "runway";
         var now = $"{word} {Join(turned.Now)}";
         string[] ways = turned.Shown ? [$"{word} still {Join(turned.Now)}", $"still {Few(turned.Now)}"]
-            : [$"{now}, was {Join(turned.Was)}", $"{now}, was {Few(turned.Was)}", $"{(turned.Now.Count > 1 ? "" : "runway ")}{Few(turned.Now)}, was {Few(turned.Was)}"];
+            : [$"{now}, was {Join(turned.Was!)}", $"{now}, was {Few(turned.Was!)}", $"{(turned.Now.Count > 1 ? "" : "runway ")}{Few(turned.Now)}, was {Few(turned.Was!)}"];
         return ways.Select(With).FirstOrDefault(b => b.Length <= ToastRules.BodyLength) ?? With(ways[^1]);
     }
 

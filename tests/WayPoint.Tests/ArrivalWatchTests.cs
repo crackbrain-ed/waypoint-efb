@@ -76,11 +76,67 @@ public sealed class ArrivalWatchTests
     }
 
     [Fact]
-    public void Words_changed_under_the_same_letter_are_not_told_and_are_what_the_next_is_compared_with()
+    public void Words_changed_under_the_same_letter_are_not_told()
     {
         Look("B", Old);
         Assert.Null(Look("B", New));
-        Assert.Null(Look("C", New));
+        // The runway is compared with the last one read, the QNH with the first one known.
+        Assert.Equal("Information C: QNH 1009, was 1013.", Look("C", New));
+    }
+
+    [Theory]
+    [InlineData("QNH 1013.", "QNH 1012.", null)]
+    [InlineData("QNH 1013.", "QNH 1014.", null)]
+    [InlineData("QNH 1013.", "QNH 1011.", "Information C: QNH 1011, was 1013.")]
+    [InlineData("QNH 1013.", "QNH 1015.", "Information C: QNH 1015, was 1013.")]
+    public void A_QNH_is_told_from_2_hPa_on(string was, string now, string? body)
+    {
+        Look("B", was);
+        Assert.Equal(body, Look("C", now));
+    }
+
+    /// <summary>Every value an altimeter has: no rounding makes a step of 5 hundredths into 6, or of 6 into 5.</summary>
+    [Fact]
+    public void In_inches_a_QNH_is_told_from_6_hundredths_on()
+    {
+        static string Inches(int hundredths) => $"{hundredths / 100}.{hundredths % 100:00}";
+        for (var value = 2810; value <= 3090; value++)
+            foreach (var by in new[] { -6, -5, 5, 6 })
+            {
+                _t += 600;
+                Look("B", $"ALTIMETER {value}.", S.TaxiOut);
+                _alerts.Clear();
+                Assert.Equal(Math.Abs(by) < 6 ? null : $"Information C: QNH {Inches(value + by)}, was {Inches(value)}.", Look("C", $"ALTIMETER {value + by}."));
+            }
+    }
+
+    [Fact]
+    public void A_slow_drift_is_told_when_it_is_a_step_from_what_was_told_last()
+    {
+        Look("B", "QNH 1013.");
+        Assert.Null(Look("C", "QNH 1012."));
+        Assert.Equal("Information D: QNH 1011, was 1013.", Look("D", "QNH 1011."));
+        Assert.StartsWith("Information D: ", Look("E", "QNH 1010."), StringComparison.Ordinal);
+        Assert.Equal("Information F: QNH 1009, was 1011.", Look("F", "QNH 1009."));
+    }
+
+    [Fact]
+    public void A_drift_that_comes_back_is_not_told()
+    {
+        Look("B", "QNH 1013.");
+        foreach (var (letter, qnh) in new[] { ("C", 1012), ("D", 1013), ("E", 1014), ("F", 1013), ("G", 1012) }) Assert.Null(Look(letter, $"QNH {qnh}."));
+        Assert.Equal("Information H: QNH 1011, was 1013.", Look("H", "QNH 1011."));
+    }
+
+    [Fact]
+    public void With_another_runway_a_QNH_that_is_a_little_different_is_said_and_not_called_changed()
+    {
+        Look("B", Old);
+        Assert.Equal("Information C: runway 24L, was 06R. QNH 1012.", Look("C", "LANDING RUNWAY 24L. QNH 1012."));
+        Assert.Equal("Information D: runway 06R, was 24L. QNH still 1012.", Look("D", "LANDING RUNWAY 06R. QNH 1012."));
+        // Said is told: the next step is from there.
+        Assert.StartsWith("Information D: ", Look("E", "LANDING RUNWAY 06R. QNH 1011."), StringComparison.Ordinal);
+        Assert.Equal("Information F: runway still 06R. QNH 1010, was 1012.", Look("F", "LANDING RUNWAY 06R. QNH 1010."));
     }
 
     [Theory]
@@ -123,12 +179,12 @@ public sealed class ArrivalWatchTests
         Assert.Equal("Information D: runway still 24L. QNH 1001, was 1009.", Look("D", "LANDING RUNWAY 24L. QNH 1001."));
         Assert.Single(Alerts);
         // The runway can't be read here: nothing is said of it.
-        Assert.Equal("Information E: QNH 1000, was 1001.", Look("E", "QNH 1000."));
+        Assert.Equal("Information E: QNH 998, was 1001.", Look("E", "QNH 998."));
         Assert.Single(Alerts);
-        Assert.Equal("Information F: runway 06R, was 24L. QNH still 1000.", Look("F", "LANDING RUNWAY 06R. QNH 1000."));
-        Assert.Equal("Information G: runway 24L, was 06R. QNH 1002, was 1000.", Look("G", "LANDING RUNWAY 24L. QNH 1002."));
-        Assert.Equal("Information H: runway 06R, was 24L. QNH still 1002.", Look("H", "LANDING RUNWAY 06R. QNH 1002."));
-        Assert.Equal("Information I: runway still 06R. QNH 1003, was 1002.", Look("I", "LANDING RUNWAY 06R. QNH 1003."));
+        Assert.Equal("Information F: runway 06R, was 24L. QNH still 998.", Look("F", "LANDING RUNWAY 06R. QNH 998."));
+        Assert.Equal("Information G: runway 24L, was 06R. QNH 1000, was 998.", Look("G", "LANDING RUNWAY 24L. QNH 1000."));
+        Assert.Equal("Information H: runway 06R, was 24L. QNH still 1000.", Look("H", "LANDING RUNWAY 06R. QNH 1000."));
+        Assert.Equal("Information I: runway still 06R. QNH 1003, was 1000.", Look("I", "LANDING RUNWAY 06R. QNH 1003."));
         // Nothing changes: no alert of its own.
         Assert.StartsWith("Information I: ", Look("J", "LANDING RUNWAY 06R. QNH 1003."), StringComparison.Ordinal);
         Assert.Single(Alerts);
@@ -184,7 +240,7 @@ public sealed class ArrivalWatchTests
         Assert.Null(_alerts.View(quiet: true));
         Hidden("D", New);
         Assert.Equal("Information D: runway 24L, was 06R. QNH 1009, was 1013.", Alerts[0].Body);
-        Assert.Equal("Information E: runway still 24L. QNH 1008, was 1009.", Look("E", "LANDING RUNWAY 24L. QNH 1008."));
+        Assert.Equal("Information E: runway still 24L. QNH 1007, was 1009.", Look("E", "LANDING RUNWAY 24L. QNH 1007."));
     }
 
     private void Hidden(string letter, string text, bool quiet = false, int after = 15)
@@ -206,7 +262,7 @@ public sealed class ArrivalWatchTests
             var alerts = new FlightAlerts();
             var watch = new ArrivalWatch(alerts);
             var last = new Dictionary<string, (string Value, char Letter)>();
-            var told = new Dictionary<string, (string Was, string Now, bool Shown)>();
+            var told = new Dictionary<string, (string? Was, string Now, bool Shown)>();
             string? body = null;
             var letter = 'B';
             for (var step = 0; step < 40; step++)
@@ -217,19 +273,25 @@ public sealed class ArrivalWatchTests
                 var quiet = random.Next(6) == 0;
                 var read = new Dictionary<string, string>();
                 if (random.Next(4) > 0) read["runway"] = random.Next(2) == 0 ? "24L" : "06R";
-                if (random.Next(4) > 0) read["QNH"] = random.Next(2) == 0 ? "1009" : "1013";
+                if (random.Next(4) > 0) read["QNH"] = $"{1009 + random.Next(5)}";
                 var text = $"{(read.TryGetValue("runway", out var r) ? $"LANDING RUNWAY {r}." : "LANDING RUNWAY 24L AND RIGHT.")} {(read.TryGetValue("QNH", out var q) ? $"QNH {q}." : "")}";
                 var found = new AtisFound(true, letter.ToString(), null, text, At(_t));
                 watch.Look("XEXA", Station, found, WeatherReader.Read(text), S.Cruise, quiet, Fresh, At(_t));
 
                 if (gap) last.Clear();
-                var now = new Dictionary<string, (string Was, string Now, bool Shown)>();
-                foreach (var (part, value) in read)
+                var now = new Dictionary<string, (string? Was, string Now, bool Shown)>();
+                if (read.TryGetValue("runway", out var runway) && (!last.TryGetValue("runway", out var ran) || !quiet || ran.Letter == letter))
                 {
-                    var known = last.TryGetValue(part, out var was);
-                    if (known && was.Letter != letter && quiet) continue;
-                    if (known && was.Letter != letter && was.Value != value) now[part] = (was.Value, value, false);
-                    last[part] = (value, letter);
+                    if (ran.Value is not null && ran.Letter != letter && ran.Value != runway) now["runway"] = (ran.Value, runway, false);
+                    last["runway"] = (runway, letter);
+                }
+                if (read.TryGetValue("QNH", out var qnh) && !(last.TryGetValue("QNH", out var known) && quiet))
+                {
+                    var by = known.Value is null ? 0 : Math.Abs(int.Parse(qnh) - int.Parse(known.Value));
+                    var turned = now.ContainsKey("runway");
+                    if (by >= 2 && (turned || known.Letter != letter)) now["QNH"] = (known.Value, qnh, false);
+                    else if (by > 0 && turned) now["QNH"] = (null, qnh, false);
+                    last["QNH"] = (now.ContainsKey("QNH") || known.Value is null ? qnh : known.Value, letter);
                 }
                 if (now.Count > 0)
                 {
@@ -238,7 +300,7 @@ public sealed class ArrivalWatchTests
                         if (told.TryGetValue(part, out var before) && before.Now == value) now.TryAdd(part, before);
                     told = now;
                     body = $"Information {letter}: {string.Join(". ", new[] { "runway", "QNH" }.Where(told.ContainsKey).Select(p =>
-                        told[p].Shown ? $"{p} still {told[p].Now}" : $"{p} {told[p].Now}, was {told[p].Was}"))}.";
+                        told[p].Shown ? $"{p} still {told[p].Now}" : $"{p} {told[p].Now}{(told[p].Was is { } was ? $", was {was}" : "")}"))}.";
                 }
                 if (random.Next(3) == 0) continue;
                 Assert.Equal(body, alerts.View(false)?.Single().Body);
