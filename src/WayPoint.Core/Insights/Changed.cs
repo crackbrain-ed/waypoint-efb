@@ -29,7 +29,10 @@ public static class Changed
             var values = told.GetRange(from + InsightsRules.ChangedBefore, InsightsRules.ChangedLast);
             var over = values.Count(f => f.Value > before[InsightsRules.ChangedBeyond - 1]);
             var under = values.Count(f => f.Value < before[^InsightsRules.ChangedBeyond]);
-            return over >= InsightsRules.ChangedCount ? (true, over) : under >= InsightsRules.ChangedCount ? (false, under) : null;
+            if (over < InsightsRules.ChangedCount && under < InsightsRules.ChangedCount) return null;
+            if (measure == Usual.Centreline && !(Math.Abs(LogbookQueries.Median(values.Select(f => f.Value))!.Value
+                - LogbookQueries.Median(before)!.Value) >= InsightsRules.CentrelineFeet)) return null;
+            return over >= InsightsRules.ChangedCount ? (true, over) : (false, under);
         }
 
         if (At(told.Count - 1) is not { } now) return null;

@@ -13,7 +13,7 @@ public sealed record PairView(GroupView First, GroupView Second)
     public bool Enough => First.Count >= InsightsRules.GroupFlights && Second.Count >= InsightsRules.GroupFlights;
 }
 
-/// <summary>The one place that puts two groups of the pilot's own flights on one type side by side.</summary>
+/// <summary>The one place that puts two groups of the pilot's own flights side by side: on one type, but for the first page's sentence.</summary>
 public static class Together
 {
     public const string Late = "late", NotLate = "notLate", Across = "across", Calm = "calm", Night = "night", Day = "day";
@@ -32,10 +32,12 @@ public static class Together
 
     /// <summary>Stable at 1,000 ft: flights that started down late, and all others.</summary>
     /// <param name="type">A flight whose type is not known is in no group.</param>
-    public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type)
+    public static PairView DescentAndStable(IReadOnlyList<BookRow> rows, string? type) =>
+        DescentAndStable(rows.Where(r => type is not null && r.Aircraft == type));
+
+    private static PairView DescentAndStable(IEnumerable<BookRow> rows)
     {
-        var told = rows.Where(r => type is not null && r.Aircraft == type)
-            .Select(r => (Late: IsLate(r), Stable: r.Stable1000)).Where(f => f is { Late: not null, Stable: not null }).ToList();
+        var told = rows.Select(r => (Late: IsLate(r), Stable: r.Stable1000)).Where(f => f is { Late: not null, Stable: not null }).ToList();
         GroupView Group(string id, bool late) => new(id, told.Count(f => f.Late == late), told.Count(f => f.Late == late && f.Stable == true));
         return Shown(Group(Late, true), Group(NotLate, false));
     }
@@ -51,12 +53,13 @@ public static class Together
         Middles(rows, type, Usual.Touchdown, _ => true, (Night, r => AtNight(r) == true), (Day, r => AtNight(r) == false));
 
     /// <summary>
-    /// What the first page says, or null: a group is too small, or the difference may well be chance. The page of the
-    /// question shows both counts at any difference.
+    /// What the first page says, or null: a group is too small, or the difference may well be chance. It is over the flights
+    /// on all types together: a look for each type would be one more chance each to be wrong, and would need the flights of
+    /// each. The page of the question shows both counts of one type at any difference.
     /// </summary>
-    /// <param name="pair">As <see cref="DescentAndStable"/> gives it.</param>
-    public static string? Say(PairView pair) =>
-        pair is { First: { Met: { } a, Count: var ofA }, Second: { Met: { } b, Count: var ofB } }
+    /// <param name="rows">The whole book.</param>
+    public static string? Say(IReadOnlyList<BookRow> rows) =>
+        DescentAndStable(rows) is { First: { Met: { } a, Count: var ofA }, Second: { Met: { } b, Count: var ofB } }
         && Math.Abs(a * ofB - b * ofA) * 100 >= InsightsRules.GroupPoints * ofA * ofB
             ? FormattableString.Invariant($"Started down more than {InsightsRules.DescentMinutes} min late: stable at 1,000 ft on {a} of {ofA} flights. All others: on {b} of {ofB}.")
             : null;

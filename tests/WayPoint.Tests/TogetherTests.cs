@@ -11,14 +11,14 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         [Usual.Descent, Usual.Speed, Usual.Touchdown, Usual.Point, Usual.Centreline, Usual.AirTime, Usual.Pushback];
 
     private static BookRow Flight(int day, double? late = 0, bool? stable = true, double? wind = 0, double? off = 10, double? sun = 20,
-        double? g = 1.3, string? type = "XTWN", double speed = 15, double point = 1500, double air = 0, double pushback = 45)
+        double? g = 1.3, string? type = "XTWN", double? speed = 15, double? point = 1500, double? air = 0, double? pushback = 45)
     {
         var row = Row(day, stable: stable, type: type);
         return row with
         {
             Flight = row.Flight with
             {
-                StartAt = row.Flight.OffBlocks!.Value.AddMinutes(-pushback),
+                StartAt = pushback is { } minutes ? row.Flight.OffBlocks!.Value.AddMinutes(-minutes) : null,
                 Metrics =
                 [
                     Told("flight.topOfDescent", 90 + late), Told("flight.topOfDescentPlan", 90),
@@ -34,9 +34,14 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
     private static List<BookRow> Book(params (int Count, Func<int, BookRow> Of)[] parts) =>
         parts.SelectMany(p => Enumerable.Repeat(p.Of, p.Count)).Select((of, day) => of(day)).ToList();
 
-    private static PairView Descents(int late, int lateStable, int others, int othersStable) => Together.DescentAndStable(Book(
+    private static List<BookRow> DescentRows(int late, int lateStable, int others, int othersStable) => Book(
         (lateStable, d => Flight(d, 5)), (late - lateStable, d => Flight(d, 5, false)),
-        (othersStable, d => Flight(d)), (others - othersStable, d => Flight(d, stable: false))), "XTWN");
+        (othersStable, d => Flight(d)), (others - othersStable, d => Flight(d, stable: false)));
+
+    private static PairView Descents(int late, int lateStable, int others, int othersStable) =>
+        Together.DescentAndStable(DescentRows(late, lateStable, others, othersStable), "XTWN");
+
+    private static string? Say(int late, int lateStable, int others, int othersStable) => Together.Say(DescentRows(late, lateStable, others, othersStable));
 
     private static ChangedView? Change(IReadOnlyList<BookRow> rows, string measure = Usual.Touchdown) => Changed.Of(rows, measure, "XTWN", _ => true);
 
@@ -52,7 +57,7 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal([false, false, false, true, null], new double?[] { -9, 0, 2, 2.1, null }.Select(l => Together.IsLate(Flight(0, l))));
         var pair = Descents(12, 4, 50, 40);
         Assert.Equal(new PairView(new("late", 12, 4), new("notLate", 50, 40)), pair);
-        Assert.Equal("Started down more than 2 min late: stable at 1,000 ft on 4 of 12 flights. All others: on 40 of 50.", Together.Say(pair));
+        Assert.Equal("Started down more than 2 min late: stable at 1,000 ft on 4 of 12 flights. All others: on 40 of 50.", Say(12, 4, 50, 40));
     }
 
     [Fact]
@@ -73,22 +78,31 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         var pair = Descents(late, 0, others, others);
         Assert.False(pair.Enough);
         Assert.Equal(new PairView(new("late", late), new("notLate", others)), pair);
-        Assert.Null(Together.Say(pair));
+        Assert.Null(Say(late, 0, others, others));
         Assert.True(Descents(8, 0, 8, 8).Enough);
     }
 
     [Fact]
-    public void The_sentence_comes_at_42_points_and_not_just_under_and_the_counts_at_any_difference()
+    public void The_sentence_comes_at_43_points_and_not_just_under_and_the_counts_at_any_difference()
     {
-        Assert.NotNull(Together.Say(Descents(20, 10, 20, 19)));
-        Assert.NotNull(Together.Say(Descents(20, 19, 20, 10)));
-        // 50 of 100 against 92 of 100, and against 91.
-        Assert.NotNull(Together.Say(Descents(10, 5, 100, 92)));
-        var under = Descents(10, 5, 100, 91);
-        Assert.Null(Together.Say(under));
-        Assert.Equal((5, 91), (under.First.Met, under.Second.Met));
+        Assert.NotNull(Say(20, 10, 20, 19));
+        Assert.NotNull(Say(20, 19, 20, 10));
+        // 50 of 100 against 93 of 100, and against 92.
+        Assert.NotNull(Say(10, 5, 100, 93));
+        var under = Descents(10, 5, 100, 92);
+        Assert.Null(Say(10, 5, 100, 92));
+        Assert.Equal((5, 92), (under.First.Met, under.Second.Met));
         var same = Descents(10, 9, 10, 9);
         Assert.Equal((9, 9), (same.First.Met, same.Second.Met));
+    }
+
+    [Fact]
+    public void The_sentence_is_over_all_types_together_and_the_question_over_one()
+    {
+        var rows = Book((4, d => Flight(d, 5, false)), (4, d => Flight(d, 5, false, type: "XQAD")), (5, d => Flight(d)), (4, d => Flight(d, type: "XQAD")),
+            (1, d => Flight(d, type: null)));
+        Assert.Equal("Started down more than 2 min late: stable at 1,000 ft on 0 of 8 flights. All others: on 10 of 10.", Together.Say(rows));
+        Assert.Equal((4, 5), (Together.DescentAndStable(rows, "XTWN").First.Count, Together.DescentAndStable(rows, "XTWN").Second.Count));
     }
 
     [Fact]
@@ -135,6 +149,21 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_change_off_the_centreline_is_told_only_from_20_ft_between_the_middles()
+    {
+        // 40 landings with their middle at 20 ft, 30 of them no farther than that, then 20 others, from either side.
+        ChangedView? Then(double off) => Change(Book((10, d => Flight(d, off: 10)), (20, d => Flight(d, off: -20)), (10, d => Flight(d, off: 60)),
+            (20, d => Flight(d, off: off))), Usual.Centreline);
+        Assert.Null(Then(30));
+        Assert.True(Then(40)!.Over);
+        Assert.True(Then(-40)!.Over);
+        // Nearer: from 40 to 30 is not told, to 20 is.
+        ChangedView? Nearer(double off) => Change(Book((40, d => Flight(d, off: 40)), (20, d => Flight(d, off: off))), Usual.Centreline);
+        Assert.Null(Nearer(30));
+        Assert.False(Nearer(20)!.Over);
+    }
+
+    [Fact]
     public void A_change_is_dated_by_the_flight_it_came_with_while_it_lasts()
     {
         Assert.Equal("f59", Change(After40(Times(20, 1.5)))!.Since.Flight.Id);
@@ -177,11 +206,19 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         [Usual.Centreline] = 10, [Usual.AirTime] = 3, [Usual.Pushback] = 10,
     };
 
+    /// <summary>How a pilot flies one type: the middle start of descent, and the shares that are stable, after a late start and else.</summary>
+    private sealed record Habit(double Descent, double Stable, double LateStable);
+
+    private static readonly string[] Types = ["XTWN", "XQAD", "XTRI", "XREG"];
+
+    /// <summary>One value in ten can't be told in the books that ask how often a sentence comes.</summary>
+    private const double Unknown = 0.1;
+
     /// <summary>
-    /// A book of one type where no value has to do with another, but for what is asked: a share that is stable after a late
-    /// start of descent, and from one flight on every value so many spreads higher.
+    /// A book of as many types as there are habits, mixed. No value has to do with another, but for what is asked: the
+    /// stable share after a late start of descent, and from one flight on every value so many spreads higher.
     /// </summary>
-    private static List<BookRow> Invented(Random random, int flights, double descent, double stable, double lateStable, double higher = 0, int from = 0) =>
+    private static List<BookRow> Invented(Random random, int flights, Habit[] habits, double unknown = 0, double higher = 0, int from = 0) =>
         Enumerable.Range(0, flights).Select(day =>
         {
             double Of(string measure, double middle)
@@ -190,23 +227,41 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
                 var bell = Enumerable.Range(0, 12).Sum(_ => random.NextDouble()) - 6;
                 return middle + Spread[measure] * (bell + (day >= from ? higher : 0));
             }
-            var late = Of(Usual.Descent, descent);
-            return Flight(day, late, random.NextDouble() < (late > 2 ? lateStable : stable), g: Of(Usual.Touchdown, 1.35),
-                off: Of(Usual.Centreline, 40), speed: Of(Usual.Speed, 15), point: Of(Usual.Point, 2000), air: Of(Usual.AirTime, 0),
-                pushback: Of(Usual.Pushback, 60));
+            bool Told() => unknown == 0 || random.NextDouble() >= unknown;
+            double? Maybe(double value) => Told() ? value : null;
+            var type = habits.Length == 1 ? 0 : random.Next(habits.Length);
+            var habit = habits[type];
+            var late = Of(Usual.Descent, habit.Descent);
+            var stable = random.NextDouble() < (late > InsightsRules.DescentMinutes ? habit.LateStable : habit.Stable);
+            return Flight(day, Maybe(late), Told() ? stable : null, g: Maybe(Of(Usual.Touchdown, 1.35)),
+                off: Maybe(Of(Usual.Centreline, 40)), speed: Maybe(Of(Usual.Speed, 15)), point: Maybe(Of(Usual.Point, 2000)),
+                air: Maybe(Of(Usual.AirTime, 0)), pushback: Maybe(Of(Usual.Pushback, 60)), type: Types[type]);
         }).ToList();
 
-    /// <summary>From a tenth to half of the flights start down late, and from 50 to 95 of 100 are stable.</summary>
-    private static (double Descent, double Stable) Pilot(Random random) => (-0.5 + random.NextDouble() * 2.5, 0.5 + random.NextDouble() * 0.45);
+    /// <summary>On each type from a tenth to half of the flights start down late, and from 50 to 95 of 100 are stable, late or not.</summary>
+    private static Habit[] NoLink(Random random, int types) => Enumerable.Range(0, types).Select(_ =>
+    {
+        var (descent, stable) = (-0.5 + random.NextDouble() * 2.5, 0.5 + random.NextDouble() * 0.45);
+        return new Habit(descent, stable, stable);
+    }).ToArray();
 
-    /// <summary>The number of flights at the first look that has the sentence. Null: none ever has.</summary>
-    private static int? First(List<BookRow> book, int from, Func<IReadOnlyList<BookRow>, bool> says) =>
-        Enumerable.Range(from, book.Count - from + 1).Cast<int?>().FirstOrDefault(n => says(book.GetRange(0, n!.Value)));
+    /// <summary>
+    /// The number of flights at the first look that has the sentence. Null: none ever has. A look is after every flight, and
+    /// is for the type of that flight.
+    /// </summary>
+    private static int? First(List<BookRow> book, int from, Func<IReadOnlyList<BookRow>, string, bool> says) =>
+        Enumerable.Range(from, book.Count - from + 1).Cast<int?>()
+            .FirstOrDefault(n => says(book.GetRange(0, n!.Value), book[n.Value - 1].Aircraft!));
 
-    private static bool GoesWith(IReadOnlyList<BookRow> rows) => Together.Say(Together.DescentAndStable(rows, "XTWN")) is not null;
+    private static bool Changes(IReadOnlyList<BookRow> rows, string type, string measure) => Changed.Of(rows, measure, type, _ => true) is not null;
 
-    [Fact]
-    public void Risk_1_of_100_pilots_without_a_change_or_a_link_about_5_at_most_ever_read_one_of_the_sentences()
+    private static bool GoesWith(IReadOnlyList<BookRow> rows, string _) => Together.Say(rows) is not null;
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void Risk_1_of_100_pilots_without_a_change_or_a_link_about_5_at_most_ever_read_one_of_the_sentences(int types)
     {
         const int Books = 2000;
         var said = new System.Collections.Concurrent.ConcurrentBag<string>();
@@ -214,57 +269,62 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
         Parallel.For(0, Books, i =>
         {
             var random = new Random(1160000 + i);
-            var (descent, stable) = Pilot(random);
-            var book = Invented(random, 100, descent, stable, stable);
-            List<string> wrong = [.. Measures.Where(m => First(book, InsightsRules.ChangedFrom, rows => Change(rows, m) is not null) is not null)];
+            var book = Invented(random, 100, NoLink(random, types), Unknown);
+            List<string> wrong = [.. Measures.Where(m => First(book, InsightsRules.ChangedFrom, (rows, type) => Changes(rows, type, m)) is not null)];
             if (First(book, 2 * InsightsRules.GroupFlights, GoesWith) is not null) wrong.Add("goesWith");
             foreach (var id in wrong) said.Add(id);
             if (wrong.Count > 0) Interlocked.Increment(ref any);
         });
         var each = string.Join(", ", said.CountBy(s => s).OrderBy(s => s.Key).Select(s => $"{s.Key} {s.Value}"));
-        output.WriteLine($"{any} of {Books}: {each}");
+        output.WriteLine($"{types} types: {any} of {Books}: {each}");
         Assert.True(any <= 0.05 * Books, $"{any} of {Books}: {each}");
     }
 
-    /// <summary>What the limits cost: so many of 100 pilots at least see a change as large as this within 60 flights, whatever the measure.</summary>
+    /// <summary>What the limits cost: so many of 100 pilots at least see a change as large as this within 60 flights, fewer off the centreline.</summary>
     [Theory]
-    [InlineData(1.5, 25)]
-    [InlineData(1.75, 40)]
-    [InlineData(2, 60)]
-    [InlineData(2.5, 80)]
-    public void A_real_change_is_seen(double spreads, int leastOf100)
+    [InlineData(1.5, 50, 0)]
+    [InlineData(1.75, 75, 0)]
+    [InlineData(2, 90, 45)]
+    [InlineData(2.5, 95, 90)]
+    [InlineData(3, 95, 95)]
+    public void A_real_change_is_seen(double spreads, int leastOf100, int leastOffTheCentreline)
     {
         const int Books = 400;
         var seen = Measures.ToDictionary(m => m, _ => new System.Collections.Concurrent.ConcurrentBag<int>());
         Parallel.For(0, Books, i =>
         {
-            var book = Invented(new Random(1160000 + i), 120, 0, 0.8, 0.8, spreads, 60);
+            var book = Invented(new Random(1160000 + i), 120, [new(0, 0.8, 0.8)], higher: spreads, from: 60);
             foreach (var measure in Measures)
-                if (First(book, 61, rows => Change(rows, measure) is { Over: true }) is { } at) seen[measure].Add(at - 60);
+                if (First(book, 61, (rows, _) => Change(rows, measure) is { Over: true }) is { } at) seen[measure].Add(at - 60);
         });
         foreach (var (measure, flights) in seen)
         {
             int? After(double share) => flights.Order().Cast<int?>().ElementAtOrDefault((int)(share * Books) - 1);
             output.WriteLine($"{measure} +{spreads * Spread[measure]}: {100.0 * flights.Count / Books} of 100, half after {After(0.5)}, 80 after {After(0.8)}");
-            Assert.True(100 * flights.Count >= leastOf100 * Books, $"{measure}: {flights.Count} of {Books}");
+            Assert.True(100 * flights.Count >= (measure == Usual.Centreline ? leastOffTheCentreline : leastOf100) * Books, $"{measure}: {flights.Count} of {Books}");
         }
     }
 
+    /// <summary>Three of ten start down late, 90 of 100 others are stable: at least so many of 100 pilots see it within 100 flights.</summary>
     [Theory]
-    [InlineData(0.9, 0.5)]
-    [InlineData(0.9, 0.4)]
-    [InlineData(0.9, 0.3)]
-    [InlineData(0.9, 0.2)]
-    public void A_real_link_is_seen(double stable, double lateStable)
+    [InlineData(1, 0.4, 80)]
+    [InlineData(1, 0.3, 90)]
+    [InlineData(1, 0.2, 95)]
+    [InlineData(2, 0.4, 80)]
+    [InlineData(2, 0.3, 90)]
+    [InlineData(2, 0.2, 95)]
+    [InlineData(4, 0.4, 80)]
+    [InlineData(4, 0.3, 90)]
+    [InlineData(4, 0.2, 95)]
+    public void A_real_link_is_seen(int types, double lateStable, int leastOf100)
     {
         const int Books = 1000;
-        // 3 of 10 start down late.
-        var seen = Enumerable.Range(0, Books).Select(i => First(Invented(new Random(1160000 + i), 100, 0.95, stable, lateStable), 16, GoesWith))
-            .Order().ToList();
-        var told = seen.OfType<int>().ToList();
+        var habits = Enumerable.Repeat(new Habit(0.95, 0.9, lateStable), types).ToArray();
+        var told = Enumerable.Range(0, Books).Select(i => First(Invented(new Random(1160000 + i), 100, habits, Unknown), 2 * InsightsRules.GroupFlights, GoesWith))
+            .OfType<int>().Order().ToList();
         int? After(double share) => told.Cast<int?>().ElementAtOrDefault((int)(share * Books) - 1);
-        output.WriteLine($"{stable} against {lateStable}: {100.0 * told.Count / Books} of 100, half after {After(0.5)}, 80 after {After(0.8)}");
-        Assert.True(told.Count >= Books / 2);
+        output.WriteLine($"{types} types, 0.9 against {lateStable}: {100.0 * told.Count / Books} of 100, half after {After(0.5)}, 80 after {After(0.8)}");
+        Assert.True(100 * told.Count >= leastOf100 * Books, $"{told.Count} of {Books}");
     }
 
     [Fact]
@@ -276,7 +336,7 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
             .. from measure in Measures from over in new[] { true, false } from gaps in new[] { true, false }
                select Changed.Say(some with { Measure = measure, Over = over, Gaps = gaps }),
             .. from late in Enumerable.Range(0, 9) from others in Enumerable.Range(0, 9)
-               let sentence = Together.Say(Descents(8, late, 8, others)) where sentence is not null select sentence,
+               let sentence = Say(8, late, 8, others) where sentence is not null select sentence,
         ];
         Assert.Equal(28, said.Take(28).Distinct().Count());
         Assert.True(said.Count > 28);

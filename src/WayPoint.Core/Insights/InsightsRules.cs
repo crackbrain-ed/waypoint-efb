@@ -20,14 +20,16 @@ public static class InsightsRules
     /// <summary>
     /// Points of 100 between two shares before the first page says it. This and the numbers of a change are set by one aim:
     /// of 100 pilots who look after each of 100 flights where nothing changed and nothing goes together, about 5 at most
-    /// ever read one of these sentences.
+    /// ever read one of these sentences, whether they fly one type or several.
     /// </summary>
-    public const int GroupPoints = 42;
+    public const int GroupPoints = 43;
     /// <summary>
     /// A change: at least <see cref="ChangedCount"/> of the last values are each beyond <see cref="ChangedBeyond"/> of those
     /// before them, all on the same side.
     /// </summary>
     public const int ChangedLast = 20, ChangedBefore = 40, ChangedFrom = ChangedLast + ChangedBefore, ChangedCount = 16, ChangedBeyond = 30;
+    /// <summary>Feet between two middles off the centreline before any sentence rests on them: the places carry no less.</summary>
+    public const double CentrelineFeet = 20;
     /// <summary>The wind across a landing, kt: with crosswind from the first, without it under the second.</summary>
     public const double CrosswindFrom = 10, CrosswindUnder = 5;
     /// <summary>Night is the sun more than this many degrees under the horizon.</summary>
