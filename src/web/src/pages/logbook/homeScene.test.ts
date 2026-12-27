@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { homeViews } from '../../testing/homeViews.ts';
+import { drawnFocus } from '../../testing/focusScene.ts';
 import { drawnForm } from '../../testing/formScene.ts';
 import { drawnPassport } from '../../testing/passportScene.ts';
 import { openLogbook } from '../../testing/logbook.ts';
@@ -26,7 +27,7 @@ function drawnOf({ told, insights: view, history }: LogbookView) {
   if (last) {
     const working = log.waitingSay(view, log.isRecording(told)) ?? undefined;
     const { id, ends, slip, strip, ...said } = last, { label, ...line } = chart;
-    return { working, last: { ...said, presses: { flight: home.lastWords.flight, open: home.lastWords.open }, strip: strip && { ...home.stripWords, ...strip }, slip: slip && { ...slipWords, ...slip, cities: { from: city(ends.from), to: city(ends.to) } } }, last20: { words: { ...words20, many: words20.title(0).replace('0', '#'), one: words20.title(1) }, chart: line, label: label(0).replace('last 0', 'last #'), ...last20(view)! }, habits: drawnForm(view), been: drawnPassport(view), how: home.howHome(view) };
+    return { working, last: { ...said, presses: { flight: home.lastWords.flight, open: home.lastWords.open }, strip: strip && { ...home.stripWords, ...strip }, slip: slip && { ...slipWords, ...slip, cities: { from: city(ends.from), to: city(ends.to) } } }, focus: drawnFocus(view), last20: { words: { ...words20, many: words20.title(0).replace('0', '#'), one: words20.title(1) }, chart: line, label: label(0).replace('last 0', 'last #'), ...last20(view)! }, habits: drawnForm(view), been: drawnPassport(view), how: home.howHome(view) };
   }
   if (!imported) return { start: log.words.none, first: { says: log.words.first, ...home.firstPage, offer: hist.offerOf(history) } };
   return { start: log.words.none, imported: { says: home.importedSay(imported), name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf), broughtIn: { ...hist.broughtIn(imported, view.now, history), step: undefined, ask: hist.removal.ask } } };

@@ -51,6 +51,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'debrief.real': [S, 'DebriefView.Real'],
   'insights.latest': [INSIGHTS, 'HomeView.Latest'], 'insights.latestNotes': [S, 'DebriefView.Notes'],
   'insights.latestProfile': [S, 'ProfileView.Points'], 'insights.muted': [INSIGHTS, 'CoachingView.Muted'],
+  'insights.goesWith': ['WayPoint.Core/Insights/Answers.cs', 'AnswersView.GoesWith'],
   'approaches.flown': [INSIGHTS, 'ApproachesView.Approaches'], 'approaches.points': [INSIGHTS, 'FlownApproach.Points'],
   'history.state': [HISTORY, 'HistoryStateView.State'], 'history.hasId': [HISTORY, 'HistoryStateView.HasId'], 'history.read': [HISTORY, 'HistoryStateView.Read'],
   'history.total': [HISTORY, 'HistoryStateView.Total'], 'history.problem': [HISTORY, 'HistoryStateView.Problem'], 'history.preview': [HISTORY, 'HistoryStateView.Preview'],

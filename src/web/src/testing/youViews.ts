@@ -1,6 +1,7 @@
 // What the tab You is drawn from in its tests, its scene and the check of the maps: invented flights, and what each view leaves out. The
 // medians are worked out as the core does it.
 import type { Insights, LogRow, Most } from '../state.ts';
+import { goal as goalOf } from './goals.ts';
 import { loadInsights } from './snapshots.ts';
 
 const none = { value: null, counted: 0, of: 0 };
@@ -68,7 +69,7 @@ function flown(name: 'full' | 'full-imported', change: (view: Insights) => void 
   change(view);
   return storied(landed(view));
 }
-const goal = (from: number, to: number): Insights['coaching']['goals'][number] => ({ id: 'rate', from, to, last: [], met: 0, unjudged: 0, try: null });
+const goal = (from: number, to: number) => goalOf('rate', [], { from, to });
 const muted: Insights['coaching']['muted'] = [{ topic: 'slowEarlier', until: '2026-02-01' }, { topic: 'descentLate', until: null }];
 
 export const youViews = {

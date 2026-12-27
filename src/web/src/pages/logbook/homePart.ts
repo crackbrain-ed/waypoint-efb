@@ -6,9 +6,9 @@ import type { TabProps } from './tab.ts';
 export type HomeId = 'last20' | 'form' | 'focus' | 'passport' | 'rhythm';
 export interface HomeEntry extends Part<TabProps> { id: HomeId }
 
-/** Two of them share a row: seven columns of twelve and five. On a narrow page each has its own. */
-export const homeOrder: readonly { id: HomeId; wide: boolean }[] = [
-  { id: 'last20', wide: true }, { id: 'form', wide: false }, { id: 'focus', wide: false }, { id: 'passport', wide: true }, { id: 'rhythm', wide: false },
+/** One has a row to itself, or two share it: seven columns of twelve and five. On a narrow page each has its own. */
+export const homeOrder: readonly { id: HomeId; width: 'all' | 'wide' | 'narrow' }[] = [
+  { id: 'focus', width: 'all' }, { id: 'last20', width: 'wide' }, { id: 'form', width: 'narrow' }, { id: 'passport', width: 'wide' }, { id: 'rhythm', width: 'narrow' },
 ];
 const all: readonly HomeEntry[] = gathered(import.meta.glob<{ default: HomeEntry }>('./homeParts/*.ts', { eager: true }));
 export const homeFor = (id: HomeId): HomeEntry | undefined => all.find((e) => e.id === id);
