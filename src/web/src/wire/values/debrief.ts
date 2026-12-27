@@ -5,7 +5,7 @@ export const debrief = {
   'deb.land': { shows: 'Touchdown: G with its word, the rate beside it', reads: ['debrief.touchdownG', 'debrief.touchdownWord', 'debrief.touchdownRate'], shape: ['score.touchdownSay'], missing: { says: 'no lead figure: the landing was not recorded' }, pace: 'once' },
   'deb.stable': { shows: 'Stable at which height', reads: ['debrief.gates'], shape: ['score.verdicts'], missing: 'hide', pace: 'once' },
   'deb.air': { shows: 'Air time', reads: ['debrief.airTime', 'debrief.takeOffAt', 'debrief.landedAt'], shape: ['debrief.debriefText'], missing: 'hide', pace: 'once' },
-  'deb.block': { shows: 'Block time against the plan', reads: ['debrief.times', 'debrief.durations'], shape: ['plan.against'], missing: 'hide', pace: 'once' },
+  'deb.block': { shows: 'Block time against the plan', reads: ['debrief.times', 'debrief.durations'], shape: ['stage/debrief/debrief.ts'], missing: 'hide', pace: 'once' },
   'deb.report': { shows: 'The report: sent by the tracker, or how it really stands', reads: ['live.report', 'live.trackerCountdown'], shape: ['stage/debrief.ts'], missing: { says: "the core's words, never sent without its word" }, pace: 'step' },
   'deb.say': { shows: 'The one finding', reads: ['debrief.notes', 'debrief.summary', 'live.disconnectsOnNext'], shape: ['score.noteText', 'insightsHome.homeNotes'], missing: { says: 'no sentence' }, pace: 'once' },
   'deb.scores': { shows: 'The scores with their parts, and how they are made', reads: ['debrief.landing', 'debrief.flight', 'debrief.method'], shape: ['score.scorePanel'], missing: { says: 'a part left out says so' }, pace: 'once' },

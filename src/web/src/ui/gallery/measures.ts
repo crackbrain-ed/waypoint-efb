@@ -1,8 +1,9 @@
-// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread, RunwayView and PointField, and of the drawings to pick from. Data only.
+// Invented values for the scenes and the tests of UsualStrip, TwoCounts, PlanSpread, WayLines, RunwayView and PointField, and of the drawings to pick from. Data only.
 import type { BarsProps } from '../data/Bars.tsx';
 import type { Gate, GateDotsProps } from '../data/GateDots.tsx';
 import type { PlanSpreadProps, SpreadRow } from '../data/PlanSpread.tsx';
 import type { FieldPoint, PointFieldProps } from '../data/PointField.tsx';
+import type { WayLinesProps, WayPoint } from '../data/WayLines.tsx';
 import type { RunwayLanding, RunwayViewProps } from '../data/RunwayView.tsx';
 import type { TwoCountsProps } from '../data/TwoCounts.tsx';
 import type { UsualRow, UsualStripProps } from '../data/UsualStrip.tsx';
@@ -43,6 +44,13 @@ export const PLAN: Omit<PlanSpreadProps, 'rows'> = {
   label: 'Minutes against the plan, a point for each flight.', words: { plan: 'plan', unit: 'min' }, head: ['Measure', 'Last flight', 'Middle', 'Every flight'], none: "can't tell",
   signs: { last: 'last flight', each: 'each flight', middle: 'the middle' }, empty: 'No flight had a plan.',
 };
+
+export const WAY: Omit<WayLinesProps, 'points'> = {
+  label: 'The wind along the way, told and met.', words: { over: 'behind', under: 'ahead', unit: 'kt', from: 'XEXB', to: '541 NM' }, head: ['Point', 'Told', 'Met'],
+  signs: { told: 'told in the plan', met: 'met' }, empty: "The wind along the way can't be drawn.",
+};
+const MILES = [6, 41, 96, 188, 290, 377, 452, 508, 541], blows = (kt: number | null) => (kt === null ? "can't tell" : `${Math.abs(kt)} kt ${kt > 0 ? 'behind' : 'ahead'}`);
+export const way = (told: (number | null)[], met: (number | null)[]): WayPoint[] => MILES.map((nm, i) => ({ name: `XAAA${'ABCDEFGHI'[i]}`, nm, told: told[i], met: met[i], toldText: blows(told[i]), metText: blows(met[i]) }));
 
 const aside = (feet: number) => (feet ? `${Math.abs(feet)} ft ${feet > 0 ? 'right' : 'left'}` : 'on the centreline');
 export const landing = (i: number, past: number | null, side: number | null, g: number | null): RunwayLanding => ({

@@ -8,11 +8,11 @@ import type { Insights } from '../../state.ts';
 after(close);
 const { formOf, habitOf } = await source('/src/stage/insights/form.ts') as typeof import('./form.ts');
 const { formLines } = await source('/src/insightsHome.ts') as typeof import('../../insightsHome.ts');
-const said = (view: Insights) => formOf(view).rows.map((r) => `${r.name} | ${r.word ?? '-'}${r.quiet ? ' (quiet)' : ''} | ${[r.before, r.value].filter(Boolean).join(' ')}${r.after}${r.tag ? ` [${r.tag}]` : ''}`);
+const said = (view: Insights) => formOf(view).rows.map((r) => `${r.name} | ${r.word ?? '-'}${r.quiet ? ' (quiet)' : ''} | ${[r.before, r.value].filter(Boolean).join(' ')}${r.after}`);
 
-test('H3.2: three rows named as today, none of them with a page of its own, and the fuel of the plan', () => {
+test('H3.2: the row that no page has, named as today', () => {
   assert.deepEqual(said(formViews.full()), [
-    'Air time | As usual (quiet) | Air time 2 min off plan, was 3', 'Evening | Quicker | Off blocks after 24 min, was 31', 'Fuel | - | Trip fuel, last flight 3,100 kg [plan]',
+    'Evening | Quicker | Off blocks after 24 min, was 31',
   ]);
 });
 
@@ -41,7 +41,7 @@ test('risk 3: with 19 flights, 4 or one there is no "was", no word of change, no
 
 test('risk 4: a word that is no praise is quiet', () => {
   const words = formOf(formViews['less good']()).rows.filter((r) => r.word);
-  assert.deepEqual(words.map((r) => [r.word, r.quiet]), [['As usual', true], ['Slower lately', true]]);
+  assert.deepEqual(words.map((r) => [r.word, r.quiet]), [['Slower lately', true]]);
 });
 
 test('E5: on their pages the approach and the descent are of the type, without a word of change; the first ten stand from 60 flights with it', () => {
@@ -59,6 +59,6 @@ test('E5: on their pages the approach and the descent are of the type, without a
 test('what was not recorded says so, has no tape and no word, and is never a zero', () => {
   const view = formViews['not recorded']();
   const { signs, rows } = formOf(view);
-  assert.deepEqual(rows.map((r) => [r.last, r.word, r.before, r.value, r.after]), Array.from({ length: 3 }, () => [null, undefined, 'Not recorded', '', '']));
+  assert.deepEqual(rows.map((r) => [r.last, r.word, r.before, r.value, r.after]), Array.from({ length: 1 }, () => [null, undefined, 'Not recorded', '', '']));
   assert.equal(signs.length, 2);
 });

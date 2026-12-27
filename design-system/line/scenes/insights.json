@@ -1085,7 +1085,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -1129,26 +1129,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -1167,24 +1147,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -2407,7 +2369,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -2451,26 +2413,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -2489,24 +2431,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -3725,7 +3649,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -3769,26 +3693,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -3807,24 +3711,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -4658,7 +4544,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -4702,26 +4588,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -4740,24 +4606,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -5596,7 +5444,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -5640,26 +5488,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -5678,24 +5506,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -6793,7 +6603,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -6837,26 +6647,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -6875,24 +6665,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -8117,7 +7889,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -8161,26 +7933,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -8199,24 +7951,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -9436,7 +9170,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -9480,26 +9214,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -9518,24 +9232,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -10755,7 +10451,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -10799,26 +10495,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -10837,24 +10513,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -11481,7 +11139,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -11525,26 +11183,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -11563,23 +11201,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Not recorded",
-      "value": "",
-      "after": ""
      }
     ]
    }
@@ -12788,7 +12409,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -12832,26 +12453,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -12870,24 +12471,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -13889,7 +13472,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -13933,26 +13516,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -13971,24 +13534,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -15209,7 +14754,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -15253,26 +14798,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -15291,24 +14816,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Trip fuel, last flight",
-      "value": "3,100 kg",
-      "after": "",
-      "tag": "plan"
      }
     ]
    }
@@ -16029,7 +15536,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "Can't tell. The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -16073,26 +15580,6 @@
     ],
     "rows": [
      {
-      "id": "air",
-      "name": "Air time",
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 75,
-       "to": 100
-      },
-      "said": "Air time: 1 over your first 10 flights, 1 min over your last 10.",
-      "last": 91.38888888889092,
-      "first": 91.38888888889092,
-      "word": "As usual",
-      "quiet": true,
-      "before": "Air time",
-      "value": "1 min",
-      "after": " off plan, was 1"
-     },
-     {
       "id": "evening",
       "name": "Evening",
       "scale": {
@@ -16111,23 +15598,6 @@
       "before": "Off blocks after",
       "value": "38 min",
       "after": ", was 36"
-     },
-     {
-      "id": "fuel",
-      "name": "Fuel",
-      "last": null,
-      "scale": {
-       "from": 0,
-       "to": 100
-      },
-      "aim": {
-       "from": 0,
-       "to": 0
-      },
-      "said": "",
-      "before": "Not recorded",
-      "value": "",
-      "after": ""
      }
     ]
    }

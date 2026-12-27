@@ -1,4 +1,5 @@
 [
   "The sim's fuel reading may not be your aircraft's own, so it is not used.",
+  "The plan had {} kg to burn on the last flight.",
   "Do I burn what the plan says?"
 ]

@@ -210,6 +210,13 @@ public static class LogbookQueries
     /// <summary>The middle G of the first ten landings and of the last ten.</summary>
     internal static FormRow Touchdowns(IReadOnlyList<BookRow> rows) => FirstAgainstLast(rows, r => r.Touchdown.G, Median, ["landing.g"]);
 
+    /// <summary>The middle of how far the air time was off the plan, first ten against last ten. The first ten only from as many flights as a change needs.</summary>
+    internal static FormRow AirTimes(IReadOnlyList<BookRow> rows)
+    {
+        var form = FirstAgainstLast(rows, r => Answers.OffPlan(r) is { } off ? Math.Abs(off) : null, told => Median(told) is { } m ? Answers.Whole(m) : null, Answers.AirTimeKeys);
+        return form.Told < InsightsRules.ChangedFrom ? form with { First10 = null } : form;
+    }
+
     /// <summary>The first ten told values against the last ten; no first before there are 20, and none while a flight waits.</summary>
     /// <param name="keys">What the value is made of. None: it is there as soon as the flight is read.</param>
     private static FormRow FirstAgainstLast(IReadOnlyList<BookRow> rows, Func<BookRow, double?> of, Func<IEnumerable<double>, double?> figure, string[] keys)

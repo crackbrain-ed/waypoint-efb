@@ -17,8 +17,6 @@ export async function openAnswer({ insights, id, page: at }: AnswerCase, options
   by.focus();
   page.click(by);
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#answer').length;) await settle();
-  // The code of what stands under the title comes when it is first shown.
-  if (content.some((e) => e.id === id)) for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#logbook-part :is([data-v="ans.goes"], .wl-page-insights__landings)').length;) await settle();
   await settle();
   return { ...line, end: () => { line.end(); answerParts.splice(0, answerParts.length, ...had); } };
 }

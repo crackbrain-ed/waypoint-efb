@@ -44,7 +44,8 @@ export function answerSay(answer: Answer, view: Insights): string {
   const { say, waits, cantTell, allTheSame } = wordsFor(answer.id), { state, reason, toGo } = answer;
   if (state === 'answered') return say(answer as Parameters<typeof say>[0], view);
   if (state === 'cantTell') {
-    const why = `Can't tell. ${cantTell ?? WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`, there = allTheSame?.(answer as AnswerOf<Question>, view);
+    // The question's own reason says by itself that it can't be told.
+    const why = cantTell ?? `Can't tell. ${WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`, there = allTheSame?.(answer as AnswerOf<Question>, view);
     return there ? `${why} ${there}` : why;
   }
   if (toGo) return `Your older flights are being worked out: ${plural(toGo, 'flight')} to go.`;

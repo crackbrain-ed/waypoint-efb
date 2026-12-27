@@ -191,6 +191,8 @@ public sealed class ChaptersTests
         Assert.Equal((new MostFlown("XEXA", "XEXB", 2, 0), 3), (back.Route, back.Routed));
         Assert.Equal(new("XEXA", "XEXC", 2, 1), Month(Day(0), Day(1), Day(2, "XEXC"), Day(3, "XEXC")).Route);
         Assert.Null(Month(Day(0), Day(1, "XEXC")).Route);
+        // One that landed elsewhere is on the route it flew.
+        Assert.Equal(new("XEXA", "XEXC", 2, 0), Month(Day(0), Day(1, "XEXC"), Day(2) with { To = null, LandedAt = "XEXC" }).Route);
     }
 
     [Fact]

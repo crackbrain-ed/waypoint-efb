@@ -2,7 +2,6 @@
 // the words are today's (insightsHome.ts).
 import { formLines, type FormLine } from '../../insightsHome.ts';
 import type { FormRow as Tens, Insights } from '../../state.ts';
-import { formatNumber } from '../../wire/format.ts';
 import { CHANGED_FROM } from './answers/words.ts';
 
 export interface FormRow {
@@ -18,8 +17,6 @@ export interface FormRow {
   said: string;
   /** The sentence under the tape, around its figure. */
   before: string; value: string; after: string;
-  /** It is the plan's and was not flown. */
-  tag?: string;
 }
 export interface FormSigns { kind: 'before' | 'newest' | 'band'; text: string }
 export interface Form { signs: FormSigns[]; rows: FormRow[] }
@@ -35,12 +32,6 @@ function rowOf({ id, name, before, value, after, was, tape, word, label }: FormL
     ...base, last: tape.now, ...(tape.then !== null && { first: tape.then }), ...(word && { word: word.text, ...((word.quiet || word.icon === 'minus') && { quiet: true }) }),
     before, value, after: `${after && ` ${after}`}${wasOf(was)}`,
   };
-}
-
-/** What was burned is not measured: the plan's figure, and it says so. */
-function fuelOf(view: Insights): FormRow {
-  const burn = view.home.latest?.plan?.fuel.burnKg ?? null, base = { id: 'fuel', name: 'Fuel', last: null, scale: SHARE, aim: { from: 0, to: 0 }, said: '' };
-  return burn === null ? { ...base, before: words.none, value: '', after: '' } : { ...base, before: 'Trip fuel, last flight', value: `${formatNumber(burn)} kg`, after: '', tag: 'plan' };
 }
 
 /** These have the page of their question. */
@@ -63,6 +54,6 @@ const signsOf = (rows: readonly FormRow[], count: number): FormSigns[] => [
 ];
 
 export function formOf(view: Insights): Form {
-  const rows = [...formLines(view).filter((line) => !ELSEWHERE.includes(line.id)).map(rowOf), fuelOf(view)];
+  const rows = formLines(view).filter((line) => !ELSEWHERE.includes(line.id)).map(rowOf);
   return { signs: signsOf(rows, Math.min(view.flights, 10)), rows };
 }
