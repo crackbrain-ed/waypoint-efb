@@ -15,7 +15,11 @@ public sealed record ForecastPart(string Kind, DateTimeOffset From, DateTimeOffs
     public string? Rain => WeatherCodes.Rain(Weather);
 }
 
-public sealed record Forecast(string Icao, DateTimeOffset? IssuedAt, IReadOnlyList<ForecastPart> Parts);
+public sealed record Forecast(string Icao, DateTimeOffset? IssuedAt, IReadOnlyList<ForecastPart> Parts)
+{
+    /// <summary>Its own words as they came, cut at <see cref="Recording.ToldText.Longest"/>; null when they were not given.</summary>
+    public string? Text { get; init; }
+}
 
 /// <summary>What the forecast says for one moment, in values.</summary>
 /// <param name="Storms">expected, atTimes, possible or none.</param>

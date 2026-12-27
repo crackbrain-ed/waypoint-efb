@@ -20,7 +20,11 @@ public sealed record ForecastSpell(ForecastKind Kind, DateTimeOffset From, DateT
     public ImmutableList<ForecastCloud>? Clouds { get; init; }
 }
 
-public sealed record AirportForecast(string Airport, DateTimeOffset? IssuedAt, ImmutableList<ForecastSpell> Spells);
+public sealed record AirportForecast(string Airport, DateTimeOffset? IssuedAt, ImmutableList<ForecastSpell> Spells)
+{
+    /// <summary>The forecast's own words, or null when they are not given. Text from outside: the core cuts it and shows it nowhere.</summary>
+    public string? Text { get; init; }
+}
 
 public sealed record MapPoint(double Lat, double Lon);
 

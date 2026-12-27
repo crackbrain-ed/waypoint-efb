@@ -1020,6 +1020,7 @@ public sealed partial class FlightSession
         }
         flight.State.Detector = _detector.Save();
         if (offBlocks) FreezeChecks(flight, at);
+        FollowLanding(flight, at, sample, previous);
 
         if (_detector.Stage == FlightStage.OnStand)
         {
