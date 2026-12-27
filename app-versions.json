@@ -1,0 +1,32 @@
+{
+  "made": "2026-12-27",
+  "apps": {
+    "any2gsx": {
+      "version": "0.5.6",
+      "seen": [
+        {
+          "version": "0.5.6",
+          "day": "2026-12-27"
+        }
+      ]
+    },
+    "simtoolkitpro": {
+      "version": "1.3.6",
+      "seen": [
+        {
+          "version": "1.3.6",
+          "day": "2026-12-27"
+        }
+      ]
+    },
+    "fsltl": {
+      "version": "2.1.2",
+      "seen": [
+        {
+          "version": "2.1.2",
+          "day": "2026-12-27"
+        }
+      ]
+    }
+  }
+}
