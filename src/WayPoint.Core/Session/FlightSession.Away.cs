@@ -401,7 +401,7 @@ public sealed partial class FlightSession
             // After "Stay off" alone it is the pilot who connected.
             if (stayed && (!away.Unasked || away.ConnectMayCome))
                 Alerts.Raise(new($"late:{now.ToUnixTimeMilliseconds()}", ToastKind.OffNetwork, $"You are on {OnNetwork.Names.Network} again",
-                    $"{OnNetwork.Names.Client} connected as {away.Callsign} after you chose {(away.Unasked ? "Stay off" : "Stay away")}.", now, Loud: true));
+                    $"{OnNetwork.Names.Client} connected as {away.Callsign} after you chose {(away.Unasked ? "Stay off" : "Stay away")}.", now, Loud: true) { Connected = true });
             _away = new() { WaitsSince = now, Watch = _away.Watch };
             return true;
         }

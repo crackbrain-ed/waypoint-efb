@@ -8,6 +8,8 @@ namespace WayPoint.Core.Session;
 public sealed record FlightAlert(string Id, ToastKind Kind, string Title, string Body, DateTimeOffset At,
     [property: System.Text.Json.Serialization.JsonIgnore] bool Loud = false)
 {
+    /// <summary>Of <see cref="ToastKind.OffNetwork"/>: the flight is on the network again. Its card in the sim is not the red one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool Connected { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => Id;
 }

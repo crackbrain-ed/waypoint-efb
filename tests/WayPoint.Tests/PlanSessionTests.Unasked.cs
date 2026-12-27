@@ -880,6 +880,7 @@ public sealed partial class PlanSessionTests
         _plugin = Connected;
         Second();
         Assert.Equal(("You are on VATSIM again", "vPilot connected as XAMPLE1 after you chose Stay off."), (OffAlert!.Title, OffAlert.Body));
+        Assert.True(OffAlert.Connected);
         Assert.False(Away!.Quiet);
         Assert.Empty(_jobs);
     }

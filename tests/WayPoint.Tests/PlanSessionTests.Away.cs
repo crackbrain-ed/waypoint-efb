@@ -401,7 +401,7 @@ public sealed partial class PlanSessionTests
         }
         _plugin = Connected;
         Second();
-        Assert.Contains(Flight(_t).Alerts!, a => a.Title == "You are on VATSIM again");
+        Assert.Contains(Flight(_t).Alerts!, a => a is { Title: "You are on VATSIM again", Connected: true });
         Feeds(NoPlan, 4);
         Assert.Equal("planByHand", Step);
         Assert.Empty(_jobs);
