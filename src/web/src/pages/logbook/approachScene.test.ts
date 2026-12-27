@@ -19,10 +19,10 @@ const { readingWords } = await source('/src/reading.ts') as typeof import('../..
 
 const frameOf = (view: Insights, id: 'stable' | 'descent') => ({ frame: pageOf(id, view) }), besideOf = (view: Insights, id: 'approach' | 'descent', pair: Pair, form: FormRow) => ({ goes: goesWith(pair), habit: habitOf(view, id, form) });
 function approachOf({ insights, page, approaches, asked = undefined }: ApproachCase) {
-  const wide = wideOf(asked ?? null), flown = approaches === 'reading' || 'refused' in approaches ? null : approaches, depth = flown && inDepth(flown, insights.today, wide), told = isAnswered(insights, 'stable') ? page : null;
+  const wide = wideOf(asked ?? null), flown = approaches === 'reading' || 'refused' in approaches ? null : approaches, depth = flown && inDepth(flown, insights.today), told = isAnswered(insights, 'stable') ? page : null;
   return {
-    frame: { ...pageOf('stable', insights, asked?.range === 'all'), ...(asked && drawnChoice('stable', asked, insights)) }, ...headOf(flown, wide), how: howApproach(insights), ...(approaches === 'reading' && { reading: readingWords('approaches') }), ...(approaches !== 'reading' && 'refused' in approaches && { unread: approaches.refused }),
-    ...(flown && !depth && { none: noneSay(flown.leftOut) }), ...(depth && { depth }), ...(told && { told: { out: outOf(told, insights), ...besideOf(insights, 'approach', told.descent, told.form) } }), ...(page && { gates: { ...gatesOf(page, insights, wide?.all), how: howGates(insights) } }),
+    frame: { ...pageOf('stable', insights, asked?.range === 'all'), ...(asked && drawnChoice('stable', asked, insights)) }, ...headOf(flown), how: howApproach(insights), ...(approaches === 'reading' && { reading: readingWords('approaches') }), ...(approaches !== 'reading' && 'refused' in approaches && { unread: approaches.refused }),
+    ...(flown && !depth && { none: noneSay(flown.leftOut) }), ...(depth && { depth }), ...(told && { told: { out: outOf(told, insights), ...besideOf(insights, 'approach', told.descent, told.form) } }), ...(page && { gates: { ...gatesOf(page, insights, wide?.range === 'all'), how: howGates(insights) } }),
   };
 }
 const descentOf = ({ insights, page }: DescentCase) => ({ ...frameOf(insights, 'descent'), ...besideOf(insights, 'descent', page.stable, page.form), ...down.descentOf(page, insights) });

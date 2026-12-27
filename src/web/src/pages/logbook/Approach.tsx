@@ -2,7 +2,7 @@
 // While the question has no answer the approaches and their gates are drawn all the same, and nothing is told as one.
 import { useCallback } from 'react';
 import { readingWords } from '../../reading.ts';
-import { chart, gatesOf, headOf, howApproach, howGates, inDepth, MOST, noneSay, outOf, READ, wideOf, words, written } from '../../stage/insights/approach.ts';
+import { chart, gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, READ, wideOf, words, written } from '../../stage/insights/approach.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
@@ -16,8 +16,8 @@ import { useApproaches } from './useApproaches.ts';
 import { useKept, useReading } from './useKept.ts';
 
 export default function Approach({ view, lost, approaches, page, answered, down, choice }: TabProps & { page: StablePage | null; answered: boolean; choice: Asked | null }) {
-  const { type } = view.answers, wide = wideOf(choice), count = wide ? MOST : READ, read = useCallback(() => (type === null ? approaches() : approaches(type, count)), [approaches, type, count]);
-  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown, wide), depth = flown && inDepth(flown, view.today, wide), gates = page && gatesOf(page, view, wide?.all), told = answered ? page : null;
+  const { type } = view.answers, wide = wideOf(choice), range = wide?.range, read = useCallback(() => (type === null ? approaches() : range ? approaches(type, READ, range) : approaches(type, READ)), [approaches, type, range]);
+  const { flown, failed, again } = useApproaches(read, view.logbook[0]?.id), { sub, line } = headOf(flown), depth = flown && inDepth(flown, view.today), gates = page && gatesOf(page, view, wide?.range === 'all'), told = answered ? page : null;
   const [picked, pick] = useKept<string | null>('app.gates', null), newest = gates?.flights.at(-1), open = (flight: string) => down({ tab: 'logbook', flight });
   useReading(!flown && !failed);
   return (
@@ -42,7 +42,7 @@ export default function Approach({ view, lost, approaches, page, answered, down,
           {flown && !depth && <Sentence>{noneSay(flown.leftOut)}</Sentence>}
           {flown && depth && (
             <div data-v="app.height"><div data-v="app.speed"><div data-v="app.config">
-              <ApproachLanes {...chart} label={depth.label} approaches={flown.approaches} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: written.step }} say={written.say} signs={depth.signs} />
+              <ApproachLanes {...chart} label={depth.label} approaches={flown.approaches} band={depth.band} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: written.step }} say={written.say} signs={depth.signs} />
             </div></div></div>
           )}
         </div>

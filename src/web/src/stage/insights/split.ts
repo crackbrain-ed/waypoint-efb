@@ -42,6 +42,12 @@ function rowOf(id: SplitQuestion, by: string, { id: value, count, middle, values
   };
 }
 
+/** In place of what is over the groups while others are read, or can't be: these are still the old. */
+export function stillSplit(id: SplitQuestion, asked: Asked, view: Insights, now: 'reading' | 'unread'): string {
+  const of = ofSay(asked, view), still = `by ${byText(asked.split!.by)}, over ${of.charAt(0).toLowerCase()}${of.slice(1)}.`;
+  return `${VALUES[id].what}. ${now === 'reading' ? 'Reading. Until then these' : 'These'} groups are still ${still}`;
+}
+
 export interface SplitDrawn { what: string; rows: SplitRow[]; /** The shown ones while there are more. */ few: { ids: string[]; all: string } | null; signs: { each: string; middle: string | null } | null; notes: string[] }
 /** Null: nothing to split, as under 10 flights. */
 export function splitDrawn(id: SplitQuestion, asked: Asked, view: Insights): SplitDrawn | null {

@@ -17,7 +17,7 @@ export interface Sub { tab: Tab; key?: string; q?: Question; flight?: string; se
 export interface Kept { choices: Map<string, unknown>; left?: { scroll: number; press: string | null; nth: number }; away?: boolean; /** So many of its parts still read. */ reading?: number; ready?: () => void }
 export interface InsightsCalls {
   insights: () => Promise<Insights>;
-  approaches: (type?: string, count?: 10 | 20 | 21 | 50) => Promise<ApproachesView>;
+  approaches: (type?: string, count?: 10 | 20 | 21 | 50, range?: '50' | 'all') => Promise<ApproachesView>;
   /** The page of a flight, and its recording. */
   flightPage: (id: string) => Promise<FlightPage>;
   debrief: (id: string) => Promise<Debrief>;

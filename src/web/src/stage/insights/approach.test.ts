@@ -4,7 +4,7 @@ import { after, test } from 'node:test';
 import { lanes } from '../../approaches.ts';
 import type { ApproachesView, ApproachPoint, CheckId, FlownApproach } from '../../state.ts';
 import { anApproach, someApproaches } from '../../testing/approaches.ts';
-import { approachViews } from '../../testing/approachViews.ts';
+import { approachViews, bandOf } from '../../testing/approachViews.ts';
 import { close, source } from '../../testing/dom.ts';
 import { last20Views } from '../../testing/last20Views.ts';
 
@@ -64,11 +64,15 @@ test('E5: 21 are read, so the usual leaves out two at each end; it gets narrow o
   const many = someApproaches(21).approaches;
   assert.equal(depth(many).signs.band?.key, 'your usual, 20 approaches');
   assert.match(headOf({ approaches: many, leftOut: 0 }).sub!, /your usual gets narrow/);
-  // Of a longer range the band is of so many, and what is usual stays that of the 20 before the last one.
-  const longer = someApproaches(50).approaches, wide = (flights: number, all: boolean, of = longer) => inDepth({ approaches: of, leftOut: 0 }, TODAY, { all, flights })!;
-  assert.deepEqual([wide(178, true), wide(178, false), wide(50, true), wide(38, true, longer.slice(0, 38))].map((d) => [d.signs.band, d.over]), ['the 49', 'the 49', 'all 49', 'all 37'].map((n) => [{ key: `${n} approaches before`, far: 'the edge of the band' }, 'What is usual is told from the 20 approaches before the last one.']));
-  assert.deepEqual(wide(178, true).reads, depth(longer.slice(0, 21)).reads);
-  assert.equal(headOf({ approaches: longer, leftOut: 0 }, { all: true, flights: 178 }).sub, 'Your last 50 approaches of 178 flights on one axis. Where the band gets narrow early, you are settled early.');
+  // Of a longer range the band is of all of it, and what is usual stays that of the 20 before the last one.
+  const longer = someApproaches(178).approaches, wide = (range: 'all' | '50', of = longer, flights = of.length): ApproachesView => ({ approaches: many, leftOut: 0, band: bandOf(of, range, flights) }), without = longer.map((a, i) => (i % 9 ? a : { ...a, touchdownSpeedKt: null }));
+  assert.deepEqual([wide('all'), wide('50', longer.slice(0, 50)), wide('all', longer.slice(0, 170), 178), wide('50', without.slice(0, 40), 50)].map((v) => { const d = inDepth(v, TODAY)!; return [d.signs.band, d.over]; }),
+    ['all 178', 'your last 50', '170 of 178', '35 to 40 of your last 50'].map((n) => [{ key: `${n} approaches`, far: 'the edge of the band' }, 'What is usual is told from the 20 approaches before the last one.']));
+  assert.deepEqual(inDepth(wide('all'), TODAY)!.reads, depth(many).reads);
+  assert.equal(headOf(wide('all')).sub, 'All 178 approaches on one axis. Where the band gets narrow early, you are settled early.');
+  assert.match(headOf({ ...wide('all'), band: bandOf(longer.slice(0, 60), 'all', 178, 118) }).line, / · 118 approaches still being worked out$/);
+  // Too few for a band: what was read is drawn as it is.
+  assert.equal(inDepth({ ...wide('all', longer.slice(0, 9), 60), approaches: longer.slice(0, 9) }, TODAY)!.signs.band, undefined);
   const bare = many.map((a) => change(a, 10, 0, { heightFt: null, speedKt: null }));
   assert.match(headOf({ approaches: bare, leftOut: 0 }).sub!, /the lines meet/);
   assert.equal(depth(bare).signs.band, undefined);

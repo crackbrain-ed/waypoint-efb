@@ -66,15 +66,15 @@
   "that was recorded",
   "The rest was inside: {rest}.",
   "{APPROACH_METHOD} Speed is above that flight's own touchdown speed, and settled within {SETTLED_KT} kt of it. Your usual is told from {USUAL_FROM} approaches before the last one. At each distance it leaves out the highest and the lowest value, two of each from 20 values on.",
-  "Your last {count} approaches{left} on one axis. Where {length} early, you are settled early.",
-  "of {flights} flights",
-  "{READ} gets narrow",
-  "the band",
-  "{flown}{flown} approaches",
-  "{every} {many} before",
-  "your usual, {many}",
   "the edge of the band",
   "What is usual is told from the {READ} approaches before the last one.",
   "Gates, the newest {length} of {length}",
-  "Gates, {every} {length}"
+  "Gates, {every} {length}",
+  "{every} {n} approaches",
+  "{most}{most} of {every}{n} approaches",
+  "{name} on one axis. Where the band gets narrow early, you are settled early.",
+  "Your last {count} approaches on one axis. Where {length} early, you are settled early.",
+  "your usual gets narrow",
+  "{toGo} still being worked out",
+  "your usual, {flown}{flown} approaches"
 ]

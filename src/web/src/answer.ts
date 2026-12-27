@@ -140,9 +140,9 @@ export const postStopVPilot = (flightId: string, round: number) => post<Snapshot
 export const postStopClient = postStopVPilot;
 
 export const getInsights = () => request<Insights>('/api/insights');
-/** Without a type of all of them, without a count the last ten. */
-export const getApproaches = (type?: string, count?: 10 | 20 | 21 | 50) => {
-  const asked = [type !== undefined && `type=${encodeURIComponent(type)}`, count && `count=${count}`].filter(Boolean).join('&');
+/** Without a type of all of them, without a count the last ten. With a range the band of its approaches comes too. */
+export const getApproaches = (type?: string, count?: 10 | 20 | 21 | 50, range?: '50' | 'all') => {
+  const asked = [type !== undefined && `type=${encodeURIComponent(type)}`, count && `count=${count}`, range && `range=${range}`].filter(Boolean).join('&');
   return request<ApproachesView>(`/api/insights/approaches${asked && `?${asked}`}`);
 };
 /** Without `ask` for the type flown last and its last 20. The core refuses what the question does not have. */

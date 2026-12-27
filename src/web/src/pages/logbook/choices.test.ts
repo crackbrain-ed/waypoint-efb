@@ -8,13 +8,13 @@ import { answerCases } from '../../testing/answerCases.ts';
 import { openAnswer } from '../../testing/answerPages.ts';
 import { answer, answered, givenTo, unknownChoice } from '../../testing/answerViews.ts';
 import { askedOf, group, twoTypes } from '../../testing/choiceViews.ts';
-import { act, close, source, window, type Page } from '../../testing/dom.ts';
+import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { latest } from '../../testing/homeViews.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load } from '../../testing/snapshots.ts';
 
-const { splitDrawn } = await source('/src/stage/insights/split.ts') as typeof import('../../stage/insights/split.ts');
+const { splitDrawn, stillSplit } = await source('/src/stage/insights/split.ts') as typeof import('../../stage/insights/split.ts');
 let end = () => {};
 after(close);
 afterEach(async () => { end(); end = () => {}; await settle(); window.history.replaceState(null, '', '/'); });
@@ -91,8 +91,11 @@ test('risk 3: a choice nobody knows, broken or not, says so, is no markup, and l
     await long();
     assert.equal(title(page), "wayPoint can't show this answer", at);
     assert.equal(page.all('#logbook-part img[src="x"]').length, 0);
-    page.click(page.find('[data-press="ins.answer.plain"]'));
+    const plain = page.find('[data-press="ins.answer.plain"]') as HTMLElement;
+    plain.focus();
+    page.click(plain);
     await long();
+    assert.equal(document.activeElement?.id, 'answer', at);
     assert.deepEqual([title(page), window.location.search], ['1.20 G in the middle of your last 20.', '?p=logbook&tab=Insights&q=landing'], at);
     end();
   }
@@ -127,6 +130,27 @@ test('Back from the flights of a group finds the range and the split again, and 
   await long();
   assert.equal(window.location.search, '?p=logbook&tab=Insights&q=stable&range=all&split=to');
   assert.deepEqual(asks.at(-1), { range: 'all', split: 'to' });
+});
+
+test('over the groups stands a whole sentence for every question, range and split, also while others are read or can not be', () => {
+  const view = latest(), by = { wind: 'wind across', to: 'airport', down: 'start of descent', len: 'length', eve: 'hour of Start', reg: 'airframe', app: 'approach' } as const, of = { 20: 'our last 20', 50: 'our last 50', all: 'll 178' } as const;
+  for (const [id, what] of [['landing', 'Touchdown'], ['runway', 'Past the threshold'], ['stable', 'Stable at 1,000 ft'], ['descent', 'Start of descent against the plan']] as const)
+    for (const range of ['20', '50', 'all'] as const) for (const split of Object.keys(by) as (keyof typeof by)[]) {
+      const asked = askedOf(id, 'XTWN', 178, range, split, []), [upper, lower] = range === 'all' ? 'Aa' : 'Yy', still = `groups are still by ${by[split]}, over ${lower}${of[range]} flights with the XTWN.`;
+      assert.deepEqual([splitDrawn(id, asked, view)!.what, stillSplit(id, asked, view, 'reading'), stillSplit(id, asked, view, 'unread')],
+        [`${what}. ${upper}${of[range]} flights with the XTWN, by ${by[split]}.`, `${what}. Reading. Until then these ${still}`, `${what}. These ${still}`]);
+    }
+});
+
+test('all airframes put the focus on the first that was not there', async () => {
+  const line = await openAnswer(answerCases.airframes()), { page } = line, names = () => page.all('.wl-group-rows__name').map((n) => n.textContent!);
+  ({ end } = line);
+  const before = names(), more = page.find('[data-press="ins.answer.airframes"]') as HTMLElement;
+  more.focus();
+  page.click(more);
+  await long();
+  const first = names().find((n) => !before.includes(n))!;
+  assert.deepEqual([before.length, names().length, document.activeElement?.querySelector('.wl-group-rows__name')?.textContent], [8, 12, first]);
 });
 
 test('risk 1: a split has values and counts in the order of the core, and no word that names a difference; too few, none and not worked out yet say so', () => {

@@ -18,7 +18,7 @@ interface Drawn {
   frame: FrameData;
   sub: string | null; line: string; how: HowFacts;
   reading?: string; unread?: string; none?: string;
-  depth?: Pick<ApproachLanesProps, 'label' | 'signs'> & { height: object; speed: object; config: Omit<ApproachLanesProps['config'], 'step'>; reads: { icon: string; name: string; text: string }[]; over: string | null };
+  depth?: Pick<ApproachLanesProps, 'label' | 'signs' | 'band'> & { height: object; speed: object; config: Omit<ApproachLanesProps['config'], 'step'>; reads: { icon: string; name: string; text: string }[]; over: string | null };
   /** What stands only while the question has an answer. */
   told?: { out: string[]; goes: GoesData; habit: HabitData | null };
   gates?: Omit<GateDotsProps, 'label' | 'whole' | 'pick'> & { label: string; title: string; say: string; how: HowFacts };
@@ -67,7 +67,7 @@ export default function Scene({ view = 'usual' }: { view?: string }) {
             {none && <Sentence>{none}</Sentence>}
             {depth && (
               <div data-v="app.height"><div data-v="app.speed"><div data-v="app.config">
-                <ApproachLanes {...chart} label={depth.label} approaches={flown[of(view)]} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: stepOf }} say={LANES.say} signs={depth.signs} />
+                <ApproachLanes {...chart} label={depth.label} approaches={flown[of(view)]} band={depth.band} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: stepOf }} say={LANES.say} signs={depth.signs} />
               </div></div></div>
             )}
           </div>

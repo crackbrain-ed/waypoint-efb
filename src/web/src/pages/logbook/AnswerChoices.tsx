@@ -1,8 +1,9 @@
 // What is chosen on the page of a question: the type and how many flights over it, and what they are split by under it.
+import { useLayoutEffect, useRef } from 'react';
 import { words as answers } from '../../stage/insights/answers.ts';
 import { askOf, isOfType, ofSay, rangeIn, rangesOf, splitsOf, standsSay, typeSay, typesOf, words } from '../../stage/insights/choice.ts';
 import { list, SEARCH_FROM } from '../../stage/insights/set.ts';
-import { MOST, splitDrawn, words as split, type SplitQuestion } from '../../stage/insights/split.ts';
+import { MOST, splitDrawn, stillSplit, words as split, type SplitQuestion } from '../../stage/insights/split.ts';
 import type { Question } from '../../book.ts';
 import type { Asked, Insights } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -50,7 +51,12 @@ export function Choices({ id, view, sub, type, asked, now, onPick }: { id: Quest
 }
 
 export function AnswerSplit({ id, view, sub, asked, now, failed, lost, again, onPick }: { id: Question; asked: Asked; now: Now; failed: string | null; again: () => void; onPick: Pick } & globalThis.Pick<TabProps, 'view' | 'sub' | 'lost'>) {
-  const [all, setAll] = useKept('answer.airframes', false), drawn = splitDrawn(id as SplitQuestion, asked, view), options = splitsOf(asked);
+  const [all, setAll] = useKept('answer.airframes', false), drawn = splitDrawn(id as SplitQuestion, asked, view), options = splitsOf(asked), groups = useRef<HTMLDivElement>(null), before = useRef<string[] | null>(null);
+  useLayoutEffect(() => {
+    const had = before.current;
+    before.current = null;
+    if (had) [...groups.current?.querySelectorAll<HTMLElement>('[data-group]') ?? []].find((row) => !had.includes(row.dataset.group!))?.focus();
+  }, [all]);
   if (!drawn || !options.length) return null;
   const { what, few, rows, signs, notes } = drawn, chosen = options.find((o) => o.id === askOf(id, sub).split);
   const shown = few && !all ? rows.filter((r) => few.ids.includes(r.id)) : rows;
@@ -59,11 +65,11 @@ export function AnswerSplit({ id, view, sub, asked, now, failed, lost, again, on
       <h2 className="wl-page-logbook__title" id="split">{split.title}</h2>
       <div className="wl-page-insights-answer__type"><SelectBox label={words.split} placeholder="" value={chosen} options={options} words={list} press="ins.answer.split" onPick={(next) => onPick({ split: next })} /></div>
       {failed && <Failed failed={failed} lost={lost} again={again} quiet />}
-      <div className="wl-page-insights-answer__groups" data-v="ins.answer.groups" aria-busy={now === 'reading' || undefined}>
-        <p className="wl-page-insights__sub" aria-live="polite">{now === 'told' ? what : standsSay(what.slice(0, -1), now)}</p>
+      <div className="wl-page-insights-answer__groups" ref={groups} data-v="ins.answer.groups" aria-busy={now === 'reading' || undefined}>
+        <p className="wl-page-insights__sub" aria-live="polite">{now === 'told' ? what : stillSplit(id as SplitQuestion, asked, view, now)}</p>
         <GroupRows rows={shown.map(({ count, ...row }) => ({ ...row, count: <Ways text={count.text} ways={count.ways} /> }))} signs={signs ?? undefined} />
       </div>
-      {few && !all && rows.length > MOST && <div><Button kind="quiet" press="ins.answer.airframes" onPress={() => setAll(true)}>{few.all}</Button></div>}
+      {few && !all && rows.length > MOST && <div><Button kind="quiet" press="ins.answer.airframes" onPress={() => { before.current = few.ids; setAll(true); }}>{few.all}</Button></div>}
       {notes.map((n) => <p className="wl-page-insights__sub" key={n}>{n}</p>)}
     </section>
   );

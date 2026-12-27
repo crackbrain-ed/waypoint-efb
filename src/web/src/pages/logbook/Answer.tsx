@@ -1,6 +1,6 @@
 // The frame of a question's page: the way back, the question, its answer as the title, what is chosen, what the question draws, its flights in groups, and
 // how it is measured. A choice changes the page in its place; what stands is drawn by what it was asked for, never by what is chosen meanwhile.
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { Question } from '../../book.ts';
 import { readingWords } from '../../reading.ts';
 import { answerIn, hasPage, opened, pageOf, questionOf, viewWith, withAnswer, words } from '../../stage/insights/answers.ts';
@@ -51,6 +51,9 @@ export default function Answer(props: TabProps) {
     setSent(sent + mark);
     seen(id, type ?? undefined).then(() => { if (type === null || type === view.answers.type) change(opened(id)); }, () => {});
   }, [told]);
+  // Its press is gone with the choice that was left out.
+  const plain = useRef(false);
+  useLayoutEffect(() => { if (plain.current) document.getElementById('answer')?.focus(); plain.current = false; }, [key]);
   const got = told?.got ?? null, asked = got?.asked ?? null, own = useMemo(() => (got ? viewWith(view, got.answer as Told, got.asked?.type) : view), [view, got]);
   const back = <div><Button kind="link" icon="chevron-left" press="ins.answer.back" onPress={up}>{from.q ? questionOf(from.q) : tabNames[markedFor(from.tab) as keyof typeof tabNames]}</Button></div>;
   if (told && !got && told.ask === ask) {
@@ -58,7 +61,7 @@ export default function Answer(props: TabProps) {
       <section className="wl-page-insights__section" aria-labelledby="answer">
         {back}
         <div data-v="ins.answer"><p className="wl-page-logbook__quiet" id="answer-question">{questionOf(id)}</p><h2 className="wl-page-insights__answer" id="answer" aria-describedby="answer-question" tabIndex={-1}>{choice.cant}</h2><p>{choice.cantWhy}</p></div>
-        <div><Button kind="quiet" press="ins.answer.plain" onPress={() => beside({ tab: 'home', q: id })}>{choice.plain}</Button></div>
+        <div><Button kind="quiet" press="ins.answer.plain" onPress={() => { plain.current = true; beside({ tab: 'home', q: id }); }}>{choice.plain}</Button></div>
       </section>
     );
   }

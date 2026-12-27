@@ -2,7 +2,7 @@
 // the gates with what was out at them. Path, gear and landing flaps are said as today; the speed by a rule of its own. What was not recorded says so and is never a zero.
 import { APPROACH_METHOD, atGate, gatesText, lanes, nm, oneType, pathOf, speedOf, USUAL_FROM, usualOf } from '../../approaches.ts';
 import { dayText, plural, routeText, shareText } from '../../insights.ts';
-import type { ApproachesView, Asked, CheckId, FlownApproach, Gate, GatesOn, Insights, PageFlight, StablePage } from '../../state.ts';
+import type { ApproachesView, Asked, BandLane, CheckId, FlownApproach, Gate, GatesOn, Insights, PageFlight, StablePage } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { answerIn } from './answers.ts';
 import { OUT } from './answers/stable.ts';
@@ -14,11 +14,18 @@ import { measuredBy } from './measured.ts';
 const SETTLED_KT = 10;
 /** So many approaches are read: the newest, and the 20 that make its usual. */
 export const READ = 21;
-/** Of a longer range so many are drawn, the newest: more lines and points lie on each other. */
+/** Of a longer range so many gates are drawn, the newest: more points lie on each other. */
 export const MOST = 50;
-/** What the choice of more than the last 20 draws: a band of them all, which is not the usual. */
-export interface Wide { all: boolean; flights: number }
-export const wideOf = (choice: Asked | null): Wide | null => (choice && choice.range !== '20' && choice.flights > 20 ? { all: choice.range === 'all', flights: choice.flights } : null);
+/** The range whose approaches are asked for as a band. Its usual is in the last 20. */
+export const wideOf = (choice: Asked | null): { range: '50' | 'all' } | null => (choice && choice.range !== '20' && choice.range !== null && choice.flights > 20 ? { range: choice.range } : null);
+/** The lanes of a band, and what it is called: never the usual. Null: too few approaches for one, which are drawn as they are. */
+function bandOf({ band }: ApproachesView) {
+  const lanes = band && [band.height, band.speed].filter((l) => l.points.some((p, i) => p.from !== null && (l.points[i + 1]?.from ?? null) !== null));
+  if (!band || !lanes?.length) return null;
+  const counts = lanes.map((l) => l.approaches).sort((a, b) => a - b), n = formatNumber(band.flights), every = band.range === 'all', least = formatNumber(counts[0]), most = formatNumber(counts.at(-1)!);
+  const lane = ({ points }: BandLane) => (points.length ? points.map(({ nm: at, from, to }) => ({ nm: at, usual: from === null || to === null ? null : { from, to } })) : null);
+  return { name: counts[0] === band.flights ? `${every ? 'all' : 'your last'} ${n} approaches` : `${least === most ? '' : `${least} to `}${most} of ${every ? '' : 'your last '}${n} approaches`, height: lane(band.height), speed: lane(band.speed) };
+}
 
 export const words = {
   title: 'Approach in depth', unread: "Couldn't read your approaches.", again: 'Read again', reads: 'What it shows', few: 'Too little was recorded to say.', out: 'What was out', open: 'Open this flight',
@@ -59,27 +66,26 @@ function speedRead([newest, ...before]: FlownApproach[], name: string): string |
 const inBands = (approaches: readonly FlownApproach[]) => [pathOf, speedOf].map((of) => approaches.slice(1).map(of).filter((line) => line.filter((p) => p.value !== null).length > 1)).filter(usualOf).map((lines) => lines.length).sort((a, b) => a - b);
 
 /** The question, its sentence and the line under it, also while the approaches are read. */
-export function headOf(flown: ApproachesView | null, wide: Wide | null = null): { sub: string | null; line: string } {
-  const count = flown?.approaches.length ?? 0, left = flown && count > 0 ? flown.leftOut : 0;
+export function headOf(flown: ApproachesView | null): { sub: string | null; line: string } {
+  const band = flown && bandOf(flown), count = flown?.approaches.length ?? 0, left = flown && count > 0 ? flown.leftOut : 0;
   return {
-    sub: count > 1 ? `Your last ${count} approaches${wide?.all && wide.flights > count + left ? ` of ${formatNumber(wide.flights)} flights` : ''} on one axis. Where ${inBands(flown!.approaches).length ? `${count > READ ? 'the band' : 'your usual'} gets narrow` : 'the lines meet'} early, you are settled early.` : count ? 'One approach so far. The next ones are drawn over it.' : null,
-    line: [count ? oneType(flown!.approaches) : null, 'from 10 NM to the runway', left > 0 && `${plural(left, 'flight')} left out: no approach was recorded`].filter(Boolean).join(' · '),
+    sub: band ? `${capital(band.name)} on one axis. Where the band gets narrow early, you are settled early.` : count > 1 ? `Your last ${count} approaches on one axis. Where ${inBands(flown!.approaches).length ? 'your usual gets narrow' : 'the lines meet'} early, you are settled early.` : count ? 'One approach so far. The next ones are drawn over it.' : null,
+    line: [count ? oneType(flown!.approaches) : null, 'from 10 NM to the runway', left > 0 && `${plural(left, 'flight')} left out: no approach was recorded`, flown?.band?.toGo && `${plural(flown.band.toGo, 'approach', 'approaches')} still being worked out`].filter(Boolean).join(' · '),
   };
 }
 /** In place of the drawing before the first approach. */
 export const noneSay = (leftOut: number) => `${chart.empty}${leftOut ? ` ${plural(leftOut, 'flight')} without a recorded approach.` : ''}`;
 
 /** The drawing and what it shows. Null without an approach. */
-export function inDepth({ approaches, leftOut }: ApproachesView, today: string, wide: Wide | null = null) {
-  const [newest] = approaches;
+export function inDepth(view: ApproachesView, today: string) {
+  const { approaches } = view, [newest] = approaches;
   if (!newest) return null;
   // Of a longer range only the band is: what is usual stays that of the 20 before the newest.
-  const own = approaches.slice(0, READ), all = lanes(own, today), before = approaches.length - 1, day = all.name === 'Tonight' || all.name === 'Last night' ? all.name.toLowerCase() : all.name;
-  const flown = inBands(approaches);
-  const many = `${flown[0] === flown.at(-1) ? '' : `${flown[0]} to `}${flown.at(-1)} approaches`, longer = approaches.length > READ, every = !!wide?.all && approaches.length + leftOut >= wide.flights && flown[0] === flown.at(-1);
-  const usual = !flown.length ? null : longer ? `${every ? 'all' : 'the'} ${many} before` : `your usual, ${many}`;
-  const speed = speedRead(own, all.name), notDrawn = `Not drawn for ${day}`;
+  const wide = bandOf(view), all = lanes(approaches, today), before = approaches.length - 1, day = all.name === 'Tonight' || all.name === 'Last night' ? all.name.toLowerCase() : all.name;
+  const flown = inBands(approaches), usual = wide ? wide.name : flown.length ? `your usual, ${flown[0] === flown.at(-1) ? '' : `${flown[0]} to `}${flown.at(-1)} approaches` : null;
+  const speed = speedRead(approaches, all.name), notDrawn = `Not drawn for ${day}`;
   return {
+    band: wide && { height: wide.height, speed: wide.speed },
     label: `${all.label}${approaches.some((a) => speedOf(a).length) ? ' Under it the speed above your own touchdown speed.' : ''}${usual ? ` Behind it ${usual}.` : ''} ${all.configuration}`,
     height: { say: all.say && { nm: atGate(newest, 1000)!.nm, text: all.say.text }, why: `${notDrawn}: no height was recorded.` },
     speed: { why: `${notDrawn}: ${newest.touchdownSpeedKt === null ? 'the touchdown speed was not recorded' : 'no speed was recorded'}.` },
@@ -87,10 +93,10 @@ export function inDepth({ approaches, leftOut }: ApproachesView, today: string, 
       flaps: 'flaps', gear: 'gear', gearDown: 'gear down', usual: all.usualFlaps === null ? null : { nm: all.usualFlaps, text: 'your usual landing flaps' },
       why: all.missing.length ? [`${notDrawn}. ${all.missing.join(' ')}`] : [],
     },
-    signs: { newest: day, before: before === 1 ? 'the one before' : `your ${before} before`, ...(usual && { band: { key: usual, far: longer ? 'the edge of the band' : 'the edge of your usual' } }), zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'your usual landing flaps' },
+    signs: { newest: day, before: before === 1 ? 'the one before' : `your ${before} before`, ...(usual && { band: { key: usual, far: wide ? 'the edge of the band' : 'the edge of your usual' } }), zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'your usual landing flaps' },
     reads: [...all.reads.map(({ icon, strong, text }) => ({ icon, name: strong, text: text[0].toUpperCase() + text.slice(1) })), ...(speed ? [{ icon: 'target', name: 'Speed.', text: speed }] : [])],
     /** Where the drawing has more than the usual rests on. */
-    over: longer ? `What is usual is told from the ${READ - 1} approaches before the last one.` : null,
+    over: wide ? `What is usual is told from the ${READ - 1} approaches before the last one.` : null,
   };
 }
 

@@ -185,16 +185,17 @@ const pageRecords: Record<string, [record: string, file: string]> = {
   FlightSetView: ['FlightSetView', 'Insights/FlightSet.cs'], SetSide: ['SetSide', 'Insights/FlightSet.cs'], AnswerFigure: ['AnswerFigure', 'Insights/Answers.cs'],
   FlightMoments: ['MomentsView', 'Insights/FlightMoments.cs'], ...Object.fromEntries(['Moment', 'MomentPhase', 'AtcMoment', 'MomentMarks', 'TouchdownWind', 'MinuteSpan', 'RoughMet', 'RoughMoments'].map((n) => [n, [n, 'Insights/FlightMoments.cs']])),
   ApproachesView: ['ApproachesView', 'Insights/InsightsView.cs'], FlownApproach: ['FlownApproach', 'Insights/InsightsView.cs'],
+  ...Object.fromEntries(['BandOfApproaches', 'BandLane', 'BandPoint'].map((n) => [n, [n, 'Insights/ApproachBand.cs']])),
 };
 const answersWrong = (types = pageTypes) => pageAnswers.flatMap(([name, type, body]) =>
-  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => w !== 'ApproachesView.unread is not sent').map((w) => `${name}: ${w}`));
+  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => w !== 'ApproachesView.unread is not sent' && !(name === 'approaches' && w === 'ApproachesView.band is not sent')).map((w) => `${name}: ${w}`));
 const recordsWrong = (types = pageTypes) => Object.entries(pageRecords).flatMap(([type, [name, path]]) => {
   const page = [...fieldsOf(types, type) ?? []].map(([k, t]) => `${k}${parts(t, '|').includes('null') ? '?' : ''}`), sent = [...recordOf(core(path), name) ?? []].map(([k, none]) => `${k}${none ? '?' : ''}`);
   return [...sent.filter((k) => !page.includes(k)).map((k) => `${type}.${k} is the core's`), ...page.filter((k) => !sent.includes(k)).map((k) => `${type}.${k} is the page's`)];
 });
 
 test('the pages of an answer and of a flight are typed as the core sends them, with null just where it can be null', () => {
-  assert.ok(pageAnswers.length === 23 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
+  assert.ok(pageAnswers.length === 24 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
   assert.deepEqual(answersWrong(), []);
   assert.deepEqual(recordsWrong(), []);
   // A field too many, one too few and a null that is not typed are found.

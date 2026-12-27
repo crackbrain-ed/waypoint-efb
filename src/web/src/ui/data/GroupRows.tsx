@@ -41,7 +41,7 @@ export function GroupRows({ rows, signs }: GroupRowsProps) {
     <div>
       <ul>
         {rows.map(({ id, name, count, figure, quiet, share, values }) => (
-          <li className="wl-group-rows" key={id}>
+          <li className="wl-group-rows" data-group={id} tabIndex={-1} key={id}>
             <span><span className="wl-group-rows__name">{name}</span>{' '}<span className="wl-group-rows__count">{count}</span></span>{' '}
             <span className="wl-group-rows__place">{(share || values) && <Drawn share={share} values={values} low={low} high={high} />}{values && <span className="wl-said">{values.said} </span>}</span>
             <span className="wl-group-rows__figure" data-quiet={quiet || undefined}>{figure}</span>

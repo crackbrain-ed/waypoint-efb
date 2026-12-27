@@ -128,6 +128,7 @@
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 20 of 21 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Behind it your usual, 20 approaches. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -633,7 +634,7 @@
      "more": null
     }
    },
-   "sub": "Your last 50 approaches of 179 flights on one axis. Where the band gets narrow early, you are settled early.",
+   "sub": "All 179 approaches on one axis. Where the band gets narrow early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway",
    "how": {
     "title": "Your approach",
@@ -645,7 +646,587 @@
     }
    },
    "depth": {
-    "label": "Height against a geometric 3 degree path. 20 of 21 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Behind it the 49 approaches before. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
+    "band": {
+     "height": [
+      {
+       "nm": 10,
+       "usual": {
+        "from": -46.4,
+        "to": 46.6
+       }
+      },
+      {
+       "nm": 9.75,
+       "usual": {
+        "from": -45.8,
+        "to": 46.2
+       }
+      },
+      {
+       "nm": 9.5,
+       "usual": {
+        "from": -46.1,
+        "to": 47.9
+       }
+      },
+      {
+       "nm": 9.25,
+       "usual": {
+        "from": -46.5,
+        "to": 47.5
+       }
+      },
+      {
+       "nm": 9,
+       "usual": {
+        "from": -45.9,
+        "to": 47.1
+       }
+      },
+      {
+       "nm": 8.75,
+       "usual": {
+        "from": -45.3,
+        "to": 46.7
+       }
+      },
+      {
+       "nm": 8.5,
+       "usual": {
+        "from": -45.7,
+        "to": 47.3
+       }
+      },
+      {
+       "nm": 8.25,
+       "usual": {
+        "from": -45.1,
+        "to": 47.9
+       }
+      },
+      {
+       "nm": 8,
+       "usual": {
+        "from": -46.5,
+        "to": 46.5
+       }
+      },
+      {
+       "nm": 7.75,
+       "usual": {
+        "from": -45.9,
+        "to": 46.1
+       }
+      },
+      {
+       "nm": 7.5,
+       "usual": {
+        "from": -46.3,
+        "to": 46.7
+       }
+      },
+      {
+       "nm": 7.25,
+       "usual": {
+        "from": -45.7,
+        "to": 47.3
+       }
+      },
+      {
+       "nm": 7,
+       "usual": {
+        "from": -46.1,
+        "to": 46.9
+       }
+      },
+      {
+       "nm": 6.75,
+       "usual": {
+        "from": -45.4,
+        "to": 46.6
+       }
+      },
+      {
+       "nm": 6.5,
+       "usual": {
+        "from": -45.8,
+        "to": 47.2
+       }
+      },
+      {
+       "nm": 6.25,
+       "usual": {
+        "from": -46.2,
+        "to": 46.8
+       }
+      },
+      {
+       "nm": 6,
+       "usual": {
+        "from": -46.6,
+        "to": 47.4
+       }
+      },
+      {
+       "nm": 5.75,
+       "usual": {
+        "from": -46,
+        "to": 47
+       }
+      },
+      {
+       "nm": 5.5,
+       "usual": {
+        "from": -46.4,
+        "to": 47.6
+       }
+      },
+      {
+       "nm": 5.25,
+       "usual": {
+        "from": -45.8,
+        "to": 46.2
+       }
+      },
+      {
+       "nm": 5,
+       "usual": {
+        "from": -46.2,
+        "to": 46.8
+       }
+      },
+      {
+       "nm": 4.75,
+       "usual": {
+        "from": -43.6,
+        "to": 45.4
+       }
+      },
+      {
+       "nm": 4.5,
+       "usual": {
+        "from": -42,
+        "to": 42
+       }
+      },
+      {
+       "nm": 4.25,
+       "usual": {
+        "from": -39.4,
+        "to": 39.6
+       }
+      },
+      {
+       "nm": 4,
+       "usual": {
+        "from": -36.7,
+        "to": 37.3
+       }
+      },
+      {
+       "nm": 3.75,
+       "usual": {
+        "from": -34.1,
+        "to": 35.9
+       }
+      },
+      {
+       "nm": 3.5,
+       "usual": {
+        "from": -32.5,
+        "to": 32.5
+       }
+      },
+      {
+       "nm": 3.25,
+       "usual": {
+        "from": -29.9,
+        "to": 30.1
+       }
+      },
+      {
+       "nm": 3,
+       "usual": {
+        "from": -27.3,
+        "to": 28.7
+       }
+      },
+      {
+       "nm": 2.75,
+       "usual": {
+        "from": -25.7,
+        "to": 26.3
+       }
+      },
+      {
+       "nm": 2.5,
+       "usual": {
+        "from": -23.1,
+        "to": 23.9
+       }
+      },
+      {
+       "nm": 2.25,
+       "usual": {
+        "from": -20.5,
+        "to": 21.5
+       }
+      },
+      {
+       "nm": 2,
+       "usual": {
+        "from": -18.9,
+        "to": 19.1
+       }
+      },
+      {
+       "nm": 1.75,
+       "usual": {
+        "from": -16.3,
+        "to": 16.7
+       }
+      },
+      {
+       "nm": 1.5,
+       "usual": {
+        "from": -13.7,
+        "to": 14.3
+       }
+      },
+      {
+       "nm": 1.25,
+       "usual": {
+        "from": -11,
+        "to": 12
+       }
+      },
+      {
+       "nm": 1,
+       "usual": {
+        "from": -9.4,
+        "to": 9.6
+       }
+      },
+      {
+       "nm": 0.75,
+       "usual": {
+        "from": -6.8,
+        "to": 7.2
+       }
+      },
+      {
+       "nm": 0.5,
+       "usual": {
+        "from": -4.2,
+        "to": 4.8
+       }
+      },
+      {
+       "nm": 0.25,
+       "usual": {
+        "from": -2.6,
+        "to": 2.4
+       }
+      },
+      {
+       "nm": 0,
+       "usual": {
+        "from": 0,
+        "to": 0
+       }
+      }
+     ],
+     "speed": [
+      {
+       "nm": 10,
+       "usual": {
+        "from": 43,
+        "to": 54
+       }
+      },
+      {
+       "nm": 9.75,
+       "usual": {
+        "from": 41,
+        "to": 52
+       }
+      },
+      {
+       "nm": 9.5,
+       "usual": {
+        "from": 39,
+        "to": 50
+       }
+      },
+      {
+       "nm": 9.25,
+       "usual": {
+        "from": 37,
+        "to": 48
+       }
+      },
+      {
+       "nm": 9,
+       "usual": {
+        "from": 35,
+        "to": 46
+       }
+      },
+      {
+       "nm": 8.75,
+       "usual": {
+        "from": 33,
+        "to": 44
+       }
+      },
+      {
+       "nm": 8.5,
+       "usual": {
+        "from": 31,
+        "to": 42
+       }
+      },
+      {
+       "nm": 8.25,
+       "usual": {
+        "from": 28,
+        "to": 40
+       }
+      },
+      {
+       "nm": 8,
+       "usual": {
+        "from": 26,
+        "to": 38
+       }
+      },
+      {
+       "nm": 7.75,
+       "usual": {
+        "from": 24,
+        "to": 36
+       }
+      },
+      {
+       "nm": 7.5,
+       "usual": {
+        "from": 22,
+        "to": 33
+       }
+      },
+      {
+       "nm": 7.25,
+       "usual": {
+        "from": 20,
+        "to": 31
+       }
+      },
+      {
+       "nm": 7,
+       "usual": {
+        "from": 18,
+        "to": 29
+       }
+      },
+      {
+       "nm": 6.75,
+       "usual": {
+        "from": 16,
+        "to": 27
+       }
+      },
+      {
+       "nm": 6.5,
+       "usual": {
+        "from": 14,
+        "to": 25
+       }
+      },
+      {
+       "nm": 6.25,
+       "usual": {
+        "from": 12,
+        "to": 23
+       }
+      },
+      {
+       "nm": 6,
+       "usual": {
+        "from": 10,
+        "to": 21
+       }
+      },
+      {
+       "nm": 5.75,
+       "usual": {
+        "from": 7,
+        "to": 19
+       }
+      },
+      {
+       "nm": 5.5,
+       "usual": {
+        "from": 5,
+        "to": 17
+       }
+      },
+      {
+       "nm": 5.25,
+       "usual": {
+        "from": 3,
+        "to": 15
+       }
+      },
+      {
+       "nm": 5,
+       "usual": {
+        "from": 1,
+        "to": 12
+       }
+      },
+      {
+       "nm": 4.75,
+       "usual": {
+        "from": 0,
+        "to": 10
+       }
+      },
+      {
+       "nm": 4.5,
+       "usual": {
+        "from": 0,
+        "to": 8
+       }
+      },
+      {
+       "nm": 4.25,
+       "usual": {
+        "from": 0,
+        "to": 6
+       }
+      },
+      {
+       "nm": 4,
+       "usual": {
+        "from": 0,
+        "to": 4
+       }
+      },
+      {
+       "nm": 3.75,
+       "usual": {
+        "from": -1,
+        "to": 3
+       }
+      },
+      {
+       "nm": 3.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 3.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 3,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2.75,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 2,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1.75,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 1,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0.75,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0.5,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0.25,
+       "usual": {
+        "from": -1,
+        "to": 1
+       }
+      },
+      {
+       "nm": 0,
+       "usual": {
+        "from": 0,
+        "to": 0
+       }
+      }
+     ]
+    },
+    "label": "Height against a geometric 3 degree path. 20 of 21 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Behind it all 179 approaches. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
       "nm": 3,
@@ -668,9 +1249,9 @@
     },
     "signs": {
      "newest": "tonight",
-     "before": "your 49 before",
+     "before": "your 20 before",
      "band": {
-      "key": "the 49 approaches before",
+      "key": "all 179 approaches",
       "far": "the edge of the band"
      },
      "zone": "settled",
@@ -1178,6 +1759,7 @@
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -1495,6 +2077,7 @@
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
     "height": {
      "say": {
@@ -1689,6 +2272,7 @@
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 0 of 1 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -1825,6 +2409,7 @@
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. Configuration, Tonight: not recorded.",
     "height": {
      "say": null,
@@ -2201,6 +2786,7 @@
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 9 of 10 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: flaps position 1 from 10 NM, flaps position 2 from 8.5 NM, flaps position 3 from 5 NM, flaps position 4 from 3.5 NM, gear down at 7.5 NM.",
     "height": {
      "say": {
@@ -2376,6 +2962,7 @@
     }
    },
    "depth": {
+    "band": null,
     "label": "Height against a geometric 3 degree path. 3 of 4 approaches stay within 60 ft of it from 4 NM. Tonight at 1,000 ft: about 50 ft above. Under it the speed above your own touchdown speed. Configuration, Tonight: not recorded.",
     "height": {
      "say": {

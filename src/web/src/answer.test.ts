@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
-import { CoreError, credentials, postAnswer, postSetup, request, type SetupPost } from './answer.ts';
+import { CoreError, credentials, getAnswerPage, getAnswers, getApproaches, postAnswer, postSeen, postSetup, request, type SetupPost } from './answer.ts';
 import { siteHost } from './setup.ts';
 import { load } from './testing/snapshots.ts';
 import { newest } from './useLiveState.ts';
@@ -67,6 +67,13 @@ test('a refusal carries its status, code and wait, and a token is sent only when
   await request('/api/state').catch(() => {});
   assert.deepEqual((fetched.mock.calls[1].arguments[1] as RequestInit).headers, { 'X-WayPoint-Token': 'tok' });
   credentials.token = null;
+  fetched.mock.restore();
+});
+
+test('a type is encoded wherever an answer is asked for', async () => {
+  const fetched = reply(async () => Response.json({})), type = 'X&Y =1';
+  for (const ask of [() => getAnswerPage('landing', { type, range: 'all' }), () => getAnswers(type), () => postSeen('landing', type), () => getApproaches(type, 21, 'all')]) await ask();
+  assert.deepEqual(fetched.mock.calls.map((c) => c.arguments[0 as never]), ['/landing?type=X%26Y%20%3D1&range=all', 's?type=X%26Y%20%3D1', '/landing/seen?type=X%26Y%20%3D1', '-'].map((end) => (end === '-' ? '/api/insights/approaches?type=X%26Y%20%3D1&count=21&range=all' : `/api/insights/answer${end}`)));
   fetched.mock.restore();
 });
 

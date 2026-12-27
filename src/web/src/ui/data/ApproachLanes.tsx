@@ -25,6 +25,8 @@ export interface ApproachLanesProps {
   label: string;
   /** The newest first, as they are read. */
   approaches: readonly LaneApproach[];
+  /** In place of what is before the newest: where many more were, already worked out. Null in a lane: too few. */
+  band?: { height: readonly UsualPoint[] | null; speed: readonly UsualPoint[] | null } | null;
   height: LaneLook;
   speed: LaneLook;
   /** "1,000 ft", and what is left of it in a narrow drawing: "1,000". */
@@ -53,7 +55,7 @@ export interface ApproachLanesProps {
 
 /** What is drawn, all of it plain. */
 interface Data {
-  lanes: (Omit<LaneLook, 'why'> & { before: LanePoint[][]; /** Of many approaches before, in place of their lines. */ usual: UsualPoint[] | null; newest: LanePoint[] })[];
+  lanes: (Omit<LaneLook, 'why'> & { before: LanePoint[][]; /** Of many approaches before, in place of their lines. */ usual: readonly UsualPoint[] | null; newest: LanePoint[] })[];
   gates: ApproachLanesProps['gates'];
   ends: readonly [string, string];
   strip: { side: string; segments: (Segment & { text: string; short: string })[]; gear: { nm: number; text: string } | null; usual: { nm: number; text: string } | null } | null;
@@ -194,10 +196,10 @@ const under = ({ beyond }: Data) => beyond && <Beyond text={beyond} />;
 const told = (points: readonly LanePoint[]) => points.filter((p) => p.value !== null).length > 1;
 
 /** The last approaches over each other, the newest bright: height and speed on one axis, and under them its flaps and gear. From ten before the newest on they are one band, the usual; fewer are drawn each by itself. A lane that nothing was recorded for is not drawn, and its reason stands under the chart. */
-export function ApproachLanes({ label, approaches, height, speed, gates, ends, config, head, say, signs, empty }: ApproachLanesProps) {
+export function ApproachLanes({ label, approaches, band, height, speed, gates, ends, config, head, say, signs, empty }: ApproachLanesProps) {
   const newest = approaches.at(0), points = newest?.points ?? [];
-  const all = ([[height, pathOf], [speed, speedOf]] as const).map(([{ why, ...look }, of]) => ({ why, look, newest: newest ? of(newest) : [], before: approaches.slice(1).map(of).filter(told) })).map((l) => ({ ...l, usual: usualOf(l.before) }));
-  const lanes = all.filter((l) => told(l.newest) || l.before.length > 0).map(({ look, newest: line, before, usual }) => ({ ...look, newest: told(line) ? line : [], before: usual ? [] : before, usual }));
+  const all = ([[height, pathOf, band?.height], [speed, speedOf, band?.speed]] as const).map(([{ why, ...look }, of, wide]) => ({ wide, why, look, newest: newest ? of(newest) : [], before: approaches.slice(1).map(of).filter(told) })).map((l) => ({ ...l, usual: l.wide ?? usualOf(l.before) }));
+  const lanes = all.filter((l) => told(l.newest) || l.before.length > 0 || l.usual).map(({ look, newest: line, before, usual }) => ({ ...look, newest: told(line) ? line : [], before: usual ? [] : before, usual }));
   const segments = flapSegments(points).map((s) => ({ ...s, ...config.step(s.position) })), at = gearAt({ points }), gear = at === null ? null : { nm: at, text: config.gearDown };
   const usual = config.usual || null, strip = segments.length || gear || usual ? { side: config.flaps, segments, gear, usual } : null;
   const whys = newest ? [...all.filter((l) => !told(l.newest)).map((l) => ({ about: l.look.name, text: l.why })), ...(config.why ?? []).map((text) => ({ about: '', text }))] : [];

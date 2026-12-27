@@ -1263,7 +1263,11 @@ export interface LogRow {
   side: number | null; exact: boolean | null;
 }
 /** The last approaches, newest first (`GET /api/insights/approaches`), of one type when it is asked for. `leftOut`: newer flights without an approach to draw. `unread`: flights still to be read, so there may be more; not sent when there is none. */
-export interface ApproachesView { approaches: FlownApproach[]; leftOut: number; unread?: number }
+export interface ApproachesView { approaches: FlownApproach[]; leftOut: number; unread?: number; band?: BandOfApproaches | null }
+/** Where the approaches of a longer range were, when one was asked for: `flights` of the range, `toGo` of them not read yet, and of each lane how many are in it. Feet over a 3 degree path, and knots over the own touchdown speed. */
+export interface BandOfApproaches { range: '50' | 'all'; flights: number; toGo: number; height: BandLane; speed: BandLane }
+export interface BandLane { approaches: number; points: BandPoint[] }
+export interface BandPoint { nm: number; from: number | null; to: number | null }
 export interface FlownApproach {
   id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
   stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
