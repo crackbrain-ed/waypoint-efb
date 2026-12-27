@@ -79,6 +79,82 @@ test('risk R1: never on the lock, and not again after it', async () => {
   end();
 });
 
+/** An alert as the core wrote it into a recorded flight. */
+const recorded = (name: Parameters<typeof load>[0], kind: FlightAlert['kind']): FlightAlert => { const all = load(name).flight!.alerts!, found = all.find((a) => a.kind === kind); assert.ok(found, `${name}: ${all.map((a) => a.kind).join()}`); return found; };
+const KINDS: Record<FlightAlert['kind'], boolean> = {
+  atcMessage: false, offVatsim: false, wrongAltimeter: false, away: false, atcAhead: false, atcOnline: false, landing: true, topOfDescent: true, arrivalChanged: false, standReady: false,
+};
+
+test('the landing and the top of descent say their own text under the title, word for word and once', async () => {
+  const landing = recorded('on-stand', 'landing'), descent = recorded('vatsim-cruise', 'topOfDescent'), { page, end } = await openLine(alerted());
+  const missing = { ...landing, id: 'missing', body: "Landing rate 182 ft/min. wayPoint can't tell the G." }, all: FlightAlert[] = [];
+  for (const a of [landing, descent, missing]) {
+    all.unshift(a);
+    page.update(alerted(...all));
+    assert.ok(a.body);
+    assert.equal(toast(), `${a.title} ${a.body}`);
+    assert.equal(document.querySelector('.wl-toast__second')?.textContent, a.body);
+    // Read out by one region, as one message, and the sign beside it says nothing.
+    const regions = [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live]')].filter((e) => e.textContent!.includes(a.body));
+    assert.equal(regions.length, 1);
+    assert.equal(regions[0].textContent!.split(a.title).length, 2);
+    assert.equal(regions[0].querySelector('.wl-icon')?.getAttribute('aria-hidden'), 'true');
+  }
+  end();
+});
+
+test('the landing stands for eight seconds, an alert with its title alone for four', async (t) => {
+  const { page, end } = await openLine(alerted()), landing = { ...alert('l', 'Your landing'), kind: 'landing' as const, body: 'Landing rate 182 ft/min, 1.2 G.' }, call = alert('c', 'XEXA_APP is calling you');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const stands = (ms: number, says: string) => {
+    act(() => t.mock.timers.tick(ms - 1));
+    assert.equal(toast(), says);
+    act(() => t.mock.timers.tick(1));
+    assert.equal(toast(), null, `${says} goes after ${ms} ms`);
+  };
+  page.update(alerted(landing));
+  stands(8000, `${landing.title} ${landing.body}`);
+  page.update(alerted(call, landing));
+  stands(4000, call.title);
+  t.mock.timers.reset();
+  end();
+});
+
+test('N10 risk 1: the text of an alert of any other kind is never on the page', async () => {
+  const { page, end } = await openLine(alerted()), all: FlightAlert[] = [];
+  for (const [kind, says] of Object.entries(KINDS) as [FlightAlert['kind'], boolean][]) {
+    all.unshift({ ...alert(kind, `Title of ${kind}`), kind, body: `Text of ${kind}` });
+    page.update(alerted(...all));
+    assert.equal(toast(), says ? `Title of ${kind} Text of ${kind}` : `Title of ${kind}`, kind);
+    assert.equal(document.body.textContent!.includes(`Text of ${kind}`), says, kind);
+  }
+  end();
+});
+
+test('N10 risk 2: markup in the title or the text of an alert stands there as letters', async () => {
+  const { page, end } = await openLine(alerted()), title = '<b id="n10">Your landing</b>', body = '<img src="x" onerror="window.n10 = 1"><script>window.n10 = 1</script>';
+  page.update(alerted({ ...alert('m', title), kind: 'landing', body }));
+  assert.equal(toast(), `${title} ${body}`);
+  assert.equal(document.querySelectorAll('.wl-toast :is(b, img, script)').length, 0);
+  assert.equal((window as unknown as { n10?: number }).n10, undefined);
+  end();
+});
+
+test('risk R1: locked, neither the title nor the text of a landing is there, and not after the unlock', async () => {
+  const { page, end } = await openLine(alerted(), { lock: { pinSet: true } }), landing = { ...alert('l', 'Your landing'), kind: 'landing' as const, body: 'Landing rate 182 ft/min, 1.2 G.' };
+  page.update(alerted(landing));
+  assert.equal(toast(), `${landing.title} ${landing.body}`);
+  page.update(alerted(landing), false, shut);
+  assert.equal(toast(), null);
+  assert.ok(!document.body.textContent!.includes('182 ft/min'));
+  page.update(alerted({ ...landing, id: 'l2' }, landing), false, shut);
+  assert.ok(!document.body.textContent!.includes('182 ft/min'));
+  page.update(alerted({ ...landing, id: 'l2' }, landing), false, open);
+  await tick();
+  assert.equal(toast(), null);
+  end();
+});
+
 // ---- R1b: what keeps the lock away
 
 const fire = (type: string) => act(() => { document.body.dispatchEvent(new window.Event(type, { bubbles: true })); });

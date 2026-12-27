@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { alertToast } from './alertToast.ts';
 import { reportCalls, type ListCalls, type LockState } from './answer.ts';
 import { BookContext, type Book, type InsightsCalls } from './book.ts';
 import { DebriefContext, type OpenDebrief } from './debriefPage.ts';
@@ -109,7 +110,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     shown.current = page;
   });
 
-  // An alert is told once and on every page, by its title: the first of those new in a snapshot. What is there as the
+  // An alert is told once and on every page, as alertToast says it: the first of those new in a snapshot. What is there as the
   // page opens is not, nor what came while locked: the Windows notification told that.
   const { toast, show: showToast, hide: hideToast } = useToast();
   const alerted = useRef<Set<string> | null>(null);
@@ -121,7 +122,7 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
     }
     if (!snapshot) return;
     const fresh = (snapshot.flight?.alerts ?? []).map((a) => ({ ...a, key: `${snapshot.flight!.id} ${a.id}` })).filter((a) => !alerted.current?.has(a.key));
-    if (alerted.current && fresh[0]) showToast({ title: fresh[0].title, body: '', icon: 'bell' });
+    if (alerted.current && fresh[0]) showToast(alertToast(fresh[0]));
     alerted.current ??= new Set();
     for (const a of fresh) alerted.current.add(a.key);
   }, [snapshot, lock.locked]);
