@@ -3166,9 +3166,42 @@
         "pushback": "2026-01-10T10:03:09+00:00",
         "minutes": 3.1,
         "pieces": [{"kind":"pilot","from":0,"to":2,"step":null},{"kind":"unknown","from":2,"to":3.1,"step":null}],
-        "newPlanAt": []
+        "newPlanAt": [],
+        "account": {
+          "parts": [
+            {"id":"beforeOffBlocks","shown":-2,"reason":null,"took":null,"inside":[],"whole":null},
+            {"id":"taxiOut","shown":null,"reason":"noPlanTimes","took":5,"inside":[],"whole":null},
+            {"id":"air","shown":null,"reason":"noPlanTimes","took":36,"inside":[],"whole":null},
+            {"id":"taxiIn","shown":null,"reason":"noPlanTimes","took":3,"inside":[],"whole":null}
+          ],
+          "atStand": null,
+          "evening": 3,
+          "steps": [
+            {"id":"waypoint","shown":0,"reason":null,"took":null,"inside":[],"whole":null},
+            {"id":"tool","shown":0,"reason":null,"took":null,"inside":[],"whole":null},
+            {"id":"services","shown":null,"reason":"notKept","took":null,"inside":[],"whole":null},
+            {"id":"pilot","shown":2,"reason":null,"took":null,"inside":[],"whole":null},
+            {"id":"unknown","shown":1,"reason":null,"took":null,"inside":[],"whole":null}
+          ],
+          "services": [
+            {"service":"boarding","minutes":null,"runs":null,"whole":0,"counted":false},
+            {"service":"fuel","minutes":null,"runs":null,"whole":0,"counted":false},
+            {"service":"catering","minutes":null,"runs":null,"whole":0,"counted":false}
+          ],
+          "largest": "pilot",
+          "pushback": null,
+          "newPlanAt": [],
+          "servicesOverlap": false
+        },
+        "middles": [
+          {"id":"waypoint","middle":null,"of":0},
+          {"id":"tool","middle":null,"of":0},
+          {"id":"services","middle":null,"of":0},
+          {"id":"pilot","middle":null,"of":0},
+          {"id":"unknown","middle":null,"of":0}
+        ]
       },
-      "bars": [{"date":"2026-01-10","minutes":3.1,"median":null,"latest":true}],
+      "bars": [{"id":"{flight}","date":"2026-01-10","minutes":3.1,"median":null,"latest":true}],
       "median": {"value":3.1,"counted":1,"of":1},
       "caught": {
         "catches": 1,
@@ -3247,13 +3280,13 @@
         "counted": 0,
         "stoodOut": null,
         "measures": [
-          {"id":"descent","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"speed","value":26,"before":[],"usual":null,"outside":null},
-          {"id":"touchdown","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"point","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"centreline","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"airTime","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"pushback","value":3,"before":[],"usual":null,"outside":null}
+          {"id":"descent","value":null,"before":[],"usual":null,"outside":null,"reason":"noPlanTimes"},
+          {"id":"speed","value":26,"before":[],"usual":null,"outside":null,"reason":null},
+          {"id":"touchdown","value":null,"before":[],"usual":null,"outside":null,"reason":"notRecorded"},
+          {"id":"point","value":null,"before":[],"usual":null,"outside":null,"reason":"noRunwayData"},
+          {"id":"centreline","value":null,"before":[],"usual":null,"outside":null,"reason":"noRunwayData"},
+          {"id":"airTime","value":null,"before":[],"usual":null,"outside":null,"reason":"noPlanTimes"},
+          {"id":"pushback","value":3,"before":[],"usual":null,"outside":null,"reason":null}
         ],
         "waits": false
       },
@@ -3280,7 +3313,8 @@
         ],
         "largest": "pilot",
         "pushback": null,
-        "newPlanAt": []
+        "newPlanAt": [],
+        "servicesOverlap": false
       }
     },
     "before": null,
