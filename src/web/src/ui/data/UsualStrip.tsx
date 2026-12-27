@@ -29,32 +29,26 @@ export interface UsualStripProps {
 
 /** The mark and the ticks keep off the ends by so many percent. */
 const AIR = 2;
-/** From the middle of the mark to a usual that it is just outside of: so much of the ground is seen between them. */
-const OFF = 3;
+/** From so many percent on a usual is wider than it is thick, also on a phone. */
+const WIDE = 10;
 /** An SVG that takes the width it gets: all places along it are in percent, so nothing is measured. */
 const upright = (kind: string, x: string, half: number, key?: number): ReactNode => <line className={`wl-usual-strip__${kind}`} x1={x} x2={x} y1={12 - half} y2={12 + half} key={key} />;
 const hasUsual = ({ before, usual }: UsualRow) => usual !== null && before.length >= USUAL_FROM;
 
 function Strip({ row }: { row: UsualRow }) {
-  const { value, before, usual } = row, all = value === null ? before : [...before, value];
+  const { value, before } = row, usual = hasUsual(row) ? row.usual : null, all = [...before, ...(value === null ? [] : [value]), ...(usual ? [usual.from, usual.to] : [])];
   if (before.length === 0) return null;
   // With one value alone, or all the same, there is no way from the lowest to the highest: they stand in the middle.
   const low = all.reduce((a, b) => Math.min(a, b)), high = all.reduce((a, b) => Math.max(a, b));
-  const at = (v: number) => (high > low ? AIR + ((Math.max(low, Math.min(high, v)) - low) / (high - low)) * (100 - 2 * AIR) : 50), pc = (share: number) => `${+share.toFixed(2)}%`;
-  // A narrow usual is drawn wider than the mark of this flight, so that it is seen under it.
-  const middle = usual ? (at(usual.from) + at(usual.to)) / 2 : 50, half = usual ? Math.max(high > low ? 3 : 8, (at(usual.to) - at(usual.from)) / 2) : 0;
-  let band = middle, mark = value === null ? 50 : at(value);
-  // Drawn wider it may not reach over a mark that is just outside of it: it moves away to the other side, and at the end of the strip the mark does.
-  const way = usual && hasUsual(row) && value !== null && half > (at(usual.to) - at(usual.from)) / 2 ? (value > usual.to ? 1 : value < usual.from ? -1 : 0) : 0;
-  if (way && (mark - middle) * way < half + OFF) {
-    band = Math.max(half, Math.min(100 - half, mark - way * (half + OFF)));
-    if ((mark - band) * way < half + OFF) mark = band + way * (half + OFF);
-  }
+  const at = (v: number) => (high > low ? AIR + ((v - low) / (high - low)) * (100 - 2 * AIR) : 50), pc = (share: number) => `${+share.toFixed(2)}%`;
+  const [from, to] = usual ? [at(usual.from), at(usual.to)] : [0, 0];
   return (
     <svg className="wl-usual-strip__strip" aria-hidden="true">
       <line className="wl-usual-strip__range" x1={pc(AIR)} x2={pc(100 - AIR)} y1="12" y2="12" />
-      {usual && hasUsual(row) ? <line className="wl-usual-strip__usual" x1={pc(band - half)} x2={pc(band + half)} y1="12" y2="12" /> : [...new Set(before)].map((v) => upright('tick', pc(at(v)), 6, v))}
-      {value !== null && upright('flight', pc(mark), 10)}
+      {/* Everything stands at its value. A piece as wide as the usual is thick, around its true middle, shows also a slim one on both sides of the mark. */}
+      {usual ? <line className="wl-usual-strip__usual" x1={pc(from)} x2={pc(to)} y1="12" y2="12" /> : [...new Set(before)].map((v) => upright('tick', pc(at(v)), 6, v))}
+      {usual && to - from < WIDE && upright('middle', pc((from + to) / 2), 4)}
+      {value !== null && upright('flight', pc(at(value)), 10)}
     </svg>
   );
 }

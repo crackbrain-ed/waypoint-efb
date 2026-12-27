@@ -239,7 +239,7 @@ test('where only a press chooses, the mouse on its way does nothing, and the sec
   await wide(300, () => {
     for (const pointer of ['mouse', 'touch']) {
       const { tell, press, now } = onlyPressed();
-      tell('pointermove', 100, 'mouse');
+      for (const hovering of ['mouse', 'pen']) tell('pointermove', 100, hovering);
       assert.deepEqual(now(), ['c', '']);
       press(260, pointer);
       assert.deepEqual(now(), ['c', ''], 'chosen from the start: the first press opens nothing');

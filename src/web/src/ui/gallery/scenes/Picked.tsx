@@ -7,7 +7,7 @@ import { GateDots } from '../../data/GateDots.tsx';
 import { RunwayView } from '../../data/RunwayView.tsx';
 import { TrendLine } from '../../data/TrendLine.tsx';
 import { apart } from '../apart.ts';
-import { GATES, HOURS, LANDINGS, MANY, RUNWAY } from '../measures.ts';
+import { GATES, HOURS, landing, LANDINGS, MANY, RUNWAY } from '../measures.ts';
 import { landings, LANDINGS as RATE, year } from '../recorded.ts';
 import { State } from '../State.tsx';
 
@@ -16,6 +16,7 @@ const open = { text: 'Open this flight', press: 'example' }, flights = (): React
 const DRAWN: Record<string, [name: string, first: string, drawing: (pick: Picked) => ReactNode][]> = {
   runway: [['the one before the newest, by a key', 'f17', (pick) => <RunwayView {...RUNWAY} landings={LANDINGS} pick={pick} />]],
   many: [['300 landings, one in the middle of them', 'f150', (pick) => <RunwayView {...RUNWAY} landings={MANY} pick={pick} />]],
+  together: [['one of three on one place', 'f1', (pick) => <RunwayView {...RUNWAY} landings={[0, 1, 2].map((i) => landing(i, 1500, 10, 1.2 + i / 5))} pick={pick} />]],
   flights: [
     ['the gates', 'f14', (pick) => <GateDots {...GATES} pick={pick} />],
     ['one gate alone is as high as a finger needs', 'f14', (pick) => <GateDots {...GATES} rows={GATES.rows.slice(0, 1)} pick={pick} />],
@@ -49,7 +50,7 @@ export function check(view = 'runway'): string[] {
     if (!said?.textContent!.includes(stop.getAttribute('aria-valuetext')!)) wrong.push('the words are not of the chosen one');
   }
   const rings = document.querySelectorAll('svg.wl-chart .wl-runway-view__newest').length;
-  if (rings !== (view === 'runway' || view === 'many' ? 1 : 0)) wrong.push(`${rings} landings have the line`);
+  if (rings !== (['runway', 'many', 'together'].includes(view) ? 1 : 0)) wrong.push(`${rings} landings have the line`);
   if (view === 'runway' && stops[0].getAttribute('aria-valuenow') !== `${LANDINGS.length - 1}`) wrong.push('the keys do not reach the drawing');
   return wrong;
 }

@@ -90,7 +90,9 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
     const above = Math.min(...on) - 10;
     return <text className="wl-approach-lanes__say" x={middle} y={above > at.top + 12 ? above : Math.max(...on) + 20} textAnchor="middle">{text}</text>;
   };
-  const drawn = lanes.map((lane, i) => {
+  const drawn = lanes.map((given, i) => {
+    // The scale holds both ends of the zone.
+    const lane = { ...given, scale: { from: Math.min(given.scale.from, given.zone.from), to: Math.max(given.scale.to, given.zone.to) } };
     const top = topOf(i, narrow) + HEAD, at: Box = { ...box, top, bottom: top + plot }, own = { top: 0, bottom: plot };
     const line = (points: readonly LanePoint[]) => points.map((p) => (p.value === null ? null : { x: x(p.nm) - box.left, y: yAt(p.value, lane.scale, own) }));
     return (

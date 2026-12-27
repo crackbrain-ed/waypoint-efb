@@ -43,7 +43,7 @@ interface Data {
   points: readonly TrendPoint[];
   /** `text` stands under the band where there are no words at the side. */
   band?: { from: number; to: number; text?: string };
-  /** What the height of the chart holds. A value beyond it makes it larger. */
+  /** What the height of the chart holds. A value, a goal or an end of the band beyond it makes it larger. */
   scale: { from: number; to: number };
   /** The words at the side, the most important first; one beyond the scale is left out. With `lines` a line across at each. */
   side?: readonly { at: number; text: string }[];
@@ -134,7 +134,7 @@ function monthsOf(points: readonly TrendPoint[], x: (i: number) => number) {
 
 function draw(data: Data, box: Box) {
   const { form = 'line', points, band, scale, side = [], lines, goal, value } = data, n = points.length, rows = rowsOf(data), dots = form === 'dots', tall = isTall(data);
-  const held = [...points.flatMap((p) => [p.value, p.usual?.value, p.second?.value]), goal?.from, goal?.to].filter((v) => v !== null && v !== undefined);
+  const held = [...points.flatMap((p) => [p.value, p.usual?.value, p.second?.value]), goal?.from, goal?.to, band?.from, band?.to].filter((v) => v !== null && v !== undefined);
   const range = { from: Math.min(scale.from, ...held), to: Math.max(scale.to, ...held) };
   const x = (i: number) => xAt(i, n, box), on = (v: number | null | undefined, i: number): Point | null => (v === null || v === undefined ? null : { x: x(i), y: yAt(v, range, box) });
   const spots = points.map((p, i) => on(p.value, i)), at = data.gives ? chosenAt(points, value) : points.findIndex((p) => p.id === value), chosen = points[at], spot = spots[at], size = dots ? 3.5 : 4;

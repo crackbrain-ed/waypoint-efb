@@ -11,11 +11,25 @@ export function spotAt(e: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>): 
   return { x: e.clientX - left, y: e.clientY - top, width, height };
 }
 
-/** What lies nearest to a place of a drawing, and how far off it is in pixels. Of two on one place it is the later one, which is drawn over the other. */
-export function nearestOf(all: readonly { id: string; x: number; y: number }[], { x, y }: { x: number; y: number }): { id: string; far: number } | undefined {
+/** Where one of the things of a drawing stands, in pixels. */
+export interface Spot { id: string; x: number; y: number }
+/** Closer together than this no finger and no eye tells two apart: they lie on one place. */
+const ONE_PLACE = 1;
+/** All that lie on the place of this one, itself too, in their order. */
+export function onPlaceOf(all: readonly Spot[], id: string | undefined): readonly Spot[] {
+  const here = all.find((one) => one.id === id);
+  return here ? all.filter((one) => Math.hypot(one.x - here.x, one.y - here.y) < ONE_PLACE) : [];
+}
+/** What lies nearest to a place of a drawing, and how far off it is. Of several on one place it is the chosen one, else the latest, which is drawn over the others. */
+export function nearestOf(all: readonly Spot[], { x, y }: { x: number; y: number }, chosen?: string): { id: string; far: number } | undefined {
   let found: { id: string; far: number } | undefined;
   for (const one of all) { const far = Math.hypot(one.x - x, one.y - y); if (!found || far <= found.far) found = { id: one.id, far }; }
-  return found;
+  return found && onPlaceOf(all, found.id).some((one) => one.id === chosen) ? { id: chosen!, far: found.far } : found;
+}
+/** A further tap on several that lie on one place: from the latest to the oldest, and round again. */
+export function underneath(all: readonly Spot[], id: string): string {
+  const here = onPlaceOf(all, id), at = here.findIndex((one) => one.id === id);
+  return (here[at - 1] ?? here.at(-1) ?? { id }).id;
 }
 
 const WAYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, Home: -Infinity, End: Infinity };

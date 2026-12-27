@@ -32,10 +32,15 @@ export function check(view = 'usual'): string[] {
   }
   const outside = document.querySelectorAll('[data-outside]').length;
   if (outside !== (view === 'usual' ? 3 : view === 'narrow' ? 4 : 0)) wrong.push(`${outside} values are outside`);
-  // A flight outside has some of the ground between its mark and the usual.
-  if (view === 'narrow') for (const row of document.querySelectorAll('.wl-usual-strip[data-outside]')) {
-    const [usual, mark] = ['usual', 'flight'].map((kind) => row.querySelector(`.wl-usual-strip__${kind}`)!.getBoundingClientRect()), own = parseFloat(getComputedStyle(row.querySelector('.wl-usual-strip__flight')!).strokeWidth), at = (mark.left + mark.right) / 2;
-    if (Math.max(at - own / 2 - usual.right, usual.left - at - own / 2) < 1) wrong.push(`the usual covers the mark of "${row.textContent}"`);
+  // The mark is seen above and under a slim usual, and the usual beside the mark.
+  if (view === 'narrow') for (const row of document.querySelectorAll('.wl-usual-strip')) {
+    const [middle, mark] = ['middle', 'flight'].map((kind) => {
+      // The box of a line is without its thickness.
+      const line = row.querySelector(`.wl-usual-strip__${kind}`)!, { left, top, bottom } = line.getBoundingClientRect(), half = parseFloat(getComputedStyle(line).strokeWidth) / 2;
+      return { left: left - half, right: left + half, width: 2 * half, top, bottom };
+    });
+    if (middle.width < mark.width + 3 || (mark.left < middle.left + 1 && mark.right > middle.right - 1)) wrong.push(`the mark covers the usual of "${row.textContent}"`);
+    if (mark.top > middle.top - 4 || mark.bottom < middle.bottom + 4) wrong.push(`the usual covers the mark of "${row.textContent}"`);
   }
   return wrong;
 }

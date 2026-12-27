@@ -1,6 +1,6 @@
 import { Fragment, useId, useMemo, useRef, useState, type DOMAttributes, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { curve, freeRoom, linePath, NARROW, runs, slotAt, usual, wordWidth, yAt, type Box, type Point, type Scale } from '../lib/chart.ts';
-import { alongAt, spotAt, wayOf, type nearestOf } from '../lib/pick.ts';
+import { alongAt, spotAt, wayOf, nearestOf, onPlaceOf, underneath, type Spot } from '../lib/pick.ts';
 import { useSame } from '../lib/same.ts';
 import { useWidth } from '../lib/width.ts';
 import { Button } from '../base/Button.tsx';
@@ -32,8 +32,10 @@ export interface Picked {
 export interface Picking<D> extends Picked {
   /** What can be chosen, from left to right: a name, and what is said of it in a sentence. */
   of: (data: D) => readonly { id: string; name: string; said: ReactNode }[];
-  /** The one nearest to a place of the drawing, in pixels, where they don't stand side by side. */
-  at?: (data: D, spot: { x: number; y: number }, box: Box) => ReturnType<typeof nearestOf>;
+  /** Where each of them stands, for a drawing in which they don't stand side by side: the nearest is taken. */
+  spots?: (data: D, box: Box) => readonly Spot[];
+  /** Before and after the count of those that lie on the place of the chosen one: "One of", 2, "landings on this place. Press again for the next one." */
+  together?: readonly [string, string];
   /** Only a press chooses, the mouse on its way does not. What is said stands right under the drawing with the way on, and all four arrows go. */
   pressed?: boolean;
 }
@@ -81,7 +83,7 @@ const USUAL = 700;
 export function Chart<D>({ label: named, data: given, draw, table, short, under: below, edges, height: high = usual, empty, signs: told = [], pick, turn }: ChartProps<D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(isStill), all = useSame(given), keysAt = useId();
   // What a finger or a key has chosen. The flight that is chosen from the start is not in it: the first tap never leaves the chart.
-  const settled = useRef<string | undefined>(undefined), second = useRef<{ id: string; x: number } | null>(null);
+  const settled = useRef<string | undefined>(undefined), second = useRef<{ id: string; x: number } | null>(null), tapped = useRef<string | undefined>(undefined);
   const width = measured || USUAL, height = Math.max(pick?.pressed ? 2 * REACH : 0, high(width)), narrow = width < NARROW, known = measured !== null;
   const data = useMemo(() => (short && narrow ? short(all) : all), [all, short, narrow]);
   const box = useMemo((): Box => {
@@ -103,12 +105,13 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
 
   const signs = typeof told === 'function' ? told(data) : told;
   const points = pick?.of(data) ?? [], n = points.length, at = pick?.pressed ? chosenAt(points, pick.value) : points.findIndex((p) => p.id === pick?.value), point = points[at], onward = pick?.open;
+  const spots = pick?.spots?.(data, box), here = spots ? onPlaceOf(spots, point?.id) : [];
   const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); return to?.id; };
   /** Chooses what is under the pointer, and says whether that lies on it and not only next to it. */
   const under = (e: MouseEvent<HTMLElement> | PointerEvent<HTMLElement>) => {
     const along = alongAt(e);
     if (along === null) return null;
-    if (pick?.at) { const near = pick.at(data, spotAt(e), box); return near ? { id: go(points.findIndex((p) => p.id === near.id)), on: near.far <= REACH } : null; }
+    if (spots) { const near = nearestOf(spots, spotAt(e), point?.id); return near ? { id: go(points.findIndex((p) => p.id === near.id)), on: near.far <= REACH } : null; }
     const x = (along / 100) * width;
     return { id: go(slotAt(x, n, box)), on: x >= box.left && x <= box.right };
   };
@@ -124,18 +127,27 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
             const found = under(e), id = found?.id;
             // A mouse has shown the flight before it presses, a finger has not.
             const seen = (e.pointerType === 'mouse' && !pick.pressed) || id === settled.current;
-            second.current = id !== undefined && id === point?.id && seen && found!.on ? { id, x: e.clientX } : null;
+            // Of several on one place a tap keeps the chosen one, and only a further tap goes on: a key may have chosen it.
+            const again = here.length > 1 ? id === tapped.current : seen;
+            second.current = id !== undefined && id === point?.id && again && found!.on ? { id, x: e.clientX } : null;
             settled.current = id ?? settled.current;
           }}
           onPointerMove={(e) => {
-            if (pick.pressed && e.pointerType === 'mouse' && !e.buttons) return;
+            // A mouse or a pen that is not down is only on its way.
+            if (pick.pressed && !e.buttons) return;
             under(e); if (second.current && Math.abs(e.clientX - second.current.x) > DRAG) second.current = null;
           }}
           onPointerCancel={() => { second.current = null; }}
-          onClick={(e) => { const id = under(e)?.id, opens = id !== undefined && id === second.current?.id; second.current = null; if (opens) pick.onOpen?.(id); }}
+          onClick={(e) => {
+            const id = under(e)?.id, twice = id !== undefined && id === second.current?.id; second.current = null; tapped.current = id;
+            if (!twice) return;
+            // Several on one place: the further tap shows the one underneath, and the way on opens it.
+            if (here.length > 1) { const to = underneath(spots!, id); tapped.current = settled.current = to; pick.onPick(to); } else pick.onOpen?.(id);
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && point && pick.onOpen) { e.preventDefault(); return pick.onOpen(point.id); }
             const way = wayOf(e, pick.pressed);
+            if (way !== null) tapped.current = undefined;
             if (way !== null) settled.current = go((at < 0 ? n - 1 : at) + way) ?? settled.current;
           }}>{picture}</div>
       ) : turn ? (
@@ -147,7 +159,7 @@ export function Chart<D>({ label: named, data: given, draw, table, short, under:
       ) : <div className="wl-chart__place" ref={place} role="img" aria-label={label}>{picture}</div>}
       {pick?.pressed && point && (
         <div className="wl-chart__on">
-          <p className="wl-chart__say" role="status">{point.said}</p>
+          <p className="wl-chart__say" role="status">{point.said}{pick.together && here.length > 1 && ` ${pick.together[0]} ${here.length} ${pick.together[1]}`}</p>
           {onward && pick.onOpen && <Button kind="link" beside press={onward.press} onPress={() => pick.onOpen!(point.id)}>{onward.text}</Button>}
           {pick.way?.(point.id)}
         </div>
@@ -191,9 +203,9 @@ export function ChartKey({ signs }: { signs: Signs }) {
 
 // ---- What a drawing is made of. Each stands where the box of the drawing says, in pixels.
 
-/** The good range, the same tone in every chart. */
+/** The good range, the same tone in every chart. Both ends stand at their value: the scale has to hold them. */
 export function Band({ box, scale, from, to }: { box: Box; scale: Pick<Scale, 'from' | 'to'>; from: number; to: number }) {
-  const on = (v: number) => yAt(Math.min(scale.to, Math.max(scale.from, v)), scale, box);
+  const on = (v: number) => yAt(v, scale, box);
   return <rect className="wl-chart__band" x={box.left} width={box.right - box.left} y={on(to)} height={on(from) - on(to)} />;
 }
 

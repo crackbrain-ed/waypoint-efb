@@ -186,3 +186,13 @@ test('with a way on only a press chooses, and a flight it does not show gives wa
   const gone = drawn(landings, 'gone', { open, onOpen: () => {} });
   assert.deepEqual([gone.find('[role="slider"]').getAttribute('aria-valuetext'), gone.place.querySelectorAll('.wl-chart__dot[data-chosen]').length], [landings.at(-1)!.name, 1]);
 });
+
+test('both ends of the band stand at their value, also where the scale did not reach so far', () => {
+  for (const band of [{ from: 1.2, to: 1.5 }, { from: 1, to: 1.5 }, { from: 1.2, to: 2.4 }]) {
+    const { place } = drawn(landings, 'f19', { band }), num = (on: Element, name: string) => Number(on.getAttribute(name)), rect = place.querySelector('svg.wl-chart .wl-chart__band')!;
+    // Two landings tell the scale that is drawn.
+    const [a, b] = [0, 2].map((i) => ({ g: landings[i].value!, y: num(place.querySelectorAll('svg.wl-chart .wl-chart__dot')[i], 'cy') })), at = (g: number) => a.y + ((g - a.g) / (b.g - a.g)) * (b.y - a.y);
+    assert.ok(Math.abs(num(rect, 'y') - at(band.to)) < 0.01 && Math.abs(num(rect, 'y') + num(rect, 'height') - at(band.from)) < 0.01, JSON.stringify(band));
+    assert.ok(num(rect, 'y') >= 0 && num(rect, 'y') + num(rect, 'height') <= 220, 'it stays in the drawing');
+  }
+});
