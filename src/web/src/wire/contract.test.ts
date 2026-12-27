@@ -169,7 +169,7 @@ test('a new field where one is awaited is looked at, also under another name tha
 const pageAnswers = under('tests/fixtures/insights-pages/', /\.json$/).map((path): [string, string, unknown] => {
   const name = /([^/]+)\.json$/.exec(path)![1], id = /^answer-(\w+)/.exec(name)?.[1];
   const body = JSON.parse(file(path)) as { page?: unknown };
-  return [name, id ? fieldsOf(pageTypes, 'AnswerPages')!.get(id)! : name.startsWith('flight-') ? 'FlightPage' : name.startsWith('set-') ? 'FlightSetView' : name === 'seen' ? 'Seen' : 'ApproachesView', id ? body.page : body];
+  return [name, id ? fieldsOf(pageTypes, 'AnswerPages')!.get(id)! : name.startsWith('flight-') ? 'FlightPage' : name.startsWith('moments-') ? 'FlightMoments' : name.startsWith('set-') ? 'FlightSetView' : name === 'seen' ? 'Seen' : 'ApproachesView', id ? body.page : body];
 });
 /** The core's record of each of their types, and its file. `Seen.id` is a question and `kind` is an enum: the answers hold these. */
 const pageRecords: Record<string, [record: string, file: string]> = {
@@ -180,6 +180,7 @@ const pageRecords: Record<string, [record: string, file: string]> = {
   Gap: ['Gap', 'Insights/Gaps.cs'], ToldSide: ['ToldSide', 'Insights/ToldAndMet.cs'], WindPoint: ['WindPoint', 'Insights/ToldAndMet.cs'],
   RealTable: ['RealTableView', 'Session/RealViews.cs'], ComparedValues: ['ComparedValues', 'RealWorld/RealComparison.cs'],
   FlightSetView: ['FlightSetView', 'Insights/FlightSet.cs'], SetSide: ['SetSide', 'Insights/FlightSet.cs'], AnswerFigure: ['AnswerFigure', 'Insights/Answers.cs'],
+  FlightMoments: ['MomentsView', 'Insights/FlightMoments.cs'], ...Object.fromEntries(['Moment', 'MomentPhase', 'AtcMoment', 'MomentMarks', 'TouchdownWind', 'MinuteSpan', 'RoughMet', 'RoughMoments'].map((n) => [n, [n, 'Insights/FlightMoments.cs']])),
   ApproachesView: ['ApproachesView', 'Insights/InsightsView.cs'], FlownApproach: ['FlownApproach', 'Insights/InsightsView.cs'],
 };
 const answersWrong = (types = pageTypes) => pageAnswers.flatMap(([name, type, body]) =>
@@ -190,7 +191,7 @@ const recordsWrong = (types = pageTypes) => Object.entries(pageRecords).flatMap(
 });
 
 test('the pages of an answer and of a flight are typed as the core sends them, with null just where it can be null', () => {
-  assert.ok(pageAnswers.length === 19 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
+  assert.ok(pageAnswers.length === 21 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
   assert.deepEqual(answersWrong(), []);
   assert.deepEqual(recordsWrong(), []);
   // A field too many, one too few and a null that is not typed are found.

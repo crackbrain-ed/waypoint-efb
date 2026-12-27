@@ -67,6 +67,7 @@
   "POST /api/insights/answer/{id}/seen",
   "GET /api/insights/approaches",
   "GET /api/insights/flight/{id}",
+  "GET /api/insights/flight/{id}/moments",
   "GET /api/insights/set",
   "POST /api/insights/goals",
   "POST /api/insights/mutes",

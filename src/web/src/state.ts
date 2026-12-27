@@ -1417,6 +1417,35 @@ export interface FlightPage {
   flight: LogRow; usual: UsualOfFlight; account: Account; landing: Score; score: Score; gates: Gate[]; place: PlaceView; weather: WeatherSides; wind: WayWind; gaps: GapsView | null;
   real: RealTable; before: string | null; after: string | null; waits: boolean; unread: number;
 }
+/**
+ * One minute of a flight. `minute` counts from `FlightMoments.from`. `phase` and `atc` say which of `FlightMoments.phases` and `.atc`, from 0, and stand without a sample too. The rest is of a sample, and null is "can't tell".
+ * `height`: feet above sea level. `along` and `across`: the wind against the way flown, plus from behind and plus from the left; null where the way can't be told, on the stand say.
+ * `plan`: the plan's wind along the way, null where it has none near.
+ */
+export interface Moment {
+  minute: number; phase: number; height: number | null; ground: boolean | null; speed: number | null;
+  wind: number | null; along: number | null; across: number | null; plan: number | null; atc: number;
+}
+/** `step`: only between Dispatch and off blocks. */
+export interface MomentPhase { stage: StageId | null; step: 'waypoint' | 'tool' | 'services' | 'pilot' | 'unknown' | null }
+/** `notKept`: offline, before off blocks, or from before 1.0.16. It is never "none seen", and neither is `unknown`, "can't tell". */
+export interface AtcMoment { state: 'station' | 'noneSeen' | 'unknown' | 'notKept'; kind: 'centre' | 'approach' | 'tower' | null; callsign: string | null; name: string | null }
+/** Minutes as in `Moment`, to a tenth. `gate`: 1,000 ft above the touchdown point. */
+export interface MomentMarks { offBlocks: number | null; takeOff: number | null; descent: number | null; gate: number | null; touchdown: number | null; onBlocks: number | null }
+/** Against the runway, with the signs of `Moment`. Null without a `reason`: still to come. */
+export interface TouchdownWind { wind: number | null; along: number | null; across: number | null; reason: Reason | null }
+export interface MinuteSpan { from: number; to: number }
+/** `told`: 1 it was, 0 it came and was not told, null with a reason can't tell. */
+export interface RoughMet { from: number; to: number; peakG: number; told: ToldSide }
+/** `stretch`: where it was told. `told` and `came` as `WeatherSides` has them. */
+export interface RoughMoments { stretch: MinuteSpan | null; told: ToldSide; came: ToldSide; met: RoughMet[] }
+/**
+ * `GET /api/insights/flight/{id}/moments`: from Dispatch, else off blocks, to the stand. A row every `every` minutes (1, or more on a flight too long for that) and the last one at `to`.
+ * `reason`: why no row has a value of a sample.
+ */
+export interface FlightMoments {
+  id: string; from: string; to: string; every: number; rows: Moment[]; phases: MomentPhase[]; atc: AtcMoment[]; marks: MomentMarks; touchdown: TouchdownWind; rough: RoughMoments; reason: Reason | null;
+}
 /** One side of two that stand beside each other: the middle G, how many were stable at 1,000 ft and the middle start of descent (minutes, plus is late). Each is null under 8 flights that have it, and while one is still to come. */
 export interface SetSide { count: number; g: AnswerFigure; stable: AnswerFigure; descent: AnswerFigure }
 /**

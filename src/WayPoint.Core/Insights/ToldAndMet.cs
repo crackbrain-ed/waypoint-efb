@@ -1,6 +1,7 @@
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using WayPoint.Core.Weather;
@@ -59,6 +60,10 @@ public static class ToldAndMet
         var (roughTold, roughMet, stretches) = Rough(rows, timeline, stages, briefing, plan, noPlan, takeOff, landed, final, noTouchdown);
         return new(stormTold, stormMet, roughTold, roughMet, stretches);
     }
+
+    /// <summary>The same for a flight as it is stored.</summary>
+    internal static WeatherMet Of(StoredFlight flight, IReadOnlyList<TrackRow> rows, Timeline timeline, BriefingRecord? briefing, PlanSummary? plan, bool planUnread, FiguresView view, FinalApproach? final) =>
+        Of(rows, timeline, flight.Stages, briefing, plan, planUnread ? Reasons.PlanUnread : Reasons.NoPlan, view.TakeOffAt, view.LandedAt, final, FlightMetrics.NoTouchdown(flight, view));
 
     private static (ToldSide Told, ToldSide Met) Storm(IReadOnlyList<TrackRow> rows, BriefingRecord? briefing, PlanSummary? plan, string noPlan, DateTimeOffset? landed, string noTouchdown)
     {
@@ -392,7 +397,7 @@ public static class ToldAndMet
         if (places.Count == 0) return [];
         if (plan.Origin is { Lat: { } oy, Lon: { } ox }) places.Insert(0, (oy, ox));
         var (along, first) = (Geo.Along(places), places.Count - plan.Fixes.Count);
-        var flown = rows.Where(r => r.At >= takeOff && r.At <= landed && Flying(r)).ToList();
+        var flown = rows.Where(r => r.At >= takeOff && r.At <= landed && WindParts.Placed(r)).ToList();
         var passed = Passed(plan.Fixes, flown);
         return
         [
@@ -403,32 +408,20 @@ public static class ToldAndMet
                     : new(fix.Ident, along[first + i], told, Met(flown, k), flown[k].At);
             }),
         ];
-
-        static bool Flying(TrackRow r) => r is { Paused: false, Sample: { Slew: not true, Latitude: not null, Longitude: not null } };
     }
-
-    private const double CourseNm = 0.1, CourseSeconds = 15;
 
     /// <summary>The way to a point of the route; to the first one, the way on from it.</summary>
     private static double? CourseAt(IReadOnlyList<(double Lat, double Lon)> places, int i)
     {
         for (var k = i - 1; k >= 0; k--)
-            if (Geo.DistanceNm(places[k].Lat, places[k].Lon, places[i].Lat, places[i].Lon) > CourseNm) return Geo.BearingDeg(places[k].Lat, places[k].Lon, places[i].Lat, places[i].Lon);
+            if (Geo.DistanceNm(places[k].Lat, places[k].Lon, places[i].Lat, places[i].Lon) > WindParts.CourseNm) return Geo.BearingDeg(places[k].Lat, places[k].Lon, places[i].Lat, places[i].Lon);
         for (var k = i + 1; k < places.Count; k++)
-            if (Geo.DistanceNm(places[i].Lat, places[i].Lon, places[k].Lat, places[k].Lon) > CourseNm) return Geo.BearingDeg(places[i].Lat, places[i].Lon, places[k].Lat, places[k].Lon);
+            if (Geo.DistanceNm(places[i].Lat, places[i].Lon, places[k].Lat, places[k].Lon) > WindParts.CourseNm) return Geo.BearingDeg(places[i].Lat, places[i].Lon, places[k].Lat, places[k].Lon);
         return null;
     }
 
-    private static double? Met(IReadOnlyList<TrackRow> flown, int k)
-    {
-        if (flown[k].Sample is not { WindFromDeg: { } from, WindSpeedKt: { } kt }) return null;
-        var (a, b) = (k, k);
-        while (a > 0 && (flown[a].At - flown[a - 1].At).TotalSeconds <= SilenceSeconds && (flown[k].At - flown[a - 1].At).TotalSeconds <= CourseSeconds) a--;
-        while (b + 1 < flown.Count && (flown[b + 1].At - flown[b].At).TotalSeconds <= SilenceSeconds && (flown[b + 1].At - flown[k].At).TotalSeconds <= CourseSeconds) b++;
-        var (s, e) = (flown[a].Sample, flown[b].Sample);
-        return Geo.DistanceNm(s.Latitude!.Value, s.Longitude!.Value, e.Latitude!.Value, e.Longitude!.Value) > CourseNm
-            ? FlightMetrics.Along(from, kt, Geo.BearingDeg(s.Latitude.Value, s.Longitude.Value, e.Latitude.Value, e.Longitude.Value)) : null;
-    }
+    private static double? Met(IReadOnlyList<TrackRow> flown, int k) =>
+        flown[k].Sample is { WindFromDeg: { } from, WindSpeedKt: { } kt } && WindParts.Course(flown, k) is { } course ? FlightMetrics.Along(from, kt, course) : null;
 
     /// <summary>Points close together may be passed the other way round by this much.</summary>
     private static readonly TimeSpan OutOfOrder = TimeSpan.FromMinutes(1);
