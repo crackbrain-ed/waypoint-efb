@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { saidWrong } from '../../src/web/scripts/saidWrong.mjs';
+import { marked } from './marks.mjs';
 
 const web = createRequire(new URL('../../src/web/package.json', import.meta.url)), { JSDOM } = web('jsdom'), postcss = web('postcss');
 
@@ -32,7 +33,7 @@ function wrongLinks(html) {
     if (/Download/.test(says) && to !== `${LATEST}-Setup.exe`) wrong.push(`a button "Download" to ${to}`);
     if (![`${LATEST}-Setup.exe`, `${LATEST}-Portable.zip`, PROJECT, NEWEST, `mailto:${MAIL}`].includes(to) && !(/^#\w+$/.test(to) && html.includes(`id="${to.slice(1)}"`))) wrong.push(`not a known place: ${to}`);
   }
-  for (const [address] of html.matchAll(/(?:\b[a-z][a-z0-9+.-]*:)?\/\/[^\s"'<>)]+/gi)) if (address !== PROJECT && address !== NEWEST && !address.startsWith(`${LATEST}-`) && ![HOME, `${HOME}img/og.jpg`].includes(address)) wrong.push(`another address: ${address}`);
+  for (const [address] of html.matchAll(/(?:\b[a-z][a-z0-9+.-]*:)?\/\/[^\s"'<>)]+/gi)) if (address !== PROJECT && address !== NEWEST && !address.startsWith(`${LATEST}-`) && ![HOME, `${HOME}img/og.jpg`, 'https://schema.org'].includes(address)) wrong.push(`another address: ${address}`);
   // One address to write to, in the last section, which says where it leads.
   if (`${links.filter((l) => /^mailto:/i.test(l.to) || l.says.includes('@')).map((l) => `${l.to} ${l.says}`)}` !== `mailto:${MAIL} ${MAIL}`) wrong.push('the contact address');
   if (!parsed(html).querySelector(`main > section:last-of-type a[href="mailto:${MAIL}"]`)) wrong.push('the contact address is not in the last section');
@@ -72,16 +73,17 @@ const LINE = "document.documentElement.className='js'";
 const FLOWS = ['w', 'p'].flatMap((size) => Array.from({ length: 32 }, (_, n) => `img/flows/${size}${n.toString(2).padStart(5, '0')}.webp`));
 function loadsOf(html, style, parts) {
   const all = [...html.matchAll(/\s(?:data-)?(?:src|srcset|poster)="([^"]*)"/g)].map((m) => m[1]);
-  for (const [tag] of html.matchAll(/<link\b[^>]*>/g)) all.push(/href="([^"]*)"/.exec(tag)?.[1] ?? tag);
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/g)) if (tag !== `<link rel="canonical" href="${HOME}">`) all.push(/href="([^"]*)"/.exec(tag)?.[1] ?? tag);
   for (const [, at] of style.matchAll(/url\(\s*["']?([^"')]*)/g)) all.push(at);
-  for (const text of Object.values(parts)) for (const [, at] of text.matchAll(/["'`]((?:img|scenes|fonts)\/[\w./-]+\.\w+)["'`]/g)) all.push(at);
-  return all;
+  for (const text of Object.values(parts)) for (const [, at] of text.matchAll(/["'`]((?:img|scenes|fonts)\/[\w./-]+\.\w+(?:\?v=\w*)?)["'`]/g)) all.push(at);
+  // The mark of the content is no part of the name; a test of its own checks it.
+  return all.map((at) => at.replace(/^(site\.css|site\.js|scenes\/\w+\.js)\?v=[0-9a-f]{8}$/, '$1'));
 }
 function outside(html = page, style = css, parts = scripts) {
   const wrong = [], policies = [...html.matchAll(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]*)"/gi)].map((m) => m[1]);
   if (policies.length !== 1 || policies[0] !== policyOf(LINE)) wrong.push(`the policy: ${policies}`);
   if (html.indexOf('Content-Security-Policy') > html.search(/<(script|style|link)\b/i)) wrong.push('something is read before the policy');
-  const inside = [...html.matchAll(/<script(?![^>]*\ssrc=)(?![^>]*type="application\/json")[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+  const inside = [...html.matchAll(/<script(?![^>]*\ssrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
   if (inside.length !== 1 || inside[0] !== LINE) wrong.push('another script inside the page');
   if (/<style\b|\sstyle="|\son[a-z]+\s*=\s*"/i.test(html)) wrong.push('a style or a handler inside the page, which the policy stops');
   for (const at of loadsOf(html, style, parts)) if (!files.includes(at)) wrong.push(`not a file of this folder: ${at}`);
@@ -160,7 +162,7 @@ test('the policy lets the page load only its own files, and it asks for no other
   assert.deepEqual(outside(), []);
   for (const [is, put] of [
     ["default-src 'none'", "default-src 'self'"], ["img-src 'self'", 'img-src *'], ["script-src 'self'", "script-src 'self' 'unsafe-inline'"], ['<meta http-equiv="Content-Security-Policy"', '<meta name="none"'], [LINE, `${LINE};1`],
-    ['src="img/taxi.webp"', 'src="https://example.test/a.webp"'], ['data-srcset="img/check-w.webp"', 'data-srcset="img/gone.webp"'], ['href="site.css"', 'href="//example.test/a.css"'], ['src="site.js"', 'src="https://example.test/a.js"'],
+    ['src="img/taxi.webp"', 'src="https://example.test/a.webp"'], ['data-srcset="img/check-w.webp"', 'data-srcset="img/gone.webp"'], ['href="site.css?', 'href="//example.test/a.css?'], ['src="site.js?', 'src="https://example.test/a.js?'], ['rel="canonical"', 'rel="stylesheet"'],
     ['</main>', '<iframe></iframe></main>'], ['</main>', '<p style="color:red">a</p></main>'], ['</main>', '<img alt="" src="img/mark.svg" onload="a()"></main>'],
   ]) assert.ok(outside(plant(page, is, put)).length, `${put} is not seen`);
   assert.ok(outside(page, `${css}\na{background:url(https://example.test/a.png)}`).length);
@@ -189,8 +191,43 @@ test('docs/CNAME holds the address of the website', () => {
   for (const other of ['', 'example.com', `www.${DOMAIN}`, `${DOMAIN}\nexample.com`]) assert.ok(!domainIn(files, () => other), other);
 });
 
+/** What search engines and AI tools read beside the page. */
+const FOR_SEARCH = ['robots.txt', 'sitemap.xml', 'llms.txt'];
+/** Other addresses than the project's, a warning that is missing, or a fact that differs from the page. */
+function wrongForSearch(html, robots, sitemap, llms) {
+  const wrong = [], doc = parsed(html), blocks = [...doc.querySelectorAll('script[type="application/ld+json"]')], app = blocks.length === 1 ? JSON.parse(blocks[0].textContent) : {};
+  if (doc.querySelectorAll('link[rel="canonical"]').length !== 1 || doc.querySelector('link[rel="canonical"]').getAttribute('href') !== HOME) wrong.push('the main address');
+  if (app['@type'] !== 'SoftwareApplication' || app.name !== 'wayPoint EFB' || app.offers?.price !== '0' || app.url !== HOME || app.image !== `${HOME}img/og.jpg` || app.downloadUrl !== `${LATEST}-Setup.exe` || app.sameAs !== PROJECT) wrong.push('the facts of the app');
+  // A number here would be a second place to change at every release.
+  if ('softwareVersion' in app || 'aggregateRating' in app || 'review' in app) wrong.push('a version or a rating in the facts');
+  if (robots !== `User-agent: *\nAllow: /\n\nSitemap: ${HOME}sitemap.xml\n`) wrong.push('robots.txt');
+  if (`${[...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])}` !== HOME) wrong.push('sitemap.xml');
+  for (const [at] of llms.matchAll(/https?:\/\/[^\s)]+/g)) if (![HOME, PROJECT, `${LATEST}-Setup.exe`].includes(at)) wrong.push(`llms.txt: ${at}`);
+  for (const words of ['wayPoint has no approval from vAMSYS, so an account could be affected', 'Booking works with vAMSYS airlines only.', 'not connected with vAMSYS, VATSIM, SimBrief or Microsoft']) if (!llms.includes(words)) wrong.push(`llms.txt without: ${words}`);
+  for (const text of [robots, sitemap, llms]) wrong.push(...saidWrong(text), ...(/\b\d+(?:\.\d+)? ?[MG]B\b|localhost|127\.0\.0\.1/i.exec(text) ?? []));
+  return wrong;
+}
+test('what search engines and AI tools read names the project only and keeps the warning', () => {
+  const [robots, sitemap, llms] = FOR_SEARCH.map((f) => read(`docs/${f}`));
+  assert.deepEqual(wrongForSearch(page, robots, sitemap, llms), []);
+  for (const [is, put] of [[`rel="canonical" href="${HOME}"`, 'rel="canonical" href="https://example.test/"'], ['"price":"0"', '"price":"9"'], ['"@type":"SoftwareApplication",', '"@type":"SoftwareApplication","softwareVersion":"1.0.0",'], ['"downloadUrl":"', '"downloadUrl":"https://example.test/']]) assert.ok(wrongForSearch(plant(page, is, put), robots, sitemap, llms).length, `${put} is not seen`);
+  assert.ok(wrongForSearch(page, plant(robots, 'Allow', 'Disallow'), sitemap, llms).length);
+  assert.ok(wrongForSearch(page, robots, plant(sitemap, HOME, 'https://example.test/'), llms).length);
+  for (const [is, put] of [['has no approval from', 'works well with'], [PROJECT, 'https://example.test/a'], ['wayPoint', 'wayPoint (100 MB)'], ['wayPoint', 'localhost']]) assert.ok(wrongForSearch(page, robots, sitemap, plant(llms, is, put)).length, `${put} is not seen`);
+});
+
+test('the marks of the style and the scripts fit their content, so a browser takes the new ones', () => {
+  const fit = marked(page, css, scripts), say = 'run: node tools/site/marks.mjs';
+  assert.equal(scripts['site.js'], fit.js, say);
+  assert.equal(page, fit.html, say);
+  assert.equal(page.match(/"site\.(?:css|js)\?v=[0-9a-f]{8}"/g).length, 2);
+  assert.equal(scripts['site.js'].match(/"scenes\/\w+\.js\?v=[0-9a-f]{8}"/g).length, files.filter((f) => f.startsWith('scenes/')).length);
+  assert.notEqual(marked(page, `${css} `, scripts).html, page);
+  assert.notEqual(marked(page, css, { ...scripts, 'scenes/cover.js': '' }).js, scripts['site.js']);
+});
+
 test('nothing lies in the folder that the page does not use, and Flows has a picture for every position of its switches', () => {
-  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', 'fonts/.gitattributes', 'img/og.jpg', 'img/cruise.png'];
+  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', ...FOR_SEARCH, 'fonts/.gitattributes', 'img/og.jpg', 'img/cruise.png'];
   assert.ok(page.includes(`${HOME}img/og.jpg`) && readme.includes('](docs/img/cruise.png)'));
   assert.deepEqual(files.filter((f) => !used.includes(f)), []);
   // GitHub Pages leaves out names with _ or . in front, and rewrites a file that begins with ---.

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://waypoint-efb.app/sitemap.xml
