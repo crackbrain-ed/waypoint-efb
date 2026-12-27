@@ -6,7 +6,7 @@ Fly offline? It works too. You need no airline and no VATSIM.
 
 **[Download](https://github.com/crackbrain-ed/waypoint-efb/releases)** · **[See it work](https://crackbrain-ed.github.io/waypoint-efb/)**
 
-> New: not yet proven on a whole real flight. Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys) and [Tried so far](#tried-so-far).
+> Booking on vAMSYS is at your own risk. See [Before you use it with vAMSYS](#before-you-use-it-with-vamsys) and [what has been tried so far](#tried-so-far).
 
 ![Fly in cruise: the distance to go, the values, the controllers likely online, and the flight as one line with the aircraft on it. Example data.](docs/img/cruise.png)
 
@@ -100,7 +100,7 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 
 ## Tried so far
 
-No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**, a jumpseat's **Submit**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
+The maker of wayPoint flies real flights with it. Confirmed on the real sites: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**, a jumpseat's **Submit**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
 
 Not tried for real yet:
 
