@@ -99,7 +99,7 @@ const slowing = (d: Debrief, gate: Gate) => (gateValue(d, gate, 'speedChange') ?
 function fault(d: Debrief, gate: Gate): string {
   const failed = (id: CheckId) => check(gate, id).ok === false;
   if (failed('speed')) return slowing(d, gate) ? 'the speed was still coming back' : 'the speed was not steady';
-  if (failed('sink')) return `the sink rate was ${formatNumber(gateValue(d, gate, 'sink')!)} ft/min`;
+  if (failed('sink')) return `the sink rate was ${beside(gateValue(d, gate, 'sink')!, d.limits?.sinkFpm ?? 0)} ft/min`;
   if (failed('sinkSteady')) return 'the sink rate was still changing';
   if (failed('flaps') || failed('gear')) return 'the flaps or gear were not set yet';
   const off = (name: string) => Math.abs(gateValue(d, gate, name) ?? 0) > (d.limits?.needleShare ?? 0);
@@ -107,25 +107,45 @@ function fault(d: Debrief, gate: Gate): string {
   return off('glideSlope') ? 'the glide path and localiser were off' : 'the localiser was off';
 }
 
+/** A figure beside a limit that it is told against. Where both would read the same and are not, it says on which side it lies. */
+export const beside = (value: number, limit: number, text = formatNumber): string => (value !== limit && text(value) === text(limit) ? `just ${Math.abs(value) > Math.abs(limit) ? 'over' : 'under'} ${text(limit)}` : text(value));
+/** The points as they are shown. A part that lost a little doesn't read as a full one, nor one that kept a little as none. */
+export const pointsText = ({ points, max }: { points: number; max: number }): string => {
+  const whole = Math.round(points), short = whole >= max && points < max ? Math.floor(points * 10) / 10 : whole <= 0 && points > 0 ? Math.ceil(points * 10) / 10 : null;
+  return short === null ? formatNumber(points) : short.toFixed(1);
+};
+
+/** By how much the first thing a gate failed on was over what is allowed. Empty for flaps and gear, which are set or not. */
+function over(d: Debrief, gate: Gate): string {
+  const failed = (id: CheckId) => check(gate, id).ok === false, at = (name: string) => gateValue(d, gate, name)!, { speedChangeKt, speedSpreadKt, sinkFpm, sinkSpreadFpm, needleShare } = d.limits!;
+  if (failed('speed')) return Math.abs(at('speedChange')) > speedChangeKt ? `It changed by ${beside(Math.abs(at('speedChange')), speedChangeKt)} kt, the most is ${speedChangeKt} kt.` : `Its fastest and slowest were ${beside(at('speedSpread'), speedSpreadKt)} kt apart, the most is ${speedSpreadKt} kt.`;
+  if (failed('sink')) return `The most is ${formatNumber(sinkFpm)} ft/min.`;
+  if (failed('sinkSteady')) return `Its highest and lowest were ${beside(at('sinkSpread'), sinkSpreadFpm)} ft/min apart, the most is ${formatNumber(sinkSpreadFpm)} ft/min.`;
+  if (failed('flaps') || failed('gear')) return '';
+  const percent = (share: number) => `${Math.round(share * 100)}%`;
+  return `The needle was ${beside(Math.max(Math.abs(at('glideSlope')), Math.abs(at('localiser'))), needleShare, percent)} of its way out, the most is ${percent(needleShare)}.`;
+}
+
 const feet = (gate: Gate) => `${formatNumber(gate.feet)} ft`;
 const untold = (missing: MissingId[]) => (missing.length === 0 ? '' : `${capital(list(missing.map((m) => MISSING_WORDS[m])))} can't be told.`);
 const sentences = (...parts: string[]) => parts.filter(Boolean).join(' ');
 
-function stable(d: Debrief, part: Part): string {
+function stable(d: Debrief, part: Part, limits?: true): string {
   const told = d.gates.filter((g) => g.stable !== null);
   const good = told.filter((g) => g.stable).map(feet);
   return sentences(
     good.length > 0 ? `Stable at ${list(good)}.` : '',
-    ...told.filter((g) => !g.stable).map((g) => `At ${feet(g)} ${fault(d, g)}.`),
+    ...told.filter((g) => !g.stable).map((g) => sentences(`At ${feet(g)} ${fault(d, g)}.`, limits ? over(d, g) : '')),
     untold(part.missing),
   );
 }
 
 /** By the G and its word, both the core's; a landing without one by its rate. */
-function touchdown(d: Debrief, part: Part): string {
+function touchdown(d: Debrief, part: Part, limits?: true): string {
   const landed = d.figures.touchdown;
   if (part.missing.includes('g') || !landed?.limit || landed.g === null) {
-    return sentences(`${formatNumber(value(d, 'landing.rate')!)} ft/min. Anywhere from ${d.band!.from} to ${d.band!.to} ft/min gets full marks.`, untold(part.missing));
+    const rate = value(d, 'landing.rate')!, { from, to } = d.band!, none = d.limits!.rateNoneFpm;
+    return sentences(`${capital(beside(rate, rate < from ? from : rate < (to + none) / 2 ? to : none))} ft/min. Anywhere from ${from} to ${to} ft/min gets full marks${limits && rate > to ? `, from ${none} ft/min there are none` : ''}.`, untold(part.missing));
   }
   const { g, word, limit } = landed, full = `Up to ${d.limits!.gMax} G gets full marks`;
   return sentences(`${g.toFixed(2)} G, ${word}.`, word === 'soft' || word === 'good' ? `${full}, soft and good alike.`
@@ -154,23 +174,25 @@ function attitude(d: Debrief, part: Part): string {
 
 /** Said only of a place the sim gave itself: it is not "about". */
 const exact = (d: Debrief) => value(d, 'landing.exact') === 1;
-const room = (d: Debrief, feet: number) => (exact(d) ? '' : `, with ${feet} ft of room because the place is worked out`);
+const room = (d: Debrief, feet: number, each?: string | false) => `${each || ''}${exact(d) ? '' : `, ${each ? 'each ' : ''}with ${feet} ft of room because the place is worked out`}`;
 
-/** "about 1,400 ft past the threshold". Null: it can't be told. */
-export function placeText(d: Debrief): string | null {
+/** "about 1,400 ft past the threshold". Null: it can't be told. `limits`: told beside the one that it would read the same as. */
+export function placeText(d: Debrief, limits: readonly number[] = []): string | null {
   const point = value(d, 'landing.point');
-  return point === null ? null : `${exact(d) ? '' : 'about '}${formatNumber(Math.abs(point))} ft ${point < 0 ? 'before' : 'past'} the threshold`;
+  if (point === null) return null;
+  const near = limits.map((limit) => beside(point, limit)).find((text) => text.startsWith('just '));
+  return `${near ?? `${exact(d) ? '' : 'about '}${formatNumber(Math.abs(point))}`} ft ${point < 0 ? 'before' : 'past'} the threshold`;
 }
 
-function aiming(d: Debrief): string {
-  const { aimingFullFrom, aimingFullTo, aboutAlong } = d.limits!.place;
-  return `${capital(placeText(d)!)}. From ${formatNumber(aimingFullFrom)} to ${formatNumber(aimingFullTo)} ft gets full marks${room(d, aboutAlong)}.`;
+function aiming(d: Debrief, none: boolean): string {
+  const { aimingFullFrom, aimingFullTo, aimingNoneFrom, aimingNoneTo, aboutAlong } = d.limits!.place;
+  return `${capital(placeText(d, exact(d) ? [aimingNoneFrom, aimingFullFrom, aimingFullTo, aimingNoneTo] : [])!)}. From ${formatNumber(aimingFullFrom)} to ${formatNumber(aimingFullTo)} ft gets full marks${room(d, aboutAlong, none && `, up to ${formatNumber(aimingNoneFrom)} and from ${formatNumber(aimingNoneTo)} ft there are none`)}.`;
 }
 
-function centreline(d: Debrief): string {
-  const off = value(d, 'landing.centreline')!, { centrelineFull, aboutAcross } = d.limits!.place;
+function centreline(d: Debrief, none: boolean): string {
+  const off = value(d, 'landing.centreline')!, { centrelineFull, centrelineNone, aboutAcross } = d.limits!.place;
   const said = off === 0 ? 'on the centreline' : `${Math.abs(off)} ft ${off > 0 ? 'right' : 'left'} of the centreline`;
-  return `${capital(`${exact(d) ? '' : 'about '}${said}`)}. Up to ${centrelineFull} ft gets full marks${room(d, aboutAcross)}.`;
+  return `${capital(`${exact(d) ? '' : 'about '}${said}`)}. Up to ${centrelineFull} ft gets full marks${room(d, aboutAcross, none && `, from ${centrelineNone} ft there are none`)}.`;
 }
 
 /** Whole minutes from the plan, for a top counted from take-off. */
@@ -227,17 +249,19 @@ function onTime(d: Debrief, part: Part): string {
   return sentences(`${capital(times)}.`, untold(part.missing), value(d, 'flight.onBlocksLate') === null ? '' : notCounted(d));
 }
 
-function why(d: Debrief, part: Part): string {
+/** Why a part has its points. With `limits` one that lost some says from where on it does. */
+export function whyOf(d: Debrief, part: Part, limits?: true): string {
   if (part.points === null) return REASON_WORDS[part.reason ?? 'notRecorded'];
+  const none = !!limits && part.points < part.max;
   switch (part.id) {
-    case 'stable': return stable(d, part);
-    case 'touchdown': return touchdown(d, part);
+    case 'stable': return stable(d, part, limits);
+    case 'touchdown': return touchdown(d, part, limits);
     case 'attitude': return attitude(d, part);
     case 'plan': return flewPlan(d, part);
     case 'airTime': return airTime(d);
     case 'onTime': return onTime(d, part);
-    case 'aiming': return aiming(d);
-    case 'centreline': return centreline(d);
+    case 'aiming': return aiming(d, none);
+    case 'centreline': return centreline(d, none);
     // Never counted by this draft.
     case 'fuel': return '';
   }
@@ -299,10 +323,10 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
     sub,
     parts: score.parts.map((part) => ({
       name: PART_NAMES[part.id],
-      points: part.points === null ? null : formatNumber(part.points),
+      points: part.points === null ? null : pointsText({ points: part.points, max: part.max }),
       max: part.max,
       fill: part.points === null ? 0 : (part.points / part.max) * 100,
-      why: why(d, part),
+      why: whyOf(d, part),
     })),
     number: scored ? String(score.number) : score.state === 'partsOnly' ? 'No total yet' : 'No score',
     of: scored ? 'of 100' : null,

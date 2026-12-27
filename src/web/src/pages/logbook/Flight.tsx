@@ -8,6 +8,7 @@ import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { RunwayView } from '../../ui/data/RunwayView.tsx';
 import { ScoreBar } from '../../ui/data/ScoreBar.tsx';
+import { Beside } from './Beside.tsx';
 import { Hero } from './Hero.tsx';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
@@ -24,7 +25,7 @@ const Half = ({ id, title, wire, children }: { id: string; title: string; wire: 
   <section className="wl-page-insights-flight__half" aria-labelledby={id} data-v={wire}><h2 className="wl-page-logbook__title" id={id}>{title}</h2>{children}</section>
 );
 
-function Below({ page, d, view }: Told & { view: Insights }) {
+function Below({ page, d, view, children }: Told & { view: Insights; children: ReactNode }) {
   const score = scoreOf(page, d), [part, setPart] = useKept<string | null>('part', score.open), runway = runwayOf(page, view), gaps = gapsOf(page), real = realOf(page);
   return (
     <>
@@ -41,6 +42,7 @@ function Below({ page, d, view }: Told & { view: Insights }) {
         {runway.say && <p>{runway.say}</p>}
         <p className="wl-page-logbook__quiet">{runway.wind}</p>
       </section>
+      {children}
       <Half id="flight-gaps" title={words.gaps} wire="fl.gaps">
         {gaps.say ? <p>{gaps.say}</p> : <Lines lines={gaps.rows} />}
         {gaps.older && <p className="wl-page-insights-flight__note">{gaps.older}</p>}
@@ -60,7 +62,7 @@ function Below({ page, d, view }: Told & { view: Insights }) {
   );
 }
 
-export default function Flight({ view, sub, from, up, open, beside, lost, flightPage, debrief }: TabProps) {
+export default function Flight({ view, sub, from, up, open, beside, down, lost, flightPage, debrief }: TabProps) {
   const id = sub.flight!;
   const read = useCallback(async (): Promise<Told | { none: string }> => {
     try {
@@ -74,14 +76,14 @@ export default function Flight({ view, sub, from, up, open, beside, lost, flight
     }
   }, [flightPage, debrief, id]);
   // Read again as older flights are worked out: they are what it is judged by.
-  const { told, failed, again } = useRead(read, `${view.logbook[0]?.id} ${view.waiting}`), there = told && 'page' in told ? told : null, none = told && 'none' in told ? told.none : null;
+  const newest = `${view.logbook[0]?.id} ${view.waiting}`, { told, failed, again } = useRead(read, newest), there = told && 'page' in told ? told : null, none = told && 'none' in told ? told.none : null;
   useReading(!told && !failed);
   const last = there && flightHero(there.page, there.d, view), turn = (to: string) => beside({ tab: 'logbook', flight: to });
   return (
     <>
       <div className="wl-page-insights-flight">
         <div className="wl-page-insights-flight__way">
-          <Button kind="link" icon="chevron-left" press="fl.back" onPress={up}>{backTo(from)}</Button>
+          <Button kind="link" icon="chevron-left" press="fl.back" onPress={up}>{backTo(from, view.logbook)}</Button>
           {there?.page.before && <Button kind="link" icon="chevron-left" press="fl.before" onPress={() => turn(there.page.before!)}>{words.before}</Button>}
           {there?.page.after && <Button kind="link" press="fl.after" onPress={() => turn(there.page.after!)}>{words.after}<Icon name="chevron-right" size={18} /></Button>}
         </div>
@@ -97,7 +99,7 @@ export default function Flight({ view, sub, from, up, open, beside, lost, flight
             )}
             {there && <div className="wl-page-insights__presses"><Button kind="quiet" press="fl.open" onPress={() => open(id)}>{words.open}</Button></div>}
           </Hero>
-          {there && <Below {...there} view={view} />}
+          {there && <Below {...there} view={view}><Beside page={there.page} newest={newest} flightPage={flightPage} down={down} lost={lost} /></Below>}
         </div>
       </div>
       {there && <div data-v="fl.how"><Measured {...howFlight(there.page, view)} /></div>}

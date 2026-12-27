@@ -10,4 +10,7 @@ export const logbookFlight = {
   'fl.again': { on: '"Try again"', does: 'read the flight again', who: 'all', send: ({ id }) => getFlightPage(id) },
   'fl.part': { on: 'The parts of the evening', does: 'fill the part and say it', who: 'all' },
   'fl.score.part': { on: 'A part of the landing score', does: 'say why it has its points, and put it away again', who: 'all' },
+  'fl.beside.pick': { on: '"Beside", and a flight in its list', does: 'show the list, and read the chosen flight beside this one', who: 'all', send: ({ id }) => getFlightPage(id) },
+  'fl.beside.again': { on: '"Try again" under the other flight', does: 'read the other flight again', who: 'all', send: ({ id }) => getFlightPage(id) },
+  'fl.beside.open': { on: '"Open the other flight"', does: 'go one step down to it', who: 'all' },
 } as const satisfies Record<string, PressRow<{ id: string }>>;

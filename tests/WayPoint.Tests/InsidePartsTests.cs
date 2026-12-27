@@ -123,7 +123,7 @@ public sealed class InsidePartsTests
         ];
         var view = Beside.Of(rows, rows[3]);
         Assert.Equal((new[] { "f7", "f0" }, new[] { "f6", "f1" }), (view.SameRoute.Select(f => f.Id).ToArray(), view.SameLanding.Select(f => f.Id).ToArray()), Same);
-        Assert.Equal("XEXB", view.SameLanding[0].To);
+        Assert.Equal(("XEXB", rows[6].Flight.At), (view.SameLanding[0].To, view.SameLanding[0].At));
         // Nobody knows what a flight without a type is the same as.
         Assert.Equal((0, 0), Beside.Of(rows, Row(3, type: null)) is var none ? (none.SameRoute.Count, none.SameLanding.Count) : default);
     }

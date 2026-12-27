@@ -766,18 +766,21 @@
    {
     "id": "example-logbook-26",
     "date": "2025-11-14",
+    "at": "2025-11-14T18:00:00+00:00",
     "from": "XQAD",
     "to": "XQAA"
    },
    {
     "id": "example-logbook-15",
     "date": "2025-09-04",
+    "at": "2025-09-04T18:00:00+00:00",
     "from": "XQAD",
     "to": "XQAA"
    },
    {
     "id": "example-logbook-05",
     "date": "2025-06-18",
+    "at": "2025-06-18T18:00:00+00:00",
     "from": "XQAD",
     "to": "XQAA"
    }
@@ -786,24 +789,28 @@
    {
     "id": "example-logbook-41",
     "date": "2026-01-09",
+    "at": "2026-01-09T20:25:10+00:00",
     "from": "XQAB",
     "to": "XQAA"
    },
    {
     "id": "example-logbook-31",
     "date": "2025-12-14",
+    "at": "2025-12-14T18:00:00+00:00",
     "from": "XQAB",
     "to": "XQAA"
    },
    {
     "id": "example-logbook-21",
     "date": "2025-10-11",
+    "at": "2025-10-11T18:00:00+00:00",
     "from": "XQAB",
     "to": "XQAA"
    },
    {
     "id": "example-logbook-10",
     "date": "2025-07-26",
+    "at": "2025-07-26T18:00:00+00:00",
     "from": "XQAB",
     "to": "XQAA"
    }

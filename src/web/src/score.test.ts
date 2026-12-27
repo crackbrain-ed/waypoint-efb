@@ -79,6 +79,9 @@ test('values outside a limit are named with it, and what is missing after the re
 test('the touchdown part names the G with its word and the limit, and the rate alone without a G', () => {
   const d = scored();
   const landed = d.figures.touchdown!, part = d.landing!.parts.find((p) => p.id === 'touchdown')!;
+  // A part that lost a little is never shown as a full one, nor one that kept a little as none.
+  assert.deepEqual([25, 24.96, 24.8, 0.04, 0].map((points) => { part.points = points; return scorePanel(d, d.landing!).parts.find((p) => p.name === PART_NAMES.touchdown)!.points; }), ['25', '24.9', '24.8', '0.1', '0']);
+  part.points = 20;
   Object.assign(landed, { g: 1.62, word: 'firm' });
   assert.equal(why(d, d.landing!, 'touchdown'),
     '1.62 G, firm. Up to 1.5 G gets full marks, from 1.75 G there are none, a general limit: wayPoint has no figure for this type.');

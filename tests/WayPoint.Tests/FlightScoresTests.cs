@@ -1,4 +1,6 @@
+using System.Text.Json;
 using WayPoint.Core.Insights;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using S = WayPoint.Core.Stages.FlightStage;
 
@@ -369,6 +371,41 @@ public class FlightScoresTests
             Assert.Equal(flight, Scores(Made.Metrics((metric.Key, metric.Value is { } v ? v * 7 + 900 : null))).Flight.Number);
         var (landing, with) = Scores(Made.Metrics(("flight.fuelBurn", 99999)));
         Assert.Equal((77, 94), (landing.Number, with.Number));
+    }
+
+    // The page's reasons are held against these points in stage/insights/beside.test.ts.
+    [Fact]
+    public void The_parts_at_and_beside_their_limits_are_what_the_page_has_its_reasons_for()
+    {
+        (string Part, string? Type, (string, double?)[] Changes)[] all =
+        [
+            .. Each("stable", "gate1000.speedChange", 5, -5, 5.04, -5.04, 7), .. Each("stable", "gate1000.speedSpread", 10, 10.04), .. Each("stable", "gate1000.sink", 1000, 1000.4),
+            .. Each("stable", "gate1000.sinkSpread", 400, 400.4), .. Each("stable", "gate1000.glideSlope", 0.5, -0.504), .. Each("stable", "gate1000.localiser", -0.5, 0.504),
+            .. Each("touchdown", "landing.g", 1.5, 1.504, 1.51, 1.74, 1.75), .. Each("touchdown", "landing.g", 1.51, 2.59, 2.6).Select(c => c with { Type = "A320" }),
+            .. Each("touchdown", "landing.rate", 100, 99.6, 300, 300.4, 599.6, 600).Select(c => c with { Changes = [("landing.g", null), .. c.Changes] }),
+            .. Each("attitude", "landing.pitch", 0, -0.04, 10, 10.04), .. Each("attitude", "landing.bank", 5, -5.04),
+            .. Each("aiming", "landing.point", 1000, 999.6, 990, 500, 500.4, 510, 2000, 2000.4, 2010, 3490, 3499.6, 3500), .. Each("centreline", "landing.centreline", 15, -20, 55, -60),
+            .. Each("aiming", "landing.point", 900, 800, 400, 300, 2100, 2200, 3600, 3700).Select(About), .. Each("centreline", "landing.centreline", 30, -40, 70, -80).Select(About),
+        ];
+        var draft = ScoreDraft.Current;
+        StageSnapshotTests.Matches("scores", "limits", JsonSerializer.SerializeToNode(new
+        {
+            Limits = LimitsView.Of(draft), Band = new BandView(draft.BandFromFpm, draft.BandToFpm),
+            Cases = all.Select(one =>
+            {
+                var metrics = Made.Metrics([("gate1000.speedChange", -1), ("landing.point", 1500), ("landing.centreline", 0), ("landing.exact", 1), .. one.Changes]);
+                var g = Touchdown.Judge(metrics.Single(m => m.Key == "landing.g").Value, one.Type);
+                return new
+                {
+                    Part = Part(Scores(metrics, Online with { Type = one.Type }).Landing, one.Part), Gates = one.Part == "stable" ? FlightScores.Gates(metrics, draft) : [],
+                    Metrics = metrics.Where(m => m.Key.StartsWith(one.Part == "stable" ? "gate1000." : "landing.")).ToDictionary(m => m.Key, m => m.Value),
+                    Touchdown = new { g.G, g.Word, Limit = g.G is null ? null : Touchdown.LimitOf(one.Type) },
+                };
+            }),
+        }, Snapshot.Json)!);
+
+        static IEnumerable<(string Part, string? Type, (string, double?)[] Changes)> Each(string part, string key, params double[] values) => values.Select(v => (part, (string?)null, new (string, double?)[] { (key, v) }));
+        static (string Part, string? Type, (string, double?)[] Changes) About((string Part, string? Type, (string, double?)[] Changes) one) => one with { Changes = [("landing.exact", 0), .. one.Changes] };
     }
 
     [Fact]
