@@ -1,6 +1,6 @@
 // What the third part of Insights is drawn from in its tests, its scene and the check of the maps: the flights of the home page, with what the core says of the next one.
 import type { BeforeYouGo, FlyNext, Insights } from '../state.ts';
-import { goal } from './formViews.ts';
+import { goal } from './goals.ts';
 import { firstTime, ideas, planned } from './goSays.ts';
 import { latest } from './homeViews.ts';
 import { historyAt, type LogbookView } from './logbookViews.ts';

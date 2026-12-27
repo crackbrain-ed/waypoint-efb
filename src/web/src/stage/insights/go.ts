@@ -1,7 +1,8 @@
 // The third part of Insights: what the pilot's flights say before the next one, or where to fly while none is planned. One of the two, never both.
 // Every sentence is the core's (BeforeYouGo.cs, FlyNext.cs); here stand the name of its line and the day before it.
-import { dayText as dayOf, goalName } from '../../insights.ts';
+import { dayText as dayOf } from '../../insights.ts';
 import type { BeforeYouGo, FlyNext, GoalView, Insights } from '../../state.ts';
+import { goalName } from './focus.ts';
 
 export const words = {
   next: 'Fly next', plan: 'Plan it', none: 'Your flights have no other airport that wayPoint knows.', reading: 'Your flights are still being read.',

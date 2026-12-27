@@ -1089,7 +1089,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -5468,7 +5468,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -6669,7 +6669,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. wayPoint can't yet prove that the sim's fuel is the aircraft's own."
+      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
      }
     ]
    },

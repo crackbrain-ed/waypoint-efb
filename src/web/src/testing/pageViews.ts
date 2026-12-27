@@ -17,7 +17,8 @@ import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.t
 import { eveningsViews } from './eveningsViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
-import { formViews, newer, REFUSED, sheets } from './formViews.ts';
+import { focusViews, goalViews, newer, REFUSED } from './focusViews.ts';
+import { formViews } from './formViews.ts';
 import type { Modes } from './footViews.ts';
 import { goViews, onFly } from './goViews.ts';
 import { homeViews } from './homeViews.ts';
@@ -232,12 +233,15 @@ export const pageViews: Record<string, Views> = {
   }),
   'insights-last20': each(last20Views, (make) => book('Insights', flown(make()), parts('last-20'))),
   'insights-form': {
-    ...each(formViews, (make) => book('Insights', flown(make()), parts('form', 'focus'))),
-    beside: () => book('Insights', flown(formViews.full()), parts('form', 'focus', 'last-20')),
-    ...each(sheets, ({ view, first: goal, band, stale }) => {
-      const pick = (press: string, text: string): Press[] => [`[data-press="${press}"]`, { press: '[role="option"]', text }], now = view();
+    ...each(formViews, (make) => book('Insights', flown(make()), parts('form'))),
+    beside: () => book('Insights', flown(formViews.full()), parts('form', 'last-20')),
+  },
+  'insights-focus': {
+    ...each(focusViews as Record<string, () => ReturnType<typeof focusViews.named>>, (make) => book('Insights', flown(make()), parts('focus'))),
+    ...each(goalViews, ({ view, first: goal, stale }) => {
+      const now = view();
       return { ...book('Insights', flown(now), {
-        ...parts('form', 'focus'), opens: ['[data-press="ins.focus.change"]', ...(goal ? pick('ins.goals.first', 'Landing rate in a band') : []), ...(band ? pick('ins.goals.band', `${band.replace('-', ' to ')} ft/min`) : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: ':is(.wl-popover, .wl-bottom-sheet) .wl-sentence' }] : [])], ...(stale && { anew: true, to: TOP }),
+        until: '[role="tabpanel"] > :not(:empty)', hides: '[data-v="log.waiting"]', presses: ['[data-press="ins.focus.change"]', { wait: '#goal' }, ...(goal ? ['[data-press="ins.goals.first"][value="rate"]'] : []), ...(stale ? ['[data-press="ins.goals.save"]', { wait: '.wl-page-insights-focus__form .wl-sentence' }] : [])], ...(stale && { anew: true, to: TOP }),
       }, stale && { 'insights/goals': { refuse: { error: { code: 'coaching-changed', message: REFUSED } }, status: 409 }, insights: { turns: [now, { ...now, coaching: newer(now) }] } }) };
     }),
   },
