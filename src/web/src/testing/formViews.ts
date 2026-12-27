@@ -1,4 +1,4 @@
-// What the form, the focus and what is next are drawn from in their tests, their scene and the check of the maps: the invented flights of the
+// What the form and the focus are drawn from in their tests, their scene and the check of the maps: the invented flights of the
 // home page, with the core's medians and goals as each view needs them.
 import type { Coaching, Figure, FormRow, GoalId, GoalView, Insights } from '../state.ts';
 import { latest } from './homeViews.ts';
@@ -13,7 +13,6 @@ function flown(change: (view: Insights) => void = () => {}, goals: GoalView[] = 
   const view = latest(), { form } = view.home;
   view.home.form = { ...form, approach: row(8, 6, 9), touchdown: row(1.27, 1.36), descent: row(1.6, 6.2), airTime: row(2.1, 2.9), pushback: row(24, 31) };
   view.you.rate = { ...view.you.rate, last10: of(185), first10: 240 };
-  view.you.next = { hours: 100, toGo: 8, streak: { landings: 20, toGo: 4 } };
   view.coaching = { ...view.coaching, version: 'v1', open: true, goals, ...coaching };
   change(view);
   return view;

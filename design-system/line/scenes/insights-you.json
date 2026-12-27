@@ -6,11 +6,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -26,9 +35,11 @@
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
-    "title": "40 flights",
-    "say": "69 hours and 6 airports since May.",
-    "note": "Since 15 May 2025, 19 of 43 online, 3 of them imported from VATSIM, 1 not recorded",
+    "when": "Since 15 May 2025",
+    "title": "40 flights, 69 block hours",
+    "say": "6 airports, and 3 more only filed, imported from VATSIM.",
+    "note": "19 of 43 online, 3 of them imported from VATSIM, 1 not recorded",
+    "hours": "22 block hours since 1 Dec 2025",
     "how": {
      "title": "Flights",
      "measure": {
@@ -39,23 +50,117 @@
      }
     }
    },
-   "figures": [
-    {
-     "id": "block",
-     "label": "Block time",
-     "figure": "69",
-     "unit": "h",
-     "note": "22 h since 1 Dec 2025",
-     "how": {
-      "title": "Block time",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
-       "stale": false
-      }
+   "story": {
+    "months": [
+     {
+      "id": "2026-1",
+      "name": "January 2026",
+      "lead": "4 flights, 6:43 h air time.",
+      "say": "Longest: XQAE to XQAF, 2:11 h. Most wind across: 11 kt at XQAB, 7 Jan."
+     },
+     {
+      "id": "2025-12",
+      "name": "December 2025",
+      "lead": "9 flights, 13:32 h air time.",
+      "say": "Longest: XQAD to XQAA, 1:52 h. Most wind across: 10 kt at XQAC, 25 Dec."
+     },
+     {
+      "id": "2025-11",
+      "name": "November 2025",
+      "lead": "5 flights, 8:35 h air time.",
+      "say": "First landing with wayPoint at Sampleville International (XEXB). Longest: XQAE to XQAF, 2:11 h. Most wind across: 19 kt at XQAE, 21 Nov."
+     },
+     {
+      "id": "2025-10",
+      "name": "October 2025",
+      "lead": "4 flights, 6:19 h air time.",
+      "say": "Longest: XQAB, 2:08 h. Most wind across: 14 kt at XQAA, 11 Oct."
+     },
+     {
+      "id": "2025-9",
+      "name": "September 2025",
+      "lead": "4 flights, 6:59 h air time.",
+      "say": "Longest: XQAE to XQAF, 2:11 h. Most wind across: 9 kt at XQAF, 19 Sep."
+     },
+     {
+      "id": "2025-8",
+      "name": "August 2025",
+      "lead": "4 flights, 5:44 h air time.",
+      "say": "Longest: XQAC to XQAD, 1:36 h. Most wind across: 18 kt at XQAB, 3 Aug."
+     },
+     {
+      "id": "2025-7",
+      "name": "July 2025",
+      "lead": "4 flights, 6:43 h air time.",
+      "say": "First landing with wayPoint at XQAF. Longest: XQAE to XQAF, 2:11 h. Most wind across: 13 kt at XQAF, 4 Jul."
+     },
+     {
+      "id": "2025-6",
+      "name": "June 2025",
+      "lead": "4 flights, 6:23 h air time.",
+      "say": "First landings with wayPoint at XQAC, XQAD and XQAE. Longest: XQAD to XQAA, 1:52 h. Most wind across: 8 kt at XQAD, 10 Jun."
+     },
+     {
+      "id": "2025-5",
+      "name": "May 2025",
+      "lead": "2 flights, 2:37 h air time.",
+      "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h. Most wind across: 17 kt at XQAB, 15 May."
      }
+    ],
+    "few": 4,
+    "years": [
+     {
+      "key": "2025",
+      "text": "2025 as a whole"
+     }
+    ],
+    "notes": [],
+    "how": {
+     "title": "Months and marks",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   },
+   "marks": [
+    {
+     "id": "longest",
+     "name": "Longest flight",
+     "value": "XQAE to XQAF, 2:11 h",
+     "when": "4 Jul 2025",
+     "note": "3 later flights as long",
+     "flight": "example-logbook-07"
     },
+    {
+     "id": "across",
+     "name": "Most wind across",
+     "value": "19 kt at XQAE, 1.45 G",
+     "when": "21 Nov 2025",
+     "flight": "example-logbook-27"
+    },
+    {
+     "id": "ahead",
+     "name": "Most wind ahead",
+     "value": "13 kt on average, XQAD to XQAA",
+     "when": "18 Jun 2025",
+     "note": "4 later flights with as much, over 32 of 40 flights",
+     "flight": "example-logbook-05"
+    },
+    {
+     "id": "run",
+     "name": "Longest run",
+     "value": "Soft or good 18 times in a row"
+    },
+    {
+     "id": "next",
+     "name": "Next round number",
+     "value": "50 flights, 10 to go"
+    }
+   ],
+   "figures": [
     {
      "id": "online",
      "label": "On VATSIM",
@@ -75,6 +180,10 @@
     },
     {
      "id": "g",
+     "asks": {
+      "id": "landing",
+      "text": "All landings"
+     },
      "label": "Landing, last 10",
      "figure": "1.26",
      "unit": "G, good",
@@ -107,6 +216,10 @@
     },
     {
      "id": "stable",
+     "asks": {
+      "id": "stable",
+      "text": "All approaches"
+     },
      "label": "Stable by 1,000 ft",
      "figure": "14 of 20",
      "note": "of your last approaches",
@@ -116,21 +229,6 @@
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
-     "id": "airports",
-     "label": "Airports",
-     "figure": "9",
-     "note": "3 only filed, imported from VATSIM",
-     "how": {
-      "title": "Airports",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2049,7 +2147,7 @@
      "empty": "A chart starts with two flights whose block time can be told.",
      "note": null,
      "how": {
-      "title": "Hours by month",
+      "title": "Block hours by month",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -2062,85 +2160,79 @@
      "sub": "Firsts, streaks and round numbers, from your own logbook.",
      "rows": [
       {
-       "id": "bandStreak 2026-01-09 0",
-       "icon": "award",
-       "name": "40 soft or good in a row",
-       "when": "Through last night"
-      },
-      {
-       "id": "bestScore 2026-01-09 1",
+       "id": "bestScore 2026-01-09 0",
        "icon": "award",
        "name": "Best landing score so far: 100",
        "when": "Last night, into XQAA"
       },
       {
-       "id": "hours 2025-12-08 2",
+       "id": "hours 2025-12-08 1",
        "icon": "timer",
        "name": "50 hours in your logbook",
        "when": "8 Dec 2025"
       },
       {
-       "id": "flights 2025-11-14 3",
+       "id": "flights 2025-11-14 2",
        "icon": "logbook",
        "name": "25 flights",
        "when": "14 Nov 2025"
       },
       {
-       "id": "firstType 2025-07-12 4",
+       "id": "firstType 2025-07-12 3",
        "icon": "plane",
-       "name": "First flight on the XQUD",
+       "name": "First flight on the XQUD with wayPoint",
        "when": "12 Jul 2025, XX-QAE"
       },
       {
-       "id": "firstLanding 2025-07-04 5",
+       "id": "firstLanding 2025-07-04 4",
        "icon": "landing",
-       "name": "First landing at XQAF",
+       "name": "First landing with wayPoint at XQAF",
        "when": "4 Jul 2025, 275 ft/min"
       },
       {
-       "id": "firstLanding 2025-06-25 6",
+       "id": "firstLanding 2025-06-25 5",
        "icon": "landing",
-       "name": "First landing at XQAE",
+       "name": "First landing with wayPoint at XQAE",
        "when": "25 Jun 2025, 130 ft/min"
       },
       {
-       "id": "firstType 2025-06-18 7",
+       "id": "firstType 2025-06-18 6",
        "icon": "plane",
-       "name": "First flight on the XTRI",
+       "name": "First flight on the XTRI with wayPoint",
        "when": "18 Jun 2025, XX-QAC"
       },
       {
-       "id": "firstLanding 2025-06-10 8",
+       "id": "firstLanding 2025-06-10 7",
        "icon": "landing",
-       "name": "First landing at XQAD",
+       "name": "First landing with wayPoint at XQAD",
        "when": "10 Jun 2025, 310 ft/min"
       },
       {
-       "id": "firstLanding 2025-06-03 9",
+       "id": "firstLanding 2025-06-03 8",
        "icon": "landing",
-       "name": "First landing at XQAC",
+       "name": "First landing with wayPoint at XQAC",
        "when": "3 Jun 2025, 165 ft/min"
       },
       {
-       "id": "firstLanding 2025-05-22 10",
+       "id": "firstLanding 2025-05-22 9",
        "icon": "landing",
-       "name": "First landing at XQAA",
+       "name": "First landing with wayPoint at XQAA",
        "when": "22 May 2025, 240 ft/min"
       },
       {
-       "id": "firstType 2025-05-15 11",
+       "id": "firstType 2025-05-15 10",
        "icon": "plane",
-       "name": "First flight on the XTWN",
+       "name": "First flight on the XTWN with wayPoint",
        "when": "15 May 2025, XX-QAA"
       },
       {
-       "id": "firstLanding 2025-05-15 12",
+       "id": "firstLanding 2025-05-15 11",
        "icon": "landing",
-       "name": "First landing at XQAB",
+       "name": "First landing with wayPoint at XQAB",
        "when": "15 May 2025, 190 ft/min"
       },
       {
-       "id": "firstFlight 2025-05-15 13",
+       "id": "firstFlight 2025-05-15 12",
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "15 May 2025, XQAA to XQAB"
@@ -2154,14 +2246,14 @@
      },
      "few": {
       "count": 6,
-      "all": "Show all 14"
+      "all": "Show all 13"
      },
      "how": {
       "title": "Milestones",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2188,11 +2280,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -2208,9 +2309,11 @@
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
-    "title": "40 flights",
-    "say": "69 hours and 6 airports since May.",
-    "note": "Since 15 May 2025, 15 online, 1 not recorded",
+    "when": "Since 15 May 2025",
+    "title": "40 flights, 69 block hours",
+    "say": "6 airports.",
+    "note": "15 online, 1 not recorded",
+    "hours": "22 block hours since 1 Dec 2025",
     "how": {
      "title": "Flights",
      "measure": {
@@ -2221,25 +2324,179 @@
      }
     }
    },
-   "figures": [
-    {
-     "id": "block",
-     "label": "Block time",
-     "figure": "69",
-     "unit": "h",
-     "note": "22 h since 1 Dec 2025",
-     "how": {
-      "title": "Block time",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
-       "stale": false
-      }
+   "story": {
+    "months": [
+     {
+      "id": "2026-1",
+      "name": "January 2026",
+      "lead": "4 flights, 6:43 h air time.",
+      "say": "Longest: XQAE to XQAF, 2:11 h. Most wind across: 11 kt at XQAB, 7 Jan."
+     },
+     {
+      "id": "2025-12",
+      "name": "December 2025",
+      "lead": "9 flights, 13:32 h air time.",
+      "say": "Longest: XQAD to XQAA, 1:52 h. Most wind across: 10 kt at XQAC, 25 Dec."
+     },
+     {
+      "id": "2025-11",
+      "name": "November 2025",
+      "lead": "5 flights, 8:35 h air time.",
+      "say": "First landing with wayPoint at Sampleville International (XEXB). Longest: XQAE to XQAF, 2:11 h. Most wind across: 19 kt at XQAE, 21 Nov."
+     },
+     {
+      "id": "2025-10",
+      "name": "October 2025",
+      "lead": "4 flights, 6:19 h air time.",
+      "say": "Longest: XQAB, 2:08 h. Most wind across: 14 kt at XQAA, 11 Oct."
+     },
+     {
+      "id": "2025-9",
+      "name": "September 2025",
+      "lead": "4 flights, 6:59 h air time.",
+      "say": "Longest: XQAE to XQAF, 2:11 h. Most wind across: 9 kt at XQAF, 19 Sep."
+     },
+     {
+      "id": "2025-8",
+      "name": "August 2025",
+      "lead": "4 flights, 5:44 h air time.",
+      "say": "Longest: XQAC to XQAD, 1:36 h. Most wind across: 18 kt at XQAB, 3 Aug."
+     },
+     {
+      "id": "2025-7",
+      "name": "July 2025",
+      "lead": "4 flights, 6:43 h air time.",
+      "say": "First landing with wayPoint at XQAF. Longest: XQAE to XQAF, 2:11 h. Most wind across: 13 kt at XQAF, 4 Jul."
+     },
+     {
+      "id": "2025-6",
+      "name": "June 2025",
+      "lead": "4 flights, 6:23 h air time.",
+      "say": "First landings with wayPoint at XQAC, XQAD and XQAE. Longest: XQAD to XQAA, 1:52 h. Most wind across: 8 kt at XQAD, 10 Jun."
+     },
+     {
+      "id": "2025-5",
+      "name": "May 2025",
+      "lead": "2 flights, 2:37 h air time.",
+      "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h. Most wind across: 17 kt at XQAB, 15 May."
      }
+    ],
+    "few": 4,
+    "years": [
+     {
+      "key": "2025",
+      "text": "2025 as a whole"
+     },
+     {
+      "key": "2024",
+      "text": "2024 as a whole"
+     },
+     {
+      "key": "2023",
+      "text": "2023 as a whole"
+     },
+     {
+      "key": "2022",
+      "text": "2022 as a whole"
+     },
+     {
+      "key": "2021",
+      "text": "2021 as a whole"
+     },
+     {
+      "key": "2020",
+      "text": "2020 as a whole"
+     },
+     {
+      "key": "2019",
+      "text": "2019 as a whole"
+     },
+     {
+      "key": "2018",
+      "text": "2018 as a whole"
+     },
+     {
+      "key": "2017",
+      "text": "2017 as a whole"
+     },
+     {
+      "key": "2016",
+      "text": "2016 as a whole"
+     },
+     {
+      "key": "2015",
+      "text": "2015 as a whole"
+     },
+     {
+      "key": "2014",
+      "text": "2014 as a whole"
+     },
+     {
+      "key": "2013",
+      "text": "2013 as a whole"
+     },
+     {
+      "key": "2012",
+      "text": "2012 as a whole"
+     },
+     {
+      "key": "2011",
+      "text": "2011 as a whole"
+     }
+    ],
+    "notes": [],
+    "how": {
+     "title": "Months and marks",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   },
+   "marks": [
+    {
+     "id": "longest",
+     "name": "Longest flight",
+     "value": "XQAE to XQAF, 2:11 h",
+     "when": "4 Jul 2025",
+     "note": "3 later flights as long",
+     "flight": "example-logbook-07"
     },
     {
+     "id": "across",
+     "name": "Most wind across",
+     "value": "19 kt at XQAE, 1.45 G",
+     "when": "21 Nov 2025",
+     "flight": "example-logbook-27"
+    },
+    {
+     "id": "ahead",
+     "name": "Most wind ahead",
+     "value": "13 kt on average, XQAD to XQAA",
+     "when": "18 Jun 2025",
+     "note": "4 later flights with as much, over 32 of 40 flights",
+     "flight": "example-logbook-05"
+    },
+    {
+     "id": "run",
+     "name": "Longest run",
+     "value": "Soft or good 18 times in a row"
+    },
+    {
+     "id": "next",
+     "name": "Next round number",
+     "value": "50 flights, 10 to go"
+    }
+   ],
+   "figures": [
+    {
      "id": "g",
+     "asks": {
+      "id": "landing",
+      "text": "All landings"
+     },
      "label": "Landing, last 10",
      "figure": "1.27",
      "unit": "G, good",
@@ -2272,6 +2529,10 @@
     },
     {
      "id": "stable",
+     "asks": {
+      "id": "stable",
+      "text": "All approaches"
+     },
      "label": "Stable by 1,000 ft",
      "figure": "14 of 20",
      "note": "of your last approaches",
@@ -2281,20 +2542,6 @@
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
-     "id": "airports",
-     "label": "Airports",
-     "figure": "6",
-     "how": {
-      "title": "Airports",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -4027,7 +4274,7 @@
      "empty": "A chart starts with two flights whose block time can be told.",
      "note": null,
      "how": {
-      "title": "Hours by month",
+      "title": "Block hours by month",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -4040,85 +4287,79 @@
      "sub": "Firsts, streaks and round numbers, from your own logbook.",
      "rows": [
       {
-       "id": "bandStreak 2026-01-09 0",
-       "icon": "award",
-       "name": "40 soft or good in a row",
-       "when": "Through last night"
-      },
-      {
-       "id": "bestScore 2026-01-09 1",
+       "id": "bestScore 2026-01-09 0",
        "icon": "award",
        "name": "Best landing score so far: 100",
        "when": "Last night, into XQAA"
       },
       {
-       "id": "hours 2025-12-08 2",
+       "id": "hours 2025-12-08 1",
        "icon": "timer",
        "name": "50 hours in your logbook",
        "when": "8 Dec 2025"
       },
       {
-       "id": "flights 2025-11-14 3",
+       "id": "flights 2025-11-14 2",
        "icon": "logbook",
        "name": "25 flights",
        "when": "14 Nov 2025"
       },
       {
-       "id": "firstType 2025-07-12 4",
+       "id": "firstType 2025-07-12 3",
        "icon": "plane",
-       "name": "First flight on the XQUD",
+       "name": "First flight on the XQUD with wayPoint",
        "when": "12 Jul 2025, XX-QAE"
       },
       {
-       "id": "firstLanding 2025-07-04 5",
+       "id": "firstLanding 2025-07-04 4",
        "icon": "landing",
-       "name": "First landing at XQAF",
+       "name": "First landing with wayPoint at XQAF",
        "when": "4 Jul 2025, 275 ft/min"
       },
       {
-       "id": "firstLanding 2025-06-25 6",
+       "id": "firstLanding 2025-06-25 5",
        "icon": "landing",
-       "name": "First landing at XQAE",
+       "name": "First landing with wayPoint at XQAE",
        "when": "25 Jun 2025, 130 ft/min"
       },
       {
-       "id": "firstType 2025-06-18 7",
+       "id": "firstType 2025-06-18 6",
        "icon": "plane",
-       "name": "First flight on the XTRI",
+       "name": "First flight on the XTRI with wayPoint",
        "when": "18 Jun 2025, XX-QAC"
       },
       {
-       "id": "firstLanding 2025-06-10 8",
+       "id": "firstLanding 2025-06-10 7",
        "icon": "landing",
-       "name": "First landing at XQAD",
+       "name": "First landing with wayPoint at XQAD",
        "when": "10 Jun 2025, 310 ft/min"
       },
       {
-       "id": "firstLanding 2025-06-03 9",
+       "id": "firstLanding 2025-06-03 8",
        "icon": "landing",
-       "name": "First landing at XQAC",
+       "name": "First landing with wayPoint at XQAC",
        "when": "3 Jun 2025, 165 ft/min"
       },
       {
-       "id": "firstLanding 2025-05-22 10",
+       "id": "firstLanding 2025-05-22 9",
        "icon": "landing",
-       "name": "First landing at XQAA",
+       "name": "First landing with wayPoint at XQAA",
        "when": "22 May 2025, 240 ft/min"
       },
       {
-       "id": "firstType 2025-05-15 11",
+       "id": "firstType 2025-05-15 10",
        "icon": "plane",
-       "name": "First flight on the XTWN",
+       "name": "First flight on the XTWN with wayPoint",
        "when": "15 May 2025, XX-QAA"
       },
       {
-       "id": "firstLanding 2025-05-15 12",
+       "id": "firstLanding 2025-05-15 11",
        "icon": "landing",
-       "name": "First landing at XQAB",
+       "name": "First landing with wayPoint at XQAB",
        "when": "15 May 2025, 190 ft/min"
       },
       {
-       "id": "firstFlight 2025-05-15 13",
+       "id": "firstFlight 2025-05-15 12",
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "15 May 2025, XQAA to XQAB"
@@ -4132,14 +4373,14 @@
      },
      "few": {
       "count": 6,
-      "all": "Show all 14"
+      "all": "Show all 13"
      },
      "how": {
       "title": "Milestones",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -4155,11 +4396,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -4175,9 +4425,11 @@
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
-    "title": "40 flights",
-    "say": "69 hours and 6 airports since May.",
-    "note": "Since 15 May 2025, 15 online, 1 not recorded",
+    "when": "Since 15 May 2025",
+    "title": "40 flights, 69 block hours",
+    "say": "6 airports.",
+    "note": "15 online, 1 not recorded",
+    "hours": "22 block hours since 1 Dec 2025",
     "how": {
      "title": "Flights",
      "measure": {
@@ -4188,23 +4440,112 @@
      }
     }
    },
-   "figures": [
-    {
-     "id": "block",
-     "label": "Block time",
-     "figure": "69",
-     "unit": "h",
-     "note": "22 h since 1 Dec 2025",
-     "how": {
-      "title": "Block time",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
-       "stale": false
-      }
+   "story": {
+    "months": [
+     {
+      "id": "2026-1",
+      "name": "January 2026",
+      "lead": "4 flights, 6:43 h air time.",
+      "say": "Longest: XQAE to XQAF, 2:11 h. Most wind across: 11 kt at XQAB, 7 Jan."
+     },
+     {
+      "id": "2025-12",
+      "name": "December 2025",
+      "lead": "9 flights, 13:32 h air time.",
+      "say": "Longest: XQAD to XQAA, 1:52 h. Most wind across: 10 kt at XQAC, 25 Dec."
+     },
+     {
+      "id": "2025-11",
+      "name": "November 2025",
+      "lead": "5 flights, 8:35 h air time.",
+      "say": "First landing with wayPoint at Sampleville International (XEXB). Longest: XQAE to XQAF, 2:11 h. Most wind across: 19 kt at XQAE, 21 Nov."
+     },
+     {
+      "id": "2025-10",
+      "name": "October 2025",
+      "lead": "4 flights, 6:19 h air time.",
+      "say": "Longest: XQAB, 2:08 h. Most wind across: 14 kt at XQAA, 11 Oct."
+     },
+     {
+      "id": "2025-9",
+      "name": "September 2025",
+      "lead": "4 flights, 6:59 h air time.",
+      "say": "Longest: XQAE to XQAF, 2:11 h. Most wind across: 9 kt at XQAF, 19 Sep."
+     },
+     {
+      "id": "2025-8",
+      "name": "August 2025",
+      "lead": "4 flights, 5:44 h air time.",
+      "say": "Longest: XQAC to XQAD, 1:36 h. Most wind across: 18 kt at XQAB, 3 Aug."
+     },
+     {
+      "id": "2025-7",
+      "name": "July 2025",
+      "lead": "4 flights, 6:43 h air time.",
+      "say": "First landing with wayPoint at XQAF. Longest: XQAE to XQAF, 2:11 h. Most wind across: 13 kt at XQAF, 4 Jul."
+     },
+     {
+      "id": "2025-6",
+      "name": "June 2025",
+      "lead": "4 flights, 6:23 h air time.",
+      "say": "First landings with wayPoint at XQAC, XQAD and XQAE. Longest: XQAD to XQAA, 1:52 h. Most wind across: 8 kt at XQAD, 10 Jun."
+     },
+     {
+      "id": "2025-5",
+      "name": "May 2025",
+      "lead": "2 flights, 2:37 h air time.",
+      "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h. Most wind across: 17 kt at XQAB, 15 May."
      }
+    ],
+    "few": 4,
+    "years": [
+     {
+      "key": "2025",
+      "text": "2025 as a whole"
+     }
+    ],
+    "notes": [],
+    "how": {
+     "title": "Months and marks",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   },
+   "marks": [
+    {
+     "id": "longest",
+     "name": "Longest flight",
+     "value": "XQAE to XQAF, 2:11 h",
+     "when": "4 Jul 2025",
+     "note": "3 later flights as long",
+     "flight": "example-logbook-07"
     },
+    {
+     "id": "across",
+     "name": "Most wind across",
+     "value": "19 kt at XQAE",
+     "when": "21 Nov 2025",
+     "flight": "example-logbook-27"
+    },
+    {
+     "id": "ahead",
+     "name": "Most wind ahead",
+     "value": "13 kt on average, XQAD to XQAA",
+     "when": "18 Jun 2025",
+     "note": "4 later flights with as much, over 32 of 40 flights",
+     "flight": "example-logbook-05"
+    },
+    {
+     "id": "next",
+     "name": "Next round number",
+     "value": "50 flights, 10 to go"
+    }
+   ],
+   "figures": [
     {
      "id": "rate",
      "how": {
@@ -4219,10 +4560,18 @@
      "label": "Landing, last 10",
      "figure": "195",
      "unit": "ft/min",
+     "asks": {
+      "id": "landing",
+      "text": "All landings"
+     },
      "note": "In your band, G not recorded. the median; it was 203 over your first 10, so it stayed about the same"
     },
     {
      "id": "stable",
+     "asks": {
+      "id": "stable",
+      "text": "All approaches"
+     },
      "label": "Stable by 1,000 ft",
      "figure": "14 of 20",
      "note": "of your last approaches",
@@ -4232,20 +4581,6 @@
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
-     "id": "airports",
-     "label": "Airports",
-     "figure": "6",
-     "how": {
-      "title": "Airports",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -5932,7 +6267,7 @@
      "empty": "A chart starts with two flights whose block time can be told.",
      "note": null,
      "how": {
-      "title": "Hours by month",
+      "title": "Block hours by month",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -5945,85 +6280,79 @@
      "sub": "Firsts, streaks and round numbers, from your own logbook.",
      "rows": [
       {
-       "id": "bandStreak 2026-01-09 0",
-       "icon": "award",
-       "name": "40 soft or good in a row",
-       "when": "Through last night"
-      },
-      {
-       "id": "bestScore 2026-01-09 1",
+       "id": "bestScore 2026-01-09 0",
        "icon": "award",
        "name": "Best landing score so far: 100",
        "when": "Last night, into XQAA"
       },
       {
-       "id": "hours 2025-12-08 2",
+       "id": "hours 2025-12-08 1",
        "icon": "timer",
        "name": "50 hours in your logbook",
        "when": "8 Dec 2025"
       },
       {
-       "id": "flights 2025-11-14 3",
+       "id": "flights 2025-11-14 2",
        "icon": "logbook",
        "name": "25 flights",
        "when": "14 Nov 2025"
       },
       {
-       "id": "firstType 2025-07-12 4",
+       "id": "firstType 2025-07-12 3",
        "icon": "plane",
-       "name": "First flight on the XQUD",
+       "name": "First flight on the XQUD with wayPoint",
        "when": "12 Jul 2025, XX-QAE"
       },
       {
-       "id": "firstLanding 2025-07-04 5",
+       "id": "firstLanding 2025-07-04 4",
        "icon": "landing",
-       "name": "First landing at XQAF",
+       "name": "First landing with wayPoint at XQAF",
        "when": "4 Jul 2025, 275 ft/min"
       },
       {
-       "id": "firstLanding 2025-06-25 6",
+       "id": "firstLanding 2025-06-25 5",
        "icon": "landing",
-       "name": "First landing at XQAE",
+       "name": "First landing with wayPoint at XQAE",
        "when": "25 Jun 2025, 130 ft/min"
       },
       {
-       "id": "firstType 2025-06-18 7",
+       "id": "firstType 2025-06-18 6",
        "icon": "plane",
-       "name": "First flight on the XTRI",
+       "name": "First flight on the XTRI with wayPoint",
        "when": "18 Jun 2025, XX-QAC"
       },
       {
-       "id": "firstLanding 2025-06-10 8",
+       "id": "firstLanding 2025-06-10 7",
        "icon": "landing",
-       "name": "First landing at XQAD",
+       "name": "First landing with wayPoint at XQAD",
        "when": "10 Jun 2025, 310 ft/min"
       },
       {
-       "id": "firstLanding 2025-06-03 9",
+       "id": "firstLanding 2025-06-03 8",
        "icon": "landing",
-       "name": "First landing at XQAC",
+       "name": "First landing with wayPoint at XQAC",
        "when": "3 Jun 2025, 165 ft/min"
       },
       {
-       "id": "firstLanding 2025-05-22 10",
+       "id": "firstLanding 2025-05-22 9",
        "icon": "landing",
-       "name": "First landing at XQAA",
+       "name": "First landing with wayPoint at XQAA",
        "when": "22 May 2025, 240 ft/min"
       },
       {
-       "id": "firstType 2025-05-15 11",
+       "id": "firstType 2025-05-15 10",
        "icon": "plane",
-       "name": "First flight on the XTWN",
+       "name": "First flight on the XTWN with wayPoint",
        "when": "15 May 2025, XX-QAA"
       },
       {
-       "id": "firstLanding 2025-05-15 12",
+       "id": "firstLanding 2025-05-15 11",
        "icon": "landing",
-       "name": "First landing at XQAB",
+       "name": "First landing with wayPoint at XQAB",
        "when": "15 May 2025, 190 ft/min"
       },
       {
-       "id": "firstFlight 2025-05-15 13",
+       "id": "firstFlight 2025-05-15 12",
        "icon": "logbook",
        "name": "First flight in your logbook",
        "when": "15 May 2025, XQAA to XQAB"
@@ -6037,14 +6366,14 @@
      },
      "few": {
       "count": 6,
-      "all": "Show all 14"
+      "all": "Show all 13"
      },
      "how": {
       "title": "Milestones",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6060,11 +6389,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -6080,9 +6418,11 @@
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
-    "title": "4 flights",
-    "say": "6 hours and 4 airports since May.",
-    "note": "Since 15 May 2025, 2 online",
+    "when": "Since 15 May 2025",
+    "title": "4 flights, 6 block hours",
+    "say": "4 airports.",
+    "note": "2 online",
+    "hours": null,
     "how": {
      "title": "Flights",
      "measure": {
@@ -6093,24 +6433,42 @@
      }
     }
    },
+   "story": {
+    "months": [
+     {
+      "id": "2025-6",
+      "name": "June 2025",
+      "lead": "2 flights, 3:07 h air time.",
+      "say": "First landings with wayPoint at XQAC and XQAD. Longest: XQAC to XQAD, 1:36 h."
+     },
+     {
+      "id": "2025-5",
+      "name": "May 2025",
+      "lead": "2 flights, 2:37 h air time.",
+      "say": "First landings with wayPoint at XQAB and XQAA. Longest: XQAB to XQAA, 1:27 h."
+     }
+    ],
+    "few": null,
+    "years": [],
+    "notes": [],
+    "how": {
+     "title": "Months and marks",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 10 Jun 2025",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   },
+   "marks": null,
    "figures": [
     {
-     "id": "block",
-     "label": "Block time",
-     "figure": "6",
-     "unit": "h",
-     "how": {
-      "title": "Block time",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 10 Jun 2025",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
      "id": "g",
+     "asks": {
+      "id": "landing",
+      "text": "All landings"
+     },
      "label": "Landing, last 10",
      "figure": "1.21",
      "unit": "G, good",
@@ -6143,6 +6501,10 @@
     },
     {
      "id": "stable",
+     "asks": {
+      "id": "stable",
+      "text": "All approaches"
+     },
      "label": "Stable by 1,000 ft",
      "figure": "3 of 4",
      "note": "of your last approaches",
@@ -6152,20 +6514,6 @@
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
        "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
-     "id": "airports",
-     "label": "Airports",
-     "figure": "4",
-     "how": {
-      "title": "Airports",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 10 Jun 2025",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6594,7 +6942,7 @@
      "empty": "A chart starts with two flights whose block time can be told.",
      "note": null,
      "how": {
-      "title": "Hours by month",
+      "title": "Block hours by month",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
@@ -6609,31 +6957,31 @@
       {
        "id": "firstLanding 2025-06-10 0",
        "icon": "landing",
-       "name": "First landing at XQAD",
+       "name": "First landing with wayPoint at XQAD",
        "when": "10 Jun 2025, 310 ft/min"
       },
       {
        "id": "firstLanding 2025-06-03 1",
        "icon": "landing",
-       "name": "First landing at XQAC",
+       "name": "First landing with wayPoint at XQAC",
        "when": "3 Jun 2025, 165 ft/min"
       },
       {
        "id": "firstLanding 2025-05-22 2",
        "icon": "landing",
-       "name": "First landing at XQAA",
+       "name": "First landing with wayPoint at XQAA",
        "when": "22 May 2025, 240 ft/min"
       },
       {
        "id": "firstType 2025-05-15 3",
        "icon": "plane",
-       "name": "First flight on the XTWN",
+       "name": "First flight on the XTWN with wayPoint",
        "when": "15 May 2025, XX-QAA"
       },
       {
        "id": "firstLanding 2025-05-15 4",
        "icon": "landing",
-       "name": "First landing at XQAB",
+       "name": "First landing with wayPoint at XQAB",
        "when": "15 May 2025, 190 ft/min"
       },
       {
@@ -6655,7 +7003,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Firsts, streaks and round numbers from your own logbook. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6671,11 +7019,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -6691,9 +7048,11 @@
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
-    "title": "1 flight",
-    "say": "1 hour and 2 airports since January.",
-    "note": "Since 9 Jan, 1 online",
+    "when": "Since 9 Jan",
+    "title": "1 flight, 1 block hour",
+    "say": "2 airports.",
+    "note": "1 online",
+    "hours": "1 block hour since 1 Dec 2025",
     "how": {
      "title": "Flights",
      "measure": {
@@ -6704,25 +7063,36 @@
      }
     }
    },
+   "story": {
+    "months": [
+     {
+      "id": "2026-1",
+      "name": "January 2026",
+      "lead": "1 flight, 1:10 h air time.",
+      "say": "First landing with wayPoint at XQAB. Longest: XQAA to XQAB, 1:10 h."
+     }
+    ],
+    "few": null,
+    "years": [],
+    "notes": [],
+    "how": {
+     "title": "Months and marks",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   },
+   "marks": null,
    "figures": [
     {
-     "id": "block",
-     "label": "Block time",
-     "figure": "1",
-     "unit": "h",
-     "note": "1 h since 1 Dec 2025",
-     "how": {
-      "title": "Block time",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
      "id": "g",
+     "asks": {
+      "id": "landing",
+      "text": "All landings"
+     },
      "label": "Landing, last 10",
      "figure": "1.21",
      "unit": "G, good",
@@ -6755,6 +7125,10 @@
     },
     {
      "id": "stable",
+     "asks": {
+      "id": "stable",
+      "text": "All approaches"
+     },
      "label": "Stable by 1,000 ft",
      "figure": "0 of 1",
      "note": "of your last approaches",
@@ -6764,20 +7138,6 @@
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
-     "id": "airports",
-     "label": "Airports",
-     "figure": "2",
-     "how": {
-      "title": "Airports",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7014,7 +7374,7 @@
      "empty": "A chart starts with two flights whose block time can be told.",
      "note": null,
      "how": {
-      "title": "Hours by month",
+      "title": "Block hours by month",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -7029,13 +7389,13 @@
       {
        "id": "firstType 2026-01-09 0",
        "icon": "plane",
-       "name": "First flight on the XTWN",
+       "name": "First flight on the XTWN with wayPoint",
        "when": "Last night, XX-QAA"
       },
       {
        "id": "firstLanding 2026-01-09 1",
        "icon": "landing",
-       "name": "First landing at XQAB",
+       "name": "First landing with wayPoint at XQAB",
        "when": "Last night, 160 ft/min"
       },
       {
@@ -7057,7 +7417,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7073,11 +7433,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -7093,9 +7462,11 @@
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
+    "when": "Since 9 Jan",
     "title": "1 flight",
-    "say": "2 airports since January.",
-    "note": "Since 9 Jan, 1 online",
+    "say": "2 airports.",
+    "note": "1 online",
+    "hours": "Block time not recorded",
     "how": {
      "title": "Flights",
      "measure": {
@@ -7106,22 +7477,30 @@
      }
     }
    },
-   "figures": [
-    {
-     "id": "block",
-     "label": "Block time",
-     "sign": "Not recorded",
-     "note": "1 without a value",
-     "how": {
-      "title": "Block time",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
-       "stale": false
-      }
+   "story": {
+    "months": [
+     {
+      "id": "2026-1",
+      "name": "January 2026",
+      "lead": "1 flight, 1:10 h air time.",
+      "say": "First landing with wayPoint at XQAB. Longest: XQAA to XQAB, 1:10 h."
      }
-    },
+    ],
+    "few": null,
+    "years": [],
+    "notes": [],
+    "how": {
+     "title": "Months and marks",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   },
+   "marks": null,
+   "figures": [
     {
      "id": "rate",
      "how": {
@@ -7134,10 +7513,18 @@
       }
      },
      "label": "Landing, last 10",
-     "sign": "Not recorded"
+     "sign": "Not recorded",
+     "asks": {
+      "id": "landing",
+      "text": "All landings"
+     }
     },
     {
      "id": "stable",
+     "asks": {
+      "id": "stable",
+      "text": "All approaches"
+     },
      "label": "Stable by 1,000 ft",
      "sign": "Not judged",
      "note": "of your last approaches; 1 not judged",
@@ -7147,20 +7534,6 @@
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
-     "id": "airports",
-     "label": "Airports",
-     "figure": "2",
-     "how": {
-      "title": "Airports",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
-       "age": "Through 9 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7396,7 +7769,7 @@
      "empty": "A chart starts with two flights whose block time can be told.",
      "note": "1 flight in your logbook has no block time that can be told.",
      "how": {
-      "title": "Hours by month",
+      "title": "Block hours by month",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
@@ -7411,13 +7784,13 @@
       {
        "id": "firstType 2026-01-09 0",
        "icon": "plane",
-       "name": "First flight on the XTWN",
+       "name": "First flight on the XTWN with wayPoint",
        "when": "Last night, XX-QAA"
       },
       {
        "id": "firstLanding 2026-01-09 1",
        "icon": "landing",
-       "name": "First landing at XQAB",
+       "name": "First landing with wayPoint at XQAB",
        "when": "Last night, 160 ft/min"
       },
       {
@@ -7439,7 +7812,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. A flight that can't be read, or whose landing was not recorded at all, ends a run. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7455,11 +7828,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -7475,9 +7857,11 @@
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": {
    "top": {
+    "when": null,
     "title": "0 flights",
-    "say": null,
+    "say": "5 airports only filed, imported from VATSIM.",
     "note": "4 of 4 online, 4 of them imported from VATSIM",
+    "hours": null,
     "how": {
      "title": "Flights",
      "measure": {
@@ -7488,6 +7872,22 @@
      }
     }
    },
+   "story": {
+    "months": [],
+    "few": null,
+    "years": [],
+    "notes": [],
+    "how": {
+     "title": "Months and marks",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Imported 10 Jan",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    }
+   },
+   "marks": null,
    "figures": [
     {
      "id": "online",
@@ -7502,21 +7902,6 @@
        "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
        "method": "The time connected of the sessions imported from VATSIM, without those wayPoint recorded as flights. Method imported 1. Method insights 1, scores draft 3.",
-       "stale": false
-      }
-     }
-    },
-    {
-     "id": "airports",
-     "label": "Airports",
-     "figure": "5",
-     "note": "5 only filed, imported from VATSIM",
-     "how": {
-      "title": "Airports",
-      "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
-       "age": "Imported 10 Jan",
-       "method": "Counted from your own logbook. Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7915,11 +8300,20 @@
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
-   "months": "Hours by month",
+   "months": "Block hours by month",
    "milestones": "Milestones",
    "muted": "Muted notes",
+   "noMuted": "None.",
    "on": "Turn on",
    "lost": "wayPoint isn't answering. Nothing was changed."
+  },
+  "titles": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
   },
   "how": {
    "link": "How measured",
@@ -7934,5 +8328,378 @@
   "start": "Start a flight",
   "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
   "you": null
+ },
+ "year": {
+  "words": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
+  },
+  "how": {
+   "link": "How measured",
+   "close": "Close",
+   "words": {
+    "source": "Source",
+    "age": "Age",
+    "method": "Method"
+   }
+  },
+  "year": {
+   "when": "2025",
+   "title": "36 flights, 57 hours of air time",
+   "say": "First landings with wayPoint at XQAB, XQAA, XQAC, XQAD, XQAE and XQAF.",
+   "notes": [],
+   "chart": {
+    "label": "Hours of air time by month, 2025",
+    "head": [
+     "Month",
+     "Air time"
+    ],
+    "none": "not recorded",
+    "columns": [
+     {
+      "id": "2025-01",
+      "name": "January",
+      "foot": "Jan",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-02",
+      "name": "February",
+      "foot": "Feb",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-03",
+      "name": "March",
+      "foot": "Mar",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-04",
+      "name": "April",
+      "foot": "Apr",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-05",
+      "name": "May",
+      "foot": "May",
+      "value": 2.6166666666666667,
+      "figure": "2 flights, 2:37 h air time",
+      "over": "3"
+     },
+     {
+      "id": "2025-06",
+      "name": "June",
+      "foot": "Jun",
+      "value": 6.383333333333334,
+      "figure": "4 flights, 6:23 h air time",
+      "over": "6"
+     },
+     {
+      "id": "2025-07",
+      "name": "July",
+      "foot": "Jul",
+      "value": 6.716666666666667,
+      "figure": "4 flights, 6:43 h air time",
+      "over": "7"
+     },
+     {
+      "id": "2025-08",
+      "name": "August",
+      "foot": "Aug",
+      "value": 5.733333333333333,
+      "figure": "4 flights, 5:44 h air time",
+      "over": "6"
+     },
+     {
+      "id": "2025-09",
+      "name": "September",
+      "foot": "Sep",
+      "value": 6.983333333333333,
+      "figure": "4 flights, 6:59 h air time",
+      "over": "7"
+     },
+     {
+      "id": "2025-10",
+      "name": "October",
+      "foot": "Oct",
+      "value": 6.316666666666666,
+      "figure": "4 flights, 6:19 h air time",
+      "over": "6"
+     },
+     {
+      "id": "2025-11",
+      "name": "November",
+      "foot": "Nov",
+      "value": 8.583333333333334,
+      "figure": "5 flights, 8:35 h air time",
+      "over": "9"
+     },
+     {
+      "id": "2025-12",
+      "name": "December",
+      "foot": "Dec",
+      "value": 13.533333333333333,
+      "figure": "9 flights, 13:32 h air time",
+      "over": "14"
+     }
+    ]
+   },
+   "first": "2025-12",
+   "rows": [
+    {
+     "id": "longest",
+     "name": "Longest",
+     "value": "XQAE to XQAF, 2:11 h",
+     "note": "2 later flights as long",
+     "flight": "example-logbook-07"
+    },
+    {
+     "id": "across",
+     "name": "Most wind across",
+     "value": "19 kt at XQAE, 21 Nov",
+     "flight": "example-logbook-27"
+    },
+    {
+     "id": "route",
+     "name": "Most flown",
+     "value": "XQAA and XQAB, 13 times"
+    }
+   ],
+   "touchdown": {
+    "name": "Touchdown, middle of the year",
+    "types": [
+     {
+      "type": "XTWN",
+      "figure": "1.21 G",
+      "rest": "180 ft/min, 23 landings"
+     },
+     {
+      "type": "XTRI",
+      "figure": "1.21 G",
+      "rest": "185 ft/min over 9, 10 landings"
+     },
+     {
+      "type": "XQUD",
+      "figure": "too few to say",
+      "rest": "3 landings"
+     }
+    ]
+   },
+   "last": [
+    {
+     "id": "stable",
+     "name": "Stable at 1,000 ft",
+     "value": "24 of 36"
+    },
+    {
+     "id": "before",
+     "name": "Before off blocks, all evenings",
+     "value": "22 hours",
+     "note": "over 35 of 36 flights"
+    }
+   ],
+   "how": {
+    "title": "2025",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "Counted from the flights wayPoint recorded that began in this year, in your own time zone. Air time is take-off to landing. The touchdown is the median G of the landings on a type, with the median landing rate of the same landings; types are never mixed, and under 5 landings nothing is said. Softer is not better. The time before off blocks runs from Dispatch to the aircraft moving. Method insights 1, scores draft 3.",
+     "stale": false
+    }
+   }
+  }
+ },
+ "year now": {
+  "words": {
+   "story": "Month by month",
+   "allMonths": "Show all months",
+   "marks": "Your marks",
+   "how": "How this is measured",
+   "back": "You",
+   "byMonth": "Air time by month"
+  },
+  "how": {
+   "link": "How measured",
+   "close": "Close",
+   "words": {
+    "source": "Source",
+    "age": "Age",
+    "method": "Method"
+   }
+  },
+  "year": {
+   "when": "2025, to 25 Oct",
+   "title": "18 flights, 29 hours of air time",
+   "say": "First landings with wayPoint at XQAB, XQAA, XQAC, XQAD, XQAE and XQAF.",
+   "notes": [],
+   "chart": {
+    "label": "Hours of air time by month, 2025",
+    "head": [
+     "Month",
+     "Air time"
+    ],
+    "none": "not recorded",
+    "columns": [
+     {
+      "id": "2025-01",
+      "name": "January",
+      "foot": "Jan",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-02",
+      "name": "February",
+      "foot": "Feb",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-03",
+      "name": "March",
+      "foot": "Mar",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-04",
+      "name": "April",
+      "foot": "Apr",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-05",
+      "name": "May",
+      "foot": "May",
+      "value": 2.6166666666666667,
+      "figure": "2 flights, 2:37 h air time",
+      "over": "3"
+     },
+     {
+      "id": "2025-06",
+      "name": "June",
+      "foot": "Jun",
+      "value": 6.383333333333334,
+      "figure": "4 flights, 6:23 h air time",
+      "over": "6"
+     },
+     {
+      "id": "2025-07",
+      "name": "July",
+      "foot": "Jul",
+      "value": 6.716666666666667,
+      "figure": "4 flights, 6:43 h air time",
+      "over": "7"
+     },
+     {
+      "id": "2025-08",
+      "name": "August",
+      "foot": "Aug",
+      "value": 0,
+      "figure": "no flight"
+     },
+     {
+      "id": "2025-09",
+      "name": "September",
+      "foot": "Sep",
+      "value": 6.983333333333333,
+      "figure": "4 flights, 6:59 h air time",
+      "over": "7"
+     },
+     {
+      "id": "2025-10",
+      "name": "October",
+      "foot": "Oct",
+      "value": 6.316666666666666,
+      "figure": "4 flights, 6:19 h air time",
+      "over": "6"
+     },
+     {
+      "id": "2025-11",
+      "name": "November",
+      "foot": "Nov",
+      "value": null,
+      "coming": true,
+      "figure": "still to come"
+     },
+     {
+      "id": "2025-12",
+      "name": "December",
+      "foot": "Dec",
+      "value": null,
+      "coming": true,
+      "figure": "still to come"
+     }
+    ]
+   },
+   "first": "2025-10",
+   "rows": [
+    {
+     "id": "longest",
+     "name": "Longest",
+     "value": "XQAE to XQAF, 2:11 h",
+     "note": "2 later flights as long",
+     "flight": "example-logbook-07"
+    },
+    {
+     "id": "across",
+     "name": "Most wind across",
+     "value": "14 kt at XQAB, 15 May",
+     "flight": "example-logbook-01"
+    },
+    {
+     "id": "route",
+     "name": "Most flown",
+     "value": "XQAA and XQAB, 7 times"
+    }
+   ],
+   "touchdown": {
+    "name": "Touchdown, middle of the year",
+    "types": [
+     {
+      "type": "XTWN",
+      "figure": "1.21 G",
+      "rest": "180 ft/min, 9 landings"
+     },
+     {
+      "type": "XTRI",
+      "figure": "1.21 G",
+      "rest": "185 ft/min over 8, 9 landings"
+     }
+    ]
+   },
+   "last": [
+    {
+     "id": "stable",
+     "name": "Stable at 1,000 ft",
+     "value": "12 of 18"
+    },
+    {
+     "id": "before",
+     "name": "Before off blocks, all evenings",
+     "value": "11 hours"
+    }
+   ],
+   "how": {
+    "title": "2025",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan 2026",
+     "method": "Counted from the flights wayPoint recorded that began in this year, in your own time zone. Air time is take-off to landing. The touchdown is the median G of the landings on a type, with the median landing rate of the same landings; types are never mixed, and under 5 landings nothing is said. Softer is not better. The time before off blocks runs from Dispatch to the aircraft moving. Method insights 1, scores draft 3.",
+     "stale": false
+    }
+   }
+  }
  }
 }
