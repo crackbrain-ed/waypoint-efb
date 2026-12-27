@@ -662,6 +662,7 @@ public sealed partial class FlightSession
             return;
         }
         if (flight.Status == FlightStatus.Open) MarkInterrupted(flight, saved);
+        else if (!flight.State.Stopped) ContactLost(flight, saved);
         flight.ResumeRequestedAt = null;
         _detector = StageDetector.Restore(flight.State.Detector, _stageRules);
         _recorder.Touch();
@@ -683,6 +684,7 @@ public sealed partial class FlightSession
         flight.State.Segment++;
         flight.State.SegmentCause = InterruptionCause.CoreRestart;
         _recorder.AddEvent(at, EventKind.Interrupted, 0, nameof(InterruptionCause.CoreRestart));
+        ContactLost(flight, at);
     }
 
     /// <summary>Works the figures out again from the file and what is not saved yet.</summary>
@@ -717,9 +719,10 @@ public sealed partial class FlightSession
                 if (!_connected) break;
                 // Before anything is cleared or interrupted.
                 KeepUnderWay();
+                var lost = LostSince(c.At);
                 Disconnected();
                 (_since, _simLeft) = (c.At, true);
-                Replaced(InterruptionCause.SimClosed, c.At);
+                Replaced(InterruptionCause.SimClosed, c.At, lost);
                 break;
             case SimPaused p:
                 if ((_pause != 0) == (p.Flags != 0)) { _pause = p.Flags; break; }
@@ -760,8 +763,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The sim closed, or the flight in it is no longer the one being recorded.</summary>
-    private void Replaced(InterruptionCause cause, DateTimeOffset at)
+    /// <param name="lost">Since when nothing was read, where a close has cleared what tells it.</param>
+    private void Replaced(InterruptionCause cause, DateTimeOffset at, DateTimeOffset? lost = null)
     {
+        lost ??= LostSince(at);
         // A countdown cut by an interruption is over. MSFS loading its flight interrupts nothing.
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
@@ -803,6 +808,7 @@ public sealed partial class FlightSession
         KeepFlown(flight);
         flight.State.Segment++;
         flight.State.SegmentCause = cause;
+        ContactLost(flight, lost.Value);
         // Where it stood goes with the detector, so nothing after this can be compared with it.
         flight.State.MovedUnseen = true;
         _generation++;
@@ -845,6 +851,7 @@ public sealed partial class FlightSession
             // What the file holds is not known: nothing is deleted, and the numbers go on.
             (next.NextSampleSeq, next.NextStageSeq, next.NextEventSeq) = (flight.NextSampleSeq, flight.NextStageSeq, flight.NextEventSeq);
             _recorder.Release();
+            next.Gaps = flight.Gaps;
             Hold(next, at);
             _rowsUnread = true;
         }
@@ -987,6 +994,7 @@ public sealed partial class FlightSession
             _recorder.AddEvent(last, EventKind.SilentFrom, segment);
             _recorder.AddEvent(at, EventKind.SilentTo, segment);
         }
+        ContactBack(flight, at, previous);
         // Start was pressed before there was a flight to read: its first sample says when and in what.
         if (Unflown(flight) && flight.NextSampleSeq == 0) (flight.StartedAt, flight.AircraftTitle) = (at, sample.AircraftTitle);
         if (open) flight.AircraftTitle ??= sample.AircraftTitle;
@@ -1050,6 +1058,26 @@ public sealed partial class FlightSession
         }
         // A fast replay runs far ahead of the tick, so the 5 s are also counted on the samples. A failed save waits for the tick.
         else if (!_recorder.Failed) _recorder.SaveIfDue(at);
+    }
+
+    /// <summary>Since when nothing is read: the last sample where a silence came before; else now, also where the sim was paused.</summary>
+    private DateTimeOffset LostSince(DateTimeOffset at) =>
+        _pause == 0 && _flight?.State.Detector.LastAt is { } last && at - last > _rules.NoDataAfter ? last : at;
+
+    /// <summary>Written with the flight, so a crash leaves it open in the file; the store ends it with the flight.</summary>
+    private static void ContactLost(StoredFlight flight, DateTimeOffset since) =>
+        flight.Gaps = Gaps.Lost(flight.Gaps, since, Gaps.StageAt(flight.Stages, since), flight.State.Segment);
+
+    /// <summary>A sample is recorded: what was open ends here, and a silence before it is a stretch of its own.</summary>
+    private void ContactBack(StoredFlight flight, DateTimeOffset at, DateTimeOffset? previous)
+    {
+        if (Gaps.Open(flight.Gaps) is null)
+        {
+            // A flight with nothing recorded has lost nothing.
+            if (flight.NextSampleSeq == 0 || previous is not { } last || at - last <= _rules.NoDataAfter) return;
+            ContactLost(flight, last);
+        }
+        flight.Gaps = Gaps.Back(flight.Gaps, at, _rules.NoDataAfter);
     }
 
     private void AddStage(StageChange change, DateTimeOffset noticedAt, int segment)
@@ -1159,6 +1187,9 @@ public sealed partial class FlightSession
         state.SegmentFirstAt = unsplit ? flight.StartedAt : flight.State.SegmentFirstAt;
         state.SegmentTitle = unsplit ? flight.AircraftTitle : flight.State.SegmentTitle;
         state.RecordingSince ??= flight.StartedAt;
+        // What was lost of the old flight ends with the first sample of the one held.
+        if (Gaps.Open(old.Gaps) is not null) old.Gaps = Gaps.Lost(old.Gaps, flight.StartedAt, null, first);
+        old.Gaps = [.. Gaps.Back(old.Gaps, flight.StartedAt, _rules.NoDataAfter), .. flight.Gaps.Select(g => g with { Segment = first + g.Segment })];
         // The first landing wins: a later flight that lands must not move it.
         if (state.Stopped) state.LandedSegment ??= first - 1;
         state.Stopped = flight.State.Stopped;
@@ -1265,6 +1296,7 @@ public sealed partial class FlightSession
             Status = done ? FlightStatus.Completed : FlightStatus.Open, LastSavedAt = now,
             EndedAt = done ? onStand?.At ?? onStand?.NoticedAt ?? now : null,
             InterruptedAt = null, InterruptionCause = null, ResumeRequestedAt = null,
+            Gaps = [.. flight.Gaps.Where(g => landed is null || g.Segment <= landed).Select(g => g with { Segment = 0 })],
             State = new SavedState
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
@@ -1291,6 +1323,7 @@ public sealed partial class FlightSession
         (flight.Status, flight.EndedAt, flight.LastSavedAt, flight.State) = (confirmed.Status, confirmed.EndedAt, now, confirmed.State);
         if (done) StopStarts(now);
         (flight.InterruptedAt, flight.InterruptionCause, flight.ResumeRequestedAt) = (null, null, null);
+        flight.Gaps = confirmed.Gaps;
         flight.NextEventSeq = seq;
         flight.Stages.RemoveAll(s => dropped.Contains(s.Seq));
         for (var i = 0; i < flight.Stages.Count; i++) flight.Stages[i] = flight.Stages[i] with { Segment = 0 };
@@ -1422,6 +1455,7 @@ public sealed partial class FlightSession
             InterruptedAt = cut ? kept.ReplacedAt : null,
             InterruptionCause = cut ? kept.ReplacedBy : null,
             Stages = stages,
+            Gaps = Gaps.Split(flight.Gaps, kept.Segment, kept.FirstAt, interrupted),
             NextSampleSeq = flight.NextSampleSeq,
             NextStageSeq = flight.NextStageSeq,
             NextEventSeq = flight.NextEventSeq,

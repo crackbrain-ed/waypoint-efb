@@ -853,6 +853,30 @@ public sealed partial class PlanSessionTests
         Assert.Equal((first, back, false), (one.From, one.To!.Value, one.SinceUnknown));
         Assert.True(one.FromShare > 0 && one.FromShare < one.ToShare && one.ToShare < two.FromShare && two.FromShare < 1, $"{one} {two}");
         Assert.Equal((state.Away!.GoneAt!.Value, null, null), (two.From, two.To, two.ToShare));
+        // Each is a row of the flight too, with the stage it began in.
+        Assert.Equal([(one.From, one.To, FlightStage.Cruise), (two.From, null, FlightStage.Cruise)], AwayRows(_store.LoadUnfinished()!));
+    }
+
+    private static IEnumerable<(DateTimeOffset, DateTimeOffset?, FlightStage?)> AwayRows(StoredFlight flight) =>
+        flight.Gaps.Where(g => g.Kind == GapKind.Away).Select(g => (g.From, g.To, g.Stage));
+
+    [Fact]
+    public void Risk1_a_time_away_in_a_flight_that_a_crash_ended_ends_at_the_last_sample()
+    {
+        OnTheProgramsFile();
+        Cruise();
+        Leave();
+        var gone = At(_t);
+        Second(150);
+        _session.Shutdown(At(_t));
+        Assert.Equal([(gone, null, FlightStage.Cruise)], AwayRows(_store.LoadUnfinished()!));
+        Reopen();
+        var id = _session.FlightId!;
+        Assert.Equal(CommandResult.Ok, _session.EndAsIncomplete(id, At(_t + 3600)));
+        var flight = _store.Load(id)!;
+        Assert.Equal(FlightStatus.Incomplete, flight.Status);
+        Assert.Equal([(gone, _store.LoadTrack(id)[^1].At, FlightStage.Cruise)], AwayRows(flight));
+        Assert.DoesNotContain(flight.Gaps, g => g.To is null);
     }
 
     [Fact]
@@ -877,6 +901,7 @@ public sealed partial class PlanSessionTests
         var (result, debrief) = _session.Debrief(id, At(_t));
         Assert.Equal(CommandResult.Ok, result);
         Assert.Equal(stretch, Assert.Single(debrief!.Aways));
+        Assert.Equal([(stretch.From, stretch.To, FlightStage.Cruise)], AwayRows(_store.Load(id)!));
     }
 
     [Fact]
