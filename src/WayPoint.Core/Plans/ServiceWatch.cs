@@ -14,6 +14,8 @@ public sealed class ServiceWatch
     private static readonly TimeSpan Near = TimeSpan.FromSeconds(10);
     /// <summary>The same for the loading program, which is asked every 5 seconds: its moments are that much less exact.</summary>
     private static readonly TimeSpan NearPhase = TimeSpan.FromSeconds(30);
+    /// <summary>A service that ran and of which nothing was read for longer than this may have ended, and run again, since.</summary>
+    private static readonly TimeSpan Silent = TimeSpan.FromMinutes(1);
     /// <summary>After a restart the sim and its services are the same ones when no more time than this has passed: it takes longer to close and load a sim.</summary>
     public static readonly TimeSpan SameRun = TimeSpan.FromMinutes(5);
     /// <summary>With more runs than this nothing is told of the service: its states are not to be trusted.</summary>
@@ -57,6 +59,7 @@ public sealed class ServiceWatch
     /// <returns>The same list when nothing changed.</returns>
     public IReadOnlyList<ServiceRow> Look(IReadOnlyList<ServiceRow> rows, HandlingStatus? said, DateTimeOffset at, DateTimeOffset? asOf = null)
     {
+        rows = Lose(rows, at);
         if (said is null) return rows;
         var followed = Within(_answered, at, Near);
         _answered = at;
@@ -100,6 +103,17 @@ public sealed class ServiceWatch
                 // One that was not seen to run.
                 else if (!doneBefore) rows = Begin(rows, last, service, null, end);
             }
+        }
+        return rows;
+    }
+
+    /// <summary>What ran and was not read of for too long is over without a known end. What is read of it next is as at a first look.</summary>
+    private IReadOnlyList<ServiceRow> Lose(IReadOnlyList<ServiceRow> rows, DateTimeOffset at)
+    {
+        foreach (var (service, known) in _known.Where(k => k.Value.State == HandlingState.Running && !Within(k.Value.At, at, Silent)).ToList())
+        {
+            _known.Remove(service);
+            if (rows.LastOrDefault(r => Is(r, service)) is { To: null } open) rows = Put(rows, open, open with { Final = true });
         }
         return rows;
     }

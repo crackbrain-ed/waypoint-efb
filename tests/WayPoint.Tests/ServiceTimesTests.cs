@@ -129,6 +129,29 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Equal([Row(StandService.Boarding, 1, 6), Row(StandService.Boarding, null, 76, run: 2)], Watch(For("n1 r5 d10 n40 c20 d5")));
     }
 
+    /// <summary>Empty states, no answer and no look at all.</summary>
+    [Theory]
+    [InlineData('.')]
+    [InlineData('-')]
+    [InlineData('_')]
+    public void Risk2_a_run_of_which_nothing_was_read_for_over_a_minute_has_no_known_end(char silence)
+    {
+        ServiceRow open = Row(StandService.Boarding, 1, null, true), one = Row(StandService.Boarding, 1, null);
+        // A minute of running, half an hour of silence, and it runs again, or is just done.
+        Assert.Equal([open, Row(StandService.Boarding, null, 1871, run: 2)], Watch(For($"n1 r60 {silence}1800 r10 d5")));
+        Assert.Equal([open], Watch(For($"n1 r60 {silence}1800 d5 n5")));
+        Assert.Equal([open, Row(StandService.Boarding, 1866, 1876, run: 2)], Watch(For($"n1 r60 {silence}1800 n5 r10 d5")));
+        // Read a minute ago it is the same run, a second later it is not.
+        Assert.Equal([Row(StandService.Boarding, 1, 130)], Watch(For($"n1 r60 {silence}59 r10 d5")));
+        Assert.Equal([open, Row(StandService.Boarding, null, 131, run: 2)], Watch(For($"n1 r60 {silence}60 r10 d5")));
+        // Also when wayPoint starts again in the silence and it runs a moment later.
+        if (silence == '_') return;
+        var silent = Watch(For($"n1 r60 {silence}1800"));
+        Assert.Equal([open], silent);
+        Assert.Equal([open, Row(StandService.Boarding, null, 1880, run: 2)], Watch("rrrrrrrrrrd", ServiceWatch.Ended(silent), from: 1870, asOf: 1860));
+        Assert.Equal([one], Watch(For($"n1 r60 {silence}30")));
+    }
+
     [Fact]
     public void Risk3_a_state_that_never_rests_does_not_fill_the_book_and_then_nothing_is_told_of_its_service()
     {
