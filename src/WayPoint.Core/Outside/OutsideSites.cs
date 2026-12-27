@@ -7,13 +7,16 @@ namespace WayPoint.Core.Outside;
 public sealed record OutsideSite(string? Plugin, PluginSite Limit);
 
 /// <summary>
-/// Every site wayPoint may ask, by its key, each with its own limit: those the plugins declared, and wayPoint's own two. It
+/// Every site wayPoint may ask, by its key, each with its own limit: those the plugins declared, and wayPoint's own three. It
 /// is made once, of manifests that were checked, and nothing in it changes afterwards.
 /// </summary>
 public sealed class OutsideSites
 {
     /// <summary>Which wayPoint is the latest; GitHub sends each read on to the file itself.</summary>
     public const string Latest = "WayPoint", LatestFile = "WayPointFile";
+
+    /// <summary>The list of the apps' newest versions.</summary>
+    public const string AppVersions = "AppVersions";
 
     /// <summary>In place of a key when no plugin is in use that would have a site. Nobody can declare it.</summary>
     public const string NotDeclared = "not declared";
@@ -22,6 +25,7 @@ public sealed class OutsideSites
     [
         new(null, new(Latest, "GitHub", TimeSpan.FromMinutes(1), 6, 24, "checked for a new version", "check")),
         new(null, new(LatestFile, "GitHub", TimeSpan.FromSeconds(1), 24, 96, "checked for a new version", "check")),
+        new(null, new(AppVersions, "GitHub", TimeSpan.FromMinutes(1), 2, 8, "read the list of app versions", "read")),
     ];
 
     private readonly Dictionary<string, OutsideSite> _all;
@@ -41,6 +45,8 @@ public sealed class OutsideSites
     {
         if (address is not { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true, UserInfo: "" }) return null;
         if (address == Updates.LatestFile.Address) return _all[Latest];
+        // Whole and exactly: every other address there counts as wayPoint's own update.
+        if (address == Updates.AppVersionsFile.Address) return _all[AppVersions];
         if (Updates.LatestFile.Allowed(address)) return _all[LatestFile];
         var here = _all.Values.Where(s => s.Limit.Use == SiteUse.Calls && s.Limit.Hosts.Contains(address.Host)).ToList();
         return here.Find(s => s.Limit.PathPart is { } part && address.AbsolutePath.Contains(part, StringComparison.Ordinal))
