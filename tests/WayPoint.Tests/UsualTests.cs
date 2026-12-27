@@ -201,6 +201,7 @@ public sealed class UsualTests
         Assert.All(wild.Measures, m => Assert.True(m.Outside));
         var later = Views([.. before, extreme, .. Enumerable.Repeat(extreme, 30)])[20];
         Assert.Equal(wild.Measures.Select(m => (m.Value, m.Usual, m.Outside)), later.Measures.Select(m => (m.Value, m.Usual, m.Outside)));
+        foreach (var (then, now) in wild.Measures.Zip(later.Measures)) Assert.Equal(then.Before, now.Before);
         Assert.Equal((wild.StoodOut, wild.OnType, wild.Counted), (later.StoodOut, later.OnType, later.Counted));
     }
 
