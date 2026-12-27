@@ -28,14 +28,14 @@ public sealed class AppUpdatesService : IAsyncDisposable
 
     /// <summary>Made after the session's worker, which sets what the setup calls after a change.</summary>
     /// <param name="folder">Where the answers are kept.</param>
-    /// <param name="on">The pilot's switch.</param>
     public AppUpdatesService(AppsService apps, SetupService setup, SnapshotHub hub, AppVersions list, InstalledVersions installed, Func<AppVersionWays> ways,
-        string folder, Func<bool> on, TimeProvider time, Action<string> log)
+        string folder, TimeProvider time, Action<string> log)
     {
         (_apps, _setup, _hub, _list, _installed, _log, _answers) = (apps, setup, hub, list, installed, log, new(folder, log));
-        _updates = new(setup.Programs.Known, ways, () => list.List, () => installed.All, _answers, on, time);
+        _updates = new(setup.Programs.Known, ways, () => list.List, () => installed.All, _answers, () => setup.TellsVersions, time);
         _day = _updates.Today;
         apps.Updates = this;
+        setup.VersionList = () => list.List is { } kept ? (kept.Made, kept.TooOld(_updates.Today)) : null;
         list.Changed += Look;
         installed.Changed += Look;
         setup.Changed += Look;
@@ -47,6 +47,11 @@ public sealed class AppUpdatesService : IAsyncDisposable
             Look();
         }, null, AppVersions.Again, AppVersions.Again);
     }
+
+    /// <summary>The list and its looks: none during a flight, and none while the pilot's switch in Settings is off.</summary>
+    /// <param name="folder">Where the list is kept.</param>
+    public static AppVersions ListOf(IAppVersionsSource? source, SetupService setup, SnapshotHub hub, string folder, TimeProvider time, Action<string> log) =>
+        new(source, Path.Combine(folder, AppVersionsFile.FileName), () => hub.Latest.Flight is not null, () => setup.TellsVersions, time, log);
 
     /// <summary>What the row of this app says; null while there is nothing to say.</summary>
     public AppVersionSaid? Of(string id) => _updates.Of(id, quiet: _hub.Latest.Flight is not null);
