@@ -26,7 +26,7 @@ public sealed class KeptPlansTests : IDisposable
     public KeptPlansTests()
     {
         _store = FlightStore.Open(_folder.Db);
-        _plugins = TestPlugin.Started([_planner]).Registry;
+        _plugins = TestPlugin.Started([_planner], clock: _clock).Registry;
     }
 
     public void Dispose()
@@ -249,6 +249,8 @@ public sealed class KeptPlansTests : IDisposable
         var looked = _planner.Looked;
         var page = host.Http.GetAsync("/api/flights/old/debrief");
         while (_planner.Looked == looked && !page.IsCompleted) await Task.Delay(1);
+        // Its time is the test's: on the PC's own clock a busy PC uses it up.
+        Assert.True(SpinWait.SpinUntil(() => _clock.TimersCreated > 0, TimeSpan.FromSeconds(10)));
         // The session's thread is free, for the samples as for this.
         for (var i = 0; i < 20; i++) await host.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(2));
         Assert.False(page.IsCompleted, page.IsCompleted ? await (await page).Content.ReadAsStringAsync() : "");
@@ -356,7 +358,7 @@ public sealed class KeptPlansTests : IDisposable
     public void A_planner_that_failed_holds_no_other_planners_plans_back(bool behind)
     {
         var other = new KeepingPlanner("other");
-        var kept = new KeptPlans(PluginPlans.Of(TestPlugin.Started([_planner, other]).Registry), _clock);
+        var kept = new KeptPlans(PluginPlans.Of(TestPlugin.Started([_planner, other], clock: _clock).Registry), _clock);
         if (behind) kept.Behind(() => { });
         var plan = Plans.Text("matching.json");
         KeptPlan Look(string flight, string by)

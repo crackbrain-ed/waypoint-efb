@@ -26,6 +26,9 @@ internal static class Registries
     /// <summary>The ways to fly wayPoint ships.</summary>
     public static ScenarioTable Ways { get; } = WayPoint.App.Services.Ways;
 
+    // For plugins with nothing to wait for: a busy PC uses up none of the time they are given.
+    public static TimeProvider Standing { get; } = new ManualClock();
+
     public static WayPoint.Core.Plugins.PluginRegistry Start(IEnumerable<Func<WayPoint.Core.Plugins.Contracts.IPlugin>> builtIn, Action<string> log,
         Func<WayPoint.Core.Plugins.Contracts.PluginManifest, Type, WayPoint.Core.Plugins.Contracts.IHostService?>? services = null,
         WayPoint.Core.Plugins.PluginLimits? limits = null, TimeProvider? clock = null, ScenarioTable? scenarios = null) =>
@@ -66,7 +69,7 @@ internal static class Support
 
     /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
     public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null, WayPoint.Core.Plugins.PluginOutside? outside = null, Func<WayPoint.Core.Plugins.Contracts.PluginManifest, WayPoint.Core.Plugins.IProgramLog?>? logs = null, Guests? guests = null, Action<string>? log = null) =>
-        Registries.Start([.. WayPoint.Plugins.BuiltIn.All, .. guests?.Plugins ?? []], log ?? (_ => { }), loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null, logs: logs), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) }, scenarios: guests?.Ways);
+        Registries.Start([.. WayPoint.Plugins.BuiltIn.All, .. guests?.Plugins ?? []], log ?? (_ => { }), loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null, logs: logs), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) }, clock: loopback is null ? Registries.Standing : null, scenarios: guests?.Ways);
 
     /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
     public static SimSample Own(this SimSample sample, string key, int? value)
