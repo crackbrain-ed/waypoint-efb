@@ -503,6 +503,33 @@ public class ToldAndMetTests
         Assert.InRange(passed, 20, 180);
     }
 
+    /// <summary>The minutes of a flight have the plan's wind, the rough air and what was told of it from here, and by no rule of their own.</summary>
+    [Fact]
+    public void The_minutes_of_a_flight_have_the_wind_and_the_rough_air_that_are_found_here()
+    {
+        var at = 0;
+        var flown = Fly(s => { at = s.T; Peak(s, 1.352, 10); });
+        MomentsView Of(BriefingRecord? briefing, PlanSummary plan) => FlightMoments.Of(Books.Row(0), flown.Flight, plan, false, briefing, flown.Rows, flown.Events);
+        // On the way over AAA the wind was told from behind, over BBB from ahead. The one that is nearer counts, and none beyond 25 miles.
+        var plan = PlanOf(flown, Fix("AAA", 300), Fix("BBB", 900, from: 90, kt: 20));
+        var calm = Of(Briefing, plan);
+        Assert.Equal([null, 30, 30, -20, -20, null], new[] { 0, 5, 9, 11, 23, 24 }.Select(m => calm.Rows[m].Plan));
+        Assert.Equal((At(0), 20d, 0d), (calm.From, calm.Rows[9].Along, calm.Rows[9].Across));
+
+        double Minute(int second) => Math.Round(second / 60d, 1, MidpointRounding.AwayFromZero);
+        RoughMoments Rough(BriefingRecord? briefing) => Of(briefing, PlanOf(flown)).Rough;
+        var none = Rough(Briefing);
+        Assert.Equal(new RoughMet(Minute(at), Minute(at + 9), 1.35, new(0, null)), Assert.Single(none.Met));
+        Assert.Equal((null, 0d, 1d), (none.Stretch, none.Told.Value, none.Came.Value));
+        var told = Rough(Stretch(at - 60, at + 60));
+        Assert.Equal((new MinuteSpan(Minute(at - 60), Minute(at + 60)), 1d, 1d), (told.Stretch, told.Came.Value, told.Met[0].Told.Value));
+        // Rough elsewhere than told, or with nothing kept or read of what was told: nobody says that it was not told.
+        foreach (var (briefing, reason) in new (BriefingRecord?, string)[] { (Stretch(at + 200, at + 300), "notKept"), (null, "notKept"), (new() { AtLanding = new(At(0), true, false) }, "notRead") })
+            Assert.Equal(new ToldSide(null, reason), Rough(briefing).Met[0].Told);
+        var sent = Of(Stretch(at - 60, at + 60), plan);
+        StageSnapshotTests.Matches("insights-pages", "moments-rough", System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(sent with { Rows = [.. sent.Rows.Skip(9).Take(2)] }, WayPoint.Core.Session.Snapshot.Json))!);
+    }
+
     [Fact]
     public void A_side_that_is_missing_stays_missing()
     {

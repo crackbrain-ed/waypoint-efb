@@ -1,16 +1,42 @@
 {
  "words": {
   "list": "Airports",
+  "newest": "Newest places",
+  "noPlace": "Your first landing at an airport puts a stamp here.",
   "routes": "Routes flown most",
   "all": "Show all",
   "back": "Airports",
   "taxi": "Taxi times here",
+  "runway": "On the runway",
+  "openFlight": "Open this flight",
+  "landings": "Your landings here",
   "noRoute": "No flight has both of its airports recorded.",
   "fewTaxi": "A chart starts with two visits whose taxi times can be told."
  },
  "few": {
-  "airports": 6,
-  "routes": 5
+  "airports": 8,
+  "routes": 6,
+  "landings": 6
+ },
+ "tables": {
+  "routes": {
+   "head": [
+    "Route",
+    "Flights",
+    "Block time",
+    "Against the plan"
+   ],
+   "least": 620
+  },
+  "landings": {
+   "head": [
+    "Day",
+    "Runway",
+    "Wind across",
+    "Touchdown"
+   ],
+   "least": 560
+  }
  },
  "start": "Start a flight",
  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
@@ -18,9 +44,9 @@
   "full": {
    "tab": {
     "top": {
-     "title": "7 airports in 4 countries",
-     "say": "XTWA is new. XEXA is home, with 8 visits.",
-     "note": "2 more airports only filed, imported from VATSIM"
+     "title": "7 airports, 7 routes",
+     "say": "Home is XEXA, with 8 of 20 landings.",
+     "note": "XTWA is new. 2 more airports only filed, imported from VATSIM."
     },
     "map": {
      "title": "Where you have flown",
@@ -46,7 +72,7 @@
         "lon": 23.4,
         "visits": 8,
         "name": "Exampleton",
-        "figure": "8 visits"
+        "figure": "8 landings"
        },
        {
         "code": "XEXB",
@@ -54,7 +80,7 @@
         "lon": 7.1,
         "visits": 5,
         "name": "Sampleville",
-        "figure": "5 visits"
+        "figure": "5 landings"
        },
        {
         "code": "XEXC",
@@ -62,7 +88,7 @@
         "lon": 8.6,
         "visits": 3,
         "name": "Testford upon Example",
-        "figure": "3 visits"
+        "figure": "3 landings"
        },
        {
         "code": "XEXD",
@@ -70,7 +96,7 @@
         "lon": -22.6,
         "visits": 1,
         "name": "Demo Bay",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XEXE",
@@ -78,7 +104,7 @@
         "lon": 55.4,
         "visits": 1,
         "name": "Mockham",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XTWB",
@@ -86,7 +112,7 @@
         "lon": -4.5,
         "visits": 1,
         "name": "Placeholder",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XTWA",
@@ -94,7 +120,7 @@
         "lon": 11.1,
         "visits": 1,
         "name": "Trialby",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XEXF",
@@ -189,7 +215,7 @@
       {
        "code": "XEXA",
        "name": "Exampleton",
-       "visits": "8 visits",
+       "visits": "8 landings",
        "flights": "16 flights",
        "filed": "3 sessions filed, imported from VATSIM",
        "landing": {
@@ -198,12 +224,12 @@
         "under": "good, 174 ft/min"
        },
        "opens": "Open XEXA",
-       "said": "XEXA, home: 8 visits, 8 flights with XEXB, 4 flights with XEXC, 2 flights with XEXE, 1 flight with XTWA."
+       "said": "XEXA, home: 8 landings, 8 flights with XEXB, 4 flights with XEXC, 2 flights with XEXE, 1 flight with XTWA."
       },
       {
        "code": "XEXB",
        "name": "Sampleville",
-       "visits": "5 visits",
+       "visits": "5 landings",
        "flights": "10 flights",
        "filed": null,
        "landing": {
@@ -212,12 +238,12 @@
         "under": "good, 170 ft/min"
        },
        "opens": "Open XEXB",
-       "said": "XEXB: 5 visits, 8 flights with XEXA, 2 flights with XEXD."
+       "said": "XEXB: 5 landings, 8 flights with XEXA, 2 flights with XEXD."
       },
       {
        "code": "XEXC",
        "name": "Testford upon Example",
-       "visits": "3 visits",
+       "visits": "3 landings",
        "flights": "6 flights",
        "filed": null,
        "landing": {
@@ -226,12 +252,12 @@
         "under": "soft, 140 ft/min"
        },
        "opens": "Open XEXC",
-       "said": "XEXC: 3 visits, 4 flights with XEXA, 2 flights with XTWB."
+       "said": "XEXC: 3 landings, 4 flights with XEXA, 2 flights with XTWB."
       },
       {
        "code": "XEXD",
        "name": "Demo Bay",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": "1 session filed, imported from VATSIM",
        "landing": {
@@ -240,12 +266,12 @@
         "under": "good, 193 ft/min"
        },
        "opens": "Open XEXD",
-       "said": "XEXD: 1 visit, 2 flights with XEXB."
+       "said": "XEXD: 1 landing, 2 flights with XEXB."
       },
       {
        "code": "XEXE",
        "name": "Mockham",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -254,12 +280,12 @@
         "under": "good, 228 ft/min"
        },
        "opens": "Open XEXE",
-       "said": "XEXE: 1 visit, 2 flights with XEXA."
+       "said": "XEXE: 1 landing, 2 flights with XEXA."
       },
       {
        "code": "XTWB",
        "name": "Placeholder",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -268,12 +294,12 @@
         "under": "good, 157 ft/min"
        },
        "opens": "Open XTWB",
-       "said": "XTWB: 1 visit, 2 flights with XEXC."
+       "said": "XTWB: 1 landing, 2 flights with XEXC."
       },
       {
        "code": "XTWA",
        "name": "Trialby",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "1 flight",
        "filed": null,
        "landing": {
@@ -282,7 +308,7 @@
         "under": "good, 230 ft/min"
        },
        "opens": "Open XTWA",
-       "said": "XTWA: 1 visit, 1 flight with XEXA."
+       "said": "XTWA: 1 landing, 1 flight with XEXA."
       },
       {
        "code": "XEXF",
@@ -311,88 +337,155 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Through 9 Jan",
-       "method": "A visit is a landing there, a flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
+    },
+    "places": {
+     "sub": "7 airports in 4 countries.",
+     "rows": [
+      {
+       "code": "XTWA",
+       "text": "Trialby, first on 4 Jan",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XTWB",
+       "text": "Placeholder, first on 18 Oct 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXD",
+       "text": "Demo Bay, first on 30 Aug 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXA",
+       "text": "Home, 8 landings",
+       "drawing": "airfield"
+      }
+     ]
     },
     "routes": {
      "rows": [
       {
        "id": "XEXA XEXB",
-       "route": "XEXA to XEXB",
-       "names": "Exampleton to Sampleville",
-       "flights": "8 flights",
-       "block": "1 h 18 min",
-       "recorded": true,
-       "under": [
-        "6 min over plan"
+       "name": "XEXA to XEXB",
+       "under": "Exampleton to Sampleville",
+       "cells": [
+        {
+         "text": "8"
+        },
+        {
+         "text": "1 h 18 min",
+         "strong": true
+        },
+        {
+         "text": "6 min over plan"
+        }
        ]
       },
       {
        "id": "XEXA XEXC",
-       "route": "XEXA to XEXC",
-       "names": "Exampleton to Testford upon Example",
-       "flights": "4 flights",
-       "block": "1 h 15 min",
-       "recorded": true,
-       "under": [
-        "2 min over plan"
+       "name": "XEXA to XEXC",
+       "under": "Exampleton to Testford upon Example",
+       "cells": [
+        {
+         "text": "4"
+        },
+        {
+         "text": "1 h 15 min",
+         "strong": true
+        },
+        {
+         "text": "2 min over plan"
+        }
        ]
       },
       {
        "id": "XEXA XEXE",
-       "route": "XEXA to XEXE",
-       "names": "Exampleton to Mockham",
-       "flights": "2 flights",
-       "block": "1 h 15 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXA to XEXE",
+       "under": "Exampleton to Mockham",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 15 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       },
       {
        "id": "XEXB XEXD",
-       "route": "XEXB to XEXD",
-       "names": "Sampleville to Demo Bay",
-       "flights": "2 flights",
-       "block": "1 h 15 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXB to XEXD",
+       "under": "Sampleville to Demo Bay",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 15 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       },
       {
        "id": "XEXC XTWB",
-       "route": "XEXC to XTWB",
-       "names": "Testford upon Example to Placeholder",
-       "flights": "2 flights",
-       "block": "1 h 14 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXC to XTWB",
+       "under": "Testford upon Example to Placeholder",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 14 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       },
       {
        "id": "XEXA XEXA",
-       "route": "XEXA, local",
-       "names": "Exampleton",
-       "flights": "1 flight",
-       "block": "1 h 10 min",
-       "recorded": true,
-       "under": [
-        "1 min under plan"
+       "name": "XEXA, local",
+       "under": "Exampleton",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 10 min",
+         "strong": true
+        },
+        {
+         "text": "1 min under plan"
+        }
        ]
       },
       {
        "id": "XEXA XTWA",
-       "route": "XEXA to XTWA",
-       "names": "Exampleton to Trialby",
-       "flights": "1 flight",
-       "block": "1 h 10 min",
-       "recorded": true,
-       "under": [
-        "1 min under plan"
+       "name": "XEXA to XTWA",
+       "under": "Exampleton to Trialby",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 10 min",
+         "strong": true
+        },
+        {
+         "text": "1 min under plan"
+        }
        ]
       }
      ],
@@ -402,7 +495,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. Method insights 1, scores draft 3.",
+       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -413,8 +506,8 @@
   "a place not known": {
    "tab": {
     "top": {
-     "title": "3 airports",
-     "say": "XEXA is home, with 2 visits.",
+     "title": "3 airports, 3 routes",
+     "say": "Home is XEXA, with 2 of 4 landings.",
      "note": null
     },
     "map": {
@@ -441,14 +534,14 @@
         "lon": 23.4,
         "visits": 2,
         "name": "Exampleton",
-        "figure": "2 visits"
+        "figure": "2 landings"
        },
        {
         "code": "XEXF",
         "lat": null,
         "lon": null,
         "visits": 1,
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XEXB",
@@ -456,7 +549,7 @@
         "lon": 7.1,
         "visits": 1,
         "name": "Sampleville",
-        "figure": "1 visit"
+        "figure": "1 landing"
        }
       ],
       "routes": [
@@ -498,7 +591,7 @@
       {
        "code": "XEXA",
        "name": "Exampleton",
-       "visits": "2 visits",
+       "visits": "2 landings",
        "flights": "4 flights",
        "filed": null,
        "landing": {
@@ -507,12 +600,12 @@
         "under": "good, 300 ft/min"
        },
        "opens": "Open XEXA",
-       "said": "XEXA, home: 2 visits, 2 flights with XEXF, 1 flight with XEXB."
+       "said": "XEXA, home: 2 landings, 2 flights with XEXF, 1 flight with XEXB."
       },
       {
        "code": "XEXF",
        "name": null,
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -521,12 +614,12 @@
         "under": "good, 150 ft/min"
        },
        "opens": "Open XEXF",
-       "said": "XEXF: 1 visit, 2 flights with XEXA. It has no known position, so it is not on the globe."
+       "said": "XEXF: 1 landing, 2 flights with XEXA. It has no known position, so it is not on the globe."
       },
       {
        "code": "XEXB",
        "name": "Sampleville",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "1 flight",
        "filed": null,
        "landing": {
@@ -535,7 +628,7 @@
         "under": "good, 210 ft/min"
        },
        "opens": "Open XEXB",
-       "said": "XEXB: 1 visit, 1 flight with XEXA."
+       "said": "XEXB: 1 landing, 1 flight with XEXA."
       }
      ],
      "none": null,
@@ -544,44 +637,82 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A visit is a landing there, a flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
+    },
+    "places": {
+     "sub": "3 airports.",
+     "rows": [
+      {
+       "code": "XEXF",
+       "text": "First on 1 Dec 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXB",
+       "text": "Sampleville, first on 3 Oct 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXA",
+       "text": "Home, 2 landings",
+       "drawing": "airfield"
+      }
+     ]
     },
     "routes": {
      "rows": [
       {
        "id": "XEXA XEXF",
-       "route": "XEXA to XEXF",
-       "names": "Exampleton to XEXF",
-       "flights": "2 flights",
-       "block": "1 h 16 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXA to XEXF",
+       "under": "Exampleton to XEXF",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 16 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       },
       {
        "id": "XEXA XEXA",
-       "route": "XEXA, local",
-       "names": "Exampleton",
-       "flights": "1 flight",
-       "block": "1 h 10 min",
-       "recorded": true,
-       "under": [
-        "1 min under plan"
+       "name": "XEXA, local",
+       "under": "Exampleton",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 10 min",
+         "strong": true
+        },
+        {
+         "text": "1 min under plan"
+        }
        ]
       },
       {
        "id": "XEXA XEXB",
-       "route": "XEXA to XEXB",
-       "names": "Exampleton to Sampleville",
-       "flights": "1 flight",
-       "block": "1 h 11 min",
-       "recorded": true,
-       "under": [
-        "1 min under plan"
+       "name": "XEXA to XEXB",
+       "under": "Exampleton to Sampleville",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 11 min",
+         "strong": true
+        },
+        {
+         "text": "1 min under plan"
+        }
        ]
       }
      ],
@@ -591,7 +722,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. Method insights 1, scores draft 3.",
+       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -602,9 +733,9 @@
   "without G": {
    "tab": {
     "top": {
-     "title": "7 airports in 4 countries",
-     "say": "XTWA is new. XEXA is home, with 8 visits.",
-     "note": null
+     "title": "7 airports, 7 routes",
+     "say": "Home is XEXA, with 8 of 20 landings.",
+     "note": "XTWA is new."
     },
     "map": {
      "title": "Where you have flown",
@@ -630,7 +761,7 @@
         "lon": 23.4,
         "visits": 8,
         "name": "Exampleton",
-        "figure": "8 visits"
+        "figure": "8 landings"
        },
        {
         "code": "XEXB",
@@ -638,7 +769,7 @@
         "lon": 7.1,
         "visits": 5,
         "name": "Sampleville",
-        "figure": "5 visits"
+        "figure": "5 landings"
        },
        {
         "code": "XEXC",
@@ -646,7 +777,7 @@
         "lon": 8.6,
         "visits": 3,
         "name": "Testford upon Example",
-        "figure": "3 visits"
+        "figure": "3 landings"
        },
        {
         "code": "XEXD",
@@ -654,7 +785,7 @@
         "lon": -22.6,
         "visits": 1,
         "name": "Demo Bay",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XEXE",
@@ -662,7 +793,7 @@
         "lon": 55.4,
         "visits": 1,
         "name": "Mockham",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XTWB",
@@ -670,7 +801,7 @@
         "lon": -4.5,
         "visits": 1,
         "name": "Placeholder",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XTWA",
@@ -678,7 +809,7 @@
         "lon": 11.1,
         "visits": 1,
         "name": "Trialby",
-        "figure": "1 visit"
+        "figure": "1 landing"
        }
       ],
       "routes": [
@@ -744,7 +875,7 @@
       {
        "code": "XEXA",
        "name": "Exampleton",
-       "visits": "8 visits",
+       "visits": "8 landings",
        "flights": "16 flights",
        "filed": null,
        "landing": {
@@ -753,12 +884,12 @@
         "under": "in your band"
        },
        "opens": "Open XEXA",
-       "said": "XEXA, home: 8 visits, 8 flights with XEXB, 4 flights with XEXC, 2 flights with XEXE, 1 flight with XTWA."
+       "said": "XEXA, home: 8 landings, 8 flights with XEXB, 4 flights with XEXC, 2 flights with XEXE, 1 flight with XTWA."
       },
       {
        "code": "XEXB",
        "name": "Sampleville",
-       "visits": "5 visits",
+       "visits": "5 landings",
        "flights": "10 flights",
        "filed": null,
        "landing": {
@@ -767,12 +898,12 @@
         "under": "in your band"
        },
        "opens": "Open XEXB",
-       "said": "XEXB: 5 visits, 8 flights with XEXA, 2 flights with XEXD."
+       "said": "XEXB: 5 landings, 8 flights with XEXA, 2 flights with XEXD."
       },
       {
        "code": "XEXC",
        "name": "Testford upon Example",
-       "visits": "3 visits",
+       "visits": "3 landings",
        "flights": "6 flights",
        "filed": null,
        "landing": {
@@ -781,12 +912,12 @@
         "under": "in your band"
        },
        "opens": "Open XEXC",
-       "said": "XEXC: 3 visits, 4 flights with XEXA, 2 flights with XTWB."
+       "said": "XEXC: 3 landings, 4 flights with XEXA, 2 flights with XTWB."
       },
       {
        "code": "XEXD",
        "name": "Demo Bay",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -795,12 +926,12 @@
         "under": "in your band"
        },
        "opens": "Open XEXD",
-       "said": "XEXD: 1 visit, 2 flights with XEXB."
+       "said": "XEXD: 1 landing, 2 flights with XEXB."
       },
       {
        "code": "XEXE",
        "name": "Mockham",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -809,12 +940,12 @@
         "under": ""
        },
        "opens": "Open XEXE",
-       "said": "XEXE: 1 visit, 2 flights with XEXA."
+       "said": "XEXE: 1 landing, 2 flights with XEXA."
       },
       {
        "code": "XTWB",
        "name": "Placeholder",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -823,12 +954,12 @@
         "under": "in your band"
        },
        "opens": "Open XTWB",
-       "said": "XTWB: 1 visit, 2 flights with XEXC."
+       "said": "XTWB: 1 landing, 2 flights with XEXC."
       },
       {
        "code": "XTWA",
        "name": "Trialby",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "1 flight",
        "filed": null,
        "landing": {
@@ -837,7 +968,7 @@
         "under": "in your band"
        },
        "opens": "Open XTWA",
-       "said": "XTWA: 1 visit, 1 flight with XEXA."
+       "said": "XTWA: 1 landing, 1 flight with XEXA."
       }
      ],
      "none": null,
@@ -846,88 +977,155 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A visit is a landing there, a flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
+    },
+    "places": {
+     "sub": "7 airports in 4 countries.",
+     "rows": [
+      {
+       "code": "XTWA",
+       "text": "Trialby, first on 4 Jan",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XTWB",
+       "text": "Placeholder, first on 18 Oct 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXD",
+       "text": "Demo Bay, first on 30 Aug 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXA",
+       "text": "Home, 8 landings",
+       "drawing": "airfield"
+      }
+     ]
     },
     "routes": {
      "rows": [
       {
        "id": "XEXA XEXB",
-       "route": "XEXA to XEXB",
-       "names": "Exampleton to Sampleville",
-       "flights": "8 flights",
-       "block": "1 h 18 min",
-       "recorded": true,
-       "under": [
-        "6 min over plan"
+       "name": "XEXA to XEXB",
+       "under": "Exampleton to Sampleville",
+       "cells": [
+        {
+         "text": "8"
+        },
+        {
+         "text": "1 h 18 min",
+         "strong": true
+        },
+        {
+         "text": "6 min over plan"
+        }
        ]
       },
       {
        "id": "XEXA XEXC",
-       "route": "XEXA to XEXC",
-       "names": "Exampleton to Testford upon Example",
-       "flights": "4 flights",
-       "block": "1 h 15 min",
-       "recorded": true,
-       "under": [
-        "2 min over plan"
+       "name": "XEXA to XEXC",
+       "under": "Exampleton to Testford upon Example",
+       "cells": [
+        {
+         "text": "4"
+        },
+        {
+         "text": "1 h 15 min",
+         "strong": true
+        },
+        {
+         "text": "2 min over plan"
+        }
        ]
       },
       {
        "id": "XEXA XEXE",
-       "route": "XEXA to XEXE",
-       "names": "Exampleton to Mockham",
-       "flights": "2 flights",
-       "block": "1 h 15 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXA to XEXE",
+       "under": "Exampleton to Mockham",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 15 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       },
       {
        "id": "XEXB XEXD",
-       "route": "XEXB to XEXD",
-       "names": "Sampleville to Demo Bay",
-       "flights": "2 flights",
-       "block": "1 h 15 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXB to XEXD",
+       "under": "Sampleville to Demo Bay",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 15 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       },
       {
        "id": "XEXC XTWB",
-       "route": "XEXC to XTWB",
-       "names": "Testford upon Example to Placeholder",
-       "flights": "2 flights",
-       "block": "1 h 14 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXC to XTWB",
+       "under": "Testford upon Example to Placeholder",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 14 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       },
       {
        "id": "XEXA XEXA",
-       "route": "XEXA, local",
-       "names": "Exampleton",
-       "flights": "1 flight",
-       "block": "1 h 10 min",
-       "recorded": true,
-       "under": [
-        "1 min under plan"
+       "name": "XEXA, local",
+       "under": "Exampleton",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 10 min",
+         "strong": true
+        },
+        {
+         "text": "1 min under plan"
+        }
        ]
       },
       {
        "id": "XEXA XTWA",
-       "route": "XEXA to XTWA",
-       "names": "Exampleton to Trialby",
-       "flights": "1 flight",
-       "block": "1 h 10 min",
-       "recorded": true,
-       "under": [
-        "1 min under plan"
+       "name": "XEXA to XTWA",
+       "under": "Exampleton to Trialby",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 10 min",
+         "strong": true
+        },
+        {
+         "text": "1 min under plan"
+        }
        ]
       }
      ],
@@ -937,7 +1135,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. Method insights 1, scores draft 3.",
+       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -948,9 +1146,9 @@
   "one flight": {
    "tab": {
     "top": {
-     "title": "2 airports in 2 countries",
-     "say": "XTWA is new. XEXA is home.",
-     "note": null
+     "title": "2 airports, 1 route",
+     "say": "Home is XEXA.",
+     "note": "XTWA is new."
     },
     "map": {
      "title": "Where you have flown",
@@ -976,7 +1174,7 @@
         "lon": 23.4,
         "visits": 0,
         "name": "Exampleton",
-        "figure": "0 visits"
+        "figure": "0 landings"
        },
        {
         "code": "XTWA",
@@ -984,7 +1182,7 @@
         "lon": 11.1,
         "visits": 1,
         "name": "Trialby",
-        "figure": "1 visit"
+        "figure": "1 landing"
        }
       ],
       "routes": [
@@ -1014,17 +1212,17 @@
       {
        "code": "XEXA",
        "name": "Exampleton",
-       "visits": "0 visits",
+       "visits": "0 landings",
        "flights": "1 flight",
        "filed": null,
        "landing": null,
        "opens": "Open XEXA",
-       "said": "XEXA, home: 0 visits, 1 flight with XTWA."
+       "said": "XEXA, home: 0 landings, 1 flight with XTWA."
       },
       {
        "code": "XTWA",
        "name": "Trialby",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "1 flight",
        "filed": null,
        "landing": {
@@ -1033,7 +1231,7 @@
         "under": "good, 230 ft/min"
        },
        "opens": "Open XTWA",
-       "said": "XTWA: 1 visit, 1 flight with XEXA."
+       "said": "XTWA: 1 landing, 1 flight with XEXA."
       }
      ],
      "none": null,
@@ -1042,22 +1240,38 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A visit is a landing there, a flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
+    },
+    "places": {
+     "sub": "2 airports in 2 countries.",
+     "rows": [
+      {
+       "code": "XTWA",
+       "text": "Trialby, first on 4 Jan",
+       "drawing": "airfield"
+      }
+     ]
     },
     "routes": {
      "rows": [
       {
        "id": "XEXA XTWA",
-       "route": "XEXA to XTWA",
-       "names": "Exampleton to Trialby",
-       "flights": "1 flight",
-       "block": "1 h 10 min",
-       "recorded": true,
-       "under": [
-        "1 min under plan"
+       "name": "XEXA to XTWA",
+       "under": "Exampleton to Trialby",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 10 min",
+         "strong": true
+        },
+        {
+         "text": "1 min under plan"
+        }
        ]
       }
      ],
@@ -1067,7 +1281,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. Method insights 1, scores draft 3.",
+       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1078,8 +1292,8 @@
   "around the world": {
    "tab": {
     "top": {
-     "title": "4 airports in 3 countries",
-     "say": "XEXA is home, with 3 visits.",
+     "title": "4 airports, 2 routes",
+     "say": "Home is XEXA, with 3 of 7 landings.",
      "note": null
     },
     "map": {
@@ -1106,7 +1320,7 @@
         "lon": 23.4,
         "visits": 3,
         "name": "Exampleton",
-        "figure": "3 visits"
+        "figure": "3 landings"
        },
        {
         "code": "XEXB",
@@ -1114,7 +1328,7 @@
         "lon": 7.1,
         "visits": 2,
         "name": "Sampleville",
-        "figure": "2 visits"
+        "figure": "2 landings"
        },
        {
         "code": "XEXC",
@@ -1122,7 +1336,7 @@
         "lon": 8.6,
         "visits": 1,
         "name": "Testford upon Example",
-        "figure": "1 visit"
+        "figure": "1 landing"
        },
        {
         "code": "XEXD",
@@ -1130,7 +1344,7 @@
         "lon": 174,
         "visits": 1,
         "name": "Demo Bay",
-        "figure": "1 visit"
+        "figure": "1 landing"
        }
       ],
       "routes": [
@@ -1166,7 +1380,7 @@
       {
        "code": "XEXA",
        "name": "Exampleton",
-       "visits": "3 visits",
+       "visits": "3 landings",
        "flights": "6 flights",
        "filed": null,
        "landing": {
@@ -1175,12 +1389,12 @@
         "under": "good, 211 ft/min"
        },
        "opens": "Open XEXA",
-       "said": "XEXA, home: 3 visits, 4 flights with XEXB, 2 flights with XEXC."
+       "said": "XEXA, home: 3 landings, 4 flights with XEXB, 2 flights with XEXC."
       },
       {
        "code": "XEXB",
        "name": "Sampleville",
-       "visits": "2 visits",
+       "visits": "2 landings",
        "flights": "4 flights",
        "filed": null,
        "landing": {
@@ -1189,12 +1403,12 @@
         "under": "good, 165 ft/min"
        },
        "opens": "Open XEXB",
-       "said": "XEXB: 2 visits, 4 flights with XEXA."
+       "said": "XEXB: 2 landings, 4 flights with XEXA."
       },
       {
        "code": "XEXC",
        "name": "Testford upon Example",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -1203,12 +1417,12 @@
         "under": "soft, 110 ft/min"
        },
        "opens": "Open XEXC",
-       "said": "XEXC: 1 visit, 2 flights with XEXA."
+       "said": "XEXC: 1 landing, 2 flights with XEXA."
       },
       {
        "code": "XEXD",
        "name": "Demo Bay",
-       "visits": "1 visit",
+       "visits": "1 landing",
        "flights": "2 flights",
        "filed": null,
        "landing": {
@@ -1217,7 +1431,7 @@
         "under": "soft, 110 ft/min"
        },
        "opens": "Open XEXD",
-       "said": "XEXD: 1 visit."
+       "said": "XEXD: 1 landing."
       }
      ],
      "none": null,
@@ -1226,33 +1440,70 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A visit is a landing there, a flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
+    },
+    "places": {
+     "sub": "4 airports in 3 countries.",
+     "rows": [
+      {
+       "code": "XEXC",
+       "text": "Testford upon Example, first on 20 Apr 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXD",
+       "text": "Demo Bay, first on 20 Apr 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXB",
+       "text": "Sampleville, first on 12 Mar 2025",
+       "drawing": "airfield"
+      },
+      {
+       "code": "XEXA",
+       "text": "Home, 3 landings",
+       "drawing": "airfield"
+      }
+     ]
     },
     "routes": {
      "rows": [
       {
        "id": "XEXA XEXB",
-       "route": "XEXA to XEXB",
-       "names": "Exampleton to Sampleville",
-       "flights": "4 flights",
-       "block": "1 h 14 min",
-       "recorded": true,
-       "under": [
-        "2 min over plan"
+       "name": "XEXA to XEXB",
+       "under": "Exampleton to Sampleville",
+       "cells": [
+        {
+         "text": "4"
+        },
+        {
+         "text": "1 h 14 min",
+         "strong": true
+        },
+        {
+         "text": "2 min over plan"
+        }
        ]
       },
       {
        "id": "XEXA XEXC",
-       "route": "XEXA to XEXC",
-       "names": "Exampleton to Testford upon Example",
-       "flights": "2 flights",
-       "block": "1 h 13 min",
-       "recorded": true,
-       "under": [
-        "as planned"
+       "name": "XEXA to XEXC",
+       "under": "Exampleton to Testford upon Example",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "1 h 13 min",
+         "strong": true
+        },
+        {
+         "text": "as planned"
+        }
        ]
       }
      ],
@@ -1262,7 +1513,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. Method insights 1, scores draft 3.",
+       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1275,7 +1526,7 @@
     "top": {
      "title": "Where you have filed",
      "say": "No recorded visit yet.",
-     "note": "5 airports only filed, imported from VATSIM"
+     "note": "5 airports only filed, imported from VATSIM."
     },
     "map": {
      "title": "On the globe",
@@ -1435,11 +1686,12 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
-       "method": "A visit is a landing there, a flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
     },
+    "places": null,
     "routes": null
    },
    "begin": true
@@ -1449,7 +1701,7 @@
     "top": {
      "title": "Where you have filed",
      "say": "No recorded visit yet.",
-     "note": "1 airport only filed, imported from VATSIM"
+     "note": "1 airport only filed, imported from VATSIM."
     },
     "map": {
      "title": "On the globe",
@@ -1503,11 +1755,12 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
-       "method": "A visit is a landing there, a flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
     },
+    "places": null,
     "routes": null
    },
    "begin": true
@@ -1520,7 +1773,8 @@
    "one": {
     "code": "XEXA",
     "name": "Exampleton",
-    "visits": "8 visits, first on 2 Apr 2025",
+    "title": "XEXA, 8 landings",
+    "visits": "First on 2 Apr 2025, last on 21 Dec 2025.",
     "filed": "3 sessions filed, imported from VATSIM",
     "figures": [
      {
@@ -1528,14 +1782,7 @@
       "label": "Median landing",
       "figure": "1.27",
       "unit": "G, good",
-      "note": "the median of 8 landings"
-     },
-     {
-      "id": "rate",
-      "label": "Median landing rate",
-      "figure": "174",
-      "unit": "ft/min",
-      "note": "the median of 8 landings"
+      "note": "174 ft/min, the median of 8 landings"
      },
      {
       "id": "stable",
@@ -1549,6 +1796,284 @@
       "figure": "6",
       "unit": "min",
       "note": "10 min out, in: 1 without a value"
+     },
+     {
+      "id": "runways",
+      "label": "Runways",
+      "figure": "5 on 24, 3 on 06"
+     },
+     {
+      "id": "across",
+      "label": "Most wind across",
+      "figure": "15",
+      "unit": "kt",
+      "note": "on 9 May 2025"
+     }
+    ],
+    "runway": {
+     "sub": "Your last 8 landings here, each in its own landing direction.",
+     "chart": {
+      "label": "The runway from above with the touchdowns of 8 landings",
+      "words": {
+       "threshold": "threshold",
+       "short": "0",
+       "unit": "ft",
+       "larger": [
+        "Landing from the left. Sideways is drawn",
+        "times larger."
+       ],
+       "beyond": "Beyond the drawing:",
+       "together": {
+        "of": "One of",
+        "place": "landings on this place.",
+        "spot": "landings drawn on this spot.",
+        "next": "Press it for the next one.",
+        "enter": "Enter opens this one."
+       }
+      },
+      "head": [
+       "Flight",
+       "Place",
+       "Touchdown"
+      ],
+      "empty": "No landing has a place on its runway.",
+      "landings": [
+       {
+        "id": "flight-1",
+        "name": "2 Apr 2025, XEXB to XEXA, runway 06",
+        "past": 1300,
+        "side": 0,
+        "touch": "soft",
+        "place": "about 1,300 ft past the threshold, on the centreline",
+        "figure": "1.37 G, 211 ft/min"
+       },
+       {
+        "id": "flight-3",
+        "name": "9 May 2025, XEXC to XEXA, runway 24",
+        "past": 2100,
+        "side": -10,
+        "touch": "soft",
+        "place": "about 2,100 ft past the threshold, 10 ft left",
+        "figure": "1.39 G, 218 ft/min"
+       },
+       {
+        "id": "flight-5",
+        "name": "14 Jun 2025, XEXB to XEXA, runway 24",
+        "past": 1400,
+        "side": -20,
+        "touch": "soft",
+        "place": "about 1,400 ft past the threshold, 20 ft left",
+        "figure": "1.17 G, 138 ft/min"
+       },
+       {
+        "id": "flight-7",
+        "name": "19 Jul 2025, XEXE to XEXA, runway 24",
+        "past": 2200,
+        "side": 20,
+        "touch": "soft",
+        "place": "about 2,200 ft past the threshold, 20 ft right",
+        "figure": "1.11 G, 117 ft/min"
+       },
+       {
+        "id": "flight-11",
+        "name": "26 Sep 2025, XEXB to XEXA, runway 06",
+        "past": 2300,
+        "side": 0,
+        "touch": "soft",
+        "place": "about 2,300 ft past the threshold, on the centreline",
+        "figure": "1.42 G, 227 ft/min"
+       },
+       {
+        "id": "flight-15",
+        "name": "15 Nov 2025, XEXC to XEXA, runway 24",
+        "past": 900,
+        "side": -20,
+        "touch": "soft",
+        "place": "about 900 ft past the threshold, 20 ft left",
+        "figure": "1.09 G, 110 ft/min"
+       },
+       {
+        "id": "flight-16",
+        "name": "29 Nov 2025, XEXA to XEXA, runway 06",
+        "past": 1300,
+        "side": 0,
+        "touch": "soft",
+        "place": "about 1,300 ft past the threshold, on the centreline",
+        "figure": "1.37 G, 209 ft/min"
+       },
+       {
+        "id": "flight-18",
+        "name": "21 Dec 2025, XEXB to XEXA, runway 24",
+        "past": 2100,
+        "side": -10,
+        "touch": "soft",
+        "place": "about 2,100 ft past the threshold, 10 ft left",
+        "figure": "1.14 G, 128 ft/min"
+       }
+      ],
+      "signs": {
+       "newest": "newest",
+       "soft": "soft or good",
+       "firm": "firm or hard",
+       "none": "touchdown not recorded",
+       "along": "centreline not known"
+      }
+     },
+     "note": null,
+     "how": {
+      "title": "On the runway",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "stale": false
+      }
+     }
+    },
+    "landings": [
+     {
+      "id": "flight-18",
+      "name": "21 Dec 2025",
+      "beside": "from XEXB",
+      "cells": [
+       {
+        "text": "24"
+       },
+       {
+        "text": "5 kt"
+       },
+       {
+        "text": "1.14 G",
+        "strong": true,
+        "under": "128 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-16",
+      "name": "29 Nov 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "06"
+       },
+       {
+        "text": "12 kt"
+       },
+       {
+        "text": "1.37 G",
+        "strong": true,
+        "under": "209 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-15",
+      "name": "15 Nov 2025",
+      "beside": "from XEXC",
+      "cells": [
+       {
+        "text": "24"
+       },
+       {
+        "text": "7 kt"
+       },
+       {
+        "text": "1.09 G",
+        "strong": true,
+        "under": "110 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-11",
+      "name": "26 Sep 2025",
+      "beside": "from XEXB",
+      "cells": [
+       {
+        "text": "06"
+       },
+       {
+        "text": "4 kt"
+       },
+       {
+        "text": "1.42 G",
+        "strong": true,
+        "under": "227 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-7",
+      "name": "19 Jul 2025",
+      "beside": "from XEXE",
+      "cells": [
+       {
+        "text": "24"
+       },
+       {
+        "text": "1 kt"
+       },
+       {
+        "text": "1.11 G",
+        "strong": true,
+        "under": "117 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-5",
+      "name": "14 Jun 2025",
+      "beside": "from XEXB",
+      "cells": [
+       {
+        "text": "24"
+       },
+       {
+        "text": "8 kt"
+       },
+       {
+        "text": "1.17 G",
+        "strong": true,
+        "under": "138 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-3",
+      "name": "9 May 2025",
+      "beside": "from XEXC",
+      "cells": [
+       {
+        "text": "24"
+       },
+       {
+        "text": "15 kt"
+       },
+       {
+        "text": "1.39 G",
+        "strong": true,
+        "under": "218 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-1",
+      "name": "2 Apr 2025",
+      "beside": "from XEXB",
+      "cells": [
+       {
+        "text": "06"
+       },
+       {
+        "text": "5 kt"
+       },
+       {
+        "text": "1.37 G",
+        "strong": true,
+        "under": "211 ft/min"
+       }
+      ]
      }
     ],
     "how": {
@@ -1556,7 +2081,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -1756,15 +2281,16 @@
    "one": {
     "code": "XEXB",
     "name": "Sampleville",
-    "visits": "5 visits, first on 12 Mar 2025",
+    "title": "XEXB, 5 landings",
+    "visits": "First on 12 Mar 2025, last on 10 Dec 2025.",
     "filed": null,
     "figures": [
      {
-      "id": "rate",
-      "label": "Median landing rate",
+      "id": "g",
+      "label": "Median landing",
       "figure": "191",
-      "unit": "ft/min",
-      "note": "in your band, G not recorded, the median of 5 landings"
+      "unit": "ft/min, in your band",
+      "note": "G not recorded, the median of 5 landings"
      },
      {
       "id": "stable",
@@ -1778,6 +2304,198 @@
       "figure": "7",
       "unit": "min",
       "note": "7 min out"
+     },
+     {
+      "id": "runways",
+      "label": "Runways",
+      "figure": "5 on 15"
+     },
+     {
+      "id": "across",
+      "label": "Most wind across",
+      "figure": "16",
+      "unit": "kt",
+      "note": "on 12 Sep 2025"
+     }
+    ],
+    "runway": {
+     "sub": "Your last 5 landings here, each in its own landing direction.",
+     "chart": {
+      "label": "The runway from above with the touchdowns of 5 landings",
+      "words": {
+       "threshold": "threshold",
+       "short": "0",
+       "unit": "ft",
+       "larger": [
+        "Landing from the left. Sideways is drawn",
+        "times larger."
+       ],
+       "beyond": "Beyond the drawing:",
+       "together": {
+        "of": "One of",
+        "place": "landings on this place.",
+        "spot": "landings drawn on this spot.",
+        "next": "Press it for the next one.",
+        "enter": "Enter opens this one."
+       }
+      },
+      "head": [
+       "Flight",
+       "Place",
+       "Touchdown"
+      ],
+      "empty": "No landing has a place on its runway.",
+      "landings": [
+       {
+        "id": "flight-0",
+        "name": "12 Mar 2025, XEXA to XEXB, runway 15",
+        "past": 900,
+        "side": -20,
+        "touch": "firm",
+        "place": "about 900 ft past the threshold, 20 ft left",
+        "figure": "420 ft/min"
+       },
+       {
+        "id": "flight-4",
+        "name": "28 May 2025, XEXA to XEXB, runway 15",
+        "past": 1000,
+        "side": 10,
+        "touch": "soft",
+        "place": "about 1,000 ft past the threshold, 10 ft right",
+        "figure": "160 ft/min"
+       },
+       {
+        "id": "flight-8",
+        "name": "8 Aug 2025, XEXA to XEXB, runway 15",
+        "past": 1100,
+        "side": -10,
+        "touch": "soft",
+        "place": "about 1,100 ft past the threshold, 10 ft left",
+        "figure": "191 ft/min"
+       },
+       {
+        "id": "flight-10",
+        "name": "12 Sep 2025, XEXD to XEXB, runway 15",
+        "past": 1900,
+        "side": -20,
+        "touch": "firm",
+        "place": "about 1,900 ft past the threshold, 20 ft left",
+        "figure": "420 ft/min"
+       },
+       {
+        "id": "flight-17",
+        "name": "10 Dec 2025, XEXA to XEXB, runway 15",
+        "past": 1700,
+        "side": 20,
+        "touch": "soft",
+        "place": "about 1,700 ft past the threshold, 20 ft right",
+        "figure": "172 ft/min"
+       }
+      ],
+      "signs": {
+       "newest": "newest",
+       "soft": "soft, good or in your band",
+       "firm": "firm, hard or outside your band",
+       "none": "touchdown not recorded",
+       "along": "centreline not known"
+      }
+     },
+     "note": null,
+     "how": {
+      "title": "On the runway",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "stale": false
+      }
+     }
+    },
+    "landings": [
+     {
+      "id": "flight-17",
+      "name": "10 Dec 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "15"
+       },
+       {
+        "text": "0 kt"
+       },
+       {
+        "text": "172 ft/min",
+        "strong": true
+       }
+      ]
+     },
+     {
+      "id": "flight-10",
+      "name": "12 Sep 2025",
+      "beside": "from XEXD",
+      "cells": [
+       {
+        "text": "15"
+       },
+       {
+        "text": "16 kt"
+       },
+       {
+        "text": "420 ft/min",
+        "strong": true
+       }
+      ]
+     },
+     {
+      "id": "flight-8",
+      "name": "8 Aug 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "15"
+       },
+       {
+        "text": "6 kt"
+       },
+       {
+        "text": "191 ft/min",
+        "strong": true
+       }
+      ]
+     },
+     {
+      "id": "flight-4",
+      "name": "28 May 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "15"
+       },
+       {
+        "text": "3 kt"
+       },
+       {
+        "text": "160 ft/min",
+        "strong": true
+       }
+      ]
+     },
+     {
+      "id": "flight-0",
+      "name": "12 Mar 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "15"
+       },
+       {
+        "text": "0 kt"
+       },
+       {
+        "text": "420 ft/min",
+        "strong": true
+       }
+      ]
      }
     ],
     "how": {
@@ -1785,7 +2503,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -1938,7 +2656,8 @@
    "one": {
     "code": "XEXE",
     "name": "Mockham",
-    "visits": "1 visit, first on 1 Jul 2025",
+    "title": "XEXE, 1 landing",
+    "visits": "On 1 Jul 2025.",
     "filed": null,
     "figures": [
      {
@@ -1946,14 +2665,7 @@
       "label": "Median landing",
       "figure": "1.42",
       "unit": "G, good",
-      "note": "the median of 1 landing"
-     },
-     {
-      "id": "rate",
-      "label": "Median landing rate",
-      "figure": "228",
-      "unit": "ft/min",
-      "note": "the median of 1 landing"
+      "note": "228 ft/min, the median of 1 landing"
      },
      {
       "id": "stable",
@@ -1969,12 +2681,35 @@
       "note": "14 min out"
      }
     ],
+    "runway": null,
+    "landings": [
+     {
+      "id": "flight-6",
+      "name": "1 Jul 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "not known",
+        "quiet": true
+       },
+       {
+        "text": "not known",
+        "quiet": true
+       },
+       {
+        "text": "1.42 G",
+        "strong": true,
+        "under": "228 ft/min"
+       }
+      ]
+     }
+    ],
     "how": {
      "title": "Your figures at XEXE",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -1994,11 +2729,306 @@
    },
    "city": "sky-airfield"
   },
+  "airport, scenery beside": {
+   "one": {
+    "code": "XEXC",
+    "name": "Testford upon Example",
+    "title": "XEXC, 3 landings",
+    "visits": "First on 20 Apr 2025, last on 2 Nov 2025.",
+    "filed": null,
+    "figures": [
+     {
+      "id": "g",
+      "label": "Median landing",
+      "figure": "1.17",
+      "unit": "G, soft",
+      "note": "140 ft/min, the median of 3 landings"
+     },
+     {
+      "id": "stable",
+      "label": "Stable by 1,000 ft",
+      "figure": "3 of 3",
+      "note": "approaches here"
+     },
+     {
+      "id": "taxi",
+      "label": "Taxi in, median",
+      "figure": "5",
+      "unit": "min",
+      "note": "9 min out"
+     },
+     {
+      "id": "runways",
+      "label": "Runways",
+      "figure": "3 on 33"
+     },
+     {
+      "id": "across",
+      "label": "Most wind across",
+      "figure": "10",
+      "unit": "kt",
+      "note": "on 20 Apr 2025"
+     }
+    ],
+    "runway": {
+     "sub": "Your last 3 landings here, each in its own landing direction.",
+     "chart": {
+      "label": "The runway from above with the touchdowns of 3 landings",
+      "words": {
+       "threshold": "threshold",
+       "short": "0",
+       "unit": "ft",
+       "larger": [
+        "Landing from the left. Sideways is drawn",
+        "times larger."
+       ],
+       "beyond": "Beyond the drawing:",
+       "together": {
+        "of": "One of",
+        "place": "landings on this place.",
+        "spot": "landings drawn on this spot.",
+        "next": "Press it for the next one.",
+        "enter": "Enter opens this one."
+       }
+      },
+      "head": [
+       "Flight",
+       "Place",
+       "Touchdown"
+      ],
+      "empty": "No landing has a place on its runway.",
+      "landings": [
+       {
+        "id": "flight-2",
+        "name": "20 Apr 2025, XEXA to XEXC, runway 33",
+        "past": 1700,
+        "side": null,
+        "touch": "soft",
+        "place": "about 1,700 ft past the threshold",
+        "figure": "1.09 G, 110 ft/min"
+       },
+       {
+        "id": "flight-12",
+        "name": "5 Oct 2025, XEXA to XEXC, runway 33",
+        "past": 1200,
+        "side": null,
+        "touch": "soft",
+        "place": "about 1,200 ft past the threshold",
+        "figure": "1.17 G, 140 ft/min"
+       },
+       {
+        "id": "flight-14",
+        "name": "2 Nov 2025, XTWB to XEXC, runway 33",
+        "past": 2000,
+        "side": null,
+        "touch": "soft",
+        "place": "about 2,000 ft past the threshold",
+        "figure": "1.40 G, 219 ft/min"
+       }
+      ],
+      "signs": {
+       "newest": "newest",
+       "soft": "soft or good",
+       "firm": "firm or hard",
+       "none": "touchdown not recorded",
+       "along": "centreline not known"
+      }
+     },
+     "note": "The scenery of runway 33 doesn't fit wayPoint's data, so nothing is said of the centreline there.",
+     "how": {
+      "title": "On the runway",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "stale": false
+      }
+     }
+    },
+    "landings": [
+     {
+      "id": "flight-14",
+      "name": "2 Nov 2025",
+      "beside": "from XTWB",
+      "cells": [
+       {
+        "text": "33"
+       },
+       {
+        "text": "2 kt"
+       },
+       {
+        "text": "1.40 G",
+        "strong": true,
+        "under": "219 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-12",
+      "name": "5 Oct 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "33"
+       },
+       {
+        "text": "9 kt"
+       },
+       {
+        "text": "1.17 G",
+        "strong": true,
+        "under": "140 ft/min"
+       }
+      ]
+     },
+     {
+      "id": "flight-2",
+      "name": "20 Apr 2025",
+      "beside": "from XEXA",
+      "cells": [
+       {
+        "text": "33"
+       },
+       {
+        "text": "10 kt"
+       },
+       {
+        "text": "1.09 G",
+        "strong": true,
+        "under": "110 ft/min"
+       }
+      ]
+     }
+    ],
+    "how": {
+     "title": "Your figures at XEXC",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "stale": false
+     }
+    },
+    "taxi": {
+     "sub": "Median 5 min in, 9 min out.",
+     "ways": [
+      {
+       "title": "Taxi in",
+       "none": "No taxi in was recorded here.",
+       "chart": {
+        "label": "Taxi in in minutes, 3 visits",
+        "head": [
+         "Visit",
+         "Taxi in"
+        ],
+        "columns": [
+         {
+          "id": "0",
+          "name": "20 Apr 2025",
+          "foot": "20 Apr",
+          "value": 5,
+          "figure": "5 min",
+          "over": "5"
+         },
+         {
+          "id": "1",
+          "name": "5 Oct 2025",
+          "foot": "5 Oct",
+          "value": 3,
+          "figure": "3 min",
+          "over": "3"
+         },
+         {
+          "id": "2",
+          "name": "2 Nov 2025",
+          "foot": "2 Nov",
+          "value": 5,
+          "figure": "5 min",
+          "over": "5"
+         }
+        ],
+        "ticks": [
+         {
+          "at": 15,
+          "text": "15 min"
+         }
+        ],
+        "none": "not recorded",
+        "marked": {
+         "id": "2",
+         "text": "the newest"
+        }
+       }
+      },
+      {
+       "title": "Taxi out",
+       "none": "No taxi out was recorded here.",
+       "chart": {
+        "label": "Taxi out in minutes, 3 visits",
+        "head": [
+         "Visit",
+         "Taxi out"
+        ],
+        "columns": [
+         {
+          "id": "0",
+          "name": "20 Apr 2025",
+          "foot": "20 Apr",
+          "value": 12,
+          "figure": "12 min",
+          "over": "12"
+         },
+         {
+          "id": "1",
+          "name": "5 Oct 2025",
+          "foot": "5 Oct",
+          "value": 8,
+          "figure": "8 min",
+          "over": "8"
+         },
+         {
+          "id": "2",
+          "name": "2 Nov 2025",
+          "foot": "2 Nov",
+          "value": 9,
+          "figure": "9 min",
+          "over": "9"
+         }
+        ],
+        "ticks": [
+         {
+          "at": 15,
+          "text": "15 min"
+         }
+        ],
+        "none": "not recorded",
+        "marked": {
+         "id": "2",
+         "text": "the newest"
+        }
+       }
+      }
+     ],
+     "how": {
+      "title": "Taxi times",
+      "measure": {
+       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "age": "Through 9 Jan",
+       "method": "Taxi in is landing to on blocks. Taxi out is off blocks to take-off. Method insights 1, scores draft 3.",
+       "stale": false
+      }
+     }
+    }
+   },
+   "city": "sky-airfield"
+  },
   "airport only left": {
    "one": {
     "code": "XEXA",
     "name": "Exampleton",
-    "visits": "0 visits",
+    "title": "XEXA",
+    "visits": "1 flight from here, no landing yet.",
     "filed": null,
     "figures": [
      {
@@ -2018,12 +3048,14 @@
       "note": "11 min out"
      }
     ],
+    "runway": null,
+    "landings": null,
     "how": {
      "title": "Your figures at XEXA",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -2047,15 +3079,18 @@
    "one": {
     "code": "XEXF",
     "name": null,
+    "title": "XEXF",
     "visits": "No recorded visit",
     "filed": "2 sessions filed, imported from VATSIM",
     "figures": [],
+    "runway": null,
+    "landings": null,
     "how": {
      "title": "Your figures at XEXF",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "A visit is a landing there. The landing and the landing rate are the medians of your landings at that airport. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
       "stale": false
      }
     },

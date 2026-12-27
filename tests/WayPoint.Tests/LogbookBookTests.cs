@@ -243,6 +243,46 @@ public sealed class LogbookBookTests : IDisposable
     }
 
     [Fact]
+    public void A_diverted_flight_counts_at_the_airport_it_landed_at()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "a", 1);
+        Save(store, "b", 0);
+        Plan(store, "a", "XEXC", "XEXE");
+        Plan(store, "b", "XEXC", "XEXD", -30, -21);
+        var session = Session(store);
+        var view = View(session);
+        var row = view.Logbook[0];
+        Assert.Equal(("b", null, "endedElsewhere", "XEXE"), (row.Id, row.To, row.ToReason, row.LandedAt));
+        Assert.Null(view.Logbook[1].LandedAt);
+        Assert.Equal((2, 2), (view.Airports.Airports.Single(a => a.Code == "XEXE").Visits, view.Airports.Airports.Single(a => a.Code == "XEXE").Log.Count));
+        Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
+        // The plan was for another airport: only the other flight is held against its own.
+        Assert.Equal((2, 1), view.Airports.Routes.Select(r => (r.Flights, r.AgainstPlan.Counted)).Single());
+        Assert.Equal(("to=XEXE", "route=XEXC-XEXE"), (view.Airports.Airports.Single(a => a.Code == "XEXE").Sets!["visits"], view.Airports.Routes.Single().Sets!["flights"]));
+        // Opened, each holds both flights.
+        Assert.All(new[] { "to=XEXE", "route=XEXC-XEXE" }, set => Assert.Equal(["b", "a"], session.FlightsOf(FlightSet.Read(set)!, TimeZoneInfo.Utc).View!.Ids));
+        Assert.Equal(2, view.You.Airports);
+    }
+
+    [Fact]
+    public void A_diverted_flight_with_a_typed_destination_counts_where_it_landed()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "a", 0);
+        Sql("UPDATE flights SET scenario='justFly', from_icao='XEXC', to_icao='XEXD', start_pressed_at=started_at WHERE id='a'");
+        // No plan ever told where the typed one is: only the airport list does.
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet)
+        {
+            Directory = AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXD\t\tExample Field\tExampleton\tXA\t-30\t-21\tM\nXEXE\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"),
+        };
+        var view = View(session);
+        var row = view.Logbook.Single();
+        Assert.Equal((null, "endedElsewhere", "XEXE"), (row.To, row.ToReason, row.LandedAt));
+        Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
+    }
+
+    [Fact]
     public void The_typed_airports_count_without_a_plan_and_one_picked_up_in_the_air_has_no_place()
     {
         using var store = FlightStore.Open(_folder.Db);

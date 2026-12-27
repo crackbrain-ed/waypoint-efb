@@ -34,6 +34,16 @@ public sealed partial class SessionWorker
         return (result, view);
     }
 
+    /// <summary>The flights behind a number.</summary>
+    /// <param name="written">The set as the request has it. One that is not known to its last part is refused before anything is read.</param>
+    public async Task<(CommandResult Result, FlightSetView? View)> FlightSetAsync(string? written)
+    {
+        if (FlightSet.Read(written) is not { } set) return (CommandResult.UnknownSet, null);
+        await LookAtBook();
+        await LookAtLandings();
+        return await Command((s, _) => s.FlightsOf(set, Zone));
+    }
+
     /// <summary>What the page of an answer draws. No track is read for it.</summary>
     public async Task<(CommandResult Result, AnswerPageView? View)> AnswerPageAsync(string id)
     {
@@ -59,7 +69,14 @@ public sealed partial class SessionWorker
     /// it is worked out off the session's thread. Also while a flight is recorded.
     /// </summary>
     /// <param name="gone">The page that asked has closed.</param>
-    public async Task<(CommandResult Result, FlightPageView? View)> FlightPageAsync(string id, CancellationToken gone)
+    public Task<(CommandResult Result, FlightPageView? View)> FlightPageAsync(string id, CancellationToken gone) =>
+        WithTrack(s => s.OpenFlightPage(id, Zone), gone);
+
+    /// <summary>The minutes of a flight, read the same way.</summary>
+    public Task<(CommandResult Result, MomentsView? View)> MomentsAsync(string id, CancellationToken gone) =>
+        WithTrack(s => s.OpenMoments(id, Zone), gone);
+
+    private async Task<(CommandResult Result, TView? View)> WithTrack<TView>(Func<FlightSession, (CommandResult Result, FlightPageWork<TView>? Page)> open, CancellationToken gone) where TView : class
     {
         await LookAtBook();
         // Its score is the one its debrief has.
@@ -68,7 +85,7 @@ public sealed partial class SessionWorker
         await _flightPages.WaitAsync(over.Token);
         try
         {
-            var (result, page) = await WithPlans((s, _) => s.OpenFlightPage(id, Zone));
+            var (result, page) = await WithPlans((s, _) => open(s));
             if (page is null) return (result, null);
             BookTurn turn;
             do

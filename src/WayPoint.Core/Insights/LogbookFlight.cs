@@ -126,10 +126,11 @@ public sealed record LogbookFlight
     /// The planned or typed destination, unless the recording shows the flight ended elsewhere. Judged when read: a
     /// plan stored since may have told wayPoint where the airport is.
     /// </summary>
-    public (string? To, string? Reason) Arrival(KnownAirports airports)
+    /// <param name="positionOf">Where an airport is; null: nobody knows.</param>
+    public (string? To, string? Reason) Arrival(Func<string, (double Lat, double Lon)?> positionOf)
     {
         if (Destination is not { } code) return (null, "noAirport");
-        var there = DestinationPlan ?? airports.PositionOf(code);
+        var there = DestinationPlan ?? positionOf(code);
         return there is { } at && LastPlace is { } last && Geo.DistanceNm(last.Lat, last.Lon, at.Lat, at.Lon) > InsightsRules.ArrivedNm
             ? (null, "endedElsewhere") : (code, null);
     }
@@ -140,6 +141,10 @@ public sealed record BookRow(LogbookFlight Flight)
 {
     public string? To { get; init; }
     public string? ToReason { get; init; }
+    /// <summary>Where it landed, when <see cref="To"/> has none: a diverted flight, or one whose destination nobody told. Null: it can't be told.</summary>
+    public string? LandedAt { get; init; }
+    /// <summary>The airport it ended at, as the counts of the airports take it.</summary>
+    public string? End => To ?? LandedAt;
     /// <summary>Its type as the pages group it: the code, else the title.</summary>
     public string? Aircraft { get; init; }
     public int NumberOnType { get; init; } = 1;
@@ -164,6 +169,8 @@ public sealed record BookRow(LogbookFlight Flight)
     public bool ScoreWaits => Flight.WaitsFor(MetricKeys.Score)
         || (Landing.Parts.Any(p => p.Id is "aiming" or "centreline" && p.Reason != Reasons.Before1016) && Flight.WaitsFor(MetricKeys.Place));
     public DateOnly Date => DateOnly.FromDateTime(Local);
+    /// <summary>The local weekday (0 is Monday) and hour of its Start. Null without one.</summary>
+    public (int Weekday, int Hour)? Began => Flight.StartAt is null ? null : (((int)Local.DayOfWeek + 6) % 7, Local.Hour);
     public double? BlockMinutes => Flight is { OffBlocks: { } off, OnBlocks: { } on } && on > off ? (on - off).TotalMinutes : null;
     public double? Rate => Flight.Metric("landing.rate");
     public TouchdownG Touchdown => Insights.Touchdown.Judge(Flight.Metric("landing.g"), Aircraft,
@@ -196,7 +203,7 @@ public sealed record BookRow(LogbookFlight Flight)
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
             var type = AircraftOf.Group(completed[i], codeOfTitle, flight.Type);
-            var (to, why) = flight.Arrival(airports);
+            var (to, why) = flight.Arrival(places is null ? airports.PositionOf : places.PositionOf);
             rows.Add(new(flight)
             {
                 To = to, ToReason = why,
@@ -207,6 +214,7 @@ public sealed record BookRow(LogbookFlight Flight)
                 SceneryBeside = beside?.Contains(flight.Id) == true,
             });
         }
+        if (places is not null) WithPlacesLandedAt(rows, places);
         WithCentrelinesToCome(rows, places, unread);
         for (var i = 0; i < rows.Count; i++)
         {
@@ -216,6 +224,18 @@ public sealed record BookRow(LogbookFlight Flight)
             rows[i] = row with { Landing = landing, Score = score };
         }
         return rows;
+    }
+
+    /// <summary>An airport the book has under another code keeps the book's.</summary>
+    private static void WithPlacesLandedAt(List<BookRow> rows, PlacesFlown places)
+    {
+        List<string>? known = null;
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].To is not null || places.EndOf(rows[i]) is not { } end) continue;
+            known ??= rows.SelectMany(r => new[] { r.Flight.Departure, r.To }).OfType<string>().Distinct().ToList();
+            rows[i] = rows[i] with { LandedAt = known.Contains(end) ? end : known.FirstOrDefault(c => places.Same(c, end)) ?? end };
+        }
     }
 
     /// <summary>

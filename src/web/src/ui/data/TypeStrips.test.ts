@@ -22,6 +22,14 @@ test('risk 3: a name that is too long is cut in the drawing and whole in the tab
   assert.equal(place.querySelector('tbody tr')!.firstChild!.textContent, name);
 });
 
+test('every band begins and ends at its true value, on the scale of the landings', () => {
+  const { place } = strips([{ ...types[0], landings: [STRIPS.scale.from, STRIPS.band.from, STRIPS.band.to, types[0].limit!.at].map((value) => ({ value, inBand: false, figure: `${value} G` })), median: null }]);
+  const at = [...place.querySelectorAll('svg.wl-chart .wl-chart__dot')].map((d) => Number(d.getAttribute('cx'))), zone = (kind: string) => { const z = place.querySelector(`[data-kind="${kind}"]`)!, x = Number(z.getAttribute('x')); return [x, x + Number(z.getAttribute('width'))]; };
+  const ends = [['good', at[1], at[2]], ['firm', at[2], at[3]]] as const;
+  for (const [kind, from, to] of ends) zone(kind).forEach((x, i) => assert.ok(Math.abs(x - [from, to][i]) < 0.01, `${kind}: ${x}`));
+  assert.ok(Math.abs(zone('soft')[1] - at[1]) < 0.01 && Math.abs(zone('hard')[0] - at[3]) < 0.01);
+});
+
 test('the word of the limit never covers a landing', () => {
   const limit = types[0].limit!, hard = (values: number[]) => words(strips([{ ...types[0], landings: values.map((value) => ({ value, inBand: false, figure: `${value} G` })) }]).place).includes(limit.text);
   assert.deepEqual([hard([]), hard([2.22, 2.25, 2.28, 2.31, 2.34, 2.37])], [true, false]);

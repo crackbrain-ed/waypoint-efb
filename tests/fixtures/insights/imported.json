@@ -112,22 +112,26 @@
         {
           "date": "2025-12-20",
           "flights": 0,
-          "imported": 1
+          "imported": 1,
+          "sets": null
         },
         {
           "date": "2026-01-03",
           "flights": 0,
-          "imported": 1
+          "imported": 1,
+          "sets": null
         },
         {
           "date": "2026-01-08",
           "flights": 0,
-          "imported": 1
+          "imported": 1,
+          "sets": null
         },
         {
           "date": "2026-01-09",
           "flights": 0,
-          "imported": 1
+          "imported": 1,
+          "sets": null
         }
       ]
     },
@@ -160,7 +164,197 @@
           "imported": 1
         }
       ],
-      "noStart": 0
+      "noStart": 0,
+      "byHour": [
+        {
+          "at": 0,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 1,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 2,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 3,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 4,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 5,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 6,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 7,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 8,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 9,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 10,
+          "flights": 0,
+          "imported": 1,
+          "sets": null
+        },
+        {
+          "at": 11,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 12,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 13,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 14,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 15,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 16,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 17,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 18,
+          "flights": 0,
+          "imported": 1,
+          "sets": null
+        },
+        {
+          "at": 19,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 20,
+          "flights": 0,
+          "imported": 1,
+          "sets": null
+        },
+        {
+          "at": 21,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 22,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 23,
+          "flights": 0,
+          "imported": 1,
+          "sets": null
+        }
+      ],
+      "byWeekday": [
+        {
+          "at": 0,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 1,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 2,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 3,
+          "flights": 0,
+          "imported": 1,
+          "sets": null
+        },
+        {
+          "at": 4,
+          "flights": 0,
+          "imported": 1,
+          "sets": null
+        },
+        {
+          "at": 5,
+          "flights": 0,
+          "imported": 2,
+          "sets": null
+        },
+        {
+          "at": 6,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        }
+      ]
     },
     "milestones": [],
     "next": null,
@@ -180,7 +374,8 @@
         "2026-01"
       ],
       "series": []
-    }
+    },
+    "sets": null
   },
   "types": [],
   "airports": {
@@ -218,7 +413,8 @@
           "of": 0
         },
         "runways": null,
-        "across": null
+        "across": null,
+        "sets": null
       },
       {
         "code": "XEXB",
@@ -253,7 +449,8 @@
           "of": 0
         },
         "runways": null,
-        "across": null
+        "across": null,
+        "sets": null
       },
       {
         "code": "XHAA",
@@ -288,7 +485,8 @@
           "of": 0
         },
         "runways": null,
-        "across": null
+        "across": null,
+        "sets": null
       },
       {
         "code": "XQAA",
@@ -323,7 +521,8 @@
           "of": 0
         },
         "runways": null,
-        "across": null
+        "across": null,
+        "sets": null
       },
       {
         "code": "XQAB",
@@ -358,7 +557,8 @@
           "of": 0
         },
         "runways": null,
-        "across": null
+        "across": null,
+        "sets": null
       }
     ],
     "routes": [],
@@ -492,7 +692,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "runway",
@@ -514,7 +715,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "stable",
@@ -535,7 +737,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "descent",
@@ -556,7 +759,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "wind",
@@ -578,7 +782,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "night",
@@ -601,7 +806,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "plan",
@@ -623,7 +829,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "told",
@@ -645,7 +852,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "route",
@@ -666,7 +874,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "fuel",
@@ -686,7 +895,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "evening",
@@ -710,7 +920,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       },
       {
         "id": "atc",
@@ -730,7 +941,8 @@
         "reason": null,
         "values": null,
         "changed": false,
-        "changedOn": null
+        "changedOn": null,
+        "sets": null
       }
     ],
     "goesWith": null

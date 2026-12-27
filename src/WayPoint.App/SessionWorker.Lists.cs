@@ -320,6 +320,7 @@ internal static class CommandAnswers
         CommandResult.UnknownAnswer => Failure(404, "unknown-answer", "wayPoint doesn't know that question."),
         CommandResult.AnswerNotYet => Failure(409, "answer-not-yet", "That question has no answer yet. Nothing was changed."),
         CommandResult.UnknownType => Failure(400, "unknown-type", "None of your flights is on that aircraft type."),
+        CommandResult.UnknownSet => Failure(400, "unknown-set", "wayPoint can't show these flights."),
         CommandResult.UnknownCount => Failure(400, "unknown-count", "wayPoint shows 10, 20 or 50 approaches."),
         CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
         CommandResult.ReportOpen => Failure(409, "report-open", $"The {tracker ?? "flight"} report was not seen as sent. Nothing was changed."),
