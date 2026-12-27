@@ -268,9 +268,10 @@ public sealed class EveningAccountTests
         var view = Of(Row(Boarding(10, 30), Catering(15, 23), Fuel(20, 32)));
         Assert.Equal([0, 0, 22, 0, 18], Shown(view.Steps));
         Assert.Equal([(StandService.Boarding, 20), (StandService.Fuel, 12), (StandService.Catering, 8)], view.Services.Select(s => (s.Service, s.Minutes!.Value)));
-        Assert.Equal((EveningAccount.Services, 15), (view.Largest, view.AtStand));
+        Assert.Equal((EveningAccount.Services, 15, true), (view.Largest, view.AtStand, view.ServicesOverlap));
         // Two that touch and two apart.
-        Assert.Equal(20, Step(Of(Row(Boarding(10, 20), Fuel(20, 25), Catering(30, 35))), EveningAccount.Services));
+        view = Of(Row(Boarding(10, 20), Fuel(20, 25), Catering(30, 35)));
+        Assert.Equal((20, false), (Step(view, EveningAccount.Services), view.ServicesOverlap));
     }
 
     [Fact]
@@ -360,12 +361,12 @@ public sealed class EveningAccountTests
     [Fact]
     public void Without_a_service_the_step_cant_be_told_and_its_minutes_stay_not_told_apart()
     {
-        foreach (var services in new ServiceRow[][] { [], [Boarding(10, null)], [Pushback(39, 44)], [new(ServiceSource.Loading, null, At(1d), At(20d), "Loads")] })
+        foreach (var (services, why) in new (ServiceRow[], string)[] { ([], Reasons.NotRecorded), ([Boarding(10, null)], EveningAccount.NoEnd), ([Boarding(null, 30)], Reasons.NoTimes), ([Pushback(39, 44)], Reasons.NotRecorded), ([new(ServiceSource.Loading, null, At(1d), At(20d), "Loads")], Reasons.NotRecorded) })
             foreach (var old in new[] { false, true })
             {
                 var view = Of(With(Row(services), f => f with { ServicesNotKept = old }));
                 Assert.Equal([0, 0, null, 0, 40], Shown(view.Steps));
-                Assert.Equal(old ? EveningAccount.NotKept : Reasons.NotRecorded, view.Steps[2].Reason);
+                Assert.Equal(old ? EveningAccount.NotKept : why, view.Steps[2].Reason);
                 Assert.Equal(Evenings.Unknown, view.Largest);
                 Assert.All(view.Services, s => Assert.Null(s.Minutes));
             }

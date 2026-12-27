@@ -2,7 +2,6 @@
  "full": {
   "rhythm": {
    "title": "Your rhythm",
-   "link": "Evenings",
    "says": "3 flights this week, 1 h 45 min (1 without a value). XTWN flown today. Mostly on Fridays.",
    "bars": {
     "label": "Flights a week over the last 10 weeks",
@@ -89,11 +88,10 @@
    }
   }
  },
- "the first flight": {
+ "five flights": {
   "rhythm": {
    "title": "Your rhythm",
-   "link": "Evenings",
-   "says": "1 flight this week, 1 h 19 min. XTWN flown 1 day ago.",
+   "says": "1 flight this week, 52 min. XTWN flown 3 days ago.",
    "bars": {
     "label": "Flights a week over the last 10 weeks",
     "head": [
@@ -142,20 +140,23 @@
      {
       "id": "w3",
       "name": "3 weeks ago",
-      "value": null,
-      "figure": "Before your first flight"
+      "over": "2",
+      "value": 2,
+      "figure": "2 flights"
      },
      {
       "id": "w2",
       "name": "2 weeks ago",
-      "value": null,
-      "figure": "Before your first flight"
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
      },
      {
       "id": "w1",
       "name": "Last week",
-      "value": null,
-      "figure": "Before your first flight"
+      "over": "1",
+      "value": 1,
+      "figure": "1 flight"
      },
      {
       "id": "w0",

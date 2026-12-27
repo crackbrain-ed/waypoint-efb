@@ -39,7 +39,7 @@ const two = (n: number) => `${n}`.padStart(2, '0');
 const long = (minutes: number, hours: boolean) => (hours || minutes >= 100 ? `${Math.floor(minutes / 60)}:${two(minutes % 60)} h` : `${minutes} min`);
 
 const MORE: Record<Exclude<NonNullable<AccountPart['reason']>, Reason>, string> = {
-  planReadLate: 'The plan was read after off blocks.', planOfAnotherDay: "The plan's off blocks is of another day.", endedElsewhere: "The flight didn't end where it was going.", noAirport: 'Where the flight was going is not known.',
+  noEnd: 'The end was not seen.', planReadLate: 'The plan was read after off blocks.', planOfAnotherDay: "The plan's off blocks is of another day.", endedElsewhere: "The flight didn't end where it was going.", noAirport: 'Where the flight was going is not known.',
 };
 export const whyNot = (reason: NonNullable<AccountPart['reason']>): string => (reason in MORE ? MORE[reason as keyof typeof MORE] : REASON_WORDS[reason as Reason]);
 
@@ -59,7 +59,7 @@ export function againstPlan(account: Account, id: PartId): string {
 }
 
 /** The steps before off blocks that have a name; what is not told apart has none. */
-export const STEPS: Record<string, string> = { waypoint: "wayPoint's own steps", tool: PIECE_WORDS.tool, services: 'Services at the stand', pilot: PIECE_WORDS.pilot };
+export const STEPS: Record<string, string> = { waypoint: "wayPoint's own steps", tool: PIECE_WORDS.tool, services: PIECE_WORDS.services, pilot: PIECE_WORDS.pilot };
 function largestSay({ evening, steps, largest }: Account): string | null {
   const step = steps.find((s) => s.id === largest);
   if (!step?.shown || evening === null) return null;

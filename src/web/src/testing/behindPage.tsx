@@ -28,10 +28,10 @@ import Airports from '../ui/gallery/scenes/insights-airports.tsx';
 import Answer from '../ui/gallery/scenes/insights-answer.tsx';
 import Approach from '../ui/gallery/scenes/insights-approach.tsx';
 import Descent from '../ui/gallery/scenes/insights-descent.tsx';
+import Evening from '../ui/gallery/scenes/insights-evening.tsx';
 import Evenings from '../ui/gallery/scenes/insights-evenings.tsx';
 import Flight from '../ui/gallery/scenes/insights-flight.tsx';
 import Focus from '../ui/gallery/scenes/insights-focus.tsx';
-import Form from '../ui/gallery/scenes/insights-form.tsx';
 import Go from '../ui/gallery/scenes/insights-go.tsx';
 import Landings from '../ui/gallery/scenes/insights-landings.tsx';
 import Last20 from '../ui/gallery/scenes/insights-last20.tsx';
@@ -54,7 +54,7 @@ Object.assign(pages, { away: () => <Away view="away" />, called: () => <Away vie
   starting: () => <Starting view="many" />, failed: () => <Starting view="twelveFailed" />, altimeter: () => <Stages view="altimeter" />, inches: () => <Stages view="inches" />, resume: () => <Resume view="interrupted" />, flows: () => <Flows view="apps" /> });
 /** The page before a flight and the other parts of the Logbook: over some of the pictures only. */
 // Each view of the events is a page of its own: else its globe would still be turning from one to the next while it is measured.
-const parts = { events: () => <Events key="full" view="full" />, eventsFlight: () => <Events key="flight" view="flight" />, eventsOff: () => <Events key="off" view="off" />, blank: () => <Before view="first" />, ready: () => <Before view="ready" />, own: () => <Before view="own" />, off: () => <Before view="off" />, insights: () => <Insights view="last" />, form: () => <Form />, focus: () => <Focus />, goal: () => <Focus view="page" />, go: () => <Go view="ideas" />, you: () => <You />, aircraft: () => <Aircraft />, airports: () => <Airports />, evenings: () => <Evenings />, last20: () => <Last20 />, passport: () => <Passport />, approach: () => <Approach />, descent: () => <Descent />, answer: () => <Answer />, flight: () => <Flight />, landings: () => <Landings />, plan: () => <Plan />, told: () => <Plan view="told" />, route: () => <Plan view="route" /> };
+const parts = { events: () => <Events key="full" view="full" />, eventsFlight: () => <Events key="flight" view="flight" />, eventsOff: () => <Events key="off" view="off" />, blank: () => <Before view="first" />, ready: () => <Before view="ready" />, own: () => <Before view="own" />, off: () => <Before view="off" />, insights: () => <Insights view="last" />, focus: () => <Focus />, goal: () => <Focus view="page" />, go: () => <Go view="ideas" />, you: () => <You />, aircraft: () => <Aircraft />, airports: () => <Airports />, evenings: () => <Evenings />, evening: () => <Evening />, atc: () => <Evening view="atc" />, last20: () => <Last20 />, passport: () => <Passport />, approach: () => <Approach />, descent: () => <Descent />, answer: () => <Answer />, flight: () => <Flight />, landings: () => <Landings />, plan: () => <Plan />, told: () => <Plan view="told" />, route: () => <Plan view="route" /> };
 Object.assign(pages, parts);
 /** What Behind.tsx says is behind the page, handed to a scene of the gallery. */
 let given: BehindNow['drawn'] = null;
