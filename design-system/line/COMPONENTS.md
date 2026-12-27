@@ -548,13 +548,13 @@ States: online, none seen, not known, no flight. Where: Logbook.
 
 One evening from Dispatch to on stand, yours under the plan. Use it for one flight, to show where it left its plan. Its parts are pressed. Not for the steps before off blocks; that is the EveningLine.
 
-States: a part filled, what stood out as a stretch or a point on the way, nothing pressed, can't tell. Where: Logbook.
+States: a part filled, what stood out as a stretch or a point on the way, the aircraft at a minute with what was so there, a part opened, nothing pressed, can't tell. Where: Logbook.
 
 ### UsualStrip
 
 The values of one flight on the range of those before it. Use it beside the figure of a flight, to show what was usual and what was not. Not for a flight against its plan; that is the PlanSpread.
 
-States: inside, outside, beyond the strip, too few for a usual, can't tell and why. Where: Logbook.
+States: inside, outside, pressed with what opens under it, beyond the strip, too few for a usual, can't tell and why. Where: Logbook.
 
 ### TwoCounts
 

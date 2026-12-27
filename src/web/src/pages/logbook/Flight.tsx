@@ -62,7 +62,7 @@ function Below({ page, d, view, children }: Told & { view: Insights; children: R
   );
 }
 
-export default function Flight({ view, sub, from, up, open, beside, down, lost, flightPage, debrief }: TabProps) {
+export default function Flight({ view, sub, from, up, open, beside, down, lost, flightPage, moments, debrief }: TabProps) {
   const id = sub.flight!;
   const read = useCallback(async (): Promise<Told | { none: string }> => {
     try {
@@ -88,7 +88,7 @@ export default function Flight({ view, sub, from, up, open, beside, down, lost, 
           {there?.page.after && <Button kind="link" press="fl.after" onPress={() => turn(there.page.after!)}>{words.after}<Icon name="chevron-right" size={18} /></Button>}
         </div>
         <div className="wl-page-logbook">
-          <Hero last={last} head={last?.head ?? flightHead(view, id)} wire="fl" headId="flight" own>
+          <Hero id={id} of={(pressed) => there && flightHero(there.page, there.d, view, pressed)} from={there && there.page} page={there?.page} newest={newest} head={last?.head ?? flightHead(view, id)} wire="fl" headId="flight" own down={down} lost={lost} flightPage={flightPage} moments={moments}>
             {!told && !failed && <div data-v="fl.state"><Sentence tone="working" icon="logbook" work={!lost}>{readingWords('logbook')}</Sentence></div>}
             {none && <div data-v="fl.state"><Sentence>{none}</Sentence></div>}
             {failed && (

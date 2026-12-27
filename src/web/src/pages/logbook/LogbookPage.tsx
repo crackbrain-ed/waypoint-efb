@@ -101,8 +101,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
       <div><Button kind={view ? 'quiet' : 'filled'} press="log.again" disabled={lost} onPress={again}>{words.again}</Button></div>
     </div>
   );
-  const without = why && missing(why), { onSub, beside, up, from, start, network, approaches, flightPage, debrief, answerPage, seen, history } = book;
-  const props = { view: view!, lost, place, actions, still, onSub, down, beside, up, from, sub, open, start, plan, network, approaches, flightPage, debrief, answerPage, seen, history, again, change, code: sub.key };
+  const without = why && missing(why), { onSub, beside, up, from, start, network, approaches, flightPage, moments, debrief, answerPage, seen, history } = book;
+  const props = { view: view!, lost, place, actions, still, onSub, down, beside, up, from, sub, open, start, plan, network, approaches, flightPage, moments, debrief, answerPage, seen, history, again, change, code: sub.key };
   return (
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>

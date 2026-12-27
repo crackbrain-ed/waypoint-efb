@@ -9,15 +9,16 @@ const VIEWS: Record<string, [name: string, rows: UsualRow[], note?: string]> = {
   alone: ['one flight before this one, none, and one that can\'t be told', [{ ...usualRows(1)[0] }, { ...usualRows(1)[1], before: [] }, { ...usualRows(1)[2], figure: "can't tell", value: null }], FEW_NOTE],
   alike: ['all values the same', alike],
   narrow: ['a narrow usual, with this flight on it and just outside', narrowRows],
+  pressed: ['one of them is pressed: a bar at its side', usualRows(20)],
   beyond: ['a flight before far beyond the others, this one, and both', farRows],
 };
 export const views = Object.keys(VIEWS), stillAlike = true;
 const BOTH: [number, number][] = [[1280, 800], [390, 844]];
-export const kept = { usual: BOTH, few: BOTH, alone: BOTH.slice(0, 1), alike: BOTH.slice(0, 1), narrow: BOTH, beyond: BOTH };
+export const kept = { usual: BOTH, few: BOTH, alone: BOTH.slice(0, 1), alike: BOTH.slice(0, 1), narrow: BOTH, pressed: BOTH, beyond: BOTH };
 
 export default function Scene({ view = 'usual' }: { view?: string }) {
   const [name, rows, note] = VIEWS[view];
-  return <div style={{ maxWidth: 540, padding: '8px 18px' }}><State name={name}><div style={{ width: '100%' }}><UsualStrip {...STRIP} rows={rows} note={note} /></div></State></div>;
+  return <div style={{ maxWidth: 540, padding: '8px 18px' }}><State name={name}><div style={{ width: '100%' }}><UsualStrip {...STRIP} rows={rows} note={note} pick={view === 'pressed' ? { value: 'speed', press: 'example', label: 'The values', onPick: () => {} } : undefined} under={<p>Example of what opens.</p>} /></div></State></div>;
 }
 
 /** No word in a row runs into the next, every mark is in its strip, and the names of the values outside are bold. */
@@ -32,7 +33,7 @@ export function check(view = 'usual'): string[] {
     if (bold !== row.hasAttribute('data-outside')) wrong.push(`the name in "${row.textContent}" has the wrong weight`);
   }
   const outside = document.querySelectorAll('[data-outside]').length;
-  const wanted = { usual: 3, narrow: 4, beyond: 2 }[view] ?? 0;
+  const wanted = { usual: 3, pressed: 3, narrow: 4, beyond: 2 }[view] ?? 0;
   if (outside !== wanted) wrong.push(`${outside} values are outside, not ${wanted}`);
   // A slim usual is seen above and under the mark, on its own side of it.
   if (view === 'narrow') for (const row of document.querySelectorAll('.wl-usual-strip')) {

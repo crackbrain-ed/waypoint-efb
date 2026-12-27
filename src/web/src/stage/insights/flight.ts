@@ -2,7 +2,7 @@
 // real flight. The core judges it by the flights before it (Insights/FlightPage.cs); what can't be told says why.
 import type { Sub } from '../../book.ts';
 import { pointsText, REASON_WORDS, whyOf as partWhy } from '../../score.ts';
-import type { Debrief, FlightPage, Gap, Insights, Part, PartId, Reason, Score, ToldSide } from '../../state.ts';
+import type { Debrief, FlightPage, Gap, Insights, MeasureId, Part, PartId, Reason, Score, ToldSide } from '../../state.ts';
 import { stageName } from '../../viewModel.ts';
 import { formatNumber, formatTime, shortDate } from '../../wire/format.ts';
 import { flownRoute, tabNames } from '../logbook.ts';
@@ -29,9 +29,9 @@ export const backTo = ({ tab, key, flight }: Sub, book: Insights['logbook'] = []
 
 /** The top of the page. Of the book it counts only what was there up to this flight: a later one changes none of its words. Only a scenery
  * that several landings show to lie beside wayPoint's data takes the centreline from the old ones too, here as in the debrief and the logbook. */
-export function flightHero({ flight: row, usual, account }: FlightPage, d: Debrief | null, view: Insights): LastFlight {
+export function flightHero({ flight: row, usual, account }: FlightPage, d: Debrief | null, view: Insights, pressed: MeasureId | null = null): LastFlight {
   const at = view.logbook.findIndex((r) => r.id === row.id), types = new Set(view.logbook.slice(Math.max(at, 0)).map((r) => r.aircraft)).size;
-  return heroOf({ row, d, last: { usual, account } }, { band: view.band, types, waiting: view.waiting }, dayOf(row.date));
+  return heroOf({ row, d, last: { usual, account } }, { band: view.band, types, waiting: view.waiting }, dayOf(row.date), view, pressed);
 }
 /** Before it is read, from its row in the logbook. */
 export function flightHead(view: Insights, id: string): string {
@@ -43,7 +43,7 @@ export function flightHead(view: Insights, id: string): string {
 
 export interface Line { id: string; name: string; text: string; /** Nothing to look at: "none told, none came". */ quiet?: true; note?: string }
 const notesOf = (...reasons: (Reason | null | false)[]) => { const all = [...new Set(reasons.filter((r) => r !== false).map(whyOf))]; return all.length ? { note: all.join(' ') } : {}; };
-const alongText = (kt: number) => (kt === 0 ? 'none' : `${Math.abs(kt)} kt ${kt > 0 ? 'behind' : 'ahead'}`);
+export const alongText = (kt: number) => (kt === 0 ? 'none' : `${Math.abs(kt)} kt ${kt > 0 ? 'behind' : 'ahead'}`);
 
 function windLine({ wind: { told, met, ofOneWay } }: FlightPage): Line {
   const side = ({ value }: ToldSide) => (value === null ? unknown : alongText(value)), base = { id: 'wind', name: 'Wind on the way' };

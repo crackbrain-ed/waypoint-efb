@@ -7,6 +7,14 @@
   .wl-evening-slip__thin { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-evening-slip__thin[data-slip] { stroke-width: var(--wl-size-icon-stroke); }
   .wl-evening-slip__at { fill: var(--wl-color-muted); }
+  .wl-evening-slip__aircraft { fill: var(--wl-color-text); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-hair); }
+  .wl-evening-slip__now-at { fill: var(--wl-color-text); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-stroke); }
+  .wl-evening-slip__stem { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  /* Its height is that of the full values: while they are read nothing under them moves. */
+  .wl-evening-slip__now { display: grid; align-content: start; gap: var(--wl-space-2); min-height: calc(var(--wl-size-hit) * 2.5); padding: var(--wl-space-3) 0; }
+  .wl-evening-slip__values { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--wl-space-3) var(--wl-space-4); }
+  .wl-evening-slip__value { font: var(--wl-type-body-strong); }
+  .wl-evening-slip__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-evening-slip__chosen { fill: var(--wl-color-picked); }
   .wl-evening-slip__parts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: var(--wl-space-2) 0; }
   .wl-evening-slip__part { display: grid; min-height: var(--wl-size-hit); margin-right: var(--wl-space-3); grid-template-rows: auto 1fr auto; }
@@ -15,7 +23,14 @@
   .wl-evening-slip__name { color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-evening-slip__figure { font: var(--wl-type-lead-strong); }
   .wl-evening-slip__say { padding-bottom: var(--wl-space-2); }
+  @media (max-width: 1160px) {
+    .wl-evening-slip__now { min-height: calc(var(--wl-size-hit) * 4); }
+    .wl-evening-slip__values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   @media (max-width: 700px) {
+    .wl-evening-slip__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wl-evening-slip__now[data-ground] [data-air] { display: none; }
+    .wl-evening-slip__now { min-height: calc(var(--wl-size-hit) * 5.5); }
     .wl-evening-slip__parts { grid-auto-flow: row; }
     .wl-evening-slip__part { grid-template: auto 1fr / 1fr auto; align-items: center; margin: 0; padding: 0 var(--wl-space-2); }
     .wl-evening-slip__part::before { grid-column: 1 / -1; height: var(--wl-size-hair); margin: 0 calc(var(--wl-space-2) * -1); }

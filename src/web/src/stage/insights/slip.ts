@@ -20,8 +20,14 @@ export interface Slip {
   label: string;
   /** Minutes after Dispatch; without its time, after the first moment that is known. */
   moments: [Moment, Moment, Moment, Moment, Moment];
+  /** The time that is minute 0, in milliseconds. */
+  base: number;
+  /** The last minute that was recorded. */
+  end: number | null;
   flown: Height[]; plan: Height[]; mark?: Mark;
   parts: Record<PartId, PartWords> & { stand: PartWords | null };
+  /** What the mark is, where a value was pressed. */
+  signs?: { flown: string; plan: string; mark: string };
   farthest: PartId | null;
   /** The stretches without a recording, and that no height was recorded. */
   notes: string[];
@@ -32,7 +38,7 @@ export const slipWords = {
   partsLabel: 'Parts of the evening', early: 'Off blocks was planned before you pressed Dispatch, so the plan begins there.', empty: 'The times of this flight were not recorded.',
   noHeight: 'The altitude of this flight was not recorded.',
 };
-const NAMES = { before: 'Dispatch to off blocks', out: 'Taxi out', air: 'Air time', in: 'Taxi in' };
+export const NAMES: Record<PartId, string> = { before: 'Dispatch to off blocks', out: 'Taxi out', air: 'Air time', in: 'Taxi in' };
 const ORDER = ['before', 'out', 'air', 'in'] as const, unknown = 'not known';
 const two = (n: number) => `${n}`.padStart(2, '0');
 /** "64 min", "1:41 h". Air time is always in hours. */
@@ -44,7 +50,7 @@ const MORE: Record<Exclude<NonNullable<AccountPart['reason']>, Reason>, string> 
 export const whyNot = (reason: NonNullable<AccountPart['reason']>): string => (reason in MORE ? MORE[reason as keyof typeof MORE] : REASON_WORDS[reason as Reason]);
 
 /** The four parts by the names of the drawing. */
-const partsOf = ({ parts }: Account) => Object.fromEntries(ORDER.map((id, i) => [id, parts[i]])) as Record<PartId, AccountPart>;
+export const partsOf = ({ parts }: Account) => Object.fromEntries(ORDER.map((id, i) => [id, parts[i]])) as Record<PartId, AccountPart>;
 /** The part farthest from the plan, the first of two as far. Null: none can be told. */
 export function farthestOf(account: Account): PartId | null {
   const parts = partsOf(account);
@@ -68,6 +74,7 @@ function largestSay({ evening, steps, largest }: Account): string | null {
 const INSIDE: Record<string, string> = { wind: 'wind', rest: 'the rest', paused: 'paused' };
 const airSay = ({ inside }: AccountPart) => (inside.length ? `${inside.map((p) => `${INSIDE[p.id]} ${signed(p.shown ?? 0)}`).join(', ').replace(/^wind/, 'Wind')}.` : null);
 
+const GATE = 1000;
 /** What stood out, where it is on the way. Undefined where its place was not recorded: nothing is marked then. */
 function markOf(id: MeasureId | null, value: number | null, said: string, d: Debrief, minute: (at: string) => number, known: { at: number; height: number }[]): Mark | undefined {
   const { landedAt } = d.figures;
@@ -85,10 +92,25 @@ function markOf(id: MeasureId | null, value: number | null, said: string, d: Deb
   if (!landedAt || !known.length) return undefined;
   if (id !== 'speed') return { kind: 'point', at: minute(landedAt), height: 0, said };
   // The last time it came down through 1,000 ft, between the two readings around it.
-  const under = known.reduce((last, p, i) => (i > 0 && p.height <= 1000 && known[i - 1].height > 1000 ? i : last), 0);
+  const under = known.reduce((last, p, i) => (i > 0 && p.height <= GATE && known[i - 1].height > GATE ? i : last), 0);
   if (!under) return undefined;
   const [a, b] = [known[under - 1], known[under]];
-  return { kind: 'point', at: a.at + ((a.height - 1000) / (a.height - b.height)) * (b.at - a.at), height: 1000, said };
+  return { kind: 'point', at: a.at + ((a.height - GATE) / (a.height - b.height)) * (b.at - a.at), height: GATE, said };
+}
+
+/** Where the aircraft stands first, in minutes after Dispatch: at what is marked, at the touchdown where the landing leads, else at the end of the part. Null: its time is not known, or with `only` nothing is marked. */
+export function momentOf({ moments, mark, farthest }: Slip, landing: boolean, only = false): number | null {
+  // The gate lies between two minutes: it stands at the nearest. What begins or ends is so from the next minute on.
+  if (mark && mark.kind !== 'part') return mark.kind === 'stretch' ? Math.ceil(mark.flown) : mark.height === GATE ? Math.round(mark.at) : Math.ceil(mark.at);
+  if (!mark && landing) return endOf(moments, 'air');
+  if (!mark && only) return null;
+  return mark?.part === 'air' ? middleOf(moments) : endOf(moments, mark?.part ?? farthest ?? 'stand');
+}
+const middleOf = ([, , up, down]: Slip['moments']) => (up.flown === null || down.flown === null ? null : Math.round((up.flown + down.flown) / 2));
+/** A pressed part puts the aircraft at its end. */
+export function endOf(moments: Slip['moments'], part: PartId | 'stand'): number | null {
+  const end = moments[part === 'stand' ? 4 : ORDER.indexOf(part) + 1].flown;
+  return end === null ? null : Math.ceil(end);
 }
 
 /** `led`: the measure that leads the page, its value and its words, and the line under them. A part does not say that line again. */
@@ -120,7 +142,7 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
   const { atStand } = account;
   return {
     label: `The evening from Dispatch to on stand, yours under the plan.${atStand === null ? '' : ` ${lateBy(atStand, 'On time').replace(/^./, (c) => c.toUpperCase())} on stand.`}`,
-    moments, flown, plan, mark: markOf(led.id, led.value, led.said, d, minute, known), farthest: farthestOf(account),
+    base, end: moments[4].flown ?? (points.length ? minute(points.at(-1)!.at) : null), moments, flown, plan, mark: markOf(led.id, led.value, led.said, d, minute, known), farthest: farthestOf(account),
     parts: {
       before: words('before', account.evening, largestSay(account), led.id !== 'pushback' && pushback && countSay(pushback, 1, ' evenings')),
       out: words('out', all.out.took), air: words('air', all.air.took, airSay(all.air)), in: words('in', all.in.took),

@@ -3,15 +3,13 @@ import book from '../../../../../../design-system/line/scenes/logbook.json';
 import data from '../../../../../../design-system/line/scenes/insights-flight.json';
 import { Button } from '../../base/Button.tsx';
 import { Icon } from '../../base/Icon.tsx';
-import { LeadValue } from '../../base/LeadValue.tsx';
 import { Sentence } from '../../base/Sentence.tsx';
-import { EveningSlip, type EveningSlipProps } from '../../data/EveningSlip.tsx';
 import { RunwayView, type RunwayViewProps } from '../../data/RunwayView.tsx';
 import { ScoreBar, type ScoreBarProps } from '../../data/ScoreBar.tsx';
 import { TwoHeights, type TwoHeightsProps } from '../../data/TwoHeights.tsx';
-import { UsualStrip, type UsualStripProps } from '../../data/UsualStrip.tsx';
 import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
 import { apart } from '../apart.ts';
+import { HeroPart, type HeroData } from '../heroPart.tsx';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
 import { How, nothing, type HowFacts, type HowWords } from '../bookParts.tsx';
 
@@ -22,10 +20,7 @@ interface BesideDrawn { names: string[]; heights: TwoHeightsProps; notes: string
 interface Drawn {
   atBeside?: true; choices?: SelectOption[]; chosen?: string; beside?: 'reading' | { unread: string } | BesideDrawn;
   back: string; head: string; reading?: string; none?: string; unread?: string; before?: boolean; after?: boolean;
-  last?: {
-    say: string | null; noSlip: string | null; strip: UsualStripProps | null; lead: { figure: string | null; unit?: string; sign?: string; landing: boolean };
-    slip: (Omit<EveningSlipProps, 'value' | 'press' | 'onPick'> & { notes: string[] }) | null; notes: { kind: string; name: string; text: string }[];
-  };
+  last?: HeroData;
   told?: Line[]; score?: { title: string; none: string | null; parts: ScoreBarProps['parts']; open: string | null; flight: Line };
   runway?: Pick<RunwayViewProps, 'label' | 'landings' | 'empty'> & { say: string | null; wind: string };
   gaps?: { rows: Line[]; say: string | null; older: string | null }; how?: HowFacts & { link: string };
@@ -36,8 +31,9 @@ const { frame, measured } = book as unknown as { frame: BookFrame; measured: How
 type BesideWords = Record<'title' | 'label' | 'explain' | 'close' | 'reading' | 'unread' | 'again' | 'open' | 'value', string>;
 const { words, besideWords, runwayWords, drawn } = data as unknown as { words: Words; besideWords: BesideWords; runwayWords: Pick<RunwayViewProps, 'signs' | 'head' | 'words'>; drawn: Record<string, Drawn> };
 
-/** From further down: the name of the view, whose it is, and the heading it begins at. */
-const LOWER: Record<string, [view: string, at: string | null]> = { below: ['last', 'flight-told'], foot: ['last', null], 'older below': ['older', 'flight-told'] };
+const PROFILE = '[data-v="fl.profile"]';
+/** From further down: the name of the view, whose it is, and the heading it begins at, or the evening. */
+const LOWER: Record<string, [view: string, at: string | null]> = { below: ['last', 'flight-told'], foot: ['last', null], 'older below': ['older', 'flight-told'], 'value opened below': ['value opened', PROFILE], 'part opened below': ['part opened', PROFILE], 'in the air below': ['in the air', PROFILE], 'no minutes below': ['no minutes', PROFILE] };
 export const views = [...Object.keys(drawn), ...Object.keys(LOWER)];
 const lowerOf = (view: string) => LOWER[view] ?? (drawn[view].atBeside ? [view, 'beside'] as const : undefined);
 /** Only the ring moves, and it keeps its still picture itself. */
@@ -51,28 +47,6 @@ const Lines = ({ lines }: { lines: readonly Line[] }) => (
 const Half = ({ id, title, wire, children }: { id: string; title: string; wire: string; children: ReactNode }) => (
   <section className="wl-page-insights-flight__half" aria-labelledby={id} data-v={wire}><h2 className="wl-page-logbook__title" id={id}>{title}</h2>{children}</section>
 );
-
-function Top({ head, last, children }: Pick<Drawn, 'head' | 'last'> & { children: ReactNode }) {
-  const [picked, pick] = useState<EveningSlipProps['value']>(null), { landing = false, ...lead } = last?.lead ?? { figure: null };
-  return (
-    <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby="flight">
-      <div className="wl-page-insights__landing">
-        <h2 className="wl-page-logbook__quiet" id="flight" tabIndex={-1} data-v="fl.head">{head}</h2>
-        {last && <LeadValue wraps wire={landing ? 'ins.g' : 'fl.lead'} {...lead} state={'sign' in lead && lead.sign ? 'sign' : 'ok'} />}
-        {last?.say && <div data-v="fl.say"><Sentence>{last.say}</Sentence></div>}
-        {children}
-      </div>
-      {last?.strip && <div className="wl-page-insights__usual" data-v="fl.usual"><UsualStrip {...last.strip} rows={last.strip.rows.map((r) => ({ ...r, say: () => '' }))} /></div>}
-      {last && (
-        <div className="wl-page-insights__wide" data-v="fl.profile">
-          {last.slip ? <EveningSlip {...last.slip} value={picked} press="fl.part" onPick={pick} /> : <p>{last.noSlip}</p>}
-          {last.slip?.notes.map((n) => <p className="wl-page-logbook__quiet" key={n}>{n}</p>)}
-        </div>
-      )}
-      {last && last.notes.length > 0 && <div className="wl-page-insights__wide wl-page-insights__notes" data-v="fl.notes">{last.notes.map((n) => <p key={n.kind}><b>{n.name}</b> {n.text}</p>)}</div>}
-    </section>
-  );
-}
 
 function Beside({ choices = [], chosen: first, beside }: Pick<Drawn, 'choices' | 'chosen' | 'beside'>) {
   const [id, setId] = useState(first), chosen = choices.find((c) => c.id === id);
@@ -149,7 +123,7 @@ export default function Scene({ view = 'last' }: { view?: string }) {
     const lower = lowerOf(view);
     if (!lower) return;
     // The pictures are taken in one page of many sizes, and a chart takes its height a moment later.
-    const main = document.querySelector('main')!, down = () => { main.scrollTop = lower[1] ? main.scrollTop + document.getElementById(lower[1])!.getBoundingClientRect().top - main.getBoundingClientRect().top : main.scrollHeight; }, sizes = new ResizeObserver(down);
+    const main = document.querySelector('main')!, down = () => { main.scrollTop = lower[1] ? main.scrollTop + document.querySelector(lower[1].startsWith('[') ? lower[1] : `#${lower[1]}`)!.getBoundingClientRect().top - main.getBoundingClientRect().top : main.scrollHeight; }, sizes = new ResizeObserver(down);
     down();
     for (const part of [main, ...main.children]) sizes.observe(part);
     return () => sizes.disconnect();
@@ -163,12 +137,12 @@ export default function Scene({ view = 'last' }: { view?: string }) {
           {after && <Button kind="link" press="fl.after" onPress={nothing}>{words.after}<Icon name="chevron-right" size={18} /></Button>}
         </div>
         <div className="wl-page-logbook">
-          <Top head={head} last={last}>
+          <HeroPart head={head} last={last} wire="fl" headId="flight" own>
             {reading && <div data-v="fl.state"><Sentence tone="working" icon="logbook">{reading}</Sentence></div>}
             {none && <div data-v="fl.state"><Sentence>{none}</Sentence></div>}
             {unread && <div className="wl-page-logbook__group" data-v="fl.state"><Sentence tone="failed" icon="failed" second={unread}>{words.unread}</Sentence><div><Button press="fl.again" onPress={nothing}>{words.again}</Button></div></div>}
             {last && <div className="wl-page-insights__presses"><Button kind="quiet" press="fl.open" onPress={nothing}>{words.open}</Button></div>}
-          </Top>
+          </HeroPart>
           {told && score && runway && gaps && real && <Below told={told} score={score} runway={runway} gaps={gaps} real={real} choices={choices} chosen={chosen} beside={beside} key={view} />}
         </div>
       </div>

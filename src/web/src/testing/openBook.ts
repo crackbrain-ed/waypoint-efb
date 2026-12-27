@@ -10,6 +10,7 @@ import { flightCalls, type FlightCase } from './flightViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
 import { load } from './snapshots.ts';
+import { pressTop } from './topScene.ts';
 
 const { answerParts } = await source('/src/pages/logbook/answerPart.ts') as typeof import('../pages/logbook/answerPart.ts');
 const { airportNames } = await source('/src/airports.ts') as typeof import('../airports.ts');
@@ -80,6 +81,7 @@ export async function openFlight(one: FlightCase, options: Parameters<typeof ope
   for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#flight').length;) await settle();
   await settle();
   if (one.atBeside && one.other && typeof one.page === 'object' && 'beside' in one.page && [...one.page.beside.sameRoute, ...one.page.beside.sameLanding][0].id !== one.other.id) await chooseBeside(page, one.other.id);
+  await pressTop(page, 'fl', one.pressed);
   return line;
 }
 

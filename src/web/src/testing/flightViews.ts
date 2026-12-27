@@ -1,8 +1,9 @@
 // What the page of a flight is drawn from in its tests, its scene and the check of the maps: invented flights of the Logbook's book.
 import type { BesideFlights, Debrief, FlightPage, GapsView, HeightLine, HeightPoint, Insights, Reason, Score } from '../state.ts';
 import { latest, noPlan, odd, unread } from './homeViews.ts';
+import { agreed, insideFor, momentsOf, topCalls, type Minutes, type Pressed } from './momentViews.ts';
 
-export interface FlightCase { insights: Insights; id: string; page: FlightPage | 'reading' | 'gone' | { refused: string }; debrief: Debrief | null; /** The flight beside it. */ other?: { id: string; page: FlightPage | 'reading' | { refused: string } }; /** The page is looked at there. */ atBeside?: true }
+export interface FlightCase { insights: Insights; id: string; minutes?: Minutes; pressed?: Pressed; page: FlightPage | 'reading' | 'gone' | { refused: string }; debrief: Debrief | null; /** The flight beside it. */ other?: { id: string; page: FlightPage | 'reading' | { refused: string } }; /** The page is looked at there. */ atBeside?: true }
 const GONE = 'wayPoint has no such flight.';
 export const goneError = () => Object.assign(new Error(GONE), { status: 404, code: 'no-flight' });
 
@@ -49,9 +50,11 @@ export function flightOf(insights: Insights, d: Debrief, at = 0, more: Partial<F
     place: { runway: '24', planned: '24', point: 2100, side: 10, exact: false, across: -9, ahead: 8, pointReason: null, sideReason: null, acrossReason: null },
     weather: { stormTold: yes(1), stormMet: yes(0), roughTold: yes(1), roughMet: yes(1) }, wind: { points: [], told: yes(-18), met: yes(-12), ofOneWay: true, reason: null }, gaps: GAPS,
     real: { number: 'XA204', type: 'Example Twinjet', compared: true, sentences: [], rows: [{ topic: 'airTime', yours: 101, real: 98, unit: 'min' }, { topic: 'distance', yours: 612, real: 598, unit: 'NM' }, { topic: 'climb', yours: 24, real: 19, unit: 'min' }, { topic: 'descent', yours: 20, real: 26, unit: 'min' }] },
-    before: insights.logbook[at + 1]?.id ?? null, after: insights.logbook[at - 1]?.id ?? null, beside: besideIn(insights, row.id), height: heightOf(101, 36000, 20), waits: false, unread: 0, ...more,
+    before: insights.logbook[at + 1]?.id ?? null, after: insights.logbook[at - 1]?.id ?? null, beside: besideIn(insights, row.id), height: heightOf(101, 36000, 20), inside: insideFor(), waits: false, unread: 0, ...more,
   };
 }
+/** The page of the last flight, which Insights reads for what is inside a part. */
+export const pageOf = (view: Insights) => (view.last ? flightOf(view, view.home.latest ?? latest().home.latest!) : null);
 /** With the one that stands beside it at first. */
 function withFirst(one: FlightCase): FlightCase {
   if (typeof one.page === 'string' || 'refused' in one.page) return one;
@@ -126,13 +129,20 @@ export const flightViews = {
   }, 'f3'),
   'beside, reading': () => ({ ...besides(() => {}), other: { id: 'f6', page: 'reading' as const } }),
   'beside, unread': () => ({ ...besides(() => {}), other: { id: 'f6', page: { refused: "wayPoint can't read the flight file." } } }),
+  'value opened': () => ({ ...of(agreed(recorded(latest()))), pressed: { value: 'speed', part: 'out' } }),
+  'part opened': () => ({ ...of(recorded(latest())), pressed: { part: 'before' } }),
+  'in the air': () => ({ ...of(recorded(latest())), pressed: { value: 'airTime' } }),
+  'no minutes': () => ({ ...of(recorded(latest())), minutes: { refused: "wayPoint can't read the flight file." } }),
+  'minutes, reading': () => ({ ...of(recorded(latest())), minutes: 'reading' as const, pressed: { value: 'touchdown', part: 'stand' } }),
   reading: () => ({ ...of(latest()), page: 'reading' as const }),
   unread: () => ({ ...of(latest()), page: { refused: "wayPoint can't read the flight file." } }),
   gone: () => ({ ...of(latest()), id: 'f-deleted', page: 'gone' as const }),
 } satisfies Record<string, () => FlightCase>;
 const answered = (page: FlightCase['page']): Promise<FlightPage> => (page === 'reading' ? new Promise(() => {}) : page === 'gone' ? Promise.reject(goneError()) : 'refused' in page ? Promise.reject(new Error(page.refused)) : Promise.resolve(structuredClone(page)));
-/** The page's two calls to the core for one of them. */
-export const flightCalls = ({ page, debrief, other }: FlightCase) => ({
+/** The page's calls to the core for one of them. */
+export const minutesFor = ({ minutes, debrief, id }: FlightCase): Minutes => minutes ?? (debrief?.figures.onBlocksAt && debrief.start?.at ? { ...momentsOf(debrief), id } : 'reading');
+export const flightCalls = ({ page, debrief, other, ...one }: FlightCase) => ({
+  ...topCalls(minutesFor({ page, debrief, ...one })),
   flightPage: (id?: string) => answered(other && id === other.id ? other.page : page),
   debrief: (): Promise<Debrief> => (debrief ? Promise.resolve(structuredClone(debrief)) : Promise.reject(new Error("The recording can't be read."))),
 });

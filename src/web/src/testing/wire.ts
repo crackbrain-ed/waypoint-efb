@@ -22,7 +22,7 @@ const json = (folder: string) => under(`tests/fixtures/${folder}/`, /\.json$/).m
 export type Answer = ReaderId extends `${infer A}.${string}` ? A : never;
 /** The core's pinned answers, by what they answer. None of the last eleven is pinned. */
 export const answers = (): Record<Answer, [string, unknown][]> => ({
-  live: json('snapshots'), lists: json('airline'), setup: json('setup'), insights: json('insights'), debrief: json('debriefs'), flight: json('insights-pages').filter(([path]) => path.includes('/flight-')),
+  live: json('snapshots'), lists: json('airline'), setup: json('setup'), insights: json('insights'), debrief: json('debriefs'), flight: json('insights-pages').filter(([path]) => path.includes('/flight-')), moments: json('insights-pages').filter(([path]) => path.includes('/moments-')),
   plugins: [['tests/fixtures/pin/catalogue-on.json', { ...catalogue(), page: cataloguePage() }]],
   events: [], approaches: [], history: [], profiles: [], airports: [], lock: [], pin: [], phone: [], reset: [], backup: [], tablet: [], notify: [],
 });
@@ -37,7 +37,7 @@ const saves = { route: '/api/setup/simbrief', field: 'value', with: { from: 'con
 const question = { cause: 'simClosed', at: '2026-01-02T10:00:00Z' };
 /** What each press is called with: more than once where it sends more than one thing. Invented. */
 export const samples: Record<string, unknown[]> = {
-  'fl.again': [{ id: 'f1' }],
+  'fl.again': [{ id: 'f1' }], 'ins.last.move.again': [{ id: 'f1' }], 'fl.move.again': [{ id: 'f1' }], 'ins.last.inside.again': [{ id: 'f1' }],
   'evt.site': [{ page: ['airline-event', '1'] }],
   'fly.dispatch': [{ scenario: 'justFly', from: 'XEXA', to: 'XEXB' }, { scenario: 'other', from: 'XEXA', to: 'XEXB' }],
   'fly.signIn': [{ site: 'example' }],

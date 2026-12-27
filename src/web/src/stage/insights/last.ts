@@ -2,13 +2,14 @@
 // there before the first flight. The verdicts are the core's; here they become figures and sentences. What the recording does not hold says so.
 import { dayText, plural, RUN_RULE } from '../../insights.ts';
 import { homeNotes } from '../../insightsHome.ts';
-import type { Account, Debrief, ImportedView, Insights, LogRow, Measure, UsualOfFlight } from '../../state.ts';
+import type { Account, Debrief, ImportedView, Insights, LogRow, Measure, MeasureId, UsualOfFlight } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute, plannedSay } from '../logbook.ts';
 import { changedRule } from './answers.ts';
+import { chosenOf, type Chosen } from './chosen.ts';
 import { measuredBy } from './measured.ts';
 import { countSay, measures, standSay, stripOf, underUsual, USUAL_RULE, type Strip } from './measures.ts';
-import { againstPlan, farthestOf, slipOf, whyNot, type Slip } from './slip.ts';
+import { againstPlan, farthestOf, momentOf, slipOf, slipWords, whyNot, type Slip } from './slip.ts';
 import { G_METHOD, leadUnit, limitSay, touchOf } from './touch.ts';
 
 /** One flight as it was, whichever of the book it is. */
@@ -26,6 +27,10 @@ export interface LastFlight {
   /** Null: the core has no values of this flight. */
   strip: Strip | null;
   slip: Slip | null;
+  /** The minute of the evening the aircraft stands at until it is moved. */
+  stands: number | null;
+  /** One of the values was pressed: it leads in the place of what was different. */
+  chosen: Chosen | null;
   /** In the place of the evening. */
   noSlip: string | null;
   notes: { kind: 'good' | 'try'; name: string; text: string }[];
@@ -34,7 +39,7 @@ export interface LastFlight {
 }
 
 export const lastWords = { open: 'Open debrief', flight: 'Open this flight', unread: "The recording of this flight can't be read." };
-export const stripWords = { signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:', earlier: ['an earlier flight', 'earlier flights'] as [string, string] } };
+export const stripWords = { label: 'The values of this flight', signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:', earlier: ['an earlier flight', 'earlier flights'] as [string, string] } };
 
 /** The landing, where nothing else leads. */
 function landingLead(row: LogRow, view: Pick<Around, 'band'>): Lead {
@@ -85,20 +90,26 @@ function notesOf(d: Debrief | null, row: LogRow, view: Around): LastFlight['note
 export const headOf = (day: string, row: LogRow, d: Debrief | null) =>
   [day, flownRoute(row), ...(row.plannedTo ? [plannedSay(row)!] : []), ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', ');
 
-/** The top of Insights and of a flight's own page. The recording may be missing: then the row of the logbook still says the landing. */
-export function heroOf({ row, d, last }: Flown, view: Around, day: string): LastFlight {
-  const { lead, say, of } = leadOf(row, view, last);
-  const slip = d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((m) => m.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.`, under: say }) : null;
+const LANDING: readonly MeasureId[] = ['touchdown', 'point', 'centreline'];
+/** The top of Insights and of a flight's own page. The recording may be missing: then the row of the logbook still says the landing. `pressed`: the value the pilot chose. */
+export function heroOf({ row, d, last }: Flown, view: Around, day: string, book: Insights, pressed: MeasureId | null = null): LastFlight {
+  const first = leadOf(row, view, last), m = last?.usual.measures.find((one) => one.id === pressed), chosen = m ? chosenOf(m, row, book, view.types) : null;
+  const slipBy = ({ lead, say, of }: { lead: Lead; say: string | null; of: Measure | null | undefined }) =>
+    (d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((one) => one.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.`, under: say }) : null);
+  const at = slipBy(first), own = m && chosen && slipBy({ ...chosen, of: m }), { lead, say } = chosen ?? first;
+  // No part is filled beside a chosen value: it is not what is spoken of. One without a place on the way leaves the aircraft where it stood.
+  const slip = own ? { ...own, farthest: null, signs: { ...slipWords.signs, mark: chosen!.name.toLowerCase() } } : at;
+  const stands = (own && momentOf(own, LANDING.includes(m!.id), true)) ?? (at && momentOf(at, first.lead.landing));
   return {
-    id: row.id, head: headOf(day, row, d),
+    id: row.id, head: headOf(day, row, d), stands, chosen,
     lead, say, strip: last && stripOf(last.usual, row, view), slip, noSlip: slip ? null : lastWords.unread, notes: notesOf(d, row, view), ends: { from: row.from, to: row.to },
   };
 }
 
 /** Null without a flight. */
-export function lastFlight(view: Insights): LastFlight | null {
+export function lastFlight(view: Insights, pressed: MeasureId | null = null): LastFlight | null {
   const row = view.logbook[0];
-  return row ? heroOf({ row, d: view.home.latest, last: view.last?.id === row.id ? view.last : null }, { band: view.band, types: view.types.length, waiting: view.waiting }, `Last flight, ${dayText(row.date, view.today)}`) : null;
+  return row ? heroOf({ row, d: view.home.latest, last: view.last?.id === row.id ? view.last : null }, { band: view.band, types: view.types.length, waiting: view.waiting }, `Last flight, ${dayText(row.date, view.today)}`, view, pressed) : null;
 }
 
 /** Before the first flight: what the scores will show, and what comes when. */

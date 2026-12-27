@@ -13,6 +13,9 @@ export const LEVEL = ['M-15.5 -2.2H7C11.4 -2.2 14.6 -1.2 16 0.5 14.8 2.2 11.5 2.
 /** How long it is, and how far its wheels are under its origin. */
 export const GENERAL_LENGTH = 34, GENERAL_WHEELS = 6.6;
 
+/** An aircraft seen from above with its nose up, 30 long, around its middle. */
+export const FROM_ABOVE = 'M0-15C2-15 2.4-11 2.4-7L15 3V6L2.4 2V9L6 12V14L0 12.5L-6 14V12L-2.4 9V2L-15 6V3L-2.4-7C-2.4-11-2-15 0-15Z';
+
 /** The inside of a shipped drawing, with its gear or without, and its lowest point in drawing units. Seen a little from
  *  below, the near engine of some hangs under the wheels, by a pixel or two at most. */
 export function shapeOf(drawing: string, gear: boolean): { markup: string; lowest: number } {
