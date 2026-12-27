@@ -86,6 +86,13 @@ test('the newest landing is told by its size and a line around it, also hollow a
   for (const last of [landing(1, 1600, 0, 1.7), landing(1, 9000, 0, 1.2), landing(1, 1600, 0, null)]) assert.equal(all(show([landing(0, 1500, 0, 1.2), last]).place, '.wl-runway-view__newest').length, 1);
 });
 
+test('a landing without its centreline is a line across the runway at its true distance, and the key says so', () => {
+  const { place } = show([landing(0, 1000, 0, 1.2), landing(1, 2000, null, 1.7)]), at = ticks(place), lines = all(place, '.wl-runway-view__across'), ground = all(place, 'rect.wl-runway-view__ground')[0], top = num(ground, 'y');
+  assert.deepEqual(lines.map((l) => /M([\d.]+) ([\d.]+)V([\d.]+)/.exec(l.getAttribute('d')!)!.slice(1).map(Number)), [[at[2], top, top + num(ground, 'height')]]);
+  assert.equal(dots(place).length, 1);
+  assert.deepEqual(signs(place), ['newest', 'soft or good', 'centreline not known']);
+});
+
 test('a landing without a place is not drawn, no older one is called the newest, and the table has it', () => {
   const { place } = show([landing(0, 1500, 0, 1.2), landing(1, null, null, 1.3)]);
   assert.deepEqual(dots(place).map((d) => d.newest), [false]);

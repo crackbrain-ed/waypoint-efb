@@ -6,8 +6,37 @@
   "airframes": "Airframes",
   "fuel": "Fuel burn against plan",
   "back": "Aircraft",
+  "all": "Show all",
   "few": "A chart starts with two landings that can be told.",
   "trendFew": "A trend starts with your fifth flight and two landings that can be told."
+ },
+ "few": 8,
+ "tables": {
+  "types": {
+   "head": [
+    "Type",
+    "Flights",
+    "Block time",
+    "Touchdown",
+    "Landing rate",
+    "Stable by 1,000 ft",
+    "Last flown"
+   ],
+   "least": 840
+  },
+  "airframes": {
+   "head": [
+    "Registration",
+    "Flights",
+    "Block time",
+    "Touchdown",
+    "Landing rate",
+    "Fuel to plan",
+    "Last flown",
+    "Stands at"
+   ],
+   "least": 840
+  }
  },
  "meaning": [
   {
@@ -388,79 +417,261 @@
      }
     },
     "types": {
-     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "sub": "Touchdown and landing rate are medians.",
      "how": {
       "title": "Your types",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Per aircraft type: flights, block time, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
        "stale": false
       }
      },
      "rows": [
       {
-       "key": "XTWN",
+       "id": "XTWN",
        "name": "XTWN",
        "type": "XTWN",
-       "lines": [
-        "62 h 29 min (1 without a value), 34 landings, last flown 10 Jan",
-        "1.31 G (2 without G), 217 ft/min (1 without a value), stable 16 of 19, 1 not judged",
-        "Hard from 2.2 G"
+       "under": "Hard from 2.2 G",
+       "cells": [
+        {
+         "text": "34"
+        },
+        {
+         "text": "62 h 29 min",
+         "under": "1 without a value"
+        },
+        {
+         "text": "1.31 G",
+         "under": "2 without G",
+         "strong": true
+        },
+        {
+         "text": "217 ft/min",
+         "under": "1 without a value"
+        },
+        {
+         "text": "16 of 19",
+         "under": "1 not judged"
+        },
+        {
+         "text": "10 Jan"
+        }
        ]
       },
       {
-       "key": "XPRP",
+       "id": "XPRP",
        "name": "XPRP",
        "type": "XPRP",
-       "lines": [
-        "16 h 48 min, 9 landings, last flown 1 Jan",
-        "1.24 G, 169 ft/min, stable 8 of 9",
-        "Hard from 2.2 G"
+       "under": "Hard from 2.2 G",
+       "cells": [
+        {
+         "text": "9"
+        },
+        {
+         "text": "16 h 48 min"
+        },
+        {
+         "text": "1.24 G",
+         "strong": true
+        },
+        {
+         "text": "169 ft/min"
+        },
+        {
+         "text": "8 of 9"
+        },
+        {
+         "text": "1 Jan"
+        }
        ]
       },
       {
-       "key": "XTRI",
+       "id": "XTRI",
        "name": "XTRI",
        "type": "XTRI",
-       "lines": [
-        "8 h 50 min, 5 landings, last flown 23 Dec 2025",
-        "1.44 G, 289 ft/min, stable 4 of 5",
-        "Hard from 1.75 G, a general limit"
+       "under": "Hard from 1.75 G, a general limit",
+       "cells": [
+        {
+         "text": "5"
+        },
+        {
+         "text": "8 h 50 min"
+        },
+        {
+         "text": "1.44 G",
+         "strong": true
+        },
+        {
+         "text": "289 ft/min"
+        },
+        {
+         "text": "4 of 5"
+        },
+        {
+         "text": "23 Dec 2025"
+        }
        ]
       }
      ]
     },
     "airframes": {
-     "sub": "XTWN. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-AAA",
-       "route": "XX-AAA",
-       "date": "21 flights",
-       "aircraft": "Last flown 10 Jan",
-       "figure": "1.33 G",
-       "rate": "220 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "37 h 32 min (1 without a value)",
-        "figure": "1 without G, 1 without a rate"
-       },
-       "opens": false
+       "id": "XTWN XX-AAA",
+       "name": "XX-AAA",
+       "beside": "XTWN",
+       "cells": [
+        {
+         "text": "21"
+        },
+        {
+         "text": "37 h 32 min",
+         "under": "1 without a value"
+        },
+        {
+         "text": "1.33 G",
+         "under": "1 without G",
+         "strong": true
+        },
+        {
+         "text": "220 ft/min",
+         "under": "1 without a value"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "10 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       },
       {
-       "id": "XX-AAB",
-       "route": "XX-AAB",
-       "date": "13 flights",
-       "aircraft": "Last flown 23 Dec 2025",
-       "figure": "1.31 G",
-       "rate": "217 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "24 h 57 min",
-        "figure": "1 without G"
-       },
-       "opens": false
+       "id": "XTWN XX-AAB",
+       "name": "XX-AAB",
+       "beside": "XTWN",
+       "cells": [
+        {
+         "text": "13"
+        },
+        {
+         "text": "24 h 57 min"
+        },
+        {
+         "text": "1.31 G",
+         "under": "1 without G",
+         "strong": true
+        },
+        {
+         "text": "217 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "XPRP XX-BBA",
+       "name": "XX-BBA",
+       "beside": "XPRP",
+       "cells": [
+        {
+         "text": "9"
+        },
+        {
+         "text": "16 h 48 min"
+        },
+        {
+         "text": "1.24 G",
+         "strong": true
+        },
+        {
+         "text": "169 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "1 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "XTRI XX-CCA",
+       "name": "XX-CCA",
+       "beside": "XTRI",
+       "cells": [
+        {
+         "text": "3"
+        },
+        {
+         "text": "5 h 03 min"
+        },
+        {
+         "text": "1.46 G",
+         "strong": true
+        },
+        {
+         "text": "301 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "XTRI -",
+       "name": "No registration recorded",
+       "beside": "XTRI",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 47 min"
+        },
+        {
+         "text": "1.36 G",
+         "strong": true
+        },
+        {
+         "text": "241 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "24 Sep 2025"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        }
+       ]
       }
      ],
      "how": {
@@ -468,7 +679,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -766,87 +977,461 @@
      }
     },
     "types": {
-     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "sub": "Touchdown and landing rate are medians.",
      "how": {
       "title": "Your types",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Per aircraft type: flights, block time, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
        "stale": false
       }
      },
      "rows": [
       {
-       "key": "B738",
+       "id": "B738",
        "name": "B738",
        "type": "B738",
-       "lines": [
-        "26 h 23 min, 14 landings, last flown 10 Jan",
-        "1.31 G, 214 ft/min, stable 12 of 14",
-        "Hard from 2.2 G"
+       "under": "Hard from 2.2 G",
+       "cells": [
+        {
+         "text": "14"
+        },
+        {
+         "text": "26 h 23 min"
+        },
+        {
+         "text": "1.31 G",
+         "strong": true
+        },
+        {
+         "text": "214 ft/min"
+        },
+        {
+         "text": "12 of 14"
+        },
+        {
+         "text": "10 Jan"
+        }
        ]
       },
       {
-       "key": "AT76",
+       "id": "AT76",
        "name": "AT76",
        "type": "AT76",
-       "lines": [
-        "16 h 48 min, 9 landings, last flown 1 Jan",
-        "1.24 G, 169 ft/min, stable 8 of 9",
-        "Hard from 1.75 G, a general limit"
+       "under": "Hard from 1.75 G, a general limit",
+       "cells": [
+        {
+         "text": "9"
+        },
+        {
+         "text": "16 h 48 min"
+        },
+        {
+         "text": "1.24 G",
+         "strong": true
+        },
+        {
+         "text": "169 ft/min"
+        },
+        {
+         "text": "8 of 9"
+        },
+        {
+         "text": "1 Jan"
+        }
        ]
       },
       {
-       "key": "B77W",
+       "id": "B77W",
        "name": "B77W",
        "type": "B77W",
-       "lines": [
-        "8 h 50 min, 5 landings, last flown 23 Dec 2025",
-        "1.44 G, 289 ft/min, stable 4 of 5",
-        "Hard from 1.9 G"
+       "under": "Hard from 1.9 G",
+       "cells": [
+        {
+         "text": "5"
+        },
+        {
+         "text": "8 h 50 min"
+        },
+        {
+         "text": "1.44 G",
+         "strong": true
+        },
+        {
+         "text": "289 ft/min"
+        },
+        {
+         "text": "4 of 5"
+        },
+        {
+         "text": "23 Dec 2025"
+        }
        ]
       },
       {
-       "key": "",
+       "id": "",
        "name": "Type not told",
        "type": null,
-       "lines": [
-        "5 h 03 min, 3 landings, last flown 14 Dec 2025",
-        "1.41 G, 271 ft/min, stable 3 of 3",
-        "Hard from 1.75 G, a general limit"
+       "under": "Hard from 1.75 G, a general limit",
+       "cells": [
+        {
+         "text": "3"
+        },
+        {
+         "text": "5 h 03 min"
+        },
+        {
+         "text": "1.41 G",
+         "strong": true
+        },
+        {
+         "text": "271 ft/min"
+        },
+        {
+         "text": "3 of 3"
+        },
+        {
+         "text": "14 Dec 2025"
+        }
        ]
       }
      ]
     },
     "airframes": {
-     "sub": "B738. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-AAA",
-       "route": "XX-AAA",
-       "date": "9 flights",
-       "aircraft": "Last flown 10 Jan",
-       "figure": "1.31 G",
-       "rate": "211 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "16 h 54 min"
-       },
-       "opens": false
+       "id": "AT76 XX-BBA",
+       "name": "XX-BBA",
+       "beside": "AT76",
+       "cells": [
+        {
+         "text": "9"
+        },
+        {
+         "text": "16 h 48 min"
+        },
+        {
+         "text": "1.24 G",
+         "strong": true
+        },
+        {
+         "text": "169 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "1 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       },
       {
-       "id": "XX-AAB",
-       "route": "XX-AAB",
-       "date": "5 flights",
-       "aircraft": "Last flown 23 Dec 2025",
-       "figure": "1.32 G",
-       "rate": "217 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "9 h 29 min"
-       },
-       "opens": false
+       "id": "B77W XX-CCA",
+       "name": "XX-CCA",
+       "beside": "B77W",
+       "cells": [
+        {
+         "text": "3"
+        },
+        {
+         "text": "5 h 03 min"
+        },
+        {
+         "text": "1.46 G",
+         "strong": true
+        },
+        {
+         "text": "301 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": " -",
+       "name": "No registration recorded",
+       "beside": "Type not told",
+       "cells": [
+        {
+         "text": "3"
+        },
+        {
+         "text": "5 h 03 min"
+        },
+        {
+         "text": "1.41 G",
+         "strong": true
+        },
+        {
+         "text": "271 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "14 Dec 2025"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        }
+       ]
+      },
+      {
+       "id": "B738 XX-AAA",
+       "name": "XX-AAA",
+       "beside": "B738",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 47 min"
+        },
+        {
+         "text": "1.25 G",
+         "strong": true
+        },
+        {
+         "text": "175 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "10 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "B738 XX-AAB",
+       "name": "XX-AAB",
+       "beside": "B738",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 21 min"
+        },
+        {
+         "text": "1.30 G",
+         "strong": true
+        },
+        {
+         "text": "205 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "4 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "B738 XX-AAC",
+       "name": "XX-AAC",
+       "beside": "B738",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 55 min"
+        },
+        {
+         "text": "1.21 G",
+         "strong": true
+        },
+        {
+         "text": "148 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "29 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "B738 XX-AAD",
+       "name": "XX-AAD",
+       "beside": "B738",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "4 h 29 min"
+        },
+        {
+         "text": "1.39 G",
+         "strong": true
+        },
+        {
+         "text": "256 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "B738 XX-AAE",
+       "name": "XX-AAE",
+       "beside": "B738",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 03 min"
+        },
+        {
+         "text": "1.32 G",
+         "strong": true
+        },
+        {
+         "text": "220 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "17 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "B738 XX-AAF",
+       "name": "XX-AAF",
+       "beside": "B738",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 37 min"
+        },
+        {
+         "text": "1.23 G",
+         "strong": true
+        },
+        {
+         "text": "163 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "11 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "B738 XX-AAG",
+       "name": "XX-AAG",
+       "beside": "B738",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "4 h 11 min"
+        },
+        {
+         "text": "1.31 G",
+         "strong": true
+        },
+        {
+         "text": "214 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "5 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "B77W -",
+       "name": "No registration recorded",
+       "beside": "B77W",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 47 min"
+        },
+        {
+         "text": "1.36 G",
+         "strong": true
+        },
+        {
+         "text": "241 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "24 Sep 2025"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        }
+       ]
       }
      ],
      "how": {
@@ -854,7 +1439,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1047,67 +1632,165 @@
      }
     },
     "types": {
-     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "sub": "Touchdown and landing rate are medians.",
      "how": {
       "title": "Your types",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Per aircraft type: flights, block time, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
        "stale": false
       }
      },
      "rows": [
       {
-       "key": "XTWN",
+       "id": "XTWN",
        "name": "XTWN",
        "type": "XTWN",
-       "lines": [
-        "22 h 30 min, 12 landings, last flown 10 Jan",
-        "220 ft/min, G not recorded, stable 10 of 12",
-        "Hard from 2.2 G"
+       "under": "Hard from 2.2 G",
+       "cells": [
+        {
+         "text": "12"
+        },
+        {
+         "text": "22 h 30 min"
+        },
+        {
+         "text": "Not recorded",
+         "quiet": true
+        },
+        {
+         "text": "220 ft/min"
+        },
+        {
+         "text": "10 of 12"
+        },
+        {
+         "text": "10 Jan"
+        }
        ]
       },
       {
-       "key": "XPRP",
+       "id": "XPRP",
        "name": "XPRP",
        "type": "XPRP",
-       "lines": [
-        "10 h 39 min, 6 landings, last flown 1 Jan",
-        "172 ft/min, G not recorded, stable 5 of 6",
-        "Hard from 2.2 G"
+       "under": "Hard from 2.2 G",
+       "cells": [
+        {
+         "text": "6"
+        },
+        {
+         "text": "10 h 39 min"
+        },
+        {
+         "text": "Not recorded",
+         "quiet": true
+        },
+        {
+         "text": "172 ft/min"
+        },
+        {
+         "text": "5 of 6"
+        },
+        {
+         "text": "1 Jan"
+        }
        ]
       }
      ]
     },
     "airframes": {
-     "sub": "XTWN. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-AAA",
-       "route": "XX-AAA",
-       "date": "8 flights",
-       "aircraft": "Last flown 10 Jan",
-       "figure": "220 ft/min",
-       "rate": "G not recorded",
-       "recorded": true,
-       "under": {
-        "date": "15 h 06 min"
-       },
-       "opens": false
+       "id": "XTWN XX-AAA",
+       "name": "XX-AAA",
+       "beside": "XTWN",
+       "cells": [
+        {
+         "text": "8"
+        },
+        {
+         "text": "15 h 06 min"
+        },
+        {
+         "text": "Not recorded",
+         "quiet": true
+        },
+        {
+         "text": "220 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "10 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       },
       {
-       "id": "XX-AAB",
-       "route": "XX-AAB",
-       "date": "4 flights",
-       "aircraft": "Last flown 23 Dec 2025",
-       "figure": "232 ft/min",
-       "rate": "G not recorded",
-       "recorded": true,
-       "under": {
-        "date": "7 h 24 min"
-       },
-       "opens": false
+       "id": "XPRP XX-BBA",
+       "name": "XX-BBA",
+       "beside": "XPRP",
+       "cells": [
+        {
+         "text": "6"
+        },
+        {
+         "text": "10 h 39 min"
+        },
+        {
+         "text": "Not recorded",
+         "quiet": true
+        },
+        {
+         "text": "172 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "1 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
+      },
+      {
+       "id": "XTWN XX-AAB",
+       "name": "XX-AAB",
+       "beside": "XTWN",
+       "cells": [
+        {
+         "text": "4"
+        },
+        {
+         "text": "7 h 24 min"
+        },
+        {
+         "text": "Not recorded",
+         "quiet": true
+        },
+        {
+         "text": "232 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       }
      ],
      "how": {
@@ -1115,7 +1798,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1166,44 +1849,77 @@
      }
     },
     "types": {
-     "sub": "The landing is the median, stable is by 1,000 ft.",
+     "sub": "Touchdown and landing rate are medians.",
      "how": {
       "title": "Your types",
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Per aircraft type: flights, block time, the median landing and how often you were stable at 1,000 ft, of the last 20. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
        "stale": false
       }
      },
      "rows": [
       {
-       "key": "XTWN",
+       "id": "XTWN",
        "name": "XTWN",
        "type": "XTWN",
-       "lines": [
-        "1 h 19 min, 1 landing, last flown 9 Jan",
-        "1.21 G, 160 ft/min, stable 0 of 1",
-        "Hard from 1.75 G, a general limit"
+       "under": "Hard from 1.75 G, a general limit",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 19 min"
+        },
+        {
+         "text": "1.21 G",
+         "strong": true
+        },
+        {
+         "text": "160 ft/min"
+        },
+        {
+         "text": "0 of 1"
+        },
+        {
+         "text": "9 Jan"
+        }
        ]
       }
      ]
     },
     "airframes": {
-     "sub": "XTWN. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-QAA",
-       "route": "XX-QAA",
-       "date": "1 flight",
-       "aircraft": "Last flown 9 Jan",
-       "figure": "1.21 G",
-       "rate": "160 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "1 h 19 min"
-       },
-       "opens": false
+       "id": "XTWN XX-QAA",
+       "name": "XX-QAA",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 19 min"
+        },
+        {
+         "text": "1.21 G",
+         "strong": true
+        },
+        {
+         "text": "160 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "9 Jan"
+        },
+        {
+         "text": "XQAB"
+        }
+       ]
       }
      ],
      "how": {
@@ -1211,7 +1927,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1608,35 +2324,69 @@
      }
     },
     "airframes": {
-     "sub": "XTWN. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-AAA",
-       "route": "XX-AAA",
-       "date": "21 flights",
-       "aircraft": "Last flown 10 Jan",
-       "figure": "1.33 G",
-       "rate": "220 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "37 h 32 min (1 without a value)",
-        "figure": "1 without G, 1 without a rate"
-       },
-       "opens": false
+       "id": "XTWN XX-AAA",
+       "name": "XX-AAA",
+       "cells": [
+        {
+         "text": "21"
+        },
+        {
+         "text": "37 h 32 min",
+         "under": "1 without a value"
+        },
+        {
+         "text": "1.33 G",
+         "under": "1 without G",
+         "strong": true
+        },
+        {
+         "text": "220 ft/min",
+         "under": "1 without a value"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "10 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       },
       {
-       "id": "XX-AAB",
-       "route": "XX-AAB",
-       "date": "13 flights",
-       "aircraft": "Last flown 23 Dec 2025",
-       "figure": "1.31 G",
-       "rate": "217 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "24 h 57 min",
-        "figure": "1 without G"
-       },
-       "opens": false
+       "id": "XTWN XX-AAB",
+       "name": "XX-AAB",
+       "cells": [
+        {
+         "text": "13"
+        },
+        {
+         "text": "24 h 57 min"
+        },
+        {
+         "text": "1.31 G",
+         "under": "1 without G",
+         "strong": true
+        },
+        {
+         "text": "217 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       }
      ],
      "how": {
@@ -1644,7 +2394,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1836,33 +2586,66 @@
      }
     },
     "airframes": {
-     "sub": "XTRI. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-CCA",
-       "route": "XX-CCA",
-       "date": "3 flights",
-       "aircraft": "Last flown 23 Dec 2025",
-       "figure": "1.46 G",
-       "rate": "301 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "5 h 03 min"
-       },
-       "opens": false
+       "id": "XTRI XX-CCA",
+       "name": "XX-CCA",
+       "cells": [
+        {
+         "text": "3"
+        },
+        {
+         "text": "5 h 03 min"
+        },
+        {
+         "text": "1.46 G",
+         "strong": true
+        },
+        {
+         "text": "301 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       },
       {
-       "id": "-",
-       "route": "No registration recorded",
-       "date": "2 flights",
-       "aircraft": "Last flown 24 Sep 2025",
-       "figure": "1.36 G",
-       "rate": "241 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "3 h 47 min"
-       },
-       "opens": false
+       "id": "XTRI -",
+       "name": "No registration recorded",
+       "cells": [
+        {
+         "text": "2"
+        },
+        {
+         "text": "3 h 47 min"
+        },
+        {
+         "text": "1.36 G",
+         "strong": true
+        },
+        {
+         "text": "241 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "24 Sep 2025"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        }
+       ]
       }
      ],
      "how": {
@@ -1870,7 +2653,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2120,33 +2903,65 @@
      }
     },
     "airframes": {
-     "sub": "XTWN. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-AAA",
-       "route": "XX-AAA",
-       "date": "8 flights",
-       "aircraft": "Last flown 10 Jan",
-       "figure": "220 ft/min",
-       "rate": "G not recorded",
-       "recorded": true,
-       "under": {
-        "date": "15 h 06 min"
-       },
-       "opens": false
+       "id": "XTWN XX-AAA",
+       "name": "XX-AAA",
+       "cells": [
+        {
+         "text": "8"
+        },
+        {
+         "text": "15 h 06 min"
+        },
+        {
+         "text": "Not recorded",
+         "quiet": true
+        },
+        {
+         "text": "220 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "10 Jan"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       },
       {
-       "id": "XX-AAB",
-       "route": "XX-AAB",
-       "date": "4 flights",
-       "aircraft": "Last flown 23 Dec 2025",
-       "figure": "232 ft/min",
-       "rate": "G not recorded",
-       "recorded": true,
-       "under": {
-        "date": "7 h 24 min"
-       },
-       "opens": false
+       "id": "XTWN XX-AAB",
+       "name": "XX-AAB",
+       "cells": [
+        {
+         "text": "4"
+        },
+        {
+         "text": "7 h 24 min"
+        },
+        {
+         "text": "Not recorded",
+         "quiet": true
+        },
+        {
+         "text": "232 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "23 Dec 2025"
+        },
+        {
+         "text": "XQAA"
+        }
+       ]
       }
      ],
      "how": {
@@ -2154,7 +2969,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2243,33 +3058,65 @@
      }
     },
     "airframes": {
-     "sub": "XTWN. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "XX-QAA",
-       "route": "XX-QAA",
-       "date": "3 flights",
-       "aircraft": "Last flown 10 Jun 2025",
-       "figure": "1.21 G",
-       "rate": "240 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "4 h 39 min"
-       },
-       "opens": false
+       "id": "XTWN XX-QAA",
+       "name": "XX-QAA",
+       "cells": [
+        {
+         "text": "3"
+        },
+        {
+         "text": "4 h 39 min"
+        },
+        {
+         "text": "1.21 G",
+         "strong": true
+        },
+        {
+         "text": "240 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "10 Jun 2025"
+        },
+        {
+         "text": "XQAD"
+        }
+       ]
       },
       {
-       "id": "XX-QAB",
-       "route": "XX-QAB",
-       "date": "1 flight",
-       "aircraft": "Last flown 3 Jun 2025",
-       "figure": "1.21 G",
-       "rate": "165 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "1 h 39 min"
-       },
-       "opens": false
+       "id": "XTWN XX-QAB",
+       "name": "XX-QAB",
+       "cells": [
+        {
+         "text": "1"
+        },
+        {
+         "text": "1 h 39 min"
+        },
+        {
+         "text": "1.21 G",
+         "strong": true
+        },
+        {
+         "text": "165 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "3 Jun 2025"
+        },
+        {
+         "text": "XQAC"
+        }
+       ]
       }
      ],
      "how": {
@@ -2277,7 +3124,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2359,20 +3206,37 @@
      }
     },
     "airframes": {
-     "sub": "Type not told. The landing is the median of each.",
+     "sub": "Touchdown and landing rate are the medians of each.",
      "rows": [
       {
-       "id": "-",
-       "route": "No registration recorded",
-       "date": "3 flights",
-       "aircraft": "Last flown 14 Dec 2025",
-       "figure": "1.41 G",
-       "rate": "271 ft/min",
-       "recorded": true,
-       "under": {
-        "date": "5 h 03 min"
-       },
-       "opens": false
+       "id": " -",
+       "name": "No registration recorded",
+       "cells": [
+        {
+         "text": "3"
+        },
+        {
+         "text": "5 h 03 min"
+        },
+        {
+         "text": "1.41 G",
+         "strong": true
+        },
+        {
+         "text": "271 ft/min"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        },
+        {
+         "text": "14 Dec 2025"
+        },
+        {
+         "text": "not known",
+         "quiet": true
+        }
+       ]
       }
      ],
      "how": {
@@ -2380,7 +3244,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Per airframe: flights, block hours, the median landing and the last flight. Method insights 1, scores draft 3.",
+       "method": "Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended. Method insights 1, scores draft 3.",
        "stale": false
       }
      }

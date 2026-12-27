@@ -28,7 +28,8 @@
    "newest": "this landing",
    "soft": "soft or good",
    "firm": "firm or hard",
-   "none": "touchdown not recorded"
+   "none": "touchdown not recorded",
+   "along": "centreline not known"
   },
   "head": [
    "Flight",
@@ -2419,8 +2420,8 @@
     }
    },
    "runway": {
-    "label": "The runway from above, with this landing.",
-    "empty": "About 2,100 ft past the threshold. How far off the centreline is not known. The scenery of this runway doesn't fit wayPoint's data.",
+    "label": "The runway from above, with this landing about 2,100 ft past the threshold.",
+    "empty": "",
     "landings": [
      {
       "id": "f0",
@@ -2432,7 +2433,7 @@
       "figure": "1.24 G"
      }
     ],
-    "say": null,
+    "say": "About 2,100 ft past the threshold. How far off the centreline is not known. The scenery of this runway doesn't fit wayPoint's data.",
     "wind": "The wind at touchdown: none along or across."
    },
    "gaps": {

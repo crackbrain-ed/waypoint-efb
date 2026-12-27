@@ -1,11 +1,10 @@
-// Your passport and your rhythm. The stamps, the weeks and the sentence are today's (insightsHome.ts); the days are the core's own, so the
-// zone of this PC changes none of them. What was only imported gives no stamp, no airport and no flight here.
+// Your rhythm, and the count of the airports. The weeks and the sentence are today's (insightsHome.ts); the days are the core's own, so the
+// zone of this PC changes none of them. What was only imported gives no airport and no flight here.
 import { plural } from '../../insights.ts';
-import { rhythm, stamps, weeks } from '../../insightsHome.ts';
+import { rhythm, weeks } from '../../insightsHome.ts';
 import type { AirportStats, Insights } from '../../state.ts';
 
 export const words = {
-  passport: 'Your passport', airports: 'All airports', empty: 'Your first landing at an airport puts a stamp here.',
   rhythm: 'Your rhythm', evenings: 'Evenings',
 };
 export const chart = { label: 'Flights a week over the last 10 weeks', head: ['Week', 'Flights'] as [string, string], none: 'before your first flight' };
@@ -22,11 +21,6 @@ export function airportsSay(view: Insights, countryOf: CountryOf): string | null
   if (!all.length) return null;
   const countries = all.map((a) => countryOf(a.code)?.trim() || null), known = countries.every((c) => c !== null);
   return `${plural(all.length, 'airport')}${known ? ` in ${plural(new Set(countries).size, 'country', 'countries')}` : ''}`;
-}
-
-export function passportOf(view: Insights, countryOf: CountryOf) {
-  const count = airportsSay(view, countryOf), shown = stamps(view).map(({ code, text }) => ({ code, text }));
-  return { says: count && `${count}.${shown.length ? ' Newest stamp first.' : ''}`, stamps: shown };
 }
 
 const DAY = 86_400_000, WEEKDAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];

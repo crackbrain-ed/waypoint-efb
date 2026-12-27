@@ -234,7 +234,7 @@ export const pageViews: Record<string, Views> = {
       }, stale && { 'insights/goals': { refuse: { error: { code: 'coaching-changed', message: REFUSED } }, status: 409 }, insights: { turns: [now, { ...now, coaching: newer(now) }] } }) };
     }),
   },
-  'insights-passport': each(passportViews, (make) => book('Insights', flown(make()), parts('passport', 'rhythm'))),
+  'insights-passport': each(passportViews, (make) => book('Insights', flown(make()), parts('rhythm'))),
   'insights-approach': down(each(approachViews as Record<string, () => ReturnType<(typeof approachViews)['ten']>>, (make) => {
     const { insights, approaches } = make();
     return book('Approach', flown(insights), { until: '#approach' }, { 'insights/approaches': typeof approaches === 'string' ? 'waits' : 'refused' in approaches ? { refuse: { error: { code: 'x', message: approaches.refused } }, status: 500 } : approaches });

@@ -1236,6 +1236,8 @@ export interface Evening { id: string; date: string; start: string; pushback: st
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
   id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
+  /** Where it landed, when `to` has none. Null: it can't be told. */
+  landedAt: string | null;
   aircraft: string | null; registration: string | null; callsign: string | null; blockMinutes: number | null; rate: number | null;
   landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
   /** The G at touchdown and its word; both null without a reading, with the reason. */
@@ -1244,6 +1246,8 @@ export interface LogRow {
   stoodOut: MeasureId | 'nothing' | 'tooFew' | 'waits';
   /** Each measure as it is shown, in the order of `Insights.measures`. Null: can't tell. */
   measures: (number | null)[];
+  /** Its runway, its place on it or the wind across is still being worked out: a null of these is not known yet. */
+  runwayToCome: boolean;
   /** "24L", and the wind across it in whole knots without its side. */
   runway: string | null; across: number | null;
   /** Feet from the centreline, plus to the right. `exact`: the place is the sim's own; false is "about", null is no place. */

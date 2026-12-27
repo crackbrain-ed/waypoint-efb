@@ -1,9 +1,9 @@
 // Aircraft: how each type is landed, the types with their figures, what the words mean, and the airframes and fuel of the type that is flown most.
-import { aircraftOf, meaning, words } from '../../stage/insights/aircraft.ts';
+import { aircraftOf, meaning, tables, words } from '../../stage/insights/aircraft.ts';
 import { leftOut, words as log } from '../../stage/logbook.ts';
 import { Button } from '../../ui/base/Button.tsx';
-import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
+import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import { TypeStrips } from '../../ui/data/TypeStrips.tsx';
 import type { TabProps } from './tab.ts';
 import { TypePlane } from './TypePlane.tsx';
@@ -22,22 +22,12 @@ export default function Aircraft({ view, start, onSub }: TabProps) {
           {top.say && <p className="wl-page-insights-aircraft__say">{top.say}</p>}
           {top.note && <p className="wl-page-insights__sub">{top.note}</p>}
         </section>
-        <Section id="type-rates" title={words.rates} place="wide" how={rates.how} sub={rates.sub}>
+        <Section id="type-rates" title={words.rates} place="all" how={rates.how} sub={rates.sub}>
           <div data-v="ac.rates">{rates.chart ? <TypeStrips {...rates.chart} empty={words.few} /> : <p className="wl-page-insights__empty">{words.few}</p>}</div>
           {rates.left && <p className="wl-page-insights__sub">{rates.left}</p>}
         </Section>
-        <Section id="types" title={words.types} place="narrow" how={types.how} sub={types.sub}>
-          <ul data-v="ac.types">
-            {types.rows.map((t) => (
-              <li key={t.key}>
-                <button type="button" className="wl-page-insights-aircraft__type" data-press="ac.open" onClick={() => onSub({ tab: 'type', key: t.key })}>
-                  <TypePlane type={t.type} />
-                  <span><b className="wl-page-insights-aircraft__name">{t.name}</b>{t.lines.map((line) => <span className="wl-page-insights-aircraft__line" key={line}>{line}</span>)}</span>
-                  <Icon name="chevron-right" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
+        <Section id="types" title={words.types} place="all" how={types.how} sub={types.sub}>
+          <div data-v="ac.types"><FigureTable label={words.types} {...tables.types} rows={types.rows.map(({ type, ...row }) => ({ ...row, mark: <span className="wl-page-insights-aircraft__mark"><TypePlane type={type} /></span> }))} opens={{ press: 'ac.open', onOpen: (key) => onSub({ tab: 'type', key }) }} /></div>
         </Section>
         <Section id="words" title={words.meaning} place="all">
           <ul className="wl-page-insights-aircraft__words">{meaning.map((m) => <li key={m.name}><b>{m.name}</b> <span className="wl-page-logbook__quiet">{m.range}</span><p>{m.text}</p></li>)}</ul>

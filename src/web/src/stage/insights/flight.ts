@@ -101,17 +101,17 @@ export function runwayOf(page: FlightPage, view: Insights) {
   const past = point === null ? null : `${about}${formatNumber(Math.abs(point))} ft ${point < 0 ? 'before' : 'past'} the threshold`;
   const off = side === null ? null : side === 0 ? `${about}on the centreline` : `${about}${formatNumber(Math.abs(side))} ft ${side > 0 ? 'right' : 'left'} of the centreline`;
   const place = [past, off].filter(Boolean).join(', '), wind = [ahead ? `${Math.abs(ahead)} kt ${ahead > 0 ? 'ahead' : 'from behind'}` : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean).join(', ');
-  const empty = past && off ? '' : past ? `${capital(past)}. How far off the centreline is not known. ${whyOf(sideReason)}` : `Where it touched down is not known. ${whyOf(pointReason)}`;
+  const empty = past ? '' : `Where it touched down is not known. ${whyOf(pointReason)}`;
   return {
-    label: `The runway from above, with this landing${past && off ? ` ${place}` : ''}.`, empty,
+    label: `The runway from above, with this landing${past ? ` ${place}` : ''}.`, empty,
     landings: [{ id: row.id, name: `${dayOf(row.date)}, ${flownRoute(row)}`, past: point, side, touch: touch?.by === 'g' ? (touch.held ? 'soft' as const : 'firm' as const) : null, place, figure: touch ? `${touch.figure} ${touch.unit}` : 'not recorded' }],
     // The figures of the drawing in words, and the wind there.
-    say: past && off ? `${capital(place)}.` : null,
+    say: !past ? null : off ? `${capital(place)}.` : `${capital(past)}. How far off the centreline is not known. ${whyOf(sideReason)}`,
     wind: across === null && ahead === null ? `The wind at touchdown is not known. ${whyOf(acrossReason)}` : `The wind at touchdown: ${wind || 'none along or across'}.`,
   };
 }
 export const runwayWords = {
-  signs: { newest: 'this landing', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded' }, head: ['Flight', 'Place', 'Touchdown'] as [string, string, string],
+  signs: { newest: 'this landing', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded', along: 'centreline not known' }, head: ['Flight', 'Place', 'Touchdown'] as [string, string, string],
   words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'] as [string, string], beyond: 'Beyond the drawing:', together: { of: '', place: '', spot: '', next: '', enter: '' } },
 };
 

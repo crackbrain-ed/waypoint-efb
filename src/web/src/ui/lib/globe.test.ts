@@ -94,16 +94,17 @@ test('risk 3: the only land is the hand-drawn one, and nothing of the globe asks
   for (const bad of ["fetch('/land')", "'https://tiles.example.test'", "'//tiles.example.test/1.png'", "import land from './land.json'", 'land.geojson', "url('/a.svg')"]) assert.match(bad, asks);
 });
 
-test('risk 4: one drawing of twelve airports and all the land takes under 8 ms', () => {
-  const ways = CLOSE.slice(1).map((p) => [CLOSE[0], p] as const), took: number[] = [];
+test('risk 4: one drawing of 22 airports, 80 routes and all the land takes under 8 ms', () => {
+  const all = [...CLOSE, ...Array.from({ length: 22 - CLOSE.length }, (_, i) => place(`XF${i}`, 30 + ((i * 7) % 30), ((i * 23) % 90) - 40))], ways = all.flatMap((a, i) => all.slice(i + 1).map((b) => [a, b] as const)).filter((_, i) => i % 2 === 0).slice(0, 80), took: number[] = [];
   for (let i = 0; i < 60; i++) {
-    const view = { lat: 40 - i, lon: i * 6, size: 1 }, began = performance.now(), disc = discOf(625, 470, view), seen = seenOf(CLOSE, view, 625, 470);
+    const view = { lat: 40 - i, lon: i * 6, size: 1 }, began = performance.now(), disc = discOf(625, 470, view), seen = seenOf(all, view, 625, 470);
     const drawn = landOf(view, disc) + netOf(view, disc) + ways.map(([a, b]) => wayOver(a as never, b as never, view, disc)).join('');
     namesOf(seen, 'XTWH', 625, 470);
     took.push(performance.now() - began);
     // What the browser is given to draw stays small too.
     assert.ok(drawn.length < 60000, `${drawn.length} letters`);
   }
+  assert.deepEqual([all.length, ways.length], [22, 80]);
   const usual = took.sort((a, b) => a - b)[30];
   assert.ok(usual < 8, `${usual.toFixed(1)} ms`);
 });
