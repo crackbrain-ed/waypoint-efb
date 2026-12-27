@@ -45,7 +45,7 @@ export interface ApproachLanesProps {
   };
   /** The table of the newest approach: over its first column, how each value is written, and what stands where there is none. */
   head: string;
-  say: { nm: (nm: number) => string; height: (feet: number) => string; speed: (knots: number) => string; down: string; up: string; none: string; /** Before the farthest values that lie beyond a lane: "Beyond the drawing, at the farthest:". */ beyond: string };
+  say: { nm: (nm: number) => string; height: (feet: number) => string; speed: (knots: number) => string; down: string; up: string; none: string; /** Before the farthest values that lie beyond a lane: "Beyond the drawing, at the farthest:". */ beyond: string; /** One of them: "last night +462 ft at 10.00 NM". */ far: (who: string, value: string, at: string) => string };
   signs: { newest: string; before: string; zone: string; gate: string; gear: string; usual: string };
   /** Shown before the first approach. */
   empty: string;
@@ -189,7 +189,7 @@ export function ApproachLanes({ label, approaches, height, speed, gates, ends, c
   };
   const beyond = lanes.flatMap((lane) => ([[signs.newest, [lane.newest]], [signs.before, lane.before]] as const).flatMap(([who, lines]) => [1, -1].flatMap((way) => {
     const far = lines.flatMap((line) => farOf(line, scaleOf(lane))).filter((f) => f.way === way).sort((a, b) => (b.value - a.value) * way)[0];
-    return far ? [`${lane.name}, ${who} ${(lane.name === height.name ? say.height : say.speed)(far.value)} at ${say.nm(far.nm)}`] : [];
+    return far ? [`${lane.name}, ${say.far(who, (lane.name === height.name ? say.height : say.speed)(far.value), say.nm(far.nm))}`] : [];
   })));
   const key: Signs = [
     ...(lanes.some((l) => l.newest.length) ? [{ kind: { drawn: <Line points={[{ x: 1, y: 8 }, { x: 23, y: 8 }]} newest /> }, text: signs.newest }] : []),
