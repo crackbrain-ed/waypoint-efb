@@ -22,7 +22,7 @@ test('a month says over how many flights a figure goes, and that one is still to
   const first = (to: (view: Insights) => void) => storyOf(change(to), (code) => (code === 'XEXB' ? 'Exampleton · Exampleland' : null)).months[0];
   const month = first((v) => { Object.assign(v.chapters.months[0], { airMinutes: { value: 125, counted: 3, of: 4 }, firstLandings: ['XEXA', 'XEXB', 'XEXC', 'XEXD', 'XEXE'].map((code) => ({ id: code, date: '2026-01-02', code, withWayPoint: true, earlierUnknown: false })) }); v.chapters.months[0].across.counted = 2; });
   assert.equal(month.lead, '4 flights, 2:05 h air time on 3 of them.');
-  assert.match(month.say, /^First landings with wayPoint at XEXA, Exampleton \(XEXB\), XEXC and 2 more\. Longest: .*, 2:11 h\. Most wind across: 11 kt at XQAB, 7 Jan, over 2 of 4 flights\.$/);
+  assert.match(month.say, /^First landings with wayPoint at XEXA, Exampleton \(XEXB\), XEXC and 2 more\. Longest: .*, 2:11 h, \d+ Jan\. Most wind across: 11 kt at XQAB, 7 Jan, over 2 of 4 flights\.$/);
   const waits = first((v) => { Object.assign(v.chapters.months[0], { airMinutes: { value: null, counted: 0, of: 4 }, waiting: 4 }); v.chapters.months[0].across.waits = true; });
   assert.equal(waits.lead, '4 flights, air time not worked out yet.');
   assert.match(waits.say, /Most wind across: not worked out yet\.$/);

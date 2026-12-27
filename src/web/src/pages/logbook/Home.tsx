@@ -11,10 +11,10 @@ import { usePart } from './usePart.ts';
 
 type Without = 'failed' | 'late' | null;
 
-function Section({ entry, wide, all, props, onWithout }: { entry: HomeEntry; wide: boolean; all?: true; props: TabProps; onWithout: (id: HomeEntry['id'], why: Without) => void }) {
+function Section({ entry, wide, props, onWithout }: { entry: HomeEntry; wide: boolean | 'all'; props: TabProps; onWithout: (id: HomeEntry['id'], why: Without) => void }) {
   const { Part, why } = usePart(entry);
   useEffect(() => onWithout(entry.id, why), [entry.id, why, onWithout]);
-  return <div className={all ? 'wl-page-logbook__all' : wide ? 'wl-page-logbook__wide' : 'wl-page-logbook__narrow'}>{Part && <Part {...props} />}</div>;
+  return <div className={wide === 'all' ? 'wl-page-logbook__all' : wide ? 'wl-page-logbook__wide' : 'wl-page-logbook__narrow'}>{Part && <Part {...props} />}</div>;
 }
 
 export default function Home(props: TabProps) {

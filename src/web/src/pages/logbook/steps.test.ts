@@ -42,7 +42,7 @@ const Stand = ({ sub, from, up, down, network, open }: TabProps) => {
 };
 const make = (...ids: TabEntry['id'][]) => { for (const id of ids) parts.push({ id, load: async () => ({ default: Stand }) }); };
 /** Every page is made, "stable" by the frame of all questions too. */
-const makeAll = () => { parts.splice(parts.findIndex((e) => e.answers === 'stable'), 1); make('answer', 'flight', 'set', 'goal', 'year'); };
+const makeAll = () => { parts.splice(0, parts.length, ...parts.filter((e) => e.answers !== 'stable' && e.id !== 'answer')); make('answer', 'flight', 'set', 'goal', 'year'); };
 
 /** The page as a reload opens it, at the address and the state that are there. */
 async function reload() {
@@ -90,14 +90,15 @@ test('risk 1: every address of 1.0.14 opens what it opened', async () => {
   }
 });
 
-test('E0.5: until its page is made an address opens its tab, whole and without a word of a fault, and a press makes no step', async () => {
-  for (const [at, name] of [...questions.filter((q) => q !== 'stable').map((q) => [`tab=Insights&q=${q}`, 'Insights']), ['tab=Flights&flight=f-1', 'Flights'], ['tab=Flights&set=type%3DXTWN', 'Flights']]) {
+test('E0.5, E4.4: until its page is made, or while its question has no answer, an address opens its tab, whole and without a word of a fault, and a press makes no step', async () => {
+  for (const [at, name] of [...questions.filter((q) => view.answers.answers.find((a) => a.id === q)!.state !== 'answered').map((q) => [`tab=Insights&q=${q}`, 'Insights']), ['tab=Flights&flight=f-1', 'Flights'], ['tab=Flights&set=type%3DXTWN', 'Flights']]) {
     const page = await openAt(`/?p=logbook&${at}`);
     assert.equal(place(page), name, at);
     assert.equal(page.all(name === 'Insights' ? '#last-20' : '[data-v="log.rows"]').length, 1, at);
     assert.equal(page.all('#logbook-part [data-tone="failed"]').length, 0, at);
   }
-  make('answer');
+  makeAll();
+  parts.splice(parts.findIndex((e) => e.id === 'flight'), 1);
   const page = await openAt('/?p=logbook&tab=Insights&q=plan'), steps = window.history.length;
   await press(page, 'flight');
   assert.deepEqual([place(page), window.history.length, search()], ['Flights', steps, '?p=logbook&tab=Flights']);

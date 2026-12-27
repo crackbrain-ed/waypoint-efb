@@ -1,0 +1,74 @@
+// "Your flights answer": the twelve questions, their answers in words, and what stands around the page of one. The core counts and says
+// whether there is an answer (Insights/Answers.cs); the words of each question are in a file of its own in answers/.
+import type { Question } from '../../book.ts';
+import { plural } from '../../insights.ts';
+import type { Answer, AnswerOf, Insights } from '../../state.ts';
+import { atc } from './answers/atc.ts';
+import { descent } from './answers/descent.ts';
+import { evening } from './answers/evening.ts';
+import { fuel } from './answers/fuel.ts';
+import { landing } from './answers/landing.ts';
+import { night } from './answers/night.ts';
+import { plan } from './answers/plan.ts';
+import { route } from './answers/route.ts';
+import { runway } from './answers/runway.ts';
+import { stable } from './answers/stable.ts';
+import { told } from './answers/told.ts';
+import { wind } from './answers/wind.ts';
+import { flightsWaited, typeName, type QuestionWords } from './answers/words.ts';
+import { measuredBy } from './measured.ts';
+import { whyNot } from './slip.ts';
+
+const asked: { [Id in Question]: QuestionWords<Id> } = { landing, runway, stable, descent, wind, night, plan, told, route, fuel, evening, atc };
+const wordsFor = (id: Question) => asked[id] as unknown as QuestionWords<Question>;
+
+export const words = { title: 'Your flights answer', changed: 'changed', unread: "This answer can't be read now.", again: 'Try again', how: 'How this is measured' };
+
+export const answerIn = ({ answers: { answers } }: Insights, id: Question): Answer | undefined => answers.find((a) => a.id === id);
+/** It has a page. A question that waits or can't be told has none. */
+export const isAnswered = (view: Insights, id: Question): boolean => answerIn(view, id)?.state === 'answered';
+
+/** The reasons as they are said of the last flight, and of more than one runway. */
+const WHY: Partial<Record<NonNullable<Answer['reason']>, string>> = {
+  notRecorded: 'Your last flight has no reading of it.', notKept: 'It was not kept with your last flight.', sceneryBeside: "The scenery where you landed doesn't fit wayPoint's data.",
+};
+/** The one text of an answer: its row says it, and so does the title of its page. */
+export function answerSay(answer: Answer, view: Insights): string {
+  const { say, waits, cantTell } = wordsFor(answer.id), { state, reason, toGo } = answer;
+  if (state === 'answered') return say(answer as Parameters<typeof say>[0], view);
+  if (state === 'cantTell') return `Can't tell. ${cantTell ?? WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`;
+  if (toGo) return `Your older flights are being worked out: ${plural(toGo, 'flight')} to go.`;
+  return (waits ?? flightsWaited)(answer as AnswerOf<Question>, view);
+}
+
+export interface AnswerRow { id: Question; question: string; answer: string; tag?: string; opens: boolean }
+export interface AnswerGroup { id: Answer['group']; title: string; rows: AnswerRow[] }
+
+export function groupsOf(view: Insights): AnswerGroup[] {
+  const { answers, type } = view.answers;
+  const titles: Record<Answer['group'], string> = { flying: type === null ? 'Flying' : `Flying the ${typeName(view, type)}`, plan: 'Plan and weather', evening: 'The evening' };
+  return (Object.keys(titles) as Answer['group'][]).map((group) => ({
+    id: group, title: titles[group],
+    rows: answers.filter((a) => a.group === group).map((a) => {
+      const opens = a.state === 'answered';
+      return { id: a.id, question: wordsFor(a.id).question, answer: answerSay(a, view), opens, ...(opens && a.changed && { tag: words.changed }) };
+    }),
+  }));
+}
+
+/** When "changed" stands. */
+export const changedRule = '"Changed" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer.';
+const canChange: readonly Question[] = ['landing', 'runway', 'descent', 'plan', 'evening'];
+
+/** Its name, its answer and how it is measured. */
+export const pageOf = (id: Question, view: Insights) => ({
+  question: wordsFor(id).question, title: answerSay(answerIn(view, id)!, view),
+  how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...(canChange.includes(id) ? [changedRule] : [])].join(' '), { footer: true }) },
+});
+export const questionOf = (id: Question): string => wordsFor(id).question;
+
+const put = (answers: Insights['answers'], id: Question, change: (answer: Answer) => Answer): Pick<Insights, 'answers'> => ({ answers: { ...answers, answers: answers.answers.map((a) => (a.id === id ? change(a) : a)) } });
+/** The answer its page was given is that of its row too. */
+export const withAnswer = (answer: Answer) => ({ answers }: Insights) => put(answers, answer.id, () => answer);
+/** It was opened: nothing of it is new. */
+export const opened = (id: Question) => ({ answers }: Insights) => put(answers, id, (a) => ({ ...a, changed: false, changes: a.changes.map((c) => ({ ...c, new: false })) }));

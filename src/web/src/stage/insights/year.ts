@@ -44,11 +44,11 @@ export interface Month { id: string; name: string; lead: string; say: string }
 /** The newest of them stand there. */
 const NEWEST = 4;
 
-/** "Longest: XEXA to XEXB, 2:10 h." Without a flight that had any it says nothing. */
-function inMonth(name: string, kind: Kind, most: Most, dated = false): string | null {
+/** "Longest: XEXA to XEXB, 2:10 h, 7 Jan." Without a flight that had any it says nothing. */
+function inMonth(name: string, kind: Kind, most: Most): string | null {
   if (most.waits) return `${name}: ${lower(NOT_WORKED_OUT)}.`;
   const said = mostSay(kind, most);
-  return said && `${name}: ${[said, dated && dayOf(most.flight!.date), overOf(most)].filter(Boolean).join(', ')}.`;
+  return said && `${name}: ${[said, dayOf(most.flight!.date), overOf(most)].filter(Boolean).join(', ')}.`;
 }
 
 function monthOf(m: Chapter, nameOf: NameOf): Month {
@@ -56,7 +56,7 @@ function monthOf(m: Chapter, nameOf: NameOf): Month {
   return {
     id: `${m.year}-${m.month}`, name: `${MONTHS[m.month! - 1]} ${m.year}`,
     lead: value === null ? `${flights}, air time ${lower(m.waiting ? NOT_WORKED_OUT : NONE)}.` : `${flights}, ${clock(value)} air time${counted < of ? ` on ${counted} of them` : ''}.`,
-    say: some([firstsSay(m, 3, nameOf), inMonth('Longest', 'longest', m.longest), inMonth('Most wind across', 'across', m.across, true)]).join(' '),
+    say: some([firstsSay(m, 3, nameOf), inMonth('Longest', 'longest', m.longest), inMonth('Most wind across', 'across', m.across)]).join(' '),
   };
 }
 const firstsSay = ({ firstLandings: firsts }: Chapter, most: number, nameOf: NameOf) => (firsts.length ? `${firstLandings(firsts.map((f) => placeOf(f.code, nameOf)), most)}.` : null);

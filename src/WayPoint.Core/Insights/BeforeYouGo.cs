@@ -23,10 +23,14 @@ public sealed record BeenThere(
 }
 
 /// <summary>The last landing there.</summary>
-/// <param name="Runway">Null, like the wind and the G: can't tell.</param>
+/// <param name="Runway">Null, like the wind and the G: can't tell, and <see cref="Missing"/> says why.</param>
 /// <param name="Across">Whole knots, without the side.</param>
 /// <param name="Sure">False: a later one may have been, that can't be told.</param>
-public sealed record LastLanding(string Id, DateOnly Date, string? Type, string? Runway, double? Across, double? G, bool Sure);
+public sealed record LastLanding(string Id, DateOnly Date, string? Type, string? Runway, double? Across, double? G, bool Sure)
+{
+    /// <summary>What is said in the place of the runway, the wind and the G when there is none: what is missing and why.</summary>
+    [JsonIgnore] public (string Runway, string Across, string G) Missing { get; init; }
+}
 
 public sealed record RunwayCount(string Runway, int Landings)
 {
@@ -94,7 +98,10 @@ public static class BeforeYouGo
             var sure = own.ToCome == 0 && own.UnreadableSince(row.Flight.At) == 0 && !mayHaveLanded.Skip(at + 1).Any(may => may)
                 && !own.Unfinished.Any(u => u > row.Flight.At && !(u >= next.Began))
                 && !sessions.Any(s => s.Imported.Session.Start > row.Flight.At && (s.To is null || Named(s.To)));
-            last = new(row.Flight.Id, row.Date, row.Aircraft, RunwayOf(row), Together.WindAcross(row), row.Touchdown.G, sure);
+            last = new(row.Flight.Id, row.Date, row.Aircraft, RunwayOf(row), Together.WindAcross(row), row.Touchdown.G, sure)
+            {
+                Missing = (Why(row, "runway", MetricKeys.LandingRunway), Why(row, "wind across", MetricKeys.LandingCrosswind), Why(row, "G", "landing.g")),
+            };
         }
 
         var route = next is { From: { } from, Type: { } type }
@@ -121,6 +128,17 @@ public static class BeforeYouGo
                 .. ready && stable.Judged >= InsightsRules.AirportLandings ? ways.Stable(landings, to) : []]),
         };
     }
+
+    /// <summary>What is said of a value of the landing that is not there.</summary>
+    private static string Why(BookRow row, string what, string key) =>
+        row.Flight.WaitsFor(key) ? $"{what} not worked out yet"
+            : Answers.Why(row, key) switch
+            {
+                Reasons.NoRunwayMatch or Reasons.NoRunwayData when key != MetricKeys.LandingRunway => $"{what} can't be told without the runway",
+                Reasons.NoRunwayMatch => $"{what} can't be told (no single one fits the landing)",
+                Reasons.NoRunwayData => $"{what} can't be told (wayPoint has no runway data there)",
+                _ => $"{what} can't be told from the recording",
+            };
 
     /// <summary>The name of the runway end a landing was on: 241 is "24L". Null: can't tell.</summary>
     public static string? RunwayOf(BookRow row) =>
@@ -155,9 +173,9 @@ public static class BeforeYouGo
         List<GoLine> lines = [new("been", null, Say(view.Been))];
         if (view.Last is { } last)
             lines.Add(new("last", last.Date, (last.Sure ? "" : "The last landing that can be told: ")
-                + (last.Runway is { } runway ? $"runway {runway}" : "runway can't tell") + ", "
-                + (last.Across is { } across ? Text($"{across} kt across") : "wind across can't tell") + ", "
-                + (last.G is { } g ? Text($"{g:0.00} G") : "G can't tell")
+                + (last.Runway is { } runway ? $"runway {runway}" : last.Missing.Runway) + ", "
+                + (last.Across is { } across ? Text($"{across} kt across") : last.Missing.Across) + ", "
+                + (last.G is { } g ? Text($"{g:0.00} G") : last.Missing.G)
                 + (last.Type is { } flown && !string.Equals(flown, view.Type, StringComparison.OrdinalIgnoreCase) ? $", on the {flown}" : "") + "."));
         if (view.Runways is { } runways)
             lines.Add(new("runways", null, string.Join(", ", runways.Runways.Select((r, i) =>
