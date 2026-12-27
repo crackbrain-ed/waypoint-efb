@@ -74,7 +74,7 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
         }
         // A side left out, not another runway: as if it had not been read.
         if (runways is not null && _runways is { } held && held.Letter != letter && SideMissing(runways, held.Value)) runways = null;
-        var turned = runways is not null && _runways is { } r && r.Letter != letter && !Same(r.Value, runways) && !SideMissing(r.Value, runways)
+        var turned = runways is not null && _runways is { } r && r.Letter != letter && !Same(r.Value, runways) && !SideAdded(r.Value, runways)
             ? new Change<IReadOnlyList<string>>(r.Value, runways) : null;
         var pressed = qnh is not null && _qnh is { } q && q.Letter != letter && q.Value.Inches == qnh.Inches && q.Value != qnh ? new Change<Qnh>(q.Value, qnh) : null;
         if (runways is not null) _runways = new(runways, letter);
@@ -111,6 +111,10 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
 
         static int Of(string runway) => int.Parse(runway.AsSpan(0, 2), NumberStyles.None, CultureInfo.InvariantCulture);
     }
+
+    /// <summary>The same runways by their numbers, and each side told before is still there.</summary>
+    private static bool SideAdded(IReadOnlyList<string> was, IReadOnlyList<string> now) =>
+        was.Select(r => r[..2]).ToHashSet().SetEquals(now.Select(r => r[..2])) && was.Where(r => r.Length == 3).All(now.Contains);
 
     /// <summary>One alert at a time: what the one before told and still holds goes into the new one.</summary>
     private void Tell(string icao, string letter, Change<IReadOnlyList<string>>? turned, Change<Qnh>? pressed, IReadOnlyList<string>? runways, Qnh? qnh, DateTimeOffset at, DateTimeOffset now)

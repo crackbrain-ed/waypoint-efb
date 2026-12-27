@@ -164,6 +164,17 @@ public sealed class ArrivalWatchTests
         Assert.Equal("Information D: runway 06R, was 24L.", Look("D", "LANDING RUNWAY 06R."));
     }
 
+    [Theory]
+    [InlineData("24", "24L", null)]
+    [InlineData("24", "06L", "Information C: runway 06L, was 24.")]
+    [InlineData("24 AND 27", "24L AND 09", "Information C: runways 24L and 09, was 24 and 27.")]
+    [InlineData("24 AND 25L", "24L AND 25R", "Information C: runways 24L and 25R, was 24 and 25L.")]
+    public void Only_a_side_that_was_added_is_no_change(string was, string now, string? body)
+    {
+        Look("B", $"LANDING RUNWAY {was}.");
+        Assert.Equal(body, Look("C", $"LANDING RUNWAY {now}."));
+    }
+
     /// <summary>Held back, as in a critical phase that begins with it, it was not shown: the next one still says what it was.</summary>
     [Fact]
     public void A_part_that_was_never_shown_keeps_what_it_was()
