@@ -59,6 +59,7 @@ Saving
 Selection
 Simulator
 Sky
+Some
 Splash
 Store
 System

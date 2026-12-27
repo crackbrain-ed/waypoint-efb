@@ -36,7 +36,7 @@ public sealed class FlyOfferTests : IDisposable
         Flown(store, "c", 1, "XEXB", "XEXA");
         var session = Session(store);
         Assert.Empty(session.Snapshot(At(3000)).Offer!.Flown);
-        session.FillBook(10);
+        session.WorkOutBook();
         var flown = session.Snapshot(At(3000)).Offer!.Flown;
         Assert.Equal([("XEXA", "XEXB", 2), ("XEXB", "XEXA", 1)], flown.Select(r => (r.From, r.To, r.Times)).OrderBy(r => r.From));
         Assert.All(flown, r => Assert.NotNull(r.BlockMinutes));

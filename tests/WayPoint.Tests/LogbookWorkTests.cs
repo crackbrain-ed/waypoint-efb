@@ -154,7 +154,7 @@ public sealed class LogbookWorkTests : IDisposable
         const int flights = 20;
         // With names as long as the program gives them, and the rows of the version before: without what came with this method.
         string[] since = [MetricKeys.LandingSpeed, MetricKeys.LandingRunway, MetricKeys.LandingHeadwind, MetricKeys.LandingExact, MetricKeys.DescentLevel,
-            MetricKeys.ToldStorm, MetricKeys.MetStorm, MetricKeys.ToldRough, MetricKeys.MetRough];
+            MetricKeys.ToldStorm, MetricKeys.MetStorm, MetricKeys.ToldRough, MetricKeys.MetRough, MetricKeys.WindPassed];
         using (var store = QuickStore.Open(_folder.Db))
         {
             var ids = Enumerable.Range(0, flights).Select(_ => Guid.NewGuid().ToString()).ToList();
