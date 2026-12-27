@@ -85,11 +85,14 @@
   "not all worked out yet",
   "{} without it",
   "The scenery of runway {} doesn't fit wayPoint's data, so nothing is said of the centreline there.",
-  "Your last {} here, each in its own landing direction.",
-  "{} of your last {} here, each in its own landing direction. The others have no place on the runway.",
   "Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. {}",
   "{} from here, no landing yet.",
   "First on {}, last on {}.",
   "On {}.",
-  "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. {} {} {}"
+  "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. {} {} {}",
+  "your last {} here{}, each in its own landing direction.",
+  "with a known runway",
+  "{} {} not worked out yet.",
+  "{} {} no place on the runway.",
+  "The centreline of {} is not worked out yet."
 ]

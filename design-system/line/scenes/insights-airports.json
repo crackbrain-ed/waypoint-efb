@@ -1915,7 +1915,8 @@
        "newest": "newest",
        "soft": "soft or good",
        "firm": "firm or hard",
-       "none": "touchdown not recorded"
+       "none": "touchdown not recorded",
+       "along": "centreline not known"
       }
      },
      "note": null,
@@ -2395,7 +2396,8 @@
        "newest": "newest",
        "soft": "soft, good or in your band",
        "firm": "firm, hard or outside your band",
-       "none": "touchdown not recorded"
+       "none": "touchdown not recorded",
+       "along": "centreline not known"
       }
      },
      "note": null,
@@ -2769,8 +2771,69 @@
      }
     ],
     "runway": {
-     "sub": null,
-     "chart": null,
+     "sub": "Your last 3 landings here, each in its own landing direction.",
+     "chart": {
+      "label": "The runway from above with the touchdowns of 3 landings",
+      "words": {
+       "threshold": "threshold",
+       "short": "0",
+       "unit": "ft",
+       "larger": [
+        "Landing from the left. Sideways is drawn",
+        "times larger."
+       ],
+       "beyond": "Beyond the drawing:",
+       "together": {
+        "of": "One of",
+        "place": "landings on this place.",
+        "spot": "landings drawn on this spot.",
+        "next": "Press it for the next one.",
+        "enter": "Enter opens this one."
+       }
+      },
+      "head": [
+       "Flight",
+       "Place",
+       "Touchdown"
+      ],
+      "empty": "No landing has a place on its runway.",
+      "landings": [
+       {
+        "id": "flight-2",
+        "name": "20 Apr 2025, XEXA to XEXC, runway 33",
+        "past": 1700,
+        "side": null,
+        "touch": "soft",
+        "place": "about 1,700 ft past the threshold",
+        "figure": "1.09 G, 110 ft/min"
+       },
+       {
+        "id": "flight-12",
+        "name": "5 Oct 2025, XEXA to XEXC, runway 33",
+        "past": 1200,
+        "side": null,
+        "touch": "soft",
+        "place": "about 1,200 ft past the threshold",
+        "figure": "1.17 G, 140 ft/min"
+       },
+       {
+        "id": "flight-14",
+        "name": "2 Nov 2025, XTWB to XEXC, runway 33",
+        "past": 2000,
+        "side": null,
+        "touch": "soft",
+        "place": "about 2,000 ft past the threshold",
+        "figure": "1.40 G, 219 ft/min"
+       }
+      ],
+      "signs": {
+       "newest": "newest",
+       "soft": "soft or good",
+       "firm": "firm or hard",
+       "none": "touchdown not recorded",
+       "along": "centreline not known"
+      }
+     },
      "note": "The scenery of runway 33 doesn't fit wayPoint's data, so nothing is said of the centreline there.",
      "how": {
       "title": "On the runway",

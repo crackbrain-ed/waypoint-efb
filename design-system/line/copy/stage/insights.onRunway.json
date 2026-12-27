@@ -20,5 +20,6 @@
   "runway {}",
   "The runway from above with the touchdowns of {}",
   "soft, good {}",
-  "touchdown not recorded"
+  "touchdown not recorded",
+  "centreline not known"
 ]

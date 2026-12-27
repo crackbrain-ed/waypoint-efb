@@ -215,7 +215,10 @@ test('Back comes to the same place: the chosen airport, the whole list, and the 
 });
 
 test('Back from an airport a stamp has opened goes on at the stamp, also when the list does not show it yet', async () => {
-  const { page, end } = await openAirports(airportsViews.full()), stamps = page.all('[data-v="ap.newest"] button') as HTMLElement[], listed = page.all('[data-v="ap.list"] li b').map((b) => b.textContent);
+  const full = airportsViews.full(), all = full.view.airports.airports;
+  // The newest place stands last in the list.
+  all.push(...all.splice(all.findIndex((a) => a.code === 'XTWA'), 1));
+  const { page, end } = await openAirports(full), stamps = page.all('[data-v="ap.newest"] button') as HTMLElement[], listed = page.all('[data-v="ap.list"] li b').map((b) => b.textContent);
   const nth = stamps.findIndex((s) => !listed.includes(s.querySelector('.wl-stamps__code')!.textContent)), code = stamps[nth].querySelector('.wl-stamps__code')!.textContent;
   stamps[nth].focus();
   page.click(stamps[nth]);

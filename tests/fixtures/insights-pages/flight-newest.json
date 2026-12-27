@@ -34,6 +34,7 @@
    38
   ],
   "landedAt": null,
+  "runwayToCome": false,
   "runway": "06L",
   "across": 3,
   "side": -10,
