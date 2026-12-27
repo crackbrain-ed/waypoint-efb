@@ -9,7 +9,7 @@ namespace WayPoint.App;
 public sealed record WindowOpen(string Open, string? Id = null);
 
 /// <summary>
-/// Watches the snapshots for the Windows notifications and sends them while the wayPoint window is not in front;
+/// Watches the snapshots for the notifications and sends each where <see cref="Places"/> says, while the wayPoint window is not in front;
 /// a press on one comes back here. Stop is the bar's own Stop, sent to the session.
 /// </summary>
 public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> settings, Func<bool> inFront, Func<bool> locked, Action<string> log,
@@ -21,6 +21,13 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
 
     /// <summary>Where the notifications go; set before Start.</summary>
     public IToastSender Sender { get; set; } = new NoToasts();
+
+    /// <summary>Where the cards in the sim go; set before Start.</summary>
+    public ICardSender CardSender { get; set; } = new NoCards();
+    /// <summary>The sim's window is in front; set before Start.</summary>
+    public Func<bool> SimInFront { get; set; } = () => false;
+    /// <summary>A card would be shown now; set before Start. Without it everything goes to Windows.</summary>
+    public Func<Snapshot, bool> CardPossible { get; set; } = _ => false;
 
     public void Start()
     {
@@ -42,12 +49,29 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
         try
         {
             var allowed = settings();
-            foreach (var change in _rules.Look(snapshot, allowed, inFront(), locked()))
+            var ours = inFront();
+            var facts = new PlaceFacts(ours, !ours && SimInFront(), CardPossible(snapshot), snapshot.Flight?.SteppedAway == true);
+            foreach (var change in _rules.Look(snapshot, allowed, ours, locked(), facts))
             {
-                if (change is ToastChange.Show show) Sender.Show(show.Toast with { Silent = !allowed.Sound });
-                else if (change is ToastChange.Hide hide) Sender.Hide(hide.Tag);
+                if (change is ToastChange.Show show)
+                {
+                    if (show.Place.Windows) Each(() => Sender.Show(show.Toast with { Silent = !allowed.Sound }));
+                    if (show.Place.Card) Each(() => CardSender.Show(Cards.Of(show.Toast)));
+                }
+                else if (change is ToastChange.Hide hide)
+                {
+                    Each(() => Sender.Hide(hide.Tag));
+                    Each(() => CardSender.Hide(hide.Tag));
+                }
             }
         }
+        catch (Exception e) { log($"Notifications: {e.GetType().Name}."); }
+    }
+
+    /// <summary>One place that fails takes nothing away from the other. The log has no words of a notification.</summary>
+    private void Each(Action send)
+    {
+        try { send(); }
         catch (Exception e) { log($"Notifications: {e.GetType().Name}."); }
     }
 
@@ -92,6 +116,12 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
     private sealed class NoToasts : IToastSender
     {
         public bool Show(Toast toast) => false;
+        public void Hide(string tag) { }
+    }
+
+    private sealed class NoCards : ICardSender
+    {
+        public void Show(SimCard card) { }
         public void Hide(string tag) { }
     }
 }

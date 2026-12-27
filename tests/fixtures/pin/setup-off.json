@@ -36,7 +36,11 @@
     "offVatsim": false,
     "away": false,
     "wrongAltimeter": true,
-    "sound": false
+    "sound": false,
+    "landing": true,
+    "topOfDescent": true,
+    "arrivalChanged": true,
+    "standReady": true
   },
   "realWorld": {"hasKey":false,"last4":null,"ceiling":2000,"monthUsed":null,"left":null,"fr24Last30Days":null,"usageReadAt":null,"source":"adsblol"},
   "flows": {

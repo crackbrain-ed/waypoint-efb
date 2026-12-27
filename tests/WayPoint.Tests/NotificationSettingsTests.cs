@@ -1,4 +1,8 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using WayPoint.App;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Support;
@@ -74,6 +78,63 @@ public sealed class NotificationSettingsTests : IDisposable
         // With a file that can't be read nothing is known: closing never ends wayPoint then.
         Assert.True(SetupSettings.Unread.CloseToTray);
     }
+
+    /// <summary>N1.7: through the page's route, and read again from the file as a restart does.</summary>
+    [Theory]
+    [InlineData("landing")]
+    [InlineData("topOfDescent")]
+    [InlineData("arrivalChanged")]
+    [InlineData("standReady")]
+    public async Task Each_switch_of_1_0_16_is_saved_off_through_the_route_and_leaves_the_others(string name)
+    {
+        await using var host = await Host.Start(new QuietSource());
+        JsonNode Kept() => JsonSerializer.SerializeToNode(new JsonSettingsStore(Path.Combine(host.DataFolder, "replay"), _ => { }).Load()!.Notifications ?? new(), JsonSerializerOptions.Web)!;
+        await host.Setup("notifications/sound", new { on = false });
+        var expected = Kept();
+        Assert.True((bool)expected[name]!);
+        var said = await host.Setup("notifications", new JsonObject { [name] = false });
+        Assert.False(said.GetProperty("notifications").GetProperty(name).GetBoolean());
+        expected[name] = false;
+        Assert.Equal(expected.ToJsonString(), Kept().ToJsonString());
+    }
+
+    private NotificationSettings Read(string where)
+    {
+        File.WriteAllText(Path.Combine(_folder.Path, "settings.json"),
+            $$$"""{"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{"gsx":true},"notifications":{"needsYou":false{{{where}}},"landing":false}}""");
+        var read = new JsonSettingsStore(_folder.Path, _ => { }).Load()!;
+        Assert.Equal(["justFly"], read.Scenarios);
+        return read.Notifications!;
+    }
+
+    [Theory]
+    [InlineData("windows", NotifyWhere.Windows)]
+    [InlineData("sim", NotifyWhere.Sim)]
+    [InlineData("Both", NotifyWhere.Both)]
+    [InlineData("automatic", NotifyWhere.Automatic)]
+    public void Where_is_kept_as_a_word(string word, NotifyWhere where)
+    {
+        var read = Read($",\"where\":\"{word}\"");
+        Assert.Equal(new NotificationSettings(NeedsYou: false, Landing: false, Where: where), read);
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(store.Load()!));
+        Assert.Contains($"\"where\": \"{word.ToLowerInvariant()}\"", File.ReadAllText(Path.Combine(_folder.Path, "settings.json")));
+        Assert.Equal(read, store.Load()!.Notifications);
+    }
+
+    /// <summary>N1-R4: a changed file takes neither the start nor a switch down.</summary>
+    [Fact]
+    public void Where_that_is_missing_or_no_word_wayPoint_knows_is_Automatic_and_the_switches_keep_their_values()
+    {
+        string[] odd = ["", ",\"where\":2", ",\"where\":\"2\"", ",\"where\":\"\"", ",\"where\":\"moon\"", ",\"where\":\"windows, sim\"", ",\"where\":null", ",\"where\":true",
+            $",\"where\":\"{new string('x', 100_000)}\"", ",\"where\":{\"a\":{\"b\":[1,2]},\"c\":\"sim\"}", ",\"where\":[\"sim\",{\"d\":1}]"];
+        foreach (var where in odd) Assert.Equal(new NotificationSettings(NeedsYou: false, Landing: false), Read(where));
+    }
+
+    /// <summary>The reader is the one of 1.0.15, unchanged: a name it does not know is passed over. So an older wayPoint reads this file too.</summary>
+    [Fact]
+    public void Names_the_reader_does_not_know_take_nothing_down() =>
+        Assert.Equal(new NotificationSettings(NeedsYou: false, Landing: false), Read(",\"later\":{\"a\":[1]},\"laterStill\":\"word\""));
 
     [Fact]
     public async Task A_stale_version_is_refused_and_nothing_changes()
