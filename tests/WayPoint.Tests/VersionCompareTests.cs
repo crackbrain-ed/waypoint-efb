@@ -53,6 +53,27 @@ public sealed class VersionCompareTests
         Assert.Equal(VersionVerdict.CantTell, Judge(way, "1.0.9700.1", ("1.0.9720.20096", 10)));
     }
 
+    /// <summary>What a pilot sees beside the listed number: the part that was compared, and the whole number wherever its front counts.</summary>
+    [Theory]
+    [InlineData("activeSky", "1.0.9700.1", "9700")]
+    [InlineData("activeSky", "2.0.19-12", "2.0.19-12")]
+    [InlineData("activeSky", "9700", "9700")]
+    [InlineData("activeSky", null, null)]
+    [InlineData("vpilot", "3.12.1+0a1b2c", "3.12.1")]
+    [InlineData("fsuipc7", "v7.5.10", "7.5.10")]
+    [InlineData("simtoolkitpro", "1.1.0.0", "1.1.0.0")]
+    public void The_installed_version_is_shown_as_the_part_that_is_compared(string id, string? installed, string? shown) =>
+        Assert.Equal(shown, VersionCompare.Shown(Way(id), installed));
+
+    [Fact]
+    public void Only_a_way_whose_parts_are_not_the_front_shows_a_part()
+    {
+        Assert.Null(new VersionPattern(@"[0-9.]+", [1, 2]).Counted("1.2.3"));
+        Assert.Equal("2.03", new VersionPattern(@"[0-9.]+", [2, 3]).Counted("1.2.03"));
+        Assert.Equal("2", new VersionPattern(@"[0-9.]+", [2, 3]).Counted("1.2"));
+        Assert.Null(new VersionPattern(@"[0-9.]+", [2, 3]).Counted("1.2.x"));
+    }
+
     [Fact]
     public void Trap_5_a_declared_prefix_is_taken_off()
     {

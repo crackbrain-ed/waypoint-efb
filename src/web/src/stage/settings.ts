@@ -77,8 +77,8 @@ export interface PinFields {
   wrong?: { field: number; text: string } | null;
   waits?: string;
 }
-/** A page outside: its address for a browser, and its name for the program, which opens it from the tablet. */
-export interface OutLink { url: string; words: string; press: string; page: PcPage }
+/** A page outside: its address for a browser, and its name for the program, which opens it from the tablet. Without a name the tablet has no link. */
+export interface OutLink { url: string; words: string; press: string; page?: PcPage }
 
 export const ON_THE_PC = 'Change this on the PC.', PC_ONLY = 'Changed on the PC only.';
 export const NOT_READ = "Can't tell: not read again";

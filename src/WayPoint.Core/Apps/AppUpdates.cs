@@ -11,7 +11,8 @@ public enum AppVerdict { Newer, LeftOut, Same, CantTell }
 /// <param name="Version">The installed version as it is shown; null when it could not be read.</param>
 /// <param name="Newest">Only with <see cref="AppVerdict.Newer"/> and <see cref="AppVerdict.LeftOut"/>.</param>
 /// <param name="Way">How it is compared; null for an app of no table.</param>
-public sealed record AppVersionSaid(string? Version, AppVerdict? Verdict, string? Newest, AppVersionWay? Way);
+/// <param name="Unread">Only with <see cref="AppVerdict.CantTell"/>: it could be compared, but its installed version was not read or does not fit.</param>
+public sealed record AppVersionSaid(string? Version, AppVerdict? Verdict, string? Newest, AppVersionWay? Way, bool Unread = false);
 
 /// <param name="Installed">As it is shown.</param>
 /// <param name="Told">The pilot said "Not now" to this version, or to a higher one.</param>
@@ -39,10 +40,10 @@ public sealed class AppUpdates(KnownApps known, Func<AppVersionWays> ways, Func<
     {
         if (!installed().TryGetValue(id, out var text) || known.Find(id) is { NoVersion: true }) return null;
         var way = ways().Find(id);
-        var shown = VersionText.Of(way is null ? text : VersionCompare.Bare(way, text));
+        var shown = VersionText.Of(way is null ? text : VersionCompare.Shown(way, text));
         if (quiet || !on()) return new(shown, null, null, way);
         var said = Judge(way, text);
-        return new(shown, said.Verdict, said.Newest, way);
+        return new(shown, said.Verdict, said.Newest, way, way is not null && VersionCompare.Unread(way, text));
     }
 
     /// <summary>Every app with a newer version that the pilot did not leave out, in the flow or not.</summary>

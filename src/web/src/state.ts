@@ -657,6 +657,8 @@ export interface AppRow {
   newest?: string;
   /** wayPoint can compare this app's version, and has looked for it. Absent when not. */
   listed?: boolean;
+  /** With `cantTell`: it could be compared, but its installed version was not read or is none wayPoint knows. Absent when not. */
+  unread?: boolean;
   /** What the app does by itself about a newer version, where its maker says so. */
   saysItself?: 'asksAtStart' | 'showsIt';
   /** The maker's page; only on the PC. */

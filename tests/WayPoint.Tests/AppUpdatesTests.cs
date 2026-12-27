@@ -186,6 +186,37 @@ public sealed class AppUpdatesTests
         Assert.Contains(id, world.Host.Latest.AppUpdates.Flows[Alone]);
     }
 
+    /// <summary>The row, and the line on Fly, name the two numbers that were compared.</summary>
+    [Fact]
+    public async Task An_app_of_which_one_part_counts_shows_that_part_beside_the_listed_one()
+    {
+        await using var world = await World.Start();
+        ((FixedApps)world.Host.Apps.Parts.Versions).Versions[new FixedProgramDetector().Of("activeSky")] = "1.0.9700.1";
+        ((FixedApps)world.Host.Apps.Parts.Versions).Put(new FixedProgramDetector().Of("activeSky"), "another file");
+        world.Clock.Advance(AppVersions.Again);
+        await Until(() => world.Host.Latest.AppUpdates!.Apps.Any(a => a.Id == "activeSky"));
+        Assert.Equal(("9700", "newer", "9720"), await world.Said("activeSky"));
+        var told = world.Host.Latest.AppUpdates!.Apps.Single(a => a.Id == "activeSky");
+        Assert.Equal(("9700", "9720"), (told.Installed, told.Newest));
+    }
+
+    /// <summary>Risk P2-R4: "can't tell" is said only of an app that could be compared and whose own version is the reason.</summary>
+    [Fact]
+    public async Task Only_an_app_that_could_be_compared_is_marked_as_unread()
+    {
+        await using var world = await World.Start();
+        async Task<string?> Unread(string id) => Text(await world.Row(id), "unread");
+        Assert.Equal(["True", null, null, null, null], new[] { await Unread("activeSky"), await Unread("any2gsx"), await Unread(Vpilot), await Unread(Volanta), await Unread("gsx") });
+        // The pilot is ahead of the list: its version is read, and nothing is said.
+        world.Source.Apps[Vpilot] = [("3.11.0", 10)];
+        await world.Look();
+        Assert.Equal(("3.12.1", "cantTell", null), await world.Said(Vpilot));
+        Assert.Null(await Unread(Vpilot));
+        // Nothing is said with the switch off.
+        await world.Tell(false);
+        Assert.Null(await Unread("activeSky"));
+    }
+
     /// <summary>Nothing is said of what was not read, the table is not made, and the kept list comes later than the first snapshot.</summary>
     [Fact]
     public async Task Before_the_first_look_nothing_is_said_and_no_table_is_made()
