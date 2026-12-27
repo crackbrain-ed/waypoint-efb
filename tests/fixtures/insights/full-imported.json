@@ -6686,7 +6686,7 @@
           "flights": 3,
           "asOften": 0
         },
-        "routed": 3,
+        "routed": 4,
         "stable": {
           "stable": 3,
           "judged": 4,
@@ -7287,7 +7287,7 @@
             "flights": 13,
             "asOften": 0
           },
-          "routed": 34,
+          "routed": 35,
           "stable": {
             "stable": 24,
             "judged": 36,
