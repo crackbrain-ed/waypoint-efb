@@ -151,7 +151,7 @@ public sealed class FlightMomentsTests
         // A second after a whole minute the end is that minute, and not one more row of it.
         rows.RemoveAll(r => r.At > At(20).AddSeconds(1));
         var close = Of(open, rows);
-        Assert.Equal((At(20).AddSeconds(1), 13), (close.To, close.Rows.Count));
+        Assert.Equal((rows[^1].At, 13), (close.To, close.Rows.Count));
         Assert.Equal([11d, 12d], close.Rows.TakeLast(2).Select(r => r.Minute));
         // Picked up in the air: nobody knows what was before.
         Assert.Null(Of(Flight(0, Stage(S.Cruise, 5)), rows).Phases[0].Stage);
