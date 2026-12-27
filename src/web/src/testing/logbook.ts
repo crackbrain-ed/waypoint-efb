@@ -17,8 +17,8 @@ export async function openLogbook({ told, insights, history }: LogbookView, tab:
   const line = await openLine(told, { insights: read, history: async () => structuredClone(history), ...options }), { page } = line;
   // By an address it is open already.
   if (!addressed) page.click(page.button('Logbook'));
-  // The code of the page and of the part come one after the other: a section whose code is still coming is an empty place.
-  const drawn = async () => { for (const end = Date.now() + 20_000; Date.now() < end && (!page.all('[role="tabpanel"] > *').length || page.all('.wl-page-logbook > :empty').length);) await settle(); await settle(); };
+  // The code of the page and of the part come one after the other: a section whose code is still coming is an empty place. A page under a tab may have one for good.
+  const drawn = async () => { for (const end = Date.now() + 20_000; Date.now() < end && (!page.all('[role="tabpanel"] > *').length || (!addressed && page.all('.wl-page-logbook > :empty').length));) await settle(); await settle(); };
   await drawn();
   const go = async (name: string) => { page.click(page.all('[role="tab"]').find((t) => t.textContent === name)!); await settle(); await drawn(); };
   if (tab) await go(tab);

@@ -6,6 +6,7 @@ import { after, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { openLogbook } from '../../testing/logbook.ts';
+import { drawnLast20 } from '../../testing/last20Scene.ts';
 import { airports, atFoot, logbookViews, type LogbookView } from '../../testing/logbookViews.ts';
 
 after(close);
@@ -27,11 +28,11 @@ function frameOf(told: Snapshot) {
 function drawnOf({ told: now, insights: view, history, asks }: LogbookView) {
   if (view === 'reading') return { waiting: readingWords('logbook') };
   if ('refused' in view) return { unread: { says: log.words.unread, why: view.refused, again: log.words.again } };
-  const landings = log.landingsOf(view), { label, ...line } = log.line, none = view.flights === 0, start = none ? log.words.none : undefined, { imported } = view, told = imported && hist.broughtIn(imported, view.now, history);
+  const none = view.flights === 0, start = none ? log.words.none : undefined, { imported } = view, told = imported && hist.broughtIn(imported, view.now, history);
   return {
     working: log.waitingSay(view, log.isRecording(now)) ?? undefined,
-    landings: landings && { line, label: label(0).replace('0', '#'), ...landings, lead: log.chosenOf(view, landings.first) }, first: none && !imported ? log.words.first : undefined, start,
-    flights: none ? undefined : { name: log.list.name, count: log.countSay(view), left: log.leftOut(view), rows: log.flightRows(view, nameOf), how: log.howFlights(view) },
+    landings: drawnLast20(view), first: none && !imported ? log.words.first : undefined, start,
+    flights: none ? undefined : { count: log.countSay(view), copy: log.list.copy, left: log.leftOut(view), rows: log.flightRows(view, nameOf, log.FIRST), columns: log.list.columns, more: view.logbook.length > log.FIRST ? log.list.more : undefined, how: log.howFlights(view) },
     imported: imported ? { name: log.list.imported, rows: log.importedRows(imported.rows, view.today, nameOf) } : undefined,
     broughtIn: told && imported ? { ...told, step: undefined, ask: hist.removal.ask } : undefined, offer: imported ? undefined : hist.offerOf(history), previewed: !imported && history.state !== 'idle',
     dialog: asks && imported ? { title: hist.removal.title, body: hist.removal.body(imported), keep: hist.removal.keep, remove: hist.removal.ask } : undefined,

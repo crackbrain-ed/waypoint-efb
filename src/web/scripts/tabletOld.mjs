@@ -89,7 +89,9 @@ try {
   // Every place in the PC's version and in the tablet's.
   const { places, wrongs = [], one } = await linePlaces(page, program, { only, tablet: true, device: true });
   const compare = async (reach, still, spoil) => {
-    const pc = await words(program.url, reach);
+    // A device on the home network has no clipboard, nor has the tablet.
+    const bare = await before('delete Navigator.prototype.clipboard'), pc = await words(program.url, reach);
+    await no(bare);
     const scripts = [await before(old), await before(listen), ...spoil ? [await before(spoil)] : []];
     try {
       const there = await words(tablet, reach);

@@ -10,8 +10,10 @@ function many(): LogbookView {
   insights.imported!.rows = Array.from({ length: 60 }, () => insights.imported!.rows[0]);
   return { ...logbookViews.imported(), insights };
 }
+/** More flights than are shown at first. */
+const flights = (): LogbookView => { const view = logbookViews.none(), insights = twenty({ imported: null }); return { ...view, insights: { ...insights, flights: 60, logbook: Array.from({ length: 60 }, (_, i) => ({ ...insights.logbook[i % 20], id: `f${i}` })) } }; };
 export default async function logbook(): Promise<Scene[]> {
-  const scenes: Scene[] = [], views: Record<string, () => LogbookView> = { ...logbookViews, many, 'without an ID': () => ({ ...logbookViews.none(), insights: twenty({ imported: null }), history: historyAt({ hasId: false }) }) };
+  const scenes: Scene[] = [], views: Record<string, () => LogbookView> = { ...logbookViews, many, flights, 'without an ID': () => ({ ...logbookViews.none(), insights: twenty({ imported: null }), history: historyAt({ hasId: false }) }) };
   for (const place of ['pc', 'device'] as const) for (const [name, view] of Object.entries(views)) {
     const { page, end } = await openLogbook(view(), null, { lock: { here: place } }), add = (what: string, e: Element | null) => { if (e) scenes.push({ name: `the Logbook, ${name}${what}, on ${place}`, place, markup: e.outerHTML }); };
     add('', page.app);

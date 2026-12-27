@@ -15,14 +15,14 @@ const lines = (page: Page) => page.all('.wl-page-insights__lanes svg.wl-chart .w
 const whys = (page: Page) => page.all('.wl-approach-lanes__why li').map((l) => l.textContent);
 const table = (page: Page) => page.all('.wl-page-insights__lanes tbody tr').map((r) => [...r.children].map((c) => c.textContent));
 
-test('H5.1: one press from Insights, which stays marked, and the way back', async () => {
-  const { page, end } = await open(approachViews.ten());
+test('H5.1: one press from Flights, a page of Insights, and the way back', async () => {
+  const { page, end } = await open(approachViews.ten(), {}, true);
   const marked = () => page.find('[role="tab"][aria-selected="true"]').textContent;
   assert.deepEqual([marked(), page.text('#answer-question'), page.text('#approach')], ['Insights', 'Am I stable at 1,000 ft?', 'Approach in depth']);
   assert.match(page.text('[role="tabpanel"]'), /Your last 10 approaches on one axis\. Where the lines meet early, you are settled early\.XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded/);
   page.click(page.find('[data-press="ins.answer.back"]'));
   await settle();
-  assert.deepEqual([marked(), page.all('#last-20').length, page.all('#approach').length], ['Insights', 1, 0]);
+  assert.deepEqual([marked(), page.all('#last-20').length, page.all('#approach').length], ['Flights', 1, 0]);
   end();
 });
 

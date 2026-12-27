@@ -113,7 +113,10 @@ public sealed class FirstPageValuesTests : IDisposable
         store.SavePlan("tonight", new("1", null, read, read, Plans.Text("matching.json")));
         As1016();
 
-        var last = View(Session(store)).Last!;
+        var view = View(Session(store));
+        var last = view.Last!;
+        // With too few flights before it, its row in the list has what leads its page.
+        Assert.Equal(("tooFew", last.Account.AtStand), (view.Logbook[0].StoodOut, view.Logbook[0].AtStand));
         Assert.Equal(("tonight", reason), (last.Id, last.Account.Parts.Single(p => p.Id == EveningAccount.TaxiOut).Reason));
         string? Services(InsightsView view) => view.Last!.Account.Steps.Single(s => s.Id == EveningAccount.Services).Reason;
         Assert.Equal(Reasons.NotRecorded, Services(View(Session(store))));

@@ -78,15 +78,21 @@
  "drawn": {
   "flights": {
    "landings": {
-    "line": {
+    "words": {
+     "title": "Your last # landings",
+     "depth": "Approach in depth",
+     "open": "Open this flight",
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
+    },
+    "chart": {
      "band": {
       "from": 1.2,
-      "to": 1.5,
-      "text": "good, 1.2 to 1.5 G"
+      "to": 1.5
      },
      "scale": {
       "from": 1.05,
-      "to": 1.65
+      "to": 1.7
      },
      "other": {
       "name": "ft/min"
@@ -99,14 +105,29 @@
       "name": "Landing rate",
       "none": "Not recorded"
      },
-     "signs": {
-      "in": "soft or good",
-      "out": "firm or hard",
-      "none": "not recorded",
-      "newest": "the newest"
-     }
+     "gates": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000"
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500"
+      }
+     ],
+     "score": {
+      "name": "score"
+     },
+     "gateWords": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "none": "No score"
     },
-    "label": "G at touchdown of your last # flights",
+    "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
     "points": [
      {
       "id": "f19",
@@ -115,7 +136,13 @@
       "name": "18 Oct 2025",
       "figure": "1.28 G",
       "also": "180 ft/min",
-      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "73",
+      "strong": "1.28 G",
+      "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
      },
      {
       "id": "f18",
@@ -125,7 +152,13 @@
       "name": "20 Oct 2025",
       "figure": "220 ft/min",
       "also": "220 ft/min",
-      "said": "20 Oct 2025: 220 ft/min, in your band."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "74",
+      "strong": "220 ft/min",
+      "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
      },
      {
       "id": "f17",
@@ -134,7 +167,13 @@
       "name": "25 Oct 2025",
       "figure": "1.22 G",
       "also": "150 ft/min",
-      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "75",
+      "strong": "1.22 G",
+      "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
      },
      {
       "id": "f16",
@@ -143,7 +182,13 @@
       "name": "1 Nov 2025",
       "figure": "1.56 G",
       "also": "410 ft/min",
-      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "76",
+      "strong": "1.56 G",
+      "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
      },
      {
       "id": "f15",
@@ -152,7 +197,13 @@
       "name": "2 Nov 2025",
       "figure": "1.21 G",
       "also": "140 ft/min",
-      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "77",
+      "strong": "1.21 G",
+      "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
      },
      {
       "id": "f14",
@@ -161,7 +212,13 @@
       "name": "8 Nov 2025",
       "figure": "1.17 G",
       "also": "130 ft/min",
-      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "78",
+      "strong": "1.17 G",
+      "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
      },
      {
       "id": "f13",
@@ -170,7 +227,13 @@
       "name": "9 Nov 2025",
       "figure": "1.38 G",
       "also": "240 ft/min",
-      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "79",
+      "strong": "1.38 G",
+      "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
      },
      {
       "id": "f12",
@@ -179,7 +242,13 @@
       "name": "15 Nov 2025",
       "figure": "1.19 G",
       "also": "120 ft/min",
-      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "80",
+      "strong": "1.19 G",
+      "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
      },
      {
       "id": "f11",
@@ -188,7 +257,13 @@
       "name": "21 Nov 2025",
       "figure": "1.27 G",
       "also": "170 ft/min",
-      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "81",
+      "strong": "1.27 G",
+      "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
      },
      {
       "id": "f10",
@@ -197,7 +272,13 @@
       "name": "23 Nov 2025",
       "figure": "1.31 G",
       "also": "200 ft/min",
-      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "82",
+      "strong": "1.31 G",
+      "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
      },
      {
       "id": "f9",
@@ -206,7 +287,13 @@
       "name": "29 Nov 2025",
       "figure": "1.30 G",
       "also": "190 ft/min",
-      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "83",
+      "strong": "1.30 G",
+      "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
      },
      {
       "id": "f8",
@@ -215,7 +302,12 @@
       "name": "6 Dec 2025",
       "figure": "Not recorded",
       "also": null,
-      "said": "6 Dec 2025: the landing was not recorded."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
      },
      {
       "id": "f7",
@@ -224,7 +316,13 @@
       "name": "7 Dec 2025",
       "figure": "1.24 G",
       "also": "160 ft/min",
-      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "85",
+      "strong": "1.24 G",
+      "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
      },
      {
       "id": "f6",
@@ -233,7 +331,13 @@
       "name": "13 Dec 2025",
       "figure": "1.33 G",
       "also": "210 ft/min",
-      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "86",
+      "strong": "1.33 G",
+      "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
      },
      {
       "id": "f5",
@@ -242,7 +346,13 @@
       "name": "14 Dec 2025",
       "figure": "1.57 G",
       "also": "390 ft/min",
-      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "87",
+      "strong": "1.57 G",
+      "said": "14 Dec 2025, XEXA to XEXC: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
      },
      {
       "id": "f4",
@@ -251,7 +361,13 @@
       "name": "19 Dec 2025",
       "figure": "1.23 G",
       "also": "150 ft/min",
-      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "88",
+      "strong": "1.23 G",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
      },
      {
       "id": "f3",
@@ -260,7 +376,13 @@
       "name": "20 Dec 2025",
       "figure": "1.22 G",
       "also": "140 ft/min",
-      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "strong": "1.22 G",
+      "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
      },
      {
       "id": "f2",
@@ -269,7 +391,13 @@
       "name": "27 Dec 2025",
       "figure": "1.42 G",
       "also": "260 ft/min",
-      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "90",
+      "strong": "1.42 G",
+      "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
      },
      {
       "id": "f1",
@@ -278,7 +406,13 @@
       "name": "2 Jan",
       "figure": "1.29 G",
       "also": "185 ft/min",
-      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "91",
+      "strong": "1.29 G",
+      "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
      },
      {
       "id": "f0",
@@ -287,349 +421,1127 @@
       "name": "10 Jan",
       "figure": "1.24 G",
       "also": "150 ft/min",
-      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "92",
+      "strong": "1.24 G",
+      "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
      }
     ],
-    "first": "f0",
-    "lead": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
-     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    "all": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft, good or in your band, stable",
+      "out": "firm, hard or not in it, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "few": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft or good, stable",
+      "out": "firm or hard, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "leads": {
+     "f19": {
+      "lead": "Landing: 1.28 G.",
+      "say": "Good, 180 ft/min."
+     },
+     "f18": {
+      "lead": "Landing: 220 ft/min.",
+      "say": "In your band."
+     },
+     "f17": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f16": {
+      "lead": "Landing: 1.56 G.",
+      "say": "Firm, 410 ft/min."
+     },
+     "f15": {
+      "lead": "Landing: 1.21 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f14": {
+      "lead": "Landing: 1.17 G.",
+      "say": "Soft, 130 ft/min."
+     },
+     "f13": {
+      "lead": "Landing: 1.38 G.",
+      "say": "Good, 240 ft/min."
+     },
+     "f12": {
+      "lead": "Landing: 1.19 G.",
+      "say": "Soft, 120 ft/min."
+     },
+     "f11": {
+      "lead": "Landing: 1.27 G.",
+      "say": "Good, 170 ft/min."
+     },
+     "f10": {
+      "lead": "Landing: 1.31 G.",
+      "say": "Good, 200 ft/min."
+     },
+     "f9": {
+      "lead": "Landing: 1.30 G.",
+      "say": "Good, 190 ft/min."
+     },
+     "f8": {
+      "lead": "Landing: Not recorded.",
+      "say": null
+     },
+     "f7": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 160 ft/min."
+     },
+     "f6": {
+      "lead": "Landing: 1.33 G.",
+      "say": "Good, 210 ft/min."
+     },
+     "f5": {
+      "lead": "Landing: 1.57 G.",
+      "say": "Firm, 390 ft/min."
+     },
+     "f4": {
+      "lead": "Landing: 1.23 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f3": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f2": {
+      "lead": "Landing: 1.42 G.",
+      "say": "Good, 260 ft/min."
+     },
+     "f1": {
+      "lead": "Landing: 1.29 G.",
+      "say": "Good, 185 ft/min."
+     },
+     "f0": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+     }
     }
    },
    "flights": {
-    "name": "Flights",
-    "count": "20 flights. Newest first; a row opens its debrief.",
+    "count": "20 flights",
+    "copy": "Copy as CSV",
     "left": "1 flight can't be read and is left out.",
     "rows": [
      {
       "id": "f0",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "10 Jan",
-      "aircraft": "XTWN",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "6 min late into the descent",
+      "block": "52 min",
       "figure": "1.24 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "52 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 92 of 100"
-      },
+      "score": "92",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f1",
       "route": "XEXA to XEXC",
       "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
-      "date": "2 Jan",
-      "aircraft": "XTWN",
+      "date": "2 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "53 min",
       "figure": "1.29 G",
-      "rate": "185 ft/min, good",
+      "rate": "good, 185 ft/min",
       "recorded": true,
-      "under": {
-       "date": "53 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 91 of 100"
-      },
+      "score": "91",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f2",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "27 Dec 2025",
+      "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
+      "stood": "Not worked out yet",
+      "block": "Not recorded",
       "figure": "1.42 G",
-      "rate": "260 ft/min, good",
+      "rate": "good, 260 ft/min",
       "recorded": true,
-      "under": {
-       "date": "Block time not recorded",
-       "aircraft": "XAMPLE1",
-       "figure": "Score 90 of 100"
-      },
+      "score": "90",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f3",
       "route": "XEXD to XEXB",
       "names": "XEXD to Sampleville International",
-      "date": "20 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "26 kt above your touchdown speed at 1,000 ft",
+      "block": "55 min",
       "figure": "1.22 G",
-      "rate": "140 ft/min, good",
+      "rate": "good, 140 ft/min",
       "recorded": true,
-      "under": {
-       "date": "55 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts scored, no total"
-      },
+      "score": "Parts scored, no total",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f4",
       "route": "XEXB to no airport",
       "names": "Sampleville International",
-      "date": "19 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "19 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "56 min",
       "figure": "1.23 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "56 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 88 of 100"
-      },
+      "score": "88",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f5",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "14 Dec 2025",
-      "aircraft": "XTWN",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "mark": "Planned to XEXB",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.57 G, a firm landing",
+      "block": "57 min",
       "figure": "1.57 G",
-      "rate": "390 ft/min, firm",
+      "rate": "firm, 390 ft/min",
       "recorded": true,
-      "under": {
-       "date": "57 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 87 of 100"
-      },
+      "score": "87",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f6",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "13 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "13 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "52 min from Dispatch to off blocks",
+      "block": "58 min",
       "figure": "1.33 G",
-      "rate": "210 ft/min, good",
+      "rate": "good, 210 ft/min",
       "recorded": true,
-      "under": {
-       "date": "58 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 86 of 100"
-      },
+      "score": "86",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f7",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "7 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "7 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "3,100 ft past the threshold (about)",
+      "block": "59 min",
       "figure": "1.24 G",
-      "rate": "160 ft/min, good",
+      "rate": "good, 160 ft/min",
       "recorded": true,
-      "under": {
-       "date": "59 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 85 of 100"
-      },
+      "score": "85",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f8",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "6 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "6 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "Nothing outside your usual",
+      "block": "1 h 00 min",
       "figure": "Not recorded",
       "recorded": false,
-      "under": {
-       "date": "1 h 00 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "No score"
-      },
+      "score": "No score",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f9",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "29 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min under the planned air time, wind taken out",
+      "block": "1 h 01 min",
       "figure": "1.30 G",
-      "rate": "190 ft/min, good",
+      "rate": "good, 190 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 01 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 83 of 100"
-      },
+      "score": "83",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f10",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "23 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min after the plan on stand",
+      "block": "1 h 02 min",
       "figure": "1.31 G",
-      "rate": "200 ft/min, good",
+      "rate": "good, 200 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 02 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 82 of 100"
-      },
+      "score": "82",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f11",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "21 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "21 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "1 h 03 min",
       "figure": "1.27 G",
-      "rate": "170 ft/min, good",
+      "rate": "good, 170 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 03 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 81 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f12",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "15 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.19 G",
-      "rate": "120 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 04 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 80 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f13",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "9 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.38 G",
-      "rate": "240 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 05 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 79 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f14",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "8 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.17 G",
-      "rate": "130 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 06 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 78 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f15",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "2 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.21 G",
-      "rate": "140 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 07 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 77 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f16",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "1 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.56 G",
-      "rate": "410 ft/min, firm",
-      "recorded": true,
-      "under": {
-       "date": "1 h 08 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 76 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f17",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "25 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.22 G",
-      "rate": "150 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 09 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 75 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f18",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "20 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "220 ft/min",
-      "rate": "in your band",
-      "recorded": true,
-      "under": {
-       "date": "1 h 10 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 74 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f19",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "18 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.28 G",
-      "rate": "180 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 11 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 73 of 100"
-      },
+      "score": "81",
+      "scored": true,
       "opens": true
      }
     ],
+    "columns": {
+     "flight": "Flight",
+     "stood": "What stood out",
+     "block": "Block",
+     "landing": "Touchdown",
+     "score": "Landing score"
+    },
+    "more": "Show more",
     "how": {
-     "title": "Logbook",
+     "link": "How this is measured",
+     "title": "Flights",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
-      "stale": false
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+     }
+    }
+   },
+   "imported": {
+    "name": "Flights, imported",
+    "rows": [
+     {
+      "id": "imported-0",
+      "route": "XEXA to XEXB, filed",
+      "names": "Exampleton to Sampleville International",
+      "date": "8 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-1",
+      "route": "XEXB to XHAA, filed",
+      "names": "Sampleville International to XHAA",
+      "date": "3 Jan",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 30 min online"
+      }
+     },
+     {
+      "id": "imported-2",
+      "route": "No route: no flight plan",
+      "date": "20 Dec 2025",
+      "aircraft": "",
+      "figure": "",
+      "recorded": false,
+      "opens": false,
+      "mark": "Imported from VATSIM",
+      "under": {
+       "date": "1 h 00 min online"
+      }
+     }
+    ]
+   },
+   "broughtIn": {
+    "title": "Your VATSIM history is in",
+    "lines": [
+     "Brought in at 09:00Z. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes.",
+     "1 more is a flight wayPoint recorded; it counts there, once.",
+     "1 session has no flight plan, so no route. It counts for hours and days, not for airports."
+    ],
+    "facts": [
+     {
+      "id": "sessions",
+      "label": "Imported",
+      "figure": "3",
+      "unit": "sessions"
+     },
+     {
+      "id": "hours",
+      "label": "Hours online",
+      "figure": "4",
+      "unit": "h"
+     },
+     {
+      "id": "routes",
+      "label": "Flight plans with a route",
+      "figure": "2",
+      "unit": "the last 50"
+     },
+     {
+      "id": "since",
+      "label": "Since",
+      "figure": "Dec 2025"
+     }
+    ],
+    "again": {
+     "press": "hist.read",
+     "text": "Bring in again"
+    },
+    "how": {
+     "title": "Imported history",
+     "measure": {
+      "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
+      "age": "Brought in at 09:00Z",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 flight plans. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method imported 1.",
+      "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
+     }
+    },
+    "ask": "Remove the imported history"
+   },
+   "previewed": false
+  },
+  "list": {
+   "landings": {
+    "words": {
+     "title": "Your last # landings",
+     "depth": "Approach in depth",
+     "open": "Open this flight",
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
+    },
+    "chart": {
+     "band": {
+      "from": 1.2,
+      "to": 1.5
+     },
+     "scale": {
+      "from": 1.05,
+      "to": 1.7
+     },
+     "other": {
+      "name": "ft/min"
+     },
+     "head": [
+      "Day",
+      "G at touchdown"
+     ],
+     "also": {
+      "name": "Landing rate",
+      "none": "Not recorded"
+     },
+     "gates": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000"
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500"
+      }
+     ],
+     "score": {
+      "name": "score"
+     },
+     "gateWords": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "none": "No score"
+    },
+    "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
+    "points": [
+     {
+      "id": "f19",
+      "value": 1.28,
+      "inBand": true,
+      "name": "18 Oct 2025",
+      "figure": "1.28 G",
+      "also": "180 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "73",
+      "strong": "1.28 G",
+      "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
+     },
+     {
+      "id": "f18",
+      "value": null,
+      "other": true,
+      "inBand": true,
+      "name": "20 Oct 2025",
+      "figure": "220 ft/min",
+      "also": "220 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "74",
+      "strong": "220 ft/min",
+      "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
+     },
+     {
+      "id": "f17",
+      "value": 1.22,
+      "inBand": true,
+      "name": "25 Oct 2025",
+      "figure": "1.22 G",
+      "also": "150 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "75",
+      "strong": "1.22 G",
+      "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
+     },
+     {
+      "id": "f16",
+      "value": 1.56,
+      "inBand": false,
+      "name": "1 Nov 2025",
+      "figure": "1.56 G",
+      "also": "410 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "76",
+      "strong": "1.56 G",
+      "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
+     },
+     {
+      "id": "f15",
+      "value": 1.21,
+      "inBand": true,
+      "name": "2 Nov 2025",
+      "figure": "1.21 G",
+      "also": "140 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "77",
+      "strong": "1.21 G",
+      "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
+     },
+     {
+      "id": "f14",
+      "value": 1.17,
+      "inBand": true,
+      "name": "8 Nov 2025",
+      "figure": "1.17 G",
+      "also": "130 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "78",
+      "strong": "1.17 G",
+      "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
+     },
+     {
+      "id": "f13",
+      "value": 1.38,
+      "inBand": true,
+      "name": "9 Nov 2025",
+      "figure": "1.38 G",
+      "also": "240 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "79",
+      "strong": "1.38 G",
+      "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
+     },
+     {
+      "id": "f12",
+      "value": 1.19,
+      "inBand": true,
+      "name": "15 Nov 2025",
+      "figure": "1.19 G",
+      "also": "120 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "80",
+      "strong": "1.19 G",
+      "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
+     },
+     {
+      "id": "f11",
+      "value": 1.27,
+      "inBand": true,
+      "name": "21 Nov 2025",
+      "figure": "1.27 G",
+      "also": "170 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "81",
+      "strong": "1.27 G",
+      "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
+     },
+     {
+      "id": "f10",
+      "value": 1.31,
+      "inBand": true,
+      "name": "23 Nov 2025",
+      "figure": "1.31 G",
+      "also": "200 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "82",
+      "strong": "1.31 G",
+      "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
+     },
+     {
+      "id": "f9",
+      "value": 1.3,
+      "inBand": true,
+      "name": "29 Nov 2025",
+      "figure": "1.30 G",
+      "also": "190 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "83",
+      "strong": "1.30 G",
+      "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
+     },
+     {
+      "id": "f8",
+      "value": null,
+      "inBand": false,
+      "name": "6 Dec 2025",
+      "figure": "Not recorded",
+      "also": null,
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
+     },
+     {
+      "id": "f7",
+      "value": 1.24,
+      "inBand": true,
+      "name": "7 Dec 2025",
+      "figure": "1.24 G",
+      "also": "160 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "85",
+      "strong": "1.24 G",
+      "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
+     },
+     {
+      "id": "f6",
+      "value": 1.33,
+      "inBand": true,
+      "name": "13 Dec 2025",
+      "figure": "1.33 G",
+      "also": "210 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "86",
+      "strong": "1.33 G",
+      "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
+     },
+     {
+      "id": "f5",
+      "value": 1.57,
+      "inBand": false,
+      "name": "14 Dec 2025",
+      "figure": "1.57 G",
+      "also": "390 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "87",
+      "strong": "1.57 G",
+      "said": "14 Dec 2025, XEXA to XEXC: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
+     },
+     {
+      "id": "f4",
+      "value": 1.23,
+      "inBand": true,
+      "name": "19 Dec 2025",
+      "figure": "1.23 G",
+      "also": "150 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "88",
+      "strong": "1.23 G",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
+     },
+     {
+      "id": "f3",
+      "value": 1.22,
+      "inBand": true,
+      "name": "20 Dec 2025",
+      "figure": "1.22 G",
+      "also": "140 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "strong": "1.22 G",
+      "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
+     },
+     {
+      "id": "f2",
+      "value": 1.42,
+      "inBand": true,
+      "name": "27 Dec 2025",
+      "figure": "1.42 G",
+      "also": "260 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "90",
+      "strong": "1.42 G",
+      "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
+     },
+     {
+      "id": "f1",
+      "value": 1.29,
+      "inBand": true,
+      "name": "2 Jan",
+      "figure": "1.29 G",
+      "also": "185 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "91",
+      "strong": "1.29 G",
+      "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
+     },
+     {
+      "id": "f0",
+      "value": 1.24,
+      "inBand": true,
+      "name": "10 Jan",
+      "figure": "1.24 G",
+      "also": "150 ft/min",
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "92",
+      "strong": "1.24 G",
+      "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
+     }
+    ],
+    "all": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft, good or in your band, stable",
+      "out": "firm, hard or not in it, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "few": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft or good, stable",
+      "out": "firm or hard, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "leads": {
+     "f19": {
+      "lead": "Landing: 1.28 G.",
+      "say": "Good, 180 ft/min."
+     },
+     "f18": {
+      "lead": "Landing: 220 ft/min.",
+      "say": "In your band."
+     },
+     "f17": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f16": {
+      "lead": "Landing: 1.56 G.",
+      "say": "Firm, 410 ft/min."
+     },
+     "f15": {
+      "lead": "Landing: 1.21 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f14": {
+      "lead": "Landing: 1.17 G.",
+      "say": "Soft, 130 ft/min."
+     },
+     "f13": {
+      "lead": "Landing: 1.38 G.",
+      "say": "Good, 240 ft/min."
+     },
+     "f12": {
+      "lead": "Landing: 1.19 G.",
+      "say": "Soft, 120 ft/min."
+     },
+     "f11": {
+      "lead": "Landing: 1.27 G.",
+      "say": "Good, 170 ft/min."
+     },
+     "f10": {
+      "lead": "Landing: 1.31 G.",
+      "say": "Good, 200 ft/min."
+     },
+     "f9": {
+      "lead": "Landing: 1.30 G.",
+      "say": "Good, 190 ft/min."
+     },
+     "f8": {
+      "lead": "Landing: Not recorded.",
+      "say": null
+     },
+     "f7": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 160 ft/min."
+     },
+     "f6": {
+      "lead": "Landing: 1.33 G.",
+      "say": "Good, 210 ft/min."
+     },
+     "f5": {
+      "lead": "Landing: 1.57 G.",
+      "say": "Firm, 390 ft/min."
+     },
+     "f4": {
+      "lead": "Landing: 1.23 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f3": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f2": {
+      "lead": "Landing: 1.42 G.",
+      "say": "Good, 260 ft/min."
+     },
+     "f1": {
+      "lead": "Landing: 1.29 G.",
+      "say": "Good, 185 ft/min."
+     },
+     "f0": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+     }
+    }
+   },
+   "flights": {
+    "count": "20 flights",
+    "copy": "Copy as CSV",
+    "left": "1 flight can't be read and is left out.",
+    "rows": [
+     {
+      "id": "f0",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "6 min late into the descent",
+      "block": "52 min",
+      "figure": "1.24 G",
+      "rate": "good, 150 ft/min",
+      "recorded": true,
+      "score": "92",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f1",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "date": "2 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "53 min",
+      "figure": "1.29 G",
+      "rate": "good, 185 ft/min",
+      "recorded": true,
+      "score": "91",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f2",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "27 Dec 2025, XAMPLE1",
+      "aircraft": "Type not told",
+      "stood": "Not worked out yet",
+      "block": "Not recorded",
+      "figure": "1.42 G",
+      "rate": "good, 260 ft/min",
+      "recorded": true,
+      "score": "90",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f3",
+      "route": "XEXD to XEXB",
+      "names": "XEXD to Sampleville International",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "26 kt above your touchdown speed at 1,000 ft",
+      "block": "55 min",
+      "figure": "1.22 G",
+      "rate": "good, 140 ft/min",
+      "recorded": true,
+      "score": "Parts scored, no total",
+      "scored": false,
+      "opens": true
+     },
+     {
+      "id": "f4",
+      "route": "XEXB to no airport",
+      "names": "Sampleville International",
+      "date": "19 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "56 min",
+      "figure": "1.23 G",
+      "rate": "good, 150 ft/min",
+      "recorded": true,
+      "score": "88",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f5",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "mark": "Planned to XEXB",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.57 G, a firm landing",
+      "block": "57 min",
+      "figure": "1.57 G",
+      "rate": "firm, 390 ft/min",
+      "recorded": true,
+      "score": "87",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f6",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "13 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "52 min from Dispatch to off blocks",
+      "block": "58 min",
+      "figure": "1.33 G",
+      "rate": "good, 210 ft/min",
+      "recorded": true,
+      "score": "86",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f7",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "7 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "3,100 ft past the threshold (about)",
+      "block": "59 min",
+      "figure": "1.24 G",
+      "rate": "good, 160 ft/min",
+      "recorded": true,
+      "score": "85",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f8",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "6 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "Nothing outside your usual",
+      "block": "1 h 00 min",
+      "figure": "Not recorded",
+      "recorded": false,
+      "score": "No score",
+      "scored": false,
+      "opens": true
+     },
+     {
+      "id": "f9",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min under the planned air time, wind taken out",
+      "block": "1 h 01 min",
+      "figure": "1.30 G",
+      "rate": "good, 190 ft/min",
+      "recorded": true,
+      "score": "83",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f10",
+      "route": "XEXB to XEXA",
+      "names": "Sampleville International to Exampleton",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min after the plan on stand",
+      "block": "1 h 02 min",
+      "figure": "1.31 G",
+      "rate": "good, 200 ft/min",
+      "recorded": true,
+      "score": "82",
+      "scored": true,
+      "opens": true
+     },
+     {
+      "id": "f11",
+      "route": "XEXA to XEXB",
+      "names": "Exampleton to Sampleville International",
+      "date": "21 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "1 h 03 min",
+      "figure": "1.27 G",
+      "rate": "good, 170 ft/min",
+      "recorded": true,
+      "score": "81",
+      "scored": true,
+      "opens": true
+     }
+    ],
+    "columns": {
+     "flight": "Flight",
+     "stood": "What stood out",
+     "block": "Block",
+     "landing": "Touchdown",
+     "score": "Landing score"
+    },
+    "more": "Show more",
+    "how": {
+     "link": "How this is measured",
+     "title": "Flights",
+     "measure": {
+      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "age": "Through 9 Jan",
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
@@ -730,15 +1642,21 @@
   },
   "foot": {
    "landings": {
-    "line": {
+    "words": {
+     "title": "Your last # landings",
+     "depth": "Approach in depth",
+     "open": "Open this flight",
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
+    },
+    "chart": {
      "band": {
       "from": 1.2,
-      "to": 1.5,
-      "text": "good, 1.2 to 1.5 G"
+      "to": 1.5
      },
      "scale": {
       "from": 1.05,
-      "to": 1.65
+      "to": 1.7
      },
      "other": {
       "name": "ft/min"
@@ -751,14 +1669,29 @@
       "name": "Landing rate",
       "none": "Not recorded"
      },
-     "signs": {
-      "in": "soft or good",
-      "out": "firm or hard",
-      "none": "not recorded",
-      "newest": "the newest"
-     }
+     "gates": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000"
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500"
+      }
+     ],
+     "score": {
+      "name": "score"
+     },
+     "gateWords": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "none": "No score"
     },
-    "label": "G at touchdown of your last # flights",
+    "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
     "points": [
      {
       "id": "f19",
@@ -767,7 +1700,13 @@
       "name": "18 Oct 2025",
       "figure": "1.28 G",
       "also": "180 ft/min",
-      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "73",
+      "strong": "1.28 G",
+      "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
      },
      {
       "id": "f18",
@@ -777,7 +1716,13 @@
       "name": "20 Oct 2025",
       "figure": "220 ft/min",
       "also": "220 ft/min",
-      "said": "20 Oct 2025: 220 ft/min, in your band."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "74",
+      "strong": "220 ft/min",
+      "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
      },
      {
       "id": "f17",
@@ -786,7 +1731,13 @@
       "name": "25 Oct 2025",
       "figure": "1.22 G",
       "also": "150 ft/min",
-      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "75",
+      "strong": "1.22 G",
+      "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
      },
      {
       "id": "f16",
@@ -795,7 +1746,13 @@
       "name": "1 Nov 2025",
       "figure": "1.56 G",
       "also": "410 ft/min",
-      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "76",
+      "strong": "1.56 G",
+      "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
      },
      {
       "id": "f15",
@@ -804,7 +1761,13 @@
       "name": "2 Nov 2025",
       "figure": "1.21 G",
       "also": "140 ft/min",
-      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "77",
+      "strong": "1.21 G",
+      "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
      },
      {
       "id": "f14",
@@ -813,7 +1776,13 @@
       "name": "8 Nov 2025",
       "figure": "1.17 G",
       "also": "130 ft/min",
-      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "78",
+      "strong": "1.17 G",
+      "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
      },
      {
       "id": "f13",
@@ -822,7 +1791,13 @@
       "name": "9 Nov 2025",
       "figure": "1.38 G",
       "also": "240 ft/min",
-      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "79",
+      "strong": "1.38 G",
+      "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
      },
      {
       "id": "f12",
@@ -831,7 +1806,13 @@
       "name": "15 Nov 2025",
       "figure": "1.19 G",
       "also": "120 ft/min",
-      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "80",
+      "strong": "1.19 G",
+      "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
      },
      {
       "id": "f11",
@@ -840,7 +1821,13 @@
       "name": "21 Nov 2025",
       "figure": "1.27 G",
       "also": "170 ft/min",
-      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "81",
+      "strong": "1.27 G",
+      "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
      },
      {
       "id": "f10",
@@ -849,7 +1836,13 @@
       "name": "23 Nov 2025",
       "figure": "1.31 G",
       "also": "200 ft/min",
-      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "82",
+      "strong": "1.31 G",
+      "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
      },
      {
       "id": "f9",
@@ -858,7 +1851,13 @@
       "name": "29 Nov 2025",
       "figure": "1.30 G",
       "also": "190 ft/min",
-      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "83",
+      "strong": "1.30 G",
+      "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
      },
      {
       "id": "f8",
@@ -867,7 +1866,12 @@
       "name": "6 Dec 2025",
       "figure": "Not recorded",
       "also": null,
-      "said": "6 Dec 2025: the landing was not recorded."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
      },
      {
       "id": "f7",
@@ -876,7 +1880,13 @@
       "name": "7 Dec 2025",
       "figure": "1.24 G",
       "also": "160 ft/min",
-      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "85",
+      "strong": "1.24 G",
+      "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
      },
      {
       "id": "f6",
@@ -885,7 +1895,13 @@
       "name": "13 Dec 2025",
       "figure": "1.33 G",
       "also": "210 ft/min",
-      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "86",
+      "strong": "1.33 G",
+      "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
      },
      {
       "id": "f5",
@@ -894,7 +1910,13 @@
       "name": "14 Dec 2025",
       "figure": "1.57 G",
       "also": "390 ft/min",
-      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "87",
+      "strong": "1.57 G",
+      "said": "14 Dec 2025, XEXA to XEXC: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
      },
      {
       "id": "f4",
@@ -903,7 +1925,13 @@
       "name": "19 Dec 2025",
       "figure": "1.23 G",
       "also": "150 ft/min",
-      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "88",
+      "strong": "1.23 G",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
      },
      {
       "id": "f3",
@@ -912,7 +1940,13 @@
       "name": "20 Dec 2025",
       "figure": "1.22 G",
       "also": "140 ft/min",
-      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "strong": "1.22 G",
+      "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
      },
      {
       "id": "f2",
@@ -921,7 +1955,13 @@
       "name": "27 Dec 2025",
       "figure": "1.42 G",
       "also": "260 ft/min",
-      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "90",
+      "strong": "1.42 G",
+      "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
      },
      {
       "id": "f1",
@@ -930,7 +1970,13 @@
       "name": "2 Jan",
       "figure": "1.29 G",
       "also": "185 ft/min",
-      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "91",
+      "strong": "1.29 G",
+      "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
      },
      {
       "id": "f0",
@@ -939,349 +1985,345 @@
       "name": "10 Jan",
       "figure": "1.24 G",
       "also": "150 ft/min",
-      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "92",
+      "strong": "1.24 G",
+      "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
      }
     ],
-    "first": "f0",
-    "lead": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
-     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    "all": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft, good or in your band, stable",
+      "out": "firm, hard or not in it, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "few": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft or good, stable",
+      "out": "firm or hard, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "leads": {
+     "f19": {
+      "lead": "Landing: 1.28 G.",
+      "say": "Good, 180 ft/min."
+     },
+     "f18": {
+      "lead": "Landing: 220 ft/min.",
+      "say": "In your band."
+     },
+     "f17": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f16": {
+      "lead": "Landing: 1.56 G.",
+      "say": "Firm, 410 ft/min."
+     },
+     "f15": {
+      "lead": "Landing: 1.21 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f14": {
+      "lead": "Landing: 1.17 G.",
+      "say": "Soft, 130 ft/min."
+     },
+     "f13": {
+      "lead": "Landing: 1.38 G.",
+      "say": "Good, 240 ft/min."
+     },
+     "f12": {
+      "lead": "Landing: 1.19 G.",
+      "say": "Soft, 120 ft/min."
+     },
+     "f11": {
+      "lead": "Landing: 1.27 G.",
+      "say": "Good, 170 ft/min."
+     },
+     "f10": {
+      "lead": "Landing: 1.31 G.",
+      "say": "Good, 200 ft/min."
+     },
+     "f9": {
+      "lead": "Landing: 1.30 G.",
+      "say": "Good, 190 ft/min."
+     },
+     "f8": {
+      "lead": "Landing: Not recorded.",
+      "say": null
+     },
+     "f7": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 160 ft/min."
+     },
+     "f6": {
+      "lead": "Landing: 1.33 G.",
+      "say": "Good, 210 ft/min."
+     },
+     "f5": {
+      "lead": "Landing: 1.57 G.",
+      "say": "Firm, 390 ft/min."
+     },
+     "f4": {
+      "lead": "Landing: 1.23 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f3": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f2": {
+      "lead": "Landing: 1.42 G.",
+      "say": "Good, 260 ft/min."
+     },
+     "f1": {
+      "lead": "Landing: 1.29 G.",
+      "say": "Good, 185 ft/min."
+     },
+     "f0": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+     }
     }
    },
    "flights": {
-    "name": "Flights",
-    "count": "20 flights. Newest first; a row opens its debrief.",
+    "count": "20 flights",
+    "copy": "Copy as CSV",
     "left": "1 flight can't be read and is left out.",
     "rows": [
      {
       "id": "f0",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "10 Jan",
-      "aircraft": "XTWN",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "6 min late into the descent",
+      "block": "52 min",
       "figure": "1.24 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "52 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 92 of 100"
-      },
+      "score": "92",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f1",
       "route": "XEXA to XEXC",
       "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
-      "date": "2 Jan",
-      "aircraft": "XTWN",
+      "date": "2 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "53 min",
       "figure": "1.29 G",
-      "rate": "185 ft/min, good",
+      "rate": "good, 185 ft/min",
       "recorded": true,
-      "under": {
-       "date": "53 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 91 of 100"
-      },
+      "score": "91",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f2",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "27 Dec 2025",
+      "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
+      "stood": "Not worked out yet",
+      "block": "Not recorded",
       "figure": "1.42 G",
-      "rate": "260 ft/min, good",
+      "rate": "good, 260 ft/min",
       "recorded": true,
-      "under": {
-       "date": "Block time not recorded",
-       "aircraft": "XAMPLE1",
-       "figure": "Score 90 of 100"
-      },
+      "score": "90",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f3",
       "route": "XEXD to XEXB",
       "names": "XEXD to Sampleville International",
-      "date": "20 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "26 kt above your touchdown speed at 1,000 ft",
+      "block": "55 min",
       "figure": "1.22 G",
-      "rate": "140 ft/min, good",
+      "rate": "good, 140 ft/min",
       "recorded": true,
-      "under": {
-       "date": "55 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts scored, no total"
-      },
+      "score": "Parts scored, no total",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f4",
       "route": "XEXB to no airport",
       "names": "Sampleville International",
-      "date": "19 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "19 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "56 min",
       "figure": "1.23 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "56 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 88 of 100"
-      },
+      "score": "88",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f5",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "14 Dec 2025",
-      "aircraft": "XTWN",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "mark": "Planned to XEXB",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.57 G, a firm landing",
+      "block": "57 min",
       "figure": "1.57 G",
-      "rate": "390 ft/min, firm",
+      "rate": "firm, 390 ft/min",
       "recorded": true,
-      "under": {
-       "date": "57 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 87 of 100"
-      },
+      "score": "87",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f6",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "13 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "13 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "52 min from Dispatch to off blocks",
+      "block": "58 min",
       "figure": "1.33 G",
-      "rate": "210 ft/min, good",
+      "rate": "good, 210 ft/min",
       "recorded": true,
-      "under": {
-       "date": "58 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 86 of 100"
-      },
+      "score": "86",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f7",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "7 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "7 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "3,100 ft past the threshold (about)",
+      "block": "59 min",
       "figure": "1.24 G",
-      "rate": "160 ft/min, good",
+      "rate": "good, 160 ft/min",
       "recorded": true,
-      "under": {
-       "date": "59 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 85 of 100"
-      },
+      "score": "85",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f8",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "6 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "6 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "Nothing outside your usual",
+      "block": "1 h 00 min",
       "figure": "Not recorded",
       "recorded": false,
-      "under": {
-       "date": "1 h 00 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "No score"
-      },
+      "score": "No score",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f9",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "29 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min under the planned air time, wind taken out",
+      "block": "1 h 01 min",
       "figure": "1.30 G",
-      "rate": "190 ft/min, good",
+      "rate": "good, 190 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 01 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 83 of 100"
-      },
+      "score": "83",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f10",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "23 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min after the plan on stand",
+      "block": "1 h 02 min",
       "figure": "1.31 G",
-      "rate": "200 ft/min, good",
+      "rate": "good, 200 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 02 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 82 of 100"
-      },
+      "score": "82",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f11",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "21 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "21 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "1 h 03 min",
       "figure": "1.27 G",
-      "rate": "170 ft/min, good",
+      "rate": "good, 170 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 03 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 81 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f12",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "15 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.19 G",
-      "rate": "120 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 04 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 80 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f13",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "9 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.38 G",
-      "rate": "240 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 05 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 79 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f14",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "8 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.17 G",
-      "rate": "130 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 06 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 78 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f15",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "2 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.21 G",
-      "rate": "140 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 07 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 77 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f16",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "1 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.56 G",
-      "rate": "410 ft/min, firm",
-      "recorded": true,
-      "under": {
-       "date": "1 h 08 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 76 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f17",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "25 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.22 G",
-      "rate": "150 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 09 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 75 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f18",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "20 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "220 ft/min",
-      "rate": "in your band",
-      "recorded": true,
-      "under": {
-       "date": "1 h 10 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 74 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f19",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "18 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.28 G",
-      "rate": "180 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 11 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 73 of 100"
-      },
+      "score": "81",
+      "scored": true,
       "opens": true
      }
     ],
+    "columns": {
+     "flight": "Flight",
+     "stood": "What stood out",
+     "block": "Block",
+     "landing": "Touchdown",
+     "score": "Landing score"
+    },
+    "more": "Show more",
     "how": {
-     "title": "Logbook",
+     "link": "How this is measured",
+     "title": "Flights",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
-      "stale": false
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
@@ -1382,15 +2424,21 @@
   },
   "asking": {
    "landings": {
-    "line": {
+    "words": {
+     "title": "Your last # landings",
+     "depth": "Approach in depth",
+     "open": "Open this flight",
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
+    },
+    "chart": {
      "band": {
       "from": 1.2,
-      "to": 1.5,
-      "text": "good, 1.2 to 1.5 G"
+      "to": 1.5
      },
      "scale": {
       "from": 1.05,
-      "to": 1.65
+      "to": 1.7
      },
      "other": {
       "name": "ft/min"
@@ -1403,14 +2451,29 @@
       "name": "Landing rate",
       "none": "Not recorded"
      },
-     "signs": {
-      "in": "soft or good",
-      "out": "firm or hard",
-      "none": "not recorded",
-      "newest": "the newest"
-     }
+     "gates": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000"
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500"
+      }
+     ],
+     "score": {
+      "name": "score"
+     },
+     "gateWords": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "none": "No score"
     },
-    "label": "G at touchdown of your last # flights",
+    "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
     "points": [
      {
       "id": "f19",
@@ -1419,7 +2482,13 @@
       "name": "18 Oct 2025",
       "figure": "1.28 G",
       "also": "180 ft/min",
-      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "73",
+      "strong": "1.28 G",
+      "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
      },
      {
       "id": "f18",
@@ -1429,7 +2498,13 @@
       "name": "20 Oct 2025",
       "figure": "220 ft/min",
       "also": "220 ft/min",
-      "said": "20 Oct 2025: 220 ft/min, in your band."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "74",
+      "strong": "220 ft/min",
+      "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
      },
      {
       "id": "f17",
@@ -1438,7 +2513,13 @@
       "name": "25 Oct 2025",
       "figure": "1.22 G",
       "also": "150 ft/min",
-      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "75",
+      "strong": "1.22 G",
+      "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
      },
      {
       "id": "f16",
@@ -1447,7 +2528,13 @@
       "name": "1 Nov 2025",
       "figure": "1.56 G",
       "also": "410 ft/min",
-      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "76",
+      "strong": "1.56 G",
+      "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
      },
      {
       "id": "f15",
@@ -1456,7 +2543,13 @@
       "name": "2 Nov 2025",
       "figure": "1.21 G",
       "also": "140 ft/min",
-      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "77",
+      "strong": "1.21 G",
+      "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
      },
      {
       "id": "f14",
@@ -1465,7 +2558,13 @@
       "name": "8 Nov 2025",
       "figure": "1.17 G",
       "also": "130 ft/min",
-      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "78",
+      "strong": "1.17 G",
+      "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
      },
      {
       "id": "f13",
@@ -1474,7 +2573,13 @@
       "name": "9 Nov 2025",
       "figure": "1.38 G",
       "also": "240 ft/min",
-      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "79",
+      "strong": "1.38 G",
+      "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
      },
      {
       "id": "f12",
@@ -1483,7 +2588,13 @@
       "name": "15 Nov 2025",
       "figure": "1.19 G",
       "also": "120 ft/min",
-      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "80",
+      "strong": "1.19 G",
+      "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
      },
      {
       "id": "f11",
@@ -1492,7 +2603,13 @@
       "name": "21 Nov 2025",
       "figure": "1.27 G",
       "also": "170 ft/min",
-      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "81",
+      "strong": "1.27 G",
+      "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
      },
      {
       "id": "f10",
@@ -1501,7 +2618,13 @@
       "name": "23 Nov 2025",
       "figure": "1.31 G",
       "also": "200 ft/min",
-      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "82",
+      "strong": "1.31 G",
+      "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
      },
      {
       "id": "f9",
@@ -1510,7 +2633,13 @@
       "name": "29 Nov 2025",
       "figure": "1.30 G",
       "also": "190 ft/min",
-      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "83",
+      "strong": "1.30 G",
+      "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
      },
      {
       "id": "f8",
@@ -1519,7 +2648,12 @@
       "name": "6 Dec 2025",
       "figure": "Not recorded",
       "also": null,
-      "said": "6 Dec 2025: the landing was not recorded."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
      },
      {
       "id": "f7",
@@ -1528,7 +2662,13 @@
       "name": "7 Dec 2025",
       "figure": "1.24 G",
       "also": "160 ft/min",
-      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "85",
+      "strong": "1.24 G",
+      "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
      },
      {
       "id": "f6",
@@ -1537,7 +2677,13 @@
       "name": "13 Dec 2025",
       "figure": "1.33 G",
       "also": "210 ft/min",
-      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "86",
+      "strong": "1.33 G",
+      "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
      },
      {
       "id": "f5",
@@ -1546,7 +2692,13 @@
       "name": "14 Dec 2025",
       "figure": "1.57 G",
       "also": "390 ft/min",
-      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "87",
+      "strong": "1.57 G",
+      "said": "14 Dec 2025, XEXA to XEXC: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
      },
      {
       "id": "f4",
@@ -1555,7 +2707,13 @@
       "name": "19 Dec 2025",
       "figure": "1.23 G",
       "also": "150 ft/min",
-      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "88",
+      "strong": "1.23 G",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
      },
      {
       "id": "f3",
@@ -1564,7 +2722,13 @@
       "name": "20 Dec 2025",
       "figure": "1.22 G",
       "also": "140 ft/min",
-      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "strong": "1.22 G",
+      "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
      },
      {
       "id": "f2",
@@ -1573,7 +2737,13 @@
       "name": "27 Dec 2025",
       "figure": "1.42 G",
       "also": "260 ft/min",
-      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "90",
+      "strong": "1.42 G",
+      "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
      },
      {
       "id": "f1",
@@ -1582,7 +2752,13 @@
       "name": "2 Jan",
       "figure": "1.29 G",
       "also": "185 ft/min",
-      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "91",
+      "strong": "1.29 G",
+      "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
      },
      {
       "id": "f0",
@@ -1591,349 +2767,345 @@
       "name": "10 Jan",
       "figure": "1.24 G",
       "also": "150 ft/min",
-      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "92",
+      "strong": "1.24 G",
+      "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
      }
     ],
-    "first": "f0",
-    "lead": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
-     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    "all": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft, good or in your band, stable",
+      "out": "firm, hard or not in it, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "few": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft or good, stable",
+      "out": "firm or hard, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "leads": {
+     "f19": {
+      "lead": "Landing: 1.28 G.",
+      "say": "Good, 180 ft/min."
+     },
+     "f18": {
+      "lead": "Landing: 220 ft/min.",
+      "say": "In your band."
+     },
+     "f17": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f16": {
+      "lead": "Landing: 1.56 G.",
+      "say": "Firm, 410 ft/min."
+     },
+     "f15": {
+      "lead": "Landing: 1.21 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f14": {
+      "lead": "Landing: 1.17 G.",
+      "say": "Soft, 130 ft/min."
+     },
+     "f13": {
+      "lead": "Landing: 1.38 G.",
+      "say": "Good, 240 ft/min."
+     },
+     "f12": {
+      "lead": "Landing: 1.19 G.",
+      "say": "Soft, 120 ft/min."
+     },
+     "f11": {
+      "lead": "Landing: 1.27 G.",
+      "say": "Good, 170 ft/min."
+     },
+     "f10": {
+      "lead": "Landing: 1.31 G.",
+      "say": "Good, 200 ft/min."
+     },
+     "f9": {
+      "lead": "Landing: 1.30 G.",
+      "say": "Good, 190 ft/min."
+     },
+     "f8": {
+      "lead": "Landing: Not recorded.",
+      "say": null
+     },
+     "f7": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 160 ft/min."
+     },
+     "f6": {
+      "lead": "Landing: 1.33 G.",
+      "say": "Good, 210 ft/min."
+     },
+     "f5": {
+      "lead": "Landing: 1.57 G.",
+      "say": "Firm, 390 ft/min."
+     },
+     "f4": {
+      "lead": "Landing: 1.23 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f3": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f2": {
+      "lead": "Landing: 1.42 G.",
+      "say": "Good, 260 ft/min."
+     },
+     "f1": {
+      "lead": "Landing: 1.29 G.",
+      "say": "Good, 185 ft/min."
+     },
+     "f0": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+     }
     }
    },
    "flights": {
-    "name": "Flights",
-    "count": "20 flights. Newest first; a row opens its debrief.",
+    "count": "20 flights",
+    "copy": "Copy as CSV",
     "left": "1 flight can't be read and is left out.",
     "rows": [
      {
       "id": "f0",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "10 Jan",
-      "aircraft": "XTWN",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "6 min late into the descent",
+      "block": "52 min",
       "figure": "1.24 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "52 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 92 of 100"
-      },
+      "score": "92",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f1",
       "route": "XEXA to XEXC",
       "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
-      "date": "2 Jan",
-      "aircraft": "XTWN",
+      "date": "2 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "53 min",
       "figure": "1.29 G",
-      "rate": "185 ft/min, good",
+      "rate": "good, 185 ft/min",
       "recorded": true,
-      "under": {
-       "date": "53 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 91 of 100"
-      },
+      "score": "91",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f2",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "27 Dec 2025",
+      "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
+      "stood": "Not worked out yet",
+      "block": "Not recorded",
       "figure": "1.42 G",
-      "rate": "260 ft/min, good",
+      "rate": "good, 260 ft/min",
       "recorded": true,
-      "under": {
-       "date": "Block time not recorded",
-       "aircraft": "XAMPLE1",
-       "figure": "Score 90 of 100"
-      },
+      "score": "90",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f3",
       "route": "XEXD to XEXB",
       "names": "XEXD to Sampleville International",
-      "date": "20 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "26 kt above your touchdown speed at 1,000 ft",
+      "block": "55 min",
       "figure": "1.22 G",
-      "rate": "140 ft/min, good",
+      "rate": "good, 140 ft/min",
       "recorded": true,
-      "under": {
-       "date": "55 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts scored, no total"
-      },
+      "score": "Parts scored, no total",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f4",
       "route": "XEXB to no airport",
       "names": "Sampleville International",
-      "date": "19 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "19 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "56 min",
       "figure": "1.23 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "56 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 88 of 100"
-      },
+      "score": "88",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f5",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "14 Dec 2025",
-      "aircraft": "XTWN",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "mark": "Planned to XEXB",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.57 G, a firm landing",
+      "block": "57 min",
       "figure": "1.57 G",
-      "rate": "390 ft/min, firm",
+      "rate": "firm, 390 ft/min",
       "recorded": true,
-      "under": {
-       "date": "57 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 87 of 100"
-      },
+      "score": "87",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f6",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "13 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "13 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "52 min from Dispatch to off blocks",
+      "block": "58 min",
       "figure": "1.33 G",
-      "rate": "210 ft/min, good",
+      "rate": "good, 210 ft/min",
       "recorded": true,
-      "under": {
-       "date": "58 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 86 of 100"
-      },
+      "score": "86",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f7",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "7 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "7 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "3,100 ft past the threshold (about)",
+      "block": "59 min",
       "figure": "1.24 G",
-      "rate": "160 ft/min, good",
+      "rate": "good, 160 ft/min",
       "recorded": true,
-      "under": {
-       "date": "59 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 85 of 100"
-      },
+      "score": "85",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f8",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "6 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "6 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "Nothing outside your usual",
+      "block": "1 h 00 min",
       "figure": "Not recorded",
       "recorded": false,
-      "under": {
-       "date": "1 h 00 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "No score"
-      },
+      "score": "No score",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f9",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "29 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min under the planned air time, wind taken out",
+      "block": "1 h 01 min",
       "figure": "1.30 G",
-      "rate": "190 ft/min, good",
+      "rate": "good, 190 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 01 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 83 of 100"
-      },
+      "score": "83",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f10",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "23 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min after the plan on stand",
+      "block": "1 h 02 min",
       "figure": "1.31 G",
-      "rate": "200 ft/min, good",
+      "rate": "good, 200 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 02 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 82 of 100"
-      },
+      "score": "82",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f11",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "21 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "21 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "1 h 03 min",
       "figure": "1.27 G",
-      "rate": "170 ft/min, good",
+      "rate": "good, 170 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 03 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 81 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f12",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "15 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.19 G",
-      "rate": "120 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 04 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 80 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f13",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "9 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.38 G",
-      "rate": "240 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 05 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 79 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f14",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "8 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.17 G",
-      "rate": "130 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 06 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 78 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f15",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "2 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.21 G",
-      "rate": "140 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 07 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 77 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f16",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "1 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.56 G",
-      "rate": "410 ft/min, firm",
-      "recorded": true,
-      "under": {
-       "date": "1 h 08 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 76 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f17",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "25 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.22 G",
-      "rate": "150 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 09 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 75 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f18",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "20 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "220 ft/min",
-      "rate": "in your band",
-      "recorded": true,
-      "under": {
-       "date": "1 h 10 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 74 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f19",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "18 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.28 G",
-      "rate": "180 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 11 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 73 of 100"
-      },
+      "score": "81",
+      "scored": true,
       "opens": true
      }
     ],
+    "columns": {
+     "flight": "Flight",
+     "stood": "What stood out",
+     "block": "Block",
+     "landing": "Touchdown",
+     "score": "Landing score"
+    },
+    "more": "Show more",
     "how": {
-     "title": "Logbook",
+     "link": "How this is measured",
+     "title": "Flights",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
-      "stale": false
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
@@ -2040,15 +3212,21 @@
   },
   "preview": {
    "landings": {
-    "line": {
+    "words": {
+     "title": "Your last # landings",
+     "depth": "Approach in depth",
+     "open": "Open this flight",
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
+    },
+    "chart": {
      "band": {
       "from": 1.2,
-      "to": 1.5,
-      "text": "good, 1.2 to 1.5 G"
+      "to": 1.5
      },
      "scale": {
       "from": 1.05,
-      "to": 1.65
+      "to": 1.7
      },
      "other": {
       "name": "ft/min"
@@ -2061,14 +3239,29 @@
       "name": "Landing rate",
       "none": "Not recorded"
      },
-     "signs": {
-      "in": "soft or good",
-      "out": "firm or hard",
-      "none": "not recorded",
-      "newest": "the newest"
-     }
+     "gates": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000"
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500"
+      }
+     ],
+     "score": {
+      "name": "score"
+     },
+     "gateWords": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "none": "No score"
     },
-    "label": "G at touchdown of your last # flights",
+    "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
     "points": [
      {
       "id": "f19",
@@ -2077,7 +3270,13 @@
       "name": "18 Oct 2025",
       "figure": "1.28 G",
       "also": "180 ft/min",
-      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "73",
+      "strong": "1.28 G",
+      "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
      },
      {
       "id": "f18",
@@ -2087,7 +3286,13 @@
       "name": "20 Oct 2025",
       "figure": "220 ft/min",
       "also": "220 ft/min",
-      "said": "20 Oct 2025: 220 ft/min, in your band."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "74",
+      "strong": "220 ft/min",
+      "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
      },
      {
       "id": "f17",
@@ -2096,7 +3301,13 @@
       "name": "25 Oct 2025",
       "figure": "1.22 G",
       "also": "150 ft/min",
-      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "75",
+      "strong": "1.22 G",
+      "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
      },
      {
       "id": "f16",
@@ -2105,7 +3316,13 @@
       "name": "1 Nov 2025",
       "figure": "1.56 G",
       "also": "410 ft/min",
-      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "76",
+      "strong": "1.56 G",
+      "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
      },
      {
       "id": "f15",
@@ -2114,7 +3331,13 @@
       "name": "2 Nov 2025",
       "figure": "1.21 G",
       "also": "140 ft/min",
-      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "77",
+      "strong": "1.21 G",
+      "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
      },
      {
       "id": "f14",
@@ -2123,7 +3346,13 @@
       "name": "8 Nov 2025",
       "figure": "1.17 G",
       "also": "130 ft/min",
-      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "78",
+      "strong": "1.17 G",
+      "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
      },
      {
       "id": "f13",
@@ -2132,7 +3361,13 @@
       "name": "9 Nov 2025",
       "figure": "1.38 G",
       "also": "240 ft/min",
-      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "79",
+      "strong": "1.38 G",
+      "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
      },
      {
       "id": "f12",
@@ -2141,7 +3376,13 @@
       "name": "15 Nov 2025",
       "figure": "1.19 G",
       "also": "120 ft/min",
-      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "80",
+      "strong": "1.19 G",
+      "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
      },
      {
       "id": "f11",
@@ -2150,7 +3391,13 @@
       "name": "21 Nov 2025",
       "figure": "1.27 G",
       "also": "170 ft/min",
-      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "81",
+      "strong": "1.27 G",
+      "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
      },
      {
       "id": "f10",
@@ -2159,7 +3406,13 @@
       "name": "23 Nov 2025",
       "figure": "1.31 G",
       "also": "200 ft/min",
-      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "82",
+      "strong": "1.31 G",
+      "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
      },
      {
       "id": "f9",
@@ -2168,7 +3421,13 @@
       "name": "29 Nov 2025",
       "figure": "1.30 G",
       "also": "190 ft/min",
-      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "83",
+      "strong": "1.30 G",
+      "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
      },
      {
       "id": "f8",
@@ -2177,7 +3436,12 @@
       "name": "6 Dec 2025",
       "figure": "Not recorded",
       "also": null,
-      "said": "6 Dec 2025: the landing was not recorded."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
      },
      {
       "id": "f7",
@@ -2186,7 +3450,13 @@
       "name": "7 Dec 2025",
       "figure": "1.24 G",
       "also": "160 ft/min",
-      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "85",
+      "strong": "1.24 G",
+      "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
      },
      {
       "id": "f6",
@@ -2195,7 +3465,13 @@
       "name": "13 Dec 2025",
       "figure": "1.33 G",
       "also": "210 ft/min",
-      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "86",
+      "strong": "1.33 G",
+      "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
      },
      {
       "id": "f5",
@@ -2204,7 +3480,13 @@
       "name": "14 Dec 2025",
       "figure": "1.57 G",
       "also": "390 ft/min",
-      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "87",
+      "strong": "1.57 G",
+      "said": "14 Dec 2025, XEXA to XEXC: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
      },
      {
       "id": "f4",
@@ -2213,7 +3495,13 @@
       "name": "19 Dec 2025",
       "figure": "1.23 G",
       "also": "150 ft/min",
-      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "88",
+      "strong": "1.23 G",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
      },
      {
       "id": "f3",
@@ -2222,7 +3510,13 @@
       "name": "20 Dec 2025",
       "figure": "1.22 G",
       "also": "140 ft/min",
-      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "strong": "1.22 G",
+      "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
      },
      {
       "id": "f2",
@@ -2231,7 +3525,13 @@
       "name": "27 Dec 2025",
       "figure": "1.42 G",
       "also": "260 ft/min",
-      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "90",
+      "strong": "1.42 G",
+      "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
      },
      {
       "id": "f1",
@@ -2240,7 +3540,13 @@
       "name": "2 Jan",
       "figure": "1.29 G",
       "also": "185 ft/min",
-      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "91",
+      "strong": "1.29 G",
+      "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
      },
      {
       "id": "f0",
@@ -2249,349 +3555,345 @@
       "name": "10 Jan",
       "figure": "1.24 G",
       "also": "150 ft/min",
-      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "92",
+      "strong": "1.24 G",
+      "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
      }
     ],
-    "first": "f0",
-    "lead": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
-     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    "all": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft, good or in your band, stable",
+      "out": "firm, hard or not in it, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "few": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft or good, stable",
+      "out": "firm or hard, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "leads": {
+     "f19": {
+      "lead": "Landing: 1.28 G.",
+      "say": "Good, 180 ft/min."
+     },
+     "f18": {
+      "lead": "Landing: 220 ft/min.",
+      "say": "In your band."
+     },
+     "f17": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f16": {
+      "lead": "Landing: 1.56 G.",
+      "say": "Firm, 410 ft/min."
+     },
+     "f15": {
+      "lead": "Landing: 1.21 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f14": {
+      "lead": "Landing: 1.17 G.",
+      "say": "Soft, 130 ft/min."
+     },
+     "f13": {
+      "lead": "Landing: 1.38 G.",
+      "say": "Good, 240 ft/min."
+     },
+     "f12": {
+      "lead": "Landing: 1.19 G.",
+      "say": "Soft, 120 ft/min."
+     },
+     "f11": {
+      "lead": "Landing: 1.27 G.",
+      "say": "Good, 170 ft/min."
+     },
+     "f10": {
+      "lead": "Landing: 1.31 G.",
+      "say": "Good, 200 ft/min."
+     },
+     "f9": {
+      "lead": "Landing: 1.30 G.",
+      "say": "Good, 190 ft/min."
+     },
+     "f8": {
+      "lead": "Landing: Not recorded.",
+      "say": null
+     },
+     "f7": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 160 ft/min."
+     },
+     "f6": {
+      "lead": "Landing: 1.33 G.",
+      "say": "Good, 210 ft/min."
+     },
+     "f5": {
+      "lead": "Landing: 1.57 G.",
+      "say": "Firm, 390 ft/min."
+     },
+     "f4": {
+      "lead": "Landing: 1.23 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f3": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f2": {
+      "lead": "Landing: 1.42 G.",
+      "say": "Good, 260 ft/min."
+     },
+     "f1": {
+      "lead": "Landing: 1.29 G.",
+      "say": "Good, 185 ft/min."
+     },
+     "f0": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+     }
     }
    },
    "flights": {
-    "name": "Flights",
-    "count": "20 flights. Newest first; a row opens its debrief.",
+    "count": "20 flights",
+    "copy": "Copy as CSV",
     "left": null,
     "rows": [
      {
       "id": "f0",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "10 Jan",
-      "aircraft": "XTWN",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "6 min late into the descent",
+      "block": "52 min",
       "figure": "1.24 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "52 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 92 of 100"
-      },
+      "score": "92",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f1",
       "route": "XEXA to XEXC",
       "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
-      "date": "2 Jan",
-      "aircraft": "XTWN",
+      "date": "2 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "53 min",
       "figure": "1.29 G",
-      "rate": "185 ft/min, good",
+      "rate": "good, 185 ft/min",
       "recorded": true,
-      "under": {
-       "date": "53 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 91 of 100"
-      },
+      "score": "91",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f2",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "27 Dec 2025",
+      "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
+      "stood": "Not worked out yet",
+      "block": "Not recorded",
       "figure": "1.42 G",
-      "rate": "260 ft/min, good",
+      "rate": "good, 260 ft/min",
       "recorded": true,
-      "under": {
-       "date": "Block time not recorded",
-       "aircraft": "XAMPLE1",
-       "figure": "Score 90 of 100"
-      },
+      "score": "90",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f3",
       "route": "XEXD to XEXB",
       "names": "XEXD to Sampleville International",
-      "date": "20 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "26 kt above your touchdown speed at 1,000 ft",
+      "block": "55 min",
       "figure": "1.22 G",
-      "rate": "140 ft/min, good",
+      "rate": "good, 140 ft/min",
       "recorded": true,
-      "under": {
-       "date": "55 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts scored, no total"
-      },
+      "score": "Parts scored, no total",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f4",
       "route": "XEXB to no airport",
       "names": "Sampleville International",
-      "date": "19 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "19 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "56 min",
       "figure": "1.23 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "56 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 88 of 100"
-      },
+      "score": "88",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f5",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "14 Dec 2025",
-      "aircraft": "XTWN",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "mark": "Planned to XEXB",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.57 G, a firm landing",
+      "block": "57 min",
       "figure": "1.57 G",
-      "rate": "390 ft/min, firm",
+      "rate": "firm, 390 ft/min",
       "recorded": true,
-      "under": {
-       "date": "57 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 87 of 100"
-      },
+      "score": "87",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f6",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "13 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "13 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "52 min from Dispatch to off blocks",
+      "block": "58 min",
       "figure": "1.33 G",
-      "rate": "210 ft/min, good",
+      "rate": "good, 210 ft/min",
       "recorded": true,
-      "under": {
-       "date": "58 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 86 of 100"
-      },
+      "score": "86",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f7",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "7 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "7 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "3,100 ft past the threshold (about)",
+      "block": "59 min",
       "figure": "1.24 G",
-      "rate": "160 ft/min, good",
+      "rate": "good, 160 ft/min",
       "recorded": true,
-      "under": {
-       "date": "59 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 85 of 100"
-      },
+      "score": "85",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f8",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "6 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "6 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "Nothing outside your usual",
+      "block": "1 h 00 min",
       "figure": "Not recorded",
       "recorded": false,
-      "under": {
-       "date": "1 h 00 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "No score"
-      },
+      "score": "No score",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f9",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "29 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min under the planned air time, wind taken out",
+      "block": "1 h 01 min",
       "figure": "1.30 G",
-      "rate": "190 ft/min, good",
+      "rate": "good, 190 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 01 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 83 of 100"
-      },
+      "score": "83",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f10",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "23 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min after the plan on stand",
+      "block": "1 h 02 min",
       "figure": "1.31 G",
-      "rate": "200 ft/min, good",
+      "rate": "good, 200 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 02 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 82 of 100"
-      },
+      "score": "82",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f11",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "21 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "21 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "1 h 03 min",
       "figure": "1.27 G",
-      "rate": "170 ft/min, good",
+      "rate": "good, 170 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 03 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 81 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f12",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "15 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.19 G",
-      "rate": "120 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 04 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 80 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f13",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "9 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.38 G",
-      "rate": "240 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 05 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 79 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f14",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "8 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.17 G",
-      "rate": "130 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 06 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 78 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f15",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "2 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.21 G",
-      "rate": "140 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 07 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 77 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f16",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "1 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.56 G",
-      "rate": "410 ft/min, firm",
-      "recorded": true,
-      "under": {
-       "date": "1 h 08 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 76 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f17",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "25 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.22 G",
-      "rate": "150 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 09 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 75 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f18",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "20 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "220 ft/min",
-      "rate": "in your band",
-      "recorded": true,
-      "under": {
-       "date": "1 h 10 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 74 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f19",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "18 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.28 G",
-      "rate": "180 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 11 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 73 of 100"
-      },
+      "score": "81",
+      "scored": true,
       "opens": true
      }
     ],
+    "columns": {
+     "flight": "Flight",
+     "stood": "What stood out",
+     "block": "Block",
+     "landing": "Touchdown",
+     "score": "Landing score"
+    },
+    "more": "Show more",
     "how": {
-     "title": "Logbook",
+     "link": "How this is measured",
+     "title": "Flights",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
-      "stale": false
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
@@ -2641,15 +3943,21 @@
   },
   "network": {
    "landings": {
-    "line": {
+    "words": {
+     "title": "Your last # landings",
+     "depth": "Approach in depth",
+     "open": "Open this flight",
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
+    },
+    "chart": {
      "band": {
       "from": 1.2,
-      "to": 1.5,
-      "text": "good, 1.2 to 1.5 G"
+      "to": 1.5
      },
      "scale": {
       "from": 1.05,
-      "to": 1.65
+      "to": 1.7
      },
      "other": {
       "name": "ft/min"
@@ -2662,14 +3970,29 @@
       "name": "Landing rate",
       "none": "Not recorded"
      },
-     "signs": {
-      "in": "soft or good",
-      "out": "firm or hard",
-      "none": "not recorded",
-      "newest": "the newest"
-     }
+     "gates": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000"
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500"
+      }
+     ],
+     "score": {
+      "name": "score"
+     },
+     "gateWords": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "none": "No score"
     },
-    "label": "G at touchdown of your last # flights",
+    "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
     "points": [
      {
       "id": "f19",
@@ -2678,7 +4001,13 @@
       "name": "18 Oct 2025",
       "figure": "1.28 G",
       "also": "180 ft/min",
-      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "73",
+      "strong": "1.28 G",
+      "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
      },
      {
       "id": "f18",
@@ -2688,7 +4017,13 @@
       "name": "20 Oct 2025",
       "figure": "220 ft/min",
       "also": "220 ft/min",
-      "said": "20 Oct 2025: 220 ft/min, in your band."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "74",
+      "strong": "220 ft/min",
+      "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
      },
      {
       "id": "f17",
@@ -2697,7 +4032,13 @@
       "name": "25 Oct 2025",
       "figure": "1.22 G",
       "also": "150 ft/min",
-      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "75",
+      "strong": "1.22 G",
+      "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
      },
      {
       "id": "f16",
@@ -2706,7 +4047,13 @@
       "name": "1 Nov 2025",
       "figure": "1.56 G",
       "also": "410 ft/min",
-      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "76",
+      "strong": "1.56 G",
+      "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
      },
      {
       "id": "f15",
@@ -2715,7 +4062,13 @@
       "name": "2 Nov 2025",
       "figure": "1.21 G",
       "also": "140 ft/min",
-      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "77",
+      "strong": "1.21 G",
+      "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
      },
      {
       "id": "f14",
@@ -2724,7 +4077,13 @@
       "name": "8 Nov 2025",
       "figure": "1.17 G",
       "also": "130 ft/min",
-      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "78",
+      "strong": "1.17 G",
+      "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
      },
      {
       "id": "f13",
@@ -2733,7 +4092,13 @@
       "name": "9 Nov 2025",
       "figure": "1.38 G",
       "also": "240 ft/min",
-      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "79",
+      "strong": "1.38 G",
+      "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
      },
      {
       "id": "f12",
@@ -2742,7 +4107,13 @@
       "name": "15 Nov 2025",
       "figure": "1.19 G",
       "also": "120 ft/min",
-      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "80",
+      "strong": "1.19 G",
+      "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
      },
      {
       "id": "f11",
@@ -2751,7 +4122,13 @@
       "name": "21 Nov 2025",
       "figure": "1.27 G",
       "also": "170 ft/min",
-      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "81",
+      "strong": "1.27 G",
+      "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
      },
      {
       "id": "f10",
@@ -2760,7 +4137,13 @@
       "name": "23 Nov 2025",
       "figure": "1.31 G",
       "also": "200 ft/min",
-      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "82",
+      "strong": "1.31 G",
+      "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
      },
      {
       "id": "f9",
@@ -2769,7 +4152,13 @@
       "name": "29 Nov 2025",
       "figure": "1.30 G",
       "also": "190 ft/min",
-      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "83",
+      "strong": "1.30 G",
+      "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
      },
      {
       "id": "f8",
@@ -2778,7 +4167,12 @@
       "name": "6 Dec 2025",
       "figure": "Not recorded",
       "also": null,
-      "said": "6 Dec 2025: the landing was not recorded."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
      },
      {
       "id": "f7",
@@ -2787,7 +4181,13 @@
       "name": "7 Dec 2025",
       "figure": "1.24 G",
       "also": "160 ft/min",
-      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "85",
+      "strong": "1.24 G",
+      "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
      },
      {
       "id": "f6",
@@ -2796,7 +4196,13 @@
       "name": "13 Dec 2025",
       "figure": "1.33 G",
       "also": "210 ft/min",
-      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "86",
+      "strong": "1.33 G",
+      "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
      },
      {
       "id": "f5",
@@ -2805,7 +4211,13 @@
       "name": "14 Dec 2025",
       "figure": "1.57 G",
       "also": "390 ft/min",
-      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "87",
+      "strong": "1.57 G",
+      "said": "14 Dec 2025, XEXA to XEXC: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
      },
      {
       "id": "f4",
@@ -2814,7 +4226,13 @@
       "name": "19 Dec 2025",
       "figure": "1.23 G",
       "also": "150 ft/min",
-      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "88",
+      "strong": "1.23 G",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
      },
      {
       "id": "f3",
@@ -2823,7 +4241,13 @@
       "name": "20 Dec 2025",
       "figure": "1.22 G",
       "also": "140 ft/min",
-      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "strong": "1.22 G",
+      "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
      },
      {
       "id": "f2",
@@ -2832,7 +4256,13 @@
       "name": "27 Dec 2025",
       "figure": "1.42 G",
       "also": "260 ft/min",
-      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "90",
+      "strong": "1.42 G",
+      "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
      },
      {
       "id": "f1",
@@ -2841,7 +4271,13 @@
       "name": "2 Jan",
       "figure": "1.29 G",
       "also": "185 ft/min",
-      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "91",
+      "strong": "1.29 G",
+      "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
      },
      {
       "id": "f0",
@@ -2850,349 +4286,345 @@
       "name": "10 Jan",
       "figure": "1.24 G",
       "also": "150 ft/min",
-      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "92",
+      "strong": "1.24 G",
+      "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
      }
     ],
-    "first": "f0",
-    "lead": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
-     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    "all": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft, good or in your band, stable",
+      "out": "firm, hard or not in it, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "few": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft or good, stable",
+      "out": "firm or hard, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "leads": {
+     "f19": {
+      "lead": "Landing: 1.28 G.",
+      "say": "Good, 180 ft/min."
+     },
+     "f18": {
+      "lead": "Landing: 220 ft/min.",
+      "say": "In your band."
+     },
+     "f17": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f16": {
+      "lead": "Landing: 1.56 G.",
+      "say": "Firm, 410 ft/min."
+     },
+     "f15": {
+      "lead": "Landing: 1.21 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f14": {
+      "lead": "Landing: 1.17 G.",
+      "say": "Soft, 130 ft/min."
+     },
+     "f13": {
+      "lead": "Landing: 1.38 G.",
+      "say": "Good, 240 ft/min."
+     },
+     "f12": {
+      "lead": "Landing: 1.19 G.",
+      "say": "Soft, 120 ft/min."
+     },
+     "f11": {
+      "lead": "Landing: 1.27 G.",
+      "say": "Good, 170 ft/min."
+     },
+     "f10": {
+      "lead": "Landing: 1.31 G.",
+      "say": "Good, 200 ft/min."
+     },
+     "f9": {
+      "lead": "Landing: 1.30 G.",
+      "say": "Good, 190 ft/min."
+     },
+     "f8": {
+      "lead": "Landing: Not recorded.",
+      "say": null
+     },
+     "f7": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 160 ft/min."
+     },
+     "f6": {
+      "lead": "Landing: 1.33 G.",
+      "say": "Good, 210 ft/min."
+     },
+     "f5": {
+      "lead": "Landing: 1.57 G.",
+      "say": "Firm, 390 ft/min."
+     },
+     "f4": {
+      "lead": "Landing: 1.23 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f3": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f2": {
+      "lead": "Landing: 1.42 G.",
+      "say": "Good, 260 ft/min."
+     },
+     "f1": {
+      "lead": "Landing: 1.29 G.",
+      "say": "Good, 185 ft/min."
+     },
+     "f0": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+     }
     }
    },
    "flights": {
-    "name": "Flights",
-    "count": "20 flights. Newest first; a row opens its debrief.",
+    "count": "20 flights",
+    "copy": "Copy as CSV",
     "left": null,
     "rows": [
      {
       "id": "f0",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "10 Jan",
-      "aircraft": "XTWN",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "6 min late into the descent",
+      "block": "52 min",
       "figure": "1.24 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "52 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 92 of 100"
-      },
+      "score": "92",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f1",
       "route": "XEXA to XEXC",
       "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
-      "date": "2 Jan",
-      "aircraft": "XTWN",
+      "date": "2 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "53 min",
       "figure": "1.29 G",
-      "rate": "185 ft/min, good",
+      "rate": "good, 185 ft/min",
       "recorded": true,
-      "under": {
-       "date": "53 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 91 of 100"
-      },
+      "score": "91",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f2",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "27 Dec 2025",
+      "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
+      "stood": "Not worked out yet",
+      "block": "Not recorded",
       "figure": "1.42 G",
-      "rate": "260 ft/min, good",
+      "rate": "good, 260 ft/min",
       "recorded": true,
-      "under": {
-       "date": "Block time not recorded",
-       "aircraft": "XAMPLE1",
-       "figure": "Score 90 of 100"
-      },
+      "score": "90",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f3",
       "route": "XEXD to XEXB",
       "names": "XEXD to Sampleville International",
-      "date": "20 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "26 kt above your touchdown speed at 1,000 ft",
+      "block": "55 min",
       "figure": "1.22 G",
-      "rate": "140 ft/min, good",
+      "rate": "good, 140 ft/min",
       "recorded": true,
-      "under": {
-       "date": "55 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts scored, no total"
-      },
+      "score": "Parts scored, no total",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f4",
       "route": "XEXB to no airport",
       "names": "Sampleville International",
-      "date": "19 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "19 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "56 min",
       "figure": "1.23 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "56 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 88 of 100"
-      },
+      "score": "88",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f5",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "14 Dec 2025",
-      "aircraft": "XTWN",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "mark": "Planned to XEXB",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.57 G, a firm landing",
+      "block": "57 min",
       "figure": "1.57 G",
-      "rate": "390 ft/min, firm",
+      "rate": "firm, 390 ft/min",
       "recorded": true,
-      "under": {
-       "date": "57 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 87 of 100"
-      },
+      "score": "87",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f6",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "13 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "13 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "52 min from Dispatch to off blocks",
+      "block": "58 min",
       "figure": "1.33 G",
-      "rate": "210 ft/min, good",
+      "rate": "good, 210 ft/min",
       "recorded": true,
-      "under": {
-       "date": "58 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 86 of 100"
-      },
+      "score": "86",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f7",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "7 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "7 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "3,100 ft past the threshold (about)",
+      "block": "59 min",
       "figure": "1.24 G",
-      "rate": "160 ft/min, good",
+      "rate": "good, 160 ft/min",
       "recorded": true,
-      "under": {
-       "date": "59 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 85 of 100"
-      },
+      "score": "85",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f8",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "6 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "6 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "Nothing outside your usual",
+      "block": "1 h 00 min",
       "figure": "Not recorded",
       "recorded": false,
-      "under": {
-       "date": "1 h 00 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "No score"
-      },
+      "score": "No score",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f9",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "29 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min under the planned air time, wind taken out",
+      "block": "1 h 01 min",
       "figure": "1.30 G",
-      "rate": "190 ft/min, good",
+      "rate": "good, 190 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 01 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 83 of 100"
-      },
+      "score": "83",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f10",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "23 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min after the plan on stand",
+      "block": "1 h 02 min",
       "figure": "1.31 G",
-      "rate": "200 ft/min, good",
+      "rate": "good, 200 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 02 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 82 of 100"
-      },
+      "score": "82",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f11",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "21 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "21 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "1 h 03 min",
       "figure": "1.27 G",
-      "rate": "170 ft/min, good",
+      "rate": "good, 170 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 03 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 81 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f12",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "15 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.19 G",
-      "rate": "120 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 04 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 80 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f13",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "9 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.38 G",
-      "rate": "240 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 05 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 79 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f14",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "8 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.17 G",
-      "rate": "130 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 06 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 78 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f15",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "2 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.21 G",
-      "rate": "140 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 07 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 77 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f16",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "1 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.56 G",
-      "rate": "410 ft/min, firm",
-      "recorded": true,
-      "under": {
-       "date": "1 h 08 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 76 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f17",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "25 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.22 G",
-      "rate": "150 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 09 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 75 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f18",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "20 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "220 ft/min",
-      "rate": "in your band",
-      "recorded": true,
-      "under": {
-       "date": "1 h 10 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 74 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f19",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "18 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.28 G",
-      "rate": "180 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 11 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 73 of 100"
-      },
+      "score": "81",
+      "scored": true,
       "opens": true
      }
     ],
+    "columns": {
+     "flight": "Flight",
+     "stood": "What stood out",
+     "block": "Block",
+     "landing": "Touchdown",
+     "score": "Landing score"
+    },
+    "more": "Show more",
     "how": {
-     "title": "Logbook",
+     "link": "How this is measured",
+     "title": "Flights",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
-      "stale": false
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
@@ -3213,7 +4645,6 @@
    "previewed": true
   },
   "none": {
-   "landings": null,
    "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
    "start": "Start a flight",
    "offer": {
@@ -3228,7 +4659,6 @@
    "previewed": false
   },
   "imported": {
-   "landings": null,
    "start": "Start a flight",
    "imported": {
     "name": "Flights, imported",
@@ -3344,15 +4774,21 @@
     "left": "214 flights to go. What goes by the runway comes when they are done."
    },
    "landings": {
-    "line": {
+    "words": {
+     "title": "Your last # landings",
+     "depth": "Approach in depth",
+     "open": "Open this flight",
+     "band": "G at touchdown. Soft is under 1.2 G, good up to 1.5. Softer is not better.",
+     "one": "Your last landing"
+    },
+    "chart": {
      "band": {
       "from": 1.2,
-      "to": 1.5,
-      "text": "good, 1.2 to 1.5 G"
+      "to": 1.5
      },
      "scale": {
       "from": 1.05,
-      "to": 1.65
+      "to": 1.7
      },
      "other": {
       "name": "ft/min"
@@ -3365,14 +4801,29 @@
       "name": "Landing rate",
       "none": "Not recorded"
      },
-     "signs": {
-      "in": "soft or good",
-      "out": "firm or hard",
-      "none": "not recorded",
-      "newest": "the newest"
-     }
+     "gates": [
+      {
+       "id": "1000",
+       "name": "1,000 ft",
+       "short": "1,000"
+      },
+      {
+       "id": "500",
+       "name": "500 ft",
+       "short": "500"
+      }
+     ],
+     "score": {
+      "name": "score"
+     },
+     "gateWords": {
+      "yes": "stable",
+      "not": "not yet stable",
+      "none": "not recorded"
+     },
+     "none": "No score"
     },
-    "label": "G at touchdown of your last # flights",
+    "label": "G at touchdown, stable at 1,000 and 500 ft, and score of your last # flights",
     "points": [
      {
       "id": "f19",
@@ -3381,7 +4832,13 @@
       "name": "18 Oct 2025",
       "figure": "1.28 G",
       "also": "180 ft/min",
-      "said": "18 Oct 2025: 1.28 G, good, 180 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "73",
+      "strong": "1.28 G",
+      "said": "18 Oct 2025, XEXA to XEXB: 1.28 G, good, 180 ft/min, stable by 1,000 ft, score 73."
      },
      {
       "id": "f18",
@@ -3391,7 +4848,13 @@
       "name": "20 Oct 2025",
       "figure": "220 ft/min",
       "also": "220 ft/min",
-      "said": "20 Oct 2025: 220 ft/min, in your band."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "74",
+      "strong": "220 ft/min",
+      "said": "20 Oct 2025, XEXB to XEXA: 220 ft/min, in your band, G not recorded, stable by 1,000 ft, score 74."
      },
      {
       "id": "f17",
@@ -3400,7 +4863,13 @@
       "name": "25 Oct 2025",
       "figure": "1.22 G",
       "also": "150 ft/min",
-      "said": "25 Oct 2025: 1.22 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "75",
+      "strong": "1.22 G",
+      "said": "25 Oct 2025, XEXA to XEXB: 1.22 G, good, 150 ft/min, stable by 1,000 ft, score 75."
      },
      {
       "id": "f16",
@@ -3409,7 +4878,13 @@
       "name": "1 Nov 2025",
       "figure": "1.56 G",
       "also": "410 ft/min",
-      "said": "1 Nov 2025: 1.56 G, firm, 410 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "76",
+      "strong": "1.56 G",
+      "said": "1 Nov 2025, XEXB to XEXA: 1.56 G, firm, 410 ft/min, stable by 1,000 ft, score 76."
      },
      {
       "id": "f15",
@@ -3418,7 +4893,13 @@
       "name": "2 Nov 2025",
       "figure": "1.21 G",
       "also": "140 ft/min",
-      "said": "2 Nov 2025: 1.21 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "77",
+      "strong": "1.21 G",
+      "said": "2 Nov 2025, XEXA to XEXB: 1.21 G, good, 140 ft/min, stable by 1,000 ft, score 77."
      },
      {
       "id": "f14",
@@ -3427,7 +4908,13 @@
       "name": "8 Nov 2025",
       "figure": "1.17 G",
       "also": "130 ft/min",
-      "said": "8 Nov 2025: 1.17 G, soft, 130 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "78",
+      "strong": "1.17 G",
+      "said": "8 Nov 2025, XEXB to XEXA: 1.17 G, soft, 130 ft/min, stable by 1,000 ft, score 78."
      },
      {
       "id": "f13",
@@ -3436,7 +4923,13 @@
       "name": "9 Nov 2025",
       "figure": "1.38 G",
       "also": "240 ft/min",
-      "said": "9 Nov 2025: 1.38 G, good, 240 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "79",
+      "strong": "1.38 G",
+      "said": "9 Nov 2025, XEXA to XEXB: 1.38 G, good, 240 ft/min, stable by 1,000 ft, score 79."
      },
      {
       "id": "f12",
@@ -3445,7 +4938,13 @@
       "name": "15 Nov 2025",
       "figure": "1.19 G",
       "also": "120 ft/min",
-      "said": "15 Nov 2025: 1.19 G, soft, 120 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "80",
+      "strong": "1.19 G",
+      "said": "15 Nov 2025, XEXB to XEXA: 1.19 G, soft, 120 ft/min, stable by 1,000 ft, score 80."
      },
      {
       "id": "f11",
@@ -3454,7 +4953,13 @@
       "name": "21 Nov 2025",
       "figure": "1.27 G",
       "also": "170 ft/min",
-      "said": "21 Nov 2025: 1.27 G, good, 170 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "81",
+      "strong": "1.27 G",
+      "said": "21 Nov 2025, XEXA to XEXB: 1.27 G, good, 170 ft/min, stable by 1,000 ft, score 81."
      },
      {
       "id": "f10",
@@ -3463,7 +4968,13 @@
       "name": "23 Nov 2025",
       "figure": "1.31 G",
       "also": "200 ft/min",
-      "said": "23 Nov 2025: 1.31 G, good, 200 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "82",
+      "strong": "1.31 G",
+      "said": "23 Nov 2025, XEXB to XEXA: 1.31 G, good, 200 ft/min, stable by 1,000 ft, score 82."
      },
      {
       "id": "f9",
@@ -3472,7 +4983,13 @@
       "name": "29 Nov 2025",
       "figure": "1.30 G",
       "also": "190 ft/min",
-      "said": "29 Nov 2025: 1.30 G, good, 190 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "83",
+      "strong": "1.30 G",
+      "said": "29 Nov 2025, XEXA to XEXB: 1.30 G, good, 190 ft/min, stable by 1,000 ft, score 83."
      },
      {
       "id": "f8",
@@ -3481,7 +4998,12 @@
       "name": "6 Dec 2025",
       "figure": "Not recorded",
       "also": null,
-      "said": "6 Dec 2025: the landing was not recorded."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "said": "6 Dec 2025, XEXB to XEXA: landing not recorded, stable by 1,000 ft, no score."
      },
      {
       "id": "f7",
@@ -3490,7 +5012,13 @@
       "name": "7 Dec 2025",
       "figure": "1.24 G",
       "also": "160 ft/min",
-      "said": "7 Dec 2025: 1.24 G, good, 160 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "85",
+      "strong": "1.24 G",
+      "said": "7 Dec 2025, XEXA to XEXB: 1.24 G, good, 160 ft/min, stable by 1,000 ft, score 85."
      },
      {
       "id": "f6",
@@ -3499,7 +5027,13 @@
       "name": "13 Dec 2025",
       "figure": "1.33 G",
       "also": "210 ft/min",
-      "said": "13 Dec 2025: 1.33 G, good, 210 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "86",
+      "strong": "1.33 G",
+      "said": "13 Dec 2025, XEXB to XEXA: 1.33 G, good, 210 ft/min, stable by 1,000 ft, score 86."
      },
      {
       "id": "f5",
@@ -3508,7 +5042,13 @@
       "name": "14 Dec 2025",
       "figure": "1.57 G",
       "also": "390 ft/min",
-      "said": "14 Dec 2025: 1.57 G, firm, 390 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "87",
+      "strong": "1.57 G",
+      "said": "14 Dec 2025, XEXA to XEXC: 1.57 G, firm, 390 ft/min, stable by 1,000 ft, score 87."
      },
      {
       "id": "f4",
@@ -3517,7 +5057,13 @@
       "name": "19 Dec 2025",
       "figure": "1.23 G",
       "also": "150 ft/min",
-      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "88",
+      "strong": "1.23 G",
+      "said": "19 Dec 2025: 1.23 G, good, 150 ft/min, stable by 1,000 ft, score 88."
      },
      {
       "id": "f3",
@@ -3526,7 +5072,13 @@
       "name": "20 Dec 2025",
       "figure": "1.22 G",
       "also": "140 ft/min",
-      "said": "20 Dec 2025: 1.22 G, good, 140 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": null,
+      "strong": "1.22 G",
+      "said": "20 Dec 2025, XEXD to XEXB: 1.22 G, good, 140 ft/min, stable by 1,000 ft, no score."
      },
      {
       "id": "f2",
@@ -3535,7 +5087,13 @@
       "name": "27 Dec 2025",
       "figure": "1.42 G",
       "also": "260 ft/min",
-      "said": "27 Dec 2025: 1.42 G, good, 260 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "90",
+      "strong": "1.42 G",
+      "said": "27 Dec 2025, XEXB to XEXA: 1.42 G, good, 260 ft/min, stable by 1,000 ft, score 90."
      },
      {
       "id": "f1",
@@ -3544,7 +5102,13 @@
       "name": "2 Jan",
       "figure": "1.29 G",
       "also": "185 ft/min",
-      "said": "2 Jan: 1.29 G, good, 185 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "91",
+      "strong": "1.29 G",
+      "said": "2 Jan, XEXA to XEXC: 1.29 G, good, 185 ft/min, stable by 1,000 ft, score 91."
      },
      {
       "id": "f0",
@@ -3553,349 +5117,345 @@
       "name": "10 Jan",
       "figure": "1.24 G",
       "also": "150 ft/min",
-      "said": "10 Jan: 1.24 G, good, 150 ft/min."
+      "gates": [
+       "yes",
+       "yes"
+      ],
+      "score": "92",
+      "strong": "1.24 G",
+      "said": "10 Jan, XEXB to XEXA: 1.24 G, good, 150 ft/min, stable by 1,000 ft, score 92."
      }
     ],
-    "first": "f0",
-    "lead": {
-     "label": "Landing",
-     "figure": "1.24",
-     "unit": "G",
-     "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+    "all": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft, good or in your band, stable",
+      "out": "firm, hard or not in it, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "few": {
+     "side": [
+      {
+       "at": 1.35,
+       "text": "good"
+      },
+      {
+       "at": 1.1,
+       "text": "soft"
+      },
+      {
+       "at": 1.6,
+       "text": "firm"
+      }
+     ],
+     "signs": {
+      "in": "soft or good, stable",
+      "out": "firm or hard, not yet stable",
+      "none": "not recorded",
+      "newest": "the last flight"
+     }
+    },
+    "leads": {
+     "f19": {
+      "lead": "Landing: 1.28 G.",
+      "say": "Good, 180 ft/min."
+     },
+     "f18": {
+      "lead": "Landing: 220 ft/min.",
+      "say": "In your band."
+     },
+     "f17": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f16": {
+      "lead": "Landing: 1.56 G.",
+      "say": "Firm, 410 ft/min."
+     },
+     "f15": {
+      "lead": "Landing: 1.21 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f14": {
+      "lead": "Landing: 1.17 G.",
+      "say": "Soft, 130 ft/min."
+     },
+     "f13": {
+      "lead": "Landing: 1.38 G.",
+      "say": "Good, 240 ft/min."
+     },
+     "f12": {
+      "lead": "Landing: 1.19 G.",
+      "say": "Soft, 120 ft/min."
+     },
+     "f11": {
+      "lead": "Landing: 1.27 G.",
+      "say": "Good, 170 ft/min."
+     },
+     "f10": {
+      "lead": "Landing: 1.31 G.",
+      "say": "Good, 200 ft/min."
+     },
+     "f9": {
+      "lead": "Landing: 1.30 G.",
+      "say": "Good, 190 ft/min."
+     },
+     "f8": {
+      "lead": "Landing: Not recorded.",
+      "say": null
+     },
+     "f7": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 160 ft/min."
+     },
+     "f6": {
+      "lead": "Landing: 1.33 G.",
+      "say": "Good, 210 ft/min."
+     },
+     "f5": {
+      "lead": "Landing: 1.57 G.",
+      "say": "Firm, 390 ft/min."
+     },
+     "f4": {
+      "lead": "Landing: 1.23 G.",
+      "say": "Good, 150 ft/min."
+     },
+     "f3": {
+      "lead": "Landing: 1.22 G.",
+      "say": "Good, 140 ft/min."
+     },
+     "f2": {
+      "lead": "Landing: 1.42 G.",
+      "say": "Good, 260 ft/min."
+     },
+     "f1": {
+      "lead": "Landing: 1.29 G.",
+      "say": "Good, 185 ft/min."
+     },
+     "f0": {
+      "lead": "Landing: 1.24 G.",
+      "say": "Good, 150 ft/min. Soft or good 5 times in a row."
+     }
     }
    },
    "flights": {
-    "name": "Flights",
-    "count": "20 flights. Newest first; a row opens its debrief.",
+    "count": "20 flights",
+    "copy": "Copy as CSV",
     "left": "1 flight can't be read and is left out.",
     "rows": [
      {
       "id": "f0",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "10 Jan",
-      "aircraft": "XTWN",
+      "date": "10 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "6 min late into the descent",
+      "block": "52 min",
       "figure": "1.24 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "52 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 92 of 100"
-      },
+      "score": "92",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f1",
       "route": "XEXA to XEXC",
       "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
-      "date": "2 Jan",
-      "aircraft": "XTWN",
+      "date": "2 Jan, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.29 G, a good landing",
+      "block": "53 min",
       "figure": "1.29 G",
-      "rate": "185 ft/min, good",
+      "rate": "good, 185 ft/min",
       "recorded": true,
-      "under": {
-       "date": "53 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 91 of 100"
-      },
+      "score": "91",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f2",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "27 Dec 2025",
+      "date": "27 Dec 2025, XAMPLE1",
       "aircraft": "Type not told",
+      "stood": "Not worked out yet",
+      "block": "Not recorded",
       "figure": "1.42 G",
-      "rate": "260 ft/min, good",
+      "rate": "good, 260 ft/min",
       "recorded": true,
-      "under": {
-       "date": "Block time not recorded",
-       "aircraft": "XAMPLE1",
-       "figure": "Score 90 of 100"
-      },
+      "score": "90",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f3",
       "route": "XEXD to XEXB",
       "names": "XEXD to Sampleville International",
-      "date": "20 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "20 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "26 kt above your touchdown speed at 1,000 ft",
+      "block": "55 min",
       "figure": "1.22 G",
-      "rate": "140 ft/min, good",
+      "rate": "good, 140 ft/min",
       "recorded": true,
-      "under": {
-       "date": "55 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Parts scored, no total"
-      },
+      "score": "Parts scored, no total",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f4",
       "route": "XEXB to no airport",
       "names": "Sampleville International",
-      "date": "19 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "19 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.23 G, a good landing",
+      "block": "56 min",
       "figure": "1.23 G",
-      "rate": "150 ft/min, good",
+      "rate": "good, 150 ft/min",
       "recorded": true,
-      "under": {
-       "date": "56 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 88 of 100"
-      },
+      "score": "88",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f5",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "14 Dec 2025",
-      "aircraft": "XTWN",
+      "route": "XEXA to XEXC",
+      "names": "Exampleton to Testford upon Example · Northern Example Regional and Intercontinental Airport",
+      "mark": "Planned to XEXB",
+      "date": "14 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.57 G, a firm landing",
+      "block": "57 min",
       "figure": "1.57 G",
-      "rate": "390 ft/min, firm",
+      "rate": "firm, 390 ft/min",
       "recorded": true,
-      "under": {
-       "date": "57 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 87 of 100"
-      },
+      "score": "87",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f6",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "13 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "13 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "52 min from Dispatch to off blocks",
+      "block": "58 min",
       "figure": "1.33 G",
-      "rate": "210 ft/min, good",
+      "rate": "good, 210 ft/min",
       "recorded": true,
-      "under": {
-       "date": "58 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 86 of 100"
-      },
+      "score": "86",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f7",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "7 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "7 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "3,100 ft past the threshold (about)",
+      "block": "59 min",
       "figure": "1.24 G",
-      "rate": "160 ft/min, good",
+      "rate": "good, 160 ft/min",
       "recorded": true,
-      "under": {
-       "date": "59 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 85 of 100"
-      },
+      "score": "85",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f8",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "6 Dec 2025",
-      "aircraft": "XTWN",
+      "date": "6 Dec 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "Nothing outside your usual",
+      "block": "1 h 00 min",
       "figure": "Not recorded",
       "recorded": false,
-      "under": {
-       "date": "1 h 00 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "No score"
-      },
+      "score": "No score",
+      "scored": false,
       "opens": true
      },
      {
       "id": "f9",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "29 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "29 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min under the planned air time, wind taken out",
+      "block": "1 h 01 min",
       "figure": "1.30 G",
-      "rate": "190 ft/min, good",
+      "rate": "good, 190 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 01 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 83 of 100"
-      },
+      "score": "83",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f10",
       "route": "XEXB to XEXA",
       "names": "Sampleville International to Exampleton",
-      "date": "23 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "23 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "7 min after the plan on stand",
+      "block": "1 h 02 min",
       "figure": "1.31 G",
-      "rate": "200 ft/min, good",
+      "rate": "good, 200 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 02 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 82 of 100"
-      },
+      "score": "82",
+      "scored": true,
       "opens": true
      },
      {
       "id": "f11",
       "route": "XEXA to XEXB",
       "names": "Exampleton to Sampleville International",
-      "date": "21 Nov 2025",
-      "aircraft": "XTWN",
+      "date": "21 Nov 2025, XAMPLE1",
+      "aircraft": "XX-AAA, XTWN",
+      "stood": "1.27 G, a good landing",
+      "block": "1 h 03 min",
       "figure": "1.27 G",
-      "rate": "170 ft/min, good",
+      "rate": "good, 170 ft/min",
       "recorded": true,
-      "under": {
-       "date": "1 h 03 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 81 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f12",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "15 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.19 G",
-      "rate": "120 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 04 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 80 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f13",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "9 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.38 G",
-      "rate": "240 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 05 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 79 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f14",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "8 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.17 G",
-      "rate": "130 ft/min, soft",
-      "recorded": true,
-      "under": {
-       "date": "1 h 06 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 78 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f15",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "2 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.21 G",
-      "rate": "140 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 07 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 77 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f16",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "1 Nov 2025",
-      "aircraft": "XTWN",
-      "figure": "1.56 G",
-      "rate": "410 ft/min, firm",
-      "recorded": true,
-      "under": {
-       "date": "1 h 08 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 76 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f17",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "25 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.22 G",
-      "rate": "150 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 09 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 75 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f18",
-      "route": "XEXB to XEXA",
-      "names": "Sampleville International to Exampleton",
-      "date": "20 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "220 ft/min",
-      "rate": "in your band",
-      "recorded": true,
-      "under": {
-       "date": "1 h 10 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 74 of 100"
-      },
-      "opens": true
-     },
-     {
-      "id": "f19",
-      "route": "XEXA to XEXB",
-      "names": "Exampleton to Sampleville International",
-      "date": "18 Oct 2025",
-      "aircraft": "XTWN",
-      "figure": "1.28 G",
-      "rate": "180 ft/min, good",
-      "recorded": true,
-      "under": {
-       "date": "1 h 11 min",
-       "aircraft": "XX-AAA, XAMPLE1",
-       "figure": "Score 73 of 100"
-      },
+      "score": "81",
+      "scored": true,
       "opens": true
      }
     ],
+    "columns": {
+     "flight": "Flight",
+     "stood": "What stood out",
+     "block": "Block",
+     "landing": "Touchdown",
+     "score": "Landing score"
+    },
+    "more": "Show more",
     "how": {
-     "title": "Logbook",
+     "link": "How this is measured",
+     "title": "Flights",
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
-      "stale": false
+      "method": "One row per flight, with what stood out on it, judged by the flights before it. Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: Date, From, To, Planned to, Callsign, Registration, Type, Block (min), Touchdown (G), Landing, Landing rate (ft/min), Landing score, Flight score, Stable at 1000 ft, Stable at 500 ft, Runway, Past the threshold (ft), Off the centreline (ft), Side of the centreline, Place on the runway, Wind across (kt), Speed over touchdown speed at 1000 ft (kt), Start of descent after the plan (min), Air time over the plan without wind (min), Dispatch to off blocks (min), What stood out. 1 flight can't be read and is left out. Method insights 1, scores draft 3.",
+      "stale": false,
+      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },

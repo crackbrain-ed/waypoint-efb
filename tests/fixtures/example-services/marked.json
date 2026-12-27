@@ -3205,6 +3205,8 @@
         "stoodOut": "tooFew",
         "measures": [null,26,null,null,null,null,3],
         "landedAt": null,
+        "plannedTo": null,
+        "atStand": null,
         "runwayToCome": false,
         "runway": null,
         "across": null,
@@ -3247,13 +3249,13 @@
         "counted": 0,
         "stoodOut": null,
         "measures": [
-          {"id":"descent","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"speed","value":26,"before":[],"usual":null,"outside":null},
-          {"id":"touchdown","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"point","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"centreline","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"airTime","value":null,"before":[],"usual":null,"outside":null},
-          {"id":"pushback","value":3,"before":[],"usual":null,"outside":null}
+          {"id":"descent","value":null,"before":[],"usual":null,"outside":null,"reason":"noPlanTimes"},
+          {"id":"speed","value":26,"before":[],"usual":null,"outside":null,"reason":null},
+          {"id":"touchdown","value":null,"before":[],"usual":null,"outside":null,"reason":"notRecorded"},
+          {"id":"point","value":null,"before":[],"usual":null,"outside":null,"reason":"noRunwayData"},
+          {"id":"centreline","value":null,"before":[],"usual":null,"outside":null,"reason":"noRunwayData"},
+          {"id":"airTime","value":null,"before":[],"usual":null,"outside":null,"reason":"noPlanTimes"},
+          {"id":"pushback","value":3,"before":[],"usual":null,"outside":null,"reason":null}
         ],
         "waits": false
       },

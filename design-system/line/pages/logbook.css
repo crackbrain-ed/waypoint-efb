@@ -5,7 +5,6 @@
   .wl-page-logbook__group { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--wl-space-4); }
   .wl-page-logbook__wide-row { justify-self: stretch; }
   /* The sentence stands beside the figure, on its line. */
-  .wl-page-logbook__lead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--wl-space-3) var(--wl-space-12); justify-self: stretch; }
   .wl-page-logbook__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-4); justify-self: stretch; color: var(--wl-color-muted); }
   .wl-page-logbook__title:focus-visible { outline: none; }
   .wl-page-logbook__title { color: var(--wl-color-text); font: var(--wl-type-lead-strong); }
@@ -29,7 +28,6 @@
   @media (max-width: 700px) {
     .wl-page-logbook__tabs { padding-bottom: var(--wl-space-4); }
     .wl-page-logbook__part { gap: var(--wl-space-8); }
-    .wl-page-logbook__lead { grid-template-columns: minmax(0, 1fr); }
     .wl-page-logbook__facts, .wl-page-logbook__facts[data-even] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wl-page-logbook__presses { grid-auto-flow: row; justify-items: start; gap: var(--wl-space-2); }
   }

@@ -1,0 +1,23 @@
+[
+  "Date",
+  "Planned to",
+  "Block (min)",
+  "Touchdown (G)",
+  "Landing rate (ft/min)",
+  "Landing score",
+  "Flight score",
+  "Stable at 1000 ft",
+  "Stable at 500 ft",
+  "Past the threshold (ft)",
+  "Off the centreline (ft)",
+  "Side of the centreline",
+  "Place on the runway",
+  "Wind across (kt)",
+  "Speed over touchdown speed at 1000 ft (kt)",
+  "Start of descent after the plan (min)",
+  "Air time over the plan without wind (min)",
+  "Dispatch to off blocks (min)",
+  "What stood out",
+  "too few flights",
+  "Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known. Imported flights are left out, since nothing of a landing is known of them, and so is a flight that can't be read. A semicolon in a text becomes a comma. Nothing is sent or saved. The columns: {}."
+]

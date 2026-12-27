@@ -1,4 +1,4 @@
-// The Logbook, its first tab: the last 20 flights.
+// The Logbook, on top of its flights: the last 20 landings.
 import type { ValueRow } from '../rows.ts';
 
 export const logbookLast20 = {
