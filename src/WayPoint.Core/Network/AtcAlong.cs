@@ -19,7 +19,8 @@ public static class AtcAlong
     public const double LowFt = 5000;
     /// <summary>The airports this near say which part of the world it is, by the first letters of their codes.</summary>
     public const double RegionNm = 60;
-    private const int SameRegion = 2;
+    /// <summary>How the codes begin where towers are named by three letters, and where the codes share one letter only.</summary>
+    private const string ThreeLetters = "KPC", OneLetter = "KCY";
     private const int LongestPrefix = 8;
     /// <summary>What the callsign of a position ends with.</summary>
     private static readonly string[] Suffixes = ["CTR", "FSS", "APP", "DEP", "TWR", "GND", "DEL"];
@@ -32,7 +33,7 @@ public static class AtcAlong
     /// <param name="at">Where the aircraft is, or null.</param>
     /// <param name="low">On the ground, under <see cref="LowFt"/>, or at a height that can't be told.</param>
     /// <param name="near">Of the departure, the destination and the place it landed at, those the aircraft is near.</param>
-    /// <param name="codes">Of the airports in this part of the world: a tower whose place is not known may be here only when its code begins like one of them.</param>
+    /// <param name="codes">Of the airports in this part of the world: a tower whose place is not known may be here only when its code fits one of them (<see cref="SamePart"/>).</param>
     /// <param name="airportAt">As <see cref="AtcAhead"/> takes it.</param>
     public static IReadOnlyList<AtcSpanRow> Seen(IReadOnlyList<Station>? online, IReadOnlyList<Outline> areas, (double Lat, double Lon)? at, bool low, IReadOnlyList<string> near, IReadOnlyList<string> codes,
         Func<string, (double Lat, double Lon)?>? airportAt, DateTimeOffset now)
@@ -56,8 +57,16 @@ public static class AtcAlong
         // One of another airport is not kept, but where it may be close it can't be said that nobody was online either.
         bool TowerHere(Station s) => s.Kind == StationKind.Tower && ((s.Airport is { } icao ? airportAt?.Invoke(icao) : null) is { } p
             ? Geo.DistanceNm(p.Lat, p.Lon, a.Lat, a.Lon) <= AtcSpans.AtAirportNm
-            : (s.Airport ?? s.Prefix) is not { Length: >= SameRegion } code || codes.Any(c => c.Length >= SameRegion && code.AsSpan(0, SameRegion).Equals(c.AsSpan(0, SameRegion), StringComparison.OrdinalIgnoreCase)));
+            : (s.Airport ?? s.Prefix) is not { } code || codes.Any(c => SamePart(code.ToUpperInvariant(), c)));
     }
+
+    /// <summary>
+    /// Whether an airport of this code may be in the part of the world of that one. Towers of the United States and Canada are often named
+    /// by three letters, which say nothing more of where they are. In the United States, Canada and Australia the codes share one letter
+    /// only, elsewhere two.
+    /// </summary>
+    internal static bool SamePart(string code, string around) => code.Length < 2 || (code.Length == 3 ? around.Length > 0 && ThreeLetters.Contains(around[0])
+        : around.StartsWith(code.Length == 4 && OneLetter.Contains(code[0]) ? code[..1] : code[..2], StringComparison.Ordinal));
 
     /// <summary>The rows with this look. The same list when nothing changed, so that it is written only at a change.</summary>
     /// <param name="last">The look before; null when there was none since wayPoint was started.</param>

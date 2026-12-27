@@ -19,8 +19,10 @@ public sealed partial class FlightSession
         if (flight.Atc.Count == 0 && FlightFigures.Times(flight.Stages).OffBlocks is null && !(sample is not null && FlightPresence.InAir(sample))) return;
         (double Lat, double Lon)? at = sample is { Latitude: { } lat, Longitude: { } lon } ? (lat, lon) : null;
         var low = sample is not { OnGround: false, HeightAboveGroundFt: >= AtcAlong.LowFt };
-        var seen = AtcAlong.Seen(network.Fresh(now) ? network.Atc : null, network.Places == PlacesTold.Known ? network.Areas : [],
-            at, low, at is { } a ? NearAirports(flight, a, sample?.OnGround == true) : [], low && at is { } b ? CodesAround(flight, b) : [], AirportAt, now);
+        var around = at is { } b ? CodesAround(flight, b) : [];
+        var online = network.Fresh(now) ? network.Atc.Select(s => Named(s, around)).ToList() : null;
+        var seen = AtcAlong.Seen(online, network.Places == PlacesTold.Known ? network.Areas : [],
+            at, low, at is { } a ? NearAirports(flight, a, sample?.OnGround == true) : [], around, AirportAt, now);
         SetAtc(flight, AtcAlong.Look(flight.Atc, seen, now, AtcKeptAt(flight)));
         _atcKept = (flight.Id, now);
     }
@@ -49,6 +51,10 @@ public sealed partial class FlightSession
     private IReadOnlyList<string> CodesAround(StoredFlight flight, (double Lat, double Lon) at) =>
         Directory?.Near(at.Lat, at.Lon, AtcAlong.RegionNm).ToList() is { Count: > 0 } around ? around
             : [.. new[] { Plan?.Picked?.Origin.Icao ?? flight.Start?.From, Plan?.Picked?.Destination.Icao ?? flight.Start?.To }.OfType<string>()];
+
+    /// <summary>A tower the network's plugin finds no airport for, named by the three letters of one in the file.</summary>
+    private Station Named(Station s, IReadOnlyList<string> around) =>
+        s is { Kind: StationKind.Tower, Airport: null, Prefix: { Length: 3 } code } && Directory?.ByThreeLetters(code, around) is { } icao ? s with { Airport = icao } : s;
 
     private void SetAtc(StoredFlight flight, IReadOnlyList<AtcSpanRow> rows)
     {

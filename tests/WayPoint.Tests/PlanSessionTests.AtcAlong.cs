@@ -33,6 +33,15 @@ public sealed partial class PlanSessionTests
         }
     }
 
+    private void LowTo(double lon, Station[] online)
+    {
+        while (_lon < lon)
+        {
+            Hear(online);
+            Go(15, _ => Air(1500, 0, 1000) with { Longitude = _lon += 0.001 });
+        }
+    }
+
     private void Departs(params Station[] online)
     {
         Go(10, _ => Ground(10, true, lon: _lon += 1e-5));
@@ -172,7 +181,7 @@ public sealed partial class PlanSessionTests
 
     /// <summary>30 towers of a busy evening, none at an airport of this flight: 27 whose places are known, and 3 whose are not.</summary>
     [Theory]
-    [InlineData("XQAA,XQAB,XZAA", false)]
+    [InlineData("XQAA,KQAB,ZZQ", false)]
     [InlineData("XQAA,XQAB,XEQQ", true)]
     public void Risk3_a_tower_whose_place_is_not_known_counts_only_in_its_own_part_of_the_world(string unplaced, bool here)
     {
@@ -184,19 +193,11 @@ public sealed partial class PlanSessionTests
         Station[] online = [.. far.Concat(unplaced.Split(',')).Select(Tower)];
         Assert.Equal(30, online.Length);
         Departs(online);
-        void Low(double lon)
-        {
-            while (_lon < lon)
-            {
-                Hear(online);
-                Go(15, _ => Air(1500, 0, 1000) with { Longitude = _lon += 0.001 });
-            }
-        }
-        Low(-24.9);
+        LowTo(-24.9, online);
         var up = _t;
         FlyTo(-21.1, online);
         var down = _t;
-        Low(-20.965);
+        LowTo(-20.965, online);
         Arrives(online);
         var rows = AtcOf(id);
         NoHole(rows);
@@ -204,6 +205,56 @@ public sealed partial class PlanSessionTests
         if (!here) return;
         Assert.InRange(rows[1].From, At(up), At(up + 20));
         Assert.InRange(rows[1].To!.Value, At(down), At(down + 20));
+    }
+
+    private const string American = "# example\n# countries\nXA\tExampleland\n# airports\nKXAA\tXAA\tExample Field\tExampleton\tXA\t-35\t-25\tS\nKBAK\tCLU\tOther Field\tExampleton\tXA\t-35\t-20.965\tS\n";
+
+    /// <summary>A flight from KXAA to KBAK, without a plan.</summary>
+    private string OnlineInAmerica(string more = "")
+    {
+        _directory = AirportDirectoryTests.Read(American + more);
+        _session = New(_store);
+        WithVatsim();
+        Connect(0);
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.SimBriefVatsim, from: "KXAA", to: "KBAK"), At(0)));
+        _t = 2;
+        Go(5, _ => Ground());
+        return _session.FlightId!;
+    }
+
+    private static Station ThreeLetters(string code) => Tower(code) with { Airport = null };
+
+    [Fact]
+    public void Risk3_the_tower_of_the_destination_that_is_named_by_three_letters_is_kept()
+    {
+        var id = OnlineInAmerica();
+        Station[] online = [ThreeLetters("CLU")];
+        Departs(online);
+        FlyTo(-20.965, online);
+        Arrives(online);
+        var rows = AtcOf(id);
+        NoHole(rows);
+        Assert.Equal([(K.NoneSeen, null), (K.Tower, "CLU_TWR")], rows.Select(r => (r.Kind, r.Callsign)));
+    }
+
+    /// <summary>30 towers of an invented American evening, none at this flight's airports: 15 by four letters and 15 by three, all but the last known.</summary>
+    [Theory]
+    [InlineData("QAA", false)]
+    [InlineData("ZZQ", true)]
+    public void Risk3_in_America_one_tower_of_three_letters_that_nobody_knows_leaves_the_low_part_unknown(string last, bool here)
+    {
+        var far = Enumerable.Range(0, 28).Select(i => (Icao: $"KW{(char)('A' + i / 26)}{(char)('A' + i % 26)}", Iata: $"W{(char)('A' + i / 26)}{(char)('A' + i % 26)}")).ToList();
+        var id = OnlineInAmerica(string.Concat(far.Append((Icao: "KRRR", Iata: "QAA")).Select((c, i) => $"{c.Icao}\t{c.Iata}\tFar Field\tExampleton\tXA\t40\t{i}\tS\n")));
+        Station[] online = [.. far.Take(15).Select(c => Tower(c.Icao)), .. far.Skip(15).Select(c => ThreeLetters(c.Iata)), ThreeLetters(far[0].Iata), ThreeLetters(last)];
+        Assert.Equal(30, online.Length);
+        Departs(online);
+        LowTo(-24.9, online);
+        FlyTo(-21.1, online);
+        LowTo(-20.965, online);
+        Arrives(online);
+        var rows = AtcOf(id);
+        NoHole(rows);
+        Assert.Equal(here ? [K.Unknown, K.NoneSeen, K.Unknown] : [K.NoneSeen], rows.Select(r => r.Kind));
     }
 
     /// <summary>Down at an airport of its own beside the way: XEXD, at 23 west.</summary>

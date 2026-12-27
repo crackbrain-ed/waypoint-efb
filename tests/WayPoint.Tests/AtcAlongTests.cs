@@ -158,6 +158,50 @@ public sealed class AtcAlongTests : IDisposable
             AtcAlong.Seen([Position("XEXN_TWR", StationKind.Tower, airport: airport)], [Everywhere], (0.5, 0.5), low, [], ["XEXA"], Where, At(0)));
     }
 
+    [Theory]
+    // Two letters in most of the world, one in the United States, Canada and Australia.
+    [InlineData("XEQQ", "XEXA", true)]
+    [InlineData("XQQQ", "XEXA", false)]
+    [InlineData("CSQQ", "CYXX", true)]
+    [InlineData("KQQQ", "KBAK", true)]
+    [InlineData("YQQQ", "YBXX", true)]
+    [InlineData("KQQQ", "CYXX", false)]
+    // Three letters: only where towers are named so.
+    [InlineData("QQQ", "KBAK", true)]
+    [InlineData("QQQ", "PHXX", true)]
+    [InlineData("QQQ", "CYXX", true)]
+    [InlineData("QQQ", "XEXA", false)]
+    [InlineData("XEQ", "XEXA", false)]
+    [InlineData("Q", "XEXA", true)]
+    public void Risk3_the_letters_of_a_code_say_whether_its_airport_may_be_around(string code, string around, bool same) =>
+        Assert.Equal(same, AtcAlong.SamePart(code, around));
+
+    /// <summary>The shipped list: these towers have an IATA code that is not the end of their ICAO code.</summary>
+    [Theory]
+    [InlineData("CLU", "KBAK")]
+    [InlineData("BFP", "KBVI")]
+    [InlineData("AKC", "KAKR")]
+    [InlineData("AKR", "KAKR")]
+    public void Risk3_a_tower_named_by_three_letters_is_found_in_the_shipped_list(string code, string icao)
+    {
+        var airports = WayPoint.Core.Airports.AirportDirectory.Shipped();
+        var at = airports.Find(icao)!;
+        Assert.Equal(icao, airports.ByThreeLetters(code, [.. airports.Near(at.Lat!.Value, at.Lon!.Value, AtcAlong.RegionNm)]));
+    }
+
+    [Fact]
+    public void Risk3_three_letters_that_fit_two_airports_around_name_none()
+    {
+        var airports = AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nKQQA\tQQB\tExample Field\tExampleton\tXA\t40\t-85\tS\nKQQB\t\tOther Field\tExampleton\tXA\t40\t-85.1\tS\nXEQA\tQQE\tFar Field\tExampleton\tXA\t0\t0\tS\n");
+        Assert.Null(airports.ByThreeLetters("QQB", ["KQQA", "KQQB"]));
+        Assert.Equal("KQQB", airports.ByThreeLetters("QQB", ["KQQB"]));
+        Assert.NotNull(airports.ByThreeLetters("QQB", []));
+        // Elsewhere in the world the code may be meant for an airport that is not listed: only one around counts.
+        Assert.Null(airports.ByThreeLetters("QQE", ["KQQA"]));
+        Assert.Equal("XEQA", airports.ByThreeLetters("QQE", ["XEQA"]));
+        Assert.Null(airports.ByThreeLetters("QQC", ["KQQA", "KQQB"]));
+    }
+
     [Fact]
     public void Two_parts_of_one_position_are_one_row()
     {

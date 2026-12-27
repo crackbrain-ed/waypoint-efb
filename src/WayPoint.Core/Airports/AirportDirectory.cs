@@ -131,6 +131,26 @@ public sealed class AirportDirectory
             .Take(max).Select(f => f.Airport)];
     }
 
+    private Dictionary<string, string>? _byThreeLetters;
+
+    /// <summary>
+    /// The airport of a code of three letters: the one around that has it as its IATA code, or after the K, P or C of its ICAO code; else
+    /// one farther away, where towers are named so: with none around it says only that the tower is not here. Null when two around fit,
+    /// which can't be told apart, and when none is known.
+    /// </summary>
+    /// <param name="around">The codes of the airports around.</param>
+    public string? ByThreeLetters(string code, IReadOnlyList<string> around)
+    {
+        code = code.ToUpperInvariant();
+        var here = around.Where(icao => _file.GetValueOrDefault(icao)?.Iata == code || (NamedByThree(icao) && icao[1..] == code)).Take(2).ToList();
+        if (here.Count > 0) return here.Count == 1 ? here[0] : null;
+        _byThreeLetters ??= _file.Values.Where(a => NamedByThree(a.Icao)).SelectMany(a => new[] { a.Icao[1..], a.Iata }.OfType<string>().Distinct().Select(three => (three, a.Icao)))
+            .GroupBy(a => a.three, a => a.Icao, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        return _byThreeLetters.GetValueOrDefault(code);
+    }
+
+    private static bool NamedByThree(string icao) => icao is ['K' or 'P' or 'C', _, _, _];
+
     private int _nearScans;
     /// <summary>How many times <see cref="Near"/> went through the file.</summary>
     public int NearScans => Volatile.Read(ref _nearScans);
