@@ -85,6 +85,8 @@
     .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { column-gap: var(--wl-space-1); }
     .wl-app-shell__boxes { grid-template-columns: minmax(calc(var(--wl-size-hit) * 5), 1fr) repeat(2, minmax(0, 1fr)); }
   }
+  /* A name with a long word finds no room beside the route: its presses stand under the sentence. */
+  @media (min-width: 701px) and (max-width: 900px) { .wl-app-shell__stage[data-long="true"] .wl-app-shell__side { grid-column: 1 / -1; grid-row: 2; } }
   @media (max-width: 700px) {
     .wl-app-shell { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
     .wl-app-shell__nav { grid-row: 2; }

@@ -38,7 +38,8 @@
     .wl-page-before__line[data-tone][data-links="2"] { grid-template-columns: var(--wl-size-icon-s) minmax(0, 1fr); column-gap: var(--wl-space-3); }
     .wl-page-before__line[data-tone] .wl-page-before__links { grid-column: 1 / -1; }
     .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="alone"] { margin-top: 0; }
-    .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="after"] { margin-top: var(--wl-space-6); }
+    /* Its link begins where the one above ends, and stands beside the middle of a note of two lines. */
+    .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="after"] { align-items: center; margin-top: var(--wl-space-4); }
     .wl-page-before__under + .wl-page-before__line { margin-top: calc(var(--wl-space-2) * -1); }
   }
 }
