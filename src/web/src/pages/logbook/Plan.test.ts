@@ -31,7 +31,7 @@ test('E7.1: the air time is counted within 2 min with the wind and without it, a
   const says = (of: number, change: (one: PlanOn, n: number) => Partial<PlanOn> = () => ({})) => { const view = of < 5 ? three() : latest(); return planDrawn(planPage(view, of, change), view).says.join(' '); };
   assert.equal(says(20), '9 of 20 flights were at most 2 min from the planned air time. With the wind taken out it is 14.');
   assert.match(says(20, (_, n) => (n < 3 ? { calm: null } : {})), /With the wind taken out it is 1\d of the 17 whose wind can be compared\.$/);
-  assert.match(says(20, () => ({ calm: null })), /How much of it was the wind can't be told\.$/);
+  assert.match(says(20, () => ({ calm: null })), /wayPoint doesn't know how much of it was the wind\.$/);
   assert.deepEqual([true, false].map((all) => planDrawn(planPage(latest(), 20), latest(), all).title), ['Against the plan, all 20 flights with this type', 'Against the plan, last 20 flights with this type']);
   const waits = latest();
   answerIn(waits, 'plan')!.values = { minutes: null, within: 13, wind: { minutes: null, within: null, told: null, met: null, count: 0, of: 20, toGo: 3 } };
@@ -39,13 +39,13 @@ test('E7.1: the air time is counted within 2 min with the wind and without it, a
   // Where the time itself can't be told the flight is in no count.
   assert.match(says(20, (_, n) => (n < 15 ? { air: null, calm: null } : {})), / of 5 flights were at most/);
   assert.equal(says(1, () => ({ air: -4, calm: 1 })), '4 min less than planned: wind \u22125, the rest +1.');
-  assert.equal(says(3, (_, n) => (n ? {} : { air: 0, calm: null })), "As planned. How much of it was the wind can't be told.");
-  assert.equal(says(3, (_, n) => (n ? {} : { air: null, calm: null })), "The last flight's air time against the plan can't be told.");
+  assert.equal(says(3, (_, n) => (n ? {} : { air: 0, calm: null })), "As planned. wayPoint doesn't know how much of it was the wind.");
+  assert.equal(says(3, (_, n) => (n ? {} : { air: null, calm: null })), "wayPoint doesn't know the last flight's air time against the plan.");
 });
 
 test('E7.1: beside the drawing, which is not picked from, stands the way to the last flight, and what can not be told is counted', async () => {
   const page = await open(planCases['plan gaps']());
-  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights that can be told: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.');
+  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights wayPoint knows enough about: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.');
   assert.equal(page.all('[data-v="ins.plan.tens"]').length, 0);
   assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   assert.equal(page.text('#plan'), 'Against the plan, last 20 flights with this type');
@@ -60,7 +60,7 @@ test('E7.1b: every mix of told, met, not kept and can not be told has its own wo
   const WHY = "wayPoint couldn't read all of it.", LATER = 'It is still being worked out.';
   const wanted: [keyof typeof sides, keyof typeof sides, string][] = [
     ['yes', 'yes', 'told, came |  | strong'], ['yes', 'no', 'told, did not come |  | strong'], ['no', 'yes', 'not told, came |  | strong'], ['no', 'no', 'none told, none came |  | quiet'],
-    ['yes', 'why', `told | If it came can't be told. ${WHY} | `], ['yes', 'later', `told | If it came can't be told. ${LATER} | `], ['no', 'why', `not told | If it came can't be told. ${WHY} | quiet`],
+    ['yes', 'why', `told | wayPoint doesn't know if it came. ${WHY} | `], ['yes', 'later', `told | wayPoint doesn't know if it came. ${LATER} | `], ['no', 'why', `not told | wayPoint doesn't know if it came. ${WHY} | quiet`],
     ['kept', 'yes', 'came | What was told was not kept. | strong'], ['kept', 'no', 'did not come | What was told was not kept. | quiet'], ['kept', 'kept', 'not kept |  | quiet'],
     ['why', 'yes', `came | What was told is not known. ${WHY} | strong`], ['why', 'kept', `not known | ${WHY} It was not kept with this flight. | quiet`], ['later', 'later', `not known | ${LATER} | quiet`],
   ];
@@ -74,9 +74,9 @@ test('E7.1b: the wind says what it gave or cost only where both are of one way, 
   assert.equal(says(), 'Told 18 kt ahead, met 12 kt ahead. That gave 5 min back.');
   assert.match(says(minutes(4)), /That cost 4 min\.$/);
   assert.match(says(minutes(0)), /That changed the air time by less than a minute\.$/);
-  assert.match(says(minutes(null)), /What it did to the air time can't be told\. There was a go-around in it\.$/);
+  assert.match(says(minutes(null)), /wayPoint doesn't know what it did to the air time\. There was a go-around in it\.$/);
   assert.doesNotMatch(says((p) => { p.wind.ofOneWay = false; }), /\d/);
-  assert.equal(says((p) => { p.wind.met = side(null, 'noWind'); }), "Told 18 kt ahead. What was met can't be told. Too little wind was recorded.");
+  assert.equal(says((p) => { p.wind.met = side(null, 'noWind'); }), "Told 18 kt ahead. wayPoint doesn't know what was met. Too little wind was recorded.");
   assert.equal(says((p) => { p.wind = { points: [], told: side(null, 'noPlanWind'), met: side(20), ofOneWay: false, reason: 'noPlan' }; }), 'Met 20 kt behind. What was told is not known. There is no plan.');
   assert.equal(says((p) => { p.wind = { points: [], told: side(null, 'noPlan'), met: side(null, 'noWind'), ofOneWay: false, reason: 'noPlan' }; }), 'There is no plan. Too little wind was recorded.');
 });

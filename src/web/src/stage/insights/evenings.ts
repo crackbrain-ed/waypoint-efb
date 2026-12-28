@@ -10,7 +10,7 @@ import { measuredBy } from './measured.ts';
 import { EVENING_AIM } from './measures.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 
-export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: "A service was read, its end can't be told.", notWhole: 'A service was read, not from its start to its end.', fact: 'A fact about your evenings, not part of any score.' };
+export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: "A service was read, but wayPoint doesn't know its end.", notWhole: 'A service was read, not from its start to its end.', fact: 'A fact about your evenings, not part of any score.' };
 export const lineWords = { head: ['Part', 'Time'] as [string, string], signs: { ...PIECE_WORDS, mark: 'A newer plan read' } };
 export const stepWords = { label: 'The steps from Dispatch to off blocks', sign: 'the middle' };
 export const dotWords = { form: 'dots' as const, lines: true, head: ['Evening', 'Dispatch to off blocks'] as [string, string], usual: 'The middle of the last 5', none: 'Not yet: it needs five evenings', signs: { in: 'an evening', newest: 'the last one', usual: 'the middle of the last 5' } };
@@ -119,7 +119,7 @@ export function habitOf(view: Insights): { figures: EveningFigure[]; changed: st
 
 function barsOf(view: Insights) {
   const { evenings: { bars, median }, today, logbook } = view, left = median.of - median.counted, { told, first10 } = view.home.form.pushback, first = told >= CHANGED_FROM ? first10 : null;
-  if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`A trend starts with your fifth flight and two evenings that can be told.${missing && ` ${missing}.`}`, words.fact] }; }
+  if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`A trend starts with your fifth flight and two evenings wayPoint knows enough about.${missing && ` ${missing}.`}`, words.fact] }; }
   const { title, ...chart } = dotsOf(bars.map(({ id, date, minutes, median: middle }) => { const row = logbook.find((r) => r.id === id); return { id, date, from: row?.from ?? null, to: row?.to ?? row?.landedAt ?? null, minutes, middle }; }), today);
   return {
     title, chart, says: [
@@ -148,7 +148,7 @@ export function eveningsOf(view: Insights) {
   if (!view.flights) return null;
   return {
     top: topOf(view),
-    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out.") } },
+    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out.") } },
     bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Minutes from pressing Dispatch to off blocks, with the middle of the last 5. Your first ten evenings are named from 60 evenings on.') } },
     caught: { ...caughtOf(view), how: { title: 'Caught', measure: measuredBy(view, 'A check that found a difference before off blocks, and each newer plan that was read.') } },
   };

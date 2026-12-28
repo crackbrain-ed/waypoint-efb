@@ -5,6 +5,7 @@ import { planNodes } from '../../insightsHome.ts';
 import { REASON_WORDS } from '../../score.ts';
 import type { Account, AccountPart, Debrief, Measure, MeasureId, Reason } from '../../state.ts';
 import { formatTime } from '../../wire/format.ts';
+import { lower } from './conditions.ts';
 import { countSay, lateBy, measures, signed } from './measures.ts';
 
 export type PartId = 'before' | 'out' | 'air' | 'in';
@@ -59,7 +60,7 @@ export function farthestOf(account: Account): PartId | null {
 /** "Off blocks was 15 min late.", "Taxi out took 2 min more than planned." */
 export function againstPlan(account: Account, id: PartId): string {
   const { shown, reason } = partsOf(account)[id];
-  if (shown === null) return `${id === 'before' ? 'Off blocks' : NAMES[id]} against the plan can't be told.${reason ? ` ${whyNot(reason)}` : ''}`;
+  if (shown === null) return `wayPoint doesn't know how ${id === 'before' ? 'off blocks' : lower(NAMES[id])} compares with the plan.${reason ? ` ${whyNot(reason)}` : ''}`;
   if (id === 'before') return `Off blocks was ${lateBy(shown, 'on time')}.`;
   return shown ? `${NAMES[id]} ${id === 'air' ? 'was' : 'took'} ${Math.abs(shown)} min ${shown > 0 ? 'more' : 'less'} than planned.` : `${NAMES[id]} was as planned.`;
 }

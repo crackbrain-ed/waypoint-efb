@@ -10,7 +10,7 @@ export const OUT: Record<CheckId, string> = {
 function at500({ notAt500, known500, goneAround }: Answered<'stable'>['values'], count: number): string {
   const around = goneAround ? ` Gone around ${times(goneAround)}.` : '';
   if (notAt500) return ` ${capital(times(notAt500))} still not stable at 500 ft, and landed.${around}`;
-  return `${!known500 ? '' : known500 >= count ? ' At 500 ft every time.' : ` At 500 ft on all ${known500} that can be told.`}${around}`;
+  return `${!known500 ? '' : known500 >= count ? ' At 500 ft every time.' : ` At 500 ft on all ${known500} wayPoint knows enough about.`}${around}`;
 }
 
 export const stable: QuestionWords<'stable'> = {

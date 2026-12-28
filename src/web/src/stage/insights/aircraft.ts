@@ -13,7 +13,7 @@ import { countedFor, having, wayTo, type Way } from './ways.ts';
 
 export const words = {
   rates: 'How you land each type', types: 'Your types', meaning: 'What the words mean', airframes: 'Airframes', fuel: 'Fuel burn against plan', back: 'Aircraft', all: 'Show all',
-  few: 'A chart starts with two landings that can be told.', trendFew: 'A trend starts with your fifth flight and two landings that can be told.',
+  few: 'A chart starts with two landings wayPoint knows enough about.', trendFew: 'A trend starts with your fifth flight and two landings wayPoint knows enough about.',
 };
 /** The columns of the types and of the airframes, so wide each of them needs at least, and so many airframes stand there at first. */
 export const tables = {

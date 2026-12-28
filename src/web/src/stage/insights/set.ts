@@ -105,7 +105,7 @@ export function middlesOf({ count, type, these, others }: FlightSetView, rows: r
 export function leftSay({ cantTell, toCome }: FlightSetView): string[] {
   const later = toCome.length;
   return [
-    ...(cantTell ? [`${plural(cantTell, 'more flight')} can't be told and ${cantTell === 1 ? 'is' : 'are'} not in it.`] : []),
+    ...(cantTell ? [`wayPoint doesn't know if ${plural(cantTell, 'more flight')} ${cantTell === 1 ? 'belongs here, so it is' : 'belong here, so they are'} not in it.`] : []),
     ...(later ? [`${plural(later, 'more flight')} ${later === 1 ? 'is' : 'are'} still being worked out and not in it yet.`] : []),
   ];
 }

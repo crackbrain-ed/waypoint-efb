@@ -8,7 +8,7 @@
   "Gone around {goneAround}.",
   "{notAt500} still not stable at 500 ft, and landed.{around}",
   "At 500 ft every time.",
-  "At 500 ft on all {known500} that can be told.",
+  "At 500 ft on all {known500} wayPoint knows enough about.",
   "Am I stable at 1,000 ft?",
   "{stable} of {count} times.{count}",
   "{view}, yes.",

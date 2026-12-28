@@ -81,7 +81,7 @@
   {"was":"ap.routes.all","what":"\"Show all\" under the routes: show all of them","on":["Airports"]},
   {"was":"app.back","what":"\"Insights\" over the approaches: go back to Insights","on":["Insights"],"now":["ins.answer.back"]},
   {"was":"app.again","what":"\"Try again\" at the approaches: read them again","on":["Insights"]},
-  {"was":"ins.goals.save","what":"Goal sheet: Save, \"Use wayPoint's pick\": save the goals","on":["Insights"]},
+  {"was":"ins.goals.save","what":"Goal sheet: Save: save the goals","on":["Insights"]},
   {"was":"ins.focus.change","what":"\"Change\" at the goals: open the goal sheet","on":["Insights"]},
   {"was":"ins.goals.first","what":"The first goal in the sheet: choose it; nothing is saved before Save","on":["Insights"]},
   {"was":"ins.goals.second","what":"The second goal in the sheet, or none: choose it; nothing is saved before Save","on":["Insights"]},

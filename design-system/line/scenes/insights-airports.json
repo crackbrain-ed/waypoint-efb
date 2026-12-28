@@ -12,7 +12,7 @@
   "openFlight": "Open this flight",
   "landings": "Your landings here",
   "noRoute": "No flight has both of its airports recorded.",
-  "fewTaxi": "A chart starts with two visits whose taxi times can be told."
+  "fewTaxi": "A chart starts with two visits whose taxi times wayPoint knows."
  },
  "few": {
   "airports": 8,

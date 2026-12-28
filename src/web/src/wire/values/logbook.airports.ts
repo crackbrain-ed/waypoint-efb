@@ -15,5 +15,5 @@ export const logbookAirports = {
   'ap.one.winds': { shows: 'The wind at the last landings, each along its own runway', reads: ['insights.logbook', 'insights.airports', 'insights.band'], shape: [...AIRPORTS, 'stage/insights/onRunway.ts'], missing: 'hide', pace: 'open' },
   'ap.one.beside': { shows: "The runways whose scenery doesn't fit wayPoint's data", reads: ['insights.airports'], shape: AIRPORTS, missing: 'hide', pace: 'open' },
   'ap.one.landings': { shows: 'Each landing there', reads: ['insights.logbook', 'insights.band'], shape: [...AIRPORTS, 'stage/insights/touch.ts'], missing: { sign: 'not known' }, pace: 'open' },
-  'ap.one.taxi': { shows: 'The taxi times of each visit', reads: ['insights.airports'], shape: AIRPORTS, missing: { says: 'A chart starts with two visits whose taxi times can be told.' }, pace: 'open' },
+  'ap.one.taxi': { shows: 'The taxi times of each visit', reads: ['insights.airports'], shape: AIRPORTS, missing: { says: 'A chart starts with two visits whose taxi times wayPoint knows.' }, pace: 'open' },
 } as const satisfies Record<string, ValueRow>;

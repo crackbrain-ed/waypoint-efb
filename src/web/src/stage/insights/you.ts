@@ -190,8 +190,8 @@ export function monthsOf(view: Insights) {
         return { id: month, name: `${monthWord(month)} ${month.slice(0, 4)}`, foot: monthWord(month), ...amount(all), ...(whole !== '0' && { over: whole }), parts: series.map((s) => amount(s.minutes[i])) };
       }),
     } : null,
-    empty: 'A chart starts with two flights whose block time can be told.',
-    note: without ? `${plural(without, 'flight')} in your logbook ${without === 1 ? 'has' : 'have'} no block time that can be told.` : null,
+    empty: 'A chart starts with two flights whose block time wayPoint knows.',
+    note: without ? `wayPoint doesn't know the block time of ${plural(without, 'flight')} in your logbook.` : null,
     how: { title: words.months, measure: measuredBy(view, 'Block hours per month, off blocks to on blocks, split by aircraft type.') },
   };
 }

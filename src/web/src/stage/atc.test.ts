@@ -134,7 +134,7 @@ test('a controller\'s call leads: the frequency, whose turn it is, and the messa
 test('risk 4: a lost connection is the amber sentence with its way back, and the state beside the callsign', () => {
   const d = drawn(stageViews.atc.dropped()[0]);
   assert.deepEqual([d.net.state, d.net.text, d.sentence?.tone, d.sentence?.icon, d.sentence?.text], ['lost', 'VATSIM lost', 'caution', 'headset', 'VATSIM connection lost.']);
-  assert.deepEqual([d.buttons.filled?.label, d.buttons.filled?.args, d.buttons.link?.press], ['Connect again', { flight: 'example', press: 'back' }, 'away.stay']);
+  assert.deepEqual([d.buttons.filled?.label, d.buttons.filled?.args, d.buttons.link?.press], ['Reconnect', { flight: 'example', press: 'back' }, 'away.stay']);
   // Only the time is known: the core has no ask open, so there is nothing to press.
   const only = cruise((s) => { s.flight!.offSince = s.now; s.flight!.network!.state = 'notConnected'; });
   assert.deepEqual([only.net.state, only.buttons.filled, only.sentence?.second], ['lost', null, 'Check vPilot and connect again.']);

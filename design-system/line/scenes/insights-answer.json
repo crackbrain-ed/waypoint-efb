@@ -329,7 +329,7 @@
      "middle": "the middle, from 8 flights on"
     },
     "notes": [
-     "1 flight can't be told and is in no group.",
+     "wayPoint doesn't know where 1 flight belongs, so it is in no group.",
      "1 flight is still being worked out and in no group yet.",
      "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
     ],

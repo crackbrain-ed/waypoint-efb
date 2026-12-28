@@ -3,13 +3,15 @@ import { plural } from '../../../insights.ts';
 import { capital, dayOf, times } from './words.ts';
 import type { QuestionWords } from './words.ts';
 
+const they = (name: string) => (name === 'Rough air' ? 'it' : 'they');
+
 /** "told 6 times, 1 came". It counts the flights of which it is known whether it was told, and says how many those are where the briefing of others held nothing of it. Null where none did. */
 export function counted(name: string, { told, came, didNotCome, cantTell, noneTold, cameNotTold, notKnown }: WeatherCounts): string | null {
   const base = told + noneTold, on = notKnown ? ` on the ${plural(base, 'flight')} that kept it` : '';
   if (!base) return null;
   if (!told) return `${name} ${notKnown ? `not told${on}` : 'never told'}${cameNotTold ? `, came ${times(cameNotTold)} all the same` : ''}.`;
   const known = !cantTell ? `${came || 'none'} came` : came ? `${came} came${didNotCome ? `, ${didNotCome} did not` : ''}` : didNotCome ? `${didNotCome} did not come` : null;
-  const left = !cantTell ? null : known ? `${cantTell} can't be told` : "whether it came can't be told";
+  const left = !cantTell ? null : known ? `wayPoint doesn't know about ${cantTell}` : `wayPoint doesn't know if ${they(name)} came`;
   return `${name} ${[`told ${times(told)}${on}`, known, left, cameNotTold ? `came ${times(cameNotTold)} without being told` : null].filter(Boolean).join(', ')}.`;
 }
 /** Of one flight. */
@@ -17,7 +19,7 @@ function single(name: string, { came, didNotCome, cantTell, noneTold, cameNotTol
   const was = name === 'Rough air' ? 'was' : 'were';
   if (came) return `${name} told, and came.`;
   if (didNotCome) return `${name} told, and did not come.`;
-  if (cantTell) return `${name} told. If it came can't be told.`;
+  if (cantTell) return `${name} told. wayPoint doesn't know if ${they(name)} came.`;
   if (cameNotTold) return `${name} came, and ${was} not told.`;
   return noneTold ? `${name} not told.` : null;
 }
