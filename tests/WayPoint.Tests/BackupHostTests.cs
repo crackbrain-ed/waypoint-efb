@@ -59,7 +59,8 @@ public sealed class BackupHostTests : IDisposable
         using var hold = new ManualResetEventSlim();
         using var asked = new ManualResetEventSlim();
         var looks = 0;
-        _free = () => { Interlocked.Increment(ref looks); asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        // Longer than Round waits, so a copy on the worker's thread is seen.
+        _free = () => { Interlocked.Increment(ref looks); asked.Set(); hold.Wait(2 * Hung); return null; };
         await using var host = await Start(source);
         await Fly(host, source);
         Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
@@ -68,7 +69,7 @@ public sealed class BackupHostTests : IDisposable
         Assert.Equal("making", (await View(host)).GetProperty("state").GetString());
         hold.Set();
         await host.Backups!.Settled;
-        Assert.Equal(["waypoint-20260110T100000Z-v10.sqlite"], Kept());
+        Assert.Equal([$"waypoint-20260110T100000Z-v{FlightStore.NewestVersion}.sqlite"], Kept());
         Assert.Equal(1, Backup(_folder).NewestGood()!.Flights);
         await host.State();
         await host.Backups.Settled;
@@ -153,7 +154,7 @@ public sealed class BackupHostTests : IDisposable
         var source = new PumpedSource();
         using var hold = new ManualResetEventSlim();
         using var asked = new ManualResetEventSlim();
-        _free = () => { asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        _free = () => { asked.Set(); hold.Wait(2 * Hung); return null; };
         await using (var host = await Start(source))
         {
             await Fly(host, source);
@@ -177,7 +178,7 @@ public sealed class BackupHostTests : IDisposable
     [Fact]
     public async Task F1_closing_gives_a_backup_up_also_while_an_old_copy_waits_for_it_and_it_is_still_owed()
     {
-        const string old = "waypoint-20251201T100000Z-v10.sqlite";
+        var old = $"waypoint-20251201T100000Z-v{FlightStore.NewestVersion}.sqlite";
         using (var other = new TempFolder())
         {
             FlightStore.Open(other.Db).Dispose();
@@ -194,7 +195,7 @@ public sealed class BackupHostTests : IDisposable
         var source = new PumpedSource();
         using var hold = new ManualResetEventSlim();
         using var asked = new ManualResetEventSlim();
-        _free = () => { asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        _free = () => { asked.Set(); hold.Wait(2 * Hung); return null; };
         await using (var host = await Start(source))
         {
             await Fly(host, source);
@@ -289,7 +290,7 @@ public sealed class BackupHostTests : IDisposable
             await StartAndClose();
             _clock.Advance(TimeSpan.FromMinutes(1));
         }
-        Assert.Equal(["waypoint-20260110T100000Z-v10.sqlite"], Kept());
+        Assert.Equal([$"waypoint-20260110T100000Z-v{FlightStore.NewestVersion}.sqlite"], Kept());
     }
 
     [Fact]

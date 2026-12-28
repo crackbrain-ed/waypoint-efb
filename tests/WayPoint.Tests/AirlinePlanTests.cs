@@ -17,8 +17,8 @@ public sealed class AirlinePlanTests
     private static readonly string[] Flow = [ProgramId.SimBrief, ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx, ProgramId.Pegasus];
     private static readonly FlightPick Pick = new("X-EXMP", "XTWN", null, At(3600));
 
-    private static PlanFlow NewFlow(StartInfo? start = null, string? lastArrival = null, IReadOnlySet<string>? flown = null) =>
-        new(Id, start ?? Online, Flow, Pick, lastArrival, flown, plugins: BuiltIns());
+    private static PlanFlow NewFlow(StartInfo? start = null, string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null) =>
+        new(Id, start ?? Online, Flow, Pick, lastArrival, flown, cancelled, plugins: BuiltIns());
 
     private static PlanSummary Tagged(string file = "matching.json") => Plans.Read(file, "vamsys-900001").Plan;
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
@@ -119,8 +119,8 @@ public sealed class AirlinePlanTests
         var start = Online with { At = At(3600 * 20) };
         var plan = Tagged() with { Origin = Tagged().Origin, MadeAt = start.At - TimeSpan.FromHours(12) + TimeSpan.FromSeconds(1) };
         var none = new HashSet<string>();
-        Assert.True(TonightsPlan.Acceptable(plan, start, none, []));
-        Assert.False(TonightsPlan.Acceptable(plan with { MadeAt = start.At - TimeSpan.FromHours(12) }, start, none, []));
+        Assert.True(TonightsPlan.Acceptable(plan, start, none));
+        Assert.False(TonightsPlan.Acceptable(plan with { MadeAt = start.At - TimeSpan.FromHours(12) }, start, none));
 
         var flow = NewFlow(start);
         flow.ReadAndUse(new PlanAnswer.Got(plan with { MadeAt = start.At - TimeSpan.FromHours(12) }, "{}"), At(3600 * 20 + 5));
@@ -155,6 +155,31 @@ public sealed class AirlinePlanTests
         restarted.Restore(flow.Record, flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
         Assert.NotNull(restarted.Plan);
         Assert.Equal("seen", Ask(restarted, "makePlan").State);
+    }
+
+    [Theory]
+    [InlineData("the open booking's", true)]
+    [InlineData("flown", false)]
+    [InlineData("twelve hours old", false)]
+    [InlineData("not the airline's", false)]
+    [InlineData("another route", false)]
+    public void Of_the_plans_of_a_stopped_Dispatch_only_one_that_can_be_the_bookings_is_offered(string plan, bool offered)
+    {
+        var got = Older();
+        got = got with { Plan = plan switch
+        {
+            "twelve hours old" => got.Plan with { MadeAt = At(3600) - TimeSpan.FromHours(12) },
+            "not the airline's" => got.Plan with { StaticId = "other-900001" },
+            "another route" => got.Plan with { Destination = got.Plan.Destination with { Icao = "XEXD" } },
+            _ => got.Plan,
+        } };
+        var flow = NewFlow(Online with { At = At(3600) }, flown: plan == "flown" ? new HashSet<string> { got.Plan.RequestId } : null,
+            cancelled: [new(At(60), "wp-gone", true, [got.Plan.RequestId])]);
+        flow.Read(got, At(3700));
+        var ask = Ask(flow, "makePlan");
+        Assert.Equal((offered, offered), (ask.Offers is not null, ask.Line.Contains("Use this plan")));
+        Assert.Equal(offered, flow.UseOffered(got.Plan.RequestId, At(3701)).Result == CommandResult.Ok);
+        Assert.Equal(offered, flow.Plan is not null);
     }
 
     [Fact]

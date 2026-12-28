@@ -2,6 +2,7 @@ using System.Text.Json;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
+using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -25,7 +26,7 @@ public sealed class KeptPlansTests : IDisposable
     public KeptPlansTests()
     {
         _store = FlightStore.Open(_folder.Db);
-        _plugins = TestPlugin.Started([_planner]).Registry;
+        _plugins = TestPlugin.Started([_planner], clock: _clock).Registry;
     }
 
     public void Dispose()
@@ -58,7 +59,7 @@ public sealed class KeptPlansTests : IDisposable
 
     private static string Book(FlightSession session)
     {
-        while (session.FillBook(5).More) { }
+        session.WorkOutBook();
         return Json(session.Insights(At(3000), TimeZoneInfo.Utc).View);
     }
 
@@ -208,6 +209,17 @@ public sealed class KeptPlansTests : IDisposable
     }
 
     [Fact]
+    public void An_old_runway_line_says_nothing_of_a_plan_that_cant_be_read()
+    {
+        Flown("a");
+        ComparisonLine[] kept = [new("runway", "wayPoint doesn't record which runway you used; plan 16, 34 (plan). The real flight's runways show in its summary while it is kept.")];
+        _store.SaveTwin("a", new(At(0), "fr24", "found", null, null, null, null, "XEXA-XEXB", false, false, true, 1, new(kept, At(0))));
+        string Line(FlightSession session) => Assert.Single(Debrief(session, "a").Real!.Lines).Words;
+        Assert.Equal("The runway you landed on can't be told. The real flight's runways show in its summary while it is kept.", Line(New(Missing)));
+        Assert.StartsWith("The runway you landed on can't be told; the plan names 16 and 34 (plan).", Line(New()));
+    }
+
+    [Fact]
     public void Where_the_last_flight_ended_is_told_to_a_waiting_flight_once_its_plan_is_read()
     {
         var plan = Plans.Read("matching.json").Plan;
@@ -237,6 +249,8 @@ public sealed class KeptPlansTests : IDisposable
         var looked = _planner.Looked;
         var page = host.Http.GetAsync("/api/flights/old/debrief");
         while (_planner.Looked == looked && !page.IsCompleted) await Task.Delay(1);
+        // Its time is the test's: on the PC's own clock a busy PC uses it up.
+        Assert.True(SpinWait.SpinUntil(() => _clock.TimersCreated > 0, TimeSpan.FromSeconds(10)));
         // The session's thread is free, for the samples as for this.
         for (var i = 0; i < 20; i++) await host.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(2));
         Assert.False(page.IsCompleted, page.IsCompleted ? await (await page).Content.ReadAsStringAsync() : "");
@@ -344,7 +358,7 @@ public sealed class KeptPlansTests : IDisposable
     public void A_planner_that_failed_holds_no_other_planners_plans_back(bool behind)
     {
         var other = new KeepingPlanner("other");
-        var kept = new KeptPlans(PluginPlans.Of(TestPlugin.Started([_planner, other]).Registry), _clock);
+        var kept = new KeptPlans(PluginPlans.Of(TestPlugin.Started([_planner, other], clock: _clock).Registry), _clock);
         if (behind) kept.Behind(() => { });
         var plan = Plans.Text("matching.json");
         KeptPlan Look(string flight, string by)

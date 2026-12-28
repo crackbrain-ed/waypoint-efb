@@ -20,6 +20,7 @@ public sealed class LogbookBookTests : IDisposable
 
     private static InsightsView View(FlightSession session)
     {
+        session.WorkOutBook();
         var (result, view) = session.Insights(At(3000), TimeZoneInfo.Utc);
         Assert.Equal(CommandResult.Ok, result);
         return view!;
@@ -116,7 +117,7 @@ public sealed class LogbookBookTests : IDisposable
         for (var i = 0; i < peaks.Length; i++)
             DebriefSessionTests.Store(store, "f" + i, 9 - i, type: "XTWN", change: s => s with { PeakG = peaks[i] });
         // As the version before left it: the metrics stored, and a goal of the landing rate.
-        while (Session(store).FillBook(10).More) { }
+        Session(store).WorkOutBook();
         store.SaveCoaching("goal", [new("goal", "rate", At(5), null, 100, 250)]);
         string Held() => System.Text.Json.JsonSerializer.Serialize(new { Metrics = peaks.Select((_, i) => store.LoadMetrics("f" + i)), Coaching = store.LoadCoaching() });
         var before = Held();
@@ -134,6 +135,33 @@ public sealed class LogbookBookTests : IDisposable
         Assert.Equal(before, Held());
     }
 
+    [Fact]
+    public void Risk_1_the_goals_of_a_book_of_1_0_14_are_the_same_two_and_are_judged_as_before()
+    {
+        // 8, 7 and 7 flights on three types, and a goal of the landing rate with its own band.
+        CoachingRow[] goals = [new("goal", "rate", At(5), null, 150, 250), new("goal", "touchdown", At(6), null, null, null)];
+        using (var rig = new Rig(_folder))
+        {
+            for (var day = 21; day >= 0; day--)
+                DebriefSessionTests.Store(rig.Store, "f" + day, day, type: new[] { "XTWN", "XQAD", "XTRI" }[day % 3], change: s => s with { PeakG = day is 1 or 3 ? 1.6 : 1.3 });
+            rig.Store.SaveCoaching("goal", goals);
+            rig.Query(OldBooks.Back(10));
+        }
+        using var store = FlightStore.Open(_folder.Db);
+        var session = Session(store);
+
+        var coaching = View(session).Coaching;
+
+        Assert.True(coaching.Open);
+        Assert.Equal([("rate", true, 150d, 250d), ("touchdown", true, null, null)], coaching.Goals.Select(g => (g.Id, g.Chosen, g.From, g.To)));
+        Assert.Equal([[true, true, true, true, true], [true, false, true, false, true]], coaching.Goals.Select(g => g.Last));
+        Assert.Equal(goals, store.LoadCoaching());
+        // Another second goal leaves the first with its band and its moment.
+        var (result, saved) = session.SaveGoals([new("rate", 150, 250), new("descent")], coaching.Version, At(4000), TimeZoneInfo.Utc);
+        Assert.Equal((CommandResult.Ok, "rate", "descent"), (result, saved!.Goals[0].Id, saved.Goals[1].Id));
+        Assert.Equal([goals[0], new("goal", "descent", At(4000), null, null, null)], store.LoadCoaching());
+    }
+
     [Theory]
     [InlineData(1.9, null)]
     [InlineData(1.3, 6)]
@@ -143,6 +171,7 @@ public sealed class LogbookBookTests : IDisposable
         // Not stable at 1,000 ft, so the note is about the landing.
         for (var day = 5; day >= 0; day--)
             DebriefSessionTests.Store(store, "f" + day, day, type: "XTWN", change: s => s with { PeakG = day == 0 ? null : day == 3 ? third : 1.3 });
+        Session(store).WorkOutBook();
         var note = Session(store).Debrief("f0", At(3000)).Debrief!.Notes.Single(n => n.Kind == "good");
         Assert.Equal(("inBand", count), (note.Topic, note.Count));
     }
@@ -211,6 +240,46 @@ public sealed class LogbookBookTests : IDisposable
         Plan(store, "a", "XEXC", "XEXD", lat, lon);
         var row = View(Session(store)).Logbook.Single();
         Assert.Equal(("XEXC", to, reason), (row.From, row.To, row.ToReason));
+    }
+
+    [Fact]
+    public void A_diverted_flight_counts_at_the_airport_it_landed_at()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "a", 1);
+        Save(store, "b", 0);
+        Plan(store, "a", "XEXC", "XEXE");
+        Plan(store, "b", "XEXC", "XEXD", -30, -21);
+        var session = Session(store);
+        var view = View(session);
+        var row = view.Logbook[0];
+        Assert.Equal(("b", null, "endedElsewhere", "XEXE", "XEXD"), (row.Id, row.To, row.ToReason, row.LandedAt, row.PlannedTo));
+        Assert.Equal((null, null), (view.Logbook[1].LandedAt, view.Logbook[1].PlannedTo));
+        Assert.Equal((2, 2), (view.Airports.Airports.Single(a => a.Code == "XEXE").Visits, view.Airports.Airports.Single(a => a.Code == "XEXE").Log.Count));
+        Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
+        // The plan was for another airport: only the other flight is held against its own.
+        Assert.Equal((2, 1), view.Airports.Routes.Select(r => (r.Flights, r.AgainstPlan.Counted)).Single());
+        Assert.Equal(("to=XEXE", "route=XEXC-XEXE"), (view.Airports.Airports.Single(a => a.Code == "XEXE").Sets!["visits"], view.Airports.Routes.Single().Sets!["flights"]));
+        // Opened, each holds both flights.
+        Assert.All(new[] { "to=XEXE", "route=XEXC-XEXE" }, set => Assert.Equal(["b", "a"], session.FlightsOf(FlightSet.Read(set)!, TimeZoneInfo.Utc).View!.Ids));
+        Assert.Equal(2, view.You.Airports);
+    }
+
+    [Fact]
+    public void A_diverted_flight_with_a_typed_destination_counts_where_it_landed()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "a", 0);
+        Sql("UPDATE flights SET scenario='justFly', from_icao='XEXC', to_icao='XEXD', start_pressed_at=started_at WHERE id='a'");
+        // No plan ever told where the typed one is: only the airport list does.
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet)
+        {
+            Directory = AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXD\t\tExample Field\tExampleton\tXA\t-30\t-21\tM\nXEXE\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"),
+        };
+        var view = View(session);
+        var row = view.Logbook.Single();
+        Assert.Equal((null, "endedElsewhere", "XEXE"), (row.To, row.ToReason, row.LandedAt));
+        Assert.DoesNotContain(view.Airports.Airports, a => a.Code == "XEXD");
     }
 
     [Fact]

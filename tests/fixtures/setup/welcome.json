@@ -88,7 +88,12 @@
     "offVatsim": true,
     "away": true,
     "wrongAltimeter": true,
-    "sound": true
+    "sound": true,
+    "landing": true,
+    "topOfDescent": true,
+    "arrivalChanged": true,
+    "standReady": true,
+    "where": "automatic"
   },
   "flows": {
     "vamsysVatsim": [

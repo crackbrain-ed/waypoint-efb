@@ -1,13 +1,14 @@
-// The picture of the README, taken from the built program with its example flight, in headless Edge.
-// It shows a flight from Sofia to Amsterdam, which siteFlight.mjs makes from the example flight. The website brings pictures of its own.
+// The pictures of the README, taken from the built program with its example data, in headless Edge.
+// The flight goes from Sofia to Amsterdam, which siteFlight.mjs makes from the example flight. The logbook has the invented flights of the gallery's
+// scenes. The website brings pictures of its own.
 // It only reads: scripts/held.mjs lets no request out and nothing be sent. The program runs with a folder and a port of its own.
 // The greeting never has a name, and no path of this PC and no sign-in is on any page: what is shown is the invented data of src/testing.
 //
-//   node scripts/sitePictures.mjs                       the picture into docs/img
+//   node scripts/sitePictures.mjs                       the pictures into docs/img
 //   node scripts/sitePictures.mjs --exe <WayPoint.App.exe>  from a program built elsewhere
 //   node scripts/sitePictures.mjs --out <folder>         to look at first
 //
-// Take it again right before a release: it shows the page as it was on the day it was taken.
+// Take them again right before a release: they show the page as it was on the day they were taken.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +29,8 @@ const SIZES = { wide: [1280, 800] };
 const real = (held, more = {}) => ({ ...held, flat: undefined, hides: undefined, tiles: undefined, says: undefined, ...more });
 const PICTURES = {
   cruise: () => real(cruising(before('RDG'), pageViews.cruise.flying(), true)),
+  insights: () => real(pageViews.insights.last(), { hides: '.wl-evening-slip__now, .wl-evening-slip__now ~ *', to: { at: '#last-flight', gap: 6 } }),
+  winds: () => real(pageViews['insights-landings'].wind(), { hides: '.wl-page-insights__landings > :not(:has(#winds))', to: { at: '#answer', gap: 28 } }),
 };
 
 const { values: { exe, out, only } } = parseArgs({ allowPositionals: false, options: { exe: { type: 'string' }, out: { type: 'string' }, only: { type: 'string', multiple: true } } });

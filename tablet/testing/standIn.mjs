@@ -31,16 +31,28 @@ export function msfssdk(document) {
   };
 }
 
-/** What both have in common. `answers()` says how wayPoint answers a question; `more` are the names only one of them has. */
-function place(html, answers, more) {
+const CARDS = /\/tablet\/cards\b/;
+
+/**
+ * What both have in common. `answers()` says how wayPoint answers a question; `more` are the names only one of them has. The question for
+ * the cards has a list and a timer of its own, and `cards()` answers it: a text, what is written as JSON, or like `answers()`.
+ */
+function place(html, answers, more, cards = () => { const is = answers(); return is === true ? { v: 1, cards: [] } : is instanceof Promise ? undefined : is; }) {
   const { window } = new JSDOM(html, { url: 'http://tablet.test/' });
-  const { document } = window, sim = [], asked = [], touched = new Set(), timers = new Map();
+  const { document } = window, sim = [], asked = [], cardsAsked = [], touched = new Set(), timers = new Map();
   let now = 0, last = 0;
   const settle = () => new Promise((done) => setImmediate(done));
   const own = {
     window, document,
     Coherent: new Proxy({}, { get: (_, call) => (...args) => { sim.push([call, ...args]); } }),
     fetch: (address, options) => {
+      if (CARDS.test(address)) {
+        cardsAsked.push([address, options, now]);
+        const said = cards();
+        if (said === undefined) return new Promise(() => {});
+        if (said === false) return Promise.reject(new TypeError('Failed to fetch'));
+        return Promise.resolve(said).then((is) => (is.status ? { ok: false, text: () => Promise.resolve('') } : { ok: true, text: () => Promise.resolve(typeof is === 'string' ? is : JSON.stringify(is)) }));
+      }
       asked.push([address, options, now]);
       const answer = answers();
       return answer === undefined ? new Promise(() => {}) : answer instanceof Promise ? answer : answer ? Promise.resolve({}) : Promise.reject(new TypeError('Failed to fetch'));
@@ -55,11 +67,13 @@ function place(html, answers, more) {
     get: (_, name) => { if (typeof name !== 'string') return undefined; touched.add(name); return name in own ? own[name] : globalThis[name]; },
   });
   return {
-    window, document, sim, asked, touched, settle,
+    window, document, sim, asked, cardsAsked, touched, settle,
     run: (script) => { new Function('names', `with (names) {${script}\n}`)(names); },
     get frame() { return document.querySelector('iframe'); },
     get line() { const line = document.querySelector('.waypoint-app__line, #waypoint-off'); return line.style.display === 'none' ? '' : line.textContent; },
-    get timers() { return timers.size; },
+    // The cards' one timer runs once a second, and is counted apart.
+    get timers() { return [...timers.values()].filter((t) => t.every !== 1000).length; },
+    get cardTimers() { return [...timers.values()].filter((t) => t.every === 1000).length; },
     async pass(ms) {
       for (const end = now + ms; ;) {
         const [next] = [...timers.values()].sort((a, b) => a.due - b.due);
@@ -93,13 +107,19 @@ export async function installed(window, run) {
   return { app, view };
 }
 
-/** The app, installed and drawn, but not opened yet. */
-export async function tablet(script, { answers = () => true, sdk = msfssdk } = {}) {
-  const t = place('<!DOCTYPE html><head></head><body></body>', answers, ({ document }) => ({ msfssdk: sdk(document) }));
+/** The app, installed and drawn, but not opened yet. `sims` are other makes of the sim's names, undefined for one it does not have. */
+export async function tablet(script, { answers = () => true, cards, sdk = msfssdk, sims: other = {} } = {}) {
+  const listeners = [], cardCalls = [];
+  const sims = {
+    RegisterViewListener: (...name) => { listeners.push(name); return { triggerToAllSubscribers: (...call) => { cardCalls.push(call); } }; },
+    PopUp: { NotiticationParams: class NotiticationParams {} },
+    ...other,
+  };
+  const t = place('<!DOCTYPE html><head></head><body></body>', answers, ({ document }) => ({ msfssdk: sdk(document), ...sims }), cards);
   let css;
   const { app, view } = await installed(t.window, () => { t.run(script); css = t.document.querySelector('link'); css.onload(); });
   return Object.assign(t, {
-    app, view, css, installed: t.sim.splice(0),
+    app, view, css, listeners, cardCalls, sims, installed: t.sim.splice(0),
     async open() { view.onOpen(); view.onResume(); await t.settle(); },
     /** The ways it is put away, and how it comes back; after `destroy` it doesn't. */
     ways: { onPause: () => view.onPause(), onClose: () => view.onClose(), destroy: () => view.destroy() },

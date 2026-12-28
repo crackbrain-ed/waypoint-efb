@@ -51,7 +51,7 @@ function draw({ types, scale, band, zones, narrow }: Data, box: Box) {
   const values = types.flatMap((t) => t.landings.map((l) => l.value)), limits = types.flatMap((t) => (t.limit ? [t.limit.at] : []));
   const from = Math.min(scale.from, ...values.map((v) => v - 0.03)), to = Math.max(scale.to, ...values.map((v) => v + 0.03), ...limits.map((v) => v + 0.2)), over = box.left === 0;
   const x = (v: number) => box.left + 5 + ((v - from) / (to - from)) * (box.right - box.left - 10), first = Math.min(to, ...limits);
-  const zone = (kind: string, a: number, b: number, y: number) => b > a && <rect className="wl-type-strips__zone" data-kind={kind} x={x(a) + 1} y={y - HIGH / 2} width={x(b) - x(a) - 2} height={HIGH} rx="4" />;
+  const zone = (kind: string, a: number, b: number, y: number) => b > a && <rect className="wl-type-strips__zone" data-kind={kind} x={x(a)} y={y - HIGH / 2} width={x(b) - x(a)} height={HIGH} />;
   const middles = [(from + band.from) / 2, (band.from + band.to) / 2, (band.to + first) / 2, ...(narrow && limits.length ? [(Math.max(...limits) + to) / 2] : [])];
   const free = freeRoom(box.width), words = middles.map((v, i) => ({ x: x(v), y: box.height - 6, text: zones[i] }));
   return (
@@ -67,7 +67,7 @@ function draw({ types, scale, band, zones, narrow }: Data, box: Box) {
             {zone('soft', from, band.from, y)}{zone('good', band.from, band.to, y)}{zone('firm', band.to, end, y)}{zone('hard', end, to, y)}
             {t.limit && word !== undefined && <text className="wl-type-strips__name" x={word} y={y + 5}>{t.limit.text}</text>}
             {/* Landings with the same figure lie beside each other. */}
-            {t.landings.map((l, i) => <Dot x={x(l.value)} y={y + (((i * 7) % 5) - 2) * 4} kind={l.inBand ? 'in' : 'out'} size={3} key={i} />)}
+            {t.landings.map((l, i) => <Dot x={x(l.value)} y={y + (((i * 7) % 5) - 2) * 4} kind={l.inBand ? 'in' : 'out'} size={3} key={t.landings.length - i} />)}
             {t.median && <path className="wl-type-strips__median" d={`M${x(t.median.value)} ${y - HIGH / 2 - 2}V${y + HIGH / 2 + 2}`} />}
           </g>
         );

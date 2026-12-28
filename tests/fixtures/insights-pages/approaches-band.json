@@ -1,0 +1,772 @@
+{
+  "approaches": [
+    {
+      "id": "f0",
+      "date": "2026-01-10",
+      "from": null,
+      "to": null,
+      "aircraft": "XTWN",
+      "touchdownSpeedKt": 140,
+      "stable1000": false,
+      "stable500": true,
+      "flapsReason": null,
+      "gearReason": null,
+      "points": [
+        {
+          "distanceNm": 10,
+          "heightFt": 3000,
+          "speedKt": 200,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 9.75,
+          "heightFt": 2925,
+          "speedKt": 199,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 9.5,
+          "heightFt": 2850,
+          "speedKt": 198,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 9.25,
+          "heightFt": 2775,
+          "speedKt": 197,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 9,
+          "heightFt": 2700,
+          "speedKt": 196,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 8.75,
+          "heightFt": 2625,
+          "speedKt": 195,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 8.5,
+          "heightFt": 2550,
+          "speedKt": 194,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 8.25,
+          "heightFt": 2475,
+          "speedKt": 193,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 8,
+          "heightFt": 2400,
+          "speedKt": 192,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 7.75,
+          "heightFt": 2325,
+          "speedKt": 191,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 7.5,
+          "heightFt": 2250,
+          "speedKt": 190,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 7.25,
+          "heightFt": 2175,
+          "speedKt": 189,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 7,
+          "heightFt": 2100,
+          "speedKt": 188,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 6.75,
+          "heightFt": 2025,
+          "speedKt": 187,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 6.5,
+          "heightFt": 1950,
+          "speedKt": 186,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 6.25,
+          "heightFt": 1875,
+          "speedKt": 185,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 6,
+          "heightFt": 1800,
+          "speedKt": 184,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 5.75,
+          "heightFt": 1725,
+          "speedKt": 183,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 5.5,
+          "heightFt": 1650,
+          "speedKt": 182,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 5.25,
+          "heightFt": 1575,
+          "speedKt": 181,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 5,
+          "heightFt": 1500,
+          "speedKt": 180,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 4.75,
+          "heightFt": 1425,
+          "speedKt": 179,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 4.5,
+          "heightFt": 1350,
+          "speedKt": 178,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 4.25,
+          "heightFt": 1275,
+          "speedKt": 177,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 4,
+          "heightFt": 1200,
+          "speedKt": 176,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 3.75,
+          "heightFt": 1125,
+          "speedKt": 175,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 3.5,
+          "heightFt": 1050,
+          "speedKt": 174,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 3.25,
+          "heightFt": 975,
+          "speedKt": 173,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 3,
+          "heightFt": 900,
+          "speedKt": 172,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 2.75,
+          "heightFt": 825,
+          "speedKt": 171,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 2.5,
+          "heightFt": 750,
+          "speedKt": 170,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 2.25,
+          "heightFt": 675,
+          "speedKt": 169,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 2,
+          "heightFt": 600,
+          "speedKt": 168,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 1.75,
+          "heightFt": 525,
+          "speedKt": 167,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 1.5,
+          "heightFt": 450,
+          "speedKt": 166,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 1.25,
+          "heightFt": 375,
+          "speedKt": 165,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 1,
+          "heightFt": 300,
+          "speedKt": 164,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 0.75,
+          "heightFt": 225,
+          "speedKt": 163,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 0.5,
+          "heightFt": 150,
+          "speedKt": 162,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 0.25,
+          "heightFt": 75,
+          "speedKt": 161,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        },
+        {
+          "distanceNm": 0,
+          "heightFt": 0,
+          "speedKt": 160,
+          "sinkFpm": -700,
+          "flaps": 2,
+          "gearDown": true
+        }
+      ]
+    }
+  ],
+  "leftOut": 0,
+  "band": {
+    "range": "all",
+    "flights": 60,
+    "toGo": 0,
+    "height": {
+      "approaches": 60,
+      "points": [
+        {
+          "nm": 10,
+          "from": -184.4,
+          "to": -184.4
+        },
+        {
+          "nm": 9.75,
+          "from": -179.8,
+          "to": -179.8
+        },
+        {
+          "nm": 9.5,
+          "from": -175.1,
+          "to": -175.1
+        },
+        {
+          "nm": 9.25,
+          "from": -170.5,
+          "to": -170.5
+        },
+        {
+          "nm": 9,
+          "from": -165.9,
+          "to": -165.9
+        },
+        {
+          "nm": 8.75,
+          "from": -161.3,
+          "to": -161.3
+        },
+        {
+          "nm": 8.5,
+          "from": -156.7,
+          "to": -156.7
+        },
+        {
+          "nm": 8.25,
+          "from": -152.1,
+          "to": -152.1
+        },
+        {
+          "nm": 8,
+          "from": -147.5,
+          "to": -147.5
+        },
+        {
+          "nm": 7.75,
+          "from": -142.9,
+          "to": -142.9
+        },
+        {
+          "nm": 7.5,
+          "from": -138.3,
+          "to": -138.3
+        },
+        {
+          "nm": 7.25,
+          "from": -133.7,
+          "to": -133.7
+        },
+        {
+          "nm": 7,
+          "from": -129.1,
+          "to": -129.1
+        },
+        {
+          "nm": 6.75,
+          "from": -124.4,
+          "to": -124.4
+        },
+        {
+          "nm": 6.5,
+          "from": -119.8,
+          "to": -119.8
+        },
+        {
+          "nm": 6.25,
+          "from": -115.2,
+          "to": -115.2
+        },
+        {
+          "nm": 6,
+          "from": -110.6,
+          "to": -110.6
+        },
+        {
+          "nm": 5.75,
+          "from": -106,
+          "to": -106
+        },
+        {
+          "nm": 5.5,
+          "from": -101.4,
+          "to": -101.4
+        },
+        {
+          "nm": 5.25,
+          "from": -96.8,
+          "to": -96.8
+        },
+        {
+          "nm": 5,
+          "from": -92.2,
+          "to": -92.2
+        },
+        {
+          "nm": 4.75,
+          "from": -87.6,
+          "to": -87.6
+        },
+        {
+          "nm": 4.5,
+          "from": -83,
+          "to": -83
+        },
+        {
+          "nm": 4.25,
+          "from": -78.4,
+          "to": -78.4
+        },
+        {
+          "nm": 4,
+          "from": -73.7,
+          "to": -73.7
+        },
+        {
+          "nm": 3.75,
+          "from": -69.1,
+          "to": -69.1
+        },
+        {
+          "nm": 3.5,
+          "from": -64.5,
+          "to": -64.5
+        },
+        {
+          "nm": 3.25,
+          "from": -59.9,
+          "to": -59.9
+        },
+        {
+          "nm": 3,
+          "from": -55.3,
+          "to": -55.3
+        },
+        {
+          "nm": 2.75,
+          "from": -50.7,
+          "to": -50.7
+        },
+        {
+          "nm": 2.5,
+          "from": -46.1,
+          "to": -46.1
+        },
+        {
+          "nm": 2.25,
+          "from": -41.5,
+          "to": -41.5
+        },
+        {
+          "nm": 2,
+          "from": -36.9,
+          "to": -36.9
+        },
+        {
+          "nm": 1.75,
+          "from": -32.3,
+          "to": -32.3
+        },
+        {
+          "nm": 1.5,
+          "from": -27.7,
+          "to": -27.7
+        },
+        {
+          "nm": 1.25,
+          "from": -23,
+          "to": -23
+        },
+        {
+          "nm": 1,
+          "from": -18.4,
+          "to": -18.4
+        },
+        {
+          "nm": 0.75,
+          "from": -13.8,
+          "to": -13.8
+        },
+        {
+          "nm": 0.5,
+          "from": -9.2,
+          "to": -9.2
+        },
+        {
+          "nm": 0.25,
+          "from": -4.6,
+          "to": -4.6
+        },
+        {
+          "nm": 0,
+          "from": 0,
+          "to": 0
+        }
+      ]
+    },
+    "speed": {
+      "approaches": 60,
+      "points": [
+        {
+          "nm": 10,
+          "from": 60,
+          "to": 60
+        },
+        {
+          "nm": 9.75,
+          "from": 59,
+          "to": 59
+        },
+        {
+          "nm": 9.5,
+          "from": 58,
+          "to": 58
+        },
+        {
+          "nm": 9.25,
+          "from": 57,
+          "to": 57
+        },
+        {
+          "nm": 9,
+          "from": 56,
+          "to": 56
+        },
+        {
+          "nm": 8.75,
+          "from": 55,
+          "to": 55
+        },
+        {
+          "nm": 8.5,
+          "from": 54,
+          "to": 54
+        },
+        {
+          "nm": 8.25,
+          "from": 53,
+          "to": 53
+        },
+        {
+          "nm": 8,
+          "from": 52,
+          "to": 52
+        },
+        {
+          "nm": 7.75,
+          "from": 51,
+          "to": 51
+        },
+        {
+          "nm": 7.5,
+          "from": 50,
+          "to": 50
+        },
+        {
+          "nm": 7.25,
+          "from": 49,
+          "to": 49
+        },
+        {
+          "nm": 7,
+          "from": 48,
+          "to": 48
+        },
+        {
+          "nm": 6.75,
+          "from": 47,
+          "to": 47
+        },
+        {
+          "nm": 6.5,
+          "from": 46,
+          "to": 46
+        },
+        {
+          "nm": 6.25,
+          "from": 45,
+          "to": 45
+        },
+        {
+          "nm": 6,
+          "from": 44,
+          "to": 44
+        },
+        {
+          "nm": 5.75,
+          "from": 43,
+          "to": 43
+        },
+        {
+          "nm": 5.5,
+          "from": 42,
+          "to": 42
+        },
+        {
+          "nm": 5.25,
+          "from": 41,
+          "to": 41
+        },
+        {
+          "nm": 5,
+          "from": 40,
+          "to": 40
+        },
+        {
+          "nm": 4.75,
+          "from": 39,
+          "to": 39
+        },
+        {
+          "nm": 4.5,
+          "from": 38,
+          "to": 38
+        },
+        {
+          "nm": 4.25,
+          "from": 37,
+          "to": 37
+        },
+        {
+          "nm": 4,
+          "from": 36,
+          "to": 36
+        },
+        {
+          "nm": 3.75,
+          "from": 35,
+          "to": 35
+        },
+        {
+          "nm": 3.5,
+          "from": 34,
+          "to": 34
+        },
+        {
+          "nm": 3.25,
+          "from": 33,
+          "to": 33
+        },
+        {
+          "nm": 3,
+          "from": 32,
+          "to": 32
+        },
+        {
+          "nm": 2.75,
+          "from": 31,
+          "to": 31
+        },
+        {
+          "nm": 2.5,
+          "from": 30,
+          "to": 30
+        },
+        {
+          "nm": 2.25,
+          "from": 29,
+          "to": 29
+        },
+        {
+          "nm": 2,
+          "from": 28,
+          "to": 28
+        },
+        {
+          "nm": 1.75,
+          "from": 27,
+          "to": 27
+        },
+        {
+          "nm": 1.5,
+          "from": 26,
+          "to": 26
+        },
+        {
+          "nm": 1.25,
+          "from": 25,
+          "to": 25
+        },
+        {
+          "nm": 1,
+          "from": 24,
+          "to": 24
+        },
+        {
+          "nm": 0.75,
+          "from": 23,
+          "to": 23
+        },
+        {
+          "nm": 0.5,
+          "from": 22,
+          "to": 22
+        },
+        {
+          "nm": 0.25,
+          "from": 21,
+          "to": 21
+        },
+        {
+          "nm": 0,
+          "from": 0,
+          "to": 0
+        }
+      ]
+    }
+  }
+}

@@ -101,7 +101,7 @@ public sealed class ImportedHistoryTests
         Assert.Equal(
         [
             new DayCount(new(2026, 3, 1), 1, 0), new DayCount(new(2026, 3, 4), 0, 1), new DayCount(new(2026, 3, 5), 0, 1),
-        ], view.You.Calendar.Days);
+        ], view.You.Calendar.Days.Select(d => d with { Sets = null }));
         // Sunday 18:00 recorded; Wednesday and Thursday 06:00 imported.
         Assert.Equal([new HourCell(2, 6, 0, 1), new HourCell(3, 6, 0, 1), new HourCell(6, 18, 1, 0)], view.You.Hours.Cells);
         Assert.Equal((6, 22), (view.You.Hours.FirstHour, view.You.Hours.LastHour));
@@ -172,6 +172,9 @@ public sealed class ImportedHistoryTests
             you.Remove("airports");
             node["airports"]!.AsObject().Remove("airports");
             node.AsObject().Remove("imported");
+            // A month says how many sessions began in it, and counts them in nothing else.
+            foreach (var month in node["chapters"]!["months"]!.AsArray().Concat(node["chapters"]!["years"]!.AsArray().Select(y => y!["year"])))
+                month!.AsObject().Remove("imported");
         }
         Assert.Equal(without.ToJsonString(), with.ToJsonString());
     }

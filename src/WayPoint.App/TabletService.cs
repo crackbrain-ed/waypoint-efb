@@ -137,6 +137,9 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
         _status = ended && status.State != TabletState.SomeLeft ? null : status;
     }
 
+    /// <summary>Whether the sim runs; null is "can't tell".</summary>
+    public bool? SimRuns => parts.Running();
+
     public TabletView View()
     {
         // The loop no longer looks at what is in place: the card does.

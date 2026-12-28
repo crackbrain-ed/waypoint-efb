@@ -7,7 +7,7 @@ const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/S
   SETUP = 'WayPoint.App/SetupService.cs', EVENTS = 'WayPoint.Core/Events/EventsView.cs', AIRLINE = 'WayPoint.Core/Events/AirlineEvents.cs',
   INSIGHTS = 'WayPoint.Core/Insights/InsightsView.cs', HISTORY = 'WayPoint.App/HistoryService.cs', PROFILES = 'WayPoint.App/SessionWorker.cs',
   AIRPORT = 'WayPoint.App/AirportView.cs', LOCK = 'WayPoint.App/LockRoutes.cs', PHONE = 'WayPoint.App/PhoneAccess.cs', RESET = 'WayPoint.App/ResetService.cs',
-  BACKUP = 'WayPoint.App/BackupService.cs', TABLET = 'WayPoint.App/TabletService.cs';
+  BACKUP = 'WayPoint.App/BackupService.cs', TABLET = 'WayPoint.App/TabletService.cs', NOTIFY = 'WayPoint.App/ToastService.cs';
 
 export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
   'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'], 'live.appUpdates': [S, 'Snapshot.AppUpdates'],
@@ -49,11 +49,14 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'events.airlineLimit': [AIRLINE, 'AirlineEventsView.Limit'], 'events.network': [EVENTS, 'EventsView.Network'], 'events.networkAt': [EVENTS, 'EventsView.NetworkAt'],
   'events.networkReadAt': [EVENTS, 'EventsView.NetworkReadAt'], 'events.places': [EVENTS, 'EventsView.Places'],
   'debrief.real': [S, 'DebriefView.Real'],
-  'insights.latest': [INSIGHTS, 'HomeView.Latest'], 'insights.latestScore': [S, 'DebriefView.Landing'], 'insights.latestNotes': [S, 'DebriefView.Notes'],
+  'insights.before': [INSIGHTS, 'InsightsView.Before'], 'insights.latest': [INSIGHTS, 'HomeView.Latest'], 'insights.latestNotes': [S, 'DebriefView.Notes'],
   'insights.latestProfile': [S, 'ProfileView.Points'], 'insights.muted': [INSIGHTS, 'CoachingView.Muted'],
+  'insights.goesWith': ['WayPoint.Core/Insights/Answers.cs', 'AnswersView.GoesWith'],
   'approaches.flown': [INSIGHTS, 'ApproachesView.Approaches'], 'approaches.points': [INSIGHTS, 'FlownApproach.Points'],
   'history.state': [HISTORY, 'HistoryStateView.State'], 'history.hasId': [HISTORY, 'HistoryStateView.HasId'], 'history.read': [HISTORY, 'HistoryStateView.Read'],
   'history.total': [HISTORY, 'HistoryStateView.Total'], 'history.problem': [HISTORY, 'HistoryStateView.Problem'], 'history.preview': [HISTORY, 'HistoryStateView.Preview'],
+  // The two kept sets have nothing still to come.
+  'flightSet.toCome': ['WayPoint.Core/Insights/FlightSet.cs', 'FlightSetView.ToCome'],
   'profiles.listed': [PROFILES, 'ProfilesView.Listed'], 'profiles.saved': [PROFILES, 'ProfilesView.Saved'], 'profiles.remembered': [PROFILES, 'ProfilesView.Remembered'],
   'airports.icao': [AIRPORT, 'AirportView.Icao'], 'airports.name': [AIRPORT, 'AirportView.Name'], 'airports.country': [AIRPORT, 'AirportView.Country'],
   'airports.lat': [AIRPORT, 'AirportView.Lat'], 'airports.lon': [AIRPORT, 'AirportView.Lon'],
@@ -64,4 +67,6 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'reset.allowed': [RESET, 'View.Allowed'], 'reset.reason': [RESET, 'View.Reason'],
   'backup.on': [BACKUP, 'BackupView.On'], 'backup.last': [BACKUP, 'BackupView.Last'],
   'tablet.state': [TABLET, 'TabletView.State'], 'tablet.reason': [TABLET, 'TabletView.Reason'],
+  // The first two are written where they are answered, without a record of their own.
+  'notify.sim': ['WayPoint.App/NotifyRoutes.cs', { text: 'Results.Json(new { state = ' }], 'notify.windowsOff': ['WayPoint.App/NotifyRoutes.cs', { text: 'windowsOff = shows == false }' }], 'notify.sent': [NOTIFY, 'NotifyTested.Windows'],
 };

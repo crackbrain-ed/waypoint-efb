@@ -18,7 +18,7 @@ const NAMES = groups.flat().map((g) => g.name), entries = (page: { all: (s: stri
 const ROWS: Record<string, string> = {
   Look: 'look-name look-theme look-behind (look-pictures) look-motion look-tips look-charts',
   Window: 'window-startWithWindows window-onTop window-closeToTray window-keepAwake',
-  Notifications: 'notify-needsYou notify-countdown notify-flightDone notify-updates notify-sound notify-atcAhead notify-atcOnline notify-atcMessages notify-offVatsim notify-away notify-wrongAltimeter notify-samples (notify-foot)',
+  Notifications: 'notify-where notify-test notify-needsYou notify-countdown notify-flightDone notify-updates notify-sound notify-atcAhead notify-atcOnline notify-atcMessages notify-offVatsim notify-away notify-landing notify-topOfDescent notify-arrivalChanged notify-standReady notify-wrongAltimeter notify-samples (notify-foot)',
   Accounts: 'account-site account-plans account-live account-real',
   Plugins: 'plugin-site plugin-plans plugin-live plugin-real plugin-sky plugin-load plugin-track plugin-wx plugin-chat plugin-xtwn plugin-own-xjet plugin-yours.2 own-profiles',
   'Phone and tablet': 'phone-on pin tablet-app',
@@ -28,6 +28,7 @@ const ROWS: Record<string, string> = {
 /** What a phone and a tablet have in their place. Where several rows are changed on the PC only, the line that says so stands over them. */
 const OVER = '(over)', ON_DEVICE: Record<string, string> = {
   Look: ROWS.Look.replace('look-name ', ''), 'Phone and tablet': `${OVER} phone-on pin`,
+  Notifications: `${OVER} ${ROWS.Notifications.replace('notify-test ', '')}`,
   ...Object.fromEntries(['Window', 'Plugins', 'wayPoint'].map((name) => [name, `${OVER} ${ROWS[name]}`])),
 };
 /** What a view has in their place. */
@@ -68,6 +69,7 @@ test('risk 1: every row Settings had is in its section and nowhere else, in its 
 /** Every way into Settings, by its file and its words in the code; with it what it opens and where. A new one is added here. */
 const WAYS: Record<string, [opens: OpenOnArrival, section: string][]> = {
   "App.tsx: go('settings', { plugin: withRole('network') })": [[{ plugin: 'live' }, 'accounts']],
+  "App.tsx: hop('settings', open.plugin)": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'gone' }, 'plugins']],
   "useFly.ts: go('settings', { plugin: 'vamsys' })": [[{ plugin: 'site' }, 'accounts']],
   "pages/flows/useApps.tsx: go('settings', plugin ? { plugin, switched } : undefined)": [[{ plugin: 'plans', switched: false }, 'accounts'], [{ plugin: 'live', switched: true }, 'plugins']],
   "pages/fly/Dispatch.tsx: go('settings', { plugin: b.args.plugin as string })": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'load' }, 'plugins']],

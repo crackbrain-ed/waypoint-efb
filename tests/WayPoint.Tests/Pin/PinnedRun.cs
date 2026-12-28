@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -45,6 +44,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     private readonly PumpedSource _source = new();
     private readonly SessionWorker _worker;
     private readonly SnapshotHub _hub = new();
+    private readonly System.Threading.Channels.Channel<Snapshot> _states;
     private readonly FlightStore _store;
     private readonly WebApplication _web;
     private readonly RealWorldService _real;
@@ -89,7 +89,7 @@ internal sealed class PinnedRun : IAsyncDisposable
 
     private PinnedRun(TempFolder folder, FlightStore store, SetupSettings? settings, MemoryKeys keys, PinnedHands? hands, Guests? guests)
     {
-        (_folder, _store, _hands) = (folder, store, hands);
+        (_folder, _store, _hands, _states) = (folder, store, hands, _hub.Subscribe());
         var fixture = Support.Example();
         Clock.Advance(fixture.StartUtc - Clock.GetUtcNow());
         Outside = new(Clock) { Reached = hands is null ? null : hands.Reached, Guests = guests?.Answers };
@@ -290,10 +290,14 @@ internal sealed class PinnedRun : IAsyncDisposable
             sampled |= signal is SimSampled;
         }
         // The state is made after each piece of work: a sample that is in, is in it.
-        // The limit is a time and no number of turns: a busy PC takes five million of them while the worker has had no turn yet.
-        var since = Stopwatch.StartNew();
-        for (; sampled && !(_hub.Latest.Sim.LastSampleAt >= at); await Task.Yield())
-            Assert.True(since.Elapsed < TimeSpan.FromSeconds(60), $"The sample of {at:o} never arrived.");
+        if (!sampled) return;
+        using var limit = new CancellationTokenSource(Support.Hung);
+        try
+        {
+            // One published between the look and the wait is in the channel by then, which keeps the newest.
+            while (!(_hub.Latest.Sim.LastSampleAt >= at)) await _states.Reader.ReadAsync(limit.Token);
+        }
+        catch (OperationCanceledException) { Assert.Fail($"The sample of {at:o} never arrived."); }
     }
 
     /// <summary>SimConnect accepts wayPoint, now.</summary>

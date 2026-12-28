@@ -1,0 +1,8 @@
+[
+  "What does crosswind do to my landings?",
+  "{middle} off the centreline with 10 kt across, {middle} with under 5 kt.{difference}",
+  "After {need} landings with {calm} across. {count} so far.",
+  "under 5 kt",
+  "10 kt",
+  "The wind is the sim's at touchdown, turned to the runway you landed on. Both rows show the middle value. It says what goes together, not why."
+]

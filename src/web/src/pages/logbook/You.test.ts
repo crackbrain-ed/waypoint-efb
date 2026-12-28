@@ -20,12 +20,11 @@ const turnOn = (page: Page) => page.all<HTMLButtonElement>('[data-press="ins.unm
 
 test('every section stands in its place, the muted notes last, and none of today\'s page', async () => {
   const { page, end } = await open(youViews.full());
-  assert.deepEqual(heads(page), ['you', 'landings', 'scores', 'calendar', 'hours', 'months', 'milestones', 'muted']);
+  assert.deepEqual(heads(page), ['you', 'story', 'marks', 'calendar', 'hours', 'scores', 'months', 'milestones', 'muted']);
   assert.equal(page.all('[data-press="log.measured"]').length, 7);
-  assert.match(main(page), /Your band is 100 to 300 ft\/min\. Anywhere in it is fine; softer is not better\./);
   end();
   const other = await open(youViews['no import']());
-  assert.equal(heads(other.page).includes('muted'), false);
+  assert.equal(text(other.page, 'you.muted'), 'None.');
   assert.doesNotMatch(main(other.page), /imported|VATSIM/);
   other.end();
 });
@@ -33,7 +32,7 @@ test('every section stands in its place, the muted notes last, and none of today
 test('risk 4: imports alone show the figures, the calendar and the hours; nothing at all has its sentence; both have the way to Fly', async () => {
   const { page, end } = await open(youViews.imported());
   assert.deepEqual(heads(page), ['you', 'calendar', 'hours']);
-  assert.deepEqual(page.all('.wl-page-insights-you__figures .wl-value__name').map((e) => e.textContent), ['On VATSIM', 'Airports']);
+  assert.deepEqual(page.all('.wl-page-insights-you__figures .wl-value__name').map((e) => e.textContent), ['On VATSIM']);
   assert.match(text(page, 'ins.imported'), /imported/);
   assert.equal(page.all('[data-press="log.start"]').length, 1);
   end();
@@ -45,7 +44,7 @@ test('risk 4: imports alone show the figures, the calendar and the hours; nothin
 
 test('each figure opens where it comes from, and closes to it', async () => {
   const { page, end } = await open(youViews.full()), figures = page.all<HTMLButtonElement>('[data-press="you.how"]');
-  assert.equal(figures.length, 6);
+  assert.equal(figures.length, 4);
   for (const figure of figures) {
     figure.focus();
     page.click(figure);
@@ -57,23 +56,53 @@ test('each figure opens where it comes from, and closes to it', async () => {
   end();
 });
 
+test('four months stand there and one press shows all; a mark opens its flight; a year opens and leads back', async () => {
+  const { page, end } = await open(youViews.full(), { debrief: async () => loadDebrief('example') }), months = () => page.all('[data-v="you.story"] h3').map((h) => h.textContent);
+  assert.deepEqual(months(), ['January 2026', 'December 2025', 'November 2025', 'October 2025']);
+  page.click(page.button('Show all months'));
+  assert.deepEqual([months().length, months().at(-1)], [9, 'May 2025']);
+  assert.equal(document.activeElement!.querySelector('h3')?.textContent, 'September 2025');
+  page.click(page.find('[data-press="you.year"]'));
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#year').length;) await settle();
+  assert.equal(document.activeElement!.id, 'year');
+  assert.match(main(page), /^You2025 ?36 flights, 57 hours of air time ?First landings with wayPoint at /);
+  // A line of a year that is one flight opens it, and its way back is that year.
+  const line = page.find('[data-v="year.lines"] [data-press="you.mark"]');
+  line.focus();
+  page.click(line);
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#flight').length;) await settle();
+  assert.equal(page.text('[data-press="fl.back"]'), '2025');
+  page.click(page.find('[data-press="fl.back"]'));
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#year').length;) await settle();
+  assert.equal((document.activeElement as HTMLElement).dataset.press, 'you.mark');
+  page.click(page.find('[data-press="year.back"]'));
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#story').length;) await settle();
+  assert.equal(months().length, 9);
+  page.click(page.find('[data-press="you.mark"]'));
+  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('#flight').length;) await settle();
+  assert.equal(window.location.search, `?p=logbook&tab=Flights&flight=${youViews.full().marks!.longest.flight!.id}`);
+  assert.equal(page.text('[data-press="fl.back"]'), 'You');
+  window.history.replaceState(null, '', '/');
+  end();
+});
+
 test('the newest firsts stand there with the next one, and one press shows all', async () => {
   const { page, end } = await open(youViews.full()), names = () => page.all('[data-v="you.milestones"] b').map((b) => b.textContent);
   assert.equal(names().length, 7);
   assert.equal(names().at(-1), '100 hours');
-  page.click(page.button('Show all 14'));
-  assert.equal(names().length, 15);
+  page.click(page.button('Show all 13'));
+  assert.equal(names().length, 14);
   assert.ok(names().includes('First flight in your logbook'));
   assert.equal(page.all('[data-press="you.firsts"]').length, 0);
   assert.ok(document.activeElement === page.find('[data-v="you.milestones"]'));
   end();
 });
 
-test('a landing that is chosen is said, and Enter opens its debrief', async () => {
-  const { page, end } = await open(youViews.full(), { debrief: async () => loadDebrief('example') }), chart = page.find('[data-press="you.landing"]');
+test('a score that is chosen is said, and Enter opens its debrief', async () => {
+  const { page, end } = await open(youViews.full(), { debrief: async () => loadDebrief('example') }), chart = page.find('[data-press="you.score"]');
   const key = (name: string) => act(() => { chart.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true })); });
   key('ArrowLeft');
-  assert.match(text(page, 'you.rates'), /in your band, G not recorded\./);
+  assert.match(text(page, 'you.scores'), /landing score/);
   key('Enter');
   await settle();
   assert.deepEqual(page.asked, [youViews.full().logbook[1].id]);
@@ -93,7 +122,7 @@ test('risk 3: "Turn on" is sent once, the row goes with the answer, and the focu
   assert.equal(document.activeElement!.textContent, 'Approach speed notes are on again.');
   page.click(turnOn(page)[0]);
   await sent[1].answer({ ...view.coaching, muted: [] });
-  assert.equal(heads(page).includes('muted'), false);
+  assert.equal(text(page, 'you.muted'), 'None.');
   assert.equal(document.activeElement!.textContent, 'Descent timing notes are on again.');
   end();
 });

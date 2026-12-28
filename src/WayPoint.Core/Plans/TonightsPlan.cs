@@ -38,8 +38,8 @@ public static class TonightsPlan
         && id.StartsWith(tag, StringComparison.Ordinal) && id.AsSpan(tag.Length).IndexOfAnyExceptInRange('0', '9') < 0;
 
     /// <param name="start">With the flight's plugins, which say whether it is an airline's.</param>
-    /// <param name="accepted">The request id of an older plan the pilot chose with "Use this plan". On a flight without an airline it
-    /// counts even when it was a cancelled flight's: choosing it again says so.</param>
+    /// <param name="accepted">The request id of an older plan the pilot chose with "Use this plan". It
+    /// counts even when it was a cancelled flight's: choosing it says so.</param>
     /// <param name="tag">On an airline flight: what the tag of its plans begins with. Null when they are not known by one, because the pilot
     /// makes them, they are matched by their values, or the planner keeps no tag.</param>
     /// <param name="unsure">Nothing says how the airline's plans are known: none counts but the one the pilot chose.</param>
@@ -49,7 +49,7 @@ public static class TonightsPlan
         var airline = start.Plugins is { Booked: true };
         if (airline && tag is not null && !IsAirlinePlan(plan, tag)) return new Verdict.NoAirlineTag();
         var chosen = plan.RequestId == accepted;
-        if (!(chosen && !airline) && OfCancelled(plan, airline, cancelled)) return new Verdict.Cancelled();
+        if (!chosen && OfCancelled(plan, airline, cancelled)) return new Verdict.Cancelled();
         if (unsure && !chosen) return new Verdict.Unsure();
         var own = chosen || (!airline && plan.StaticId == staticId);
         if (plan.MadeAt <= start.At && !own) return new Verdict.NotTonights(start.At - plan.MadeAt);
@@ -62,10 +62,10 @@ public static class TonightsPlan
 
     /// <summary>
     /// A plan "Use this plan" may take though it was made before Start: the airline's own on an airline flight, with the flight's
-    /// airports if it has any, under 12 h older than Start, and not one a completed or cancelled flight already used.
+    /// airports if it has any, under 12 h older than Start, and not one a completed flight already used. A cancelled flight's may be taken: its booking can still be open.
     /// </summary>
-    public static bool Acceptable(PlanSummary plan, StartInfo start, IReadOnlySet<string> flown, IReadOnlyList<CancelledFlight> cancelled, string? tag = null) =>
-        (start.Plugins is not { Booked: true } || tag is null || IsAirlinePlan(plan, tag)) && !OfCancelled(plan, start.Plugins is { Booked: true }, cancelled)
+    public static bool Acceptable(PlanSummary plan, StartInfo start, IReadOnlySet<string> flown, string? tag = null) =>
+        (start.Plugins is not { Booked: true } || tag is null || IsAirlinePlan(plan, tag))
         && (start.From == "" || (plan.Origin.Icao == start.From && plan.Destination.Icao == start.To))
         && start.At - plan.MadeAt < OlderThanStart && !flown.Contains(plan.RequestId);
 }

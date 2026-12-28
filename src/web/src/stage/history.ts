@@ -12,7 +12,7 @@ export interface Fact { id: string; label: string; figure: string | null; unit?:
 const month = (date: string) => `${monthWord(date)} ${date.slice(0, 4)}`;
 const factsOf = (first: string, sessions: number, minutes: number, routes: number, since: string | null): Fact[] => [
   { id: 'sessions', label: first, figure: `${sessions}`, unit: first === 'Sessions' ? undefined : sessions === 1 ? 'session' : 'sessions' }, { id: 'hours', label: 'Hours online', figure: hoursText(minutes), unit: 'h' },
-  { id: 'routes', label: 'Flight plans with a route', figure: `${routes}`, unit: 'the last 50' }, since ? { id: 'since', label: 'Since', figure: month(since) } : { id: 'since', label: 'Since', figure: null, sign: told("Not in {network}'s history") },
+  { id: 'routes', label: 'Plans with a route', figure: `${routes}`, unit: 'the last 50' }, since ? { id: 'since', label: 'Since', figure: month(since) } : { id: 'since', label: 'Since', figure: null, sign: told("Not in {network}'s history") },
 ];
 
 export type HistoryPress = { press: 'hist.read' | 'hist.drop' | 'hist.id'; text: string; preview?: undefined } | { press: 'hist.bring'; text: string; preview: string };

@@ -34,7 +34,7 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.match(landing.measure.method, /The part Touchdown goes by the G: full marks up to 1\.5 G, soft and good alike, then evenly down to none at the type's limit\./);
   assert.match(landing.measure.method, /without a G reading is judged by its landing rate .* the score of an older one can have changed once\./);
   assert.match(landing.measure.method, /G no longer counts in Pitch and bank, which are half of that part each\./);
-  assert.equal(why(d, d.landing!, 'aiming'), 'wayPoint has no runway data.');
+  assert.equal(why(d, d.landing!, 'aiming'), 'Not counted for flights before 1.0.16.');
   assert.deepEqual(landing.cond, [{ icon: 'wind', text: 'Wind 250° 10 kt at touchdown' }]);
 
   const flight = scorePanel(d, d.flight!);
@@ -43,9 +43,9 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.equal(why(d, d.flight!, 'airTime'), '35 min, as planned, with 8 kt more tailwind than the plan.');
   assert.equal(why(d, d.flight!, 'fuel'), "wayPoint can't read fuel yet.");
   assert.deepEqual(flight.cond, [{ icon: 'wind', text: 'Tailwind 23 kt, plan 15 kt' }]);
-  assert.equal(flight.measure.method.startsWith('Method: draft 2.'), true);
+  assert.equal(flight.measure.method.startsWith('Method: draft 3.'), true);
   assert.doesNotMatch(flight.measure.method, /Touchdown/);
-  assert.match(landing.measure.method, /not widened, because the crosswind's strength and gusts can't be told/);
+  assert.match(landing.measure.method, /not widened, because gusts can't be told/);
   assert.equal(landing.measure.footer, "Never compared with the airline's points or with other pilots.");
 });
 
@@ -79,6 +79,9 @@ test('values outside a limit are named with it, and what is missing after the re
 test('the touchdown part names the G with its word and the limit, and the rate alone without a G', () => {
   const d = scored();
   const landed = d.figures.touchdown!, part = d.landing!.parts.find((p) => p.id === 'touchdown')!;
+  // A part that lost a little is never shown as a full one, nor one that kept a little as none.
+  assert.deepEqual([25, 24.96, 24.8, 0.04, 0].map((points) => { part.points = points; return scorePanel(d, d.landing!).parts.find((p) => p.name === PART_NAMES.touchdown)!.points; }), ['25', '24.9', '24.8', '0.1', '0']);
+  part.points = 20;
   Object.assign(landed, { g: 1.62, word: 'firm' });
   assert.equal(why(d, d.landing!, 'touchdown'),
     '1.62 G, firm. Up to 1.5 G gets full marks, from 1.75 G there are none, a general limit: wayPoint has no figure for this type.');
@@ -89,6 +92,24 @@ test('the touchdown part names the G with its word and the limit, and the rate a
   assert.equal(why(d, d.landing!, 'touchdown'), "150 ft/min. Anywhere from 100 to 300 ft/min gets full marks. G can't be told.");
   Object.assign(part, { points: null, reason: 'touchdownUnseen', missing: [] });
   assert.equal(why(d, d.landing!, 'touchdown'), "wayPoint didn't see the touchdown.");
+});
+
+test('the two parts for the place say about where it is only about, and their limits are the core\'s', () => {
+  const d = scored(), told = (key: string, value: number) => { d.metrics[key] = { value, unit: 'ft', confidence: 'computed', reason: null }; };
+  for (const id of ['aiming', 'centreline']) Object.assign(d.landing!.parts.find((p) => p.id === id)!, { points: 10, reason: null });
+  told('landing.point', 1400); told('landing.centreline', -20); told('landing.exact', 0);
+  assert.equal(why(d, d.landing!, 'aiming'), 'About 1,400 ft past the threshold. From 1,000 to 2,000 ft gets full marks, with 150 ft of room because the place is worked out.');
+  assert.equal(why(d, d.landing!, 'centreline'), 'About 20 ft left of the centreline. Up to 15 ft gets full marks, with 15 ft of room because the place is worked out.');
+  told('landing.point', -200); told('landing.centreline', 0);
+  assert.match(why(d, d.landing!, 'aiming'), /^About 200 ft before the threshold\./);
+  assert.match(why(d, d.landing!, 'centreline'), /^About on the centreline\./);
+  told('landing.exact', 1); told('landing.centreline', 40);
+  assert.equal(why(d, d.landing!, 'aiming'), '200 ft before the threshold. From 1,000 to 2,000 ft gets full marks.');
+  assert.equal(why(d, d.landing!, 'centreline'), '40 ft right of the centreline. Up to 15 ft gets full marks.');
+  d.limits!.place.aimingFullFrom = 900;
+  const { method } = scorePanel(d, d.landing!).measure;
+  assert.match(method, /from 900 to 2,000 ft past the threshold, then evenly down to none at 500 and 3,500 ft\. The centreline gets full marks up to 15 ft off it, then evenly down to none at 60 ft\./);
+  assert.match(method, /150 ft of room past the threshold and 15 ft beside the centreline\. Both count only for flights from 1\.0\.16 on\./);
 });
 
 test('a gate that fails on something else names it, speed first', () => {

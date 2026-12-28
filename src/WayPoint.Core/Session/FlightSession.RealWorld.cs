@@ -1,3 +1,4 @@
+using WayPoint.Core.Insights;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
@@ -156,7 +157,8 @@ public sealed partial class FlightSession
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
             if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
-            var debrief = FlightDebrief.From(flight, store.LoadTrack(id));
+            var rows = store.LoadTrack(id);
+            var debrief = FlightDebrief.From(flight, rows);
             var f = debrief.Figures;
             var kept = PlanOf(flight, store.LoadPlan(id));
             // The comparison is stored for good, so it waits for the plan.
@@ -164,16 +166,20 @@ public sealed partial class FlightSession
             var plan = kept.Plan;
             static double? Minutes(DateTimeOffset? a, DateTimeOffset? b) => a is { } x && b is { } y && y > x ? (y - x).TotalMinutes : null;
             return (CommandResult.Ok, new FlownFacts(Minutes(f.TakeOffAt, f.LandedAt), f.DistanceNm, Minutes(f.TakeOffAt, debrief.TopOfClimbAt),
-                Minutes(debrief.TopOfDescentAt, f.LandedAt), plan?.OriginRunway, plan?.DestinationRunway));
+                Minutes(debrief.TopOfDescentAt, f.LandedAt), plan?.OriginRunway, plan?.DestinationRunway, RunwayOf(MetricsOf(flight, rows, kept))));
         }
         catch (StoreException) { return (CommandResult.StoreUnavailable, null); }
     }
 
+    private static double? RunwayOf(IReadOnlyList<Metric> metrics) => metrics.FirstOrDefault(m => m.Key == MetricKeys.LandingRunway)?.Value;
+
     /// <summary>The debrief's part on the real flight, from the twin record and the raw rows while they are kept.</summary>
-    private RealDebriefView? RealOf(string id, IReadOnlyList<TrackRow> rows, PlanSummary? plan)
+    private RealDebriefView? RealOf(string id, IReadOnlyList<TrackRow> rows, KeptPlan kept, IReadOnlyList<Metric> metrics)
     {
         var store = _recorder.Store;
         if (store.LoadTwin(id) is not { } twin || (twin.Outcome == "none" && twin.Comparison is null) || twin.Outcome == "cantTell") return null;
+        var plan = kept.Plan;
+        var lines = RealComparison.Shown(twin.Comparison?.Lines ?? [], RunwayOf(metrics), plan?.OriginRunway, plan?.DestinationRunway, kept.Unread);
         // Found is by the source with a key; a route, by the free one.
         var found = twin.Outcome == "found";
         var attribution = AnswerOf(id, twin.Source, RealRows.Flight, RealRows.Route)?.Attribution;
@@ -188,6 +194,6 @@ public sealed partial class FlightSession
         var profile = track is { Length: > 1 }
             ? new RealProfileView(DistanceProfile.Flown(rows), plan is null ? [] : DistanceProfile.Plan(plan), DistanceProfile.Real(track))
             : null;
-        return new(twin.Source, twin.Outcome, twin.Number, twin.Type, twin.Day, summary, offer, twin.Comparison?.Lines ?? [], profile, attribution);
+        return new(twin.Source, twin.Outcome, twin.Number, twin.Type, twin.Day, summary, offer, lines, profile, attribution);
     }
 }

@@ -138,7 +138,7 @@ internal static class Program
             // Before anything of a plugin is asked: the one gate goes by the pilot's switches.
             services.Plugins.SwitchedOn = setup.SwitchedOn;
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins, new(options.DataFolder, log.Write)) { Directory = airports, LocalTimes = new(airports, new WindowsCountryZones(log.Write)), PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
+                () => setup.Settings, log.Write, WayPoint.Core.Tracking.ReportKeeperFile.For(services.Plugins, options.DataFolder, log.Write), source.Clock, services.Plugins, new(options.DataFolder, log.Write)) { Directory = airports, Runways = RunwayDirectory.Shipped(log.Write), LocalTimes = new(airports, new WindowsCountryZones(log.Write)), PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
@@ -191,6 +191,9 @@ internal static class Program
             // A countdown needs a page somebody could stop it on: a window off the screen is none.
             // A phone that is signed in and connected is a screen too, whatever the PC's own screen does.
             worker.ScreenSeen = () => (hub.Watched && pin.AnyUnlocked) || hub.DeviceWatched;
+            var cards = new SimCards(() => hub.Latest.AircraftLoaded, () => !pin.AnyUnlocked, TimeProvider.System);
+            // Made later, with the window: until then there is nobody to send a test.
+            ToastService? toasts = null;
             WebServer.WebParts? parts = null;
             var phoneListener = new PhoneListener(at => WebServer.BuildPhone(parts!, at), log.Write);
             var phone = new PhoneAccess(phoneListener, setup, pin, services.Network, services.Firewall, () => options.Port,
@@ -213,7 +216,7 @@ internal static class Program
                 () => AppRestart.Restart(args, post, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Updates = (updater, () => post(TrayIcon.End)),
+                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Cards = cards, NotifyTest = () => toasts?.TestAsync(), WindowsShows = () => toasts?.Sender.Shows(), Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
                     Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
@@ -259,13 +262,13 @@ internal static class Program
                 // A sign-in done: back to wayPoint, not left behind the window that has closed.
                 services.Sessions.SignedInByPilot += _ => shown.Open();
                 // The Windows notifications, while the window is not in front. A test run only writes them to the log.
-                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), () => splash?.Standing != true && Foreground.IsOurs(), () => !pin.AnyUnlocked, log.Write,
+                toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), () => splash?.Standing != true && Foreground.IsOurs(), () => !pin.AnyUnlocked, log.Write,
                     async (id, round) => await worker.StopClientAsync(id, round),
                     told =>
                     {
                         shown.Open();
                         shown.Tell(System.Text.Json.JsonSerializer.Serialize(told, System.Text.Json.JsonSerializerOptions.Web));
-                    });
+                    }) { SimInFront = Foreground.IsSim, CardPossible = cards.Possible, CardSender = UnseenWindows.Test ? new LoggedCards(log.Write) : cards, TestCards = cards };
                 if (UnseenWindows.Test) toasts.Sender = new LoggedToasts(log.Write);
                 else
                 {

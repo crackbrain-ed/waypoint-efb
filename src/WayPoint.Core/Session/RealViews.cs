@@ -1,3 +1,4 @@
+using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Session;
@@ -25,6 +26,30 @@ public sealed record RealSummaryView(
 public sealed record RealProfileView(
     IReadOnlyList<DistancePoint> Flown, IReadOnlyList<DistancePoint> Plan, IReadOnlyList<DistancePoint> Real);
 
+/// <summary>
+/// The comparison with the real flight as a table: durations and distances only. Its runway line is not in it, a flight's page
+/// tells the runway elsewhere.
+/// </summary>
+/// <param name="Number">Null once cleared, like the type; the rows stand without them.</param>
+/// <param name="Compared">False: this flight was not compared.</param>
+/// <param name="Rows">Yours null: can't tell. The real flight's null: not known.</param>
+/// <param name="Sentences">Kept lines of another form, whole as they stand. They are drawn as text.</param>
+public sealed record RealTableView(string? Number, string? Type, bool Compared, IReadOnlyList<ComparedValues> Rows, IReadOnlyList<string> Sentences)
+{
+    public static RealTableView Of(TwinRecord? twin)
+    {
+        List<ComparedValues> rows = [];
+        List<string> sentences = [];
+        foreach (var line in twin?.Comparison?.Lines ?? [])
+        {
+            if (line is not { Topic: not "runway", Words: { } words }) continue;
+            if (RealComparison.Read(line) is { } row) rows.Add(row);
+            else sentences.Add(words);
+        }
+        return new(twin?.Number, twin?.Type, twin?.Comparison is not null, rows, sentences);
+    }
+}
+
 public sealed record RealDebriefView(
     string Source, string Outcome, string? Number, string? Type, DateOnly? Day, RealSummaryView? Summary, CompareOffer Compare,
-    IReadOnlyList<RealWorld.ComparisonLine> Lines, RealProfileView? Profile, string? Attribution);
+    IReadOnlyList<ComparisonLine> Lines, RealProfileView? Profile, string? Attribution);

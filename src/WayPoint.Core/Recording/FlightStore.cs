@@ -18,6 +18,8 @@ public interface IFlightStore : IDisposable
     StoredFlight? LoadUnfinished();
     /// <summary>Every saved sample of a flight, in seq order.</summary>
     IReadOnlyList<TrackRow> LoadTrack(string id);
+    /// <summary>A part of it: the first rows after this seq, up to so many.</summary>
+    IReadOnlyList<TrackRow> LoadTrack(string id, long after, int count) => LoadTrack(id).Where(r => r.Seq > after).Take(count).ToList();
     /// <summary>One flight with its stages, or null.</summary>
     StoredFlight? Load(string id);
     /// <summary>Completed and incomplete flights, the latest ended first.</summary>
@@ -55,12 +57,25 @@ public interface IFlightStore : IDisposable
     /// <see cref="LoadEarlier"/>. Incomplete ones are not among them, and cancelled ones are not in the file.
     /// </summary>
     IReadOnlyList<EarlierFlight> LoadCompleted(string source);
+    /// <summary>When each flight of a source began that moved and was never recorded to its end, oldest first: at its Start, else at its first sample.</summary>
+    IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => LoadNewest(source, int.MaxValue)
+        .Where(f => f.Status == FlightStatus.Incomplete && (f.Stages.Any(s => s.Segment == 0 && s.Stage is not (null or Stages.FlightStage.Prepare)) || f.State.Flown.Any(m => m.Segment == 0)))
+        .Select(f => f.Start?.At ?? f.StartedAt).Order().ToList();
+    /// <summary>The kept landings of a source's completed flights that have both a runway and a place across it.</summary>
+    IReadOnlyList<LandingOff> LoadLandings(string source) => LoadCompleted(source).Select(f => (f.Id, Metrics: LoadMetrics(f.Id)))
+        .Select(f => (f.Id, End: f.Metrics.FirstOrDefault(m => m.Key == Insights.MetricKeys.LandingRunway), Off: f.Metrics.FirstOrDefault(m => m.Key == Insights.MetricKeys.LandingCentreline)))
+        .Where(f => f.End?.Value is not null && f.Off?.Value is not null).Select(f => new LandingOff(f.Id, f.End!.Value!.Value, f.Off!.Value!.Value, (f.End.Method, f.Off.Method))).ToList();
     /// <summary>The first and last recorded position of the flight's own segment.</summary>
     TrackEnds LoadEnds(string id);
     /// <summary>Goals and mutes, in the order they were written.</summary>
     IReadOnlyList<CoachingRow> LoadCoaching();
     /// <summary>Replaces every row of the kind, in one transaction.</summary>
     void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows);
+    /// <summary>
+    /// When this book began to keep what a version brought (<see cref="FlightStore.Since1016"/>). Written once, by the step or
+    /// with a new book, and never changed. Null in a file that could not take the step.
+    /// </summary>
+    DateTimeOffset? LoadSince(string topic);
     /// <summary>The sessions brought in from elsewhere, oldest first. They are no flights.</summary>
     IReadOnlyList<ImportedSession> LoadImported(string origin);
     /// <summary>
@@ -107,11 +122,17 @@ public interface IFlightStore : IDisposable
 /// <summary>Every flight in one SQLite file. Times are UTC milliseconds.</summary>
 public sealed class FlightStore : IFlightStore
 {
-    private const int Version = 10;
+    private const int Version = 15;
     /// <summary>The newest format this wayPoint reads.</summary>
     public const int NewestVersion = Version;
     /// <summary>The oldest version this wayPoint works with, when the copy before the step to <see cref="Version"/> can't be made.</summary>
     private const int Works = 9;
+    /// <summary>The versions that brought what a file still below them goes without.</summary>
+    private const int WithViews = 10, WithGaps = 11, WithServices = 12, WithAtc = 13, WithPlace = 14, WithSimTime = 15;
+    /// <summary>The topic of the row that says from when each time away and each loss of contact was kept.</summary>
+    public const string Since1016 = "1.0.16";
+    /// <summary>The kind of the rows in coaching that say from when something was kept: no goal and no mute.</summary>
+    private const string Since = "since";
 
     private static readonly string Schema = """
         CREATE TABLE flights (
@@ -128,7 +149,7 @@ public sealed class FlightStore : IFlightStore
             on_ground INTEGER, engines_running_mask INTEGER NOT NULL, engines_known_mask INTEGER NOT NULL,
             touchdown_velocity_fps REAL, touchdown_pitch_deg REAL, touchdown_bank_deg REAL,
             peak_g REAL, flaps_index INTEGER, gear_down INTEGER, sim_rate REAL, slew INTEGER, nav_cdi REAL, nav_gsi REAL,
-            nav_has_gs INTEGER,
+            nav_has_gs INTEGER, touchdown_latitude REAL, touchdown_longitude REAL, sim_time INTEGER, altimeter_hpa REAL,
             PRIMARY KEY (flight_id, seq));
         CREATE TABLE stage_changes (
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, stage TEXT, at INTEGER,
@@ -138,7 +159,7 @@ public sealed class FlightStore : IFlightStore
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, at INTEGER NOT NULL,
             kind TEXT NOT NULL, detail TEXT, segment INTEGER NOT NULL,
             PRIMARY KEY (flight_id, seq));
-        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\n" + MarkClean + "\nPRAGMA user_version = 10;";
+        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\n" + GapsTable + "\n" + ServicesTable + "\n" + AtcTable + "\n" + MarkClean + "\n" + Reached(Version);
 
     /// <summary>
     /// Stands in the file's header once nothing dropped can be in its free space: from the start in a new file, after
@@ -200,6 +221,31 @@ public sealed class FlightStore : IFlightStore
         CREATE TABLE briefings (flight_id TEXT PRIMARY KEY REFERENCES flights(id), body TEXT NOT NULL);
         """;
 
+    /// <summary>Each time away and each loss of contact, and from when on they are kept.</summary>
+    private const string GapsTable = $"""
+        CREATE TABLE gaps (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, kind TEXT NOT NULL,
+            from_at INTEGER NOT NULL, to_at INTEGER, stage TEXT, segment INTEGER NOT NULL,
+            PRIMARY KEY (flight_id, seq));
+        INSERT INTO coaching VALUES ('{Since}', '{Since1016}', CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER), NULL, NULL, NULL);
+        """;
+
+    /// <summary>When the services at the stand and the pushback ran, a row for each run, by the source that said so. A phase names no service.</summary>
+    private const string ServicesTable = """
+        CREATE TABLE service_times (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, source TEXT NOT NULL, service TEXT,
+            run INTEGER NOT NULL, from_at INTEGER, to_at INTEGER, phase TEXT, final INTEGER NOT NULL,
+            PRIMARY KEY (flight_id, source, service, run));
+        """;
+
+    /// <summary>The ATC online where the aircraft was: positions, never who sat there.</summary>
+    private const string AtcTable = """
+        CREATE TABLE atc_spans (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, kind TEXT NOT NULL, callsign TEXT, name TEXT,
+            at_airport INTEGER NOT NULL, from_at INTEGER NOT NULL, to_at INTEGER,
+            PRIMARY KEY (flight_id, seq));
+        """;
+
     private const string CancelledTable = """
         CREATE TABLE cancelled_flights (
             cancelled_at INTEGER NOT NULL, static_id TEXT NOT NULL, airline INTEGER NOT NULL, request_ids TEXT NOT NULL);
@@ -220,7 +266,6 @@ public sealed class FlightStore : IFlightStore
         ALTER TABLE track_samples ADD COLUMN touchdown_velocity_fps REAL;
         ALTER TABLE track_samples ADD COLUMN touchdown_pitch_deg REAL;
         ALTER TABLE track_samples ADD COLUMN touchdown_bank_deg REAL;
-        PRAGMA user_version = 2;
         """;
 
     private const string FromVersion5 = """
@@ -234,16 +279,44 @@ public sealed class FlightStore : IFlightStore
         ALTER TABLE track_samples ADD COLUMN nav_has_gs INTEGER;
         """;
 
-    /// <summary>One step per version, from 1 up.</summary>
-    private static readonly string[] Migrations = [FromVersion1, PlansTable + "\nPRAGMA user_version = 3;", NetworkTables + "\nPRAGMA user_version = 4;", CancelledTable + "\nPRAGMA user_version = 5;", FromVersion5 + "\n" + MetricsTable + "\nPRAGMA user_version = 6;", CoachingTable + "\nPRAGMA user_version = 7;", ImportedTable + "\nPRAGMA user_version = 8;", RealWorldTables + "\nPRAGMA user_version = 9;", ViewTables + "\nPRAGMA user_version = 10;"];
+    private const string FromVersion13 = """
+        ALTER TABLE track_samples ADD COLUMN touchdown_latitude REAL;
+        ALTER TABLE track_samples ADD COLUMN touchdown_longitude REAL;
+        """;
+
+    private const string FromVersion14 = """
+        ALTER TABLE track_samples ADD COLUMN sim_time INTEGER;
+        ALTER TABLE track_samples ADD COLUMN altimeter_hpa REAL;
+        """;
+
+    /// <summary>One step per version: the first leads to version 2, the last to <see cref="Version"/>. A new one goes below the others.</summary>
+    private static readonly string[] Migrations =
+    [
+        FromVersion1,
+        PlansTable,
+        NetworkTables,
+        CancelledTable,
+        FromVersion5 + "\n" + MetricsTable,
+        CoachingTable,
+        ImportedTable,
+        RealWorldTables,
+        ViewTables,
+        GapsTable,
+        ServicesTable,
+        AtcTable,
+        FromVersion13,
+        FromVersion14,
+    ];
+
+    private static string Reached(int version) => $"PRAGMA user_version = {version};";
 
     // plans and the network's three tables are not among these: they have no segment, and stay with their flight.
     private static readonly string[] ChildTables = ["track_samples", "stage_changes", "events"];
 
     private readonly SqliteConnection _db;
 
-    /// <summary>The file has the tables of version 10.</summary>
-    private bool _keepsViews;
+    /// <summary>The version the open file is at: <see cref="Version"/>, or one from <see cref="Works"/> up when it could not take the last steps.</summary>
+    private int _at;
 
     private readonly RealAnswerRules _rules;
 
@@ -301,9 +374,9 @@ public sealed class FlightStore : IFlightStore
                     store.InTransaction(tx =>
                     {
                         if (version == 0) store.Run(Schema, tx);
-                        else foreach (var step in Migrations[(version - 1)..(to - 1)]) store.Run(step, tx);
+                        else for (var v = version; v < to; v++) store.Run(Migrations[v - 1] + "\n" + Reached(v + 1), tx);
                     });
-                store._keepsViews = to == Version;
+                store._at = Math.Max(version, to);
             }
             if (version is 0 or Version) BringTo(Version);
             else if (copyFirst && !store.Copied(CopyOf(path, version), log))
@@ -317,7 +390,7 @@ public sealed class FlightStore : IFlightStore
                 // The transaction left the file as it was; a locked one throws, and is tried again.
                 catch (SqliteException e) when (e.SqliteErrorCode is not (5 or 6))
                 {
-                    log?.Invoke($"The flight file could not be brought up to date, so it stays without the approach view: {e.Message}");
+                    log?.Invoke($"The flight file could not be brought up to date, so it stays without what this wayPoint adds: {e.Message}");
                     BringTo(Works);
                 }
             return store;
@@ -354,7 +427,7 @@ public sealed class FlightStore : IFlightStore
         // 5 = busy, 6 = locked.
         catch (Exception e) when (e is IOException or UnauthorizedAccessException || e is SqliteException { SqliteErrorCode: not (5 or 6) })
         {
-            log?.Invoke($"The flight file could not be copied, so it stays as it is, without the approach view: {e.Message}");
+            log?.Invoke($"The flight file could not be copied, so it stays as it is, without what the newer version keeps: {e.Message}");
             return false;
         }
     }
@@ -419,25 +492,35 @@ public sealed class FlightStore : IFlightStore
         }
     });
 
-    public IReadOnlyList<TrackRow> LoadTrack(string id) => Guard(() =>
+    public IReadOnlyList<TrackRow> LoadTrack(string id) => LoadTrack(id, long.MinValue, -1);
+
+    public IReadOnlyList<TrackRow> LoadTrack(string id, long after, int count) => Guard(() =>
     {
-        try { return ReadTrack(id); }
+        try { return ReadTrack(id, after, count); }
         catch (Exception e) when (e is ArgumentException or InvalidCastException or InvalidOperationException or OverflowException)
         {
             throw new StoreException("store-unreadable", e.Message, e);
         }
     });
 
-    private List<TrackRow> ReadTrack(string id)
+    /// <param name="count">-1 for all of them.</param>
+    private List<TrackRow> ReadTrack(string id, long after = long.MinValue, int count = -1)
     {
         List<TrackRow> rows = [];
-        using var command = Command("SELECT * FROM track_samples WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
-        using var row = command.ExecuteReader();
-        while (row.Read())
+        using var command = Command("SELECT * FROM track_samples WHERE flight_id = $id AND seq > $after ORDER BY seq LIMIT $count", null,
+            ("$id", id), ("$after", after), ("$count", count));
+        using var reader = command.ExecuteReader();
+        // Thousands of rows of thirty columns: a column's place is looked up once, and each row is fetched once.
+        Dictionary<string, int> places = [];
+        for (var i = 0; i < reader.FieldCount; i++) places[reader.GetName(i)] = i;
+        var values = new object[reader.FieldCount];
+        object Value(string c) => places.TryGetValue(c, out var at) ? values[at] : reader[c];
+        while (reader.Read())
         {
-            double? Number(string c) => row[c] is DBNull ? null : (double)row[c];
-            bool? Flag(string c) => row[c] is DBNull ? null : (long)row[c] != 0;
-            var (running, known) = ((long)row["engines_running_mask"], (long)row["engines_known_mask"]);
+            reader.GetValues(values);
+            double? Number(string c) => Value(c) is DBNull ? null : (double)Value(c);
+            bool? Flag(string c) => Value(c) is DBNull ? null : (long)Value(c) != 0;
+            var (running, known) = ((long)Value("engines_running_mask"), (long)Value("engines_known_mask"));
             var sample = new SimSample
             {
                 Latitude = Number("latitude"), Longitude = Number("longitude"), AltitudeFt = Number("altitude_ft"),
@@ -445,17 +528,20 @@ public sealed class FlightStore : IFlightStore
                 IndicatedSpeedKt = Number("indicated_speed_kt"), GroundSpeedKt = Number("ground_speed_kt"),
                 VerticalSpeedFpm = Number("vertical_speed_fpm"), HeadingMagneticDeg = Number("heading_magnetic_deg"),
                 WindFromDeg = Number("wind_from_deg"), WindSpeedKt = Number("wind_speed_kt"), FuelKg = Number("fuel_kg"),
-                OnGround = row["on_ground"] is DBNull ? null : (long)row["on_ground"] != 0,
+                OnGround = Value("on_ground") is DBNull ? null : (long)Value("on_ground") != 0,
                 TouchdownVelocityFps = Number("touchdown_velocity_fps"), TouchdownPitchDeg = Number("touchdown_pitch_deg"),
                 TouchdownBankDeg = Number("touchdown_bank_deg"),
-                PeakG = Number("peak_g"), FlapsIndex = row["flaps_index"] is DBNull ? null : (int)(long)row["flaps_index"],
+                TouchdownLatitude = _at < WithPlace ? null : Number("touchdown_latitude"), TouchdownLongitude = _at < WithPlace ? null : Number("touchdown_longitude"),
+                SimTimeUtc = _at < WithSimTime || Value("sim_time") is DBNull ? null : DateTimeOffset.FromUnixTimeMilliseconds((long)Value("sim_time")),
+                AltimeterHpa = _at < WithSimTime ? null : Number("altimeter_hpa"),
+                PeakG = Number("peak_g"), FlapsIndex = Value("flaps_index") is DBNull ? null : (int)(long)Value("flaps_index"),
                 GearDown = Flag("gear_down"), SimRate = Number("sim_rate"), Slew = Flag("slew"),
                 LocaliserNeedle = Number("nav_cdi"), GlideSlopeNeedle = Number("nav_gsi"), HasGlideSlope = Flag("nav_has_gs"),
                 EnginesRunning = Enumerable.Range(0, 4)
                     .Select(i => (known & (1 << i)) == 0 ? (bool?)null : (running & (1 << i)) != 0).ToArray(),
             };
-            rows.Add(new((long)row["seq"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
-                (long)row["paused"] != 0, (int)(long)row["segment"], sample));
+            rows.Add(new((long)Value("seq"), DateTimeOffset.FromUnixTimeMilliseconds((long)Value("at")),
+                (long)Value("paused") != 0, (int)(long)Value("segment"), sample));
         }
         return rows;
     }
@@ -463,13 +549,21 @@ public sealed class FlightStore : IFlightStore
     private List<StoredFlight> ReadFlights(string where, params (string, object?)[] parameters)
     {
         List<StoredFlight> flights = [];
-        using (var command = Command("SELECT * FROM flights " + where, null, parameters))
+        List<string> withGaps = [], withServices = [], withAtc = [];
+        // Many flights have no gaps, no services and no ATC, so asking each for them would only cost time.
+        var has = _at < WithGaps ? "0" : "EXISTS (SELECT 1 FROM gaps WHERE flight_id = flights.id)";
+        var served = _at < WithServices ? "0" : "EXISTS (SELECT 1 FROM service_times WHERE flight_id = flights.id)";
+        var guided = _at < WithAtc ? "0" : "EXISTS (SELECT 1 FROM atc_spans WHERE flight_id = flights.id)";
+        using (var command = Command($"SELECT *, {has} AS has_gaps, {served} AS has_services, {guided} AS has_atc FROM flights {where}", null, parameters))
         using (var row = command.ExecuteReader())
         {
             while (row.Read())
             {
                 DateTimeOffset? Time(string c) => row[c] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
                 var state = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!;
+                if ((long)row["has_gaps"] != 0) withGaps.Add((string)row["id"]);
+                if ((long)row["has_services"] != 0) withServices.Add((string)row["id"]);
+                if ((long)row["has_atc"] != 0) withAtc.Add((string)row["id"]);
                 flights.Add(new StoredFlight
                 {
                     Id = (string)row["id"],
@@ -490,6 +584,9 @@ public sealed class FlightStore : IFlightStore
             }
         }
         foreach (var flight in flights) ReadRows(flight);
+        if (withGaps.Count > 0) ReadGaps(flights, withGaps);
+        if (withServices.Count > 0) ReadServices(flights, withServices);
+        if (withAtc.Count > 0) ReadAtc(flights, withAtc);
         return flights;
     }
 
@@ -516,6 +613,99 @@ public sealed class FlightStore : IFlightStore
         flight.NextEventSeq = Next("events");
     }
 
+    /// <summary>In one question for all of <paramref name="ids"/>. A damaged row is left out: it never costs the flight.</summary>
+    private void ReadGaps(IReadOnlyList<StoredFlight> flights, IReadOnlyList<string> ids)
+    {
+        var gaps = ids.ToDictionary(id => id, _ => new List<GapRow>());
+        using var command = Command("SELECT * FROM gaps WHERE flight_id IN (SELECT value FROM json_each($ids)) ORDER BY flight_id, seq", null,
+            ("$ids", JsonSerializer.Serialize(ids)));
+        using var row = command.ExecuteReader();
+        while (row.Read())
+            if (OldNames.Read<GapKind>(row["kind"] as string) is { } kind && row["from_at"] is long from && row["segment"] is long segment)
+                gaps[(string)row["flight_id"]].Add(new(kind, DateTimeOffset.FromUnixTimeMilliseconds(from),
+                    row["to_at"] is long to ? DateTimeOffset.FromUnixTimeMilliseconds(to) : null, OldNames.Read<FlightStage>(row["stage"] as string), (int)segment));
+        foreach (var flight in flights)
+            if (gaps.TryGetValue(flight.Id, out var own)) flight.Gaps = own;
+    }
+
+    private void WriteGaps(string id, IReadOnlyList<GapRow> gaps, SqliteTransaction tx)
+    {
+        if (_at < WithGaps) return;
+        Run("DELETE FROM gaps WHERE flight_id = $id", tx, ("$id", id));
+        for (var i = 0; i < gaps.Count; i++)
+            Insert(tx, "gaps", id, i, Text(gaps[i].Kind), Ms(gaps[i].From), Ms(gaps[i].To), Text(gaps[i].Stage), gaps[i].Segment);
+    }
+
+    /// <summary>In one question, as <see cref="ReadGaps"/>. A damaged row is left out here too.</summary>
+    private void ReadServices(IReadOnlyList<StoredFlight> flights, IReadOnlyList<string> ids)
+    {
+        var services = ids.ToDictionary(id => id, _ => new List<ServiceRow>());
+        using var command = Command("SELECT * FROM service_times WHERE flight_id IN (SELECT value FROM json_each($ids)) ORDER BY flight_id, seq", null,
+            ("$ids", JsonSerializer.Serialize(ids)));
+        using var row = command.ExecuteReader();
+        DateTimeOffset? Time(string column) => row[column] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+        while (row.Read())
+        {
+            var (service, phase) = (OldNames.Read<StandService>(row["service"] as string), row["phase"] as string);
+            if (OldNames.Read<ServiceSource>(row["source"] as string) is { } source && (source == ServiceSource.Handling ? service is not null : phase is not null))
+                services[(string)row["flight_id"]].Add(new(source, service, Time("from_at"), Time("to_at"), phase)
+                    { Run = row["run"] is long run ? (int)run : 1, Final = row["final"] is not 0L });
+        }
+        foreach (var flight in flights)
+            if (services.TryGetValue(flight.Id, out var own)) flight.Services = own;
+    }
+
+    private void WriteServices(string id, IReadOnlyList<ServiceRow> services, SqliteTransaction tx)
+    {
+        if (_at < WithServices) return;
+        Run("DELETE FROM service_times WHERE flight_id = $id", tx, ("$id", id));
+        for (var i = 0; i < services.Count; i++)
+            Insert(tx, "service_times", id, i, Text(services[i].Source), Text(services[i].Service), services[i].Run, Ms(services[i].From), Ms(services[i].To), services[i].Phase, services[i].Final);
+    }
+
+    /// <summary>In one question, as <see cref="ReadGaps"/>. A damaged row is left out here too.</summary>
+    private void ReadAtc(IReadOnlyList<StoredFlight> flights, IReadOnlyList<string> ids)
+    {
+        var spans = ids.ToDictionary(id => id, _ => new List<AtcSpanRow>());
+        using var command = Command("SELECT * FROM atc_spans WHERE flight_id IN (SELECT value FROM json_each($ids)) ORDER BY flight_id, seq", null,
+            ("$ids", JsonSerializer.Serialize(ids)));
+        using var row = command.ExecuteReader();
+        while (row.Read())
+        {
+            var callsign = row["callsign"] as string;
+            if (OldNames.Read<AtcKind>(row["kind"] as string) is { } kind && row["from_at"] is long from
+                && (kind is AtcKind.NoneSeen or AtcKind.Unknown) == (callsign is null))
+                spans[(string)row["flight_id"]].Add(new(kind, callsign, row["name"] as string, row["at_airport"] is not 0L,
+                    DateTimeOffset.FromUnixTimeMilliseconds(from), row["to_at"] is long to ? DateTimeOffset.FromUnixTimeMilliseconds(to) : null));
+        }
+        foreach (var flight in flights)
+            if (spans.TryGetValue(flight.Id, out var own)) flight.Atc = own;
+    }
+
+    private void WriteAtc(string id, IReadOnlyList<AtcSpanRow> spans, SqliteTransaction tx)
+    {
+        if (_at < WithAtc) return;
+        Run("DELETE FROM atc_spans WHERE flight_id = $id", tx, ("$id", id));
+        for (var i = 0; i < spans.Count; i++)
+            Insert(tx, "atc_spans", id, i, Text(spans[i].Kind), spans[i].Callsign, spans[i].Name, spans[i].AtAirport, Ms(spans[i].From), Ms(spans[i].To));
+    }
+
+    /// <summary>Nothing of a flight that is over stays open: it ends at the last sample. What began only then is none.</summary>
+    private void EndGaps(StoredFlight flight, SqliteTransaction tx)
+    {
+        if (flight.Status is FlightStatus.Completed or FlightStatus.Incomplete) EndGaps(flight.Id, tx);
+    }
+
+    private void EndGaps(string id, SqliteTransaction tx)
+    {
+        if (_at < WithGaps) return;
+        Run("""
+            UPDATE gaps SET to_at = coalesce((SELECT at FROM track_samples WHERE flight_id = $id AND segment = 0 ORDER BY seq DESC LIMIT 1), from_at)
+            WHERE flight_id = $id AND to_at IS NULL
+            """, tx, ("$id", id));
+        Run("DELETE FROM gaps WHERE flight_id = $id AND to_at <= from_at", tx, ("$id", id));
+    }
+
     public void Save(FlightBatch batch) => Guard(() => InTransaction(tx =>
     {
         var id = batch.Flight.Id;
@@ -531,11 +721,13 @@ public sealed class FlightStore : IFlightStore
                 known |= 1 << i;
                 if (on) running |= 1 << i;
             }
-            Insert(tx, "track_samples", id, r.Seq, Ms(r.At), r.Paused, r.Segment, s.Latitude, s.Longitude, s.AltitudeFt,
+            object?[] place = _at < WithPlace ? [] : [s.TouchdownLatitude, s.TouchdownLongitude];
+            object?[] dated = _at < WithSimTime ? [] : [s.SimTimeUtc is { } sim ? Ms(sim) : null, s.AltimeterHpa];
+            Insert(tx, "track_samples", [id, r.Seq, Ms(r.At), r.Paused, r.Segment, s.Latitude, s.Longitude, s.AltitudeFt,
                 s.PressureAltitudeFt, s.HeightAboveGroundFt, s.IndicatedSpeedKt, s.GroundSpeedKt, s.VerticalSpeedFpm,
                 s.HeadingMagneticDeg, s.WindFromDeg, s.WindSpeedKt, s.FuelKg, s.OnGround, running, known,
                 s.TouchdownVelocityFps, s.TouchdownPitchDeg, s.TouchdownBankDeg, s.PeakG, s.FlapsIndex, s.GearDown, s.SimRate,
-                s.Slew, s.LocaliserNeedle, s.GlideSlopeNeedle, s.HasGlideSlope);
+                s.Slew, s.LocaliserNeedle, s.GlideSlopeNeedle, s.HasGlideSlope, .. place, .. dated]);
         }
         foreach (var r in batch.Stages)
             Insert(tx, "stage_changes", id, r.Seq, Text(r.Stage), Ms(r.At), Text(r.Basis), Ms(r.NoticedAt), r.Segment);
@@ -543,6 +735,10 @@ public sealed class FlightStore : IFlightStore
             Insert(tx, "events", id, r.Seq, Ms(r.At), Text(r.Kind), r.Detail, r.Segment);
         if (batch.Plan is { } plan) WritePlan(id, plan, tx);
         if (batch.Network is { } network) WriteNetwork(id, network, tx);
+        if (batch.Gaps is { } gaps) WriteGaps(id, gaps, tx);
+        if (batch.Services is { } services) WriteServices(id, services, tx);
+        if (batch.Atc is { } atc) WriteAtc(id, atc, tx);
+        EndGaps(batch.Flight, tx);
     }));
 
     private void WriteNetwork(string id, NetworkRows rows, SqliteTransaction tx)
@@ -695,6 +891,37 @@ public sealed class FlightStore : IFlightStore
         return flights;
     }
 
+    // CASE, as above: one broken document would lose the list.
+    public IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => Flights<IReadOnlyList<DateTimeOffset>>(() =>
+    {
+        List<DateTimeOffset> began = [];
+        using var command = Command("""
+            SELECT COALESCE(f.start_pressed_at, f.started_at) FROM flights f
+            WHERE f.status = 'incomplete' AND f.source = $source
+              AND (EXISTS (SELECT 1 FROM stage_changes s WHERE s.flight_id = f.id AND s.segment = 0 AND s.stage IS NOT NULL AND s.stage <> 'prepare')
+                OR EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(f.detector_state) THEN f.detector_state ELSE '{}' END, '$.Flown') m
+                    WHERE json_extract(m.value, '$.Segment') = 0))
+            ORDER BY 1
+            """, null, ("$source", source));
+        using var row = command.ExecuteReader();
+        while (row.Read()) began.Add(DateTimeOffset.FromUnixTimeMilliseconds((long)row[0]));
+        return began;
+    });
+
+    public IReadOnlyList<LandingOff> LoadLandings(string source) => Flights<IReadOnlyList<LandingOff>>(() =>
+    {
+        List<LandingOff> landings = [];
+        using var command = Command("""
+            SELECT f.id, r.value, c.value, r.method, c.method FROM flights f
+            JOIN metrics r ON r.flight_id = f.id AND r.key = $end AND r.value IS NOT NULL
+            JOIN metrics c ON c.flight_id = f.id AND c.key = $off AND c.value IS NOT NULL
+            WHERE f.status = 'completed' AND f.source = $source
+            """, null, ("$source", source), ("$end", Insights.MetricKeys.LandingRunway), ("$off", Insights.MetricKeys.LandingCentreline));
+        using var row = command.ExecuteReader();
+        while (row.Read()) landings.Add(new((string)row[0], (double)row[1], (double)row[2], ((string)row[3], (string)row[4])));
+        return landings;
+    });
+
     public TrackEnds LoadEnds(string id) => Flights(() =>
     {
         TrackPlace? End(string order)
@@ -713,7 +940,7 @@ public sealed class FlightStore : IFlightStore
     public IReadOnlyList<CoachingRow> LoadCoaching() => Flights<IReadOnlyList<CoachingRow>>(() =>
     {
         List<CoachingRow> rows = [];
-        using var command = Command("SELECT * FROM coaching ORDER BY rowid", null);
+        using var command = Command($"SELECT * FROM coaching WHERE kind <> '{Since}' ORDER BY rowid", null);
         using var row = command.ExecuteReader();
         while (row.Read())
             rows.Add(new((string)row["kind"], (string)row["topic"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
@@ -722,8 +949,13 @@ public sealed class FlightStore : IFlightStore
         return rows;
     });
 
+    public DateTimeOffset? LoadSince(string topic) => Flights(() =>
+        Scalar($"SELECT at FROM coaching WHERE kind = '{Since}' AND topic = $topic", ("$topic", topic)) is long ms
+            ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : (DateTimeOffset?)null);
+
     public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => Guard(() => InTransaction(tx =>
     {
+        if (kind == Since) throw new ArgumentException("The moment is written once.", nameof(kind));
         Run("DELETE FROM coaching WHERE kind = $kind", tx, ("$kind", kind));
         foreach (var r in rows)
             Insert(tx, "coaching", kind, r.Topic, Ms(r.At), Ms(r.Until), r.BandFrom, r.BandTo);
@@ -786,6 +1018,8 @@ public sealed class FlightStore : IFlightStore
         Upsert(batch.Flight, tx);
         foreach (var table in ChildTables) Run($"UPDATE {table} SET segment = 0 WHERE flight_id = $id", tx, ("$id", id));
         foreach (var r in batch.Events) Insert(tx, "events", id, r.Seq, Ms(r.At), Text(r.Kind), r.Detail, r.Segment);
+        WriteGaps(id, batch.Flight.Gaps, tx);
+        EndGaps(batch.Flight, tx);
     }));
 
     public void EndAsIncomplete(string id, IReadOnlyList<SplitFlight> kept) => Guard(() => InTransaction(tx =>
@@ -793,6 +1027,8 @@ public sealed class FlightStore : IFlightStore
         Run("UPDATE flights SET status = 'incomplete', ended_at = interrupted_at, resume_requested_at = NULL WHERE id = $id", tx, ("$id", id));
         MoveOut(id, kept, tx);
         foreach (var table in ChildTables) Run($"DELETE FROM {table} WHERE flight_id = $id AND segment > 0", tx, ("$id", id));
+        if (_at >= WithGaps) Run("DELETE FROM gaps WHERE flight_id = $id AND segment > 0", tx, ("$id", id));
+        EndGaps(id, tx);
     }));
 
     /// <summary>Makes each segment a flight of its own.</summary>
@@ -804,6 +1040,8 @@ public sealed class FlightStore : IFlightStore
             foreach (var table in ChildTables)
                 Run($"UPDATE {table} SET flight_id = $new, segment = 0 WHERE flight_id = $id AND segment = $segment",
                     tx, ("$new", split.Flight.Id), ("$id", id), ("$segment", split.Segment));
+            WriteGaps(split.Flight.Id, split.Flight.Gaps, tx);
+            EndGaps(split.Flight, tx);
         }
     }
 
@@ -838,7 +1076,7 @@ public sealed class FlightStore : IFlightStore
         // Not in DeleteRows: a Replace save runs that, and the real-world rows must outlive it.
         Run("DELETE FROM real_world WHERE flight_id = $id", tx, ("$id", id));
         Run("DELETE FROM real_twins WHERE flight_id = $id", tx, ("$id", id));
-        if (_keepsViews)
+        if (_at >= WithViews)
         {
             Run("DELETE FROM approaches WHERE flight_id = $id", tx, ("$id", id));
             Run("DELETE FROM briefings WHERE flight_id = $id", tx, ("$id", id));
@@ -850,6 +1088,9 @@ public sealed class FlightStore : IFlightStore
     {
         foreach (var table in ChildTables.Concat(["plans", "external_records", "checks", "asks", "metrics"]))
             Run($"DELETE FROM {table} WHERE flight_id = $id", tx, ("$id", id));
+        if (_at >= WithGaps) Run("DELETE FROM gaps WHERE flight_id = $id", tx, ("$id", id));
+        if (_at >= WithServices) Run("DELETE FROM service_times WHERE flight_id = $id", tx, ("$id", id));
+        if (_at >= WithAtc) Run("DELETE FROM atc_spans WHERE flight_id = $id", tx, ("$id", id));
     }
 
     private static readonly TimeSpan CallsKept = TimeSpan.FromDays(400);
@@ -930,7 +1171,7 @@ public sealed class FlightStore : IFlightStore
     public void SaveBriefing(string flightId, BriefingRecord briefing) => SaveView("briefings", flightId, briefing);
 
     /// <summary>A damaged row reads as none: the approach is worked out again, and the summary leaves its lines out.</summary>
-    private T? LoadView<T>(string table, string flightId) where T : class => _keepsViews ? Flights(() =>
+    private T? LoadView<T>(string table, string flightId) where T : class => _at >= WithViews ? Flights(() =>
     {
         if (Scalar($"SELECT body FROM {table} WHERE flight_id = $f", ("$f", flightId)) is not string body) return null;
         try { return JsonSerializer.Deserialize<T>(body); }
@@ -939,7 +1180,7 @@ public sealed class FlightStore : IFlightStore
 
     private void SaveView<T>(string table, string flightId, T view)
     {
-        if (!_keepsViews) return;
+        if (_at < WithViews) return;
         Guard(() => Run($"INSERT INTO {table} VALUES ($f,$b) ON CONFLICT(flight_id) DO UPDATE SET body=$b", null,
             ("$f", flightId), ("$b", JsonSerializer.Serialize(view))));
     }

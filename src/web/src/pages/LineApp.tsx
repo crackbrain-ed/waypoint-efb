@@ -2,12 +2,16 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { DebriefContext } from '../debriefPage.ts';
 import { FormFlowContext } from '../flowView.ts';
+import { screenStage } from '../flightScreen.ts';
 import type { OwnPage, PageId } from '../page.ts';
 import { LONGEST } from '../startPicture.ts';
 import { flightOf, ownEnded } from '../stage/debrief/flight.ts';
+import { CANT_SHOW } from '../stage/sentence.ts';
 import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
 import { useStep } from '../ui/lib/moves.ts';
+import { Toast } from '../ui/overlay/Toast.tsx';
+import { Banner } from '../ui/shell/Banner.tsx';
 import { inStep, LADDER, ladder, lineClock } from '../ui/line/lineClock.ts';
 import { Ground } from '../ui/shell/AppShell.tsx';
 import { NavRail } from '../ui/shell/NavRail.tsx';
@@ -23,6 +27,7 @@ import { NoPage } from './around/NoPage.tsx';
 import { Behind, type Pictures } from './Behind.tsx';
 import { Head, HeadLines, HeadMore, Lost, Sim, Waits } from './Frame.tsx';
 import { PageSky } from './PageSky.tsx';
+import { Safe } from './Safe.tsx';
 import { around, entryFor, placeFor, places, type Over, type PageEntry, type PageProps, type Part, type PlaceId, type Told } from './registry.ts';
 
 type Load = Part<never>['load'];
@@ -75,7 +80,16 @@ export interface LineAppProps {
   onPage?: () => void;
 }
 
-export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, onPage }: LineAppProps) {
+/** Stands where a part fell, and tells the page so: what is read out stood there empty before. */
+function Fallen({ tell, children }: { tell: (there: boolean) => void; children?: ReactNode }) {
+  useEffect(() => { tell(true); return () => tell(false); }, [tell]);
+  return children;
+}
+
+/** Without the places where the fault is in what stands around a page. */
+export const LineApp = (props: LineAppProps) => <Safe part="frame" on={props.page} instead={<NoPage why="fault" place={placeOf(props.lock)} nav={null} head={null} />}><Framed {...props} /></Safe>;
+
+function Framed({ told, lost, lock, page: at, fromLogbook, go, actions, still: asked, last, over, pictures, setupVersion, onPage }: LineAppProps) {
   // The debrief of the flight that has just ended, opened by wayPoint after a restart or from a notification, is the one on Fly: with its report and the ways on.
   const opened = useContext(DebriefContext)?.id, page: PageId = at === 'debrief' && !fromLogbook && told && opened && ownEnded(told) === opened ? 'flight' : at;
   const entry = page === 'flight' && told && interrupted(told) ? resume : entryFor(page), still = asked || __TABLET__ || windowsStill(), step = useStep(), moves = still ? 'still' : mark(step);
@@ -104,6 +118,8 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
     shown.current = page;
   }, [page, actions]);
 
+  // What lies over a page has no place in it: that it fell is said over the page as well.
+  const [noneOver, setNoneOver] = useState(false), [noLines, setNoLines] = useState(false);
   const [ending, onEnding] = useState<Ending | null>(null);
   const front = useFront(told), [formFlow, setFormFlow] = useState<ScenarioId | null>(null);
   const more = useMoreEntry({ front, onBring: (ask) => { front.bring(ask); go(null); }, told: page === 'firstRun' ? null : told, lost, place: placeOf(lock), pinSet: !!lock?.pinSet, actions, onFlows: () => go('flows'), onEnding, setupVersion });
@@ -114,12 +130,15 @@ export function LineApp({ told, lost, lock, page: at, fromLogbook, go, actions, 
   const waits = <Waits nav={nav} head={told && <><SettingsLine told={told} lost={lost} place={placeOf(lock)} page={page} /><Head told={told} lost={lost} /></>} sim={told && <Sim told={told} />} />;
   if (!told) return lost ? <NoAnswer place={placeOf(lock)} /> : waits;
   const common = { told, lost, place: placeOf(lock), actions, still };
-  const without = (why: 'failed' | 'late') => <NoPage why={why} place={common.place} nav={nav} head={<Head told={told} lost={lost} />} />;
+  const without = (why: 'failed' | 'late' | 'fault') => <NoPage why={why} place={common.place} nav={nav} head={<Head told={told} lost={lost} />} />;
   const props: PageProps = { ...common, nav, last, front, onEnding, instead: without('failed') };
   return (
-    <Behind told={told} pictures={pictures}><Ground.Provider value={<PageSky told={told} last={last} />}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Lines told={told} lost={lost} place={common.place} page={page} scenario={formFlow} actions={actions} />}>
-      <FormFlowContext.Provider value={setFormFlow}><Loaded load={entry.load} props={props} waiting={waits} instead={without} onDrawn={onPage} /></FormFlowContext.Provider>
-      {around.map(({ id, load }) => <Loaded key={id} load={load} props={{ ...common, over: { ...over, ending, onEnding } }} />)}
+    <Behind told={told} pictures={pictures}><Ground.Provider value={<Safe part="sky" instead={null}><PageSky told={told} last={last} /></Safe>}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Safe part="lines" on={page} instead={<Fallen tell={setNoLines}><Banner tone="caution" icon="failed" wire="page.part" text={CANT_SHOW.part} /></Fallen>}><Lines told={told} lost={lost} place={common.place} page={page} scenario={formFlow} actions={actions} /></Safe>}>
+      {/* First: after the page, which is as high as the window, its one pixel would make the window scroll. */}
+      <p className="wl-said" role="alert" aria-live="assertive">{noLines ? CANT_SHOW.part : ''}</p>
+      <FormFlowContext.Provider value={setFormFlow}><Safe part={`page.${entry.id}`} on={`${page} ${flight} ${screenStage(told)}`} instead={without('fault')}><Loaded load={entry.load} props={props} waiting={waits} instead={without} onDrawn={onPage} /></Safe></FormFlowContext.Provider>
+      {around.map(({ id, load }) => <Safe part={`around.${id}`} on={page} instead={<Fallen tell={setNoneOver} />} key={id}><Loaded load={load} props={{ ...common, over: { ...over, ending, onEnding } }} /></Safe>)}
+      <Toast text={noneOver ? CANT_SHOW.part : null} icon="failed" close="Dismiss" onDismiss={() => setNoneOver(false)} />
       {more?.panel}
     </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>
   );

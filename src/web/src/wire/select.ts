@@ -1,11 +1,11 @@
 // The one place that reads the core's answers: a reader for each source of the maps (wire/values). The rest of the page asks
 // here by the reader's name. A reader reads one path and works nothing out: with a second path in it, a field that is gone would
 // not show. The names go by the role; a field that still has an older name is read as a property, and is in stateWords.json.
-import type { BackupView, LockState, PhoneView, PinSettings, ResetView, TabletView } from '../answer.ts';
+import type { BackupView, LockState, NotifySent, NotifySim, PhoneView, PinSettings, ResetView, TabletView } from '../answer.ts';
 import type { AirportInfo } from '../airports.ts';
 import type { EventsView } from '../events.ts';
 import type {
-  AirlineLists, ApproachesView, Debrief, HistoryState, Insights, PluginCatalogue, ProfilesView, RoutePlace, SetupView, Snapshot,
+  AirlineLists, ApproachesView, Debrief, FlightMoments, FlightPage, FlightSetView, HistoryState, Insights, PluginCatalogue, ProfilesView, RoutePlace, SetupView, Snapshot,
 } from '../state.ts';
 
 /** Where the aircraft is on the plan's route; null while it can't be placed. */
@@ -401,17 +401,20 @@ export const debrief = {
 export const insights = {
   flights: (i: Insights) => i.flights,
   unreadable: (i: Insights) => i.unreadable,
+  waiting: (i: Insights) => i.waiting,
   band: (i: Insights) => i.band,
   method: (i: Insights) => i.method,
   scoreMethod: (i: Insights) => i.scoreMethod,
   through: (i: Insights) => i.through,
+  last: (i: Insights) => i.last,
+  answers: (i: Insights) => i.answers.answers,
   latest: (i: Insights) => i.home.latest,
-  latestScore: (i: Insights) => i.home.latest?.landing,
   latestNotes: (i: Insights) => i.home.latest?.notes,
   latestProfile: (i: Insights) => i.home.latest?.profile.points,
   run: (i: Insights) => i.home.run,
   form: (i: Insights) => i.home.form,
   scores: (i: Insights) => i.home.scores,
+  scoresMixed: (i: Insights) => i.home.scoresMixed,
   trend: (i: Insights) => i.you.trend.points,
   rate: (i: Insights) => i.you.rate,
   stable: (i: Insights) => i.you.stable,
@@ -424,8 +427,15 @@ export const insights = {
   months: (i: Insights) => i.you.byAircraft,
   milestones: (i: Insights) => i.you.milestones,
   next: (i: Insights) => i.you.next,
+  chapters: (i: Insights) => i.chapters,
+  years: (i: Insights) => i.chapters.years,
+  marks: (i: Insights) => i.marks,
   goals: (i: Insights) => i.coaching.goals,
   goalsOpen: (i: Insights) => i.coaching.open,
+  goalsWaiting: (i: Insights) => i.coaching.waiting,
+  goalsMissed: (i: Insights) => i.coaching.missed,
+  goesWith: (i: Insights) => i.answers.goesWith,
+  measures: (i: Insights) => i.measures,
   muted: (i: Insights) => i.coaching.muted,
   types: (i: Insights) => i.types,
   typeLimits: (i: Insights) => i.types.map((t) => t.limit),
@@ -437,12 +447,49 @@ export const insights = {
   eveningSteps: (i: Insights) => i.evenings.last?.pieces.map((p) => p.step),
   evenings: (i: Insights) => i.evenings.bars,
   eveningMedian: (i: Insights) => i.evenings.median,
+  before: (i: Insights) => i.before,
+  flyNext: (i: Insights) => i.flyNext,
   caught: (i: Insights) => i.evenings.caught,
   logbook: (i: Insights) => i.logbook,
   landingG: (i: Insights) => i.logbook.map((r) => r.g),
   landingWords: (i: Insights) => i.logbook.map((r) => r.word),
   imported: (i: Insights) => i.imported,
   importedRows: (i: Insights) => i.imported?.rows,
+};
+
+/** The page of one flight. */
+export const flight = {
+  flight: (p: FlightPage) => p.flight,
+  usual: (p: FlightPage) => p.usual,
+  account: (p: FlightPage) => p.account,
+  landing: (p: FlightPage) => p.landing,
+  score: (p: FlightPage) => p.score,
+  onRunway: (p: FlightPage) => p.place,
+  toldAndMet: (p: FlightPage) => p.weather,
+  wind: (p: FlightPage) => p.wind,
+  gaps: (p: FlightPage) => p.gaps,
+  real: (p: FlightPage) => p.real,
+  beside: (p: FlightPage) => p.beside,
+  height: (p: FlightPage) => p.height.points,
+  inside: (p: FlightPage) => p.inside,
+};
+/** Its minutes, asked for after its page. */
+export const moments = {
+  rows: (m: FlightMoments) => m.rows,
+  phases: (m: FlightMoments) => m.phases,
+  rough: (m: FlightMoments) => m.rough,
+  atc: (m: FlightMoments) => m.atc,
+};
+
+/** The flights behind a number. */
+export const flightSet = {
+  count: (v: FlightSetView) => v.count,
+  flights: (v: FlightSetView) => v.ids,
+  cantTell: (v: FlightSetView) => v.cantTell,
+  toCome: (v: FlightSetView) => v.toCome,
+  type: (v: FlightSetView) => v.type,
+  these: (v: FlightSetView) => v.these,
+  others: (v: FlightSetView) => v.others,
 };
 
 export const approaches = {
@@ -487,7 +534,9 @@ export const backup = { on: (b: BackupView) => b.on, last: (b: BackupView) => b.
 export const tablet = { state: (t: TabletView) => t.state, reason: (t: TabletView) => t.reason };
 
 /** Every reader, by the answer it reads. */
-export const readers = { live, lists, setup, plugins, events, debrief, insights, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet };
+/** Where the notifications can go now, and where the test went. */
+export const notify = { sim: (n: NotifySim) => n.state, windowsOff: (n: NotifySim) => n.windowsOff ?? false, sent: (n: NotifySent) => n };
+export const readers = { live, lists, setup, plugins, events, debrief, insights, flight, flightSet, moments, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet, notify };
 type Readers = typeof readers;
 /** "live.now": the answer and the reader in it. */
 export type ReaderId = { [A in keyof Readers]: `${A}.${keyof Readers[A] & string}` }[keyof Readers];

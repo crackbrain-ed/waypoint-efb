@@ -76,6 +76,7 @@ public sealed class BookingRestartTests : IDisposable
         public TrackEnds LoadEnds(string id) => inner.LoadEnds(id);
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
+        public DateTimeOffset? LoadSince(string topic) => inner.LoadSince(topic);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
         public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);
@@ -538,16 +539,16 @@ public sealed class BookingRestartTests : IDisposable
         _session.PlanChecking(ticket);
         Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Ask(7).Title, Ask(7).Line));
         _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(8));
-        Says("The new plan isn't there yet", 9);
+        Says("SimBrief has an older plan", 9, "before you pressed Dispatch. If it is your booking's, press Use this plan.");
         ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
         _session.PlanArrived(ticket, new PlanAnswer.NotFound(), At(10));
         Says("wayPoint couldn't read the plan", 11);
 
-        void Says(string title, int t)
+        void Says(string title, int t, string ends = NotYet)
         {
             var ask = Ask(t);
             Assert.Equal((title, null, false, true), (ask.Title, ask.Open, ask.CanRetry, ask.Stalled));
-            Assert.EndsWith(NotYet, ask.Line);
+            Assert.EndsWith(ends, ask.Line);
             Assert.DoesNotContain("Create Booking", ask.Line);
             Assert.DoesNotContain("Book it", ask.Line);
         }

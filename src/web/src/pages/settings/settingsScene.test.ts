@@ -27,22 +27,22 @@ const { learn } = await source('/src/tools.ts') as typeof import('../../tools.ts
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { default: Scene, views } = await source('/src/ui/gallery/scenes/settings.tsx');
 /** The number of the release is not the scene's: it would be drawn anew with each. */
-const BUILT = `${VERSION}, build ${BUILD}`;
+const invented = (text: string) => text.replaceAll(`${VERSION}, build ${BUILD}`, 'x.y.z, build 1').replaceAll(`You have ${VERSION}.`, 'You have 1.1.0.');
 const file = new URL('../../../../../design-system/line/scenes/settings.json', import.meta.url);
 
-function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { phone, pin, backup, tablet, reset }, area = null }: SettingsView) {
+function dataOf({ snapshot: s, view, catalogue, device, opens, to, others: { phone, pin, backup, tablet, reset, notify }, area = null }: SettingsView) {
   learn(catalogue);
   const open = new Set(opens.map(([key]) => key)), page = { s, view, catalogue, stale: false, lost: false, place: device ? 'device' : 'pc', open } as const;
   const { callsign, free, meta, clock } = headOf(s);
-  const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(s, view, open, where), none = { phone: null, pin: null };
+  const where = device ? 'device' : 'pc', { rows, flight } = notifyRows(s, view, open, where, { sim: device ? null : notify, why: null, sent: null, sending: false }), none = { phone: null, pin: null };
   // No address of the net stands in the design system: the scene puts what it begins with before it.
-  return JSON.parse(JSON.stringify({
+  return JSON.parse(invented(JSON.stringify({
     title: 'Settings', at: groups.flat().find((g) => g.name === (sectionOf(to) ?? 'Look'))!.id, open: to !== undefined, places, place: page.place, header: { callsign: callsign ?? undefined, route: free, meta: meta || undefined, clock, old: false },
     accounts: accountRows(page), over: overPlugins(pluginGroups(page)), parts: pluginGroups(page).map(({ title, note, end, rows }) => ({ title, note, end: end && { press: end.press, text: end.text, name: end.name }, rows })), to: to ?? null,
     look: lookRows({ s, view, catalogue, where, theme: 'dark', choice: null, shipped: shippedWallpapers.map(({ id, name }) => ({ id, name, src: '{picture}' })), thumbs: {}, sky: null, ends: null, draft: {}, busy: null, reading: false }),
     window: windowRows(s, view, where), notify: { rows, flight }, phone: [...phoneAndPin({ phone, pin, why: none, where, area, wrong: null, wait: 0, copies: true, copied: null, tips: view.wallpaper.showTips }), ...(device ? [] : tabletRows(tablet, null))],
     logbook: backupRows({ view: backup, why: null, where, back: null }), waypoint: waypointRows({ s, view, where, reset: device ? null : reset, why: null, early: null }, about),
-  }).replaceAll('"url":"https://', '"url":"').replaceAll('http://192.168.0.20:48800', '{phone}').replaceAll(BUILT, 'x.y.z, build 1'));
+  }).replaceAll('"url":"https://', '"url":"').replaceAll('http://192.168.0.20:48800', '{phone}')));
 }
 
 test('the scene has the data of the page, and draws what the page draws', async () => {
@@ -52,7 +52,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   assert.deepEqual(views, Object.keys(told));
-  const plain = (shell: Element) => shell.outerHTML.replaceAll(BUILT, 'x.y.z, build 1').replace(/(<div class="wl-sky-ground")[^>]*>/g, '$1>').replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/(<img class="wl-picture-choice__image"[^>]* src=)"[^"]*"/g, '$1""').split(/(?=<)/);
+  const plain = (shell: Element) => invented(shell.outerHTML).replace(/(<div class="wl-sky-ground")[^>]*>/g, '$1>').replace(/ (id|for|aria-(labelledby|describedby|controls))="[^"]*"/g, '').replace(/url\(#[^)]*\)/g, 'url').replace(/(<img class="wl-picture-choice__image"[^>]* src=)"[^"]*"/g, '$1""').split(/(?=<)/);
   for (const view of views) {
     const { snapshot, view: setup, catalogue, device, opens, to, others } = told[view](), at = sectionOf(to);
     const { page, press, section, end } = await openSettings({ snapshot, holds: { view: setup, catalogue, reads: [], others }, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet } });

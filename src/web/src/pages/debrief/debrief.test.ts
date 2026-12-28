@@ -94,7 +94,7 @@ test('risk 6: a stored flight has nothing that sends or ends anything; Back retu
   assert.equal(page.find('.wl-nav-rail__place[aria-current]').textContent, 'Logbook');
   page.click(press(page, 'deb.back')[0]);
   await settle(); await settle();
-  assert.ok(press(page, 'log.open').length > 0);
+  assert.ok(press(page, 'ins.last.open').length > 0);
   assert.equal(sent.length, 0);
   end();
 });

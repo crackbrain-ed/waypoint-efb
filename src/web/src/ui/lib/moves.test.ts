@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { act, createElement as h, draw, part, window } from '../../testing/ui.ts';
 import { LATE, type Ladder } from '../line/lineClock.ts';
+import { useMoves } from './moves.ts';
 
 const useWeather = await part('lib/moves.ts', 'useWeather') as unknown as (still: boolean) => boolean;
 const Conditions = await part('weather/Conditions'), WindArrow = await part('line/WindArrow');
@@ -27,6 +28,13 @@ test('D3.10: the weather moves while the window is shown and in front, and stand
   }
   to({ shown: true });
   assert.deepEqual(marks(place), ['on', 'on']);
+});
+
+test('in the sim\'s tablet nothing moves, whatever is shown', () => {
+  const world = globalThis as { __TABLET__?: boolean }, One = () => h('p', null, `${useMoves({ current: null })}`);
+  assert.equal(draw(h(One)).place.textContent, 'true');
+  world.__TABLET__ = true;
+  try { assert.equal(draw(h(One)).place.textContent, 'false'); } finally { world.__TABLET__ = false; }
 });
 
 test('in still mode it never moves, and the first step of the ladder makes it stand', () => {

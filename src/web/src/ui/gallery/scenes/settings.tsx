@@ -15,7 +15,8 @@ import { underTitle } from '../page.tsx';
 /**
  * Accounts and Plugins of the Settings page, from data that was worked out once: `accounts` as the page opens, `open` with two of them
  * open, `keys` with a saved key and a sign-in, `keysOnDevice` the same on a phone, `kept` with a key whose plugin is out, `plugins`,
- * `apps` and `aircraft` further down, `device` on a phone. The other sections: `top`, where a phone has the list, `samples`,
+ * `apps` and `aircraft` further down, `device` on a phone. The other sections: `top`, where a phone has the list, `notify` with
+ * where the notifications appear, `notifyOnDevice` the same on a phone, `samples`,
  * `phoneOff` with the PIN to be set, `phone`, `pin`, `logbook`, `waypoint` and the same on a phone or in flight. pages/settings/settingsScene.test.ts holds the data to the page.
  */
 interface Drawn {
@@ -42,7 +43,7 @@ interface Drawn {
 /** An invented address of the PC. No address stands in the design system. */
 const PHONE = 'http://192.168.0.20:48800';
 const all = JSON.parse(JSON.stringify(settings).replaceAll('{phone}', PHONE).replaceAll('{picture}', evening)) as Record<string, Drawn>, words = { saving: 'Saving', saved: 'Saved' };
-export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'waypointProjects', 'topOnDevice', 'phoneOnDevice', 'waypointOnDevice', 'waypointInFlight'];
+export const views = ['accounts', 'open', 'keys', 'keysOnDevice', 'kept', 'plugins', 'apps', 'aircraft', 'device', 'top', 'notify', 'notifyOnDevice', 'samples', 'phoneOff', 'phone', 'pin', 'logbook', 'waypoint', 'waypointProjects', 'topOnDevice', 'phoneOnDevice', 'waypointOnDevice', 'waypointInFlight'];
 
 export default function Scene({ view = 'accounts' }: { view?: string }) {
   const { title, at: section, open, places, place, header, accounts, over, parts, to, look, window: own, notify, phone, logbook, waypoint } = { ...all.accounts, ...all[view] };

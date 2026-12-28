@@ -1,3 +1,4 @@
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
@@ -136,6 +137,7 @@ public sealed partial class FlightSession
         // Connected again since, and off once more after a restart: when it ended was not seen.
         else if (off && Dropped(link, now)) flight.State.Aways = [.. all, new(now, null, Share(), null, true)];
         else return;
+        flight.Gaps = Gaps.WithAways(flight.Gaps, flight.State.Aways, flight.Stages);
         _recorder.Touch();
 
         // The answer that completes a flight can come long after it ended, with the aircraft somewhere else.
@@ -399,7 +401,7 @@ public sealed partial class FlightSession
             // After "Stay off" alone it is the pilot who connected.
             if (stayed && (!away.Unasked || away.ConnectMayCome))
                 Alerts.Raise(new($"late:{now.ToUnixTimeMilliseconds()}", ToastKind.OffNetwork, $"You are on {OnNetwork.Names.Network} again",
-                    $"{OnNetwork.Names.Client} connected as {away.Callsign} after you chose {(away.Unasked ? "Stay off" : "Stay away")}.", now, Loud: true));
+                    $"{OnNetwork.Names.Client} connected as {away.Callsign} after you chose {(away.Unasked ? "Stay off" : "Stay away")}.", now, Loud: true) { Connected = true });
             _away = new() { WaitsSince = now, Watch = _away.Watch };
             return true;
         }
@@ -425,8 +427,7 @@ public sealed partial class FlightSession
 
     private static AwayAtc? FirstHere(AtcAheadView? atc) => atc?.Here.Select(h => new AwayAtc(h.Callsign, h.Frequency)).FirstOrDefault();
 
-    private double? TopOfDescentMinutes(DateTimeOffset now) => Plan?.Picked is { } plan && LoadedSample(now) is { } sample
-        ? (PlanRoute.Place(plan, sample.Latitude, sample.Longitude, sample.GroundSpeedKt, now) as RoutePlace)?.TodMinutes : null;
+    private double? TopOfDescentMinutes(DateTimeOffset now) => PlaceOnRoute(now)?.TodMinutes;
 
     /// <summary>The command of the connect press, after the observer connection ended if there is one.</summary>
     private ClientCommand? ConnectTurn(ClientState link, DateTimeOffset now)

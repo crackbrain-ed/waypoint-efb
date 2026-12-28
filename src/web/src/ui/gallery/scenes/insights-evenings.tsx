@@ -28,10 +28,11 @@ export default function Scene({ view = 'full' }: { view?: string }) {
 /** Every piece and every evening is drawn, each piece has its word once, and no catch lies on another. */
 export function check(view = 'full'): string[] {
   const wrong = [...checkBook(), ...apart()], { tab } = all.drawn[of(view)], count = (what: string) => document.querySelectorAll(what).length;
-  const pieces = tab?.last.line?.pieces.length ?? 0, evenings = tab?.bars.chart?.columns.length ?? 0;
+  const pieces = tab?.last.line?.pieces.length ?? 0, evenings = tab?.bars.chart?.points.length ?? 0;
   if (count('[data-v="ev.last"] svg.wl-chart .wl-evening-line__piece') !== pieces) wrong.push(`not ${pieces} pieces`);
   if (count('[data-v="ev.last"] .wl-evening-line__word, [data-v="ev.last"] .wl-evening-line__rest li') !== pieces) wrong.push('a piece has no word');
-  if (count('[data-v="ev.bars"] svg.wl-chart .wl-chart__bar') !== evenings) wrong.push(`not ${evenings} evenings`);
+  if (count('[data-v="ev.steps"] .wl-evening-steps__row') !== (tab?.last.steps?.rows.length ?? 0)) wrong.push('a step is missing');
+  if (count('[data-v="ev.bars"] svg.wl-chart .wl-chart__dot') !== evenings) wrong.push(`not ${evenings} evenings`);
   if (count('.wl-page-insights-evenings__catch') !== (tab?.caught.items.length ?? 0)) wrong.push('a catch is missing');
   return wrong;
 }

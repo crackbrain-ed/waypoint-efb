@@ -6,7 +6,14 @@ namespace WayPoint.Core.Insights;
 /// <param name="EarlierOnType">Completed flights on the type before this one.</param>
 /// <param name="Type">The type as the logbook groups it: its limit judges the G at touchdown.</param>
 /// <param name="On">The flight's plugins: they say whether it was on a network, and whether an airline gave its times.</param>
-public sealed record ScoreContext(int EarlierOnType, FlightPlugins On, bool HasPlan, string? Type, bool PlanUnread = false);
+/// <param name="PlaceCounts">The flight began in 1.0.16 or later. Only then does the place on the runway count: no older score changes.</param>
+/// <param name="SceneryBeside">The scenery of the runway does not fit the list: how far off the centreline can't be told, so it does not count.</param>
+public sealed record ScoreContext(int EarlierOnType, FlightPlugins On, bool HasPlan, string? Type, bool PlanUnread = false, bool PlaceCounts = false, bool SceneryBeside = false)
+{
+    /// <param name="started">The flight's first sample.</param>
+    /// <param name="since">When the book came to 1.0.16. Null: the file can't say, and the place doesn't count.</param>
+    public static bool Counts(DateTimeOffset started, DateTimeOffset? since) => started >= since;
+}
 
 /// <param name="State">scored, partsOnly or none.</param>
 /// <param name="Counted">Parts that could be measured, of <paramref name="Of"/>.</param>
@@ -77,8 +84,7 @@ public static class FlightScores
         }
 
         return (Score("landing", Stable(metrics, draft), AtTouchdown(values, context.Type, draft), Attitude(values, draft),
-                LeftOut("aiming", draft.AimingWeight, values.Why("landing.point")),
-                LeftOut("centreline", draft.CentrelineWeight, values.Why("landing.centreline"))),
+                Aiming(values, context, draft), Centreline(values, context, draft)),
             Score("flight", FlewPlan(values, draft), AirTime(values, draft), OnTime(values, context, draft),
                 LeftOut("fuel", draft.FuelWeight, values.Why("flight.fuelBurn"))));
     }
@@ -119,6 +125,26 @@ public static class FlightScores
         if (told.Count == 0) return LeftOut("attitude", draft.AttitudeWeight, values.Why("landing.pitch"));
         return Counted("attitude", draft.AttitudeWeight, (double)told.Count(l => l.Inside(values[l.Key]!.Value)) / told.Count,
             limits.Except(told).Select(l => l.Id).ToList());
+    }
+
+    private static PartView Aiming(Values values, ScoreContext context, ScoreDraft draft)
+    {
+        if (!context.PlaceCounts) return LeftOut("aiming", draft.AimingWeight, Reasons.Before1016);
+        if (values[MetricKeys.LandingPoint] is not { } point) return LeftOut("aiming", draft.AimingWeight, values.Why(MetricKeys.LandingPoint));
+        var about = values[MetricKeys.LandingExact] == 1 ? 0 : RunwayMatch.AboutAlongFt;
+        return Counted("aiming", draft.AimingWeight, point < draft.AimingFullFromFt
+            ? Within(draft.AimingFullFromFt - point, about, draft.AimingFullFromFt - draft.AimingNoneFromFt + about)
+            : Within(point - draft.AimingFullToFt, about, draft.AimingNoneToFt - draft.AimingFullToFt + about));
+    }
+
+    private static PartView Centreline(Values values, ScoreContext context, ScoreDraft draft)
+    {
+        if (!context.PlaceCounts) return LeftOut("centreline", draft.CentrelineWeight, Reasons.Before1016);
+        if (values[MetricKeys.LandingCentreline] is not { } off)
+            return LeftOut("centreline", draft.CentrelineWeight, values.Why(MetricKeys.LandingCentreline));
+        if (context.SceneryBeside) return LeftOut("centreline", draft.CentrelineWeight, Reasons.SceneryBeside);
+        var about = values[MetricKeys.LandingExact] == 1 ? 0 : RunwayMatch.AboutAcrossFt;
+        return Counted("centreline", draft.CentrelineWeight, Within(Math.Abs(off), draft.CentrelineFullFt + about, draft.CentrelineNoneFt + about));
     }
 
     private static PartView FlewPlan(Values values, ScoreDraft draft)

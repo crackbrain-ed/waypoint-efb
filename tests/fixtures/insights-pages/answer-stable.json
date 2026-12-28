@@ -1,0 +1,1724 @@
+{
+ "answer": {
+  "id": "stable",
+  "group": "flying",
+  "state": "answered",
+  "type": "XTRI",
+  "count": 20,
+  "of": 20,
+  "changes": [],
+  "sources": [
+   "D15",
+   "D16"
+  ],
+  "alone": false,
+  "flight": "example-logbook-41",
+  "need": null,
+  "toGo": 0,
+  "reason": null,
+  "values": {
+   "stable": 14,
+   "out": [],
+   "notAt500": 0,
+   "known500": 20,
+   "goneAround": 0,
+   "knownGoAround": 20
+  },
+  "changed": false,
+  "changedOn": null
+ },
+ "page": {
+  "flights": [
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-22",
+    "date": "2025-10-18",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-23",
+    "date": "2025-10-25",
+    "from": "XQAB",
+    "to": null
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": false,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": false,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-24",
+    "date": "2025-11-01",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-25",
+    "date": "2025-11-08",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": false,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": false,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-27",
+    "date": "2025-11-21",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-28",
+    "date": "2025-11-27",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-29",
+    "date": "2025-12-03",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": false,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": false,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-30",
+    "date": "2025-12-08",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-32",
+    "date": "2025-12-19",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": false,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": false,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-33",
+    "date": "2025-12-22",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-34",
+    "date": "2025-12-25",
+    "from": "XQAA",
+    "to": "XQAC"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-35",
+    "date": "2025-12-25",
+    "from": "XQAC",
+    "to": "XQAD"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": false,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": false,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-36",
+    "date": "2025-12-28",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-37",
+    "date": "2025-12-31",
+    "from": "XQAA",
+    "to": "XQAE"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-38",
+    "date": "2026-01-02",
+    "from": "XQAE",
+    "to": "XQAF"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": false,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": false,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-39",
+    "date": "2026-01-05",
+    "from": "XQAF",
+    "to": "XQAA"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-40",
+    "date": "2026-01-07",
+    "from": "XQAA",
+    "to": "XQAB"
+   },
+   {
+    "gates": [
+     {
+      "feet": 1000,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     },
+     {
+      "feet": 500,
+      "stable": true,
+      "reason": null,
+      "checks": [
+       {
+        "id": "speed",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sink",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "sinkSteady",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "flaps",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "gear",
+        "ok": true,
+        "reason": null
+       },
+       {
+        "id": "path",
+        "ok": true,
+        "reason": null
+       }
+      ]
+     }
+    ],
+    "goneAround": false,
+    "id": "example-logbook-41",
+    "date": "2026-01-09",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ],
+  "descent": {
+   "first": {
+    "id": "late",
+    "count": 7,
+    "met": null,
+    "middle": null
+   },
+   "second": {
+    "id": "notLate",
+    "count": 32,
+    "met": null,
+    "middle": null
+   },
+   "waits": false,
+   "difference": null,
+   "enough": false,
+   "sets": {
+    "first.count": "type=XTRI;down=late",
+    "second.count": "type=XTRI;down=notlate"
+   }
+  },
+  "form": {
+   "last10": {
+    "value": 7,
+    "counted": 10,
+    "of": 10
+   },
+   "first10": 7,
+   "told": 39
+  }
+ }
+}

@@ -55,7 +55,7 @@ test('the SimBrief, Any2GSX and VATSIM fixtures are invented', () => {
     assert.ok(files.length > 3, folder);
     for (const file of files) assert.equal(readFileSync(new URL(`../../../tests/fixtures/${folder}/${file}`, import.meta.url), 'utf8').match(banned)?.[0], undefined, `${folder}/${file}`);
   }
-  for (const folder of ['simbrief', 'any2gsx', 'vatsim', 'pegasus', 'closing', 'simbrief-page', 'vamsys-page', 'vatsim-page', 'starting', 'logbook', 'insights', 'airline']) {
+  for (const folder of ['simbrief', 'any2gsx', 'vatsim', 'pegasus', 'closing', 'simbrief-page', 'vamsys-page', 'vatsim-page', 'starting', 'logbook', 'insights', 'insights-pages', 'insights-sets', 'airline']) {
     const at = new URL(`../../../tests/fixtures/${folder}/`, import.meta.url);
     const files = readdirSync(at);
     assert.ok(files.length > 0, folder);

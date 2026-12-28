@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScoreBar, type ScoreBarPart } from '../../data/ScoreBar.tsx';
 import { State } from '../State.tsx';
 
@@ -5,7 +6,19 @@ const part = (name: string, got: number | null, max: number, why?: string): Scor
 const PARTS = [part('Touchdown', 38, 40), part('Stable', 30, 30), part('Speed', 14, 15), part('Bank', 10, 15)];
 const frame = { none: 'No score yet', label: 'The parts of your landing score', head: ['Part', 'Points', 'Why'] as const };
 
-export default function Scene() {
+export const views = ['shown', 'pressed'];
+
+function Pressed() {
+  const [open, setOpen] = useState<string | null>('Speed');
+  return (
+    <div className="g-states">
+      <State name="the parts are pressed, one open"><div style={{ width: '100%', maxWidth: 380 }}><ScoreBar {...frame} number="above" parts={[part('Touchdown', 38, 40, 'A soft landing.'), part('Stable', 30, 30), part('Speed', 14, 15, 'The speed was still changing by 9 kt at 1,000 ft.'), part('Bank', 10, 15), part('Centreline', null, 10, 'Not counted for flights before 1.0.16.')]} pick={{ value: open, press: 'gallery.part', onPick: setOpen }} /></div></State>
+    </div>
+  );
+}
+
+export default function Scene({ view = 'shown' }: { view?: string }) {
+  if (view === 'pressed') return <Pressed />;
   return (
     <div className="g-states">
       <State name="scored, a part was not measured"><div style={{ width: '100%', maxWidth: 380 }}><ScoreBar {...frame} number={{ figure: '92', of: 'landing score' }} parts={[...PARTS, part('Centreline', null, 10, 'no runway data')]} /></div></State>
@@ -17,11 +30,11 @@ export default function Scene() {
   );
 }
 
-export function check(): string[] {
+export function check(view = 'shown'): string[] {
   const wrong: string[] = [], [bar] = document.querySelectorAll('.wl-score-bar__bar'), wide = [...bar.children].map((p) => p.getBoundingClientRect().width);
   // As wide as its weight: 40, 30, 15, 15 and 10.
   if ([30, 15, 15, 10].some((max, i) => Math.abs(wide[i + 1] - (wide[0] * max) / 40) > 1)) wrong.push(`the parts are ${wide.map(Math.round).join(', ')} px wide`);
-  if (document.querySelectorAll('.wl-score-bar__bar').length !== 2) wrong.push('a bar without a score');
-  for (const row of document.querySelectorAll('.wl-score-parts__part')) if (row.scrollWidth > row.clientWidth + 1) wrong.push(`"${row.textContent}" is wider than its list`);
+  if (document.querySelectorAll('.wl-score-bar__bar').length !== (view === 'pressed' ? 1 : 2)) wrong.push('a bar without a score');
+  for (const row of document.querySelectorAll('.wl-score-parts__part, .wl-score-bar__line')) if (row.scrollWidth > row.clientWidth + 1) wrong.push(`"${row.textContent}" is wider than its list`);
   return wrong;
 }

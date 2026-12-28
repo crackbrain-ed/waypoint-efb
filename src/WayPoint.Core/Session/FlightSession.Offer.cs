@@ -16,7 +16,7 @@ public sealed partial class FlightSession
     private IReadOnlyDictionary<string, IReadOnlyList<string>> FlownFor()
     {
         if (_flownFor is { } held && held.Version == _bookVersion) return held.Airlines;
-        var airlines = FlownRoutes.Airlines(_book.Values);
+        var airlines = FlownRoutes.Airlines(BookTold);
         _flownFor = (_bookVersion, airlines);
         return airlines;
     }
@@ -34,7 +34,7 @@ public sealed partial class FlightSession
     private IReadOnlyList<FlownRoute> FlownOffer(string? from)
     {
         if (_flown is { } held && held.Version == _bookVersion && held.From == from) return held.Routes;
-        var routes = FlownRoutes.From(_book.Values, from);
+        var routes = FlownRoutes.From(BookTold, from);
         _flown = (_bookVersion, from, routes);
         return routes;
     }

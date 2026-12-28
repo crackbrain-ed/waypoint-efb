@@ -1,6 +1,7 @@
 // A page in the real program, as src/testing/pageViews.ts says it: the program gives the page and its styles, and what the core would
 // tell is the scene's. Every request goes through here: only the program itself is asked, it is only read, and nothing leaves this PC.
 import { readFileSync } from 'node:fs';
+import { CANT_SHOW } from '../src/stage/sentence.ts';
 
 const pictures = (name) => readFileSync(new URL(`../src/ui/gallery/pictures/${name}.svg`, import.meta.url));
 const json = (value, status = 200) => ({ status, type: 'application/json', body: Buffer.from(JSON.stringify(value)) });
@@ -77,11 +78,13 @@ const styles = ({ flat, hides, whole }) => ['* { caret-color: transparent !impor
 
 /** In the page: does one thing of `presses`; false while what it needs is not there. */
 function act(what) {
-  const { press, wait, text, row, type, bytes } = typeof what === 'string' ? { press: what } : what;
+  const { press, wait, see, text, row, type, bytes } = typeof what === 'string' ? { press: what } : what;
   const within = row === undefined ? document : document.getElementById(row)?.closest('.wl-row');
-  const one = [...within?.querySelectorAll(press ?? wait) ?? []].find((e) => (text === undefined || e.textContent.trim() === text) && (row === undefined || (e.closest('.wl-row') === within && e.tagName !== 'INPUT')));
-  if (!one || (!wait && one.disabled)) return false;
+  const one = [...within?.querySelectorAll(press ?? wait ?? see) ?? []].find((e) => (text === undefined || e.textContent.trim() === text) && (row === undefined || (e.closest('.wl-row') === within && e.tagName !== 'INPUT')));
+  if (!one || (!wait && !see && one.disabled)) return false;
   if (wait) return true;
+  // A list that opens as the page still scrolls to its button is closed by that: `see` ends once the page stands.
+  if (see) { one.scrollIntoView({ block: 'nearest' }); requestAnimationFrame(() => requestAnimationFrame(() => { one.heldSeen = true; })); return !!one.heldSeen; }
   if (type !== undefined) {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(one), 'value').set.call(one, type);
     one.dispatchEvent(new Event('input', { bubbles: true }));
@@ -91,7 +94,7 @@ function act(what) {
     one.files = files.files;
     one.dispatchEvent(new Event('change', { bubbles: true }));
   } else {
-    one.focus?.();
+    one.focus?.({ preventScroll: true });
     // A line of the drawing has no click of its own.
     if (one.click) one.click(); else one.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   }
@@ -101,7 +104,18 @@ function act(what) {
 export async function hasRead(page, now) {
   for (let still = 0, t = 0; still < 2 && t < 5000; t += 16) { await page.evaluate('new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 100); })'); still = now.asking.size || !now.named ? 0 : still + 1; }
 }
+/** The scene is of a part that can't be shown, and waits for just that. */
+export const asksFall = (held) => /page\.part/.test(held?.until ?? '');
+/** What a place says that it may not: that a part, or the page, can't be shown, where the scene doesn't wait for just that (`until`). */
+export async function fallen(page, held) {
+  if (asksFall(held)) return [];
+  return page.evaluate(`(() => { const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = new Set(); for (let n; (n = all.nextNode());) for (const said of ${JSON.stringify(Object.values(CANT_SHOW))}) if (n.data.includes(said)) out.add('something fell: "' + said + '"'); return [...out]; })()`);
+}
 const nameOf = (what) => JSON.stringify(what).slice(0, 160);
+/** What glides after a press, by the styles it has on the way (src/ui/lib/glide.ts). The figures of a number and the streaks of the wind have such a style of their own. */
+export const GLIDING = ['[style*="translate"]:not(.wl-digits__reel, .wl-wind-stream *, .wl-wind-round *)', '[style*="clip-path"]', 'svg.wl-chart circle[style]', 'svg.wl-chart path[style*="opacity"]'].map((one) => `[role="tabpanel"] ${one}`).join(', ');
+/** Until the page stands after a press. */
+export const stands = (page) => page.until(`(() => { const at = document.querySelector('[data-aircraft] g, [data-aircraft]')?.outerHTML, same = at === window.heldAt; window.heldAt = at; return same && !document.querySelector(${JSON.stringify(GLIDING)}); })()`, 'the glide to end', 5000, 100);
 export async function doAll(page, all = []) {
   for (const what of all) await page.until(`(${act})(${JSON.stringify(what)})`, nameOf(what), 10000, 20);
 }
@@ -147,6 +161,7 @@ export async function atSize(page, url, held, now, first) {
   }
   if (held.tiles) await page.evaluate(`(() => { const tiles = ${JSON.stringify(held.tiles.map((name) => `data:image/svg+xml;base64,${pictures(name).toString('base64')}`))}; document.querySelectorAll('.wl-picture-choice__image').forEach((image, i) => { if (!image.src.startsWith('blob:')) image.src = tiles[(i + 2) % tiles.length]; }); })()`);
   if (held.says) await page.evaluate(`(() => { const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n; (n = all.nextNode());) for (const [is, said] of ${JSON.stringify(held.says)}) if (n.data.includes(is)) n.data = n.data.replaceAll(is, said); })()`);
+  await stands(page);
   if (held.to && (first || !held.to.once)) await page.evaluate(`(${scroll})(${JSON.stringify(held.to)})`);
 }
 /** In the page. */

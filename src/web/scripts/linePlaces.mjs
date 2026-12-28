@@ -1,7 +1,7 @@
 // Every place of the pages for the runs of the tablet and the phone: each view of src/testing/pageViews.ts, whole,
 // with what lies over it. And beside them the locked page, and the four places as the example flight of the program feeds them.
 import { pageViews } from '../src/testing/pageViews.ts';
-import { doAll, guard, hasRead, openHeld } from './held.mjs';
+import { asksFall, doAll, fallen, guard, hasRead, openHeld } from './held.mjs';
 import { sleep } from './edge.mjs';
 
 /** What lies over a page. */
@@ -50,8 +50,9 @@ export function namesOf(only, tablet = false) {
  * leads where it leads, for a run that looks at that. `through`: the addresses the program itself answers. `device`: the page is told that it is on a phone.
  */
 export async function linePlaces(page, program, { only, tablet = false, leaves = false, device = false, through = [] } = {}) {
-  const now = { answers: {}, count: new Map(), asking: new Map() }, wrongs = [];
-  await guard(page, program.url, now, (why) => { if (!wrongs.includes(why)) wrongs.push(why); });
+  const now = { answers: {}, count: new Map(), asking: new Map() }, wrongs = [], wrong = (why) => { if (!wrongs.includes(why)) wrongs.push(why); };
+  await guard(page, program.url, now, wrong);
+  const look = async () => (await fallen(page, now.held)).forEach(wrong);
   const reachHeld = (make) => async () => {
     const inTablet = page.url.includes('/tablet/'), { flat, hides, only: _, needs, tiles, says, whole, ...held } = make();
     now.through = through;
@@ -62,6 +63,7 @@ export async function linePlaces(page, program, { only, tablet = false, leaves =
     now.held = place;
     await toPlace(page, place, true);
     await hasRead(page, now);
+    await look();
   };
   const reachLive = (name) => async () => {
     Object.assign(now, { through: true, held: null, asking: new Map() });
@@ -70,6 +72,7 @@ export async function linePlaces(page, program, { only, tablet = false, leaves =
     await page.until(pressPlace(name), name);
     await page.until(`!!document.querySelector(${JSON.stringify(SECTIONS[name])})`, name);
     await sleep(500);
+    await look();
   };
   const reachOf = (how) => (typeof how === 'string' ? reachLive(how) : reachHeld(how)), places = namesOf(only, tablet).map(([name, how]) => [name, reachOf(how)]);
   /** One place by its name, whether it is among the asked ones or not. */
@@ -79,8 +82,9 @@ export async function linePlaces(page, program, { only, tablet = false, leaves =
     if (!now.held) return;
     if (now.held.anew && !await page.evaluate(`!!document.querySelector('${OVER}')`)) await openHeld(page, program.url, now.held, now);
     await toPlace(page, now.held, false);
+    await look();
   };
-  return { places, wrongs, again, one, held: reachHeld };
+  return { places, wrongs, again, one, held: reachHeld, asksFall: () => asksFall(now.held) };
 }
 
 async function toPlace(page, held, first) {

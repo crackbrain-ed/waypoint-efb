@@ -90,7 +90,7 @@ public class FlightMetricsTests
     }
 
     [Theory]
-    [InlineData("g", "landing.g")]
+    [InlineData("g", "landing.g met.rough")]
     [InlineData("flaps", "gate1000.flapsOff gate500.flapsOff")]
     [InlineData("gear", "gate1000.gear gate500.gear")]
     [InlineData("localiser", "gate1000.glideSlope gate1000.localiser gate500.glideSlope gate500.localiser")]
@@ -162,12 +162,24 @@ public class FlightMetricsTests
     }
 
     [Fact]
+    public void The_sun_is_that_of_the_contact_and_the_altimeter_that_of_the_gate_whatever_stood_a_second_before_or_after()
+    {
+        var flown = Script.TakeOff().Approach(500).Land().Done;
+        var (contact, gate) = (flown.Rows.Single(r => r.At == flown.Rows.Last(x => x.Sample.OnGround == false).At.AddSeconds(1)), flown.Rows.Last(r => r.Sample.AltitudeFt > 1500).Seq + 1);
+        // The clock jumps by six hours each second, and the knob turns a little.
+        flown = flown with { Rows = flown.Rows.Select(r => r with { Sample = r.Sample with { SimTimeUtc = At(r.Seq * 6 * 3600), AltimeterHpa = 980 + r.Seq * 0.1 } }).ToList() };
+        var m = flown.Metrics();
+        Assert.Equal(SunHeight.Of(contact.Sample.Latitude!.Value, contact.Sample.Longitude!.Value, At(contact.Seq * 6 * 3600)), Value(m, "landing.sunHeight"), 2);
+        Assert.Equal(980 + gate * 0.1, Value(m, "gate1000.altimeter"), 6);
+    }
+
+    [Fact]
     public void A_gate_the_final_approach_begins_below_is_said_so()
     {
         var s = Script.TakeOff().Approach(900);
         s.Stage(S.Climb).To(1400, 2000).Stage(S.Approach).To(500);
         var m = s.Land().Done.Metrics();
-        Assert.Equal("beganBelow", Why(m, "gate1000.sink"));
+        Assert.Equal(("beganBelow", "beganBelow"), (Why(m, "gate1000.sink"), Why(m, "gate1000.altimeter")));
         Assert.Null(Why(m, "gate500.sink"));
     }
 
@@ -230,8 +242,9 @@ public class FlightMetricsTests
             Assert.Null(Why(cruise, "approach.goArounds"));
 
             var low = Script.TakeOff().Hold(120).Approach(1000);
-            var spoiled = change(low).To(500).Land().Done.Metrics();
+            var spoiled = change(low).To(500).Land().Done.With(x => x with { SimTimeUtc = At(0) }).Metrics();
             Assert.Equal((reason, reason, reason), (Why(spoiled, "landing.rate"), Why(spoiled, "gate500.sink"), Why(spoiled, "approach.goArounds")));
+            Assert.Null(Why(spoiled, "landing.sunHeight"));
         }
 
         var paused = Script.TakeOff().Hold(60).Pause(600).Hold(60).Approach(1000).Pause(60).To(500).Land().Done.Metrics();

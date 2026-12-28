@@ -8,6 +8,7 @@ Bringing
 Bypassed
 Cancel
 Cancelling
+Card
 Clear
 Community
 Complete
@@ -29,6 +30,7 @@ I'm
 I've
 ID
 Info
+Information
 Install
 Journal
 Leaving
@@ -56,8 +58,10 @@ Saving
 Selection
 Simulator
 Sky
+Some
 Splash
 Store
+System
 Takeoff
 Telemetry
 Tower
@@ -75,6 +79,7 @@ ac
 accept
 access
 account
+across
 active
 add
 added
@@ -104,6 +109,7 @@ airports
 airspace
 all
 allow
+alone
 along
 already
 also
@@ -125,6 +131,7 @@ anything
 anyway
 anywhere
 app
+appear
 applies
 approach
 approaches
@@ -170,7 +177,9 @@ base
 basis
 be
 becoming
+been
 before
+began
 begin
 begins
 begun
@@ -194,6 +203,7 @@ booking's
 bookings
 books
 bool
+both
 bound
 box
 brake
@@ -214,16 +224,20 @@ button
 buttons
 by
 cache
+call
 called
 calling
 calls
 callsign
+calm
+came
 can
 can't
 cancelled
 cancels
 capability
 cards
+catering
 ceiling
 celsius
 centreline
@@ -337,6 +351,7 @@ details
 device
 did
 didn't
+difference
 differs
 digits
 disabled
@@ -364,6 +379,7 @@ each
 earlier
 early
 eet
+either
 else
 elsewhere
 email
@@ -383,6 +399,7 @@ equipment
 erase
 error
 errors
+evening
 event
 events
 every
@@ -403,6 +420,8 @@ fake
 falling
 falls
 false
+farther
+faster
 fcsts
 feed
 feed's
@@ -420,6 +439,7 @@ filing
 filings
 filled
 fills
+final
 find
 finding
 finds
@@ -443,6 +463,7 @@ flown
 flows
 fltnum
 fly
+flying
 focus
 fog
 folder
@@ -463,9 +484,11 @@ fri
 from
 ft
 fuel
+fuelling
 full
 function
 gap
+gaps
 gate
 gauge
 gear
@@ -566,6 +589,7 @@ jpg
 js
 json
 jsonl
+judged
 jumpseat
 jumpseating
 keep
@@ -584,7 +608,9 @@ know
 known
 knows
 kt
+landed
 landing
+landings
 large
 last
 lat
@@ -634,12 +660,14 @@ logs
 lon
 long
 longer
+longest
 longitude
 look
 looked
 looking
 looks
 lost
+lower
 mach
 made
 main
@@ -663,21 +691,25 @@ member
 menu
 message
 messages
+met
 meters
 method
 metric
 metrics
+middle
 miles
 millibars
 min
 minute
 minutes
+missed
 missing
 model
 models
 moderate
 moment
 mon
+month
 monthly
 more
 move
@@ -697,6 +729,7 @@ navigation
 navlog
 ndv
 near
+nearer
 need
 needed
 needs
@@ -707,6 +740,8 @@ new
 newer
 newest
 next
+night
+nm
 no
 none
 normal
@@ -717,6 +752,7 @@ nothing
 notice
 notification
 notifications
+notlate
 now
 null
 number
@@ -849,6 +885,7 @@ quoted
 radio
 rain
 ran
+range
 rate
 raw
 reach
@@ -914,7 +951,6 @@ running
 runs
 runway
 runways
-rwy
 same
 samples
 sat
@@ -963,6 +999,8 @@ several
 severe
 shape
 share
+shorter
+shortly
 show
 showed
 shower
@@ -978,6 +1016,7 @@ signs
 sim
 sim's
 since
+single
 sink
 sinking
 site
@@ -986,6 +1025,7 @@ skip
 skipped
 slew
 slow
+slower
 snapshot
 snow
 so
@@ -1028,6 +1068,7 @@ stopped
 stored
 storms
 streak
+stretch
 stuck
 submit
 submits
@@ -1053,6 +1094,7 @@ tells
 temperature
 tempo
 tendency
+test
 text
 texts
 than
@@ -1067,6 +1109,7 @@ there
 these
 they
 this
+threshold
 through
 thu
 thumb
@@ -1158,6 +1201,7 @@ use
 used
 username
 uses
+usual
 valid
 value
 values
@@ -1169,6 +1213,7 @@ version's
 versions
 view
 visibility
+visits
 wait
 waiting
 waits
@@ -1224,6 +1269,7 @@ would
 write
 written
 wwwroot
+year
 yes
 yet
 you

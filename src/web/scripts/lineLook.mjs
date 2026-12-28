@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keptOf, notHeld, pageViews } from '../src/testing/pageViews.ts';
 import { startEdge } from './edge.mjs';
-import { atSize, boxesOf, guard, hasRead, openHeld, within } from './held.mjs';
+import { atSize, boxesOf, fallen, guard, hasRead, openHeld, stands, within } from './held.mjs';
 import { decode, difference, encode, PIXELS, STAND } from './pictures.mjs';
 import { startProgram } from './views.mjs';
 
@@ -59,7 +59,9 @@ try {
   /** Holds the page as it stands against the kept picture. Gives how many pixels are others. */
   const compare = async (scene, name, held) => {
     await hasRead(page, now);
+    await stands(page);
     await page.evaluate(stand);
+    (await fallen(page, held)).forEach((what) => { if (!wrongs.includes(`${at}: ${what}`)) wrongs.push(`${at}: ${what}`); });
     const boxes = await boxesOf(page, held), png = await page.shot(true), drawn = decode(png), kept = decode(readFileSync(join(shots, scene, `${name}.png`)));
     const gone = boxes?.length === 0 || (held.needs && !(await boxesOf(page, { only: held.needs })).length);
     const off = gone ? { pixels: Infinity } : difference(within(kept, drawn, boxes), drawn);

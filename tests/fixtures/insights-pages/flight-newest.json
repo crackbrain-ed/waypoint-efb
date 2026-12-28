@@ -1,0 +1,1443 @@
+{
+ "flight": {
+  "id": "example-logbook-41",
+  "date": "2026-01-09",
+  "from": "XQAB",
+  "to": "XQAA",
+  "toReason": null,
+  "aircraft": "XTRI",
+  "registration": "XX-QAC",
+  "callsign": "XMP139",
+  "blockMinutes": 114.01666666666667,
+  "rate": 185,
+  "landing": {
+   "state": "scored",
+   "number": 100
+  },
+  "flight": {
+   "state": "scored",
+   "number": 100
+  },
+  "stable1000": true,
+  "stable500": true,
+  "g": 1.21,
+  "word": "good",
+  "gReason": null,
+  "stoodOut": "point",
+  "measures": [
+   0,
+   2,
+   1.21,
+   1200,
+   10,
+   -2,
+   38
+  ],
+  "landedAt": null,
+  "plannedTo": null,
+  "atStand": null,
+  "runwayToCome": false,
+  "runway": "06L",
+  "across": 3,
+  "windLeft": 3,
+  "windAhead": 8,
+  "side": -10,
+  "exact": false
+ },
+ "usual": {
+  "onType": 39,
+  "ready": true,
+  "counted": 7,
+  "stoodOut": "point",
+  "measures": [
+   {
+    "id": "descent",
+    "value": 0,
+    "before": [
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4
+    ],
+    "usual": {
+     "from": 0,
+     "to": 4,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false,
+    "reason": null
+   },
+   {
+    "id": "speed",
+    "value": 2,
+    "before": [
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2,
+     2,
+     16,
+     2
+    ],
+    "usual": {
+     "from": 2,
+     "to": 16,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false,
+    "reason": null
+   },
+   {
+    "id": "touchdown",
+    "value": 1.21,
+    "before": [
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21,
+     1.21
+    ],
+    "usual": {
+     "from": 1.21,
+     "to": 1.21,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false,
+    "reason": null
+   },
+   {
+    "id": "point",
+    "value": 1200,
+    "before": [
+     2200,
+     1800,
+     1400,
+     2800,
+     2400,
+     2000,
+     1700,
+     1300,
+     2600,
+     2200,
+     1900,
+     1500,
+     2800,
+     2500,
+     2100,
+     1700,
+     1400,
+     2700,
+     1900,
+     1600
+    ],
+    "usual": {
+     "from": 1400,
+     "to": 2700,
+     "inside": 17,
+     "all": 20
+    },
+    "outside": true,
+    "reason": null
+   },
+   {
+    "id": "centreline",
+    "value": 10,
+    "before": [
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     10,
+     20,
+     0,
+     20,
+     0
+    ],
+    "usual": {
+     "from": 0,
+     "to": 20,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false,
+    "reason": null
+   },
+   {
+    "id": "airTime",
+    "value": -2,
+    "before": [
+     -2,
+     -1,
+     -1,
+     0,
+     -2,
+     -2,
+     1,
+     -1,
+     -2,
+     -1,
+     -1,
+     0,
+     -2,
+     -1,
+     1,
+     -1,
+     -2,
+     -1,
+     -1,
+     0
+    ],
+    "usual": {
+     "from": -2,
+     "to": 0,
+     "inside": 18,
+     "all": 20
+    },
+    "outside": false,
+    "reason": null
+   },
+   {
+    "id": "pushback",
+    "value": 38,
+    "before": [
+     47,
+     31,
+     34,
+     41,
+     28,
+     52,
+     38,
+     47,
+     31,
+     34,
+     41,
+     28,
+     52,
+     38,
+     47,
+     31,
+     34,
+     41,
+     28,
+     52
+    ],
+    "usual": {
+     "from": 28,
+     "to": 52,
+     "inside": 20,
+     "all": 20
+    },
+    "outside": false,
+    "reason": null
+   }
+  ],
+  "waits": false
+ },
+ "account": {
+  "parts": [
+   {
+    "id": "beforeOffBlocks",
+    "shown": 0,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "taxiOut",
+    "shown": 0,
+    "reason": null,
+    "took": 5,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "air",
+    "shown": 0,
+    "reason": null,
+    "took": 106,
+    "inside": [
+     {
+      "id": "wind",
+      "shown": 1,
+      "reason": null,
+      "took": null,
+      "inside": [],
+      "whole": null
+     },
+     {
+      "id": "rest",
+      "shown": -2,
+      "reason": null,
+      "took": null,
+      "inside": [],
+      "whole": null
+     },
+     {
+      "id": "paused",
+      "shown": 1,
+      "reason": null,
+      "took": null,
+      "inside": [],
+      "whole": null
+     }
+    ],
+    "whole": null
+   },
+   {
+    "id": "taxiIn",
+    "shown": 1,
+    "reason": null,
+    "took": 3,
+    "inside": [],
+    "whole": null
+   }
+  ],
+  "atStand": 1,
+  "evening": 38,
+  "steps": [
+   {
+    "id": "waypoint",
+    "shown": 3,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "tool",
+    "shown": 25,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "services",
+    "shown": null,
+    "reason": "notRecorded",
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "pilot",
+    "shown": 6,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   },
+   {
+    "id": "unknown",
+    "shown": 4,
+    "reason": null,
+    "took": null,
+    "inside": [],
+    "whole": null
+   }
+  ],
+  "services": [
+   {
+    "service": "boarding",
+    "minutes": null,
+    "runs": null,
+    "whole": 0,
+    "counted": false
+   },
+   {
+    "service": "fuel",
+    "minutes": null,
+    "runs": null,
+    "whole": 0,
+    "counted": false
+   },
+   {
+    "service": "catering",
+    "minutes": null,
+    "runs": null,
+    "whole": 0,
+    "counted": false
+   }
+  ],
+  "largest": "tool",
+  "pushback": null,
+  "newPlanAt": [],
+  "servicesOverlap": false
+ },
+ "landing": {
+  "id": "landing",
+  "state": "scored",
+  "number": 100,
+  "counted": 5,
+  "of": 5,
+  "parts": [
+   {
+    "id": "stable",
+    "max": 35,
+    "points": 35,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "touchdown",
+    "max": 25,
+    "points": 25,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "attitude",
+    "max": 15,
+    "points": 15,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "aiming",
+    "max": 15,
+    "points": 15,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "centreline",
+    "max": 10,
+    "points": 10,
+    "reason": null,
+    "missing": []
+   }
+  ]
+ },
+ "score": {
+  "id": "flight",
+  "state": "scored",
+  "number": 100,
+  "counted": 3,
+  "of": 4,
+  "parts": [
+   {
+    "id": "plan",
+    "max": 40,
+    "points": 40,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "airTime",
+    "max": 30,
+    "points": 30,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "onTime",
+    "max": 15,
+    "points": 15,
+    "reason": null,
+    "missing": []
+   },
+   {
+    "id": "fuel",
+    "max": 15,
+    "points": null,
+    "reason": "fuelUnproven",
+    "missing": []
+   }
+  ]
+ },
+ "gates": [
+  {
+   "feet": 1000,
+   "stable": true,
+   "reason": null,
+   "checks": [
+    {
+     "id": "speed",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "sink",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "sinkSteady",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "flaps",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "gear",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "path",
+     "ok": true,
+     "reason": null
+    }
+   ]
+  },
+  {
+   "feet": 500,
+   "stable": true,
+   "reason": null,
+   "checks": [
+    {
+     "id": "speed",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "sink",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "sinkSteady",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "flaps",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "gear",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "id": "path",
+     "ok": true,
+     "reason": null
+    }
+   ]
+  }
+ ],
+ "place": {
+  "runway": "06L",
+  "planned": "34",
+  "point": 1200,
+  "side": -10,
+  "exact": false,
+  "across": 3,
+  "ahead": 8,
+  "pointReason": null,
+  "sideReason": null,
+  "acrossReason": null
+ },
+ "weather": {
+  "stormTold": {
+   "value": 1,
+   "reason": null
+  },
+  "stormMet": {
+   "value": 1,
+   "reason": null
+  },
+  "roughTold": {
+   "value": 1,
+   "reason": null
+  },
+  "roughMet": {
+   "value": 1,
+   "reason": null
+  }
+ },
+ "wind": {
+  "points": [
+   {
+    "ident": "XAAAA",
+    "nm": 1.3,
+    "toldKt": 7.5,
+    "metKt": 18.1,
+    "at": "2026-01-09T21:07:51+00:00"
+   },
+   {
+    "ident": "XAAAB",
+    "nm": 26.8,
+    "toldKt": 13.8,
+    "metKt": 25.8,
+    "at": "2026-01-09T21:13:25+00:00"
+   },
+   {
+    "ident": "TOC",
+    "nm": 57.1,
+    "toldKt": 18,
+    "metKt": 35,
+    "at": "2026-01-09T21:20:05+00:00"
+   },
+   {
+    "ident": "XAAAC",
+    "nm": 228.6,
+    "toldKt": -18,
+    "metKt": -29.9,
+    "at": "2026-01-09T22:02:41.349+00:00"
+   },
+   {
+    "ident": "XAAAD",
+    "nm": 326.6,
+    "toldKt": -18,
+    "metKt": -29.9,
+    "at": "2026-01-09T22:21:52.526+00:00"
+   },
+   {
+    "ident": "TOD",
+    "nm": 363,
+    "toldKt": -18,
+    "metKt": 24.6,
+    "at": "2026-01-09T22:39:20+00:00"
+   },
+   {
+    "ident": "XAAAE",
+    "nm": 400.4,
+    "toldKt": 13.8,
+    "metKt": 15.3,
+    "at": "2026-01-09T22:46:35+00:00"
+   },
+   {
+    "ident": "XAAAF",
+    "nm": 425,
+    "toldKt": 9.4,
+    "metKt": 9.4,
+    "at": "2026-01-09T22:51:20+00:00"
+   }
+  ],
+  "told": {
+   "value": -10,
+   "reason": null
+  },
+  "met": {
+   "value": -12,
+   "reason": null
+  },
+  "ofOneWay": true,
+  "reason": null
+ },
+ "gaps": {
+  "all": [
+   {
+    "kind": "paused",
+    "stage": "cruise",
+    "from": "2026-01-09T22:35:00+00:00",
+    "to": "2026-01-09T22:36:00+00:00"
+   }
+  ],
+  "minutes": 1,
+  "onlyLastAway": false
+ },
+ "real": {
+  "number": null,
+  "type": null,
+  "compared": true,
+  "rows": [
+   {
+    "topic": "airTime",
+    "yours": 92,
+    "real": 88,
+    "unit": "min"
+   },
+   {
+    "topic": "distance",
+    "yours": null,
+    "real": 640,
+    "unit": "NM"
+   }
+  ],
+  "sentences": [
+   "An older line wayPoint can not read apart."
+  ]
+ },
+ "before": "example-logbook-40",
+ "after": null,
+ "inside": {
+  "steps": [
+   {
+    "id": "waypoint",
+    "middle": 3,
+    "of": 20
+   },
+   {
+    "id": "tool",
+    "middle": 26,
+    "of": 20
+   },
+   {
+    "id": "services",
+    "middle": null,
+    "of": 0
+   },
+   {
+    "id": "pilot",
+    "middle": 5,
+    "of": 20
+   },
+   {
+    "id": "unknown",
+    "middle": 4,
+    "of": 20
+   }
+  ],
+  "toGo": 0,
+  "taxiOut": {
+   "airport": "XQAB",
+   "plan": 5,
+   "middle": {
+    "value": null,
+    "count": 7,
+    "of": 7,
+    "toGo": 0
+   },
+   "longest": 5,
+   "sets": {
+    "middle.of": "before=1767990310000;from=XQAB"
+   }
+  },
+  "taxiIn": {
+   "airport": "XQAA",
+   "plan": 2,
+   "middle": {
+    "value": 3,
+    "count": 14,
+    "of": 14,
+    "toGo": 0
+   },
+   "longest": 3,
+   "sets": {
+    "middle.of": "before=1767990310000;to=XQAA"
+   }
+  },
+  "level": {
+   "value": 0,
+   "reason": null
+  }
+ },
+ "beside": {
+  "sameRoute": [
+   {
+    "id": "example-logbook-31",
+    "date": "2025-12-14",
+    "at": "2025-12-14T18:00:00+00:00",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-21",
+    "date": "2025-10-11",
+    "at": "2025-10-11T18:00:00+00:00",
+    "from": "XQAB",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-10",
+    "date": "2025-07-26",
+    "at": "2025-07-26T18:00:00+00:00",
+    "from": "XQAB",
+    "to": "XQAA"
+   }
+  ],
+  "sameLanding": [
+   {
+    "id": "example-logbook-36",
+    "date": "2025-12-28",
+    "at": "2025-12-28T18:00:00+00:00",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-26",
+    "date": "2025-11-14",
+    "at": "2025-11-14T18:00:00+00:00",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-15",
+    "date": "2025-09-04",
+    "at": "2025-09-04T18:00:00+00:00",
+    "from": "XQAD",
+    "to": "XQAA"
+   },
+   {
+    "id": "example-logbook-05",
+    "date": "2025-06-18",
+    "at": "2025-06-18T18:00:00+00:00",
+    "from": "XQAD",
+    "to": "XQAA"
+   }
+  ]
+ },
+ "height": {
+  "points": [
+   {
+    "minute": -106.5,
+    "feet": 500,
+    "gap": false
+   },
+   {
+    "minute": -105.6,
+    "feet": 2300,
+    "gap": false
+   },
+   {
+    "minute": -104.7,
+    "feet": 4100,
+    "gap": false
+   },
+   {
+    "minute": -103.8,
+    "feet": 5900,
+    "gap": false
+   },
+   {
+    "minute": -102.9,
+    "feet": 7700,
+    "gap": false
+   },
+   {
+    "minute": -102,
+    "feet": 9500,
+    "gap": false
+   },
+   {
+    "minute": -101.1,
+    "feet": 11300,
+    "gap": false
+   },
+   {
+    "minute": -100.2,
+    "feet": 13100,
+    "gap": false
+   },
+   {
+    "minute": -99.3,
+    "feet": 14900,
+    "gap": false
+   },
+   {
+    "minute": -98.4,
+    "feet": 16700,
+    "gap": false
+   },
+   {
+    "minute": -97.5,
+    "feet": 18400,
+    "gap": false
+   },
+   {
+    "minute": -96.6,
+    "feet": 20200,
+    "gap": false
+   },
+   {
+    "minute": -95.7,
+    "feet": 22000,
+    "gap": false
+   },
+   {
+    "minute": -94.9,
+    "feet": 23800,
+    "gap": false
+   },
+   {
+    "minute": -94,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -93.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -92.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -91.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -90.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -89.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -88.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -87.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -86.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -85.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -84.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -84,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -83.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -82.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -81.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -80.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -79.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -78.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -77.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -76.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -75.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -75,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -74.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -73.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -72.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -71.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -70.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -69.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -68.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -68,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -67.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -66.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -65.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -64.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -63.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -62.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -61.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -60.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -59.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -59,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -58.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -57.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -56.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -55.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -54.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -53.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -52.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -51.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -50.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -50,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -49.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -48.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -47.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -46.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -45.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -44.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -43.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -43,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -42.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -41.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -40.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -39.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -38.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -37.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -36.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -35.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -34.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -34,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -33.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -32.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -31.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -30.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -29.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -28.6,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -27.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -26.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -25.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -25,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -24.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -23.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -22.3,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -21.4,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -20.5,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -19.7,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -18.8,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -17.9,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -17,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -16.1,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -15.2,
+    "feet": 25000,
+    "gap": false
+   },
+   {
+    "minute": -14.3,
+    "feet": 23700,
+    "gap": false
+   },
+   {
+    "minute": -13.4,
+    "feet": 22100,
+    "gap": false
+   },
+   {
+    "minute": -12.5,
+    "feet": 20400,
+    "gap": false
+   },
+   {
+    "minute": -11.6,
+    "feet": 18700,
+    "gap": false
+   },
+   {
+    "minute": -10.7,
+    "feet": 17100,
+    "gap": false
+   },
+   {
+    "minute": -9.8,
+    "feet": 15400,
+    "gap": false
+   },
+   {
+    "minute": -8.9,
+    "feet": 13700,
+    "gap": false
+   },
+   {
+    "minute": -8.1,
+    "feet": 12100,
+    "gap": false
+   },
+   {
+    "minute": -7.2,
+    "feet": 10400,
+    "gap": false
+   },
+   {
+    "minute": -6.3,
+    "feet": 8700,
+    "gap": false
+   },
+   {
+    "minute": -5.4,
+    "feet": 7100,
+    "gap": false
+   },
+   {
+    "minute": -4.5,
+    "feet": 5400,
+    "gap": false
+   },
+   {
+    "minute": -3.6,
+    "feet": 3700,
+    "gap": false
+   },
+   {
+    "minute": -2.7,
+    "feet": 2400,
+    "gap": false
+   },
+   {
+    "minute": -1.8,
+    "feet": 1800,
+    "gap": false
+   },
+   {
+    "minute": -0.9,
+    "feet": 1100,
+    "gap": false
+   },
+   {
+    "minute": 0,
+    "feet": 500,
+    "gap": false
+   }
+  ],
+  "reason": null
+ },
+ "waits": false,
+ "unread": 0
+}

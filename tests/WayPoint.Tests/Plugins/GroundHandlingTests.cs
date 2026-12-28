@@ -1,3 +1,4 @@
+using System.Reflection;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
@@ -23,6 +24,23 @@ public sealed class GroundHandlingTests
         public Answer<HandlingStatus> Read(OwnValues own) => read(own);
     }
 
+    /// <summary>One made before the catering and the pushback were in the contract. It stays as it is: it names neither.</summary>
+    private sealed class Older : IPlugin, IGroundHandling
+    {
+        public PluginManifest Manifest { get; } = new("gsx", "Example handling", PluginKind.App, "1.0.0", 1, "truck", "sand", "An example.") { Capabilities = [Capability.SimRead] };
+        public int Asked { get; private set; }
+
+        public Answer<HandlingStatus> Read(OwnValues own)
+        {
+            Asked++;
+            return Answer.Of(new HandlingStatus(HandlingState.Done, HandlingState.Running) { Boarded = 40, CargoPercent = 30 });
+        }
+    }
+
+    /// <summary>What the flow holds of the last sample. No view shows the catering or the pushback.</summary>
+    private static HandlingStatus? Held(PlanFlow flow) =>
+        (HandlingStatus?)typeof(PlanFlow).GetField("_handled", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(flow);
+
     private static HandlingStatus Read(SimSample sample)
     {
         var plugin = new GsxPlugin();
@@ -37,6 +55,10 @@ public sealed class GroundHandlingTests
     [Fact]
     public void The_plugin_asks_to_read_the_sim_and_to_be_found_and_closed_and_for_nothing_else() => Assert.Equal([Capability.SimRead, Capability.InstallRead, Capability.ProgramClose], new GsxPlugin().Manifest.Capabilities);
 
+    [Fact]
+    public void The_catering_and_the_pushback_are_read_by_the_names_seen_in_the_sim() => Assert.Equal(
+        ["L:FSDT_GSX_CATERING_STATE", "L:FSDT_GSX_DEPARTURE_STATE"], new GsxPlugin().Manifest.Variables.Where(v => v.Key is "catering" or "pushback").Select(v => v.Name));
+
     [Theory]
     [InlineData(1, HandlingState.NotCalled)]
     [InlineData(2, HandlingState.NotAvailable)]
@@ -47,12 +69,17 @@ public sealed class GroundHandlingTests
     [InlineData(0, null)]
     [InlineData(7, null)]
     [InlineData(-1, null)]
+    [InlineData(65535, null)]
     [InlineData(65536, null)]
     [InlineData(null, null)]
     public void Each_number_has_one_meaning_and_any_other_none(int? number, HandlingState? state)
     {
-        var status = Read(Ground().Own("gsx.refuel", number).Own("gsx.boarding", number));
-        Assert.Equal((state, state), (status.Refuel, status.Boarding));
+        foreach (var part in new[] { "refuel", "boarding", "catering", "pushback" })
+        {
+            var status = Read(Ground().Own($"gsx.{part}", number));
+            HandlingState? Of(string one) => one == part ? state : null;
+            Assert.Equal((Of("refuel"), Of("boarding"), Of("catering"), Of("pushback")), (status.Refuel, status.Boarding, status.Catering, status.Pushback));
+        }
     }
 
     /// <summary>K4, risk 2: variables that are not in this sim read 0.</summary>
@@ -142,5 +169,48 @@ public sealed class GroundHandlingTests
         on = false;
         flow.Sample(Ground(), true, At(2));
         Assert.Equal((1, "cantTell"), (asked, flow.Loading()!.Boarding.State));
+    }
+
+    /// <summary>B10, risk 1: the number is the one the plugins that are out there were made for, and what they give is still taken.</summary>
+    [Fact]
+    public void One_made_before_the_catering_and_the_pushback_is_still_taken_and_asked()
+    {
+        Assert.Equal(1, PluginManifest.CurrentContract);
+        var older = new Older();
+        Assert.Null(ManifestCheck.Refuse(older.Manifest));
+        var flow = Flow(older);
+        flow.Sample(Ground(), true, At(1));
+        var loading = flow.Loading()!;
+        Assert.Equal((1, "done", "running", 40, 30), (older.Asked, loading.Refuel.State, loading.Boarding.State, loading.Boarded, loading.CargoPercent));
+        // A plugin that is already built calls this constructor: it takes these two and no more.
+        Assert.NotNull(typeof(HandlingStatus).GetConstructor([typeof(HandlingState?), typeof(HandlingState?)]));
+    }
+
+    /// <summary>B10, risk 2: a part that nobody set is empty. The first state is "not called", so a part that could not be empty would say that.</summary>
+    [Fact]
+    public void One_made_before_leaves_the_catering_and_the_pushback_empty_and_never_not_called()
+    {
+        var flow = Flow(new Older());
+        flow.Sample(Ground(), true, At(1));
+        var held = Held(flow);
+        Assert.NotNull(held);
+        Assert.Null(held.Catering);
+        Assert.Null(held.Pushback);
+    }
+
+    /// <summary>Each part comes through as the plugin set it, and is gone with an answer that fails.</summary>
+    [Fact]
+    public void The_catering_and_the_pushback_are_held_as_the_plugin_said_them()
+    {
+        var answer = Answer.Of(new HandlingStatus(null, null) { Catering = HandlingState.Done, Pushback = HandlingState.NotCalled });
+        var flow = Flow(new Handler(_ => answer));
+        flow.Sample(Ground(), true, At(1));
+        Assert.Equal((HandlingState.Done, HandlingState.NotCalled), (Held(flow)!.Catering, Held(flow)!.Pushback));
+        answer = Answer.Of(new HandlingStatus(null, null) { Pushback = HandlingState.Running });
+        flow.Sample(Ground(), true, At(2));
+        Assert.Equal((null, HandlingState.Running), (Held(flow)!.Catering, Held(flow)!.Pushback));
+        answer = Answer.CantTell<HandlingStatus>("Busy.");
+        flow.Sample(Ground(), true, At(3));
+        Assert.Null(Held(flow));
     }
 }

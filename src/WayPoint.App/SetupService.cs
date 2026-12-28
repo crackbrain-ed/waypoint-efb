@@ -51,20 +51,24 @@ public sealed record AppVersionsSetup(bool On,
 public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, bool PlainInFlight, bool ShowAircraft, IReadOnlyList<string> Own,
     int PanelOpacity = 100, bool ShowTips = true, bool ReduceMotion = false);
 
-/// <summary>The Windows toast switches, and their sound.</summary>
+/// <summary>The switches of the notifications, Windows' sound with them, and where they go.</summary>
 public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true,
     bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool OffNetwork = true, bool Away = true, bool WrongAltimeter = true,
-    bool Sound = true);
+    bool Sound = true, bool Landing = true, bool TopOfDescent = true, bool ArrivalChanged = true, bool StandReady = true,
+    [property: System.Text.Json.Serialization.JsonConverter(typeof(WayPoint.Core.Notifications.NotifyWhereText))] WayPoint.Core.Notifications.NotifyWhere Where = WayPoint.Core.Notifications.NotifyWhere.Automatic);
 
 /// <summary>Which of its lines wayPoint sends to Windows too; one that is left out stays as it is.</summary>
 internal sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null,
-    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool? OffNetwork = null, bool? Away = null, bool? WrongAltimeter = null)
+    bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.OffNetwork)] bool? OffNetwork = null, bool? Away = null, bool? WrongAltimeter = null,
+    bool? Landing = null, bool? TopOfDescent = null, bool? ArrivalChanged = null, bool? StandReady = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffNetwork ?? Away ?? WrongAltimeter) is null;
+    public bool Empty => (NeedsYou ?? Countdown ?? FlightDone ?? Updates ?? AtcAhead ?? AtcOnline ?? AtcMessages ?? OffNetwork ?? Away ?? WrongAltimeter
+        ?? Landing ?? TopOfDescent ?? ArrivalChanged ?? StandReady) is null;
 
     public Task<SetupResult> SaveAsync(SetupService setup) =>
-        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffNetwork, Away, WrongAltimeter);
+        setup.NotificationsAsync(NeedsYou, Countdown, FlightDone, Version, Updates, AtcAhead, AtcOnline, AtcMessages, OffNetwork, Away, WrongAltimeter,
+            Landing, TopOfDescent, ArrivalChanged, StandReady);
 }
 
 /// <summary>The account of the real flight's source as the settings page shows it. The key itself never leaves the PC.</summary>
@@ -339,7 +343,8 @@ public sealed class SetupService
     private static NotificationSetup NotificationsOf(SetupSettings s)
     {
         var n = s.Notifications ?? new();
-        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away, n.WrongAltimeter, n.Sound);
+        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffNetwork, n.Away, n.WrongAltimeter, n.Sound,
+            n.Landing, n.TopOfDescent, n.ArrivalChanged, n.StandReady, n.Where);
     }
 
     /// <summary>Looks at the PC again, for the pages that list what was found.</summary>
@@ -624,7 +629,8 @@ public sealed class SetupService
 
     /// <summary>A null switch stays as it is.</summary>
     public Task<SetupResult> NotificationsAsync(bool? needsYou, bool? countdown, bool? flightDone, string? shown, bool? updates = null,
-        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offNetwork = null, bool? away = null, bool? wrongAltimeter = null) =>
+        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offNetwork = null, bool? away = null, bool? wrongAltimeter = null,
+        bool? landing = null, bool? topOfDescent = null, bool? arrivalChanged = null, bool? standReady = null) =>
         FromPage(shown, s =>
         {
             var n = s.Notifications ?? new();
@@ -635,12 +641,18 @@ public sealed class SetupService
                     NeedsYou = needsYou ?? n.NeedsYou, Countdown = countdown ?? n.Countdown, FlightDone = flightDone ?? n.FlightDone, Updates = updates ?? n.Updates,
                     AtcAhead = atcAhead ?? n.AtcAhead, AtcOnline = atcOnline ?? n.AtcOnline, AtcMessages = atcMessages ?? n.AtcMessages,
                     OffNetwork = offNetwork ?? n.OffNetwork, Away = away ?? n.Away, WrongAltimeter = wrongAltimeter ?? n.WrongAltimeter,
+                    Landing = landing ?? n.Landing, TopOfDescent = topOfDescent ?? n.TopOfDescent,
+                    ArrivalChanged = arrivalChanged ?? n.ArrivalChanged, StandReady = standReady ?? n.StandReady,
                 },
             };
         });
 
     /// <summary>Windows' sound with the notifications.</summary>
     public Task<SetupResult> SoundAsync(bool on, string? shown) => FromPage(shown, s => s with { Notifications = (s.Notifications ?? new()) with { Sound = on } });
+
+    /// <summary>Where the notifications go.</summary>
+    public Task<SetupResult> NotifyWhereAsync(WayPoint.Core.Notifications.NotifyWhere where, string? shown) =>
+        FromPage(shown, s => s with { Notifications = (s.Notifications ?? new()) with { Where = where } });
 
     /// <summary>All or nothing: the files and the choice of them, or neither.</summary>
     public async Task<SetupResult> AddWallpaperAsync(byte[] picture, byte[] thumb)

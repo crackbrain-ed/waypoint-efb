@@ -42,6 +42,7 @@ public sealed class ExampleLogbookTests : IDisposable
         var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
         var now = new DateTimeOffset(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
 
+        session.WorkOutBook();
         var view = session.Insights(now, TimeZoneInfo.Utc).View!;
 
         Assert.Equal((40, 0), (view.Flights, view.Unreadable));

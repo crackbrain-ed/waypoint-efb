@@ -1,7 +1,7 @@
 // The generator on a small invented sample: what it keeps, drops and writes.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { build, parseCsv } from './build-airports.mjs';
+import { build, codesByIdent, parseCsv } from './build-airports.mjs';
 
 const head = '"id","ident","type","name","latitude_deg","longitude_deg","elevation_ft","continent","iso_country","iso_region","municipality","scheduled_service","icao_code","iata_code","gps_code","local_code","home_link","wikipedia_link","keywords"';
 const sample = [
@@ -29,4 +29,5 @@ test('the generator keeps airports with a four-letter ICAO code, of the four kin
   assert.deepEqual(rows[1].split('\t'), ['XEXD', '', 'Strip with a GPS code', 'Farm', 'XA', '10.1235', '20.6543', 'S']);
   assert.equal(rows[2].split('\t')[2], 'Example Water Base');
   assert.ok(lines.includes('XA\tExampleland'));
+  assert.deepEqual([...codesByIdent(sample)], [['XEXA', 'XEXA'], ['00XA', 'XEXD'], ['XEXW', 'XEXW']]);
 });

@@ -1,0 +1,21 @@
+import { formatNumber } from '../../../wire/format.ts';
+import { capital, dayOf, feetOff } from './words.ts';
+import type { QuestionWords } from './words.ts';
+
+const BESIDE = "Off the centreline can't be told: the scenery there doesn't fit wayPoint's data.";
+
+export const runway: QuestionWords<'runway'> = {
+  question: 'Where on the runway do I come down?',
+  say: (answer, view) => {
+    const { values: { point, centreline, about, sceneryBeside }, alone } = answer, day = alone ? dayOf(answer, view) : null;
+    const places = [
+      ...(point.value === null ? [] : [`${formatNumber(Math.abs(point.value))} ft ${point.value < 0 ? 'before' : 'past'} the threshold`]),
+      ...(centreline.value === null ? [] : [`${feetOff(centreline.value)} off the centreline`]),
+    ];
+    if (!places.length) return 'Too few of your last landings can be told.';
+    const said = `${capital(`${about && !places[0].startsWith('under') ? 'about ' : ''}${places.join(', ')}`)}${day ? ` ${day}` : ''}.`;
+    return centreline.value === null && sceneryBeside ? `${said} ${BESIDE}` : said;
+  },
+  measure: "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. "
+    + 'Before 1.0.16, and where the sim gave no place of its own, it is "about": the sim gave one position per second, and at 140 kt that is 240 ft.',
+};

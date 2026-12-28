@@ -1,6 +1,6 @@
 namespace WayPoint.Core.Insights;
 
-/// <param name="Kind">good or try.</param>
+/// <param name="Kind">good, try, or place: a fact that belongs to a goal and is no judgement.</param>
 /// <param name="History">firstFlight, tonightOnly, lastFive, streak or allRecent; null for no history line.</param>
 public sealed record NoteView(string Kind, string Topic, IReadOnlyDictionary<string, double> Values, string? History, int? Count, int? OfLast);
 
@@ -11,6 +11,18 @@ public sealed record HistoryEntry(bool? Stable1000, bool? StableBoth, bool? InBa
 /// <summary>At most one praise and one suggestion; neither is forced.</summary>
 public static class CoachNotes
 {
+    /// <summary>Every note there is. A suggestion about the flaps is none of them.</summary>
+    public static IReadOnlyList<string> Topics { get; } = ["goAround", "stableBoth", "inBand", "slowEarlier", "descentLate", "touchdownPlace"];
+
+    /// <summary>
+    /// What goes with a goal of the touchdown: where on the runway it was, so that a soft landing far down it is not all
+    /// that is seen. It says whether that was before the threshold also where the feet are rounded to none. Null: the place can't
+    /// be told.
+    /// </summary>
+    public static NoteView? Place(BookRow row) =>
+        row.Flight.Metric(MetricKeys.LandingPoint) is { } raw && Usual.Value(row, Usual.Point, _ => true) is { } feet
+            ? Note("place", "touchdownPlace", values: [("point", feet), ("before", raw < 0 ? 1 : 0), ("exact", row.Flight.Metric(MetricKeys.LandingExact) == 1 ? 1 : 0)]) : null;
+
     /// <param name="history">Earlier flights on the type, newest first, without tonight's.</param>
     /// <param name="muted">Topics that give no note; the next of the same kind is tried.</param>
     public static IReadOnlyList<NoteView> From(IReadOnlyList<Metric> metrics, IReadOnlyList<GateView> gates,

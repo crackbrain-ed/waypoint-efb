@@ -1,0 +1,21 @@
+/* FigureTable: Rows with the same figures each, in columns. */
+@layer wl-components {
+  .wl-figure-table { width: 100%; border-collapse: collapse; font: var(--wl-type-control); }
+  .wl-figure-table__head { padding: 0 0 var(--wl-space-2) var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-label); text-align: right; vertical-align: bottom; }
+  .wl-figure-table__head:first-child { padding-left: 0; text-align: left; }
+  .wl-figure-table__row { border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-figure-table__first { font: inherit; text-align: left; }
+  /* The name is the press, with room for a finger. */
+  .wl-figure-table__opens, .wl-figure-table__still { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: var(--wl-space-2) 0; text-align: left; }
+  .wl-figure-table__opens { color: var(--wl-color-accent); }
+  .wl-figure-table__name { font: var(--wl-type-control-strong); }
+  .wl-figure-table__opens:hover { color: var(--wl-color-accent-strong); }
+  .wl-figure-table__beside, .wl-figure-table__cell[data-look="quiet"] { color: var(--wl-color-muted); }
+  .wl-figure-table__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-figure-table__cell[data-look="strong"] { font: var(--wl-type-control-strong); }
+  .wl-figure-table__cell--column { padding: var(--wl-space-2) 0 var(--wl-space-2) var(--wl-space-4); text-align: right; }
+  /* A figure stays in one line; the words under it, and a word in place of a figure, may break. */
+  .wl-figure-table__cell--column:not([data-look="quiet"]) { white-space: nowrap; }
+  .wl-figure-table__cell--column .wl-figure-table__under { white-space: normal; }
+  .wl-figure-table__cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--wl-size-hit) * 3), 1fr)); align-items: start; gap: var(--wl-space-2) var(--wl-space-4); padding-bottom: var(--wl-space-4); }
+}

@@ -80,6 +80,24 @@ public sealed class UseThisPlanTests : IDisposable
     }
 
     [Fact]
+    public void The_plan_of_a_stopped_Dispatch_is_offered_to_the_next_one_and_taken_only_by_the_press()
+    {
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.SimBriefOffline), At(0)));
+        var plan = Plans.Read("matching.json", SimBriefAddress.StaticId(_session.FlightId!));
+        Assert.Equal(CommandResult.Ok, _session.Cancel(_session.FlightId!, At(60)));
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.SimBriefOffline), At(120)));
+        for (var press = 0; press < 2; press++)
+        {
+            _session.PlanArrived(_session.PressedTicket(), plan, At(130));
+            Assert.Null(_session.Snapshot(At(131)).Flight!.Plan);
+        }
+        var ask = _session.Snapshot(At(132)).Flight!.Asks!.Single(a => a.Id == "makePlan");
+        Assert.Equal(("current", plan.Plan.RequestId), (ask.State, ask.Offers?.RequestId));
+        Assert.Equal(CommandResult.Ok, _session.UseOffered(_session.FlightId!, plan.Plan.RequestId, At(133)));
+        Assert.Equal(plan.Plan.RequestId, _session.Snapshot(At(134)).Flight!.Plan!.RequestId);
+    }
+
+    [Fact]
     public void Another_plan_than_the_chosen_one_is_not_taken()
     {
         Start("another", Later);

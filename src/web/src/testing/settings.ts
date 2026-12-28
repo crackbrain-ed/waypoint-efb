@@ -23,7 +23,7 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
     return holds.fails?.[what]?.clone() ?? now();
   };
   const opened = await openLine(snapshot, { lock, lost, wallpaper, wallpaperThumb, setup: () => holds.view, gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue),
-    '/api/settings/phone': more('phone'), '/api/settings/pin': more('pin'), '/api/backup': more('backup'), '/api/tablet': more('tablet'), '/api/reset': more('reset') } });
+    '/api/settings/phone': more('phone'), '/api/settings/pin': more('pin'), '/api/backup': more('backup'), '/api/tablet': more('tablet'), '/api/reset': more('reset'), '/api/setup/notifications/sim': more('notify') } });
   const { page } = opened;
   // The first screen reads the setup for itself. From here on it is Settings that asks.
   holds.reads.length = 0;

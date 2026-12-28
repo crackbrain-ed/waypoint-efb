@@ -11,7 +11,7 @@ import { stageModel, type StageModel } from '../stage/model.ts';
 import type { Page } from '../stage/values.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { wordFaults } from '../testing/banned.ts';
-import { appCopies, bare, besidePages, componentWords, copyFrom, inventory, jobIn, newSources, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
+import { appCopies, bare, besidePages, componentWords, copyFrom, inventory, jobIn, newSources, saidBy, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { awayOthers, awayViews } from '../testing/awayViews.ts';
@@ -20,6 +20,7 @@ import { learn } from '../tools.ts';
 import { live } from './select.ts';
 import { activities } from './activities.ts';
 import { calledFor, say } from './names.ts';
+import type { ValueRow } from './rows.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
 
 const guide = file('design-system/line/content-guide.md');
@@ -33,6 +34,64 @@ test('the new pages keep the rules, and their sentences are those of the copy in
   assert.ok(sources.length > 9, `${sources.length} files`);
   assert.ok(sources.filter(([path]) => !path.endsWith('.css')).flatMap(([path, text]) => saidIn(path, text)).length > 40);
   assert.deepEqual(wrongWords(sources, inventory()), []);
+});
+
+interface Source { in: string; at: string; value: string; says: string[] }
+const OF_INSIGHTS = /^(stage\/(insights\/|logbook\.ts|history\.ts)|app\/insights)/, SOURCES = 'tests/fixtures/pin/insights-sentences.json';
+// A new sentence is listed by a run without its value, and the test fails until one is named:
+//   UPDATE_SOURCES=1 node --test src/wire/lineWords.test.ts
+if (process.env.UPDATE_SOURCES) {
+  const was = JSON.parse(file(SOURCES)) as Source[];
+  const now = newSources().filter(([path]) => OF_INSIGHTS.test(path)).flatMap(([path, text]) => saidBy(path, text).flatMap(({ at, says }): Source[] => {
+    const own = was.filter((l) => l.in === path && l.at === at).map((l) => ({ ...l, says: l.says.filter((x) => says.includes(x)) })), more = says.filter((x) => !own.some((l) => l.says.includes(x)));
+    return [...own.filter((l) => l.says.length), ...(more.length ? [{ in: path, at, value: '', says: more }] : [])];
+  }));
+  writeFileSync(new URL(`../../../../${SOURCES}`, import.meta.url), `[\n${now.map((l) => `  ${JSON.stringify(l)}`).join(',\n')}\n]\n`);
+}
+const kept = JSON.parse(file(SOURCES)) as Source[], rows: Record<string, ValueRow> = values;
+/** What is wrong between the sentences of the insights and the list of the values they come from. */
+function sourceFaults(files: Files, list: Source[]): string[] {
+  const said = files.filter(([path]) => OF_INSIGHTS.test(path)).flatMap(([path, text]) => saidBy(path, text).flatMap(({ at, says }) => says.map((s) => `${path} ${at}: ${s}`)));
+  const listed = list.flatMap((l) => l.says.map((s) => `${l.in} ${l.at}: ${s}`)), has = new Set(listed), now = new Set(said);
+  return [
+    ...said.filter((s) => !has.has(s)).map((s) => `no value: ${s}`), ...listed.filter((s) => !now.has(s)).map((s) => `not said any more: ${s}`),
+    ...list.filter((l) => { const row = rows[l.value]; return !row || !(row.reads.length || row.page) || (l.in.startsWith('stage/') && !row.shape.includes(l.in)); }).map((l) => `${l.in} ${l.at}: ${l.value} doesn't come through it`),
+  ];
+}
+
+test('risk 2: every sentence of the insights has a value it comes from', () => {
+  const files = newSources();
+  assert.ok(kept.flatMap((l) => l.says).length > 1500);
+  assert.deepEqual(sourceFaults(files, kept), [], 'run UPDATE_SOURCES=1 node --test src/wire/lineWords.test.ts, then name the value of each new sentence in the list');
+  const more = (path: string, code: string): Files => files.map(([p, text]) => [p, p === path ? text + code : text]), you = 'stage/insights/you.ts';
+  assert.deepEqual(sourceFaults(more(you, "\nexport const planted = 'You are softer than most pilots.';"), kept), [`no value: ${you} planted: You are softer than most pilots.`]);
+  assert.deepEqual(sourceFaults(files.map(([p, text]) => [p, p === you ? text.replace("const LOGBOOK = 'Counted", "const LOGBOOK = 'Nobody knows. Counted") : text]), kept).length, 2);
+  assert.deepEqual(sourceFaults(files, kept.map((l, i) => (i ? l : { ...l, value: 'log.rows' }))).length, 1);
+});
+
+/** Any word of pilots but the pilot's own, or of being better than somebody. */
+const PILOTS = /\bpilots\b|\b(most|other|average|typical|any|every) pilot\b|\b(better|worse) than (?!good:)|\bthan (most|others|anyone|everyone|(the )?average|the rest of)\b|\b(above|below|over|under) the average\b|\bcrowd\b|\bcommunity\b(?! folder)|\bnobody\b.*\bthan\b|\bpercentile\b|\b(top|best) \d+ ?%/i;
+const PROMISE = /never compared with (other pilots|the airline's points or with other pilots)/i;
+const ofPilots = (files: Files) => files.flatMap(([path, text]) => saidIn(path, text).filter((s) => PILOTS.test(s.text.replace(PROMISE, ''))).map((s) => `${path}: ${s.text}`));
+
+test('risk 3: no sentence of the pages compares the pilot with other pilots', () => {
+  const files = newSources();
+  assert.equal(files.flatMap(([path, text]) => saidIn(path, text)).filter((s) => PROMISE.test(s.text)).length, 2);
+  assert.deepEqual(ofPilots(files), []);
+  const planted = ['You are softer than most pilots.', 'Other pilots land harder.', 'The average pilot needs longer.', 'Better than last year.', 'Steadier than others.', 'Softer than 8 in 10 of the crowd.', 'Above the average.', 'Most of the community lands firmer.', 'Nobody lands softer than you.'];
+  assert.equal(ofPilots([['stage/insights/planted.ts', `export const a = ${JSON.stringify(planted)};`]]).length, planted.length);
+});
+
+/** A place among others, a run that is over, and what is made to be passed on. */
+const COMPARED = /\bother pilots?\b|\bstreaks?\b|\bbroken?\b|\bshar(e|ed|ing)\b|\brank(ed|ing)?\b/i, NEVER = 'Never compared with other pilots';
+const comparing = (files: Files) => files.flatMap(([path, text]) => saidIn(path, text).filter((s) => COMPARED.test(s.text.replace(NEVER, ''))).map((s) => `${path}: ${s.text}`));
+
+test('risk 3: no sentence of the insights speaks of other pilots, of a broken run or of sharing', () => {
+  const book = newSources().filter(([path]) => /^(stage\/(insights\/|logbook\.ts|history\.ts)|pages\/logbook\/|app\/insights)/.test(path));
+  assert.ok(book.length > 80, `${book.length} files`);
+  assert.ok(book.some(([path, text]) => saidIn(path, text).some((s) => s.text.includes(NEVER))));
+  assert.deepEqual(comparing(book), []);
+  assert.equal(comparing([['stage/insights/planted.ts', "export const a = 'Better than most other pilots.', b = 'You broke your run of 8.', c = 'Share this flight.';"]]).length, 3);
 });
 
 test('a component has no words of its own, and the scenes of the gallery stay outside', () => {
@@ -96,7 +155,12 @@ const drawn = (m: Built): string[] => [
 ].filter((t): t is string => /\p{L}/u.test(t ?? ''));
 
 /** An entry as a pattern: what is filled in may be anything that is there. */
-const pattern = (says: string) => new RegExp(`^${say(says).split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
+const patterns = new Map<string, RegExp>();
+const pattern = (says: string): RegExp => {
+  const said = say(says), kept = patterns.get(said) ?? new RegExp(`^${said.split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`);
+  patterns.set(said, kept);
+  return kept;
+};
 const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
   const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || c.name === 'dispatch' || c.name === 'away' || c.name === 'starting')).flatMap((c) => c.entries.map((e) => pattern(e.says)));
   // The last line of a stop is the name of the program.
@@ -114,6 +178,7 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     (s) => { if (s.flight!.place && 'todNm' in s.flight!.place) Object.assign(s.flight!.place, { todNm: null, todMinutes: null, todAbout: null, toGoNm: 60 }); },
     (s) => { if (s.flight!.warning) s.flight!.warning.kind = 'storms'; }, (s) => { if (s.flight!.warning) s.flight!.warning.fromNm = -4; },
   ];
+  const all = inventory();
   let seen = 0;
   for (const [name, answer] of builtAnswers()) for (const change of changes) for (const page of [here, gone]) {
     const s = structuredClone(answer);
@@ -121,16 +186,16 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     const m = stageModel(s, page);
     if (!m.built) continue;
     seen++;
-    assert.deepEqual(unlisted(m, inventory(), s), [], name);
+    assert.deepEqual(unlisted(m, all, s), [], name);
   }
   for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) {
     // What the core says itself is no text of the pages.
     const m = stageModel(view()[0], here) as Built, core = JSON.stringify([view()[0].flight!.away, view()[0].flight!.atc, view()[0].flight!.messages]);
-    assert.deepEqual(unlisted(m, inventory(), view()[0]).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
+    assert.deepEqual(unlisted(m, all, view()[0]).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
   }
   assert.ok(seen >= 40, `${seen}`);
 
-  const m = stageModel(load('vatsim-cruise'), here) as Built, stand = stageModel(load('plan-loading'), here) as Built, all = inventory();
+  const m = stageModel(load('vatsim-cruise'), here) as Built, stand = stageModel(load('plan-loading'), here) as Built;
   assert.deepEqual(unlisted(m, all.map((c) => ({ ...c, entries: c.entries.filter((e) => e.says !== 'turbulence') }))), ['turbulence'], 'one that is missing is found');
   assert.ok(unlisted(stand, all.map((c) => (c.name === 'prepare' ? { ...c, name: 'climb' } : c))).length > 5, "another stage's file does not count");
 });
@@ -373,7 +438,7 @@ test('the sentences each part names read as today under the shipped catalogue', 
 const NUMBER = String.raw`(?:\d+|\{\w*\})`;
 const noise = new RegExp(String.raw`\b(?:every|again in|check in|within|after) ${NUMBER} ?(?:s|secs?|seconds?|min|minutes?)\b|${NUMBER} ?(?:s|seconds?) ago\b|\b(?:once a|every) (?:second|minute)\b`, 'i');
 /** The pilot's own goals and their figures. */
-const OWN_TIME = ['Top of descent within 2 min of plan', 'Off blocks within 45 min of Dispatch'];
+const OWN_TIME = ['Top of descent within 2 min of plan', 'Off blocks within 45 min of Dispatch', 'Within 2 min of the plan on {within} of {count} flights, {late}.', 'Air time within 5 min of the plan on {within} of {count} flights{withType}.'];
 
 test('R5: no sentence of the pages says how often wayPoint looks, saves or asks', () => {
   for (const text of ['{network} read {time}, every 15 s', 'wayPoint asks again in {left} s.', 'next check in 12 s', 'saved 3 s ago', '{} s ago', 'Read from the sim once a second.', 'looks every 5 minutes', 'not ready within {limit} min']) assert.match(text, noise);

@@ -48,7 +48,7 @@
   "Altitude against time. Top of climb is the first level-off at cruise; top of descent is the start of the final descent.",
   "This flight",
   "The lowest 5,000 ft are drawn larger than the rest.",
-  "Fuel by phase is left out until the reading is proven.",
+  "Fuel by phase is left out: the reading may not be the aircraft's own.",
   "Block fuel",
   "Trip fuel",
   "Landing fuel"

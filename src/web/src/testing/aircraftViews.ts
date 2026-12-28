@@ -21,8 +21,8 @@ export function cardsOf(logbook: readonly LogRow[], band: Insights['band']): Typ
       key, name: key || null, flights: rows.length, firstFlown: rows[0].date, lastFlown: rows.at(-1)!.date, blockMinutes: told(rows.map((r) => r.blockMinutes), total), rate: told(rows.map((r) => r.rate), middle),
       stable: { stable: last.filter((r) => r.stable1000).length, judged: last.filter((r) => r.stable1000 !== null).length, cantTell: last.filter((r) => r.stable1000 === null).length }, fuelReason: 'fuelUnproven',
       rates: rated.map((r) => ({ rate: r.rate!, inBand: inBand(r.rate!) })), g: told(rows.map((r) => r.g), middle), landings: rows.flatMap((r) => (r.g === null ? [] : [{ g: r.g, word: r.word! }])), limit: limitOf(key),
-      airframes: groups(rows, (r) => r.registration).map((a) => ({ registration: a[0].registration, flights: a.length, blockMinutes: told(a.map((r) => r.blockMinutes), total), rate: told(a.map((r) => r.rate), middle), lastFlown: a.at(-1)!.date })).sort((a, b) => b.flights - a.flights),
-      trend: { of: rows.length, points: rated.slice(-20).map((r, i, all) => ({ id: r.id, date: r.date, rate: r.rate!, inBand: inBand(r.rate!), median: null, latest: i === all.length - 1, best: false, g: r.g, word: r.word })) },
+      airframes: groups(rows, (r) => r.registration).map((a) => ({ registration: a[0].registration, flights: a.length, blockMinutes: told(a.map((r) => r.blockMinutes), total), rate: told(a.map((r) => r.rate), middle), lastFlown: a.at(-1)!.date, sets: a[0].registration ? { flights: `type=${key};reg=${a[0].registration}` } : null })).sort((a, b) => b.flights - a.flights),
+      trend: { of: rows.length, bestMixed: false, points: rated.slice(-20).map((r, i, all) => ({ id: r.id, date: r.date, rate: r.rate!, inBand: inBand(r.rate!), median: null, latest: i === all.length - 1, best: false, g: r.g, word: r.word })) },
     };
   }).sort((a, b) => b.flights - a.flights || b.lastFlown.localeCompare(a.lastFlown));
 }
@@ -35,7 +35,7 @@ export function logbookOf(all: readonly Flown[], change: (rows: LogRow[]) => voi
   const rows = all.flatMap(({ type, many, g, wide, frames, every }, t) => Array.from({ length: many }, (_, i): LogRow => {
     const landed = +(g + wave(i, t * 3 + 1) * wide).toFixed(2), limit = limitOf(type ?? '').g;
     return {
-      ...row, id: `t${t}f${i}`, date: new Date(start - (i * every + t * 9) * 86_400_000).toISOString().slice(0, 10), aircraft: type, registration: frames[i % 5 < 3 ? 0 : frames.length - 1], callsign: 'XAMPLE1', blockMinutes: 84 + ((i * 17) % 60),
+      ...row, id: `t${t}f${i}`, date: new Date(start - (i * every + t * 9) * 86_400_000).toISOString().slice(0, 10), aircraft: type, registration: frames[frames.length > 2 ? i % frames.length : i % 5 < 3 ? 0 : frames.length - 1], callsign: 'XAMPLE1', blockMinutes: 84 + ((i * 17) % 60),
       g: landed, word: landed >= limit ? 'hard' : landed > 1.5 ? 'firm' : landed >= 1.2 ? 'good' : 'soft', gReason: null, rate: Math.round((landed - 1) * 600 + 25), stable1000: i % 6 !== 4, stable500: true,
     };
   })).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
@@ -59,7 +59,7 @@ export const three = () => logbookOf([TWIN, PROP, JET], (rows) => {
   Object.assign(row(rows, 't0f5'), { stable1000: null });
 });
 const withoutG = () => logbookOf([{ ...TWIN, many: 12 }, { ...PROP, many: 6 }], (rows) => rows.forEach(noG));
-const known = () => logbookOf([{ ...TWIN, type: 'B738', many: 14 }, { ...PROP, type: 'AT76' }, { ...JET, type: 'B77W' }, { ...JET, type: null, many: 3, frames: [null] }]);
+const known = () => logbookOf([{ ...TWIN, type: 'B738', many: 14, frames: Array.from('ABCDEFG', (c) => `XX-AA${c}`) }, { ...PROP, type: 'AT76' }, { ...JET, type: 'B77W' }, { ...JET, type: null, many: 3, frames: [null] }]);
 
 /** `code`: the type whose page is open; without one it is the tab. */
 export interface AircraftView { insights: Insights; code?: string }

@@ -8,7 +8,9 @@ import type { Actions } from '../wire/actions.ts';
 import type { PhoneApi, PinApi } from '../lockContext.ts';
 import type { ReportCalls } from '../useReport.ts';
 import { wholeCatalogue } from './plugins.ts';
-import type { AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, MuteTopic, SetupView, Snapshot } from '../state.ts';
+import type { InsightsCalls } from '../book.ts';
+import type { PageFault } from '../fault.ts';
+import type { AirlineLists, Coaching, Debrief, FlightPage, GoalChoice, HistoryState, ApproachesView, Insights, MuteTopic, SetupView, Snapshot } from '../state.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
 export const { window } = dom;
@@ -105,7 +107,13 @@ export interface Options {
   phone?: Partial<PhoneApi>;
   /** The Insights view, and what answers each change to goals and mutes. */
   insights?: () => Promise<Insights>;
-  approaches?: () => Promise<ApproachesView>;
+  approaches?: InsightsCalls['approaches'];
+  flightPage?: (id: string) => Promise<FlightPage>;
+  moments?: InsightsCalls['moments'];
+  answerPage?: InsightsCalls['answerPage'];
+  answers?: InsightsCalls['answers'];
+  flightSet?: InsightsCalls['flightSet'];
+  seen?: InsightsCalls['seen'];
   saveGoals?: (goals: GoalChoice[], version: string) => Promise<Coaching>;
   mute?: (topic: MuteTopic, forGood: boolean) => Promise<Coaching>;
   unmute?: (topic: MuteTopic) => Promise<Coaching>;
@@ -115,11 +123,13 @@ export interface Options {
   report?: ReportCalls;
   /** Without movement. */
   still?: boolean;
+  /** Takes the faults of the parts. Without it a fault stays a failure of the test. */
+  fault?: (told: PageFault) => void;
   /** What its presses go through. */
   actions: Actions;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, saveGoals, mute, unmute, history, report, still, actions }: Options): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, flightPage, moments, answerPage, answers, flightSet, seen, saveGoals, mute, unmute, history, report, fault, still, actions }: Options): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -159,6 +169,12 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, debrief
     },
     insights: insights ?? (() => never<Insights>()),
     approaches: approaches ?? (() => never<ApproachesView>()),
+    flightPage: flightPage ?? (() => never<FlightPage>()),
+    moments: moments ?? (() => never<never>()),
+    answerPage: answerPage ?? (() => never<never>()),
+    answers: answers ?? (() => never<never>()),
+    flightSet: flightSet ?? (() => never<never>()),
+    seen: seen ?? (() => never<never>()),
     saveGoals: (goals: GoalChoice[], version: string) => {
       coached.push(['goals', goals, version]);
       return saveGoals ? saveGoals(goals, version) : never<Coaching>();
@@ -191,11 +207,11 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, debrief
   });
   const update = (next: Snapshot | null, nowLost = false, nextLock?: LockState) => {
     if (nextLock) current_lock = nextLock;
-    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, still, actions, ...core, ...lockCalls() })));
+    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, fault, still, actions, ...core, ...lockCalls() })));
   };
   update(snapshot, lost);
-  // Read anew each time: a page change replaces the root. The toast stands beside it.
-  const current = () => host.firstElementChild as HTMLElement;
+  // Read anew each time: a page change replaces the root. The toast and a line for screen readers stand beside it.
+  const current = () => host.querySelector<HTMLElement>(':scope > :not(.wl-said)')!;
   const find = <T extends Element>(selector: string): T => {
     const found = host.querySelector<T>(selector);
     if (!found) throw new Error(`nothing matches ${selector}`);

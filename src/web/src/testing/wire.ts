@@ -22,21 +22,22 @@ const json = (folder: string) => under(`tests/fixtures/${folder}/`, /\.json$/).m
 export type Answer = ReaderId extends `${infer A}.${string}` ? A : never;
 /** The core's pinned answers, by what they answer. None of the last eleven is pinned. */
 export const answers = (): Record<Answer, [string, unknown][]> => ({
-  live: json('snapshots'), lists: json('airline'), setup: json('setup'), insights: json('insights'), debrief: json('debriefs'),
+  live: json('snapshots'), lists: json('airline'), setup: json('setup'), insights: json('insights'), debrief: json('debriefs'), flight: json('insights-pages').filter(([path]) => path.includes('/flight-')), flightSet: json('insights-pages').filter(([path]) => path.includes('/set-')), moments: json('insights-pages').filter(([path]) => path.includes('/moments-')),
   plugins: [['tests/fixtures/pin/catalogue-on.json', { ...catalogue(), page: cataloguePage() }]],
-  events: [], approaches: [], history: [], profiles: [], airports: [], lock: [], pin: [], phone: [], reset: [], backup: [], tablet: [],
+  events: [], approaches: [], history: [], profiles: [], airports: [], lock: [], pin: [], phone: [], reset: [], backup: [], tablet: [], notify: [],
 });
 
 /** One value or more: an empty list has none, a list of values that are all missing neither. */
 export const holds = (value: unknown): boolean =>
   value !== null && value !== undefined && (!Array.isArray(value) || value.some((v) => v !== null && v !== undefined));
 
-const flight = 'example-flight', version = 'v1', on = { version, on: true };
+const flight = 'example-flight', version = 'v1', ask = { type: 'XTWN', range: '50', split: 'to' }, on = { version, on: true };
 /** A field of a plugin as the catalogue names it, one of each way: plain, with a value of its own, and the general route. */
 const saves = { route: '/api/setup/simbrief', field: 'value', with: { from: 'connections' } }, key = { route: '/api/setup/fr24', field: 'token' };
 const question = { cause: 'simClosed', at: '2026-01-02T10:00:00Z' };
 /** What each press is called with: more than once where it sends more than one thing. Invented. */
 export const samples: Record<string, unknown[]> = {
+  'fl.again': [{ id: 'f1' }], 'fs.again': [{ set: 'type=XTWN' }], 'ins.last.move.again': [{ id: 'f1' }], 'fl.move.again': [{ id: 'f1' }], 'ins.last.inside.again': [{ id: 'f1' }],
   'evt.site': [{ page: ['airline-event', '1'] }],
   'fly.dispatch': [{ scenario: 'justFly', from: 'XEXA', to: 'XEXB' }, { scenario: 'other', from: 'XEXA', to: 'XEXB' }],
   'fly.signIn': [{ site: 'example' }],
@@ -75,18 +76,20 @@ export const samples: Record<string, unknown[]> = {
   'plg.use.app': [{ version, ticked: ['example'] }],
   'plg.use.plugin': [{ on: true, use: { route: '/api/plugins/example/settings', field: 'value', with: { key: 'use', version } } }],
   'set.name': [{ version, name: 'Captain' }, { version, name: '' }],
-  'set.notify': [{ ...on, which: 'away' }],
+  'set.notify': [{ ...on, which: 'away' }], 'set.notify.where': [{ version, where: 'sim' }],
   'set.bg.pick': [{ version, picture: 'none' }], 'set.bg.show': [{ version, strength: 40 }], 'set.bg.tint': [{ version, tint: 'blue' }], 'set.bg.boxes': [{ version, solid: 90 }],
   'set.wallpaper.add': [{ version, picture: new Blob(['a']), thumb: new Blob(['b']) }], 'set.wallpaper.remove': [{ version, id: 'example' }],
   'set.look.motion': [{ version, less: true }],
   'set.pin.set': [{ pin: '2468' }], 'set.pin.remove': [{ current: '2468' }], 'set.pin.lockAfter': [{ minutes: 15 }], 'set.phone.on': [{ on: true, address: '192.168.0.20' }],
-  'set.phone.read': [{ turn: 1 }], 'set.pin.read': [{ turn: 1 }], 'set.backup.read': [{ turn: 1 }], 'set.tablet.read': [{ turn: 1 }], 'set.reset.read': [{ turn: 1 }], 'set.page': [{ page: ['about-page'] }],
+  'set.phone.read': [{ turn: 1 }], 'set.pin.read': [{ turn: 1 }], 'set.backup.read': [{ turn: 1 }], 'set.tablet.read': [{ turn: 1 }], 'set.notify.read': [{ turn: 1 }], 'set.reset.read': [{ turn: 1 }], 'set.page': [{ page: ['about-page'] }],
   'set.reset': [{ kind: 'settings', word: '', copy: false }, { kind: 'settings', word: '', copy: true }],
   'set.backup.on': [{ on: true }], 'set.backup.use': [{ at: '2026-01-02T10:00:00Z' }],
   'hist.question.change': [{ version, value: '1', history: 'keep', save: { route: '/api/setup/vatsim', field: 'value' } }], 'hist.question.skip': [{ version, history: 'remove' }], 'hist.bring': [{ preview: 's1' }],
   'first.save.name': [{ version, value: 'example' }, { version, value: '' }],
   'first.save.scenarios': [{ version, scenarios: ['justFly'] }], 'first.save.tools': [{ version, ticked: ['example'] }], 'first.done': [{ version, later: false }],
   'ins.goals.save': [{ goals: [{ id: 'stable', from: null, to: null }], version }],
+  'ins.answers.open': [{ q: 'landing' }, { q: 'landing', type: 'XTWN' }], 'ins.answers.type': [{ type: 'XTWN' }], 'ins.answer.again': [{ q: 'landing' }, { q: 'landing', ask }],
+  'ins.answer.type': [{ q: 'landing', ask }], 'ins.answer.range': [{ q: 'landing', ask }], 'ins.answer.split': [{ q: 'landing', ask }],
 };
 /** For the rows not named above: a value where one is typed, the version where the setup takes it, else the flight. */
 const typed = /^first\.save\./, ofSetup = /^(flows|acct|set|first|more\.figures)/;
@@ -130,6 +133,56 @@ function members(text: string): Map<string, string> {
     }
   }
   return found;
+}
+
+/** Cut at the given sign where no bracket and no text in quotes is open. */
+export function parts(text: string, by: string): string[] {
+  const found: string[] = [];
+  let depth = 0, from = 0, quoted = false;
+  for (let i = 0; i <= text.length; i++) {
+    if (text[i] === "'") quoted = !quoted;
+    else if (!quoted && '{([<'.includes(text[i] ?? ' ')) depth++;
+    else if (!quoted && '})]>'.includes(text[i] ?? ' ')) depth--;
+    if (i === text.length || (text[i] === by && depth === 0 && !quoted)) { found.push(text.slice(from, i).trim()); from = i + 1; }
+  }
+  return found.filter(Boolean);
+}
+
+/** Where a value is not what its type says: a field too many or missing, a null or a text the type does not know. Types it can't read are named too. */
+export function misfits(source: string, type: string, value: unknown, at = type): string[] {
+  const told = parts(type, '|');
+  if (told.length > 1) return told.some((t) => misfits(source, t, value, at).length === 0) ? []
+    : value === null ? [`${at}: null`] : told.filter((t) => t !== 'null').map((t) => misfits(source, t, value, at)).sort((a, b) => a.length - b.length)[0];
+  const list = /^(?:\((.*)\)|([\s\S]*))\[\]$/.exec(type);
+  if (list) return Array.isArray(value) ? value.flatMap((v, i) => misfits(source, list[1] ?? list[2], v, `${at}[${i}]`)) : [`${at}: no list`];
+  if (type === 'null') return value === null ? [] : [`${at}: not null`];
+  if (['string', 'number', 'boolean'].includes(type)) return typeof value === type ? [] : [`${at}: ${value === null ? 'null' : typeof value} for ${type}`];
+  if (type.startsWith("'")) return `'${String(value)}'` === type ? [] : [`${at}: ${String(value)}`];
+  // The ways from counts to their flights: only counts the type names, each with a text.
+  const ways = /^Sets<(.*)>$/.exec(type);
+  if (ways) return value === null || typeof value !== 'object' ? [`${at}: no ways`]
+    : Object.entries(value).filter(([k, v]) => typeof v !== 'string' || !parts(ways[1], '|').includes(`'${k}'`)).map(([k]) => `${at}.${k} is not typed`);
+  if (type.startsWith('keyof ')) return fieldsOf(source, type.slice(6))?.has(String(value)) ? [] : [`${at}: ${String(value)}`];
+  const alias = /^\w+$/.test(type) && new RegExp(`type ${type} =([^;{]*);`).exec(source);
+  if (alias) return misfits(source, alias[1].replace(/^\s*\|/, '').trim(), value, at);
+  const fields = type.startsWith('{') ? fieldsOf(`interface Inline ${type}`, 'Inline') : fieldsOf(source, type);
+  if (!fields?.size) return [`${at}: ${type} is no type of the page`];
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return [`${at}: no ${type}`];
+  return [
+    ...Object.keys(value).filter((k) => !fields.has(k)).map((k) => `${at}.${k} is not typed`),
+    ...[...fields].flatMap(([k, t]) => (k in value ? misfits(source, t, (value as Record<string, unknown>)[k], `${at}.${k}`) : [`${at}.${k} is not sent`])),
+  ];
+}
+
+/** The members a C# record writes, by their names on the wire, and whether each may be null. Its primary constructor and what its body declares with `init`. */
+export function recordOf(source: string, name: string): Map<string, boolean> | null {
+  const plain = source.replace(/\/\/.*/g, '');
+  const at = new RegExp(`record ${name}\\(`).exec(plain);
+  if (!at) return null;
+  const open = at.index + at[0].length - 1, given = between(plain, open), rest = plain.slice(open + given.length + 2);
+  const ends = rest.search(/[;{]/), body = rest[ends] === '{' ? between(rest, ends) : '';
+  const all = [...parts(given, ',').map((p) => /^(.*\S)\s+(\w+)(?:\s*=.*)?$/s.exec(p)!), ...body.matchAll(/public (?!static)([\w<>?.]+) (\w+) \{ get; init; \}()/g)];
+  return new Map(all.map(([, type, member]) => [member[0].toLowerCase() + member.slice(1), type.endsWith('?')]));
 }
 
 /** The members of a union of texts, as the page types it. */

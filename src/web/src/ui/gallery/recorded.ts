@@ -4,6 +4,7 @@ import { daysOf, type DayAt } from '../lib/days.ts';
 import type { ApproachLanesProps, LaneApproach } from '../data/ApproachLanes.tsx';
 import type { DayGridProps, FlownDay } from '../data/DayGrid.tsx';
 import type { EveningPiece } from '../data/EveningLine.tsx';
+import type { FigureTableProps } from '../data/FigureTable.tsx';
 import type { StripType } from '../data/TypeStrips.tsx';
 import type { HeightAt, ProfileChartProps } from '../data/ProfileChart.tsx';
 import type { Gate } from '../data/GateDots.tsx';
@@ -137,14 +138,16 @@ export const APPROACH_TABLE = { legend: { flown: 'Flown', atGate: 'At a gate', g
 
 // ---- The last approaches over each other
 
-/** Ten approaches, the newest first: it comes in a little high and slows down late. */
-export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => ({
+/** The nth approach from the newest, which comes in a little high and slows down late. */
+export const approachAt = (n: number): LaneApproach => ({
   id: `a${n}`, touchdownSpeedKt: 136,
   points: Array.from({ length: 41 }, (_, i): ApproachPoint => {
     const nm = 10 - i / 4, off = n ? wave(n, nm) * 48 * Math.min(1, nm / 5) : 62 * Math.min(1, nm / 4), fast = n ? Math.max(0, (nm - 4.2 - wave(n, 1) * 0.7) * 8.4) : Math.max(0, (nm - 1.7) * 6);
     return { distanceNm: nm, heightFt: Math.round(nm * 318.44 + off), speedKt: Math.round(136 + fast + (nm > 0 && nm < 4 ? wave(n, nm * 3) : 0)), sinkFpm: 720, flaps: nm > 8.6 ? 1 : nm > 5.1 ? 2 : nm > 3.7 ? 3 : 4, gearDown: nm < 7.7 };
   }),
-}));
+});
+/** Ten approaches, the newest first. */
+export const approaches: LaneApproach[] = Array.from({ length: 10 }, (_, n) => approachAt(n));
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${Math.abs(Math.round(n))}`;
 export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
   label: 'Height against a 3 degree path and speed above your touchdown speed over your last 10 approaches. 9 of 10 stay within 60 ft of the path from 4 NM.',
@@ -152,7 +155,7 @@ export const LANES: Omit<ApproachLanesProps, 'approaches'> = {
   speed: { name: 'Speed above your own touchdown speed', scale: { from: -6, to: 60 }, zone: { from: -10, to: 10 }, side: [{ at: 50, text: '+50 kt' }, { at: 25, text: '+25' }, { at: 0, text: '0' }], say: { nm: 5.4, text: 'still slowing' }, why: 'Not drawn for last night: the touchdown speed was not recorded.' },
   gates: [{ feet: 1000, text: '1,000 ft', short: '1,000' }, { feet: 500, text: '500 ft', short: '500' }], ends: ['10 NM', 'runway'],
   config: { flaps: 'flaps', gear: 'gear', step: (n) => ({ text: n === 4 ? 'Flaps full' : `Flaps ${n}`, short: n === 4 ? 'full' : `${n}` }), gearDown: 'gear down', usual: { nm: 4.5, text: 'your usual landing flaps' } },
-  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} NM`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded' },
+  head: 'Distance', say: { nm: (n) => `${n.toFixed(2)} NM`, height: (n) => `${signed(n)} ft`, speed: (n) => `${signed(n)} kt`, down: 'down', up: 'up', none: 'Not recorded', beyond: 'Beyond the drawing, at the farthest:', far: (who, value, at) => `${who} ${value} at ${at}` },
   signs: { newest: 'last night', before: 'your 9 before', zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'usual landing flaps' }, empty: 'Your approaches show here after your first landing.',
 };
 /** The words at the 1,000 ft gate, as the page makes them. */
@@ -185,6 +188,14 @@ const piece = (word: string, minutes: number, kind: EveningPiece['kind'] = 'wayp
 export const evening = [piece('Book', 2), piece('Plan', 3), piece('File', 1), piece('Start', 4), piece('Connect', 2, 'tool'), piece('Board', 12, 'pilot')];
 export const EVENING = {
   label: 'From Dispatch at 18:08Z to off blocks at 18:32Z: book 2, plan 3, file 1, start 4, connect 2, board 12 minutes', head: ['Part', 'Time'] as const, empty: 'No flight from Dispatch to off blocks yet.',
-  signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
+  signs: { waypoint: "wayPoint's step", tool: 'waiting for a tool', services: 'services at the stand', pilot: 'your own time', unknown: 'not told apart', mark: 'a new plan' },
 };
-export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXE', 'athens', '8 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));
+export const stamps = [['XEXB', 'cologne', '3 Jan'], ['XEXC', 'frankfurt', '27 Dec'], ['XEXD', 'airfield', '23 Nov'], ['XEXA', 'sofia', 'home']].map(([code, drawing, text]) => ({ code, drawing, text }));
+
+export const TABLE: FigureTableProps = {
+  label: 'Your types', head: ['Type', 'Flights', 'Touchdown', 'Last flown'], least: 560,
+  rows: [
+    { id: 'twin', name: 'Example Twinjet', beside: 'XTWN', cells: [{ text: '34' }, { text: '1.31 G', strong: true, under: '2 without G' }, { text: '10 Jan' }] },
+    { id: 'prop', name: 'Example Prop', cells: [{ text: '9' }, { text: 'Not recorded', quiet: true }, { text: '3 Jan' }] },
+  ],
+};

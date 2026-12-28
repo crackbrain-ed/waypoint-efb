@@ -31,14 +31,16 @@ public sealed partial class FlightSession
             var all = store.LoadEarlier(id);
             var type = AircraftOf.Type(flight, plan);
             var onType = all.Where(e => AircraftOf.SameType(e, type, flight.AircraftTitle)).ToList();
-            var history = onType.Take(draft.LookBackFlights - 1).Select(e => History(e.Id, draft)).ToList();
+            var history = History(onType.Take(draft.LookBackFlights - 1).ToList(), draft);
 
             var gates = FlightScores.Gates(metrics, draft);
             // Under the type the logbook has it, and from the metric: a landing has the same word and score on both.
             var completed = store.LoadCompleted(flight.Source);
             var listed = completed.FirstOrDefault(f => f.Id == id);
             var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
-            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread), draft);
+            var counts = ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016));
+            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
+                counts, counts && flight.Source == _source && BesideScenery((id, metrics)).Contains(id)), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;
@@ -46,6 +48,10 @@ public sealed partial class FlightSession
                 (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
                 times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft);
             var g = metrics.FirstOrDefault(m => m.Key == "landing.g");
+            var briefing = store.LoadBriefing(id);
+            // The line says what the flight's page says.
+            var rough = briefing?.Rough is not { } told ? null : metrics.FirstOrDefault(m => m.Key == MetricKeys.MetRough)?.Value is not { } came || plan is null ? null
+                : new RoughCame(came == 1, came != 1 ? null : ToldAndMet.Strongest(flight, rows, store.LoadEvents(id), told, plan));
             return (CommandResult.Ok, debrief with
             {
                 Figures = figures with
@@ -54,7 +60,7 @@ public sealed partial class FlightSession
                 },
                 Plan = times,
                 Words = words,
-                Summary = FlightWords.Summary(words, times is not null, store.LoadBriefing(id), rows, id => _programs.Find(id)?.Name),
+                Summary = FlightWords.Summary(words, times is not null, briefing, rough, id => _programs.Find(id)?.Name),
                 Method = draft.Name,
                 Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),
                 Landing = landing,
@@ -62,11 +68,11 @@ public sealed partial class FlightSession
                 Gates = gates,
                 Notes = CoachNotes.From(metrics, gates, history, draft, muted),
                 Band = new(draft.BandFromFpm, draft.BandToFpm),
-                Limits = new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, Touchdown.GoodTo, draft.LevelAsPlannedFt, draft.NeedleShare, draft.SpeedChangeKt),
+                Limits = LimitsView.Of(draft),
                 Type = new(type, onType.Count + 1),
                 First = all.Count == 0 ? FirstOf(flight, rows, plan) : null,
                 Approach = ApproachOf(debrief.Figures, rows),
-                Real = RealOf(id, rows, plan),
+                Real = RealOf(id, rows, kept, metrics),
             });
         }
         catch (StoreException)
@@ -76,10 +82,12 @@ public sealed partial class FlightSession
     }
 
     /// <summary>Works out and stores a flight's metrics as it completes. Recording goes on whatever happens.</summary>
-    private void Measure(StoredFlight flight)
+    private void Measure(StoredFlight flight, DateTimeOffset now)
     {
         try
         {
+            // The values are kept once: what was told has to be there before them.
+            KeepToldAtLanding(now);
             var rows = _recorder.Store.LoadTrack(flight.Id);
             MetricsOf(flight, rows, PlanOf(flight, _recorder.Store.LoadPlan(flight.Id)));
             if (!_recorder.Failed) _recorder.Store.SaveApproach(flight.Id, ApproachRecordOf(flight, rows));
@@ -94,11 +102,11 @@ public sealed partial class FlightSession
     private IReadOnlyList<Metric> MetricsOf(StoredFlight flight, IReadOnlyList<TrackRow>? rows = null, KeptPlan? kept = null)
     {
         var store = _recorder.Store;
-        var held = store.LoadMetrics(flight.Id);
-        if (held.Count > 0 && held.All(m => m.Method == FlightMetrics.Method)) return held;
+        var (held, current) = Kept(store.LoadMetrics(flight.Id));
+        if (current) return held;
         rows ??= store.LoadTrack(flight.Id);
         var plan = kept ?? PlanOf(flight, store.LoadPlan(flight.Id));
-        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread);
+        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread, Runways, store.LoadBriefing(flight.Id));
         // Not the flight's numbers yet: they are worked out at the look that finds the plan read.
         if (plan.Unread) return metrics;
         // While saving fails the file may not hold the whole flight yet: nothing worked out from it is kept.
@@ -108,12 +116,26 @@ public sealed partial class FlightSession
         return metrics;
     }
 
-    private HistoryEntry History(string id, ScoreDraft draft)
+    /// <summary>
+    /// The earlier flights as they are kept: a page waits for none to be worked out. While one of them has no value yet, nothing is told
+    /// of any, for a run that ends at it would be half a run.
+    /// </summary>
+    private IReadOnlyList<HistoryEntry> History(IReadOnlyList<EarlierFlight> earlier, ScoreDraft draft)
+    {
+        var entries = earlier.Select(e => History(e.Id, draft)).ToList();
+        return entries.Contains(null) ? entries.Select(_ => new HistoryEntry(null, null, null)).ToList() : entries!;
+    }
+
+    /// <summary>Null: what a run goes by is still to be worked out.</summary>
+    private HistoryEntry? History(string id, ScoreDraft draft)
     {
         try
         {
-            if (_recorder.Store.Load(id) is not { } flight) return new(null, null, null);
-            var metrics = MetricsOf(flight);
+            if (_unreadableFlights.Contains(id)) return new(null, null, null);
+            // The book may hold what the file does not: a flight whose plan can't be read is worked out for this run alone.
+            var held = _book.TryGetValue(id, out var read) && read is { NotWorkedOut: false } ? read.Metrics : [];
+            var (metrics, _) = Kept(held.Count > 0 ? held : _recorder.Store.LoadMetrics(id));
+            if (new LogbookFlight { Id = id, At = default, FirstSampleAt = default, Metrics = metrics, NotWorkedOut = metrics.Count == 0 }.WaitsFor(MetricKeys.Score)) return null;
             var gates = FlightScores.Gates(metrics, draft);
             double? Of(string key) => metrics.FirstOrDefault(m => m.Key == key)?.Value;
             var rate = Of("landing.rate");

@@ -1,0 +1,9 @@
+[
+  "Where do I start down?",
+  "Within 2 min of the plan on {within} of {count} flights, {late}.",
+  "late on {late}",
+  "never late",
+  "{minutes} against the plan {view}.",
+  "On the plan {view}.",
+  "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was."
+]

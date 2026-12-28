@@ -13,7 +13,6 @@ import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
 import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
-import type { StageButton } from './buttons.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
@@ -91,7 +90,7 @@ function offPress(s: Snapshot, stop: StopId | null, lost: boolean): AskPress[] {
 
 function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight: string): StageStep {
   const { ask } = item, row = rowOf(s, ask), map = (act: ActivityId | null) => (act ? page.acts?.[act] : undefined), look = lookOf(s, ask, map(row.act)), works = look === 'work', c: AskCase = { s, ask, flight, lost: page.lost, works };
-  const { filled = null, ways, copies = [] } = row.presses(c), rest = ways.filter((w): w is AskPress => !!w), at = ask.activity?.at ?? null;
+  const { filled = null, beside = null, ways, copies = [] } = row.presses(c), rest = ways.filter((w): w is AskPress => !!w), at = ask.activity?.at ?? null;
   const checking = ask.id === 'makePlan' && live.planReadAt(s) === 'checking', booked = ask.window === 'booked', act = works && (checking || booked) ? 'act.read' : row.act;
   // The plan was asked for and did not come: that is said, and what to do about it after it. The words of a plan that is not there hold the reason themselves.
   const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null, missing = !works && notThere(c) && (!unread || ask.line.includes(unread));
@@ -113,8 +112,8 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const state = stands as 'turn' | 'failed' | 'stopped', does = missing ? null : act && at ? turnNames[at] ?? map(act)?.does ?? null : ask.anyway !== undefined ? map(act)?.does ?? null : null;
   // The sentence over the line is not said again: then the step has the name of what is done there.
   const title = ask.title.replace(/\.$/, ''), name = missing ? 'Read the plan' : does && !same(does, text) ? does : same(title, text) ? map(row.act)?.does ?? ownNames[ask.id] ?? title : title;
-  // A countdown is stopped with a button, and beside the way to the tracker stands Done. So does the word after a look for a booking.
-  const quiet = ask.countdown ? rest[0] : rest.find((w) => w.press === (filled?.press === 'fly.openTracker' ? 'dis.done' : 'dis.notBooked')) ?? null;
+  // A countdown is stopped with a button, and beside the way to the tracker stands Done.
+  const quiet = ask.countdown ? rest[0] : filled?.press === 'fly.openTracker' ? rest.find((w) => w.press === 'dis.done') ?? null : beside;
   return {
     key: ask.id, stop: row.stop, act, look: stands, sentence, activity: activity ?? (act ? { state, steps: [], moves: 'nothing' } : null),
     steps: works ? all : [{ name, state, ...(filled && { asks: true as const }) }],
@@ -210,8 +209,8 @@ function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {
 const has = (all: readonly (AskPress | null)[], b: AskPress): boolean => all.some((x) => x?.press === b.press && JSON.stringify(x.args) === JSON.stringify(b.args));
 /** The difference and the ask in one: its sentence, and every press of both once. */
 const merged = (differs: StageStep, ask: StageStep): StageStep => {
-  const filled = differs.filled ?? ask.filled, own = [filled, ...differs.ways];
-  return { ...differs, filled, quiet: ask.quiet, ways: [...differs.ways, ...[ask.filled, ...ask.ways].filter((w): w is AskPress => !!w && !has(own, w))], copies: ask.copies, steps: differs.steps.map((x) => ({ ...x, ...(filled && { asks: true as const }) })) };
+  const filled = differs.filled ?? ask.filled, own = [filled, ...differs.ways], quiet = ask.quiet && !has(own, ask.quiet) ? ask.quiet : null;
+  return { ...differs, filled, quiet, ways: [...differs.ways, ...[ask.filled, ...ask.ways].filter((w): w is AskPress => !!w && !has(own, w))], copies: ask.copies, steps: differs.steps.map((x) => ({ ...x, ...(filled && { asks: true as const }) })) };
 };
 /** The difference without the presses that stand with the ask, and without the sentence of one that is gone: there it has another name. */
 const without = (differs: StageStep, taken: readonly (AskPress | null)[]): StageStep => {
@@ -254,5 +253,3 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
 
 /** The step's word, large. */
 export const words: Record<StopId, string> = { book: 'Booking', plan: 'Planning', file: 'Filing', start: 'Starting', connect: 'Connecting' };
-/** For the press map: every press of a step, once. */
-export const pressesOf = (step: StageStep | null): StageButton[] => (step ? [step, ...(step.also ?? [])].flatMap((x) => [x.filled, x.quiet, ...x.ways]).filter((p) => p !== null) : []);

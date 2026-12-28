@@ -4,7 +4,7 @@ namespace WayPoint.Plugins.Gsx;
 
 public sealed class GsxPlugin : IPlugin, IGroundHandling
 {
-    public PluginManifest Manifest { get; } = new("gsx", "GSX", PluginKind.App, "1.0.15", PluginManifest.CurrentContract, "truck", "sand",
+    public PluginManifest Manifest { get; } = new("gsx", "GSX", PluginKind.App, "1.0.16", PluginManifest.CurrentContract, "truck", "sand",
         "Boarding, refuelling and pushback progress.")
     {
         WhenOff = "Not read and not started. Its values say so.",
@@ -23,6 +23,9 @@ public sealed class GsxPlugin : IPlugin, IGroundHandling
             new("boarded", "L:FSDT_GSX_NUMPASSENGERS_BOARDING_TOTAL", "number", 0, 65535) { FixtureField = "gsxBoarded" },
             // The cargo while boarding runs: expected, not seen live yet.
             new("cargo", "L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0, 100) { FixtureField = "gsxCargo" },
+            new("catering", "L:FSDT_GSX_CATERING_STATE", "number", 0, 65535) { FixtureField = "gsxCatering" },
+            // It goes from running back to not called and was never seen to say "done".
+            new("pushback", "L:FSDT_GSX_DEPARTURE_STATE", "number", 0, 65535) { FixtureField = "gsxPushback" },
         ],
     };
 
@@ -34,6 +37,8 @@ public sealed class GsxPlugin : IPlugin, IGroundHandling
         {
             Boarded = own.Whole("boarded") is >= 0 and var boarded ? boarded : null,
             CargoPercent = boarding == HandlingState.Running && own.Whole("cargo") is >= 1 and <= 100 and var cargo ? cargo : null,
+            Catering = State(own.Whole("catering")),
+            Pushback = State(own.Whole("pushback")),
         });
     }
 

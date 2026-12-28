@@ -1,0 +1,4 @@
+/* PointField: Two values of each flight, one along and one up. */
+@layer wl-components {
+  .wl-point-field__ground { fill: var(--wl-color-ground); }
+}

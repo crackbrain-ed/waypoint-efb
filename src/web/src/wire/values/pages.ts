@@ -4,6 +4,7 @@ import type { ValueRow } from '../rows.ts';
 const NO_PICTURE = { says: 'the row is hidden without a picture' } as const;
 
 export const pages = {
+  'page.part': { shows: "In the place of a part with a fault in it: that it can't be shown", reads: [], page: 'the fault', shape: ['stage/sentence.ts'], missing: 'never', pace: 'open' },
   'flows.count': { shows: 'How many of the steps wayPoint does', reads: ['setup.flows', 'setup.featured', 'setup.featuredAt', 'live.status', 'live.start', 'live.active'], shape: ['stage/flows.ts'], missing: 'never', pace: 'press' },
   'flows.yours': { shows: 'What is left to the pilot', reads: ['setup.makesPlan', 'setup.books', 'setup.files', 'live.makesPlan', 'live.books', 'live.files', 'live.connects', 'live.handlesTracker', 'live.startsTools'], shape: ['stage/flows.ts'], missing: { says: 'You only press Dispatch.' }, pace: 'press' },
   'flows.step': { shows: 'A step: icon, name, app, switch', reads: ['setup.flows', 'plugins.rows'], shape: ['stage/flows.ts'], missing: { says: 'plugin missing' }, pace: 'press' },

@@ -28,5 +28,6 @@
   .wl-lead-value--more:hover .wl-lead-value__figure { color: var(--wl-color-accent); }
   .wl-lead-value--word, .wl-lead-value[data-state="sign"] { min-width: 0; max-width: 100%; }
   .wl-lead-value--word .wl-lead-value__figure { max-width: 100%; }
+  .wl-lead-value--wraps { min-width: 0; white-space: normal; }
   @media (max-width: 900px) { .wl-lead-value { min-width: 0; max-width: 100%; } .wl-lead-value__label, .wl-lead-value__figure, .wl-lead-value__under { max-width: 100%; } }
 }

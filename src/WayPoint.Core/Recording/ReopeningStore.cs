@@ -66,6 +66,7 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
         return read;
     }
     public IReadOnlyList<TrackRow> LoadTrack(string id) => Inner.LoadTrack(id);
+    public IReadOnlyList<TrackRow> LoadTrack(string id, long after, int count) => Inner.LoadTrack(id, after, count);
     public StoredFlight? Load(string id) => Inner.Load(id);
     public IReadOnlyList<RecentFlight> LoadRecent(int count) => Inner.LoadRecent(count);
     public IReadOnlyList<StoredFlight> LoadNewest(string source, int count, bool completedOnly = false) => Inner.LoadNewest(source, count, completedOnly);
@@ -85,9 +86,12 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
     public void SaveMetrics(string flightId, IReadOnlyList<Metric> metrics) => Inner.SaveMetrics(flightId, metrics);
     public IReadOnlyList<EarlierFlight> LoadEarlier(string flightId) => Inner.LoadEarlier(flightId);
     public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => Inner.LoadCompleted(source);
+    public IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => Inner.LoadCutOff(source);
+    public IReadOnlyList<LandingOff> LoadLandings(string source) => Inner.LoadLandings(source);
     public TrackEnds LoadEnds(string id) => Inner.LoadEnds(id);
     public IReadOnlyList<CoachingRow> LoadCoaching() => Inner.LoadCoaching();
     public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => Inner.SaveCoaching(kind, rows);
+    public DateTimeOffset? LoadSince(string topic) => Inner.LoadSince(topic);
     public IReadOnlyList<ImportedSession> LoadImported(string origin) => Inner.LoadImported(origin);
     public int SaveImported(string origin, string source, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) => Inner.SaveImported(origin, source, sessions, at);
     public int RemoveImported(string origin) => Inner.RemoveImported(origin);

@@ -11,8 +11,8 @@ internal static class Books
     public static readonly DateOnly Today = new(2026, 5, 1);
 
     public static Metric Told(string key, double? value) => value is { } v
-        ? new(key, v, null, Confidence.Measured, null, "metrics 1", "track")
-        : new(key, null, null, Confidence.CantTell, Reasons.NotRecorded, "metrics 1", "track");
+        ? new(key, v, null, Confidence.Measured, null, FlightMetrics.Method, "track")
+        : new(key, null, null, Confidence.CantTell, Reasons.NotRecorded, FlightMetrics.Method, "track");
 
     /// <summary>A flight of 60 block minutes with a Start 40 minutes before off blocks.</summary>
     public static BookRow Row(int day, string? from = "XEXA", string? to = "XEXB", double? rate = 150, bool? stable = true,

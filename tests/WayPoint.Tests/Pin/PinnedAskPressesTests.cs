@@ -17,6 +17,7 @@ public sealed class PinnedAskPressesTests
 {
     private const string Limit = "The site was opened too often. wayPoint may open it again at 10:20Z.";
 
+    private static PlanAnswer.Got TooOld => AirlinePlanTests.Older() is var got ? got with { Plan = got.Plan with { MadeAt = At(-3600 * 14) } } : null!;
     private readonly SortedSet<string> _lines = new(StringComparer.Ordinal), _buttons = new(StringComparer.Ordinal);
 
     private void Hold(PlanFlow flow, AskId id)
@@ -26,12 +27,12 @@ public sealed class PinnedAskPressesTests
         if (ask.Open is { } open) _buttons.Add(open);
     }
 
-    /// <summary>The pilot's press of "it is made", at each of its ends: not pressed, on its way, an older plan, none.</summary>
+    /// <summary>The pilot's press of "it is made", at each of its ends: not pressed, on its way, an older plan, one that is too old, none.</summary>
     private void Reads(Func<PlanFlow> made)
     {
         foreach (var end in new Action<PlanFlow>[]
         {
-            _ => { }, f => f.Checking(), f => f.Read(AirlinePlanTests.Older(), At(5)), f => f.Read(new PlanAnswer.NotFound(), At(5)), f => f.Read(new PlanAnswer.UnknownPilot(), At(5)),
+            _ => { }, f => f.Checking(), f => f.Read(AirlinePlanTests.Older(), At(5)), f => f.Read(TooOld, At(5)), f => f.Read(new PlanAnswer.NotFound(), At(5)), f => f.Read(new PlanAnswer.UnknownPilot(), At(5)),
         })
             foreach (var off in new[] { false, true })
             {

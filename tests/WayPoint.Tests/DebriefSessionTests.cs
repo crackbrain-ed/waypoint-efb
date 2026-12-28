@@ -108,6 +108,7 @@ public sealed class DebriefSessionTests : IDisposable
         public TrackEnds LoadEnds(string id) => inner.LoadEnds(id);
         public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
         public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
+        public DateTimeOffset? LoadSince(string topic) => inner.LoadSince(topic);
         public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
         public int SaveImported(string origin, string source, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, source, sessions, at);
         public int RemoveImported(string origin) => inner.RemoveImported(origin);
@@ -181,7 +182,7 @@ public sealed class DebriefSessionTests : IDisposable
         var debrief = Debrief(session, "tonight");
         Assert.Equal(("scored", 4), (debrief.Landing!.State, debrief.Type!.Number));
         Assert.NotNull(debrief.Landing.Number);
-        Assert.Equal(("draft 2", 100d, 300d), (debrief.Method, debrief.Band!.From, debrief.Band.To));
+        Assert.Equal(("draft 3", 100d, 300d), (debrief.Method, debrief.Band!.From, debrief.Band.To));
         Assert.Equal(["inBand", "slowEarlier"], debrief.Notes.Select(n => n.Topic));
         Assert.Equal(before, Json(Debrief(session, "f1")));
     }

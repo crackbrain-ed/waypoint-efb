@@ -13,10 +13,10 @@ namespace WayPoint.Tests.Plugins;
 internal static class SimBriefPlugged
 {
     private static readonly Lock OneAtATime = new();
-    private static readonly PluginPlans Alone = PluginPlans.Of(Registry(PluginOutside.Nothing));
+    private static readonly PluginPlans Alone = PluginPlans.Of(Registry(PluginOutside.Nothing, Registries.Standing));
 
-    public static PluginRegistry Registry(PluginOutside outside) =>
-        Registries.Start([() => new SimBriefPlugin()], _ => { }, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), outside, PluginPages.Nothing));
+    public static PluginRegistry Registry(PluginOutside outside, TimeProvider? clock = null) =>
+        Registries.Start([() => new SimBriefPlugin()], _ => { }, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), outside, PluginPages.Nothing), clock: clock);
 
     /// <summary>With nothing outside: for a flight that has only its kept plan to read.</summary>
     public static PluginRegistry Quiet => WithAirline();
@@ -26,7 +26,7 @@ internal static class SimBriefPlugged
 
     // The airline's plugin is there too: what an airline flight says and asks is its.
     private static PluginRegistry WithAirline(params Func<IPlugin>[] more) => Registries.Start([() => new SimBriefPlugin(), () => new WayPoint.Plugins.Vamsys.VamsysPlugin(), .. more], _ => { },
-        Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing));
+        Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing), clock: Registries.Standing);
 
     public static PluginPlans Over(PluginOutside outside) => PluginPlans.Of(Registry(outside));
 

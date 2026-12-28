@@ -43,3 +43,13 @@ test('a finger reads the day it is nearest to, the arrows go from one flown day 
   act(() => { chart.dispatchEvent(new window.KeyboardEvent('keydown', { bubbles: true, key: 'ArrowLeft' })); });
   assert.equal(said(), '01-05: 1 and 0');
 });
+
+test('with a way on only a press picks a day, and the way is that of the picked day', () => {
+  const days = [day('2026-01-05', 1, 0), day('2026-01-09', 0, 1), day('2026-01-15', 2, 0)], { place, find } = grid({ from: '2026-01-05', to: '2026-01-18', days, way: (id: string) => h('a', { href: '#' }, id) }), chart = find('[role="slider"]');
+  chart.getBoundingClientRect = () => ({ left: 0, top: 0, width: 700 }) as DOMRect;
+  const on = place.querySelector('.wl-day-grid__day')!, send = (type: string) => act(() => { chart.dispatchEvent(Object.assign(new window.MouseEvent(type, { bubbles: true, clientX: Number(on.getAttribute('x')) + 2, clientY: 5 }), { pointerType: 'mouse' })); });
+  send('pointermove');
+  assert.equal(find('.wl-chart__on a').textContent, '2026-01-15');
+  send('pointerdown');
+  assert.deepEqual([find('.wl-chart__on a').textContent, find('[role="status"]').textContent], ['2026-01-05', '01-05: 1 and 0']);
+});

@@ -169,7 +169,10 @@ public sealed partial class PlanFlow
     /// <summary>How often in a row it was asked and gave no answer. That many times nothing is made of it; then nothing is waited for.</summary>
     private int _unanswered;
     private const int WaitsFor = 2;
+    private readonly ServiceWatch _services = new();
     private bool _boardingDone, _refuelDone;
+    /// <summary>The refuel was called, ran or was done since the sim's flight was loaded.</summary>
+    private bool _refuelCalled;
     /// <summary>The sim's fuel when the refuel was first seen called or running, and now.</summary>
     private double? _fuelAtRefuel, _fuelNow;
     /// <summary>A cargo percent was read while this boarding ran: the program gives one.</summary>
@@ -285,7 +288,7 @@ public sealed partial class PlanFlow
     /// pilot may take it by name.
     /// </summary>
     private PlanSummary? Offered => _picked is null && _got is { Plan: var plan } && (_unsure || plan.MadeAt <= _start.At)
-        && TonightsPlan.Acceptable(plan, _start, _flown, _cancelled, _planTag) ? plan : null;
+        && TonightsPlan.Acceptable(plan, _start, _flown, _planTag) ? plan : null;
 
     public bool MakePlanSkipped => _asks[AskId.MakePlan] is { Done: true, Close: "skipped" };
     /// <summary>The pilot left the plan out, or said that it is made while its planner was off: wayPoint reads none for this flight.</summary>
@@ -327,7 +330,8 @@ public sealed partial class PlanFlow
         (_sample, _flightLoaded) = (null, false);
         _tracking = false;
         (_handled, _unanswered) = (null, 0);
-        (_boardingDone, _refuelDone) = (false, false);
+        _services.Forget();
+        (_boardingDone, _refuelDone, _refuelCalled) = (false, false, false);
         (_fuelAtRefuel, _fuelNow, _cargoSeen) = (null, null, false);
         (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
     }
@@ -362,7 +366,7 @@ public sealed partial class PlanFlow
             got = matched;
         }
         (_read, _message, _latest, _got) = ("idle", null, got.Plan, got);
-        var take = chosen && _picked is null && TonightsPlan.Acceptable(got.Plan, _start, _flown, _cancelled, _planTag);
+        var take = chosen && _picked is null && TonightsPlan.Acceptable(got.Plan, _start, _flown, _planTag);
         var verdict = Judged(got.Plan, take ? got.Plan.RequestId : null);
         // A plan with other airports is not tonight's yet: the corrected one takes its place.
         var corrected = _picked is not null && verdict is Verdict.Tonights
@@ -400,6 +404,7 @@ public sealed partial class PlanFlow
             // Done is latched: the program goes back to its start at pushback.
             _boardingDone |= _handled?.Boarding == HandlingState.Done;
             _refuelDone |= _handled?.Refuel == HandlingState.Done;
+            _refuelCalled |= _handled?.Refuel is HandlingState.Called or HandlingState.Running or HandlingState.Done;
             // Fuel says what was loaded only measured against the fuel when the refuel began (or was first seen going).
             _fuelNow = sample.FuelKg;
             // A refuel called off and called again begins again: the old start point says nothing about it. No answer calls nothing off.
@@ -418,6 +423,15 @@ public sealed partial class PlanFlow
         Advance(now, events);
         return new(events);
     }
+
+    /// <summary>The flight's service times with what the ground handling said at the last sample. The same list when nothing changed.</summary>
+    public IReadOnlyList<ServiceRow> Served(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, _handled, at, asOf);
+
+    /// <summary>The same with what the loading program said last.</summary>
+    public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, Loads, at, asOf);
+
+    /// <summary>What of the loading is done, from the flight's service times and the last sample. Null when it can't be told.</summary>
+    public StandReady? Ready(IReadOnlyList<ServiceRow> rows, DateTimeOffset at) => StandWatch.Ready(rows, _handled, _refuelCalled, at);
 
     /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
     public void TicksTaken(IEnumerable<string> tools)
@@ -854,6 +868,10 @@ public sealed partial class PlanFlow
     /// <summary>What follows once the pilot has booked.</summary>
     private string BackWords => PlannerOff ? $"Come back and press I've booked it to go on. {NoPlanRead}" : "Come back and press I've booked it: wayPoint then reads the plan.";
 
+    // The planner's page of a stopped Dispatch may stay open: a plan made there after the stop has none that came after it.
+    private DateTimeOffset? StoppedAfter(PlanSummary plan) =>
+        _cancelled.Where(c => c.At >= plan.MadeAt && TonightsPlan.OfCancelled(plan, _airline, [c])).Max(c => (DateTimeOffset?)c.At);
+
     /// <summary>What the last press found instead of the new plan, and that the press may be made again.</summary>
     private (string Title, string Line) NotThereWords()
     {
@@ -868,11 +886,16 @@ public sealed partial class PlanFlow
                 Verdict.NoAirlineTag => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan was not made by {_site.Name}. {again}"),
                 Verdict.Unsure => ("wayPoint can't tell which plan is yours", $"wayPoint doesn't know how this airline marks its plans, so it can't tell whether {_planner.Planner}'s latest plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, is your booking's. "
                     + (Offered is null ? "It does not fit this flight. " + again : "If it is, press Use this plan.")),
+                Verdict.Cancelled when Offered is not null => Older(StoppedAfter(_latest) is { } at ? $"stopped Dispatch at {at.UtcDateTime:HH:mm}Z" : "pressed Dispatch"),
                 Verdict.Cancelled => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan belongs to a flight you cancelled. {again}"),
                 _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more",
                     $"Open {_planner.Planner} and generate a new one, then press I've generated it."),
+                _ when Offered is not null => Older("pressed Dispatch"),
                 _ => ("The new plan isn't there yet", $"{_planner.Planner}'s latest was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you pressed Dispatch. {again}"),
             };
+
+        (string, string) Older(string then) => ($"{_planner.Planner} has an older plan", $"This plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you {then}. "
+            + $"If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.");
     }
 
     private (string Title, string Line) Words(AskId id, bool amber)

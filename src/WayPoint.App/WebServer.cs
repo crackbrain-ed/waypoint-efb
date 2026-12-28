@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.WebSockets;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
@@ -55,6 +57,14 @@ public static class WebServer
 
         /// <summary>The card "In the sim's tablet"; none in a test that leaves it out.</summary>
         public TabletService? Tablet { get; init; }
+
+        /// <summary>The cards the app in the sim asks for; none in a test that leaves it out.</summary>
+        public SimCards? Cards { get; init; }
+
+        /// <summary>"Send a test" of the notifications. It gives nothing while there is nobody to send one.</summary>
+        public Func<Task<NotifyTested?>?>? NotifyTest { get; init; }
+        /// <summary>Whether Windows' own settings show wayPoint's notifications; null is "can't tell".</summary>
+        public Func<bool?>? WindowsShows { get; init; }
 
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }
@@ -106,6 +116,8 @@ public static class WebServer
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(listen);
         builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(2));
+        builder.Services.AddResponseCompression(o => o.Providers.Add<GzipCompressionProvider>());
+        builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
         // For the names a refusal says. A listener that is only tried has none.
         if (parts.Worker is { } worker) builder.Services.AddSingleton(worker);
         var app = builder.Build();
@@ -162,7 +174,7 @@ public static class WebServer
     }
 
     /// <summary>The tablet's version of the page: on this PC only, and open while locked, as the start page is.</summary>
-    private static void TabletFiles(WebApplication app, Where where, string folder)
+    private static void TabletFiles(WebApplication app, Where where, string folder, SimCards? cards)
     {
         if (where == Where.Device)
         {
@@ -175,6 +187,8 @@ public static class WebServer
             context.Response.Headers.CacheControl = "no-store";
             return Results.NoContent();
         }).WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
+        PcOnlyRoute(app.MapGet("/tablet/cards", (HttpContext context) => CardRoute.Answer(context, cards))
+            .WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
         app.UseWhen(c => c.GetEndpoint() is null && ForTheTablet(c), tablet =>
         {
             if (Directory.Exists(folder))
@@ -295,7 +309,11 @@ public static class WebServer
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
 
-        TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")));
+        TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")), parts.Cards);
+
+        // The logbook's answer grows with every flight, and a phone reads it over the air. The page of an answer grows
+        // with its range. They hold nothing secret, and no other answer is packed.
+        app.UseWhen(c => c.Request.Path == "/api/insights" || (c.Request.Path.StartsWithSegments("/api/insights/answer") && c.Request.Query.ContainsKey("range")), packed => packed.UseResponseCompression());
 
         // Everything from here on is behind the gate: it refuses by default, and only marked endpoints are open.
         LockRoutes.Gate(app, pin, where);
@@ -413,6 +431,7 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
         app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id))).WithMetadata(new OpensWindow());
         InsightsRoutes(app, worker);
+        PageFaults.Map(app, parts.Log);
         app.MapPost("/api/sessions/check", async () => Answer(await worker.CheckSessionsAsync()));
         // By the key of a declared site: the address is never the caller's.
         app.MapPost("/api/sessions/{site}/sign-in", async (string site) =>
@@ -708,6 +727,7 @@ public static class WebServer
         PcOnlyRoute(app.MapPost("/api/setup/notifications/sound", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
                 ? Told(await setup.SoundAsync(on, body.Version)) : BadRequest()), "The sound of the notifications is changed on the PC.");
+        NotifyRoutes.Map(app, parts, setup, Told);
         app.MapPost("/api/setup/wallpapers/add", async (HttpRequest request) =>
         {
             if (!request.HasFormContentType) return BadRequest();
@@ -759,7 +779,18 @@ public static class WebServer
                 : Refusal(answer.Result);
         const string cantSave = "wayPoint can't save that. Nothing was changed.";
         app.MapGet("/api/insights", async () => Told(await worker.InsightsAsync(), "wayPoint can't read the flight file."));
-        app.MapGet("/api/insights/approaches", async () => Told(await worker.ApproachesAsync(), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/approaches", async (string? type, string? count, string? range) =>
+            Told(await worker.ApproachesAsync(type, count, range), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/answers", async (string? type) => Told(await worker.AnswersAsync(type), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/answer/{id}", async (string id, string? type, string? range, string? split) =>
+            Told(await worker.AnswerPageAsync(id, new(type, range, split)), "wayPoint can't read the flight file."));
+        // The one that writes: when the answer was opened, for a type of the book. Nothing else the request brings along is read.
+        app.MapPost("/api/insights/answer/{id}/seen", async (string id, string? type) => Told(await worker.AnswerSeenAsync(id, type), cantSave));
+        app.MapGet("/api/insights/flight/{id}", async (string id, CancellationToken gone) =>
+            Told(await worker.FlightPageAsync(id, gone), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/flight/{id}/moments", async (string id, CancellationToken gone) =>
+            Told(await worker.MomentsAsync(id, gone), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/set", async (string? q) => Told(await worker.FlightSetAsync(q), "wayPoint can't read the flight file."));
         app.MapPost("/api/insights/goals", async (HttpRequest request) =>
             await Body<GoalsBody>(request) is { Goals: { } goals } body && goals.All(g => g is not null)
                 ? Told(await worker.SaveGoalsAsync(goals, body.Version), cantSave) : BadRequest());

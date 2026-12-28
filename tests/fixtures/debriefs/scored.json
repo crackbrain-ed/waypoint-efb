@@ -1467,7 +1467,7 @@
   },
   "flownLevelFt": 25000,
   "aways": [],
-  "method": "draft 2",
+  "method": "draft 3",
   "metrics": {
     "landing.rate": {
       "value": 150,
@@ -1505,15 +1505,27 @@
       "confidence": "measured",
       "reason": null
     },
+    "landing.speed": {
+      "value": 134,
+      "unit": "kt",
+      "confidence": "measured",
+      "reason": null
+    },
+    "landing.runway": {
+      "value": null,
+      "unit": "code",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
     "landing.point": {
       "value": null,
-      "unit": "m",
+      "unit": "ft",
       "confidence": "cantTell",
       "reason": "noRunwayData"
     },
     "landing.centreline": {
       "value": null,
-      "unit": "m",
+      "unit": "ft",
       "confidence": "cantTell",
       "reason": "noRunwayData"
     },
@@ -1522,6 +1534,24 @@
       "unit": "kt",
       "confidence": "cantTell",
       "reason": "noRunwayData"
+    },
+    "landing.headwind": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.exact": {
+      "value": null,
+      "unit": "exact",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.sunHeight": {
+      "value": null,
+      "unit": "\u00B0",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
     },
     "gate1000.speed": {
       "value": 149.66666666666666,
@@ -1631,6 +1661,12 @@
       "confidence": "computed",
       "reason": null
     },
+    "gate1000.altimeter": {
+      "value": null,
+      "unit": "hPa",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
     "approach.goArounds": {
       "value": 0,
       "unit": "count",
@@ -1697,6 +1733,12 @@
       "confidence": "planned",
       "reason": null
     },
+    "descent.level": {
+      "value": 0,
+      "unit": "min",
+      "confidence": "computed",
+      "reason": null
+    },
     "flight.level": {
       "value": 25000,
       "unit": "ft",
@@ -1720,6 +1762,36 @@
       "unit": "min",
       "confidence": "cantTell",
       "reason": "noSchedule"
+    },
+    "flight.windPassed": {
+      "value": 1,
+      "unit": "share",
+      "confidence": "computed",
+      "reason": null
+    },
+    "told.storm": {
+      "value": 1,
+      "unit": "told",
+      "confidence": "planned",
+      "reason": null
+    },
+    "met.storm": {
+      "value": null,
+      "unit": "met",
+      "confidence": "cantTell",
+      "reason": "notRead"
+    },
+    "told.rough": {
+      "value": 1,
+      "unit": "told",
+      "confidence": "planned",
+      "reason": null
+    },
+    "met.rough": {
+      "value": 0,
+      "unit": "met",
+      "confidence": "computed",
+      "reason": null
     },
     "flight.fuelBurn": {
       "value": null,
@@ -1760,14 +1832,14 @@
         "id": "aiming",
         "max": 15,
         "points": null,
-        "reason": "noRunwayData",
+        "reason": "before1016",
         "missing": []
       },
       {
         "id": "centreline",
         "max": 10,
         "points": null,
-        "reason": "noRunwayData",
+        "reason": "before1016",
         "missing": []
       }
     ]
@@ -1963,7 +2035,21 @@
     "gMax": 1.5,
     "levelFt": 500,
     "needleShare": 0.5,
-    "speedChangeKt": 5
+    "speedChangeKt": 5,
+    "speedSpreadKt": 10,
+    "sinkFpm": 1000,
+    "sinkSpreadFpm": 400,
+    "rateNoneFpm": 600,
+    "place": {
+      "aimingNoneFrom": 500,
+      "aimingFullFrom": 1000,
+      "aimingFullTo": 2000,
+      "aimingNoneTo": 3500,
+      "centrelineFull": 15,
+      "centrelineNone": 60,
+      "aboutAlong": 150,
+      "aboutAcross": 15
+    }
   },
   "band": {
     "from": 100,

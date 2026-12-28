@@ -10,7 +10,6 @@ const metric = (d: Debrief, key: string) => d.metrics[key]?.value ?? null;
 export const PARTS: Partial<Record<PartId, string>> = {
   stable: 'Stable at the gates', touchdown: 'Touchdown', attitude: 'Pitch and bank', aiming: 'Touchdown point',
 };
-export const NO_RUNWAY = 'Not measured yet: wayPoint has no runway data';
 
 
 export interface Answer {
@@ -49,20 +48,12 @@ export function answers(d: Debrief): Answer[] {
 
 type Node = [minute: number, feet: number];
 
-const line = (nodes: string[]) => `M${nodes.join(' L')}`;
-
 export function planNodes(plan: DebriefPlan): Node[] {
   const fixes = plan.fixes.flatMap((f): Node[] => (f.minutesFromTakeOff !== null && f.altitudeFt !== null ? [[f.minutesFromTakeOff, f.altitudeFt]] : []));
   if (fixes.length < 2) return [];
   const nodes: Node[] = fixes[0][0] > 0 ? [[0, 0], ...fixes] : fixes;
   const air = plan.durations.airMin;
   return air !== null && air > nodes.at(-1)![0] ? [...nodes, [air, 0]] : nodes;
-}
-
-export function against(flown: number | null, planned: number | null): string | null {
-  if (flown === null || planned === null) return null;
-  const off = Math.round(flown - planned);
-  return off === 0 ? 'as planned' : `${Math.abs(off)} min ${off > 0 ? 'later' : 'sooner'}`;
 }
 
 /** The debrief's notes in a few words: the debrief has them in full. */
@@ -119,34 +110,19 @@ function formLine(id: string, icon: string, name: string, last: Figure, first: n
 }
 
 export function formLines(view: Insights): FormLine[] {
-  const { form } = view.home, { rate } = view.you, { band } = view;
+  const { form } = view.home;
   const bare = (v: number) => String(Math.round(v));
   const stable = form.approach.last10;
   const ofTen: Figure = { ...stable, value: stable.value === null || !stable.counted ? null : (stable.value / stable.counted) * 10 };
-  const landing = formLine('touchdown', 'landing', 'Touchdown', rate.last10, rate.first10,
-    { at: (v) => clamp((v / STRIP_TOP) * 100), aim: [(band.from / STRIP_TOP) * 100, (band.to / STRIP_TOP) * 100] },
-    { before: 'Landing', after: '', value: (v) => `${numberText(v)} ft/min`, was: numberText, better: '', worse: '', least: Infinity });
-  // Softer is not better: the band, not the direction.
-  if (rate.last10.value !== null) {
-    const now = Math.round(rate.last10.value);
-    landing.word = now >= band.from && now <= band.to ? { icon: 'check', text: 'In your band' } : { icon: 'minus', text: 'Outside your band', quiet: true };
-  }
   return [
     formLine('approach', 'stage-approach', 'Approach', ofTen, form.approach.first10, { at: (v) => clamp(v * 10), aim: [80, 100] },
       { before: 'Stable by 1,000 ft', after: '', value: () => `${stable.value} of ${stable.counted}`, was: bare, better: 'Steadier', worse: 'Less steady lately', least: 1, moreIsBetter: true }),
-    landing,
     formLine('descent', 'stage-descent', 'Descent', form.descent.last10, form.descent.first10, less(8, 2),
       { before: 'Descent', after: 'off plan', value: blockText, was: bare, better: 'Closer', worse: 'Further off lately', least: 1 }),
-    formLine('air', 'clock', 'Air time', form.airTime.last10, form.airTime.first10, less(12, 3),
-      { before: 'Air time', after: 'off plan', value: blockText, was: bare, better: 'Closer', worse: 'Further off lately', least: 1.5 }),
-    formLine('evening', 'timer', 'Evening', form.pushback.last10, form.pushback.first10, less(80, 45),
-      { before: 'Off blocks after', after: '', value: blockText, was: bare, better: 'Quicker', worse: 'Slower lately', least: 3 }),
   ];
 }
 
-// ---- The strip, the rhythm, the passport
-
-export const STRIP_TOP = 500;
+// ---- The rhythm, the passport
 
 const day = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
 

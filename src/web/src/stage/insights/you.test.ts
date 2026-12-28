@@ -3,41 +3,35 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { close, source } from '../../testing/dom.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
-import { landed, youViews } from '../../testing/youViews.ts';
+import { youViews } from '../../testing/youViews.ts';
 import type { Insights } from '../../state.ts';
 
 after(close);
-const { calendarOf, figuresOf, hoursOf, landingsOf, leadSay, milestonesOf, monthsOf, mutedOf, onAgain, rolling, scoresOf, topOf, usualHour, youOf } = await source('/src/stage/insights/you.ts') as typeof import('./you.ts');
+const { calendarOf, figuresOf, hoursOf, milestonesOf, monthsOf, mutedOf, onAgain, scoresOf, topOf, usualHour, youOf } = await source('/src/stage/insights/you.ts') as typeof import('./you.ts');
 const fig = (view: Insights, id: string) => { const f = figuresOf(view).find((x) => x.id === id); return f && [f.label, f.sign ?? `${f.figure}${f.unit ? ` ${f.unit}` : ''}`, f.note]; };
 const change = (name: keyof typeof youViews, to: (view: Insights) => void) => { const view = youViews[name](); to(view); return view; };
 
 test('risk 1: what was imported is marked, and never in the block time or the sentence', () => {
   const view = youViews.full(), plain = youViews['no import']();
   assert.deepEqual(fig(view, 'online'), ['On VATSIM', '4 h, imported', 'not block time']);
-  assert.deepEqual(fig(view, 'block'), fig(plain, 'block'));
-  assert.equal(fig(view, 'block')![1], '69 h');
+  assert.deepEqual([topOf(view).title, topOf(plain).title], ['40 flights, 69 block hours', '40 flights, 69 block hours']);
   // Nine airports, three of them only filed: the sentence is about the flights.
-  assert.deepEqual(fig(view, 'airports'), ['Airports', '9', '3 only filed, imported from VATSIM']);
-  assert.equal(leadSay(view), '69 hours and 6 airports since May.');
-  assert.equal(leadSay(plain), leadSay(view));
+  assert.equal(topOf(view).say, '6 airports, and 3 more only filed, imported from VATSIM.');
+  assert.equal(topOf(plain).say, '6 airports.');
   assert.equal(fig(plain, 'online'), undefined);
-  assert.equal(topOf(view).note, 'Since 15 May 2025, 19 of 43 online, 3 of them imported from VATSIM, 1 not recorded');
-  assert.equal(topOf(plain).note, 'Since 15 May 2025, 15 online, 1 not recorded');
+  assert.equal(topOf(view).when, 'Since 15 May 2025');
+  assert.equal(topOf(view).note, '19 of 43 online, 3 of them imported from VATSIM, 1 not recorded');
+  assert.equal(topOf(plain).note, '15 online, 1 not recorded');
   assert.match(calendarOf(view).sub, /imported sessions included\.$/);
   assert.ok(calendarOf(view).chart.days.some((d) => d.held === '1 session imported from VATSIM'));
   assert.deepEqual(hoursOf(view).byHour.series, ['flights', 'imported sessions']);
 });
 
-test('the sentence says only the half that has a source', () => {
-  assert.equal(leadSay(youViews.imported()), null);
-  assert.equal(leadSay(youViews.none()), null);
-  assert.equal(leadSay(change('no import', (v) => { v.you.blockMinutes = { value: null, counted: 0, of: 40 }; })), '6 airports since May.');
-  assert.equal(leadSay(change('no import', (v) => { v.you.airports = 0; })), '69 hours since May.');
-  assert.equal(leadSay(change('no import', (v) => { v.you.since = null; })), null);
-  assert.equal(leadSay(youViews.first()), '1 hour and 2 airports since January.');
-  // The same month a year before is another one.
-  assert.match(leadSay(change('no import', (v) => { v.you.since = '2025-02-03'; }))!, /since February\.$/);
-  assert.match(leadSay(change('no import', (v) => { v.you.since = '2025-01-10'; }))!, /since January 2025\.$/);
+test('the top says only what has a source', () => {
+  assert.equal(topOf(youViews.imported()).say, '5 airports only filed, imported from VATSIM.');
+  assert.equal(topOf(change('no import', (v) => { v.you.airports = 0; })).say, null);
+  assert.equal(topOf(change('no import', (v) => { v.you.since = null; })).when, null);
+  assert.equal(topOf(youViews.first()).title, '1 flight, 1 block hour');
 });
 
 test('risk 2: the usual hour needs five flights with a Start, and two hours that stand out', () => {
@@ -79,54 +73,20 @@ test('without a G the rate leads with its band, and without either it says so', 
   assert.equal(fig(youViews['without G'](), 'g'), undefined);
   assert.match(fig(youViews['without G'](), 'rate')!.join(' | '), /^Landing, last 10 \| \d+ ft\/min \| In your band, G not recorded\. the median; it was /);
   assert.deepEqual(fig(youViews['not recorded'](), 'rate')!.slice(0, 2), ['Landing, last 10', 'Not recorded']);
-  assert.deepEqual(fig(youViews['not recorded'](), 'block'), ['Block time', 'Not recorded', '1 without a value']);
+  assert.deepEqual([topOf(youViews['not recorded']()).title, topOf(youViews['not recorded']()).hours], ['1 flight', 'Block time not recorded']);
   assert.deepEqual(fig(youViews['not recorded'](), 'stable'), ['Stable by 1,000 ft', 'Not judged', 'of your last approaches; 1 not judged']);
+  const waits = { ...youViews['not recorded'](), withoutValues: 1 };
+  assert.deepEqual(['rate', 'stable'].map((id) => fig(waits, id)![1]), ['Not worked out yet', 'Not worked out yet'], 'it only waits');
 });
 
-test('every landing: a point for each, on its own scale, and never a figure for one that was not recorded', () => {
-  const { chart } = landingsOf(youViews.full()), { points } = chart!;
-  assert.equal(points.length, 40);
-  const [byRate, nothing] = [points.at(-2)!, points.at(-12)!];
-  assert.deepEqual([byRate.value, byRate.other], [null, true]);
-  assert.match(byRate.said, /^\d+ \w+: \d+ ft\/min, in your band, G not recorded\.$/);
-  assert.deepEqual([nothing.value, nothing.other, nothing.figure, nothing.usual], [null, undefined, 'Not recorded', null]);
-  assert.match(nothing.said, /the landing was not recorded\.$/);
-  for (const p of points) if (p.value !== null) assert.equal(p.inBand, p.value <= 1.5, p.said);
-  assert.equal(points.filter((p) => p.best).length, 1);
-});
-
-test('the usual line is the core\'s rule: the median of the last ten recorded, from the fifth on', () => {
-  assert.deepEqual(rolling([1, 2, null, 3, 4, 9, 5]), [null, null, null, null, null, 3, 3.5]);
-  assert.equal(rolling([100, ...Array(10).fill(1)]).at(-1), 1);
-  const view = youViews['without G'](), { chart } = landingsOf(view);
-  assert.deepEqual(chart!.points.flatMap((p) => (p.value === null ? [] : [p.usual?.value ?? null])), view.you.trend.points.map((p) => p.median));
-});
-
-test("today's sentences stand under every landing: the band, the goal, the pilot's own range and what has no rate", () => {
-  const { rangeFrom, rangeTo } = youViews.full().you.rate;
-  assert.deepEqual(landingsOf(youViews.full()).notes, [
-    'Your band is 100 to 300 ft/min. Anywhere in it is fine; softer is not better.', 'Your goal is 120 to 200 ft/min.', `Your own range: ${Math.round(rangeFrom!)} to ${Math.round(rangeTo!)} ft/min, the middle half of your last 20.`, '1 landing without a landing rate.',
-  ]);
-  assert.equal(landingsOf(youViews['without G']()).notes[1], 'Your goal is the same band.');
-  assert.equal(landingsOf(youViews.few()).notes.length, 1, 'under 20 there is no range');
-  const byRate = landingsOf(youViews['without G']());
-  assert.deepEqual([byRate.chart!.band, 'goal' in byRate.chart!], [{ from: 100, to: 300 }, false]);
-  const { chart } = landingsOf(change('without G', (v) => { Object.assign(v.coaching.goals[0], { from: 120, to: 200 }); }));
-  assert.deepEqual('goal' in chart! && chart.goal, { from: 120, to: 200 });
-  assert.match(byRate.sub, /G was not recorded/);
-});
-
-test('few flights: no trend and no scores, with the sentence of today', () => {
+test('few flights: no scores, with the sentence of today', () => {
   for (const name of ['few', 'first', 'not recorded'] as const) {
     const view = youViews[name]();
-    assert.equal(landingsOf(view).chart, null);
-    assert.equal(landingsOf(view).empty, 'A trend starts with your fifth flight and two landings that can be told.');
     assert.equal(scoresOf(view).chart, null);
     assert.equal(scoresOf(view).empty, `Trends after 5 flights. You have ${view.flights}.`);
   }
   assert.equal(scoresOf(change('no import', (v) => { v.home.scores = v.home.scores.map((s) => ({ ...s, landing: null })); })).empty, 'Scores start with your fourth flight on a type.');
   assert.equal(monthsOf(youViews.first()).chart, null);
-  assert.equal(landingsOf(landed(change('without G', (v) => { v.logbook = v.logbook.map((r) => ({ ...r, rate: null })); }))).chart, null, 'no landing told');
 });
 
 test('the scores, the months and the firsts have the figures of today', () => {
@@ -140,9 +100,17 @@ test('the scores, the months and the firsts have the figures of today', () => {
   assert.equal(monthsOf(change('full', (v) => { v.you.blockMinutes.counted = 38; })).note, '2 flights in your logbook have no block time that can be told.');
   const { rows, next, few } = milestonesOf(view);
   assert.equal(rows.length, view.you.milestones.length);
-  assert.deepEqual(few, { count: 6, all: 'Show all 14' });
+  assert.deepEqual(few, { count: 6, all: 'Show all 13' });
   assert.equal(milestonesOf(youViews.few()).few, null);
   assert.match(`${next!.name}, ${next!.when}`, /^\d+ hours, \d+ hours? to go$/);
+});
+
+test('landings whose place did not count beside ones whose place does are said where the scores or a best score go over both, and only there', () => {
+  const says = 'Before 1.0.16 the place on the runway did not count in the landing score.', all = (v: Parameters<typeof scoresOf>[0]) => [scoresOf(v).sub, milestonesOf(v).sub].map((s) => s.includes(says));
+  assert.deepEqual(all(youViews.full()), [false, false]);
+  assert.deepEqual(all(change('full', (v) => { v.home.scoresMixed = true; })), [true, false]);
+  assert.deepEqual(all(change('full', (v) => { v.you.trend.bestMixed = true; })), [false, true]);
+  assert.deepEqual(all(change('full', (v) => { v.you.trend.bestMixed = true; v.you.milestones = v.you.milestones.filter((m) => m.kind !== 'bestScore'); })), [false, false], 'no best is shown');
 });
 
 test('the muted notes: the name, until when, and what is said after', () => {
@@ -150,17 +118,13 @@ test('the muted notes: the name, until when, and what is said after', () => {
   assert.equal(onAgain('slowEarlier'), 'Approach speed notes are on again.');
 });
 
-test('risk 4: with imports alone there are three figures, the calendar and the hours', () => {
-  const you = youOf(youViews.imported());
+test('risk 4: with imports alone there is one figure, the calendar and the hours', () => {
+  const you = youOf(youViews.imported(), () => null);
   assert.equal(you.flown, null);
   assert.equal(you.top.title, '0 flights');
-  assert.deepEqual(you.figures.map((f) => f.id), ['online', 'airports']);
+  assert.deepEqual(you.figures.map((f) => f.id), ['online']);
   assert.equal(you.hours.none, null);
-  assert.equal(youOf(loadInsights('full')).flown !== null, true);
-});
-
-test('without a chart nothing says that there are dots', () => {
-  for (const [name, view] of Object.entries(youViews)) { const { sub, chart } = landingsOf(view()); assert.equal(sub === null, chart === null, name); }
+  assert.equal(youOf(loadInsights('full'), () => null).flown !== null, true);
 });
 
 test('two charts with the same pieces share one key', () => {

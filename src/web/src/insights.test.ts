@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  againstPlan, blockText, caughtText, dayName, dayText, goalName, milestoneText, rateTrend, RUN_RULE, shareText,
+  againstPlan, blockText, caughtText, dayName, dayText, milestoneText, rateTrend, RUN_RULE, shareText,
 } from './insights.ts';
 import type { InsightMilestone, WeekView } from './state.ts';
 
@@ -42,14 +42,6 @@ test('block time against plan is over, under or as planned', () => {
   assert.equal(againstPlan(null), 'no plan to compare');
 });
 
-test('goals are named in the pilot\'s words', () => {
-  assert.equal(goalName({ id: 'stable', from: null, to: null }), 'Stable by 1,000 ft');
-  assert.equal(goalName({ id: 'touchdown', from: null, to: null }), 'Soft or good touchdown');
-  assert.equal(goalName({ id: 'rate', from: 100, to: 250 }), 'Landing rate 100 to 250 ft/min');
-  assert.equal(goalName({ id: 'descent', from: null, to: null }), 'Top of descent within 2 min of plan');
-  assert.equal(goalName({ id: 'pushback', from: null, to: null }), 'Off blocks within 45 min of Dispatch');
-});
-
 const milestone = (over: Partial<InsightMilestone>): InsightMilestone => ({
   kind: 'firstFlight', date: '2026-05-09', code: null, from: null, to: null, value: null, count: null, type: null, ...over,
 });
@@ -58,9 +50,9 @@ test('every milestone has a name and a when', () => {
   const told = (over: Partial<InsightMilestone>) => { const t = milestoneText(milestone(over), today); return [t.name, t.when]; };
   assert.deepEqual(told({ from: 'XAAA', to: 'XBBB' }), ['First flight in your logbook', 'Last night, XAAA to XBBB']);
   assert.deepEqual(told({}), ['First flight in your logbook', 'Last night']);
-  assert.deepEqual(told({ kind: 'firstLanding', code: 'XBBB', value: 182 }), ['First landing at XBBB', 'Last night, 182 ft/min']);
-  assert.deepEqual(told({ kind: 'firstLanding', code: 'XBBB' }), ['First landing at XBBB', 'Last night']);
-  assert.deepEqual(told({ kind: 'firstType', type: 'XTWN', code: 'XX-ONE' }), ['First flight on the XTWN', 'Last night, XX-ONE']);
+  assert.deepEqual(told({ kind: 'firstLanding', code: 'XBBB', value: 182 }), ['First landing with wayPoint at XBBB', 'Last night, 182 ft/min']);
+  assert.deepEqual(told({ kind: 'firstLanding', code: 'XBBB' }), ['First landing with wayPoint at XBBB', 'Last night']);
+  assert.deepEqual(told({ kind: 'firstType', type: 'XTWN', code: 'XX-ONE' }), ['First flight on the XTWN with wayPoint', 'Last night, XX-ONE']);
   assert.deepEqual(told({ kind: 'bandStreak', count: 9 }), ['9 soft or good in a row', 'Through last night']);
   assert.deepEqual(told({ kind: 'stableStreak', count: 5 }), ['5 stable approaches in a row', 'Through last night']);
   assert.deepEqual(told({ kind: 'flights', count: 50, date: '2026-04-02' }), ['50 flights', '2 Apr']);

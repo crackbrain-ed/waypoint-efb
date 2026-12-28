@@ -1,5 +1,5 @@
 import { freeRoom, pieces, shareOf, wordWidth, xAt, yAt, type Box } from '../lib/chart.ts';
-import { Bar, Chart, Dot, FootWords, Line, sideOf, SideWords, type BarLook, type Signs } from './Chart.tsx';
+import { Bar, Chart, chosenAt, Dot, FootWords, Line, PickedSlot, sideOf, SideWords, type Picked, type BarLook, type Signs } from './Chart.tsx';
 
 export interface BarRow {
   id: string;
@@ -22,6 +22,8 @@ export interface BarColumn {
   figure: string;
   /** Null: not recorded. That is a small point under the columns, never a column of 0. */
   value: number | null;
+  /** Its time is still to come: only its name stands there, with nothing over it. */
+  coming?: true;
   /** The pieces of a stack from the bottom up, one for each name of `series`. */
   parts?: readonly Amount[];
   /** The point of the line over this column. */
@@ -46,12 +48,14 @@ interface Columns {
   none?: string;
   /** Shown where there is no column yet. */
   empty?: string;
+  /** A column can be chosen: its whole height, and none is too low for a finger. */
+  pick?: Picked;
 }
 /** `head` names the columns of the table, for who can't see the bars: the name and the figure. */
 export type BarsProps = { label: string; head: readonly [string, string] } & (Rows | Columns);
 
 const STACK: readonly BarLook[] = ['bar', 'bar-white', 'bar-hollow', 'bar-ruled'];
-type Data = Columns & { head: readonly [string, string] };
+type Data = Omit<Columns, 'pick'> & { head: readonly [string, string]; chosen?: string };
 
 const edges = ({ columns, ticks }: Data) => ({ left: ticks ? sideOf(ticks.map((t) => t.text)) : 0, right: 0, top: columns.some((c) => c.over) ? 22 : 8, bottom: 30 });
 const table = ({ head, columns, series = [], line, none = '' }: Data) => ({
@@ -84,15 +88,19 @@ function numbered(columns: readonly BarColumn[], tops: readonly number[], wide: 
   });
 }
 
-function draw({ columns, line, marked, ticks = [] }: Data, box: Box) {
+const pointsOf = ({ columns }: Data) => columns.map((c) => ({ id: c.id, name: c.name, said: <>{c.name}: <b>{c.figure}</b>.</> }));
+
+function draw({ columns, line, marked, ticks = [], chosen }: Data, box: Box) {
   const n = columns.length, heightOf = (c: BarColumn) => c.parts?.reduce((sum, p) => sum + p.value, 0) ?? c.value ?? 0;
   const range = { from: 0, to: Math.max(...columns.flatMap((c) => [heightOf(c), c.line?.value ?? 0]), ...ticks.map((t) => t.at)) || 1 };
   const wide = Math.min(48, ((box.right - box.left) / n) * 0.56), y = (v: number) => yAt(v, range, box);
   return (
     <>
+      {chosen !== undefined && <PickedSlot box={box} i={chosenAt(columns, chosen)} n={n} />}
       <SideWords box={box} scale={range} words={ticks} lines />
       {columns.map((c, i) => {
         const x = xAt(i, n, box), left = x - wide / 2, high = y(heightOf(c)), look = c.id === marked?.id ? 'bar-marked' : line === undefined ? 'bar' : 'bar-quiet';
+        if (c.coming) return null;
         if (c.value === null) return <Dot x={x} y={box.bottom - 4} kind="none" key={c.id} />;
         let from = 0;
         return (
@@ -120,15 +128,15 @@ const signs = ({ columns, series = [], line, bar, marked, none }: Data): Signs =
   return [
     ...series.slice(0, STACK.length).map((text, i) => ({ kind: STACK[i], text })), ...(bar && (there || line !== undefined) ? [{ kind: line === undefined ? 'bar' as const : 'bar-quiet' as const, text: bar }] : []),
     ...(there && marked.text ? [{ kind: 'bar-marked' as const, text: marked.text }] : []), ...(line !== undefined && columns.some((c) => c.line) ? [{ kind: 'line' as const, text: line }] : []),
-    ...(none && columns.some((c) => c.value === null) ? [{ kind: 'none' as const, text: none }] : []),
+    ...(none && columns.some((c) => c.value === null && !c.coming) ? [{ kind: 'none' as const, text: none }] : []),
   ];
 };
 
 /** Names with a bar and a figure each, or columns over time: plain, stacked, or with a line over them. */
 export function Bars({ label, head, ...given }: BarsProps) {
   if ('columns' in given) {
-    const { empty, keyless, ...data } = given;
-    return <Chart label={label} data={{ head, ...data }} draw={draw} table={table} edges={edges} height={() => 176} signs={keyless ? () => [] : signs} empty={given.columns.length ? undefined : empty ?? ''} />;
+    const { empty, keyless, pick, ...data } = given;
+    return <Chart label={label} data={{ head, ...data, chosen: pick?.value }} draw={draw} table={table} edges={edges} height={() => 176} signs={keyless ? () => [] : signs} empty={given.columns.length ? undefined : empty ?? ''} pick={pick && { ...pick, of: pointsOf, pressed: true }} />;
   }
   return (
     <div className="wl-bars" role="table" aria-label={label}>

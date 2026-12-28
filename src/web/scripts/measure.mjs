@@ -15,8 +15,8 @@ export const NAMES = {
   stops: '.wl-line__press', steps: '.wl-steps-under__all',
   // Whose event it is, in the foot: it gives way whole to the event's name, and the page of the events says it.
   gives: '.wl-event-line__word',
-  // A small choice beside a name, and a row of a list that is a press; the ::after is the finger's target.
-  reach: ['.wl-choice--small .wl-choice__option, .wl-more-list__press', '::after'],
+  // A small choice beside a name, a row of a list that is a press, a number in a sentence, and the label over a figure with such numbers; the ::after is the finger's target.
+  reach: ['.wl-choice--small .wl-choice__option, .wl-more-list__press, .wl-door, .wl-value__label--press', '::after'],
   line: '.wl-app-shell__line .wl-line',
 };
 /** Measures the page as it is drawn now. */
@@ -62,7 +62,9 @@ export function measure(phoneWidth, names) {
   const scope = layers.at(-1) ?? document.body;
 
   const de = document.documentElement;
-  if (de.scrollWidth > de.clientWidth + 1) out.push(`page scrolls sideways: ${de.scrollWidth} > ${de.clientWidth}`);
+  // One pixel is enough for a second scroll bar beside the page's own.
+  if (de.scrollWidth > de.clientWidth) out.push(`page scrolls sideways: ${de.scrollWidth} > ${de.clientWidth}`);
+  if (de.scrollHeight > de.clientHeight) out.push(`the window scrolls beside the page: ${de.scrollHeight} > ${de.clientHeight}`);
   for (const el of document.querySelectorAll(names.boxes)) {
     if (!shown(el)) continue;
     if (el.scrollWidth <= el.clientWidth + 1) continue;

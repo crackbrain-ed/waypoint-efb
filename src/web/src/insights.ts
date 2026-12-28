@@ -1,5 +1,5 @@
 // The words of the Insights pages. A value that can't be told says so; nothing is compared with anyone else.
-import type { CaughtItem, Figure, GoalChoice, Insights, InsightMilestone, MuteTopic, StableShare } from './state.ts';
+import type { CaughtItem, Figure, Insights, InsightMilestone, MuteTopic, StableShare } from './state.ts';
 import { formatNumber, shortDate } from './wire/format.ts';
 
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -52,24 +52,21 @@ export function rateTrend(last: number | null, first: number | null): string | n
   return `it was ${formatNumber(Math.round(first))} over your first 10, so it ${word}`;
 }
 
-export function goalName(goal: GoalChoice): string {
-  if (goal.id === 'stable') return 'Stable by 1,000 ft';
-  if (goal.id === 'touchdown') return 'Soft or good touchdown';
-  if (goal.id === 'rate') return `Landing rate ${goal.from} to ${goal.to} ft/min`;
-  if (goal.id === 'descent') return 'Top of descent within 2 min of plan';
-  return 'Off blocks within 45 min of Dispatch';
-}
-
 export interface MilestoneText { icon: string; name: string; when: string }
 
+/** "First landings with wayPoint at XEXA, XEXB and 2 more". Where the pilot flew before wayPoint nobody can tell for sure, so it never claims more. */
+export function firstLandings(places: readonly string[], most = places.length): string {
+  const shown = places.slice(0, most), more = places.length - shown.length;
+  return `${places.length === 1 ? 'First landing' : 'First landings'} with wayPoint at ${more ? `${shown.join(', ')} and ${more} more` : shown.join(', ').replace(/, ([^,]*)$/, ' and $1')}`;
+}
 export function milestoneText(m: InsightMilestone, today: string): MilestoneText {
   const day = dayName(m.date, today);
   const at = (...more: (string | null | undefined | false)[]) => [day, ...more.filter(Boolean)].join(', ');
   const through = `Through ${lower(day)}`;
   switch (m.kind) {
     case 'firstFlight': return { icon: 'logbook', name: 'First flight in your logbook', when: at(routeText(m.from, m.to)) };
-    case 'firstLanding': return { icon: 'landing', name: `First landing at ${m.code}`, when: at(m.value !== null && `${formatNumber(Math.round(m.value))} ft/min`) };
-    case 'firstType': return { icon: 'plane', name: `First flight on the ${m.type}`, when: at(m.code) };
+    case 'firstLanding': return { icon: 'landing', name: firstLandings([m.code!]), when: at(m.value !== null && `${formatNumber(Math.round(m.value))} ft/min`) };
+    case 'firstType': return { icon: 'plane', name: `First flight on the ${m.type} with wayPoint`, when: at(m.code) };
     case 'bandStreak': return { icon: 'star', name: `${m.count} soft or good in a row`, when: through };
     case 'stableStreak': return { icon: 'star', name: `${m.count} stable approaches in a row`, when: through };
     case 'flights': return { icon: 'logbook', name: `${m.count} flights`, when: day };
@@ -79,8 +76,8 @@ export function milestoneText(m: InsightMilestone, today: string): MilestoneText
 }
 
 /** What a run of landings counts, for "How measured". */
-export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading is passed over: it adds nothing and ends nothing. '
-  + "A flight that can't be read, or whose landing was not recorded at all, ends a run. "
+export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can\'t be judged, whatever its rate, and ends a run. '
+  + "So does a flight that can't be read. "
   + 'Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G.';
 
 const CAUGHT: Record<string, string> = {
@@ -96,7 +93,7 @@ export const caughtText = (item: CaughtItem) => ({
 
 export const MUTE_LABELS: Record<MuteTopic, string> = { slowEarlier: 'Approach speed notes', descentLate: 'Descent timing notes' };
 
-export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for a tool', pilot: 'Your own time', unknown: 'Not told apart' } as const;
+export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for a tool', services: 'Services at the stand', pilot: 'Your own time', unknown: 'Not told apart' } as const;
 
 export const SOURCE = "wayPoint's own logbook: its recordings of your flights in the sim";
 export const FOOTER = "Only ever your own flights. Never compared with other pilots or with the airline's points.";

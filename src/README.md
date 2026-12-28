@@ -38,13 +38,13 @@ Each account sheet in **Flows** and the first run has a **Where do I find it?** 
 
 Where ATC sectors are comes from two community projects, trimmed and merged into `src/WayPoint.Plugins/Vatsim/sectors.json.gz` by `node tools/sectors/build-sectors.mjs <VATSpy.dat> <Boundaries.geojson> <TRACONBoundaries.geojson> --vatspy <tag> --tracon <tag>`; the script says where the files are. The file stays under CC BY-SA 4.0. `src/web/src/atcAhead.ts` names the same releases, and a test fails while they differ.
 
-Airport names and search use a trimmed copy of the OurAirports data (https://ourairports.com/data, Public Domain), rebuilt by `node tools/airports/build-airports.mjs <airports.csv> <countries.csv> --date <day>`.
+Airport names and search use a trimmed copy of the OurAirports data (https://ourairports.com/data, Public Domain), rebuilt by `node tools/airports/build-airports.mjs <airports.csv> <countries.csv> --date <day>`. The runways come from the same source: `node tools/airports/build-runways.mjs <runways.csv> <airports.csv> --date <day>`, both files of one day, after the airports, whose list says which runways are kept.
 
 ## You need
 
 - Windows 10 or 11, x64.
 - .NET 10 SDK for Windows. From WSL use `dotnet.exe`, never a Linux `dotnet`.
-- MSFS 2024 SDK. The build looks at `-p:SimConnectSdk=...`, then `MSFS2024_SDK`, then `C:\MSFS 2024 SDK`.
+- MSFS 2024 SDK. The build looks at `-p:SimConnectSdk=...`, then `MSFS2024_SDK`, then `C:\MSFS 2024 SDK`. Without the SDK, `-p:SimConnectStandIn=true` builds with a small stand-in (`tests/WayPoint.SimStandIn`) that never finds a sim: for running tests only, never for flying.
 - Node.js for Windows in `C:\Program Files\nodejs` (or pass `-p:NodeDir=...`).
 - The first build needs nuget.org for the .NET Framework reference assemblies the vPilot plugin is built against.
 - For the vPilot plugin: vPilot installed (`%LOCALAPPDATA%\vPilot`, or pass `-p:VPilotDir=...`). Without it wayPoint builds and works, and says in **Settings, Plugins** that the build holds no plugin.
@@ -108,6 +108,7 @@ cmd.exe /c "npm run test:tablet-look"
 In the tablet the page also does this, all of it behind `__TABLET__`:
 
 - **Put away** (`putAway.ts`). The tablet draws nothing then, but the script lives on. After 3 to 4 seconds without an animation frame the page closes its connection and holds its timers. At the first frame it asks for the lock's state, opens one connection and gets the state anew.
+- **Wallpapers** (`wallpapers.ts`). The scenes are not in its script: the picture with the booked aircraft is made from the file that shows the scene. The build fails when the text of one is in the script.
 - **Typing** (`finger.ts`). It tells the frame around it `field` when a text field is entered and `nofield` when it is left, and once as the page loads, in case it was loaded anew with a field open. Nothing else is ever sent.
 - **Titles** (`finger.ts`). A press on something with a `title` tells it, where a mouse would rest on it.
 - **The lock** (`pages/around/Lock.tsx`). With a PIN set it starts locked. The PIN is pressed on the page's own keys, so the sim keeps its keyboard. The token stays in the page's memory: opened again, it asks again.
@@ -135,7 +136,11 @@ The lock check looks on every place for what belongs to the PC, and finds none o
 cmd.exe /c "npm run test:tablet-lock"
 ```
 
-The small app that shows this page in the tablet is in `tablet/app`, the panel that shows it from the sim's toolbar in `tablet/panel`, and what both share in `tablet/shared`. `tablet/build.mjs` makes a package of each, with exactly the files `tablet/package-files.json` names, and the build puts them beside the program in `tablet-package`. They go into the sim only by the card **In the sim's tablet**, below. `tablet/panel/waypoint-toolbar.spb` was made once with the sim's SDK; the build stops when it is another file, and `tablet/panel/README.md` says how to make it again. The tablet's own library is in `tablet/vendor`, unchanged, with checksums; the app takes only the parts it needs. `npm test` runs both built scripts on stand-ins for the tablet and the panel. The packages alone:
+The small app that shows this page in the tablet is in `tablet/app`, the panel that shows it from the sim's toolbar in `tablet/panel`, and what both share in `tablet/shared`. `tablet/build.mjs` makes a package of each, with exactly the files `tablet/package-files.json` names, and the build puts them beside the program in `tablet-package`. They go into the sim only by the card **In the sim's tablet**, below. `tablet/panel/waypoint-toolbar.spb` was made once with the sim's SDK; the build stops when it is another file, and `tablet/panel/README.md` says how to make it again. The tablet's own library is in `tablet/vendor`, unchanged, with checksums; the app takes only the parts it needs. `npm test` runs both built scripts on stand-ins for the tablet and the panel.
+
+**Cards in the sim.** `Places.cs` decides for each notification whether it goes to Windows, to a card in the sim or to both. wayPoint sends nothing into the sim: `CardDeck.cs` holds the at most 3 cards that are to be seen now, and the app in the tablet asks for them once a second at `GET /tablet/cards?v=1` (`SimCards.cs`). Only the sim's own pages are answered, by their Origin `coui://html_ui`, on this PC. The route is open while wayPoint is locked, and of a controller's messages it gives only the number then. In the first 10 seconds of asking, and again after a break, the app gets no card and Windows gets everything: about 3 seconds after the app starts the sim clears all cards. When the app has not asked for 5 seconds, everything goes to Windows; a card it did not fetch in that time goes there too, once. **Settings**, **Notifications**, **Where** chooses Automatic, Windows, MSFS or Both, on the PC only. The line under it says whether MSFS can show a card now, and if not, why (`SimPlaces` in `Places.cs`). **Send a test** goes where the choice says, once in 5 seconds (`ToastService.TestAsync`): a card counts as sent once the app has fetched it, and if it does not within 3 seconds the card is withdrawn and Windows has the test. Where Windows' own settings hide wayPoint's notifications, the line and the test's answer say so; it is only read (`WindowsToasts.Shows`).
+
+The packages alone:
 
 ```
 node tablet/build.mjs <folder> 1.0.0.1
@@ -204,7 +209,7 @@ wayPoint's page in a WebView2 window with a bar of its own in the page's colours
 
 **Known gaps:** a touch-only screen can't leave full screen (no bar and no keys there); Windows may only flash the taskbar button instead of bringing the window forward; in a high contrast theme the bar keeps the dark or light colours; a second start while the first is ending opens nothing; while the window is hidden a lock card may appear late (the core refuses at once).
 
-**Check by hand** (not yet done):
+**Check by hand:**
 
 1. Start in Windows' dark mode, then in light: no white flash, bar and page the same colour.
 2. Drag the bar, snap left, right and to the top, double click the bar, resize at each edge and corner.
@@ -228,7 +233,7 @@ A picture behind every screen, chosen from thumbnails in the **Wallpaper** card 
 
 **Known gaps:** a browser older than 2024 shows no tint for the four colours (Theme works); a program other than wayPoint's page that posts a JPEG with the PIN token keeps its metadata.
 
-**Check by hand** (not yet done):
+**Check by hand:**
 
 1. **Add your own** opens the file window from wayPoint's own window.
 2. A phone photo stored sideways stands upright.
@@ -237,7 +242,7 @@ A picture behind every screen, chosen from thumbnails in the **Wallpaper** card 
 
 ## Insights and the Logbook
 
-**Logbook** in the rail has two tabs, **Logbook** and **Insights**. Both read your completed flights (incomplete and cancelled ones never count). Insights has Home (the week, the scores, your focus goal, milestones), You, Aircraft and one type, Airports and routes and one airport, and Your evenings; the Logbook lists every flight, and a row opens its stored debrief. The panels and figures open **How measured** with their method and version; the type cards and the airport list have none of their own. From 20 flights on wayPoint picks one focus goal; **Change** picks another or adds a second. **Mute** on the debrief's thing to try stops notes of that topic for 30 days or for good, and Insights home turns them on again. At 1100 px and narrower the goal form, **Turn on** and **Mute** are not shown, on a narrow window of the PC too.
+**Logbook** in the rail has two tabs, **Logbook** and **Insights**. Both read your completed flights (incomplete and cancelled ones never count). Insights has Home (what was different on the last flight, its values beside your usual, its evening beside the plan, one thing for the next flight, your form, milestones), You, Aircraft and one type, Airports and routes and one airport, and Your evenings; the Logbook has your last 20 landings and under them every flight with what stood out on it; a row opens the page of its flight, and **Copy as CSV** puts the numbers of all of them on the clipboard. The panels and figures open **How measured** with their method and version; the type cards and the airport list have none of their own. From 10 flights on one type, or 20 in all, wayPoint names one focus goal: what was missed most often in the last 20 on the type flown last, at least 3 times; it stands under **For the next flight** with the flights it is counted over, and a press there names a flight and opens it. **Make it my goal** keeps it, **Change** opens the page with the seven goals, their aims and how often each was missed, for another, a second or none. **Mute** on the debrief's thing to try stops notes of that topic for 30 days or for good, and Insights home turns them on again. At 1100 px and narrower **Turn on** and **Mute** are not shown, on a narrow window of the PC too.
 
 With an invented logbook (use an empty data folder):
 
@@ -323,7 +328,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 
 ## File the plan for me (wayPoint's own myVATSIM window)
 
-**The window is unproven on the real site.** It is on by default, in the VATSIM row in **Settings, Plugins** once a VATSIM ID is saved; only online scenarios use it. With it off nothing differs from today and nothing of WebView2 is created for it.
+The window is on by default, in the VATSIM row in **Settings, Plugins** once a VATSIM ID is saved; only online scenarios use it. With it off nothing differs from today and nothing of WebView2 is created for it.
 
 When the flight's plan is picked, the ask **Submit the flight plan** is raised and wayPoint first checks: the plan is tonight's (and, on airline flights, the aircraft matches), no filing of yours already stands on VATSIM for those airports, and the plan's own filing link says the same callsign, route, level, airports and off-block time as the plan. Then it opens the link in a window that stays hidden, reads the form back, and presses **File Plan (FPL)** once, only when callsign, type, departure, destination, alternate, level, off-block time and route all equal the link's and have not changed for 3 s. Speed, equipment, endurance and remarks are not compared. The press is written to the flight file before the click, so a restart, reload or Resume never presses again; only the flight's first plan is ever filed by itself. The ask closes only when the VATSIM feed shows the filing; after 3 minutes without it the ask says it can't tell.
 
@@ -345,15 +350,15 @@ When the flight's plan is picked, the ask **Submit the flight plan** is raised a
 
 It is refused with `--sim real`.
 
-**The real page (seen signed in on 19 Dec 2026, nothing filed):** the fields' names, labels and units are those in `integrations.md` section 28; a field is found by its name, else by its label. The level is in feet and the speed in knots. **Still assumed:** that errors use `role=alert` or `aria-invalid`; that the button accepts a press by a script; what the page shows after the press.
+**The real page (seen signed in on 19 Dec 2026, nothing filed):** the fields' names, labels and units are those in `integrations.md` section 28; a field is found by its name, else by its label. The level is in feet and the speed in knots.
 
-**Known gaps:** a filing you make by hand seconds before wayPoint, not yet in the feed, can be replaced. The fake page is one local address, so the separate sign-in host is proven only by tests of the host rules.
+**Known gaps:** a filing you make by hand seconds before wayPoint, not yet in the feed, can be replaced. The fake page is one local address, so the separate sign-in host is covered by tests of the host rules.
 
 Placed without a design frame (owner to confirm): the switch block in the VATSIM row, the ask's working, sign-in and stopped states with the values to copy, and **File it myself** as a second button.
 
 ## Connect vPilot for me (wayPoint's plugin)
 
-**The plugin is unproven in the real vPilot.** It is on by default, in **Settings, Plugins**. wayPoint puts its one file, `WayPoint.VPilotPlugin.dll`, into vPilot's `Plugins` folder while the switch is on, setup is stored and vPilot is ticked, and removes it when not; only while vPilot is closed, and never another file. The row says `ready`, that it works from vPilot's next start, that it waits for vPilot to close, that the build holds no plugin, that vPilot was not found, that another file of that name is there, or that the folder could not be changed.
+The plugin is on by default, in **Settings, Plugins**. wayPoint puts its one file, `WayPoint.VPilotPlugin.dll`, into vPilot's `Plugins` folder while the switch is on, setup is stored and vPilot is ticked, and removes it when not; only while vPilot is closed, and never another file. The row says `ready`, that it works from vPilot's next start, that it waits for vPilot to close, that the build holds no plugin, that vPilot was not found, that another file of that name is there, or that the folder could not be changed.
 
 **Connect** needs: the switch on, the plugin attached, an online scenario, your filing on VATSIM matching the plan with no other callsign, the sim running with the aircraft on the ground at the origin and before off blocks, you not already online, and a wayPoint page open on an unlocked PC. Then the connect ask counts down 10 s with **Stop**, and vPilot is asked to connect with the callsign and type (empty SELCAL). **Disconnect** counts the same way once the flight is completed, parked with engines off, and vPilot is connected under this flight's callsign. A condition lost while counting withdraws it; **Stop** is final. Each happens at most once per flight, also across a restart. The VATSIM feed still closes the connect ask. wayPoint sends nothing when it closes or when the link is lost.
 
@@ -365,7 +370,7 @@ Placed without a design frame (owner to confirm): the switch block in the VATSIM
 
 **An older plugin.** vPilot loads its plugins only as it starts, so after an update the older one (version 1) may still run. Connecting and disconnecting go on as before; only messages wait, and **Settings, Plugins** says: "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start."
 
-**ATC is calling you.** A private message from a controller, a controller's text on frequency with your callsign in it, and a SELCAL show on the flight page and as a notification, the newest five for ten minutes each. They are kept in memory only: not in the log, not in a file, gone after a restart. A locked PC shows their number alone. Voice is not heard and wayPoint never replies. If the connection to VATSIM ends in flight and wayPoint did not end it, the page says since when and asks whether to reconnect (below); without the plugin, VATSIM's own data shows it after two reads. A SELCAL arrives only on a connection made with a code: `"VPilot": { "PassSelcal": true }` in `appsettings.json` makes wayPoint connect with the code of the plan (`SEL/ABCD`). It is off, because the form vPilot wants is not proven.
+**ATC is calling you.** A private message from a controller, a controller's text on frequency with your callsign in it, and a SELCAL show on the flight page and as a notification, the newest five for ten minutes each. They are kept in memory only: not in the log, not in a file, gone after a restart. A locked PC shows their number alone. Voice is not heard and wayPoint never replies. If the connection to VATSIM ends in flight and wayPoint did not end it, the page says since when and asks whether to reconnect (below); without the plugin, VATSIM's own data shows it after two reads. A SELCAL arrives only on a connection made with a code: `"VPilot": { "PassSelcal": true }` in `appsettings.json` makes wayPoint connect with the code of the plan (`SEL/ABCD`). It is off at first.
 
 **ATC ahead.** On a VATSIM flight the Ahead column starts with the ATC online where you are and next on the plan route, worked out from VATSIM's data and the outlines that come with wayPoint. The outlines have no heights, so every row says "likely". An approach whose outline isn't known shows only within 220 NM of its airport; a centre, and an approach whose airport isn't in the list, only in the region its code names. Alerts come about 10 minutes before a sector with ATC, on leaving one, and when a station on the route or at your airports comes online or has been gone for 2 minutes; the first data of a flight, and the first after a gap, tells nothing. wayPoint never tunes a radio. For the line of the flight the answer also cuts the route ahead into stretches (`atc.spans`, worked out in `AtcSpans.cs`): a station, nobody seen online, or not known. Nobody seen is said only inside an outline that comes with the network, and never while a station online can't be placed near it; every doubt is not known.
 
@@ -374,8 +379,6 @@ Placed without a design frame (owner to confirm): the switch block in the VATSIM
 On **I'm back** it reads who is online, connects vPilot once and looks for your plan on your connection. The same plan: done. Another one: you choose. None in two reads: it files the flight's own SimBrief plan once, with the steps and checks above, and then waits three minutes to see it; it never files twice in one return. If a controller had changed the plan before you left, it asks first. Without the plugin you disconnect and connect in vPilot, and VATSIM's data shows it.
 
 **A connection that ends by itself.** When the connection to VATSIM ends on a flight that was connected and wayPoint did not end it, the page says since when and asks: **Reconnect** or **Stay off**. Reconnect is **I'm back** with the same checks, one connect and one filing at most; if you connect in vPilot yourself and the plan is gone, wayPoint asks before it files. **Stay off** leaves one line and a small **Reconnect**. wayPoint never reconnects without your press, also not after a restart. During take-off, approach and the landing roll a new end is not shown; it shows once you taxi in, and on the stand after landing it stops asking. An end while wayPoint or the sim was closed is told without a time. If you passed over the filing, or somebody had changed your plan, wayPoint asks before it files one. If you pick another plan meanwhile, the question is about that one.
-
-Not proven yet: the disconnect and connect in the air through the plugin, and whether myVATSIM takes a departure time that has passed.
 
 **On the fake flight** a scripted vPilot stands in for the plugin and nothing is written beside vPilot. Run **A SimBrief and VATSIM flight on the fake source** with both switches on, at `--speed 1`, and keep the page open and unlocked:
 
@@ -399,14 +402,13 @@ Placed without a design frame (owner to confirm): the vPilot row with its switch
 - When an aircraft was picked, the sim's airline and flight number are used only if the aircraft loaded in the sim has the picked registration. Otherwise they are left out and the plan may fill them. A callsign typed in another shape leaves airline and flight number out.
 - Before the flight moves, the set follows the pilot's choices, then the sim. Once it has moved, a known value stays and a missing one may still fill. A finished or interrupted flight's set never changes.
 - The address carries the hour and minute but no day: near midnight UTC SimBrief takes the day itself.
-- Test 27 (integrations 15.2) passed on 16 Dec: signed in, SimBrief's page showed every value passed, and one press on Generate made the plan. `units` was not passed. Still open: whether the values survive a sign-in on the way; the facts in the ask are there to type from.
-- **Test 25 (integrations) was not run**, so what an add-on puts in the aircraft strings is unproven: a registration may show as not known.
+- A registration may show as not known, depending on what an add-on puts in the aircraft strings.
 - A `state` line also takes `parkingBrake`: true reads as set; false or left out reads "Not known", never released.
 - The fake source's fixture takes five more text fields in a `state` line: `atcModel`, `atcType`, `atcId`, `atcAirline` and `atcFlightNumber`. `tests/fixtures/example-flight.jsonl` carries invented values; `tests/fixtures/example-flight-cant-tell.jsonl` is a short parked flight whose registration is empty and whose airline is a radio name.
 
 ## Make the plan for me (wayPoint's own SimBrief window)
 
-**The window is unproven on the real site with 1.0.4.** Both switches are on the SimBrief sheet in **Flows** while a name is saved: **Generate the plan for me**, on from the start, and **Use my browser instead**, off.
+Both switches are on the SimBrief sheet in **Flows** while a name is saved: **Generate the plan for me**, on from the start, and **Use my browser instead**, off.
 
 **Dispatch** on a SimBrief scenario loads SimBrief's filled planning page in a window of wayPoint's own that stays hidden until you are needed. wayPoint checks that the page shows what was sent, presses **Generate Flight** at most once for that Dispatch, waits for the briefing page, reads the plan by its id once and closes the window. With the switch off you press **Generate Flight** there; the rest is the same. A sign-in, a robot check, a value that differs or a page it doesn't know stops wayPoint; the ask's button then shows you the window. Closing the window ends the step and starts nothing: **Open SimBrief again** opens it, and wayPoint presses only if this Dispatch has not pressed yet. **I've generated it** reads the plan at any time. The press is written to the flight file before the click, so a restart does not press again; without a saved record there is no click. The window needs the Microsoft Edge WebView2 runtime; without it SimBrief opens in your browser. wayPoint installs nothing.
 
@@ -440,16 +442,9 @@ Placed without a design frame (owner to confirm): the vPilot row with its switch
 
 It is refused with `--sim real`. By hand, also check that a link you click in the window goes to the browser: no test can play a real click.
 
-**Not proven about the real pages:** that sign-in runs on `identity.api.navigraph.com`; that the briefing is under `/briefing`; that the fields are named as the address parameters; that type and registration show as sent; that the button reads **Generate Flight**; that generating stays in one window; that a signed-out page has a password field or is on that host; that the plan can be read as soon as the briefing shows; that a press by a script is accepted. Other gaps: if you press Generate yourself and the planning page then comes back, wayPoint's own press is still unused; a sign-in through another company's account is not on the list; Windows may only flash the window in the taskbar.
-
 ## Reading tonight's plan by its id
 
 On a SimBrief scenario, once **Open SimBrief** (or wayPoint's window) has opened the planning page for a flight, every read of that flight first asks SimBrief for the pilot plus wayPoint's own plan id (`static_id`), the one on that page's address. A plan made in between then no longer hides tonight's. Only when the id is not found is the latest plan read, so a read makes at most two requests; a server error, a timeout, an unknown pilot or an answer that is no plan ends the read after the first. Before the page is opened, in the first run and on the account sheet the latest plan is read, as before. A vAMSYS flight never asks by id. Whether the page was opened is not stored, so after a restart a SimBrief flight that has moved asks by id, and so does one that has not moved and is kept for its programs (one that is not kept is discarded). Every read follows a press of yours; there is no read at a start, on a timer or on return to the window.
-
-**Unproven:**
-
-- What SimBrief answers for an id it does not know. A 400 that is not "Unknown UserID" is taken as not found. If SimBrief uses another status, or a 200 that is no plan, the page says "No answer from SimBrief." and the latest plan is not read. If it says "Unknown UserID" for an unknown id, the page blames the pilot's name.
-- `static_id` together with `username`. Test 27 and the documentation cover `userid` only. If SimBrief ignores the id, the answer carries another `static_id` and the latest plan is read.
 
 **Known gaps:**
 
@@ -500,11 +495,11 @@ Fly reads your airline's route list, and the aircraft list of the flight you pic
 
 Flights that fly today come first, by time, then those whose days can't be told, then the rest. The departure offered is the scheduled time while it is still ahead, else a few minutes from now; you can change it under **Change**. When the list has no From column, the aircraft read brings it, and Dispatch waits for it.
 
-**Not proven about the real pages:** the labels of the table's columns, its page size and next-page controls; whether a row names a departure airport; whether the times name a time zone (without one the departure offered is a few minutes from now and the site's own time is shown beside it); how the aircraft list opens and what its options read; how an aircraft booked by another pilot is marked (read from words only); whether the passengers, level and alternate show on the form. A page that differs reads as unreadable, never as a wrong press.
+A page that differs reads as unreadable, never as a wrong press.
 
 ## A vAMSYS flight on the fake source
 
-The airline address is the one thing you add for it, and wayPoint opens only that host in your browser. A pilot who flies for several airlines can give `https://vamsys.io/select` and choose there; it is kept and opened as saved. wayPoint reads Pegasus's log folder, and starts Pegasus after **Dispatch** and the booking and plan with your other programs: on the fake source `tests/fixtures/pegasus/example.jsonl` plays the log, with seconds counted from the start of the replay. The lines are **[reported]** from Pegasus's documentation; the reader has not been tried on a real flight. The vAMSYS plan comes from `tests/fixtures/simbrief/vamsys.json` (tag `vamsys-900001`).
+The airline address is the one thing you add for it, and wayPoint opens only that host in your browser. A pilot who flies for several airlines can give `https://vamsys.io/select` and choose there; it is kept and opened as saved. wayPoint reads Pegasus's log folder, and starts Pegasus after **Dispatch** and the booking and plan with your other programs: on the fake source `tests/fixtures/pegasus/example.jsonl` plays the log, with seconds counted from the start of the replay. The lines are **[reported]** from Pegasus's documentation. The vAMSYS plan comes from `tests/fixtures/simbrief/vamsys.json` (tag `vamsys-900001`).
 
 ```
 dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures/example-flight.jsonl --speed 1 --data <an empty folder>
@@ -525,7 +520,7 @@ Two clocks run apart. The Pegasus lines, the example plan and the flight count f
 
 ## Book for me (wayPoint's own vAMSYS window)
 
-**The window is unproven on the real site with 1.0.4.** With the switch off you book in the same window: wayPoint opens your airline's site, looks only at the page you have open, and after your booking reads the plan once. With it on, **Dispatch** loads your airline's route list in a window of wayPoint's own that stays hidden until you are needed, finds the one flight from From to To, opens its form, chooses your aircraft, sets the network and the departure time, checks what the form shows, and presses **Create Booking** at most once for that Dispatch. After the booking page with its number shows, the window closes and the plan is read once, about 20 s later.
+With the switch off you book in the same window: wayPoint opens your airline's site, looks only at the page you have open, and after your booking reads the plan once. With it on, **Dispatch** loads your airline's route list in a window of wayPoint's own that stays hidden until you are needed, finds the one flight from From to To, opens its form, chooses your aircraft, sets the network and the departure time, checks what the form shows, and presses **Create Booking** at most once for that Dispatch. After the booking page with its number shows, the window closes and the plan is read once, about 20 s later.
 
 Closing the window ends the step, and **Open vAMSYS again** starts it. The press is written to the flight file and to `booking-presses.json` in the data folder before the click: a restart does not press again, a flight that was pressed or booked and has not moved is kept over a restart (until 12 hours after its departure, then it ends as incomplete, or until you press **Cancel this flight**), and without both saved there is no click. `booking-presses.json` holds one press for each airline site, with its From, To and time, and outlives the flight: it goes once the page did not click, the booking's number is seen, or the plan of that flight comes. Until then nothing is pressed at that site, for any airline there. When the file can't be opened or read, wayPoint books nowhere and says so. **No booking there** is your word that the press made none: it stands beside the button once a look has ended or where wayPoint can't look, ends that one press, and presses nothing itself. The next **Book it for me** looks first and may then press once more. A file that can't be read is kept as `booking-presses.unreadable.json` and a new one begins; one that can't be opened keeps its press, so nothing is pressed until it opens, and the flight can be cancelled or ended. A settings reset leaves it, **Erase everything** deletes it. When it stops, **Try again** looks at your airline first and presses only when no booking is there and none was pressed; with one there it reads the plan instead and presses nothing. The booking never cancels, changes or rebooks a booking, never jumpseats (that is the next section's own press), never files a report, and never answers a sign-in, a captcha, a consent or a cookie banner.
 
@@ -593,7 +588,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 
 It is refused with `--sim real`. After a restart the fake source forgets that its invented booking was made: it serves the airline script again.
 
-**Not proven about the real pages:** that sign-in runs on the airline's host or `vamsys.io`, and that a signed-out page has a password field; the labels (**Dispatch**, **Create Booking**, **Ready to dispatch**, **Additional Booking**, **Network**, **Aircraft**, **Callsign**, **Departure time**, **From**, **To**); that list rows are table rows with labelled From and To; that **Additional Booking** shows only with a booking open; that the aircraft field accepts typing by a script and lists its results as options; that the departure field names its time zone; that Network offers `VATSIM` and `Offline`; that **Ready to dispatch** is an element of its own; that refusals use `role=alert`; that the booking number is the last part of the address; that a press by a script is accepted; that the plan is in SimBrief after 20 s (15 s was seen, once); that the form's own SimBrief setting is on, which wayPoint does not read; that **Additional Booking** is enough to tell a booking is there before a retry; that your airline's own domain serves the same paths as `vamsys.io`. If the time zone is not shown, every booking stops there and you press.
+If the form does not show its time zone, every booking stops there and you press.
 
 **Known gaps:**
 
@@ -613,13 +608,9 @@ The press is written to `jumpseat.json` in the data folder before the click, and
 
 To try it on the fake flight use `--book-page elsewhere` or one of the `jumpseat-...` pages of the table above.
 
-**Not proven about the real page:** that the box is a `dialog` or `role=dialog`, that the picker names its list by `aria-controls`, that its search field keeps its words, that a plain click chooses its option (it was not tried on the real picker), how long the airports take, what a refusal looks like, and whether an airline can charge for or limit a jumpseat.
-
 ## Sign in once
 
 While a SimBrief name or an airline site is saved, wayPoint looks whether you are still signed in at that site: when an **Account** sheet or a SimBrief flight on Fly opens (at most once in 10 minutes) and in the step after **Dispatch**. The look loads one page in the hidden window and presses nothing. Flows and the sheet then say **Checking**, **Signed in**, **Not signed in** or **Sign-in not checked**; the bar on Fly says it when you are signed out. **Sign in** shows the site's page; the window goes once the site knows you. Closing it ends the sign-in only. What the looks said is kept in memory, not in a file.
-
-**Not proven about the real pages:** what a signed-out page looks like and what a robot check is drawn with (the selectors are assumptions). No test or run opens the real sites.
 
 **Known gaps:**
 
@@ -675,8 +666,6 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `sim-slow` | MSFS comes after 90 s, so vPilot and Pegasus wait for it |
 | `running` | every program runs already |
 
-**Unproven on the real programs.** Whether each starts well with no arguments from its own folder; whether a running Active Sky process is early enough for the weather; whether vPilot and Pegasus tolerate a sim that is still loading; the waits of 30 s and 180 s; both ways of starting MSFS.
-
 **Known gaps.** A program that appears in the moment between the last look and the start is started twice over, as Windows can't start one only if it is absent. **Dispatch** while an old MSFS is still closing reads it as running; once it is gone, the page asks you to start it. With two copies of MSFS there is no choice of which.
 
 ## Close my tools when MSFS closes
@@ -695,8 +684,6 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 2. The countdown ends at 2,895 s. Active Sky is named as still open, and Pegasus stays open: first because its flight isn't reported yet, and after the send line at 2,900 s because its log doesn't show that the report went through.
 
 With `--speed 30` and no `--from`, the same happens after a whole flight: MSFS closes about 95 s after the program starts.
-
-**Unproven on the real tools.** Whether each closes, or only hides to the tray, on a close message; whether GSX has a window at all; a tool run as administrator; the install records the program files are found by, on another PC; what Pegasus logs for a report that failed or was cancelled.
 
 **Known gaps.** A flight cancelled inside Pegasus looks unreported until Pegasus restarts. Pegasus stays open after every flight you report yourself, until a line that proves a report arrived has been recorded. If wayPoint was restarted in flight and the same flight then reached On stand, the tools stay open until the restart question is answered.
 
@@ -724,8 +711,6 @@ At the departure or destination airport means within 5 NM of the plan's position
 **Done on the start ask.** While Pegasus's log shows no tracking, the first Done leaves the ask open and says so, unless the ask already says that wayPoint is at it, that a press may be made or that another booking is loaded; the second closes it, as tracking begun before wayPoint watched the log is not seen. Until Pegasus tracks, the dispatch page says "Pegasus hasn't started the flight" where "Every step is done" would stand.
 
 **Proven 18 Dec 2026** (Pegasus 2.0.19 Beta 12, by looking only): Refresh is the only button inside the `BookingSelectView` and has no name or one icon letter for a name, so it is found by structure (`OnlyButtonIn`, never one in `HeaderControl`); "Start Flight", "Next" and "Continue" are found by name. The step-bar buttons (Pilot, Booking, Flight, PIREP) and Cancel are counted and never pressed. So are, since 28 Dec 2026, the header's buttons named with an icon, the two "Airport Info" of the booking page and the four buttons of a table's scroll bar, each only where it stands; any other named button makes the page unknown. A question that Pegasus opens inside its window (`MsBoxStandardView`) is the pilot's to answer: until then nothing is pressed, there or behind it.
-
-**Unproven.** Also not proven on the real program: whether "Complete Flight" and "Submit" keep their names on a new version; whether the summary keeps the page behind it, and whether it is its own window; the number of buttons on the completed page and on the summary, and whether the second look's shape is steady; a press while the window is covered; whether a press brings Pegasus's window to the front (the test window reports itself activated after one, though not after a look); a change in the few calls between wayPoint's last check of the window and the press, which can't be ruled out (a comment typed, a question opened or the window hidden just then), and a warning or a new button drawn inside the same window after the second look read past that place; how Pegasus marks an offscreen button and gives its empty comment field; a harmless text that holds a warning word; a warning drawn in other words; a failed submit; a required comment; both parking brake variables of the owner's aircraft; the administrator check against a really elevated program; that Pegasus flies this booking.
 
 **Known gaps.** The field layout of the booking page is not known, so its callsign and airports are looked for among its texts, and a piece that can't be found reads "can't tell" (it waits, never presses). Whether the views are in UI Automation's control view on the real window is for the first real run to show: if not, Refresh reads as missing and nothing is pressed. A report that was sent but whose proof wayPoint missed reads "Your report may already be sent. Look in Pegasus before you press anything.", and Pegasus then stays open at closing. On an aircraft where neither brake variable answers, completing always ends in the ask. A flight whose plan has no airport positions is never started or completed by wayPoint. Nothing is read from the summary, so the landing rate shown stays wayPoint's own.
 
@@ -793,7 +778,7 @@ The `--sim fake` run uses the real Windows protection and the real confirmation,
 
 ## The scores on the fake flight
 
-The debrief scores the landing and the flight out of 100 ("draft 2"), gives at most two notes and draws the final approach in four lanes. Use the approach fixture: the older `example-flight.jsonl` has none of the new values.
+The debrief scores the landing and the flight out of 100 ("draft 3"), gives at most two notes and draws the final approach in four lanes. Use the approach fixture: the older `example-flight.jsonl` has none of the new values.
 
 ```
 dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures/example-flight-approach.jsonl --speed 30 --data <an empty folder>

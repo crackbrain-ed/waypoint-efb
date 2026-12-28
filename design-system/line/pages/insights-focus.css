@@ -1,0 +1,28 @@
+/* For the next flight on Insights: a goal in words and the flights it is counted over beside it. And the page that sets the goals. */
+@layer wl-pages {
+  .wl-page-insights-focus { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-4); }
+  .wl-page-insights-focus__title { font: var(--wl-type-value); }
+  .wl-page-insights-focus__goal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-6) var(--wl-space-12); align-items: start; }
+  .wl-page-insights-focus__goal + .wl-page-insights-focus__goal { padding-top: var(--wl-space-6); }
+  .wl-page-insights-focus__name { font: var(--wl-type-lead-strong); }
+  .wl-page-insights-focus__lead { font: var(--wl-type-lead); }
+  .wl-page-insights-focus__lead + .wl-page-insights-focus__lead { padding-top: var(--wl-space-3); }
+  .wl-page-insights-focus__quiet { padding-top: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-control); }
+  .wl-page-insights-focus__points { min-width: 0; }
+  .wl-page-insights-focus__presses { display: grid; grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-5); padding-top: var(--wl-space-4); }
+  .wl-page-insights-focus__page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-2); }
+  .wl-page-insights-focus__top { font: var(--wl-type-title); }
+  .wl-page-insights-focus__top:focus-visible { outline: none; }
+  .wl-page-insights-focus__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-5); max-width: var(--wl-size-row); }
+  .wl-page-insights-focus__rows { border-top: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); }
+  .wl-page-insights-focus__row { display: grid; grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-3); width: 100%; min-height: var(--wl-size-hit); padding: var(--wl-space-3) 0; border-bottom: var(--wl-size-hair) solid var(--wl-behind-rule, var(--wl-color-rule)); text-align: left; }
+  .wl-page-insights-focus__row:hover { background: var(--wl-color-raised); }
+  .wl-page-insights-focus__sign { display: grid; color: var(--wl-color-accent); }
+  .wl-page-insights-focus__aim { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-page-insights-focus__missed { color: var(--wl-color-muted); text-align: right; }
+  @media (max-width: 1160px) {
+    .wl-page-insights-focus__goal { column-gap: var(--wl-space-8); }
+    .wl-page-insights-focus__ask { grid-column: 1 / -1; }
+  }
+  @media (max-width: 900px) { .wl-page-insights-focus__goal { grid-template-columns: minmax(0, 1fr); } }
+}

@@ -1,14 +1,19 @@
-// The flights as the core has them, read once for all parts of the Logbook: when it opens and after a flight ends. Changing the tab reads nothing.
+// The flights as the core has them, read once for all parts of the Logbook: when it opens and after a flight ends, and again while the core
+// is still at older ones. Changing the tab reads nothing.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { InsightsCalls } from '../../book.ts';
 import type { Insights } from '../../state.ts';
+import type { Changed } from './tab.ts';
+
+/** How long to wait while flights are still to be read, and while they are being worked out: what is read then is the whole book. */
+export const SOON = 250, LATER = 15_000;
 
 export interface Reading {
   view: Insights | null;
   /** Why the last read failed. The view before it stays. */
   failed: string | null;
   again: () => void;
-  change: (part: Partial<Insights>) => void;
+  change: (part: Changed) => void;
 }
 
 export function useView({ insights }: Pick<InsightsCalls, 'insights'>, newest: string | undefined): Reading {
@@ -26,7 +31,14 @@ export function useView({ insights }: Pick<InsightsCalls, 'insights'>, newest: s
   }, [insights]);
   useEffect(() => { void read().catch(() => {}); }, [read, newest]);
 
+  const wait = !view?.waiting ? null : view.unread ? SOON : LATER;
+  useEffect(() => {
+    if (wait === null || failed) return;
+    const timer = setTimeout(() => { void read().catch(() => {}); }, wait);
+    return () => clearTimeout(timer);
+  }, [view, wait, failed, read]);
+
   const again = useCallback(() => { setFailed(null); void read().catch(() => {}); }, [read]);
-  const change = useCallback((part: Partial<Insights>) => { if (held.current) { held.current = { ...held.current, ...part }; setView(held.current); } }, []);
+  const change = useCallback((part: Changed) => { if (held.current) { held.current = { ...held.current, ...(typeof part === 'function' ? part(held.current) : part) }; setView(held.current); } }, []);
   return { view, failed, again, change };
 }

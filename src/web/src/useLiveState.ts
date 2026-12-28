@@ -1,10 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { listCalls, getWallpaper, getWallpaperThumb, getDebrief, getInsights, getApproaches, getHistory, getPlugins, postGoals, postMute, postUnmute, getSetup } from './answer.ts';
+import { listCalls, getWallpaper, getWallpaperThumb, getDebrief, getInsights, getAnswerPage, getAnswers, getApproaches, getFlightMoments, getFlightPage, getFlightSet, getHistory, getPlugins, postGoals, postMute, postPageFault, postSeen, postUnmute, getSetup } from './answer.ts';
 import { createSession } from './session.ts';
 import { useCatalogue } from './useCatalogue.ts';
 import { createActions } from './wire/actions.ts';
 
 export { newest } from './session.ts';
+
+// One that is not told stands in the browser's console alone.
+const fault = (told: Parameters<typeof postPageFault>[0]) => { postPageFault(told).catch(() => {}); };
 
 /** The live state and the lock from the session. Every function it returns keeps its identity. */
 export function useLiveState() {
@@ -22,8 +25,8 @@ export function useLiveState() {
   useCatalogue(getPlugins, lost || !snapshot, lock.locked);
 
   return {
-    snapshot, lost, lock, actions, lists: listCalls, debrief: getDebrief, insights: getInsights, approaches: getApproaches, saveGoals: postGoals, mute: postMute, unmute: postUnmute,
-    history: getHistory, setup: getSetup, wallpaper: getWallpaper, wallpaperThumb: getWallpaperThumb,
+    snapshot, lost, lock, actions, lists: listCalls, debrief: getDebrief, insights: getInsights, approaches: getApproaches, flightPage: getFlightPage, moments: getFlightMoments, answerPage: getAnswerPage, answers: getAnswers, flightSet: getFlightSet, seen: postSeen, saveGoals: postGoals, mute: postMute, unmute: postUnmute,
+    history: getHistory, setup: getSetup, fault, wallpaper: getWallpaper, wallpaperThumb: getWallpaperThumb,
     lockNow: session.lockNow, input: session.input, pin: session.pin, phone: session.phone,
   };
 }

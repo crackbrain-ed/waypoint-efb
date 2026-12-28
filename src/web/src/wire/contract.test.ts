@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { WINDOW_ROUTES, opensWindow } from '../onThePc.ts';
 import { banned } from '../testing/banned.ts';
 import {
-  answers, constants, declares, enumOf, fieldsOf, file, holds, matches, routeFiles, routesOf, sending, sentByAll, under, unionOf, type Answer, type Route, type Sent,
+  answers, constants, declares, enumOf, fieldsOf, file, holds, matches, misfits, parts, recordOf, routeFiles, routesOf, sending, sentByAll, under, unionOf, type Answer, type Route, type Sent,
 } from '../testing/wire.ts';
 import { activities, pilotsAsks, states, type ActivityRow } from './activities.ts';
 import { presses } from './presses/index.ts';
@@ -94,13 +94,13 @@ const known: Record<string, string> = {
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
   AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
-  LogRow: 'id date from to toReason aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason',
+  LogRow: 'id date from to toReason landedAt plannedTo atStand aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runwayToCome runway across windLeft windAhead side exact',
   TrendPoint: 'id date rate inBand median latest best g word',
-  TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit',
+  TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit sets',
   Plugin: 'id name group icon tint benefit version programVersion state reason ticked yours whenOff isOff use settings',
   PluginCatalogue: 'plugins page',
   PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked openPress reads mayBeFiled canRetry inRest activity',
-  'Insights.home': 'week scores form latest run',
+  'Insights.home': 'week scores form latest run scoresMixed',
 };
 const knownValues = 'aircraft altitude autopilot enginesRunning flapName flapPositions flaps fuel groundSpeed heading heightAboveGround indicatedSpeed mach '
   + 'pitchDeg pressureAltitude simTime temperature verticalSpeed windFrom windSpeed';
@@ -163,6 +163,62 @@ test('a new field where one is awaited is looked at, also under another name tha
   assert.deepEqual(changed(pageTypes, new Set([...liveValues(), 'pitch'])), ['values.pitch is new']);
 });
 
+// ---- The pages of the Insights that are asked for one by one
+
+/** The core's answers to the four routes, from its example logbook, beside the type the page gives each. */
+const pageAnswers = under('tests/fixtures/insights-pages/', /\.json$/).map((path): [string, string, unknown] => {
+  const name = /([^/]+)\.json$/.exec(path)![1], id = /^answer-(\w+)/.exec(name)?.[1];
+  const body = JSON.parse(file(path)) as { page?: unknown; asked?: unknown };
+  return [name, id ? fieldsOf(pageTypes, 'AnswerPages')!.get(id)! : name.startsWith('flight-') ? 'FlightPage' : name.startsWith('moments-') ? 'FlightMoments' : name.startsWith('set-') ? 'FlightSetView' : name.startsWith('split-') ? 'Asked' : name === 'seen' ? 'Seen' : 'ApproachesView', id ? body.page : name.startsWith('split-') ? body.asked : body];
+});
+/** The core's record of each of their types, and its file. `Seen.id` is a question and `kind` is an enum: the answers hold these. */
+const pageRecords: Record<string, [record: string, file: string]> = {
+  ...Object.fromEntries(['PageFlight', 'TouchdownOn', 'PlaceOn', 'GatesOn', 'DescentOn', 'NightOn', 'PlanOn', 'WeatherSides', 'ToldOn', 'RouteOn', 'EveningOn', 'AtcStretch', 'AtcOn', 'PositionOn',
+    'LandingPage', 'RunwayPage', 'StablePage', 'DescentPage', 'WindPage', 'NightPage', 'PlanPage', 'ToldPage', 'RoutePage', 'EveningPage', 'AtcPage'].map((n) => [n, [n, 'Insights/AnswerPages.cs']])),
+  Seen: ['SeenView', 'Insights/AnswerPages.cs'], AnswerPageOf: ['AnswerPageView', 'Insights/AnswerPages.cs'], StepMiddle: ['StepMiddle', 'Insights/Answers.cs'],
+  FlightPage: ['FlightPageView', 'Insights/FlightPage.cs'], PlaceView: ['PlaceView', 'Insights/FlightPage.cs'], WayWind: ['WayWind', 'Insights/FlightPage.cs'], GapsView: ['GapsView', 'Insights/FlightPage.cs'],
+  InsideParts: ['InsideView', 'Insights/InsideParts.cs'], TaxiInside: ['TaxiInside', 'Insights/InsideParts.cs'], BesideFlights: ['BesideView', 'Insights/Beside.cs'],
+  ...Object.fromEntries(['BesideFlight', 'HeightPoint', 'HeightLine'].map((n) => [n, [n, 'Insights/Beside.cs']])),
+  Gap: ['Gap', 'Insights/Gaps.cs'], ToldSide: ['ToldSide', 'Insights/ToldAndMet.cs'], WindPoint: ['WindPoint', 'Insights/ToldAndMet.cs'],
+  RealTable: ['RealTableView', 'Session/RealViews.cs'], ComparedValues: ['ComparedValues', 'RealWorld/RealComparison.cs'],
+  Asked: ['AskedView', 'Insights/Split.cs'], Split: ['SplitView', 'Insights/Split.cs'], SplitGroup: ['SplitGroup', 'Insights/Split.cs'], AnswersView: ['AnswersView', 'Insights/Answers.cs'],
+  FlightSetView: ['FlightSetView', 'Insights/FlightSet.cs'], SetSide: ['SetSide', 'Insights/FlightSet.cs'], AnswerFigure: ['AnswerFigure', 'Insights/Answers.cs'],
+  FlightMoments: ['MomentsView', 'Insights/FlightMoments.cs'], ...Object.fromEntries(['Moment', 'MomentPhase', 'AtcMoment', 'MomentMarks', 'TouchdownWind', 'MinuteSpan', 'RoughMet', 'RoughMoments'].map((n) => [n, [n, 'Insights/FlightMoments.cs']])),
+  ApproachesView: ['ApproachesView', 'Insights/InsightsView.cs'], FlownApproach: ['FlownApproach', 'Insights/InsightsView.cs'],
+  ...Object.fromEntries(['BandOfApproaches', 'BandLane', 'BandPoint'].map((n) => [n, [n, 'Insights/ApproachBand.cs']])),
+};
+const answersWrong = (types = pageTypes) => pageAnswers.flatMap(([name, type, body]) =>
+  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => w !== 'ApproachesView.unread is not sent' && !(name === 'approaches' && w === 'ApproachesView.band is not sent')).map((w) => `${name}: ${w}`));
+const recordsWrong = (types = pageTypes) => Object.entries(pageRecords).flatMap(([type, [name, path]]) => {
+  const page = [...fieldsOf(types, type) ?? []].map(([k, t]) => `${k}${parts(t, '|').includes('null') ? '?' : ''}`), sent = [...recordOf(core(path), name) ?? []].map(([k, none]) => `${k}${none ? '?' : ''}`);
+  return [...sent.filter((k) => !page.includes(k)).map((k) => `${type}.${k} is the core's`), ...page.filter((k) => !sent.includes(k)).map((k) => `${type}.${k} is the page's`)];
+});
+
+test('the pages of an answer and of a flight are typed as the core sends them, with null just where it can be null', () => {
+  assert.ok(pageAnswers.length === 24 && pageAnswers.every(([, type, body]) => type === 'never' || holds(body)), 'each question has its page in an answer, but fuel');
+  assert.deepEqual(answersWrong(), []);
+  assert.deepEqual(recordsWrong(), []);
+  // A field too many, one too few and a null that is not typed are found.
+  const less = pageTypes.replace(' beyondOf: number;', ''), never = pageTypes.replace('interface StepMiddle { id: string; middle: number | null;', 'interface StepMiddle { id: string; middle: number;');
+  assert.deepEqual([answersWrong(less), recordsWrong(less)], [['runway: RunwayPage.beyondOf is not typed'].map((w) => `answer-${w}`), ["RunwayPage.beyondOf is the core's"]]);
+  assert.deepEqual(recordsWrong(never), ["StepMiddle.middle? is the core's", "StepMiddle.middle is the page's"]);
+  assert.ok(answersWrong(planted(pageTypes, /interface GapsView \{/, ' planted: string;')).includes('flight-first: FlightPage.gaps.planted is not sent'));
+});
+
+test('the ranges and the splits a page can ask for are the ones the core has', () => {
+  const split = core('Insights/Split.cs'), lasts = /SetLasts = \[Last, (\d+)\]/.exec(core('Insights/InsightsRules.cs'))![1], last = /int Last = (\d+)/.exec(core('Insights/InsightsRules.cs'))![1];
+  const parted = split.slice(split.indexOf(' Parted ='), split.indexOf(';', split.indexOf(' Parted =')));
+  const names: Record<string, string> = { Airport: /Airport = "(\w+)"/.exec(split)![1], Airframe: /Airframe = "(\w+)"/.exec(split)![1] };
+  assert.deepEqual(unionOf(pageTypes, 'SplitBy'), [...parted.matchAll(/\((?:"(\w+)"|(\w+)), /g)].map(([, key, name]) => key ?? names[name]));
+  assert.deepEqual(unionOf(pageTypes, 'AnswerRange'), [last, lasts, 'all']);
+});
+
+test('the counts with a way to their flights have the names the core gives them', () => {
+  const typed = [...pageTypes.matchAll(/\bSets<('[^>]*)>/g)].flatMap(([, names]) => parts(names, '|').map((n) => n.slice(1, -1)));
+  const given = under('src/WayPoint.Core/Insights/', /\.cs$/).flatMap((path) => [...file(path).matchAll(/\("([\w.]+)", (?:ways\.)?(?:To|to|Group|Met|Way|way\w*)\b/g)].map(([, name]) => name));
+  assert.deepEqual(sorted([...new Set(typed)]), sorted([...new Set(given)]));
+});
+
 test('a function that shapes a value is where the map says', () => {
   const files = under('src/web/src/', /\.tsx?$/).filter((f) => !/\.test\.|\/(testing|wire)\//.test(f));
   const missing = rows.flatMap(([id, r]) => r.shape.filter((s) => s !== 'text' && !s.includes('/')).flatMap((s) => {
@@ -221,6 +277,8 @@ const typed: [name: string, page: string[], file: string][] = [
   ['JumpseatAt', pageUnion('JumpseatAt'), 'Booking/JumpseatSteps.cs'],
   ['ListsAt', pageUnion('ListsAt'), 'Booking/AirlineLists.cs'],
   ['AirlineSwitchAt', pageUnion('AirlineSwitchAt'), 'Booking/AirlineIdentity.cs'],
+  ['NotifyWhere', pageUnion('NotifyWhere'), 'Notifications/Places.cs'],
+  ['SimPlace', texts(/interface NotifySim \{ state: ([^;}]*);/.exec(file('src/web/src/answer.ts'))?.[1]), 'Notifications/Places.cs'],
   ['SessionState', pageUnion('SessionState'), 'Pages/SessionState.cs'],
 ];
 
@@ -294,6 +352,7 @@ test('risk 4 and 14: a route renamed in a copy, and a mark for the PC that is lo
 test('every route that changes something has a press, or a reason why the page has none', () => {
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
+    '/api/page/fault': 'a part of the page that can\'t be drawn tells it by itself; there is nothing to press',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));

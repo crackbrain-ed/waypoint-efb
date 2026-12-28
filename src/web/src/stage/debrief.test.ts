@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { debriefViews, whole } from '../testing/debriefViews.ts';
 import { load, loadDebrief, type Name } from '../testing/snapshots.ts';
-import type { Debrief, PlanAsk, Snapshot } from '../state.ts';
+import type { Debrief, PlanAsk, Reason, Snapshot } from '../state.ts';
 import { activities as maps } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import { belowOf } from './debrief/below.ts';
@@ -225,4 +225,16 @@ test('a report that wayPoint holds back says why, beside the way to the tracker 
     assert.equal(t.buttons.filled!.press, 'fly.openTracker');
     assert.ok(!presses(t).includes('deb.reportSend'));
   }
+});
+
+test('the touchdown point says about until the sim gave the place, and why where it can\'t be told', () => {
+  const point = (value: number | null, exact: number, reason: Reason | null = null) => belowOf(whole((x) => {
+    x.metrics['landing.point'] = { value, unit: 'ft', confidence: value === null ? 'cantTell' : 'computed', reason };
+    x.metrics['landing.exact'] = { value: exact, unit: 'exact', confidence: 'computed', reason: null };
+  }), false).touch.facts.find((f) => f.id === 'point')!;
+  assert.equal(point(1400, 0).text, 'about 1,400 ft past the threshold');
+  assert.equal(point(1400, 1).text, '1,400 ft past the threshold');
+  assert.equal(point(-100, 0).text, 'about 100 ft before the threshold');
+  assert.deepEqual([point(null, 0, 'noRunwayMatch').missing, point(null, 0, 'noRunwayMatch').note], [true, "wayPoint can't tell the runway of this landing."]);
+  assert.equal(point(null, 0, 'noRunwayData').note, 'wayPoint has no runway data.');
 });

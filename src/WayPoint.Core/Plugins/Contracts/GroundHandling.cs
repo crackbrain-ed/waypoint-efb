@@ -13,7 +13,12 @@ public enum HandlingState
     Done,
 }
 
-/// <summary>What the ground handling said at one sample. A part that is not known is null, never a state and never an amount.</summary>
+/// <summary>
+/// What the ground handling said at one sample. A part that is not known is null, never a state and never an amount.
+/// This contract grows only by parts that are empty by default, beside the ones that are there. So a plugin made before a
+/// part came still works, and the part is not known from it. A change that an older plugin can't meet needs a new contract
+/// number and a way for the old one.
+/// </summary>
 /// <param name="Refuel">The core measures the fuel on board from when this is called or running.</param>
 public sealed record HandlingStatus(HandlingState? Refuel, HandlingState? Boarding)
 {
@@ -22,6 +27,12 @@ public sealed record HandlingStatus(HandlingState? Refuel, HandlingState? Boardi
 
     /// <summary>1 to 100, while the boarding runs.</summary>
     public int? CargoPercent { get; init; }
+
+    /// <summary>How far the catering is. Null when the plugin can't tell: that is not "not called".</summary>
+    public HandlingState? Catering { get; init; }
+
+    /// <summary>How far the pushback is. Null when the plugin can't tell: that is not "not called". From running to not called is an end too.</summary>
+    public HandlingState? Pushback { get; init; }
 }
 
 /// <summary>

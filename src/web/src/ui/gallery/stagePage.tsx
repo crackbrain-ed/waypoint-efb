@@ -88,8 +88,8 @@ function hung(under: UnderStop | null | undefined, act?: string): LineProps['ste
   return { ...rest, words: act === 'act.start' ? appWords : stepWords, steps: steps.map(({ asks: _, ...s }) => s), ...(all && { onAll: () => {} }) };
 }
 
-/** The word after a look for a booking, and that it is done at the tracker: on a phone it shares the row of the filled button. */
-const isAnswer = (b: { press: string } | undefined): boolean => b?.press === 'dis.notBooked' || b?.press === 'dis.done';
+/** The pilot's own word that it is done, booked or not: on a phone it shares the row of the filled button. */
+const isAnswer = (b: { press: string } | undefined): boolean => !!b && ['dis.notBooked', 'dis.done', 'dis.read'].includes(b.press);
 /** Two that open something stand in one pair, and on a phone the only two of a step. */
 function paired<B extends { press: string }>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElement, phone: boolean, apps = false): ReactElement[] {
   const two = all.filter(opens), at = all.findIndex(opens);

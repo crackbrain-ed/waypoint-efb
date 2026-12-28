@@ -1,7 +1,8 @@
-import type { BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
+import type { PageFault } from './fault.ts';
 import type { ReportFact } from './report.ts';
 import { mayOpen, NOT_NOW, opensWindow } from './onThePc.ts';
 import { PROFILES } from './oldNames.ts';
@@ -139,8 +140,28 @@ export const postStopVPilot = (flightId: string, round: number) => post<Snapshot
 /** The same, by the role of the program that connects: the pages name no product. */
 export const postStopClient = postStopVPilot;
 
+/** For wayPoint's own log. */
+export const postPageFault = (fault: PageFault) => post<void>('/api/page/fault', fault);
+
 export const getInsights = () => request<Insights>('/api/insights');
-export const getApproaches = () => request<ApproachesView>('/api/insights/approaches');
+/** Without a type of all of them, without a count the last ten. With a range the band of its approaches comes too. */
+export const getApproaches = (type?: string, count?: 10 | 20 | 21 | 50, range?: '50' | 'all') => {
+  const asked = [type !== undefined && `type=${encodeURIComponent(type)}`, count && `count=${count}`, range && `range=${range}`].filter(Boolean).join('&');
+  return request<ApproachesView>(`/api/insights/approaches${asked && `?${asked}`}`);
+};
+/** Without `ask` for the type flown last and its last 20. The core refuses what the question does not have. */
+export const getAnswerPage = <Id extends QuestionId>(id: Id, ask: AnswerAsk = {}) => {
+  const asked = Object.entries(ask).flatMap(([key, value]: [string, string | undefined]) => (value === undefined ? [] : [`${key}=${encodeURIComponent(value)}`])).join('&');
+  return request<AnswerPageOf<Id>>(`/api/insights/answer/${id}${asked && `?${asked}`}`);
+};
+export const getAnswers = (type: string) => request<AnswersView>(`/api/insights/answers?type=${encodeURIComponent(type)}`);
+/** The flights behind a number. `set` as the core wrote it in `sets`, or conditions joined by `;` with each value encoded: all of it is encoded once more here. */
+export const getFlightSet = (set: string) => request<FlightSetView>(`/api/insights/set?q=${encodeURIComponent(set)}`);
+export const getFlightPage = (flightId: string) => request<FlightPage>(`/api/insights/flight/${encodeURIComponent(flightId)}`);
+/** Asked after the page of the flight, not with it: it is the larger answer. */
+export const getFlightMoments = (flightId: string) => request<FlightMoments>(`/api/insights/flight/${encodeURIComponent(flightId)}/moments`);
+/** The page of an answer was opened, for this type or the one flown last. Only for one that is `answered`: the core refuses the others and keeps nothing. */
+export const postSeen = (id: QuestionId, type?: string) => post<Seen>(`/api/insights/answer/${id}/seen${type === undefined ? '' : `?type=${encodeURIComponent(type)}`}`);
 /** `version` is the goals as the page showed them: the core refuses a save over ones it has since changed. */
 export const postGoals = (goals: GoalChoice[], version: string) => post<Coaching>('/api/insights/goals', { goals, version });
 export const postMute = (topic: MuteTopic, forGood: boolean) => post<Coaching>('/api/insights/mutes', { topic, forGood });
@@ -177,6 +198,8 @@ export type SetupPost =
   | ['app-versions', { on: boolean }]
   /** Windows' sound with the notifications. */
   | ['notifications/sound', { on: boolean }]
+  /** Where the notifications appear. */
+  | ['notifications/where', { where: NotifyWhere }]
   /** What wayPoint calls the pilot; empty clears it. Taken from wayPoint's own window only. */
   | ['name', { name: string }]
   | ['charts', { on: boolean }]
@@ -198,7 +221,7 @@ export type SetupPost =
   /** The project on GitHub of an app the pilot added, as typed; empty forgets it. */
   | ['apps/project', { id: string; project: string }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
-  | ['notifications', Partial<SetupView['notifications']>]
+  | ['notifications', Partial<Omit<SetupView['notifications'], 'sound' | 'where'>>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]
   | ['wallpapers/remove', { id: string }]
   /** The token is sent once and never kept by the page. */
@@ -306,12 +329,16 @@ export const postAppBrowse = () => post<{ app: AppChoice | null }>('/api/apps/br
 /** The answer to a notice; `start` approves a changed file. */
 export const postAppNotice = (key: string, start: boolean) => post<Snapshot>(`/api/apps/notices/${key}`, { start });
 
-/** A picture that needs the token, so it can't be an address in an <img>; null when there is none to show. */
-async function picture(url: string): Promise<Blob | null> {
-  const response = await fetch(url, credentials.token ? { headers: { 'X-WayPoint-Token': credentials.token } } : undefined)
-    .catch(() => null);
-  return response?.ok ? response.blob() : null;
+/** A file of wayPoint's own; null when it does not come. */
+async function file(url: string, init?: RequestInit): Promise<Response | null> {
+  const response = await fetch(url, init).catch(() => null);
+  return response?.ok ? response : null;
 }
+/** A picture that needs the token, so it can't be an address in an <img>; null when there is none to show. */
+const picture = async (url: string): Promise<Blob | null> =>
+  (await file(url, credentials.token ? { headers: { 'X-WayPoint-Token': credentials.token } } : undefined))?.blob() ?? null;
+/** The text of a file that came with the page: open like the page itself, so no token goes along. */
+export const fileText = async (url: string): Promise<string | null> => (await file(url))?.text() ?? null;
 
 /** One of the pilot's own wallpapers, and its thumbnail. */
 export const getWallpaper = (id: string) => picture(`/api/wallpapers/${id}`);
@@ -414,6 +441,15 @@ export const tabletCalls: TabletCalls = {
   add: () => post('/api/tablet/add'),
   remove: () => post('/api/tablet/remove'),
   folder: () => post('/api/tablet/folder'),
+};
+
+/** Whether MSFS can show a notification now, and if not, why. */
+export interface NotifySim { state: 'ready' | 'settling' | 'silent' | 'noFlight' | 'notRunning' | 'cantTell' | 'add' | 'missing' | 'adds' | 'updates'; windowsOff?: boolean }
+/** Where the test really went. */
+export interface NotifySent { windows: boolean; sim: boolean; windowsOff?: boolean }
+export const notifyCalls = {
+  sim: () => request<NotifySim>('/api/setup/notifications/sim'),
+  test: () => post<NotifySent>('/api/setup/notifications/test'),
 };
 
 /** "Not now" at the line about newer versions of the apps of a flow. It hides that line until the next start of wayPoint, or until a newer version is out. */

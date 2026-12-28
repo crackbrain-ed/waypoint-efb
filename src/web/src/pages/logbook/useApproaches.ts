@@ -1,16 +1,13 @@
-// The approaches as the core has them: read when the page opens, after a flight ends, and by "Try again".
-import { useCallback, useEffect, useRef, useState } from 'react';
+// The approaches as the core has them.
+import { useEffect, useRef } from 'react';
 import type { ApproachesView } from '../../state.ts';
+import { useRead } from './useRead.ts';
 
 export function useApproaches(approaches: () => Promise<ApproachesView>, newest: string | undefined) {
-  const [flown, setFlown] = useState<ApproachesView | null>(null), [failed, setFailed] = useState<string | null>(null);
-  // Only the newest read shows, whichever answers last.
-  const turn = useRef(0);
-  const read = useCallback(() => {
-    const mine = ++turn.current;
-    setFailed(null);
-    approaches().then((next) => { if (mine === turn.current) setFlown(next); }, (e: Error) => { if (mine === turn.current) setFailed(e.message); });
-  }, [approaches]);
-  useEffect(() => { read(); return () => { turn.current++; }; }, [read, newest]);
-  return { flown, failed, again: read };
+  const { told: flown, failed, again } = useRead(approaches, newest);
+  // Older flights are worked out a few at a time, so it is asked again until none is to go. One that gets nowhere is not asked for ever.
+  const least = useRef(Infinity), toGo = flown?.band?.toGo ?? 0;
+  useEffect(() => { least.current = Infinity; }, [approaches, newest]);
+  useEffect(() => { if (toGo && toGo < least.current) { least.current = toGo; again(); } }, [flown]);
+  return { flown, failed, again };
 }

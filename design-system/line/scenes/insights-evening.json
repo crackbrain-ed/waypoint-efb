@@ -1,0 +1,1671 @@
+{
+ "words": {
+  "back": "Insights",
+  "how": "How this is measured",
+  "last": "Last evening",
+  "changed": "Changed.",
+  "fact": "A fact about your evenings, not part of any score.",
+  "open": "Open this flight",
+  "steps": {
+   "label": "The steps from Dispatch to off blocks",
+   "sign": "the middle"
+  },
+  "dots": {
+   "form": "dots",
+   "lines": true,
+   "head": [
+    "Evening",
+    "Dispatch to off blocks"
+   ],
+   "usual": "The middle of the last 5",
+   "none": "Not yet: it needs five evenings",
+   "signs": {
+    "in": "an evening",
+    "newest": "the last one",
+    "usual": "the middle of the last 5"
+   }
+  },
+  "lanes": {
+   "signs": {
+    "online": "ATC online where you were",
+    "noneSeen": "none seen",
+    "unknown": "not known"
+   },
+   "ends": [
+    "take-off",
+    "landing"
+   ],
+   "head": [
+    "Flight",
+    "ATC online",
+    "None seen",
+    "Not known"
+   ],
+   "empty": "No flight with an ATC record yet."
+  },
+  "positions": {
+   "label": "ATC online on this flight",
+   "head": [
+    "Position",
+    "From",
+    "To"
+   ],
+   "least": 420
+  }
+ },
+ "drawn": {
+  "evening": {
+   "question": "Where do the minutes before off blocks go?",
+   "answer": "Services at the stand: 31 min, 19 in the middle of 11 evenings.",
+   "how": {
+    "title": "Where do the minutes before off blocks go?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "evening": {
+    "habit": {
+     "figures": [
+      {
+       "id": "tens",
+       "label": "First ten and last ten",
+       "figure": "34 and 58",
+       "unit": "min",
+       "under": "Dispatch to off blocks, the middle of each"
+      },
+      {
+       "id": "usual",
+       "label": "Your usual",
+       "figure": "42 to 66",
+       "unit": "min",
+       "under": "17 of the 19 before the last flight"
+      },
+      {
+       "id": "aim",
+       "label": "Your aim",
+       "figure": "up to 45",
+       "unit": "min",
+       "under": "outside your aim: 58 min, last 10"
+      }
+     ],
+     "changed": [
+      "17 of your last 20 times from Dispatch to off blocks were longer than 30 of the 40 before them, since 2 Dec 2025."
+     ]
+    },
+    "steps": {
+     "rows": [
+      {
+       "id": "waypoint",
+       "name": "wayPoint's own steps",
+       "figure": "6 min",
+       "beside": ", the middle 6",
+       "mark": 0.1935483870967742,
+       "bar": 0.1935483870967742
+      },
+      {
+       "id": "tool",
+       "name": "Waiting for a tool",
+       "figure": "5 min",
+       "beside": ", the middle 7",
+       "mark": 0.22580645161290322,
+       "bar": 0.16129032258064516
+      },
+      {
+       "id": "services",
+       "name": "Services at the stand",
+       "under": "Boarding 18 min, fuel 9, catering 12. They overlap.",
+       "figure": "31 min",
+       "beside": ", the middle 19",
+       "mark": 0.6129032258064516,
+       "bar": 1
+      },
+      {
+       "id": "pilot",
+       "name": "Your own time",
+       "figure": "8 min",
+       "beside": ", the middle 8",
+       "mark": 0.25806451612903225,
+       "bar": 0.25806451612903225
+      },
+      {
+       "id": "unknown",
+       "name": "Not told apart",
+       "figure": "14 min",
+       "beside": ", the middle 11",
+       "mark": 0.3548387096774194,
+       "bar": 0.45161290322580644
+      }
+     ],
+     "note": "The middle of your last 20 evenings before this one, over all aircraft. Services at the stand and not told apart: of the 11 evenings where the services were read."
+    },
+    "title": "Dispatch to off blocks, last 20",
+    "chart": {
+     "side": [
+      {
+       "at": 0,
+       "text": "0"
+      },
+      {
+       "at": 20,
+       "text": "20 min"
+      },
+      {
+       "at": 40,
+       "text": "40 min"
+      },
+      {
+       "at": 60,
+       "text": "60 min"
+      },
+      {
+       "at": 80,
+       "text": "80 min"
+      }
+     ],
+     "scale": {
+      "from": 0,
+      "to": 80
+     },
+     "points": [
+      {
+       "id": "example-logbook-22",
+       "value": 44,
+       "inBand": true,
+       "name": "6 Oct 2025, XQAA to XQAB",
+       "figure": "44 min",
+       "said": "6 Oct 2025, XQAA to XQAB: 44 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-23",
+       "value": 52,
+       "inBand": true,
+       "name": "11 Oct 2025, XQAB to XQAF",
+       "figure": "52 min",
+       "said": "11 Oct 2025, XQAB to XQAF: 52 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-24",
+       "value": 39,
+       "inBand": true,
+       "name": "16 Oct 2025, XQAA to XQAC",
+       "figure": "39 min",
+       "said": "16 Oct 2025, XQAA to XQAC: 39 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-25",
+       "value": 61,
+       "inBand": true,
+       "name": "21 Oct 2025, XQAC to XQAD",
+       "figure": "1 h 01 min",
+       "said": "21 Oct 2025, XQAC to XQAD: 1 h 01 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-26",
+       "value": 47,
+       "inBand": true,
+       "name": "26 Oct 2025, XQAD to XQAA",
+       "figure": "47 min",
+       "said": "26 Oct 2025, XQAD to XQAA: 47 min, the middle of the last 5 is 47 min.",
+       "usual": {
+        "value": 47,
+        "figure": "47 min"
+       }
+      },
+      {
+       "id": "example-logbook-27",
+       "value": 58,
+       "inBand": true,
+       "name": "31 Oct 2025, XQAA to XQAE",
+       "figure": "58 min",
+       "said": "31 Oct 2025, XQAA to XQAE: 58 min, the middle of the last 5 is 52 min.",
+       "usual": {
+        "value": 52,
+        "figure": "52 min"
+       }
+      },
+      {
+       "id": "example-logbook-28",
+       "value": 42,
+       "inBand": true,
+       "name": "5 Nov 2025, XQAE to XQAF",
+       "figure": "42 min",
+       "said": "5 Nov 2025, XQAE to XQAF: 42 min, the middle of the last 5 is 47 min.",
+       "usual": {
+        "value": 47,
+        "figure": "47 min"
+       }
+      },
+      {
+       "id": "example-logbook-29",
+       "value": 66,
+       "inBand": true,
+       "name": "10 Nov 2025, XQAF to XQAA",
+       "figure": "1 h 06 min",
+       "said": "10 Nov 2025, XQAF to XQAA: 1 h 06 min, the middle of the last 5 is 58 min.",
+       "usual": {
+        "value": 58,
+        "figure": "58 min"
+       }
+      },
+      {
+       "id": "example-logbook-30",
+       "value": 51,
+       "inBand": true,
+       "name": "15 Nov 2025, XQAA to XQAB",
+       "figure": "51 min",
+       "said": "15 Nov 2025, XQAA to XQAB: 51 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-31",
+       "value": 49,
+       "inBand": true,
+       "name": "20 Nov 2025, XQAB to XQAA",
+       "figure": "49 min",
+       "said": "20 Nov 2025, XQAB to XQAA: 49 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-32",
+       "value": 57,
+       "inBand": true,
+       "name": "25 Nov 2025, XQAA to XQAB",
+       "figure": "57 min",
+       "said": "25 Nov 2025, XQAA to XQAB: 57 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-33",
+       "value": 63,
+       "inBand": true,
+       "name": "30 Nov 2025, XQAB to XQAA",
+       "figure": "1 h 03 min",
+       "said": "30 Nov 2025, XQAB to XQAA: 1 h 03 min, the middle of the last 5 is 57 min.",
+       "usual": {
+        "value": 57,
+        "figure": "57 min"
+       }
+      },
+      {
+       "id": "example-logbook-34",
+       "value": 45,
+       "inBand": true,
+       "name": "5 Dec 2025, XQAA to XQAC",
+       "figure": "45 min",
+       "said": "5 Dec 2025, XQAA to XQAC: 45 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-35",
+       "value": 54,
+       "inBand": true,
+       "name": "10 Dec 2025, XQAC to XQAD",
+       "figure": "54 min",
+       "said": "10 Dec 2025, XQAC to XQAD: 54 min, the middle of the last 5 is 54 min.",
+       "usual": {
+        "value": 54,
+        "figure": "54 min"
+       }
+      },
+      {
+       "id": "example-logbook-36",
+       "value": 60,
+       "inBand": true,
+       "name": "15 Dec 2025, XQAD to XQAA",
+       "figure": "1 h 00 min",
+       "said": "15 Dec 2025, XQAD to XQAA: 1 h 00 min, the middle of the last 5 is 57 min.",
+       "usual": {
+        "value": 57,
+        "figure": "57 min"
+       }
+      },
+      {
+       "id": "example-logbook-37",
+       "value": 48,
+       "inBand": true,
+       "name": "20 Dec 2025, XQAA to XQAE",
+       "figure": "48 min",
+       "said": "20 Dec 2025, XQAA to XQAE: 48 min, the middle of the last 5 is 54 min.",
+       "usual": {
+        "value": 54,
+        "figure": "54 min"
+       }
+      },
+      {
+       "id": "example-logbook-38",
+       "value": 71,
+       "inBand": true,
+       "name": "25 Dec 2025, XQAE to XQAF",
+       "figure": "1 h 11 min",
+       "said": "25 Dec 2025, XQAE to XQAF: 1 h 11 min, the middle of the last 5 is 54 min.",
+       "usual": {
+        "value": 54,
+        "figure": "54 min"
+       }
+      },
+      {
+       "id": "example-logbook-39",
+       "value": 55,
+       "inBand": true,
+       "name": "30 Dec 2025, XQAF to XQAA",
+       "figure": "55 min",
+       "said": "30 Dec 2025, XQAF to XQAA: 55 min, the middle of the last 5 is 55 min.",
+       "usual": {
+        "value": 55,
+        "figure": "55 min"
+       }
+      },
+      {
+       "id": "example-logbook-40",
+       "value": 59,
+       "inBand": true,
+       "name": "4 Jan, XQAA to XQAB",
+       "figure": "59 min",
+       "said": "4 Jan, XQAA to XQAB: 59 min, the middle of the last 5 is 59 min.",
+       "usual": {
+        "value": 59,
+        "figure": "59 min"
+       }
+      },
+      {
+       "id": "example-logbook-41",
+       "value": 64,
+       "inBand": true,
+       "name": "9 Jan, XQAB to XQAA",
+       "figure": "1 h 04 min",
+       "said": "9 Jan, XQAB to XQAA: 1 h 04 min, the middle of the last 5 is 59 min.",
+       "usual": {
+        "value": 59,
+        "figure": "59 min"
+       }
+      }
+     ],
+     "label": "Minutes from Dispatch to off blocks on 20 evenings, with the middle of the last 5"
+    }
+   }
+  },
+  "evening not kept": {
+   "question": "Where do the minutes before off blocks go?",
+   "answer": "Waiting for a tool: 11 min, 9 in the middle of 20 evenings.",
+   "how": {
+    "title": "Where do the minutes before off blocks go?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "evening": {
+    "habit": {
+     "figures": [
+      {
+       "id": "tens",
+       "label": "First ten and last ten",
+       "figure": "34 and 27",
+       "unit": "min",
+       "under": "Dispatch to off blocks, the middle of each"
+      },
+      {
+       "id": "usual",
+       "label": "Your usual",
+       "figure": "24 to 38",
+       "unit": "min",
+       "under": "17 of the 19 before the last flight"
+      }
+     ],
+     "changed": []
+    },
+    "steps": {
+     "rows": [
+      {
+       "id": "waypoint",
+       "name": "wayPoint's own steps",
+       "figure": "6 min",
+       "beside": ", the middle 5",
+       "mark": 0.45454545454545453,
+       "bar": 0.5454545454545454
+      },
+      {
+       "id": "tool",
+       "name": "Waiting for a tool",
+       "figure": "11 min",
+       "beside": ", the middle 9",
+       "mark": 0.8181818181818182,
+       "bar": 1
+      },
+      {
+       "id": "services",
+       "name": "Services at the stand",
+       "under": "Not kept before 1.0.16.",
+       "figure": "can't tell"
+      },
+      {
+       "id": "pilot",
+       "name": "Your own time",
+       "figure": "6 min",
+       "beside": ", the middle 7",
+       "mark": 0.6363636363636364,
+       "bar": 0.5454545454545454
+      },
+      {
+       "id": "unknown",
+       "name": "Not told apart",
+       "figure": "1 min",
+       "beside": ", the middle 4",
+       "mark": 0.36363636363636365,
+       "bar": 0.09090909090909091
+      }
+     ],
+     "note": "The middle of your last 20 evenings before this one, over all aircraft."
+    },
+    "title": "Dispatch to off blocks, last 20",
+    "chart": {
+     "side": [
+      {
+       "at": 0,
+       "text": "0"
+      },
+      {
+       "at": 15,
+       "text": "15 min"
+      },
+      {
+       "at": 30,
+       "text": "30 min"
+      },
+      {
+       "at": 45,
+       "text": "45 min"
+      }
+     ],
+     "scale": {
+      "from": 0,
+      "to": 45
+     },
+     "points": [
+      {
+       "id": "example-logbook-22",
+       "value": 38,
+       "inBand": true,
+       "name": "6 Oct 2025, XQAA to XQAB",
+       "figure": "38 min",
+       "said": "6 Oct 2025, XQAA to XQAB: 38 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-23",
+       "value": 35,
+       "inBand": true,
+       "name": "11 Oct 2025, XQAB to XQAF",
+       "figure": "35 min",
+       "said": "11 Oct 2025, XQAB to XQAF: 35 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-24",
+       "value": 41,
+       "inBand": true,
+       "name": "16 Oct 2025, XQAA to XQAC",
+       "figure": "41 min",
+       "said": "16 Oct 2025, XQAA to XQAC: 41 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-25",
+       "value": 33,
+       "inBand": true,
+       "name": "21 Oct 2025, XQAC to XQAD",
+       "figure": "33 min",
+       "said": "21 Oct 2025, XQAC to XQAD: 33 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-26",
+       "value": 36,
+       "inBand": true,
+       "name": "26 Oct 2025, XQAD to XQAA",
+       "figure": "36 min",
+       "said": "26 Oct 2025, XQAD to XQAA: 36 min, the middle of the last 5 is 36 min.",
+       "usual": {
+        "value": 36,
+        "figure": "36 min"
+       }
+      },
+      {
+       "id": "example-logbook-27",
+       "value": 30,
+       "inBand": true,
+       "name": "31 Oct 2025, XQAA to XQAE",
+       "figure": "30 min",
+       "said": "31 Oct 2025, XQAA to XQAE: 30 min, the middle of the last 5 is 35 min.",
+       "usual": {
+        "value": 35,
+        "figure": "35 min"
+       }
+      },
+      {
+       "id": "example-logbook-28",
+       "value": 34,
+       "inBand": true,
+       "name": "5 Nov 2025, XQAE to XQAF",
+       "figure": "34 min",
+       "said": "5 Nov 2025, XQAE to XQAF: 34 min, the middle of the last 5 is 34 min.",
+       "usual": {
+        "value": 34,
+        "figure": "34 min"
+       }
+      },
+      {
+       "id": "example-logbook-29",
+       "value": 29,
+       "inBand": true,
+       "name": "10 Nov 2025, XQAF to XQAA",
+       "figure": "29 min",
+       "said": "10 Nov 2025, XQAF to XQAA: 29 min, the middle of the last 5 is 33 min.",
+       "usual": {
+        "value": 33,
+        "figure": "33 min"
+       }
+      },
+      {
+       "id": "example-logbook-30",
+       "value": 31,
+       "inBand": true,
+       "name": "15 Nov 2025, XQAA to XQAB",
+       "figure": "31 min",
+       "said": "15 Nov 2025, XQAA to XQAB: 31 min, the middle of the last 5 is 31 min.",
+       "usual": {
+        "value": 31,
+        "figure": "31 min"
+       }
+      },
+      {
+       "id": "example-logbook-31",
+       "value": 35,
+       "inBand": true,
+       "name": "20 Nov 2025, XQAB to XQAA",
+       "figure": "35 min",
+       "said": "20 Nov 2025, XQAB to XQAA: 35 min, the middle of the last 5 is 31 min.",
+       "usual": {
+        "value": 31,
+        "figure": "31 min"
+       }
+      },
+      {
+       "id": "example-logbook-32",
+       "value": 28,
+       "inBand": true,
+       "name": "25 Nov 2025, XQAA to XQAB",
+       "figure": "28 min",
+       "said": "25 Nov 2025, XQAA to XQAB: 28 min, the middle of the last 5 is 31 min.",
+       "usual": {
+        "value": 31,
+        "figure": "31 min"
+       }
+      },
+      {
+       "id": "example-logbook-33",
+       "value": 27,
+       "inBand": true,
+       "name": "30 Nov 2025, XQAB to XQAA",
+       "figure": "27 min",
+       "said": "30 Nov 2025, XQAB to XQAA: 27 min, the middle of the last 5 is 29 min.",
+       "usual": {
+        "value": 29,
+        "figure": "29 min"
+       }
+      },
+      {
+       "id": "example-logbook-34",
+       "value": 30,
+       "inBand": true,
+       "name": "5 Dec 2025, XQAA to XQAC",
+       "figure": "30 min",
+       "said": "5 Dec 2025, XQAA to XQAC: 30 min, the middle of the last 5 is 30 min.",
+       "usual": {
+        "value": 30,
+        "figure": "30 min"
+       }
+      },
+      {
+       "id": "example-logbook-35",
+       "value": 26,
+       "inBand": true,
+       "name": "10 Dec 2025, XQAC to XQAD",
+       "figure": "26 min",
+       "said": "10 Dec 2025, XQAC to XQAD: 26 min, the middle of the last 5 is 28 min.",
+       "usual": {
+        "value": 28,
+        "figure": "28 min"
+       }
+      },
+      {
+       "id": "example-logbook-36",
+       "value": 28,
+       "inBand": true,
+       "name": "15 Dec 2025, XQAD to XQAA",
+       "figure": "28 min",
+       "said": "15 Dec 2025, XQAD to XQAA: 28 min, the middle of the last 5 is 28 min.",
+       "usual": {
+        "value": 28,
+        "figure": "28 min"
+       }
+      },
+      {
+       "id": "example-logbook-37",
+       "value": 25,
+       "inBand": true,
+       "name": "20 Dec 2025, XQAA to XQAE",
+       "figure": "25 min",
+       "said": "20 Dec 2025, XQAA to XQAE: 25 min, the middle of the last 5 is 27 min.",
+       "usual": {
+        "value": 27,
+        "figure": "27 min"
+       }
+      },
+      {
+       "id": "example-logbook-38",
+       "value": 24,
+       "inBand": true,
+       "name": "25 Dec 2025, XQAE to XQAF",
+       "figure": "24 min",
+       "said": "25 Dec 2025, XQAE to XQAF: 24 min, the middle of the last 5 is 26 min.",
+       "usual": {
+        "value": 26,
+        "figure": "26 min"
+       }
+      },
+      {
+       "id": "example-logbook-39",
+       "value": 27,
+       "inBand": true,
+       "name": "30 Dec 2025, XQAF to XQAA",
+       "figure": "27 min",
+       "said": "30 Dec 2025, XQAF to XQAA: 27 min, the middle of the last 5 is 26 min.",
+       "usual": {
+        "value": 26,
+        "figure": "26 min"
+       }
+      },
+      {
+       "id": "example-logbook-40",
+       "value": 23,
+       "inBand": true,
+       "name": "4 Jan, XQAA to XQAB",
+       "figure": "23 min",
+       "said": "4 Jan, XQAA to XQAB: 23 min, the middle of the last 5 is 25 min.",
+       "usual": {
+        "value": 25,
+        "figure": "25 min"
+       }
+      },
+      {
+       "id": "example-logbook-41",
+       "value": 24,
+       "inBand": true,
+       "name": "9 Jan, XQAB to XQAA",
+       "figure": "24 min",
+       "said": "9 Jan, XQAB to XQAA: 24 min, the middle of the last 5 is 24 min.",
+       "usual": {
+        "value": 24,
+        "figure": "24 min"
+       }
+      }
+     ],
+     "label": "Minutes from Dispatch to off blocks on 20 evenings, with the middle of the last 5"
+    }
+   }
+  },
+  "evening apart": {
+   "question": "Where do the minutes before off blocks go?",
+   "answer": "Services at the stand, 31 of 64 min.",
+   "how": {
+    "title": "Where do the minutes before off blocks go?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "evening": {
+    "habit": {
+     "figures": [
+      {
+       "id": "tens",
+       "label": "First ten and last ten",
+       "figure": "34 and 58",
+       "unit": "min",
+       "under": "Dispatch to off blocks, the middle of each"
+      },
+      {
+       "id": "usual",
+       "label": "Your usual",
+       "figure": "42 to 66",
+       "unit": "min",
+       "under": "17 of the 19 before the last flight"
+      }
+     ],
+     "changed": []
+    },
+    "steps": {
+     "rows": [
+      {
+       "id": "waypoint",
+       "name": "wayPoint's own steps",
+       "figure": "6 min",
+       "beside": ", the middle 6",
+       "mark": 0.1935483870967742,
+       "bar": 0.1935483870967742
+      },
+      {
+       "id": "tool",
+       "name": "Waiting for a tool",
+       "figure": "5 min",
+       "beside": ", the middle 7",
+       "mark": 0.22580645161290322,
+       "bar": 0.16129032258064516
+      },
+      {
+       "id": "services",
+       "name": "Services at the stand",
+       "under": "Boarding 18 min, fuel can't tell (1 of 2 runs read to the end), catering can't tell.",
+       "figure": "31 min",
+       "bar": 1
+      },
+      {
+       "id": "pilot",
+       "name": "Your own time",
+       "figure": "8 min",
+       "beside": ", the middle 8",
+       "mark": 0.25806451612903225,
+       "bar": 0.25806451612903225
+      },
+      {
+       "id": "unknown",
+       "name": "Not told apart",
+       "figure": "14 min",
+       "bar": 0.45161290322580644
+      }
+     ],
+     "note": "The middle of your last 20 evenings before this one, over all aircraft. Services at the stand and not told apart: after 8 evenings where the services were read. 3 so far."
+    },
+    "title": "Dispatch to off blocks, last 20",
+    "chart": {
+     "side": [
+      {
+       "at": 0,
+       "text": "0"
+      },
+      {
+       "at": 20,
+       "text": "20 min"
+      },
+      {
+       "at": 40,
+       "text": "40 min"
+      },
+      {
+       "at": 60,
+       "text": "60 min"
+      },
+      {
+       "at": 80,
+       "text": "80 min"
+      }
+     ],
+     "scale": {
+      "from": 0,
+      "to": 80
+     },
+     "points": [
+      {
+       "id": "example-logbook-22",
+       "value": 44,
+       "inBand": true,
+       "name": "6 Oct 2025, XQAA to XQAB",
+       "figure": "44 min",
+       "said": "6 Oct 2025, XQAA to XQAB: 44 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-23",
+       "value": 52,
+       "inBand": true,
+       "name": "11 Oct 2025, XQAB to XQAF",
+       "figure": "52 min",
+       "said": "11 Oct 2025, XQAB to XQAF: 52 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-24",
+       "value": 39,
+       "inBand": true,
+       "name": "16 Oct 2025, XQAA to XQAC",
+       "figure": "39 min",
+       "said": "16 Oct 2025, XQAA to XQAC: 39 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-25",
+       "value": 61,
+       "inBand": true,
+       "name": "21 Oct 2025, XQAC to XQAD",
+       "figure": "1 h 01 min",
+       "said": "21 Oct 2025, XQAC to XQAD: 1 h 01 min.",
+       "usual": null
+      },
+      {
+       "id": "example-logbook-26",
+       "value": 47,
+       "inBand": true,
+       "name": "26 Oct 2025, XQAD to XQAA",
+       "figure": "47 min",
+       "said": "26 Oct 2025, XQAD to XQAA: 47 min, the middle of the last 5 is 47 min.",
+       "usual": {
+        "value": 47,
+        "figure": "47 min"
+       }
+      },
+      {
+       "id": "example-logbook-27",
+       "value": 58,
+       "inBand": true,
+       "name": "31 Oct 2025, XQAA to XQAE",
+       "figure": "58 min",
+       "said": "31 Oct 2025, XQAA to XQAE: 58 min, the middle of the last 5 is 52 min.",
+       "usual": {
+        "value": 52,
+        "figure": "52 min"
+       }
+      },
+      {
+       "id": "example-logbook-28",
+       "value": 42,
+       "inBand": true,
+       "name": "5 Nov 2025, XQAE to XQAF",
+       "figure": "42 min",
+       "said": "5 Nov 2025, XQAE to XQAF: 42 min, the middle of the last 5 is 47 min.",
+       "usual": {
+        "value": 47,
+        "figure": "47 min"
+       }
+      },
+      {
+       "id": "example-logbook-29",
+       "value": 66,
+       "inBand": true,
+       "name": "10 Nov 2025, XQAF to XQAA",
+       "figure": "1 h 06 min",
+       "said": "10 Nov 2025, XQAF to XQAA: 1 h 06 min, the middle of the last 5 is 58 min.",
+       "usual": {
+        "value": 58,
+        "figure": "58 min"
+       }
+      },
+      {
+       "id": "example-logbook-30",
+       "value": 51,
+       "inBand": true,
+       "name": "15 Nov 2025, XQAA to XQAB",
+       "figure": "51 min",
+       "said": "15 Nov 2025, XQAA to XQAB: 51 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-31",
+       "value": 49,
+       "inBand": true,
+       "name": "20 Nov 2025, XQAB to XQAA",
+       "figure": "49 min",
+       "said": "20 Nov 2025, XQAB to XQAA: 49 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-32",
+       "value": 57,
+       "inBand": true,
+       "name": "25 Nov 2025, XQAA to XQAB",
+       "figure": "57 min",
+       "said": "25 Nov 2025, XQAA to XQAB: 57 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-33",
+       "value": 63,
+       "inBand": true,
+       "name": "30 Nov 2025, XQAB to XQAA",
+       "figure": "1 h 03 min",
+       "said": "30 Nov 2025, XQAB to XQAA: 1 h 03 min, the middle of the last 5 is 57 min.",
+       "usual": {
+        "value": 57,
+        "figure": "57 min"
+       }
+      },
+      {
+       "id": "example-logbook-34",
+       "value": 45,
+       "inBand": true,
+       "name": "5 Dec 2025, XQAA to XQAC",
+       "figure": "45 min",
+       "said": "5 Dec 2025, XQAA to XQAC: 45 min, the middle of the last 5 is 51 min.",
+       "usual": {
+        "value": 51,
+        "figure": "51 min"
+       }
+      },
+      {
+       "id": "example-logbook-35",
+       "value": 54,
+       "inBand": true,
+       "name": "10 Dec 2025, XQAC to XQAD",
+       "figure": "54 min",
+       "said": "10 Dec 2025, XQAC to XQAD: 54 min, the middle of the last 5 is 54 min.",
+       "usual": {
+        "value": 54,
+        "figure": "54 min"
+       }
+      },
+      {
+       "id": "example-logbook-36",
+       "value": 60,
+       "inBand": true,
+       "name": "15 Dec 2025, XQAD to XQAA",
+       "figure": "1 h 00 min",
+       "said": "15 Dec 2025, XQAD to XQAA: 1 h 00 min, the middle of the last 5 is 57 min.",
+       "usual": {
+        "value": 57,
+        "figure": "57 min"
+       }
+      },
+      {
+       "id": "example-logbook-37",
+       "value": 48,
+       "inBand": true,
+       "name": "20 Dec 2025, XQAA to XQAE",
+       "figure": "48 min",
+       "said": "20 Dec 2025, XQAA to XQAE: 48 min, the middle of the last 5 is 54 min.",
+       "usual": {
+        "value": 54,
+        "figure": "54 min"
+       }
+      },
+      {
+       "id": "example-logbook-38",
+       "value": 71,
+       "inBand": true,
+       "name": "25 Dec 2025, XQAE to XQAF",
+       "figure": "1 h 11 min",
+       "said": "25 Dec 2025, XQAE to XQAF: 1 h 11 min, the middle of the last 5 is 54 min.",
+       "usual": {
+        "value": 54,
+        "figure": "54 min"
+       }
+      },
+      {
+       "id": "example-logbook-39",
+       "value": 55,
+       "inBand": true,
+       "name": "30 Dec 2025, XQAF to XQAA",
+       "figure": "55 min",
+       "said": "30 Dec 2025, XQAF to XQAA: 55 min, the middle of the last 5 is 55 min.",
+       "usual": {
+        "value": 55,
+        "figure": "55 min"
+       }
+      },
+      {
+       "id": "example-logbook-40",
+       "value": 59,
+       "inBand": true,
+       "name": "4 Jan, XQAA to XQAB",
+       "figure": "59 min",
+       "said": "4 Jan, XQAA to XQAB: 59 min, the middle of the last 5 is 59 min.",
+       "usual": {
+        "value": 59,
+        "figure": "59 min"
+       }
+      },
+      {
+       "id": "example-logbook-41",
+       "value": 64,
+       "inBand": true,
+       "name": "9 Jan, XQAB to XQAA",
+       "figure": "1 h 04 min",
+       "said": "9 Jan, XQAB to XQAA: 1 h 04 min, the middle of the last 5 is 59 min.",
+       "usual": {
+        "value": 59,
+        "figure": "59 min"
+       }
+      }
+     ],
+     "label": "Minutes from Dispatch to off blocks on 20 evenings, with the middle of the last 5"
+    }
+   }
+  },
+  "evening one": {
+   "question": "Where do the minutes before off blocks go?",
+   "answer": "Services at the stand, 31 of 64 min.",
+   "how": {
+    "title": "Where do the minutes before off blocks go?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "evening": {
+    "habit": {
+     "figures": [],
+     "changed": []
+    },
+    "steps": {
+     "rows": [
+      {
+       "id": "waypoint",
+       "name": "wayPoint's own steps",
+       "figure": "6 min",
+       "bar": 0.1935483870967742
+      },
+      {
+       "id": "tool",
+       "name": "Waiting for a tool",
+       "figure": "5 min",
+       "bar": 0.16129032258064516
+      },
+      {
+       "id": "services",
+       "name": "Services at the stand",
+       "under": "Boarding 18 min, fuel 9, catering 12. They overlap.",
+       "figure": "31 min",
+       "bar": 1
+      },
+      {
+       "id": "pilot",
+       "name": "Your own time",
+       "figure": "8 min",
+       "bar": 0.25806451612903225
+      },
+      {
+       "id": "unknown",
+       "name": "Not told apart",
+       "figure": "14 min",
+       "bar": 0.45161290322580644
+      }
+     ],
+     "note": null
+    },
+    "title": "Dispatch to off blocks, last 1"
+   }
+  },
+  "atc": {
+   "question": "How much of the way had ATC online?",
+   "answer": "51 of 100 minutes in the air, over 12 flights.",
+   "how": {
+    "title": "How much of the way had ATC online?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. Whether you spoke to it, wayPoint can't tell. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "atc": {
+    "title": "Last 12 flights",
+    "label": "Where ATC was online on 12 flights, the newest first",
+    "lanes": [
+     {
+      "id": "f0",
+      "name": "10 Jan, XEXB to XEXA",
+      "short": "10 Jan",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.26732673267326734
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.26732673267326734,
+        "to": 0.6336633663366337
+       },
+       {
+        "state": "online",
+        "from": 0.6336633663366337,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "1 h 04 min",
+       "37 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f1",
+      "name": "2 Jan, XEXA to XEXC",
+      "short": "2 Jan",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.20388349514563106
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.20388349514563106,
+        "to": 0.7864077669902912
+       },
+       {
+        "state": "online",
+        "from": 0.7864077669902912,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "43 min",
+       "1 h 00 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025, XEXB to XEXA",
+      "short": "27 Dec 2025",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.7047619047619048
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.7047619047619048,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "1 h 14 min",
+       "31 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f3",
+      "name": "20 Dec 2025, XEXD to XEXB",
+      "short": "20 Dec 2025",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.11650485436893204
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.11650485436893204,
+        "to": 0.8058252427184466
+       },
+       {
+        "state": "unknown",
+        "from": 0.8058252427184466,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "12 min",
+       "1 h 11 min",
+       "20 min"
+      ]
+     },
+     {
+      "id": "f4",
+      "name": "19 Dec 2025, XEXB",
+      "short": "19 Dec 2025",
+      "spans": [
+       {
+        "state": "noneSeen",
+        "from": 0,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "0 min",
+       "1 h 41 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f5",
+      "name": "14 Dec 2025, XEXA to XEXB",
+      "short": "14 Dec 2025",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.28846153846153844
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.28846153846153844,
+        "to": 0.5192307692307693
+       },
+       {
+        "state": "online",
+        "from": 0.5192307692307693,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "1 h 20 min",
+       "24 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f6",
+      "name": "13 Dec 2025, XEXB to XEXA",
+      "short": "13 Dec 2025",
+      "spans": [
+       {
+        "state": "unknown",
+        "from": 0,
+        "to": 0.08653846153846154
+       },
+       {
+        "state": "online",
+        "from": 0.08653846153846154,
+        "to": 0.3557692307692308
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.3557692307692308,
+        "to": 0.7788461538461539
+       },
+       {
+        "state": "online",
+        "from": 0.7788461538461539,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "51 min",
+       "44 min",
+       "9 min"
+      ]
+     },
+     {
+      "id": "f7",
+      "name": "7 Dec 2025, XEXA to XEXB",
+      "short": "7 Dec 2025",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.41904761904761906
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.41904761904761906,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "44 min",
+       "1 h 01 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f8",
+      "name": "6 Dec 2025, XEXB to XEXA",
+      "short": "6 Dec 2025",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "1 h 44 min",
+       "0 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f9",
+      "name": "29 Nov 2025, XEXA to XEXB",
+      "short": "29 Nov 2025",
+      "spans": [
+       {
+        "state": "noneSeen",
+        "from": 0,
+        "to": 0.7692307692307693
+       },
+       {
+        "state": "online",
+        "from": 0.7692307692307693,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "24 min",
+       "1 h 20 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f10",
+      "name": "23 Nov 2025, XEXB to XEXA",
+      "short": "23 Nov 2025",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.3173076923076923
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.3173076923076923,
+        "to": 0.6057692307692307
+       },
+       {
+        "state": "online",
+        "from": 0.6057692307692307,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "1 h 14 min",
+       "30 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f11",
+      "name": "21 Nov 2025, XEXA to XEXB",
+      "short": "21 Nov 2025",
+      "spans": [
+       {
+        "state": "unknown",
+        "from": 0,
+        "to": 0.99601593625498
+       },
+       {
+        "state": "online",
+        "from": 0.99601593625498,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "under 1 min",
+       "0 min",
+       "1 h 40 min"
+      ]
+     }
+    ],
+    "last": {
+     "title": "Last flight",
+     "rows": [
+      {
+       "id": "p0",
+       "name": "XEXB Tower",
+       "beside": "XEXB_TWR",
+       "cells": [
+        {
+         "text": "18:45Z"
+        },
+        {
+         "text": "18:48Z"
+        }
+       ]
+      },
+      {
+       "id": "p1",
+       "name": "XEXB Approach",
+       "beside": "XEXB_APP",
+       "cells": [
+        {
+         "text": "18:48Z"
+        },
+        {
+         "text": "18:51Z"
+        }
+       ]
+      },
+      {
+       "id": "p2",
+       "name": "Example Control",
+       "beside": "XEXX_CTR",
+       "cells": [
+        {
+         "text": "18:51Z"
+        },
+        {
+         "text": "19:13Z"
+        }
+       ]
+      },
+      {
+       "id": "p3",
+       "name": "XEXA Approach",
+       "beside": "XEXA_APP",
+       "cells": [
+        {
+         "text": "19:50Z"
+        },
+        {
+         "text": "20:18Z"
+        }
+       ]
+      },
+      {
+       "id": "p4",
+       "name": "XEXA_TWR",
+       "cells": [
+        {
+         "text": "20:18Z"
+        },
+        {
+         "text": "20:27Z"
+        }
+       ]
+      }
+     ],
+     "none": null
+    }
+   }
+  },
+  "atc one": {
+   "question": "How much of the way had ATC online?",
+   "answer": "63 of 100 minutes in the air.",
+   "how": {
+    "title": "How much of the way had ATC online?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. Whether you spoke to it, wayPoint can't tell. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "atc": {
+    "title": "One flight",
+    "label": "Where ATC was online on one flight",
+    "lanes": [
+     {
+      "id": "f0",
+      "name": "10 Jan, XEXB to XEXA",
+      "short": "10 Jan",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.26732673267326734
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.26732673267326734,
+        "to": 0.6336633663366337
+       },
+       {
+        "state": "online",
+        "from": 0.6336633663366337,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "1 h 04 min",
+       "37 min",
+       "0 min"
+      ]
+     }
+    ],
+    "last": {
+     "title": "Last flight",
+     "rows": [
+      {
+       "id": "p0",
+       "name": "XEXB Tower",
+       "beside": "XEXB_TWR",
+       "cells": [
+        {
+         "text": "18:45Z"
+        },
+        {
+         "text": "18:48Z"
+        }
+       ]
+      },
+      {
+       "id": "p1",
+       "name": "XEXB Approach",
+       "beside": "XEXB_APP",
+       "cells": [
+        {
+         "text": "18:48Z"
+        },
+        {
+         "text": "18:51Z"
+        }
+       ]
+      },
+      {
+       "id": "p2",
+       "name": "Example Control",
+       "beside": "XEXX_CTR",
+       "cells": [
+        {
+         "text": "18:51Z"
+        },
+        {
+         "text": "19:13Z"
+        }
+       ]
+      }
+     ],
+     "none": null
+    }
+   }
+  },
+  "atc none seen": {
+   "question": "How much of the way had ATC online?",
+   "answer": "35 of 100 minutes in the air, over 2 flights.",
+   "how": {
+    "title": "How much of the way had ATC online?",
+    "measure": {
+     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "age": "Through 9 Jan",
+     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. Whether you spoke to it, wayPoint can't tell. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores draft 3.",
+     "stale": false,
+     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
+    }
+   },
+   "atc": {
+    "title": "Last 2 flights",
+    "label": "Where ATC was online on 2 flights, the newest first",
+    "lanes": [
+     {
+      "id": "f1",
+      "name": "2 Jan, XEXA to XEXC",
+      "short": "2 Jan",
+      "spans": [
+       {
+        "state": "noneSeen",
+        "from": 0,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "0 min",
+       "1 h 44 min",
+       "0 min"
+      ]
+     },
+     {
+      "id": "f2",
+      "name": "27 Dec 2025, XEXB to XEXA",
+      "short": "27 Dec 2025",
+      "spans": [
+       {
+        "state": "online",
+        "from": 0,
+        "to": 0.7047619047619048
+       },
+       {
+        "state": "noneSeen",
+        "from": 0.7047619047619048,
+        "to": 1
+       }
+      ],
+      "cells": [
+       "1 h 14 min",
+       "31 min",
+       "0 min"
+      ]
+     }
+    ],
+    "last": {
+     "title": "2 Jan, XEXA to XEXC",
+     "rows": [],
+     "none": "None seen on this flight."
+    }
+   }
+  }
+ }
+}

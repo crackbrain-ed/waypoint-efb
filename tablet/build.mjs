@@ -5,6 +5,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync 
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { LOOKS, TONES } from './app/cards.js';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const { build, parseSync } = await import(pathToFileURL(createRequire(here('../src/web/package.json')).resolve('vite')).href);
@@ -44,12 +45,21 @@ export function definition(file = here('panel/waypoint-toolbar.spb')) {
   return bytes;
 }
 
+/** The picture on each kind of card, in its colour: the page's own icons, a little stronger as they stand over the cockpit. */
+export function cardIcons(folder = here('../design-system/line/icons')) {
+  return Object.fromEntries(Object.entries(LOOKS).map(([look, [name, tone]]) => {
+    const drawing = readFileSync(join(folder, `${name}.svg`), 'utf8').trim(), [ink] = TONES[tone];
+    for (const part of ['"currentColor"', 'stroke-width="1.6"']) if (drawing.split(part).length !== 2) throw new Error(`${name}.svg is not drawn as the other icons are.`);
+    return [look, Buffer.from(drawing.replace('currentColor', ink).replace('stroke-width="1.6"', 'stroke-width="1.8"')).toString('base64')];
+  }));
+}
+
 /** The app's script, or the panel's. The address is the program's own; only a test gives another. */
 export async function script(waypoint = WAYPOINT, of = 'app/WayPointApp.js') {
   const library = here('vendor/efb-api/dist/index.js');
   const { output } = await build({
     root: here('.'), configFile: false, envDir: false, publicDir: false, logLevel: 'warn',
-    define: { __WAYPOINT__: JSON.stringify(waypoint) },
+    define: { __WAYPOINT__: JSON.stringify(waypoint), __CARD_ICONS__: JSON.stringify(cardIcons()) },
     resolve: { alias: { '@efb/efb-api': library } },
     plugins: [{ name: 'needed', transform: { filter: { id: /efb-api[\\/]dist[\\/]index\.js$/ }, handler: (code) => ({ code: needed(code), map: null }) } }],
     build: {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h, draw, part, window } from '../../testing/ui.ts';
+import { act, createElement as h, draw, part, window } from '../../testing/ui.ts';
+import { HOURS } from '../gallery/measures.ts';
 
 const Bars = await part('data/Bars');
 
@@ -17,10 +18,10 @@ const cells = (place: Element) => [...place.querySelectorAll('tr')].map((r) => [
 const bars = (place: Element) => [...place.querySelectorAll('svg.wl-chart .wl-chart__bar')].map((b) => ({ look: b.getAttribute('data-look'), y: Number(b.getAttribute('y')), high: Number(b.getAttribute('height')), x: Number(b.getAttribute('x')) }));
 const frame = { label: 'Hours by week', head: ['Week', 'Hours'] };
 
-test('risks 1 and 4: columns have a name and a table; 0 is a thin mark, and what was not recorded is a point and words, never a 0', () => {
-  const columns = [column('1', 4), column('2', 0), column('3', null), column('4', 2)], { place, find } = draw(h(Bars, { ...frame, columns, marked: { id: '4', text: 'this week' }, bar: 'a week', none: 'not recorded' }));
+test('risks 1 and 4: columns have a name and a table; 0 is a thin mark, and what was not recorded is a point and words, never a 0; what is still to come has nothing', () => {
+  const columns = [column('1', 4), column('2', 0), column('3', null), column('4', 2), column('5', null, { coming: true, figure: 'still to come' })], { place, find } = draw(h(Bars, { ...frame, columns, marked: { id: '4', text: 'this week' }, bar: 'a week', none: 'not recorded' }));
   assert.equal(find('[role="img"]').getAttribute('aria-label'), 'Hours by week');
-  assert.deepEqual(cells(place), [['Week', 'Hours'], ['Week 1', '4 h'], ['Week 2', '0 h'], ['Week 3', 'Not recorded'], ['Week 4', '2 h']]);
+  assert.deepEqual(cells(place), [['Week', 'Hours'], ['Week 1', '4 h'], ['Week 2', '0 h'], ['Week 3', 'Not recorded'], ['Week 4', '2 h'], ['Week 5', 'still to come']]);
   const [four, none, two] = bars(place);
   assert.equal(bars(place).length, 3);
   assert.deepEqual([four.look, none.high, two.look], ['bar', 2, 'bar-marked']);
@@ -84,4 +85,13 @@ test('the numbers over the columns are fewer where they have no room, the marked
       }
     }
   } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
+});
+
+test('a column is picked over its whole height, also one of none, and the page gives the way on', () => {
+  let value = 'h7';
+  const at = () => h(Bars, { ...HOURS, pick: { value, press: 'example', onPick: (id: string) => { value = id; again(at()); }, way: (id: string) => h('a', { href: '#' }, `the flights of ${id}`) } }), { place, find, again } = draw(at());
+  assert.deepEqual([find('[role="status"]').textContent, find('.wl-chart__on a').textContent], ["19 to 20 o'clock: 9 flights.", 'the flights of h7']);
+  act(() => { find('[role="slider"]').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Home', bubbles: true })); });
+  assert.deepEqual([find('[role="status"]').textContent, place.querySelectorAll('.wl-chart__picked').length, find('.wl-chart__picked').getAttribute('x')], ["12 to 13 o'clock: no flights.", 1, '1']);
+  assert.equal(draw(h(Bars, HOURS)).place.querySelector('[role="slider"], .wl-chart__picked, .wl-chart__on'), null);
 });

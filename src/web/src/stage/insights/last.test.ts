@@ -1,102 +1,181 @@
-// The last flight in words (H1): each numbered risk of the plan, and what is said where something is missing.
+// The last flight in words: what leads, the line under it and the mark on the way are of one value; the words of all seven values; and what is
+// said where something is missing.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { homeNotes } from '../../insightsHome.ts';
-import type { Insights } from '../../state.ts';
-import { landed, latest, unscored, withoutG } from '../../testing/homeViews.ts';
+import type { Debrief, Insights, Measure, MeasureId } from '../../state.ts';
+import { fast, first, homeViews, landed, latest, newType, noPlan, nothing, odd, onlyGround, ORDER, three, unread, usualOf, waiting, withoutG } from '../../testing/homeViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
 import { learn } from '../../tools.ts';
 import { howHome, importedSay, lastFlight, lastWords } from './last.ts';
+import { countSay, measures, stripOf } from './measures.ts';
 
 learn(wholeCatalogue());
-const run = (now: number, longest: number, view = latest()): Insights => ({ ...view, home: { ...view.home, run: { now, longest } } });
-const small = (view: Insights, id: string) => lastFlight(view)!.small.find((s) => s.id === id);
+const said = (view: Insights) => { const { lead, say } = lastFlight(view)!; return [lead.figure ?? lead.sign, lead.unit, say]; };
+const slip = (view: Insights) => lastFlight(view)!.slip!;
+const near = (now: number, then: number) => assert.ok(Math.abs(now - then) < 0.05, `${now} is not ${then}`);
 
-test('the head, the landing by its G, and the small figures with their flags', () => {
-  const last = lastFlight(latest())!;
-  assert.equal(last.head, 'Last flight, 10 Jan, XEXB to XEXA');
-  assert.deepEqual(last.lead, { figure: '1.24', unit: 'G, a good landing' });
-  assert.deepEqual(last.small.map((s) => [s.label, s.figure, s.unit, s.under?.text]), [
-    ['Landing rate', '150', 'ft/min', undefined], ['Stable', 'by 500 ft', undefined, 'not yet stable at 1,000 ft'], ['Air time', '0:35', 'h', 'as planned'], ['Flight score', '100', undefined, undefined],
-  ]);
-  const of = (minutes: number) => small(latest((d) => { d.metrics['flight.airTime'].value = minutes; }), 'air')!.under!.text;
-  assert.deepEqual([of(39.6), of(32)], ['5 min later', '3 min sooner']);
-  const gates = (high: boolean | null, low: boolean | null) => { const s = small(latest((d) => { d.gates.forEach((g) => { g.stable = g.feet === 1000 ? high : low; }); }), 'stable')!; return [s.figure ?? s.sign, s.under?.text]; };
-  assert.deepEqual([gates(true, true), gates(true, false), gates(true, null), gates(false, false), gates(null, null)],
-    [['by 1,000 ft', 'stable from there'], ['by 1,000 ft', 'no longer at 500 ft'], ['by 1,000 ft', '500 ft not judged'], ['Not yet', 'not yet stable at 500 ft'], ['Not judged', undefined]]);
+test('risk 4: the figure, the line under it and the mark on the way are of one value', () => {
+  const cases: [Insights, unknown[], MeasureId | null][] = [
+    [latest(), ['6', 'min late into the descent', '16 of your last 20 started down between 4 min early and 5 min late.'], 'descent'],
+    [onlyGround(), ['64', 'min from Dispatch to off blocks', '16 of your last 20 took 31 to 51 min.'], 'pushback'],
+    [fast(), ['27', 'kt above your touchdown speed at 1,000 ft', '16 of your last 20 were between 5 and 21 kt over the touchdown speed there.'], 'speed'],
+    [landed('hard', 1.92, 640), ['1.92', 'G, a hard landing', '16 of your last 20 were between 1.19 and 1.42 G.'], 'touchdown'],
+    [nothing(), ['1.24', 'G, a good landing', 'All 7 values inside your usual.'], null],
+    [first(), ['14', 'min after the plan on stand', 'Off blocks was 15 min late.'], null],
+  ];
+  for (const [view, words, stoodOut] of cases) {
+    assert.deepEqual(said(view), words);
+    const last = lastFlight(view)!, row = last.strip!.rows.find((r) => r.id === stoodOut), { mark, moments } = last.slip!;
+    if (!row) { assert.equal(mark, undefined); continue; }
+    assert.equal(row.outside, true);
+    assert.equal(Number(last.lead.figure), Math.abs(row.value!));
+    if (mark!.kind === 'part') { assert.equal(mark!.part, 'before'); near(moments[1].flown!, row.value!); continue; }
+    assert.ok(mark!.said.startsWith(`${last.lead.figure} ${last.lead.unit}`));
+    if (mark!.kind === 'stretch') { near(mark!.flown - mark!.plan, row.value!); assert.equal(mark!.text, row.figure); }
+    // The speed is that of 1,000 ft, and every other point that of the landing.
+    else assert.equal(mark!.height, stoodOut === 'speed' ? 1000 : 0);
+    if (stoodOut === 'touchdown' && mark!.kind === 'point') near(mark!.at, moments[3].flown!);
+  }
 });
 
-test('without a G the rate leads with its band word; without either it says so', () => {
-  const last = lastFlight(withoutG())!;
-  assert.deepEqual([last.lead, last.say], [{ figure: '220', unit: 'ft/min, in your band' }, null]);
-  assert.equal(last.small.some((s) => s.id === 'rate'), false);
+test('risk 2: the words of all seven values say what was, and neither praise nor blame', () => {
+  const table: Record<MeasureId, [number, string, string, [number, number], string][]> = {
+    descent: [[6, '6 min late', '6 min late into the descent', [-4, 5], 'started down between 4 min early and 5 min late'], [-3, '3 min early', '3 min early into the descent', [0, 5], 'started down between 0 and 5 min late'], [0, 'on the plan', '0 min off the plan at the start of descent', [0, 0], 'started down on the plan']],
+    speed: [[22, '+22 kt', '22 kt above your touchdown speed at 1,000 ft', [5, 18], 'were between 5 and 18 kt over the touchdown speed there'], [-4, '\u22124 kt', '4 kt below your touchdown speed at 1,000 ft', [-2, 3], 'were between 2 kt under and 3 kt over the touchdown speed there']],
+    touchdown: [[1.4, '1.40 G', '1.40 G, a good landing', [1.1, 1.33], 'were between 1.10 and 1.33 G'], [1.05, '1.05 G', '1.05 G, a good landing', [1.21, 1.21], 'had 1.21 G']],
+    point: [[2100, 'about 2,100 ft', '2,100 ft past the threshold (about)', [700, 2000], 'came down about 700 to 2,000 ft past the threshold'], [-100, 'about 100 ft before', '100 ft before the threshold (about)', [900, 900], 'came down about 900 ft past the threshold']],
+    centreline: [[40, 'about 40 ft', '40 ft off the centreline (about)', [0, 30], 'were about 0 to 30 ft off it'], [0, 'under 5 ft', '0 ft off the centreline (about)', [0, 0], 'were under 5 ft off it']],
+    airTime: [[4, '+4 min', '4 min over the planned air time, wind taken out', [-2, 3], 'were between 2 min under and 3 min over the planned air time'], [0, 'as planned', '0 min off the planned air time, wind taken out', [0, 0], 'were as planned']],
+    pushback: [[64, '64 min', '64 min from Dispatch to off blocks', [31, 51], 'took 31 to 51 min'], [12, '12 min', '12 min from Dispatch to off blocks', [38, 38], 'took 38 min']],
+  };
+  assert.deepEqual(Object.keys(table), ORDER);
+  const judged = /\b(well|great|nice|perfect|excellent|better|best|worse|worst|bad|poor|wrong|too|should|must|only|just|sorry|unfortunately|fail\w*|mistake|error|warning|danger\w*|unsafe)\b|!/i;
+  for (const id of ORDER) for (const [value, figure, lead, [from, to], usual] of table[id]) {
+    const m = measures[id], led = m.lead(value, { exact: false, word: 'good' });
+    assert.deepEqual([m.figure(value, false), `${led.figure} ${led.unit}`, m.usual(from, to)], [figure, lead, usual]);
+    for (const words of [m.name, figure, lead, usual]) { assert.doesNotMatch(words, judged); assert.doesNotMatch(words, /undefined|NaN/); }
+  }
+  // Where the sim gave the place nothing is about.
+  assert.deepEqual([measures.point.figure(1870, true), measures.centreline.figure(12, true)], ['1,870 ft', '12 ft']);
+});
+
+test('under ten flights on the type no usual is told, and how many there are so far', () => {
+  assert.deepEqual([first(), three()].map((v) => lastFlight(v)!.strip!.note), ['Your usual shows after 10 flights on this type. 1 so far.', 'Your usual shows after 10 flights on this type. 3 so far.']);
+  assert.ok(lastFlight(three())!.strip!.rows.every((r) => r.usual === null && !r.outside));
+  assert.equal(lastFlight({ ...latest(), last: { ...latest().last!, usual: usualOf({}, null, 9) } })!.strip!.note, 'Your usual shows after 10 flights on this type. 10 so far, so it is there with the next one.');
+  // On a new type what counts all types has its usual already.
+  const other = newType(), noteOf = () => lastFlight(other)!.strip!.note;
+  assert.equal(noteOf(), 'For the other 5 values your usual shows after 10 flights on this type. 3 so far.');
+  assert.deepEqual(lastFlight(other)!.strip!.rows.filter((r) => r.usual).map((r) => [r.id, r.outside]), [['airTime', false], ['pushback', true]]);
+  other.logbook[0].aircraft = null;
+  assert.equal(noteOf(), 'The type of this flight is not known, so the other 5 values are compared with no other flight.');
+  other.last!.usual.measures[5].usual = null;
+  assert.equal(noteOf(), 'The type of this flight is not known, so 5 of the other values are compared with no other flight.');
+  const strange = first();
+  strange.logbook[0].aircraft = null;
+  assert.equal(lastFlight(strange)!.strip!.note, 'The type of this flight is not known, so it is compared with no other.');
+  assert.equal(lastFlight(noPlan())!.strip!.rows[0].figure, 'not known');
+});
+
+test('as usual: only a value that is told and has a usual is said to be inside it', () => {
+  // So many of the seven can be told, and so many of those have a usual.
+  const of = ([told, counted]: number[]) => {
+    const view = nothing(), { usual } = view.last!, measures = usual.measures.map((m, i) => (i >= told ? { ...m, value: null, outside: null } : i >= counted ? { ...m, usual: null, outside: null } : m));
+    return said({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted } } })[2];
+  };
+  assert.deepEqual([[7, 7], [5, 5], [1, 1], [0, 0], [7, 5], [3, 1], [3, 0]].map(of), [
+    'All 7 values inside your usual.', 'All 5 values that can be told are inside your usual.', 'The one value that can be told is inside your usual.', 'None of its values can be told.',
+    'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with a usual.']);
+});
+
+test('the line under the figure and the rows never contradict: a value under its usual is counted apart', () => {
+  const book = (change: (m: Measure, i: number) => Partial<Measure>) => {
+    const view = nothing(), { usual } = view.last!, measures = usual.measures.map((m, i) => { const now = { ...m, ...change(m, i) }; return now.value === null || !now.usual ? { ...now, outside: null } : now; });
+    return lastFlight({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted: measures.filter((m) => m.outside !== null).length } } })!;
+  };
+  const close = (m: Measure): Partial<Measure> => (m.id === 'centreline' ? { value: 0, usual: { ...m.usual!, from: 10 } } : {}), lacks = (from: number) => (m: Measure, i: number) => ({ ...close(m), ...(i >= from && { value: null }) });
+  assert.deepEqual([7, 5].map((n) => book(lacks(n)).say), ['6 of 7 values are inside your usual, the centreline is closer than usual.', '4 of the 5 values that can be told are inside your usual, the centreline is closer than usual.']);
+  assert.equal(book((m) => (m.id === 'centreline' ? close(m) : { value: null })).say, 'Of the values that can be told none is inside your usual: the centreline is closer than usual.');
+  assert.match(book(close).strip!.rows[4].said, /^Closer than usual: /);
+  // Books by chance, the same ones each time: a value or its usual may be missing, and a value lies anywhere in its usual, the centreline also under it.
+  let seed = 7;
+  const chance = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+  for (let n = 0; n < 3000; n++) {
+    const { say, strip } = book((m) => { const usual = { ...m.usual!, ...(m.id === 'centreline' && { from: 10 }) }, low = m.id === 'centreline' ? 0 : usual.from; return { value: chance() < 0.3 ? null : low + chance() * (usual.to - low), usual: chance() < 0.3 ? null : usual }; });
+    const { rows } = strip!, starts = (words: string) => rows.filter((r) => r.said.startsWith(words)).length, inside = starts('Inside your usual'), closer = starts('Closer than usual'), told = rows.filter((r) => r.value !== null).length;
+    const number = /^None|^Of the values that can be \w+ none/.test(say!) ? 0 : say!.startsWith('The one') ? 1 : Number(/\d/.exec(say!)![0]);
+    assert.equal(number, inside, say!);
+    assert.equal(/closer than usual/.test(say!), closer === 1, say!);
+    if (/can be told (are|is|none)/.test(say!)) assert.equal(told, inside + closer, say!);
+    if (/ (of|All) 7 values/.test(` ${say}`)) assert.equal(inside + closer, 7, say!);
+  }
+});
+
+test('while older flights are worked out it says what is there and how many are to go, and nothing leads', () => {
+  const last = lastFlight(waiting())!;
+  assert.deepEqual([last.lead.landing, last.say], [true, 'What was different shows when your older flights are worked out: 12 flights to go.']);
+  assert.equal(last.strip!.note, 'Your usual is there for 5 of 7 values. The rest comes when your older flights are worked out: 12 flights to go.');
+  // On a new type that is not all that is missing.
+  const other = newType();
+  Object.assign(other, { waiting: 12 }); other.last!.usual.waits = true;
+  assert.equal(lastFlight(other)!.strip!.note, 'Your usual is there for 2 of 7 values. The rest comes when your older flights are worked out: 12 flights to go. For 5 values it also takes 10 flights on this type.');
+  other.logbook[0].aircraft = null;
+  assert.match(lastFlight(other)!.strip!.note!, /12 flights to go\. The type of this flight is not known, so 5 values are compared with no other flight\.$/);
+});
+
+test('with more than one type flown the count says of which flights it is', () => {
+  const [descent, pushback] = [0, 6].map((i) => usualOf({ descent: 6, pushback: 64 }, null).measures[i]);
+  assert.match(countSay(descent, 2)!, /^16 of your last 20 on this type started down/);
+  assert.match(countSay(pushback, 2)!, /^16 of your last 20 took/);
+  const rows = stripOf(usualOf({ centreline: 0, descent: 6, touchdown: 1.24 }, 'descent'), latest().logbook[0], { waiting: 0, types: 0 }).rows;
+  assert.deepEqual([rows[0], rows[2], rows[1]].map((r) => r.said.split(':')[0]), ['Outside your usual', 'Inside your usual', '16 of your last 20 were between 5 and 21 kt over the touchdown speed there.']);
+});
+
+test('without a G the rate leads; without either it says so; without a plan why the minutes are not told', () => {
+  assert.deepEqual(said(withoutG()), ['220', 'ft/min, in your band', 'All 6 values that can be told are inside your usual.']);
   const view = withoutG();
   view.logbook[0].rate = null;
-  assert.deepEqual(lastFlight(view)!.lead, { figure: null, sign: 'Landing not recorded' });
+  assert.deepEqual(said(view).slice(0, 2), ['Landing not recorded', undefined]);
+  assert.deepEqual(said(noPlan()), ['1.24', 'G, a good landing', "The minutes against the plan can't be told. There is no plan."]);
 });
 
-test('risk 1: a run is said from three on, and as the longest only when it is', () => {
-  assert.equal(lastFlight(run(16, 16))!.say, "Soft or good 16 times in a row. That's your longest run.");
-  assert.equal(lastFlight(run(5, 16))!.say, 'Soft or good 5 times in a row.');
-  assert.equal(lastFlight(run(2, 2))!.say, null);
-  const view = latest();
-  assert.equal(lastFlight({ ...view, home: { ...view.home, run: null } })!.say, null);
-  for (const other of [landed('firm', 1.6, 390), landed('hard', 1.92, 640), withoutG()]) assert.equal(lastFlight(run(5, 5, other))!.say, null);
+test('the evening: every moment at its minute after Dispatch, the parts and their sum, and a part that can\'t be told', () => {
+  const { moments, parts, farthest, flown, plan } = slip(latest());
+  assert.deepEqual(moments.map((m) => [m.name, m.plan, m.flown, m.time]), [['Dispatch', 0, 0, '06:00Z'], ['Off blocks', 49, 64, '07:04Z'], ['Take-off', 61, 78, '07:18Z'], ['Landing', 166, 179, '08:59Z'], ['On stand', 171, 185, '09:05Z']]);
+  assert.deepEqual([flown[0].at, flown.at(-1)!.at, plan[0].at, plan.at(-1)!.at].map(Math.round), [78, 179, 61, 166]);
+  assert.equal(farthest, 'before');
+  assert.deepEqual(Object.values(parts).map((p) => p && [p.name, p.figure, p.difference]), [['Dispatch to off blocks', '64 min', '+15'], ['Taxi out', '14 min', '+2'], ['Air time', '1:41 h', '\u22124'], ['Taxi in', '6 min', '+1'], ['On stand', '14 min late', undefined]]);
+  assert.equal(parts.before.say, 'Off blocks was 15 min late. Services at the stand took 31 of the 64 min. 16 of your last 20 evenings took 31 to 51 min.');
+  assert.equal(parts.air.say, 'Air time was 4 min less than planned. Wind \u22125, the rest +1.');
+  assert.equal(parts.stand!.say, 'Dispatch to off blocks +15, taxi out +2, air time \u22124, taxi in +1: 14 min late on stand.');
+  // The page's line has said the usual minutes already.
+  assert.doesNotMatch(slip(onlyGround()).parts.before.say, /of your last/);
+  const away = slip(odd());
+  assert.deepEqual([away.parts.stand, away.moments[3].plan, away.parts.air.say], [null, null, "Air time against the plan can't be told. Where the flight was going is not known."]);
 });
 
-test("risk 2: a note is the core's, whole, the good one first and one of each at most", () => {
-  const view = latest((d) => { d.notes = [d.notes[1], d.notes[0], { ...d.notes[1], topic: 'descentLate' }]; }), { notes } = lastFlight(view)!;
-  assert.deepEqual(notes.map((n) => [n.kind, n.name]), [['good', 'Went well.'], ['try', 'To try.']]);
-  assert.deepEqual(notes.map((n) => n.text), homeNotes(view.home.latest!).map((n) => n.text));
-  assert.deepEqual(notes.map((n) => n.text), ['Landing in your band.', 'Slow a little earlier, before the glide path.']);
-});
-
-test('risk 3: a score that was not worked out is words, never a number', () => {
-  for (const state of ['none', 'partsOnly'] as const) {
-    const { score, small: all } = lastFlight(unscored(state))!;
-    assert.equal(score!.number, undefined, state);
-    assert.equal(score!.none, 'No landing score yet');
-    assert.deepEqual([all.at(-1)!.figure, all.at(-1)!.sign], [null, state === 'none' ? 'No score' : 'No total yet']);
-  }
-  // Several in a row that were left out for the same reason say it once.
-  const same = lastFlight(unscored('none'))!.score!.parts.map((p) => p.why);
-  assert.equal(same.filter((why) => why === "wayPoint didn't see the touchdown.").length, 1, `${same}`);
-  const { score } = lastFlight(latest())!;
-  assert.deepEqual(score!.number, { figure: '77', of: 'landing score, from 3 of 5 parts' });
-  assert.deepEqual(score!.parts.map((p) => [p.name, p.points && `${p.points} ${p.of}`, p.why]), [
-    ['Stable at the gates', '18 of 35', undefined], ['Touchdown', '25 of 25', undefined], ['Pitch and bank', '15 of 15', undefined], ['Touchdown point', null, 'no runway data'],
-  ]);
-});
-
-test("risk 4: without the recording the landing stands, and its sentence", () => {
-  const view = latest(), last = lastFlight({ ...view, home: { ...view.home, latest: null } })!;
-  assert.deepEqual([last.lead.figure, last.score, last.profile, last.noProfile, last.notes], ['1.24', null, null, "The recording of this flight can't be read.", []]);
-  assert.equal(lastFlight(latest((d) => { d.figures.readable = false; }))!.noProfile, lastWords.unread);
-  assert.equal(lastFlight(latest((d) => { d.profile.points.forEach((p) => { p.heightFt = null; }); }))!.noProfile, lastWords.noHeight);
+test('what was not recorded is said, and nothing is drawn over it', () => {
+  const gap = slip(homeViews.gap().insights as Insights);
+  assert.deepEqual(gap.notes, ['Not recorded 08:00Z to 08:15Z.']);
+  assert.ok(gap.flown.some((p) => p.height === null && p.at === 120));
+  const blind = slip(latest((d: Debrief) => { d.profile.points.forEach((p) => { p.heightFt = null; p.altitudeFt = null; }); }));
+  assert.deepEqual([blind.flown, blind.mark, blind.notes], [[], undefined, ['The altitude of this flight was not recorded.']]);
+  const last = lastFlight(unread())!;
+  assert.deepEqual([last.lead.figure, last.slip, last.noSlip], ['1.24', null, "The recording of this flight can't be read."]);
+  assert.equal(lastFlight(latest((d) => { d.figures.readable = false; }))!.noSlip, lastWords.unread);
   assert.equal(lastFlight(loadInsights('none')), null);
 });
 
-test('risk 6: a firm or hard landing has its word and no alarm', () => {
-  for (const [word, view] of [['firm', landed('firm', 1.6, 390)], ['hard', landed('hard', 1.92, 640)]] as const) {
-    const last = lastFlight(view)!;
-    assert.equal(last.lead.unit, `G, a ${word} landing`);
-    assert.doesNotMatch(JSON.stringify(last), /damage|inspect|unsafe|danger|caution/i);
-  }
-});
-
-test('the height from take-off to landing over the plan, with the level, the times and what was not recorded', () => {
-  const p = lastFlight(latest())!.profile!;
-  assert.deepEqual(p.marks.map((m) => [m.text, m.words]), [['FL250 10:19Z', 'as planned'], ['Down 10:29Z', 'as planned']]);
-  assert.deepEqual([p.from, p.to, p.lineWords, p.gaps], ['XEXB', 'XEXA', 'flown 198 NM, with the plan dotted', []]);
-  assert.ok(p.flown.every((f) => f.at >= 0 && f.at <= p.scale.to) && p.plan.length > 2);
-  const bare = lastFlight(latest((d) => { d.plan = null; d.flownLevelFt = null; d.figures.distanceNm = null; d.profile.gaps = [{ from: '2026-01-10T10:21:00+00:00', to: '2026-01-10T10:26:00+00:00' }]; }))!.profile!;
-  assert.deepEqual([bare.plan, bare.lineWords, bare.marks[0].text, bare.gaps[0].words], [[], 'flown', 'Top of climb 10:19Z', 'Not recorded 10:21Z to 10:26Z.']);
+test('the notes: a soft or good landing went well, a firm or hard one is not said there, and one of each at most', () => {
+  const notes = (view: Insights) => lastFlight(view)!.notes.map((n) => `${n.name} ${n.text}`);
+  assert.deepEqual(notes(latest()), ['Went well. 1.24 G and 150 ft/min, a good landing.', 'To try. Slow a little earlier, before the glide path.']);
+  assert.deepEqual(notes(landed('hard', 1.92, 640)), ['To try. Slow a little earlier, before the glide path.']);
 });
 
 test('imported hours alone, and how the page is measured', () => {
   assert.match(importedSay({ ...loadInsights('imported').imported!, onlineMinutes: 60 }), /^1 hour online before your first flight with wayPoint\./);
   const { measure } = howHome(latest());
-  assert.match(measure.method, /The form is.*G is the highest.*XTWN: hard from/);
+  assert.match(measure.method, /^Your usual is where.*Your first 10 flights stand beside the last 10 from 60 flights.*For the landing over all types it is from 20 landings\..*It takes 60 flights.*G is the highest.*XTWN: hard from/);
   assert.match(measure.footer!, /Never compared with other pilots/);
 });

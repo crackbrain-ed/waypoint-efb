@@ -1,6 +1,6 @@
 {
   "method": "insights 1",
-  "scoreMethod": "draft 2",
+  "scoreMethod": "draft 3",
   "now": "2026-01-10T10:00:00\u002B00:00",
   "today": "2026-01-10",
   "flights": 4,
@@ -109,7 +109,8 @@
     "run": {
       "now": 4,
       "longest": 4
-    }
+    },
+    "scoresMixed": false
   },
   "you": {
     "since": "2025-05-15",
@@ -185,7 +186,8 @@
           "word": "good"
         }
       ],
-      "of": 4
+      "of": 4,
+      "bestMixed": false
     },
     "squares": [
       {
@@ -220,22 +222,34 @@
         {
           "date": "2025-05-15",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-05-15"
+          }
         },
         {
           "date": "2025-05-22",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-05-22"
+          }
         },
         {
           "date": "2025-06-03",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-06-03"
+          }
         },
         {
           "date": "2025-06-10",
           "flights": 1,
-          "imported": 0
+          "imported": 0,
+          "sets": {
+            "flights": "day=2025-06-10"
+          }
         }
       ]
     },
@@ -268,7 +282,209 @@
           "imported": 0
         }
       ],
-      "noStart": 0
+      "noStart": 0,
+      "byHour": [
+        {
+          "at": 0,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 1,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 2,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 3,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 4,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 5,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 6,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 7,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 8,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 9,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 10,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 11,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 12,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 13,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 14,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 15,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 16,
+          "flights": 1,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=16"
+          }
+        },
+        {
+          "at": 17,
+          "flights": 1,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=17"
+          }
+        },
+        {
+          "at": 18,
+          "flights": 1,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=18"
+          }
+        },
+        {
+          "at": 19,
+          "flights": 1,
+          "imported": 0,
+          "sets": {
+            "flights": "hour=19"
+          }
+        },
+        {
+          "at": 20,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 21,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 22,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 23,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        }
+      ],
+      "byWeekday": [
+        {
+          "at": 0,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 1,
+          "flights": 2,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=1"
+          }
+        },
+        {
+          "at": 2,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 3,
+          "flights": 2,
+          "imported": 0,
+          "sets": {
+            "flights": "wd=3"
+          }
+        },
+        {
+          "at": 4,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 5,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        },
+        {
+          "at": 6,
+          "flights": 0,
+          "imported": 0,
+          "sets": null
+        }
+      ]
     },
     "milestones": [
       {
@@ -375,6 +591,10 @@
           ]
         }
       ]
+    },
+    "sets": {
+      "stable.stable": "last=20;app=stable",
+      "stable.judged": "last=20"
     }
   },
   "types": [
@@ -432,7 +652,10 @@
             "counted": 3,
             "of": 3
           },
-          "lastFlown": "2025-06-10"
+          "lastFlown": "2025-06-10",
+          "sets": {
+            "flights": "type=XTWN;reg=XX-QAA"
+          }
         },
         {
           "registration": "XX-QAB",
@@ -447,7 +670,10 @@
             "counted": 1,
             "of": 1
           },
-          "lastFlown": "2025-06-03"
+          "lastFlown": "2025-06-03",
+          "sets": {
+            "flights": "type=XTWN;reg=XX-QAB"
+          }
         }
       ],
       "trend": {
@@ -497,7 +723,8 @@
             "word": "good"
           }
         ],
-        "of": 4
+        "of": 4,
+        "bestMixed": false
       },
       "g": {
         "value": 1.21,
@@ -527,6 +754,11 @@
         "source": "The Aeronautical Journal: a typical limit for a large airliner",
         "quality": "general",
         "general": true
+      },
+      "sets": {
+        "flights": "type=XTWN",
+        "stable.stable": "type=XTWN;last=20;app=stable",
+        "stable.judged": "type=XTWN;last=20"
       }
     }
   ],
@@ -569,6 +801,24 @@
           "value": 1.21,
           "counted": 1,
           "of": 1
+        },
+        "runways": {
+          "runways": [],
+          "counted": 0,
+          "of": 1
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 1,
+          "asMuch": 0,
+          "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAA",
+          "runways.of": "to=XQAA",
+          "taxiOut.of": "from=XQAA",
+          "stable.judged": "to=XQAA"
         }
       },
       {
@@ -608,6 +858,25 @@
           "value": 1.21,
           "counted": 1,
           "of": 1
+        },
+        "runways": {
+          "runways": [],
+          "counted": 0,
+          "of": 1
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 1,
+          "asMuch": 0,
+          "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAB",
+          "runways.of": "to=XQAB",
+          "taxiOut.of": "from=XQAB",
+          "stable.stable": "to=XQAB;app=stable",
+          "stable.judged": "to=XQAB"
         }
       },
       {
@@ -647,6 +916,25 @@
           "value": 1.21,
           "counted": 1,
           "of": 1
+        },
+        "runways": {
+          "runways": [],
+          "counted": 0,
+          "of": 1
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 1,
+          "asMuch": 0,
+          "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAC",
+          "runways.of": "to=XQAC",
+          "taxiOut.of": "from=XQAC",
+          "stable.stable": "to=XQAC;app=stable",
+          "stable.judged": "to=XQAC"
         }
       },
       {
@@ -686,6 +974,24 @@
           "value": 1.21,
           "counted": 1,
           "of": 1
+        },
+        "runways": {
+          "runways": [],
+          "counted": 0,
+          "of": 1
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 1,
+          "asMuch": 0,
+          "waits": false
+        },
+        "sets": {
+          "visits": "to=XQAD",
+          "runways.of": "to=XQAD",
+          "stable.stable": "to=XQAD;app=stable",
+          "stable.judged": "to=XQAD"
         }
       }
     ],
@@ -705,7 +1011,10 @@
           "of": 2
         },
         "weight": 1,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAB"
+        }
       },
       {
         "a": "XQAA",
@@ -722,7 +1031,10 @@
           "of": 1
         },
         "weight": 1,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAA-XQAC"
+        }
       },
       {
         "a": "XQAC",
@@ -739,7 +1051,10 @@
           "of": 1
         },
         "weight": 1,
-        "local": false
+        "local": false,
+        "sets": {
+          "flights": "route=XQAC-XQAD"
+        }
       }
     ],
     "places": [
@@ -821,28 +1136,191 @@
           "step": null
         }
       ],
-      "newPlanAt": []
+      "newPlanAt": [],
+      "account": {
+        "parts": [
+          {
+            "id": "beforeOffBlocks",
+            "shown": 0,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "taxiOut",
+            "shown": 0,
+            "reason": null,
+            "took": 5,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "air",
+            "shown": 0,
+            "reason": null,
+            "took": 97,
+            "inside": [
+              {
+                "id": "wind",
+                "shown": -1,
+                "reason": null,
+                "took": null,
+                "inside": [],
+                "whole": null
+              },
+              {
+                "id": "rest",
+                "shown": -1,
+                "reason": null,
+                "took": null,
+                "inside": [],
+                "whole": null
+              },
+              {
+                "id": "paused",
+                "shown": 2,
+                "reason": null,
+                "took": null,
+                "inside": [],
+                "whole": null
+              }
+            ],
+            "whole": null
+          },
+          {
+            "id": "taxiIn",
+            "shown": 1,
+            "reason": null,
+            "took": 3,
+            "inside": [],
+            "whole": null
+          }
+        ],
+        "atStand": 1,
+        "evening": 52,
+        "steps": [
+          {
+            "id": "waypoint",
+            "shown": 3,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "tool",
+            "shown": 39,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "services",
+            "shown": null,
+            "reason": "notKept",
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "pilot",
+            "shown": 6,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          },
+          {
+            "id": "unknown",
+            "shown": 4,
+            "reason": null,
+            "took": null,
+            "inside": [],
+            "whole": null
+          }
+        ],
+        "services": [
+          {
+            "service": "boarding",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          },
+          {
+            "service": "fuel",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          },
+          {
+            "service": "catering",
+            "minutes": null,
+            "runs": null,
+            "whole": 0,
+            "counted": false
+          }
+        ],
+        "largest": "tool",
+        "pushback": null,
+        "newPlanAt": [],
+        "servicesOverlap": false
+      },
+      "middles": [
+        {
+          "id": "waypoint",
+          "middle": null,
+          "of": 3
+        },
+        {
+          "id": "tool",
+          "middle": null,
+          "of": 3
+        },
+        {
+          "id": "services",
+          "middle": null,
+          "of": 0
+        },
+        {
+          "id": "pilot",
+          "middle": null,
+          "of": 3
+        },
+        {
+          "id": "unknown",
+          "middle": null,
+          "of": 3
+        }
+      ]
     },
     "bars": [
       {
+        "id": "example-logbook-01",
         "date": "2025-05-15",
         "minutes": 33.983333333333334,
         "median": null,
         "latest": false
       },
       {
+        "id": "example-logbook-02",
         "date": "2025-05-22",
         "minutes": 40.983333333333334,
         "median": null,
         "latest": false
       },
       {
+        "id": "example-logbook-03",
         "date": "2025-06-03",
         "minutes": 27.983333333333334,
         "median": null,
         "latest": false
       },
       {
+        "id": "example-logbook-04",
         "date": "2025-06-10",
         "minutes": 51.983333333333334,
         "median": null,
@@ -884,7 +1362,27 @@
       "stable500": true,
       "g": 1.21,
       "word": "good",
-      "gReason": null
+      "gReason": null,
+      "stoodOut": "tooFew",
+      "measures": [
+        0,
+        2,
+        1.21,
+        null,
+        null,
+        -1,
+        52
+      ],
+      "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
+      "runwayToCome": false,
+      "runway": null,
+      "across": null,
+      "windLeft": null,
+      "windAhead": null,
+      "side": null,
+      "exact": null
     },
     {
       "id": "example-logbook-03",
@@ -909,7 +1407,27 @@
       "stable500": true,
       "g": 1.21,
       "word": "good",
-      "gReason": null
+      "gReason": null,
+      "stoodOut": "tooFew",
+      "measures": [
+        4,
+        2,
+        1.21,
+        null,
+        null,
+        1,
+        28
+      ],
+      "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
+      "runwayToCome": false,
+      "runway": null,
+      "across": null,
+      "windLeft": null,
+      "windAhead": null,
+      "side": null,
+      "exact": null
     },
     {
       "id": "example-logbook-02",
@@ -934,7 +1452,27 @@
       "stable500": true,
       "g": 1.21,
       "word": "good",
-      "gReason": null
+      "gReason": null,
+      "stoodOut": "tooFew",
+      "measures": [
+        0,
+        16,
+        1.21,
+        null,
+        null,
+        -1,
+        41
+      ],
+      "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
+      "runwayToCome": false,
+      "runway": null,
+      "across": null,
+      "windLeft": null,
+      "windAhead": null,
+      "side": null,
+      "exact": null
     },
     {
       "id": "example-logbook-01",
@@ -959,7 +1497,27 @@
       "stable500": true,
       "g": 1.21,
       "word": "good",
-      "gReason": null
+      "gReason": null,
+      "stoodOut": "tooFew",
+      "measures": [
+        0,
+        2,
+        1.21,
+        null,
+        null,
+        null,
+        34
+      ],
+      "landedAt": null,
+      "plannedTo": null,
+      "atStand": 1,
+      "runwayToCome": false,
+      "runway": null,
+      "across": null,
+      "windLeft": null,
+      "windAhead": null,
+      "side": null,
+      "exact": null
     }
   ],
   "coaching": {
@@ -991,7 +1549,944 @@
         "to": 250
       }
     ],
-    "muted": []
+    "muted": [],
+    "waiting": 0,
+    "missed": []
   },
-  "imported": null
+  "imported": null,
+  "waiting": 0,
+  "withoutValues": 0,
+  "unread": 0,
+  "last": {
+    "id": "example-logbook-04",
+    "usual": {
+      "onType": 3,
+      "ready": false,
+      "counted": 0,
+      "stoodOut": null,
+      "measures": [
+        {
+          "id": "descent",
+          "value": 0,
+          "before": [
+            0,
+            0,
+            4
+          ],
+          "usual": null,
+          "outside": null,
+          "reason": null
+        },
+        {
+          "id": "speed",
+          "value": 2,
+          "before": [
+            2,
+            16,
+            2
+          ],
+          "usual": null,
+          "outside": null,
+          "reason": null
+        },
+        {
+          "id": "touchdown",
+          "value": 1.21,
+          "before": [
+            1.21,
+            1.21,
+            1.21
+          ],
+          "usual": null,
+          "outside": null,
+          "reason": null
+        },
+        {
+          "id": "point",
+          "value": null,
+          "before": [],
+          "usual": null,
+          "outside": null,
+          "reason": "noRunwayData"
+        },
+        {
+          "id": "centreline",
+          "value": null,
+          "before": [],
+          "usual": null,
+          "outside": null,
+          "reason": "noRunwayData"
+        },
+        {
+          "id": "airTime",
+          "value": -1,
+          "before": [
+            -1,
+            1
+          ],
+          "usual": null,
+          "outside": null,
+          "reason": null
+        },
+        {
+          "id": "pushback",
+          "value": 52,
+          "before": [
+            34,
+            41,
+            28
+          ],
+          "usual": null,
+          "outside": null,
+          "reason": null
+        }
+      ],
+      "waits": false
+    },
+    "account": {
+      "parts": [
+        {
+          "id": "beforeOffBlocks",
+          "shown": 0,
+          "reason": null,
+          "took": null,
+          "inside": [],
+          "whole": null
+        },
+        {
+          "id": "taxiOut",
+          "shown": 0,
+          "reason": null,
+          "took": 5,
+          "inside": [],
+          "whole": null
+        },
+        {
+          "id": "air",
+          "shown": 0,
+          "reason": null,
+          "took": 97,
+          "inside": [
+            {
+              "id": "wind",
+              "shown": -1,
+              "reason": null,
+              "took": null,
+              "inside": [],
+              "whole": null
+            },
+            {
+              "id": "rest",
+              "shown": -1,
+              "reason": null,
+              "took": null,
+              "inside": [],
+              "whole": null
+            },
+            {
+              "id": "paused",
+              "shown": 2,
+              "reason": null,
+              "took": null,
+              "inside": [],
+              "whole": null
+            }
+          ],
+          "whole": null
+        },
+        {
+          "id": "taxiIn",
+          "shown": 1,
+          "reason": null,
+          "took": 3,
+          "inside": [],
+          "whole": null
+        }
+      ],
+      "atStand": 1,
+      "evening": 52,
+      "steps": [
+        {
+          "id": "waypoint",
+          "shown": 3,
+          "reason": null,
+          "took": null,
+          "inside": [],
+          "whole": null
+        },
+        {
+          "id": "tool",
+          "shown": 39,
+          "reason": null,
+          "took": null,
+          "inside": [],
+          "whole": null
+        },
+        {
+          "id": "services",
+          "shown": null,
+          "reason": "notKept",
+          "took": null,
+          "inside": [],
+          "whole": null
+        },
+        {
+          "id": "pilot",
+          "shown": 6,
+          "reason": null,
+          "took": null,
+          "inside": [],
+          "whole": null
+        },
+        {
+          "id": "unknown",
+          "shown": 4,
+          "reason": null,
+          "took": null,
+          "inside": [],
+          "whole": null
+        }
+      ],
+      "services": [
+        {
+          "service": "boarding",
+          "minutes": null,
+          "runs": null,
+          "whole": 0,
+          "counted": false
+        },
+        {
+          "service": "fuel",
+          "minutes": null,
+          "runs": null,
+          "whole": 0,
+          "counted": false
+        },
+        {
+          "service": "catering",
+          "minutes": null,
+          "runs": null,
+          "whole": 0,
+          "counted": false
+        }
+      ],
+      "largest": "tool",
+      "pushback": null,
+      "newPlanAt": [],
+      "servicesOverlap": false
+    }
+  },
+  "before": null,
+  "flyNext": {
+    "stand": {
+      "code": null,
+      "fromSim": false,
+      "reason": "notKnown",
+      "on": "2025-06-10",
+      "words": "Your last flight ended at an airport wayPoint does not know. The sim is not read now."
+    },
+    "offers": [],
+    "toCome": 0
+  },
+  "answers": {
+    "type": "XTWN",
+    "answers": [
+      {
+        "id": "landing",
+        "group": "flying",
+        "state": "answered",
+        "type": "XTWN",
+        "count": 1,
+        "of": 1,
+        "changes": [],
+        "sources": [
+          "D6"
+        ],
+        "alone": true,
+        "flight": "example-logbook-04",
+        "need": null,
+        "toGo": 0,
+        "reason": null,
+        "values": {
+          "g": 1.21,
+          "word": "good"
+        },
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "runway",
+        "group": "flying",
+        "state": "cantTell",
+        "type": "XTWN",
+        "count": 0,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "D1",
+          "N1",
+          "N2"
+        ],
+        "alone": false,
+        "flight": null,
+        "need": null,
+        "toGo": 0,
+        "reason": "noRunwayData",
+        "values": null,
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "stable",
+        "group": "flying",
+        "state": "answered",
+        "type": "XTWN",
+        "count": 1,
+        "of": 1,
+        "changes": [],
+        "sources": [
+          "D15",
+          "D16"
+        ],
+        "alone": true,
+        "flight": "example-logbook-04",
+        "need": null,
+        "toGo": 0,
+        "reason": null,
+        "values": {
+          "stable": 1,
+          "out": [],
+          "notAt500": 0,
+          "known500": 1,
+          "goneAround": 0,
+          "knownGoAround": 1
+        },
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "descent",
+        "group": "flying",
+        "state": "answered",
+        "type": "XTWN",
+        "count": 1,
+        "of": 1,
+        "changes": [],
+        "sources": [
+          "D1",
+          "D16"
+        ],
+        "alone": true,
+        "flight": "example-logbook-04",
+        "need": null,
+        "toGo": 0,
+        "reason": null,
+        "values": {
+          "minutes": 0,
+          "within": null,
+          "late": null,
+          "early": null,
+          "level": {
+            "value": 0,
+            "count": 1,
+            "of": 1,
+            "toGo": 0
+          }
+        },
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "wind",
+        "group": "flying",
+        "state": "waiting",
+        "type": "XTWN",
+        "count": 0,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "D2",
+          "N1",
+          "N2"
+        ],
+        "alone": false,
+        "flight": null,
+        "need": 8,
+        "toGo": 0,
+        "reason": null,
+        "values": {
+          "centreline": {
+            "first": {
+              "id": "across",
+              "count": 0,
+              "met": null,
+              "middle": null
+            },
+            "second": {
+              "id": "calm",
+              "count": 0,
+              "met": null,
+              "middle": null
+            },
+            "waits": false,
+            "difference": null,
+            "sets": null,
+            "enough": false
+          }
+        },
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "night",
+        "group": "flying",
+        "state": "waiting",
+        "type": "XTWN",
+        "count": 0,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "D6",
+          "N1",
+          "N2",
+          "N3"
+        ],
+        "alone": false,
+        "flight": null,
+        "need": 8,
+        "toGo": 0,
+        "reason": null,
+        "values": {
+          "touchdown": {
+            "first": {
+              "id": "night",
+              "count": 0,
+              "met": null,
+              "middle": null
+            },
+            "second": {
+              "id": "day",
+              "count": 0,
+              "met": null,
+              "middle": null
+            },
+            "waits": false,
+            "difference": null,
+            "sets": null,
+            "enough": false
+          },
+          "centreline": {
+            "first": {
+              "id": "night",
+              "count": 0,
+              "met": null,
+              "middle": null
+            },
+            "second": {
+              "id": "day",
+              "count": 0,
+              "met": null,
+              "middle": null
+            },
+            "waits": false,
+            "difference": null,
+            "sets": null,
+            "enough": false
+          },
+          "difference": null
+        },
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "plan",
+        "group": "plan",
+        "state": "answered",
+        "type": "XTWN",
+        "count": 1,
+        "of": 1,
+        "changes": [],
+        "sources": [
+          "D2",
+          "D8",
+          "D16"
+        ],
+        "alone": true,
+        "flight": "example-logbook-04",
+        "need": null,
+        "toGo": 0,
+        "reason": null,
+        "values": {
+          "minutes": -1,
+          "within": null,
+          "wind": {
+            "minutes": -1,
+            "within": null,
+            "told": -2,
+            "met": 0,
+            "count": 1,
+            "of": 1,
+            "toGo": 0
+          }
+        },
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "told",
+        "group": "plan",
+        "state": "cantTell",
+        "type": null,
+        "count": 0,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "D6",
+          "D13",
+          "N7"
+        ],
+        "alone": false,
+        "flight": null,
+        "need": null,
+        "toGo": 0,
+        "reason": "notKept",
+        "values": null,
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "route",
+        "group": "plan",
+        "state": "waiting",
+        "type": "XTWN",
+        "count": 1,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "D8",
+          "D16"
+        ],
+        "alone": false,
+        "flight": null,
+        "need": 2,
+        "toGo": 0,
+        "reason": null,
+        "values": null,
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "fuel",
+        "group": "plan",
+        "state": "cantTell",
+        "type": null,
+        "count": 0,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "D3"
+        ],
+        "alone": false,
+        "flight": null,
+        "need": null,
+        "toGo": 0,
+        "reason": "fuelUnproven",
+        "values": null,
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "evening",
+        "group": "evening",
+        "state": "answered",
+        "type": null,
+        "count": 1,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "N8"
+        ],
+        "alone": true,
+        "flight": "example-logbook-04",
+        "need": null,
+        "toGo": 0,
+        "reason": null,
+        "values": {
+          "step": "tool",
+          "minutes": 39,
+          "evening": 52,
+          "middle": null,
+          "middleOf": null
+        },
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      },
+      {
+        "id": "atc",
+        "group": "evening",
+        "state": "cantTell",
+        "type": null,
+        "count": 0,
+        "of": 4,
+        "changes": [],
+        "sources": [
+          "N5"
+        ],
+        "alone": false,
+        "flight": null,
+        "need": null,
+        "toGo": 0,
+        "reason": "notKept",
+        "values": null,
+        "changed": false,
+        "changedOn": null,
+        "sets": null
+      }
+    ],
+    "goesWith": null
+  },
+  "chapters": {
+    "months": [
+      {
+        "year": 2025,
+        "month": 6,
+        "from": "2025-06-03",
+        "through": "2025-06-10",
+        "flights": 2,
+        "waiting": 0,
+        "imported": 0,
+        "airMinutes": {
+          "value": 187,
+          "counted": 2,
+          "of": 2
+        },
+        "firstLandings": [
+          {
+            "id": "example-logbook-03",
+            "date": "2025-06-03",
+            "code": "XQAC",
+            "withWayPoint": false,
+            "earlierUnknown": false
+          },
+          {
+            "id": "example-logbook-04",
+            "date": "2025-06-10",
+            "code": "XQAD",
+            "withWayPoint": false,
+            "earlierUnknown": false
+          }
+        ],
+        "longest": {
+          "flight": {
+            "id": "example-logbook-04",
+            "date": "2025-06-10",
+            "from": "XQAC",
+            "to": "XQAD",
+            "value": 96,
+            "g": 1.21
+          },
+          "counted": 2,
+          "of": 2,
+          "asMuch": 0,
+          "waits": false
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 2,
+          "asMuch": 0,
+          "waits": false
+        },
+        "route": null,
+        "routed": 2,
+        "stable": {
+          "stable": 2,
+          "judged": 2,
+          "cantTell": 0
+        },
+        "pushbackMinutes": {
+          "value": 80,
+          "counted": 2,
+          "of": 2
+        },
+        "sets": {
+          "flights": "month=2025-06",
+          "stable.stable": "month=2025-06;app=stable",
+          "stable.judged": "month=2025-06"
+        }
+      },
+      {
+        "year": 2025,
+        "month": 5,
+        "from": "2025-05-15",
+        "through": "2025-05-22",
+        "flights": 2,
+        "waiting": 0,
+        "imported": 0,
+        "airMinutes": {
+          "value": 157,
+          "counted": 2,
+          "of": 2
+        },
+        "firstLandings": [
+          {
+            "id": "example-logbook-01",
+            "date": "2025-05-15",
+            "code": "XQAB",
+            "withWayPoint": false,
+            "earlierUnknown": false
+          },
+          {
+            "id": "example-logbook-02",
+            "date": "2025-05-22",
+            "code": "XQAA",
+            "withWayPoint": false,
+            "earlierUnknown": false
+          }
+        ],
+        "longest": {
+          "flight": {
+            "id": "example-logbook-02",
+            "date": "2025-05-22",
+            "from": "XQAB",
+            "to": "XQAA",
+            "value": 87,
+            "g": 1.21
+          },
+          "counted": 2,
+          "of": 2,
+          "asMuch": 0,
+          "waits": false
+        },
+        "across": {
+          "flight": null,
+          "counted": 0,
+          "of": 2,
+          "asMuch": 0,
+          "waits": false
+        },
+        "route": {
+          "a": "XQAA",
+          "b": "XQAB",
+          "flights": 2,
+          "asOften": 0
+        },
+        "routed": 2,
+        "stable": {
+          "stable": 1,
+          "judged": 2,
+          "cantTell": 0
+        },
+        "pushbackMinutes": {
+          "value": 75,
+          "counted": 2,
+          "of": 2
+        },
+        "sets": {
+          "flights": "month=2025-05",
+          "stable.stable": "month=2025-05;app=stable",
+          "stable.judged": "month=2025-05",
+          "route.flights": "route=XQAA-XQAB;month=2025-05"
+        }
+      }
+    ],
+    "years": [
+      {
+        "year": {
+          "year": 2025,
+          "month": null,
+          "from": "2025-05-15",
+          "through": "2025-06-10",
+          "flights": 4,
+          "waiting": 0,
+          "imported": 0,
+          "airMinutes": {
+            "value": 344,
+            "counted": 4,
+            "of": 4
+          },
+          "firstLandings": [
+            {
+              "id": "example-logbook-01",
+              "date": "2025-05-15",
+              "code": "XQAB",
+              "withWayPoint": false,
+              "earlierUnknown": false
+            },
+            {
+              "id": "example-logbook-02",
+              "date": "2025-05-22",
+              "code": "XQAA",
+              "withWayPoint": false,
+              "earlierUnknown": false
+            },
+            {
+              "id": "example-logbook-03",
+              "date": "2025-06-03",
+              "code": "XQAC",
+              "withWayPoint": false,
+              "earlierUnknown": false
+            },
+            {
+              "id": "example-logbook-04",
+              "date": "2025-06-10",
+              "code": "XQAD",
+              "withWayPoint": false,
+              "earlierUnknown": false
+            }
+          ],
+          "longest": {
+            "flight": {
+              "id": "example-logbook-04",
+              "date": "2025-06-10",
+              "from": "XQAC",
+              "to": "XQAD",
+              "value": 96,
+              "g": 1.21
+            },
+            "counted": 4,
+            "of": 4,
+            "asMuch": 0,
+            "waits": false
+          },
+          "across": {
+            "flight": null,
+            "counted": 0,
+            "of": 4,
+            "asMuch": 0,
+            "waits": false
+          },
+          "route": {
+            "a": "XQAA",
+            "b": "XQAB",
+            "flights": 2,
+            "asOften": 0
+          },
+          "routed": 4,
+          "stable": {
+            "stable": 3,
+            "judged": 4,
+            "cantTell": 0
+          },
+          "pushbackMinutes": {
+            "value": 155,
+            "counted": 4,
+            "of": 4
+          },
+          "sets": {
+            "flights": "year=2025",
+            "stable.stable": "year=2025;app=stable",
+            "stable.judged": "year=2025",
+            "route.flights": "route=XQAA-XQAB;year=2025"
+          }
+        },
+        "airMinutes": [
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": 157,
+            "counted": 2,
+            "of": 2
+          },
+          {
+            "value": 187,
+            "counted": 2,
+            "of": 2
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          },
+          {
+            "value": null,
+            "counted": 0,
+            "of": 0
+          }
+        ],
+        "touchdowns": [
+          {
+            "type": "XTWN",
+            "g": {
+              "value": null,
+              "counted": 4,
+              "of": 4
+            },
+            "rate": {
+              "value": null,
+              "counted": 4,
+              "of": 4
+            },
+            "waits": false
+          }
+        ],
+        "noType": 0
+      }
+    ],
+    "unreadable": 0,
+    "unread": 0
+  },
+  "marks": null,
+  "measures": [
+    "descent",
+    "speed",
+    "touchdown",
+    "point",
+    "centreline",
+    "airTime",
+    "pushback"
+  ]
 }

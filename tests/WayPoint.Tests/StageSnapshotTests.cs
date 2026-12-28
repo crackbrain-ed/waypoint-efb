@@ -2,6 +2,7 @@ using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
@@ -32,6 +33,7 @@ public sealed class StageSnapshotTests
     {
         private readonly TempFolder _folder;
         private FlightStore _store;
+        public FlightStore Store => _store;
         private FixtureFlight _flight = Example();
         private DateTimeOffset _now;
 
@@ -455,6 +457,32 @@ public sealed class StageSnapshotTests
         public Drive On(int to) => Play(to, from: (int)(_now - _flight.StartUtc).TotalSeconds + 1);
 
         public Snapshot Snapshot => Session.Snapshot(_now);
+
+        /// <summary>What the file has of the briefing.</summary>
+        public BriefingRecord? Briefing => _store.LoadBriefing(Session.FlightId!);
+
+        /// <summary>The bytes of the file and of those beside it.</summary>
+        public string Written()
+        {
+            _store.Dispose();
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            return string.Concat(Directory.GetFiles(Path.GetDirectoryName(_folder.Db)!, "*", SearchOption.AllDirectories).Select(f => System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(f))));
+        }
+
+        /// <summary>The ATIS of the destination, read now, with these words.</summary>
+        public Drive Atis(string words)
+        {
+            var list = new JsonArray(new JsonObject { ["callsign"] = "XEXB_ATIS", ["frequency"] = "127.000", ["atis_code"] = "K", ["text_atis"] = new JsonArray(words) });
+            Session.ApplyNetwork(Session.NetworkRequest()!, new NetworkAnswer { Atis = new NetworkRead<AtisList>.Got(Plugins.VatsimPlugged.Atis(list.ToJsonString()), _now) }, _now);
+            return this;
+        }
+
+        /// <summary>What the sim's weather program wrote now.</summary>
+        public Drive Sky(string airport, string metar)
+        {
+            Session.SkyRead(FlownWeather.Of(new(_now, System.Collections.Immutable.ImmutableDictionary<string, string>.Empty.Add(airport, metar)), Session.SkyAirports(), _now), _now);
+            return this;
+        }
 
         public void Dispose()
         {
@@ -962,6 +990,8 @@ public sealed class StageBriefTests
                 .Read("older.json").Read("matching.json").Any2Gsx(0).Play(30).Any2Gsx(900000002).Play(2860, from: 31).History(5)
             : name == "first" ? new Drive().Using(Flown.Fixture(Approach)).Start().Play(2860)
             : new Drive(held: Held("bare", FlightStatus.Completed, 7, null, FlightStage.OnStand));
+        // The flights before it are worked out, as the background has done by then.
+        drive.Session.WorkOutBook();
         var (result, debrief) = drive.Session.Debrief(name == "cant-tell" ? "bare" : drive.Snapshot.Flight!.Id, Support.At(3000));
         Assert.Equal(CommandResult.Ok, result);
         var node = JsonSerializer.SerializeToNode(debrief, Snapshot.Json)!;
@@ -1002,12 +1032,25 @@ public sealed class StageBriefTests
             session.BringIn("VATSIM", read.Sessions, new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero));
         }
 
+        session.WorkOutBook();
         var (result, view) = session.Insights(new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc);
 
         Assert.Equal(CommandResult.Ok, result);
         Assert.Equal(set is null ? 0 : Math.Min(lines, 40), view!.Flights);
-        Matches("insights", name, JsonSerializer.SerializeToNode(view, Snapshot.Json)!);
+        var sent = JsonSerializer.SerializeToNode(view, Snapshot.Json)!;
+        Matches("insights", name, sent);
+        // Which flights stand behind each of its numbers, by their place in it: the page presses every one of them (sets.test.ts).
+        var places = view.Logbook.Select((r, i) => (r.Id, i)).ToDictionary(r => r.Id, r => r.i);
+        Matches("insights-sets", name, new JsonObject(SetsIn(sent).Distinct().Order(StringComparer.Ordinal).Select(s =>
+            KeyValuePair.Create<string, JsonNode?>(s, string.Join(' ', session.FlightsOf(FlightSet.Read(s)!, TimeZoneInfo.Utc).View!.Ids.Select(id => places[id]))))));
     }
+
+    private static IEnumerable<string> SetsIn(JsonNode? node) => node switch
+    {
+        JsonArray list => list.SelectMany(SetsIn),
+        JsonObject body => body.SelectMany(p => p.Key == "sets" && p.Value is JsonObject sets ? sets.Select(s => s.Value!.GetValue<string>()) : SetsIn(p.Value)),
+        _ => [],
+    };
 
     /// <summary>What a state shows, when nothing more is done with it.</summary>
     internal static Snapshot Seen(string name)

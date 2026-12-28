@@ -383,7 +383,7 @@
     "vpilot C:\\ExampleTools\\vpilot\\vPilot.exe"
   ],
   "closing": null,
-  "backups": {"waypoint-20260110T104715Z-v10.sqlite":[{"flight":"{flight}","status":"completed"}]},
+  "backups": {"waypoint-20260110T104715Z-v15.sqlite":[{"flight":"{flight}","status":"completed"}]},
   "outsideCalls": {
     "SimBrief: GET www.simbrief.com/api/xml.fetcher.php?username={pilot}&json=v2&client=wayPoint-0.0.0": 1,
     "AdsbLol: POST api.adsb.lol/api/0/routeset": 1,
@@ -457,7 +457,7 @@
     },
     "flownLevelFt": 25000,
     "aways": [],
-    "method": "draft 2",
+    "method": "draft 3",
     "metrics": {
       "landing.rate": {"value":150,"unit":"ft/min","confidence":"measured","reason":null},
       "landing.pitch": {"value":3.2,"unit":"°","confidence":"measured","reason":null},
@@ -465,9 +465,14 @@
       "landing.g": {"value":null,"unit":"g","confidence":"cantTell","reason":"notRecorded"},
       "landing.windFrom": {"value":250,"unit":"°","confidence":"measured","reason":null},
       "landing.windSpeed": {"value":10,"unit":"kt","confidence":"measured","reason":null},
-      "landing.point": {"value":null,"unit":"m","confidence":"cantTell","reason":"noRunwayData"},
-      "landing.centreline": {"value":null,"unit":"m","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.speed": {"value":130,"unit":"kt","confidence":"measured","reason":null},
+      "landing.runway": {"value":null,"unit":"code","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.point": {"value":null,"unit":"ft","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.centreline": {"value":null,"unit":"ft","confidence":"cantTell","reason":"noRunwayData"},
       "landing.crosswind": {"value":null,"unit":"kt","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.headwind": {"value":null,"unit":"kt","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.exact": {"value":null,"unit":"exact","confidence":"cantTell","reason":"noRunwayData"},
+      "landing.sunHeight": {"value":51.13,"unit":"°","confidence":"computed","reason":null},
       "gate1000.speed": {"value":156.0614525139665,"unit":"kt","confidence":"computed","reason":null},
       "gate1000.speedChange": {"value":-10.167597765363126,"unit":"kt","confidence":"computed","reason":null},
       "gate1000.speedSpread": {"value":10.893854748603331,"unit":"kt","confidence":"computed","reason":null},
@@ -486,6 +491,7 @@
       "gate500.gear": {"value":null,"unit":"down","confidence":"cantTell","reason":"notRecorded"},
       "gate500.glideSlope": {"value":null,"unit":"share","confidence":"cantTell","reason":"notRecorded"},
       "gate500.localiser": {"value":null,"unit":"share","confidence":"cantTell","reason":"notRecorded"},
+      "gate1000.altimeter": {"value":1012,"unit":"hPa","confidence":"measured","reason":null},
       "approach.goArounds": {"value":0,"unit":"count","confidence":"computed","reason":null},
       "flight.airTime": {"value":35.46666666666667,"unit":"min","confidence":"computed","reason":null},
       "flight.airTimePlan": {"value":35,"unit":"min","confidence":"planned","reason":null},
@@ -497,10 +503,16 @@
       "flight.topOfClimbPlan": {"value":12.25,"unit":"min","confidence":"planned","reason":null},
       "flight.topOfDescent": {"value":20.516666666666666,"unit":"min","confidence":"computed","reason":null},
       "flight.topOfDescentPlan": {"value":20.5,"unit":"min","confidence":"planned","reason":null},
+      "descent.level": {"value":0,"unit":"min","confidence":"computed","reason":null},
       "flight.level": {"value":25000,"unit":"ft","confidence":"computed","reason":null},
       "flight.levelPlan": {"value":25000,"unit":"ft","confidence":"planned","reason":null},
       "flight.offBlocksLate": {"value":-1.85,"unit":"min","confidence":"computed","reason":null},
       "flight.onBlocksLate": {"value":-2.8333333333333335,"unit":"min","confidence":"computed","reason":null},
+      "flight.windPassed": {"value":1,"unit":"share","confidence":"computed","reason":null},
+      "told.storm": {"value":1,"unit":"told","confidence":"planned","reason":null},
+      "met.storm": {"value":null,"unit":"met","confidence":"cantTell","reason":"notRead"},
+      "told.rough": {"value":1,"unit":"told","confidence":"planned","reason":null},
+      "met.rough": {"value":null,"unit":"met","confidence":"cantTell","reason":"notRecorded"},
       "flight.fuelBurn": {"value":null,"unit":"kg","confidence":"cantTell","reason":"fuelUnproven"}
     },
     "landing": {
@@ -513,8 +525,8 @@
         {"id":"stable","max":35,"points":0,"reason":null,"missing":["gear","path"]},
         {"id":"touchdown","max":25,"points":25,"reason":null,"missing":["g"]},
         {"id":"attitude","max":15,"points":15,"reason":null,"missing":[]},
-        {"id":"aiming","max":15,"points":null,"reason":"noRunwayData","missing":[]},
-        {"id":"centreline","max":10,"points":null,"reason":"noRunwayData","missing":[]}
+        {"id":"aiming","max":15,"points":null,"reason":"before1016","missing":[]},
+        {"id":"centreline","max":10,"points":null,"reason":"before1016","missing":[]}
       ]
     },
     "flight": {
@@ -579,7 +591,20 @@
       "rows": [{"id":"storms","name":"Thunderstorms in the last ATIS","value":"None","plan":false,"warn":false}],
       "foot": "Recorded flight, plan, last ATIS"
     },
-    "limits": {"pitchMinDeg":0,"pitchMaxDeg":10,"bankMaxDeg":5,"gMax":1.5,"levelFt":500,"needleShare":0.5,"speedChangeKt":5},
+    "limits": {
+      "pitchMinDeg": 0,
+      "pitchMaxDeg": 10,
+      "bankMaxDeg": 5,
+      "gMax": 1.5,
+      "levelFt": 500,
+      "needleShare": 0.5,
+      "speedChangeKt": 5,
+      "speedSpreadKt": 10,
+      "sinkFpm": 1000,
+      "sinkSpreadFpm": 400,
+      "rateNoneFpm": 600,
+      "place": {"aimingNoneFrom":500,"aimingFullFrom":1000,"aimingFullTo":2000,"aimingNoneTo":3500,"centrelineFull":15,"centrelineNone":60,"aboutAlong":150,"aboutAcross":15}
+    },
     "band": {"from":100,"to":300},
     "type": {"name":"XTWN","number":1},
     "first": {"landedAt":"XEXB","registration":"X-EXMP","connected":true},

@@ -48,10 +48,12 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
     <ProjectReference Include="..\WayPoint.Plugins\WayPoint.Plugins.csproj" />
-    <Reference Include="Microsoft.FlightSimulator.SimConnect">
+    <Reference Include="Microsoft.FlightSimulator.SimConnect" Condition="'$(SimConnectStandIn)' != 'true'">
       <HintPath>$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll</HintPath>
     </Reference>
-    <None Include="$(SimConnectNative)" Link="SimConnect.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(SimConnectNative)" Link="SimConnect.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(SimConnectStandIn)' != 'true'" />
+    <!-- For tests without the SDK, only when asked for: never a fallback, and pack.ps1 refuses it. -->
+    <ProjectReference Include="..\..\tests\WayPoint.SimStandIn\WayPoint.SimStandIn.csproj" PrivateAssets="compile" Condition="'$(SimConnectStandIn)' == 'true'" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The outlines' own licence goes with every copy of them. -->
     <None Include="..\WayPoint.Plugins\Vatsim\sectors.LICENSE.txt" Link="sectors.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
@@ -61,7 +63,13 @@
     <InternalsVisibleTo Include="WayPoint.WindowRounds" />
   </ItemGroup>
 
-  <Target Name="CheckSimConnect" BeforeTargets="ResolveAssemblyReferences">
+  <!-- MSBuild takes environment variables for properties: a forgotten one must not bring the stand-in into a normal build. -->
+  <Target Name="CheckStandIn" BeforeTargets="PrepareForBuild;ResolveAssemblyReferences">
+    <Error Condition="'$([System.Environment]::GetEnvironmentVariable(SimConnectStandIn))' != ''" Text="The environment variable SimConnectStandIn is set. Remove it: the stand-in for SimConnect is asked for on the command line only." />
+    <Message Condition="'$(SimConnectStandIn)' == 'true'" Importance="high" Text="This build holds the stand-in for SimConnect: for tests only, it never finds a sim." />
+  </Target>
+
+  <Target Name="CheckSimConnect" BeforeTargets="ResolveAssemblyReferences" Condition="'$(SimConnectStandIn)' != 'true'">
     <Error Condition="!Exists('$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll')" Text="Managed SimConnect library not found in '$(SimConnectManaged)'. Install the MSFS 2024 SDK or pass -p:SimConnectManaged=..." />
     <Error Condition="!Exists('$(SimConnectNative)')" Text="Native SimConnect.dll not found at '$(SimConnectNative)'. Pass -p:SimConnectNative=..." />
   </Target>
@@ -106,7 +114,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <TabletSource Include="$(TabletDir)**\*;$(MSBuildThisFileDirectory)..\..\Directory.Build.props;$(WebDir)package-lock.json" />
+    <TabletSource Include="$(TabletDir)**\*;$(MSBuildThisFileDirectory)..\..\design-system\line\icons\*.svg;$(MSBuildThisFileDirectory)..\..\Directory.Build.props;$(WebDir)package-lock.json" />
   </ItemGroup>
 
   <Target Name="BuildTabletPackage" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(TabletSource)" Outputs="$(TabletMade)\waypoint-efb-tablet\manifest.json;$(TabletMade)\waypoint-toolbar\manifest.json">

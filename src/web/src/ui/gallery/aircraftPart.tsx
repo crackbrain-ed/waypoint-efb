@@ -1,29 +1,28 @@
 import { useState, type ReactNode } from 'react';
 import { Button } from '../base/Button.tsx';
-import { Icon } from '../base/Icon.tsx';
 import { Sentence } from '../base/Sentence.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
-import { FlightList, type ListedFlight } from '../data/FlightList.tsx';
+import { FigureTable, type FigureRow } from '../data/FigureTable.tsx';
 import { TrendLine, type TrendLineProps } from '../data/TrendLine.tsx';
 import { TypeStrips, type TypeStripsProps } from '../data/TypeStrips.tsx';
 import { useShown } from '../lib/shown.ts';
 import { Aircraft } from '../line/Aircraft.tsx';
-import { How, nothing, type HowFacts, type HowWords } from './bookParts.tsx';
+import { drawnNumbers, How, nothing, Numbers, withNumbers, type Way, type HowFacts, type HowWords } from './bookParts.tsx';
 
 /** The tab Aircraft and the page of one type, from data that was worked out once. pages/logbook/aircraftScene.test.ts holds both to the page. */
 interface Part { sub: string | null; how: HowFacts }
-type Airframes = Part & { rows: ListedFlight[] };
+type Airframes = Part & { rows: FigureRow[] };
 type Fuel = Part & { plan: Omit<ValueProps, 'wire'> | null; why: string };
 export interface AircraftDrawn {
   left: string | null;
-  tab: { top: Record<'title', string> & Record<'say' | 'note', string | null>; rates: Part & { chart: Omit<TypeStripsProps, 'empty'> | null; left: string | null }; types: Part & { rows: { key: string; name: string; type: string | null; lines: string[] }[] }; airframes: Airframes; fuel: Fuel } | null;
+  tab: { top: Record<'title', string> & Record<'say' | 'note', string | null>; rates: Part & { chart: Omit<TypeStripsProps, 'empty'> | null; left: string | null }; types: Part & { rows: (FigureRow & { type: string | null })[] }; airframes: Airframes; fuel: Fuel } | null;
   one: {
-    title: string; type: string | null; sub: string; figures: (Omit<ValueProps, 'wire'> & { id: string; note?: string })[]; limit: string; how: HowFacts;
+    title: string; type: string | null; sub: string; ways: Way[]; figures: (Omit<ValueProps, 'wire' | 'figure'> & { id: string; figure?: string; ways?: Way[]; note?: string })[]; limit: string; how: HowFacts;
     trend: Part & { title: string; chart: Omit<TrendLineProps, 'label' | 'value' | 'press' | 'onPick'> & { label: string } | null; note: string | null }; airframes: Airframes; fuel: Fuel;
   } | null;
 }
 export interface AircraftData {
-  words: Record<'rates' | 'types' | 'meaning' | 'airframes' | 'fuel' | 'back' | 'few' | 'trendFew', string>; meaning: { name: string; range: string; text: string }[]; measured: HowWords; first: string; start: string;
+  words: Record<'rates' | 'types' | 'meaning' | 'airframes' | 'fuel' | 'back' | 'few' | 'trendFew' | 'all', string>; few: number; tables: Record<'types' | 'airframes', { head: string[]; least: number }>; meaning: { name: string; range: string; text: string }[]; measured: HowWords; first: string; start: string;
   /** The file of each type, and each file once. */
   files: Record<string, string>; drawings: Record<string, string>;
 }
@@ -37,8 +36,8 @@ function Section({ data, id, title, place, how, sub, at, children }: { data: Air
     </section>
   );
 }
-const Frames = ({ data, rows, ...said }: Airframes & { data: AircraftData }) => <Section data={data} {...said} id="airframes" title={data.words.airframes} place="wide"><div data-v="ac.airframes"><FlightList rows={rows} press="" onOpen={nothing} /></div></Section>;
-const Burn = ({ data, plan, why, ...said }: Fuel & { data: AircraftData }) => <Section data={data} {...said} id="fuel" title={data.words.fuel} place="narrow">{plan && <Value wire="ac.fuel" {...plan} />}<p data-v="ac.fuel.why">{why}</p></Section>;
+const Frames = ({ data, rows, ...said }: Airframes & { data: AircraftData }) => <Section data={data} {...said} id="airframes" title={data.words.airframes} place="all"><div data-v="ac.airframes" tabIndex={-1}><FigureTable label={data.words.airframes} {...data.tables.airframes} rows={withNumbers(rows.slice(0, data.few))} /></div>{rows.length > data.few && <div><Button kind="quiet" press="ac.airframes.all" onPress={nothing}>{data.words.all}</Button></div>}</Section>;
+const Burn = ({ data, plan, why, ...said }: Fuel & { data: AircraftData }) => <Section data={data} {...said} id="fuel" title={data.words.fuel} place="all">{plan && <Value wire="ac.fuel" {...plan} />}<p data-v="ac.fuel.why">{why}</p></Section>;
 
 function Trend({ data, title, sub, chart, note, how }: NonNullable<AircraftDrawn['one']>['trend'] & { data: AircraftData }) {
   const [picked, pick] = useState<string | null>(null), [place, { shown }] = useShown(chart?.points ?? []), { label, ...line } = chart ?? { label: '' };
@@ -58,10 +57,10 @@ export function AircraftPart({ data, drawn: { left, tab, one } }: { data: Aircra
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="one-type">
         <div><Button kind="link" icon="chevron-left" press="ac.back" onPress={nothing}>{words.back}</Button></div>
         <div className="wl-page-insights-aircraft__top">
-          <div className="wl-page-insights__head"><h2 className="wl-page-insights-aircraft__title" id="one-type" tabIndex={-1}>{one.title}</h2><How {...one.how} said={data.measured} /><p className="wl-page-insights__sub">{one.sub}</p></div>
+          <div className="wl-page-insights__head"><h2 className="wl-page-insights-aircraft__title" id="one-type" tabIndex={-1}>{one.title}</h2><How {...one.how} said={data.measured} /><p className="wl-page-insights__sub"><Numbers text={one.sub} ways={one.ways} /></p></div>
           <Plane data={data} type={one.type} />
           <div data-v="ac.type">
-            <ul className="wl-page-insights-aircraft__figures">{one.figures.map(({ id, note, sign, ...f }) => <li key={id}><Value wire={id === 'landing' ? 'ins.g' : 'ac.type.figures'} {...f} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <p className="wl-page-insights-aircraft__line">{note}</p>}</li>)}</ul>
+            <ul className="wl-page-insights-aircraft__figures">{one.figures.map(({ id, note, sign, ways, ...f }) => <li key={id}><Value wire={id === 'landing' ? 'ins.g' : 'ac.type.figures'} {...f} {...drawnNumbers(f.figure, ways)} state={sign ? 'sign' : 'ok'} sign={sign} />{note && <p className="wl-page-insights-aircraft__line">{note}</p>}</li>)}</ul>
             <p className="wl-page-insights-aircraft__limit">{one.limit}</p>
           </div>
         </div>
@@ -82,22 +81,12 @@ export function AircraftPart({ data, drawn: { left, tab, one } }: { data: Aircra
           {top.say && <p className="wl-page-insights-aircraft__say">{top.say}</p>}
           {top.note && <p className="wl-page-insights__sub">{top.note}</p>}
         </section>
-        <Section data={data} id="type-rates" title={words.rates} place="wide" how={rates.how} sub={rates.sub}>
+        <Section data={data} id="type-rates" title={words.rates} place="all" how={rates.how} sub={rates.sub}>
           <div data-v="ac.rates">{rates.chart ? <TypeStrips {...rates.chart} empty={words.few} /> : <p className="wl-page-insights__empty">{words.few}</p>}</div>
           {rates.left && <p className="wl-page-insights__sub">{rates.left}</p>}
         </Section>
-        <Section data={data} id="types" title={words.types} place="narrow" how={types.how} sub={types.sub}>
-          <ul data-v="ac.types">
-            {types.rows.map((t) => (
-              <li key={t.key}>
-                <button type="button" className="wl-page-insights-aircraft__type" data-press="ac.open" onClick={nothing}>
-                  <Plane data={data} type={t.type} />
-                  <span><b className="wl-page-insights-aircraft__name">{t.name}</b>{t.lines.map((line) => <span className="wl-page-insights-aircraft__line" key={line}>{line}</span>)}</span>
-                  <Icon name="chevron-right" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
+        <Section data={data} id="types" title={words.types} place="all" how={types.how} sub={types.sub}>
+          <div data-v="ac.types"><FigureTable label={words.types} {...data.tables.types} rows={withNumbers(types.rows).map(({ type, ...row }) => ({ ...row, mark: <span className="wl-page-insights-aircraft__mark"><Plane data={data} type={type} /></span> }))} opens={{ press: 'ac.open', onOpen: nothing }} /></div>
         </Section>
         <Section data={data} id="words" title={words.meaning} place="all">
           <ul className="wl-page-insights-aircraft__words">{data.meaning.map((m) => <li key={m.name}><b>{m.name}</b> <span className="wl-page-logbook__quiet">{m.range}</span><p>{m.text}</p></li>)}</ul>

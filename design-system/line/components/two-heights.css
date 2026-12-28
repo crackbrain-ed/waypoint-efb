@@ -1,0 +1,7 @@
+/* TwoHeights: The heights of two flights, the landings one above the other. */
+@layer wl-components {
+  .wl-two-heights__line { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-line); stroke-linecap: round; stroke-linejoin: round; }
+  .wl-two-heights__line[data-look="other"] { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 5; }
+  .wl-two-heights__alone { fill: var(--wl-color-chart); }
+  .wl-two-heights__alone[data-look="other"] { fill: var(--wl-color-muted); }
+}

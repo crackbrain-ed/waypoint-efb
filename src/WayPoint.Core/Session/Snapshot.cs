@@ -31,6 +31,9 @@ public sealed record Snapshot(
 
     public SetupBrief Setup { get; init; } = SetupBrief.None;
 
+    /// <summary>A flight is loaded in the sim now, and not just being loaded. For the notifications; not sent to the page.</summary>
+    [JsonIgnore] public bool AircraftLoaded { get; init; }
+
     /// <summary>The airline's lists, by version only; null without an airline. The long list never goes over the socket.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ListsStamp? Lists { get; init; }
@@ -247,6 +250,8 @@ public sealed record FlightView(
     public WarningAheadView? Warning { get; init; }
     /// <summary>What the program that follows the flight is called, for the notifications.</summary>
     [JsonIgnore] public string? TrackedIn { get; init; }
+    /// <summary>From "Step away" until the pilot is back and the connect is asked for. Not while the bar only asks, nor for a connection that ended by itself. For the notifications.</summary>
+    [JsonIgnore] public bool SteppedAway { get; init; }
     /// <summary>The tools of this flight's flow, in flow order.</summary>
     public IReadOnlyList<string> Flow { get; init; } = [];
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>
@@ -342,7 +347,19 @@ public sealed record DebriefView(
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
 /// <summary>The draft's limits the page names beside a value outside them.</summary>
 /// <param name="GMax">Up to this G a touchdown has full marks; the type's own limit is in <see cref="TouchdownView.Limit"/>.</param>
-public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt);
+/// <param name="RateNoneFpm">A landing judged by its rate has no points from here on.</param>
+public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt,
+    double SpeedSpreadKt, double SinkFpm, double SinkSpreadFpm, double RateNoneFpm, PlaceLimitsView Place)
+{
+    public static LimitsView Of(ScoreDraft draft) => new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, Touchdown.GoodTo, draft.LevelAsPlannedFt, draft.NeedleShare,
+        draft.SpeedChangeKt, draft.SpeedSpreadKt, draft.SinkFpm, draft.SinkSpreadFpm, draft.BandToFpm + draft.RateFalloffFpm,
+        new(draft.AimingNoneFromFt, draft.AimingFullFromFt, draft.AimingFullToFt, draft.AimingNoneToFt, draft.CentrelineFullFt,
+            draft.CentrelineNoneFt, RunwayMatch.AboutAlongFt, RunwayMatch.AboutAcrossFt));
+}
+/// <summary>The limits of the place on the runway, in feet: past the threshold, and off the centreline.</summary>
+/// <param name="AboutAlong">Each limit is wider by this for a place that is only "about", along the runway and across it.</param>
+public sealed record PlaceLimitsView(double AimingNoneFrom, double AimingFullFrom, double AimingFullTo, double AimingNoneTo,
+    double CentrelineFull, double CentrelineNone, double AboutAlong, double AboutAcross);
 /// <summary>The healthy band of the touchdown rate, ft/min.</summary>
 public sealed record BandView(double From, double To);
 /// <param name="Number">Which flight on this type this one is.</param>

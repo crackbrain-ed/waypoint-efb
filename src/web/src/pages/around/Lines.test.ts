@@ -148,8 +148,8 @@ test('B1: a debrief from the Logbook says once that the core is lost and the fli
   const states = { drawn: () => Promise.resolve(structuredClone(view.debrief)), loading: () => new Promise<never>(() => {}), unread: () => Promise.reject(new Error("wayPoint isn't answering")), 'in use': () => Promise.reject(new Error('The file is in use.')) };
   for (const [state, debrief] of Object.entries(states)) for (const failed of [true, false]) {
     const told = failed ? unsaved(structuredClone(view.told)) : view.told, at = `${state}, ${failed ? 'not saved' : 'saved'}`;
-    const { page, end } = await openLogbook({ told, insights: twenty({}), history: historyAt() }, null, { debrief });
-    page.click(page.all('[data-press="log.open"]')[0]);
+    const { page, end } = await openLogbook({ told, insights: twenty({}), history: historyAt() }, 'Insights', { debrief });
+    page.click(page.find('[data-press="ins.last.open"]'));
     try {
       const own = state === 'drawn' ? '[data-v="deb.say"]' : '[data-press="deb.back"]';
       for (const until = Date.now() + 20_000; Date.now() < until && !page.all(own).length;) await settle();

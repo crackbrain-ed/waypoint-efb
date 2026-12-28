@@ -11,8 +11,8 @@ import { airportSays, callsignAirline, isOf, simAirport, simTells } from './flyM
 import { SITE } from './oldNames.ts';
 import type { FlightRow, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
-  callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, normaliseDeparture,
-  registrationOk, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
+  callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, networkOn, normaliseDeparture,
+  registrationOk, scenarioOf, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
 } from './startFields.ts';
 import { useEventsReads } from './useEventsReads.ts';
 import { useLists } from './useLists.ts';
@@ -49,16 +49,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const listed = reads && !cantList;
   const identity = lists.view?.airline ?? snapshot.lists?.airline ?? null;
   // The pilot's choice on this page, else the last flight's scenario, else the first the setup has.
-  const scenario: ScenarioId = draft.scenario ?? setup.featured as ScenarioId | null
-    ?? scenarioFor(airlineSaved ? 'airline' : simBriefSaved ? 'planned' : 'free', setup.vatsim === 'saved');
+  const scenario = scenarioOf(draft, setup);
   const { kind } = switchesOf(scenario);
   const airline = kind === 'airline';
   const online = isOnline(scenario);
-  /** The network of each kind of flight, its own choice: the one made here, else the last flight's, else VATSIM once it is set up. */
-  const netOf = (of: FlightKind): boolean => {
-    const last = setup.featured ? switchesOf(setup.featured) : null;
-    return of !== 'free' && (draft.nets?.[of] ?? (kind === of ? online : last?.kind === of ? last.online : setup.vatsim === 'saved'));
-  };
+  const netOf = (of: FlightKind): boolean => networkOn(draft, setup, of);
   const planned = hasPlan(scenario);
   /** The plugins a flight of this kind needs that are switched off: what they are for is the pilot's part. */
   const out = snapshot.needs?.[scenario] ?? [];
@@ -154,7 +149,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const hhmm = normaliseDeparture(departure);
   // Where From and To come from, in words: each value says it on the pass.
   const stands = offered?.source === 'sim' ? 'where your aircraft stands' : 'where you landed last';
-  const says: Record<RouteBy, string> = { typed: 'typed by you', flown: 'from a flight before', event: 'from the event you picked', kept: 'from the flight you cancelled', offered: stands };
+  const says: Record<RouteBy, string> = { typed: 'typed by you', flown: 'from a flight before', event: 'from the event you picked', idea: 'from Fly next in the Logbook', kept: 'from the flight you cancelled', offered: stands };
   const fromSays = openBooking ? 'from the list in vAMSYS' : airline && (!listed || (!row && !listFrom)) ? (airport ? airportSays(airport.at) : null) : airline ? `where ${identity?.name ?? 'your airline'} has you` : plan ? 'from your plan' : from === '' ? null
     : says[typing.from ? 'typed' : route.from === null ? 'offered' : route.fromBy ?? 'typed'];
   const toSays = airline ? (row ? 'from the flight you picked' : null) : plan ? 'from your plan' : to === '' ? null : says[typing.to ? 'typed' : route.toBy ?? 'typed'];

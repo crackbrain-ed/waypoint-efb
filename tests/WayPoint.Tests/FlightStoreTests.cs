@@ -163,7 +163,7 @@ public sealed class FlightStoreTests : IDisposable
     public void LoadTrack_returns_what_was_saved()
     {
         using var store = FlightStore.Open(_folder.Db);
-        var full = Ground(12, true) with { TouchdownVelocityFps = -2.5, TouchdownPitchDeg = -3.2, TouchdownBankDeg = 1.1, WindFromDeg = 250, WindSpeedKt = 8, FuelKg = 4000.5, HeadingMagneticDeg = 270,
+        var full = Ground(12, true) with { TouchdownVelocityFps = -2.5, TouchdownPitchDeg = -3.2, TouchdownBankDeg = 1.1, TouchdownLatitude = -35.5, TouchdownLongitude = -25.25, SimTimeUtc = At(9 * 3600), AltimeterHpa = 1013.25, WindFromDeg = 250, WindSpeedKt = 8, FuelKg = 4000.5, HeadingMagneticDeg = 270,
             PeakG = 1.21, FlapsIndex = 3, GearDown = true, SimRate = 1, Slew = false, LocaliserNeedle = -12.5, GlideSlopeNeedle = 30, HasGlideSlope = true };
         var empty = new WayPoint.Core.Sim.SimSample { EnginesRunning = [false, null, true, null] };
         // The aircraft title is the flight's column, not the sample's.
@@ -179,6 +179,8 @@ public sealed class FlightStoreTests : IDisposable
         Assert.Equal(full with { AircraftTitle = null, EnginesRunning = [] }, loaded[1].Sample with { EnginesRunning = [] });
         Assert.Equal(empty with { EnginesRunning = [] }, loaded[0].Sample with { EnginesRunning = [] });
         Assert.Empty(store.LoadTrack("other"));
+        // In parts it is the same, none twice and none left out.
+        Assert.Equal([[0L], [1L], []], new[] { long.MinValue, 0, 1 }.Select(after => store.LoadTrack("a", after, 1).Select(r => r.Seq).ToArray()));
     }
 
     [Fact]
@@ -271,7 +273,7 @@ public sealed class FlightStoreTests : IDisposable
         Assert.Equal(("old", "Example Twinjet", (StartInfo?)null), (flight.Id, flight.AircraftTitle, flight.Start));
         var sample = Assert.Single(store.LoadTrack("old")).Sample;
         Assert.Equal((4000d, (double?)null, (double?)null), (sample.FuelKg, sample.TouchdownVelocityFps, sample.TouchdownPitchDeg));
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
         Assert.Equal(["0"], Read(_folder.Db, "SELECT count(*) FROM plans"));
     }
 
@@ -388,9 +390,9 @@ public sealed class FlightStoreTests : IDisposable
     {
         Sql(_folder.Db, Version1);
         using (FlightStore.Open(_folder.Db)) { }
-        Sql(_folder.Db, BackToVersion5 + "DROP TABLE cancelled_flights; PRAGMA user_version = 4;");
+        Sql(_folder.Db, OldBooks.Back(4));
         using var store = FlightStore.Open(_folder.Db);
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
         Assert.Empty(store.LoadCancelled());
     }
 
@@ -413,7 +415,7 @@ public sealed class FlightStoreTests : IDisposable
         Assert.Single(store.LoadTrack("old"));
         store.SavePlan("old", Plan);
         Assert.Equal(Plan, store.LoadPlan("old"));
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
     }
 
     [Fact]
@@ -421,10 +423,10 @@ public sealed class FlightStoreTests : IDisposable
     {
         Sql(_folder.Db, Version1);
         using (var store = FlightStore.Open(_folder.Db)) store.SavePlan("old", Plan);
-        Sql(_folder.Db, BackToVersion5 + "DROP TABLE external_records; DROP TABLE checks; DROP TABLE asks; DROP TABLE cancelled_flights; PRAGMA user_version = 3;");
+        Sql(_folder.Db, OldBooks.Back(3));
 
         using var again = FlightStore.Open(_folder.Db);
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
         Assert.Equal(Plan, again.LoadPlan("old"));
         Assert.Empty(again.LoadNetwork("old").External);
     }
@@ -435,7 +437,7 @@ public sealed class FlightStoreTests : IDisposable
         Sql(_folder.Db, Version1);
         using (FlightStore.Open(_folder.Db)) { }
         // One of the new tables is in the way, so the step fails part way.
-        Sql(_folder.Db, BackToVersion5 + "DROP TABLE external_records; DROP TABLE checks; DROP TABLE cancelled_flights; PRAGMA user_version = 3;");
+        Sql(_folder.Db, OldBooks.Back(3) + "CREATE TABLE asks (in_the_way INTEGER);");
 
         Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db));
         Assert.Equal(["3"], Read(_folder.Db, "PRAGMA user_version"));
@@ -490,27 +492,6 @@ public sealed class FlightStoreTests : IDisposable
         INSERT INTO external_records VALUES ('old',0,'vatsimFiling',1,'vatsim',2,0,'{}');
         """;
 
-    /// <summary>Takes a current file back to what version 5 held.</summary>
-    private const string BackToVersion5 = """
-        DROP TABLE approaches;
-        DROP TABLE briefings;
-        DROP TABLE real_world;
-        DROP TABLE real_twins;
-        DROP TABLE real_world_calls;
-        DROP TABLE real_world_holds;
-        DROP TABLE imported_sessions;
-        DROP TABLE coaching;
-        DROP TABLE metrics;
-        ALTER TABLE track_samples DROP COLUMN peak_g;
-        ALTER TABLE track_samples DROP COLUMN flaps_index;
-        ALTER TABLE track_samples DROP COLUMN gear_down;
-        ALTER TABLE track_samples DROP COLUMN sim_rate;
-        ALTER TABLE track_samples DROP COLUMN slew;
-        ALTER TABLE track_samples DROP COLUMN nav_cdi;
-        ALTER TABLE track_samples DROP COLUMN nav_gsi;
-        ALTER TABLE track_samples DROP COLUMN nav_has_gs;
-        """;
-
     private static Metric Told(string key, double value) => new(key, value, "kt", Confidence.Measured, null, "metrics 1", "track");
 
     [Fact]
@@ -519,7 +500,7 @@ public sealed class FlightStoreTests : IDisposable
         Sql(_folder.Db, Version5);
         using var store = FlightStore.Open(_folder.Db);
 
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
         var sample = Assert.Single(store.LoadTrack("old")).Sample;
         Assert.Equal((4000d, -2d), (sample.FuelKg, sample.TouchdownVelocityFps));
         Assert.Equal((null, null, null, null, null, null, null, null), (sample.PeakG, sample.FlapsIndex, sample.GearDown,
@@ -603,10 +584,10 @@ public sealed class FlightStoreTests : IDisposable
     public void A_version_6_file_gains_the_coaching_table()
     {
         using (var store = FlightStore.Open(_folder.Db)) store.Save(Batch(Flight(), 0));
-        Sql(_folder.Db, "DROP TABLE approaches; DROP TABLE briefings; DROP TABLE real_world; DROP TABLE real_twins; DROP TABLE real_world_calls; DROP TABLE real_world_holds; DROP TABLE imported_sessions; DROP TABLE coaching; PRAGMA user_version = 6;");
+        Sql(_folder.Db, OldBooks.Back(6));
 
         using var again = FlightStore.Open(_folder.Db);
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
         Assert.Empty(again.LoadCoaching());
         Assert.NotNull(again.Load("a"));
     }
@@ -732,7 +713,7 @@ public sealed class FlightStoreTests : IDisposable
             store.Save(Batch(Flight(), 0, 1));
             store.SaveMetrics("a", [Told("landing.rate", 150)]);
         }
-        Sql(_folder.Db, "DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9;");
+        Sql(_folder.Db, OldBooks.Back(9));
     }
 
     private static ApproachRecord Approach(double speed = 138) => new("approach 1", null, speed, null, "neverMoved",
@@ -747,7 +728,7 @@ public sealed class FlightStoreTests : IDisposable
         var log = new List<string>();
         using (var store = FlightStore.Open(_folder.Db, log.Add))
         {
-            Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+            Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
             Assert.Equal(2, store.LoadTrack("a").Count);
             Assert.Single(store.LoadMetrics("a"));
             Assert.Null(store.LoadApproach("a"));
@@ -806,7 +787,38 @@ public sealed class FlightStoreTests : IDisposable
         // The next start tries again.
         Directory.Delete(FlightStore.CopyOf(_folder.Db, 9) + ".part");
         FlightStore.Open(_folder.Db).Dispose();
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
+    }
+
+    public static TheoryData<int> Older => [.. Enumerable.Range(1, FlightStore.NewestVersion - 1)];
+
+    /// <summary>The row counts of every table of an older book are held by <see cref="GapsTests"/>.</summary>
+    [Theory]
+    [MemberData(nameof(Older))]
+    public void Risk_2_a_book_of_each_older_version_opens_twice_and_keeps_what_is_new_from_then_on(int version)
+    {
+        var landed = Batch(Flight() with { Id = "b" }, 0) with { Samples = [new(0, At(0), false, 0, Ground() with { TouchdownLatitude = -35.5, TouchdownLongitude = -25.25, SimTimeUtc = At(9 * 3600), AltimeterHpa = 1002 })] };
+        using (var store = FlightStore.Open(_folder.Db)) store.Save(landed with { Flight = Flight() });
+        Sql(_folder.Db, OldBooks.Back(version));
+        using (var store = FlightStore.Open(_folder.Db)) store.Save(landed);
+        using var again = FlightStore.Open(_folder.Db);
+        (double?, double?, DateTimeOffset?, double?) New(string id) => Assert.Single(again.LoadTrack(id)).Sample is var s ? (s.TouchdownLatitude, s.TouchdownLongitude, s.SimTimeUtc, s.AltimeterHpa) : default;
+        Assert.Equal([version < 14 ? default : (-35.5, -25.25, null, null), (-35.5, -25.25, At(9 * 3600), 1002)], new[] { New("a"), New("b") });
+    }
+
+    [Theory]
+    [InlineData(13)]
+    [InlineData(14)]
+    public void Risk_2_a_file_left_at_an_older_version_keeps_its_flights_without_what_is_new(int version)
+    {
+        using (FlightStore.Open(_folder.Db)) { }
+        Sql(_folder.Db, OldBooks.Back(version));
+        Directory.CreateDirectory(FlightStore.CopyOf(_folder.Db, version) + ".part");
+        using var store = FlightStore.Open(_folder.Db);
+        Assert.Equal([$"{version}"], Read(_folder.Db, "PRAGMA user_version"));
+        store.Save(Batch(Flight(), 0) with { Samples = [new(0, At(0), false, 0, Ground() with { TouchdownBankDeg = 1, TouchdownLatitude = -35.5, TouchdownLongitude = -25.25, SimTimeUtc = At(0), AltimeterHpa = 1002 })] });
+        var sample = Assert.Single(store.LoadTrack("a")).Sample;
+        Assert.Equal((1d, version < 14 ? (double?)null : -35.5, null, null), (sample.TouchdownBankDeg, sample.TouchdownLatitude, sample.SimTimeUtc, sample.AltimeterHpa));
     }
 
     [Fact]
@@ -847,7 +859,7 @@ public sealed class FlightStoreTests : IDisposable
         {
             db.Open();
             using var command = db.CreateCommand();
-            command.CommandText = "PRAGMA user_version = 11";
+            command.CommandText = $"PRAGMA user_version = {FlightStore.NewestVersion + 1}";
             command.ExecuteNonQuery();
         }
         var before = File.ReadAllBytes(_folder.Db);
@@ -875,13 +887,13 @@ public sealed class FlightStoreTests : IDisposable
     public void A_version_8_file_opens_up_to_date_with_the_real_world_tables()
     {
         using (FlightStore.Open(_folder.Db)) { }
-        Sql(_folder.Db, "DROP TABLE approaches; DROP TABLE briefings; DROP TABLE real_world; DROP TABLE real_twins; DROP TABLE real_world_calls; DROP TABLE real_world_holds; PRAGMA user_version = 8;");
+        Sql(_folder.Db, OldBooks.Back(8));
         using var store = FlightStore.Open(_folder.Db);
         store.SaveReal("a", "fr24", "match", "{}", null, At(0));
         store.SaveTwin("a", Twin());
         store.SaveCall("fr24", "light", 2, At(0));
         store.Hold("fr24", At(5));
-        Assert.Equal(["10"], Read(_folder.Db, "PRAGMA user_version"));
+        Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
         Assert.NotNull(store.LoadReal("a", "match"));
     }
 

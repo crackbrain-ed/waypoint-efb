@@ -1783,6 +1783,15 @@
       "gsx",
       "any2gsx",
       "pegasus"
+    ],
+    "alerts": [
+      {
+        "id": "landing:1768041860000",
+        "kind": "landing",
+        "title": "Your landing",
+        "body": "Landing rate 150 ft/min. wayPoint can\u0027t tell the G.",
+        "at": "2026-01-10T10:44:57\u002B00:00"
+      }
     ]
   },
   "values": {
