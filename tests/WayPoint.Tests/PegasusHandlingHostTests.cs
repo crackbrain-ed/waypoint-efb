@@ -200,7 +200,7 @@ internal sealed class HandledRun : IAsyncDisposable
     /// <summary>A countdown for Complete Flight or Submit shows.</summary>
     public bool StandCountdown => Host.Latest.Tracker is { Step: "complete" or "submit" };
 
-    /// <summary>Between take-off and landing nothing is due in Pegasus, so a flight there waits only for every so many samples.</summary>
+    /// <summary>From second 300 to 2,700 of the flight nothing is due in Pegasus, so the test waits only for every so many samples.</summary>
     internal const int CruiseStep = 15;
 
     /// <summary>Flies until the test says so, given the seconds of the replay so far.</summary>
