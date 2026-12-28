@@ -1,4 +1,4 @@
-// The website (docs/) and the picture of the README: where the downloads lead, the words that must stay, what the page may load, and that every
+// The website (docs/) and the pictures of the README: where the downloads lead, the words that must stay, what the page may load, and that every
 // picture and font is one of ours. Each check is a function that names what is wrong, and is shown a planted fault, so it is seen to work.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -226,9 +226,10 @@ test('the marks of the style and the scripts fit their content, so a browser tak
   assert.notEqual(marked(page, css, { ...scripts, 'scenes/cover.js': '' }).js, scripts['site.js']);
 });
 
+const README_PICTURES = ['img/cruise.png', 'img/insights.png', 'img/winds.png'];
 test('nothing lies in the folder that the page does not use, and Flows has a picture for every position of its switches', () => {
-  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', ...FOR_SEARCH, 'fonts/.gitattributes', 'img/og.jpg', 'img/cruise.png'];
-  assert.ok(page.includes(`${HOME}img/og.jpg`) && readme.includes('](docs/img/cruise.png)'));
+  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', ...FOR_SEARCH, 'fonts/.gitattributes', 'img/og.jpg', ...README_PICTURES];
+  assert.ok(page.includes(`${HOME}img/og.jpg`) && README_PICTURES.every((f) => readme.includes(`](docs/${f})`)));
   assert.deepEqual(files.filter((f) => !used.includes(f)), []);
   // GitHub Pages leaves out names with _ or . in front, and rewrites a file that begins with ---.
   assert.deepEqual(files.filter((f) => /(^|\/)[_.]/.test(f)), ['fonts/.gitattributes']);
@@ -251,18 +252,20 @@ test('the page shows no name, no path of a PC and no size of the program', () =>
   for (const img of parsed(page).querySelectorAll('img')) assert.ok(img.hasAttribute('alt'), img.outerHTML);
 });
 
-test('the README has one picture, and it is there', () => {
-  const shown = [...readme.matchAll(/!\[[^\]]+\]\(([^)]+)\)|<img\b/g)].map((m) => m[1]);
-  assert.equal(shown.length, 1);
-  assert.ok(existsSync(new URL(shown[0], root)), shown[0]);
-  const png = bytesOf('img/cruise.png');
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 800]);
+test('the README has its pictures, each of example data and in the size of a window', () => {
+  const shown = [...readme.matchAll(/!\[([^\]]+)\]\(([^)]+)\)|<img\b/g)];
+  assert.deepEqual(shown.map((m) => m[2]), README_PICTURES.map((f) => `docs/${f}`));
+  for (const [, alt, path] of shown) {
+    assert.match(alt, /Example data\.$/, path);
+    const png = readFileSync(new URL(path, root));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 800], path);
+  }
 });
 
 /** The script asks for both stops with the words of the page, and ends before it writes. */
 const script = read('src/web/scripts/sitePictures.mjs'), STOP = "wrongs.push(...saidWrong(await page.evaluate('document.body.innerText'))", END = 'if (wrongs.length) break;', WRITE = 'writeFileSync(';
 const stops = (text) => text.includes(STOP) && text.indexOf(STOP) < text.indexOf(END) && text.indexOf(END) < text.indexOf(WRITE) && text.split(WRITE).length === 2;
-test('the script takes it from the example flight, and stops at a name in the greeting or a path of the PC', () => {
+test('the script takes them from example data, and stops at a name in the greeting or a path of the PC', () => {
   assert.match(script, /callMe: null/);
   assert.match(read('src/web/scripts/views.mjs'), /fixture: flight = join\(root, 'tests', 'fixtures', 'example-flight\.jsonl'\)[\s\S]*'--sim', 'fake', '--fixture', flight,/);
   assert.doesNotMatch(/startProgram\(\{[^)]*/.exec(script)[0], /fixture/);
