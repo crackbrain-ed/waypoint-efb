@@ -355,8 +355,13 @@ public sealed class FilingWindowHostTests
     private sealed class NotTold(bool may = false) : IFilingJobTold
     {
         public FilingAt? At;
+        public int Asked;
         public void Step(FilingStep step) => At = step.At;
-        public Task<bool> MayPressAsync() => Task.FromResult(may);
+        public Task<bool> MayPressAsync()
+        {
+            Asked++;
+            return Task.FromResult(may);
+        }
         public bool SwitchedOn => true;
         public void NoWindow() { }
     }
@@ -377,6 +382,33 @@ public sealed class FilingWindowHostTests
         await window.LookAsync();
         window.File(Job(look: true));
         Assert.Equal((1, 1, again), (pages.Windows.Count, pages.Window.Fronts, pages.Window.Agains));
+        window.Stop();
+    }
+
+    /// <summary>The flight has the press as used and nothing went to the page: the button leaves an error there, and nothing is pressed after it.</summary>
+    [Fact]
+    public async Task A_window_whose_press_was_never_sent_is_opened_afresh_and_can_not_press()
+    {
+        var (pages, clock, told) = (new ScriptedPages(), new ManualClock(), new NotTold(may: false));
+        var address = new Uri("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString("(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
+        var place = new WayPoint.Core.Plugins.PluginPages(null, () => VatsimForm.Plugins);
+        var window = new FilingWindow(pages, clock, job => place.Filing(VatsimForm.On, job.Address));
+        window.File(new("f", "p", address, VatsimForm.Text(address), false, told) { On = VatsimForm.On });
+        async Task Looks()
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                clock.Advance(FilingWindow.Every);
+                await window.LookAsync();
+            }
+        }
+        await Looks();
+        Assert.Equal(1, told.Asked);
+        window.File(new("f", "p", new UriBuilder(address) { Query = "" }.Uri, null, true, new NotTold()) { On = VatsimForm.On });
+        Assert.Equal((1, 1), (pages.Windows.Count, pages.Window.Agains));
+        pages.Window.Load(address);
+        await Looks();
+        Assert.Equal((1, 0), (told.Asked, pages.Window.Clicks));
         window.Stop();
     }
 

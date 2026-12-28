@@ -384,6 +384,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             if (_running is not { Source.Place: not null } running) return false;
             running.Shown = true;
+            running.Steps.Again();
             running.Window?.Again();
             return true;
         }

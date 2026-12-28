@@ -198,6 +198,8 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         {
             if (!Current(running)) return;
             var (on, sent) = (running.Job.On, running.Job.Fields);
+            bool shown;
+            lock (_gate) shown = running.Shown;
             var answer = await window.AskAsync(PlanMaking.Look(sent), acts: false);
             // The page was so at this time, however long the plugin takes to read it.
             var seen = clock.GetUtcNow();
@@ -205,7 +207,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
             var look = answer?.Json is { } json ? await on.ReadAsync(json, sent, running.Stop.Token) : answer is { Check: true } ? PageLook.Checking : null;
             if (!Current(running)) return;
             if (look is not null) airframes?.Invoke(look.Airframes);
-            var next = running.Steps.Look(look, answer?.Address, answer?.Document ?? 0, seen);
+            var next = running.Steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, shown);
             switch (next)
             {
                 case PlanNext.Press press:

@@ -47,7 +47,6 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         public SessionState? Session;
         /// <summary>The press is asked for and not handed to the page yet; and the pilot took it back before it was.</summary>
         public bool Asking, TakenBack;
-        /// <summary>The page has the press.</summary>
         public bool Sent;
     }
 
@@ -75,7 +74,6 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         Running running;
         lock (_gate)
         {
-            // The held window of the flight is shown as it stands: nothing is opened again over a filled form.
             if (_running is { } open && open.Job.FlightId == job.FlightId && (open.Start == start || job.LookOnly))
             {
                 // While wayPoint works there is nothing to look at.
@@ -84,8 +82,8 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 if (!(open.Sent && job.LookOnly && mayOpen))
                 {
                     open.Shown = true;
-                    // Its own address holds what the job had then: never opened afresh for a job at another one.
-                    if (open.Start == start) open.Window?.Again();
+                    // Its address may hold an older plan: opened afresh for a job at another one only when nothing is pressed there any more.
+                    if (open.Start == start || open.Steps is { MayPress: false }) open.Window?.Again();
                     else open.Window?.Front();
                     return;
                 }
@@ -197,6 +195,8 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         try
         {
             if (!Current(running)) return;
+            bool shown;
+            lock (_gate) shown = running.Shown;
             var answer = await window.AskAsync(Look, acts: false);
             // The page was so at this time, however long the plugin takes to read it.
             var seen = clock.GetUtcNow();
@@ -209,7 +209,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 running.Session = state;
                 session?.Invoke(running.Job.On.Plugin, state);
             }
-            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen);
+            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, shown);
             switch (next)
             {
                 case FilingNext.Press press:

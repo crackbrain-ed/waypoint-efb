@@ -100,11 +100,16 @@ public sealed class FilingStepsTests
         Settle(Page(values));
         Assert.Equal((FilingAt.Missing, "route"), (_steps.Step.At, _steps.Step.Label));
 
-        Settle(Page(origin: 2, errors: 1));
-        Assert.Equal(FilingAt.PageError, _steps.Step.At);
+        Assert.Equal(FilingAt.PageError, After(Page(errors: 1)));
+        Assert.Equal(FilingAt.PageChanged, After(Page(new())));
 
-        Settle(Page(new(), origin: 3));
-        Assert.Equal(FilingAt.PageChanged, _steps.Step.At);
+        static FilingAt After(FilingLook look)
+        {
+            var steps = new FilingSteps(Start, Text);
+            steps.Look(look, Start, 1, T0);
+            steps.Look(look, Start, 1, T0.AddSeconds(11));
+            return steps.Step.At;
+        }
     }
 
     [Theory]
@@ -118,15 +123,54 @@ public sealed class FilingStepsTests
     }
 
     [Fact]
-    public void A_held_document_is_not_pressed_after_the_pilot_corrects_it()
+    public void After_a_stop_on_the_form_nothing_is_pressed_when_the_pilot_corrects_it_nor_on_a_form_opened_again()
     {
         var values = Values();
         values["level"] = "F350";
         Settle(Page(values));
         Assert.IsType<FilingNext.Nothing>(Settle(Page()));
         Assert.Equal(FilingAt.Differs, _steps.Step.At);
-        // A new document is checked afresh.
-        Assert.IsType<FilingNext.Press>(Settle(Page(origin: 2), 3));
+        // The pilot may have sent it, and an error opened the form again.
+        Assert.IsType<FilingNext.Nothing>(Settle(Page(origin: 2)));
+        Assert.Equal((FilingAt.Differs, false), (_steps.Step.At, _steps.MayPress));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_form_the_pilot_could_send_and_that_is_gone_is_never_followed_by_a_press(bool shown)
+    {
+        void At(FilingLook look, int seconds)
+        {
+            for (var i = 0; i < seconds; i++) _steps.Look(look, Start, 7, _now = _now.AddSeconds(1), shown);
+        }
+        At(Page(), 2);
+        // An error page, and the form again.
+        At(Page(new(), origin: 2, buttons: 0), 2);
+        At(Page(origin: 3), 2);
+        Assert.Equal(shown ? FilingAt.CantTell : FilingAt.Working, _steps.Step.At);
+        var next = _steps.Look(Page(origin: 3), Start, 7, _now.AddSeconds(3), shown);
+        Assert.Equal(!shown, next is FilingNext.Press);
+    }
+
+    [Fact]
+    public void A_sign_in_page_that_failed_before_any_form_was_there_still_ends_in_the_press()
+    {
+        Look(Page(new(), signIn: true));
+        Look(Page(new(), origin: 2, buttons: 0), 1);
+        Assert.IsType<FilingNext.Press>(Settle(Page(origin: 3), 3));
+    }
+
+    [Fact]
+    public void An_empty_form_after_the_sign_in_is_left_for_the_filled_one_which_is_pressed()
+    {
+        var empty = Values().ToDictionary(v => v.Key, _ => (string?)"");
+        Look(Page(new(), signIn: true));
+        Look(Page(empty, origin: 2));
+        Assert.IsType<FilingNext.Reopen>(Look(Page(empty, origin: 2), 5));
+        // Still there while the other one is on its way.
+        Look(Page(empty, origin: 2), 1);
+        Assert.IsType<FilingNext.Press>(Settle(Page(origin: 3), 3));
     }
 
     [Fact]
