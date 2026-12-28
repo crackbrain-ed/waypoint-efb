@@ -2,25 +2,19 @@
 const frame = `new Promise((ok) => {
   const late = setTimeout(() => ok(null), 1000), name = (e) => e.localName + [...e.classList].map((c) => '.' + c).join('');
   requestAnimationFrame(() => {
-    // React draws what it measured in the last frame by such a message, so this one comes after it.
-    const { port1, port2 } = new MessageChannel();
-    port1.onmessage = () => {
-      clearTimeout(late);
-      port1.close();
-      ok({
-        width: innerWidth, height: innerHeight,
-        boxes: [...document.querySelectorAll('body *')].map((e) => { const r = e.getBoundingClientRect(); return name(e) + ' ' + [r.left, r.top, r.width, r.height].map((n) => n.toFixed(1)).join(' '); }),
-        gliding: document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity).map((a) => name(a.effect.target)),
-      });
-    };
-    port2.postMessage(0);
+    clearTimeout(late);
+    ok({
+      width: innerWidth, height: innerHeight,
+      boxes: [...document.querySelectorAll('body *')].map((e) => { const r = e.getBoundingClientRect(); return name(e) + ' ' + [r.left, r.top, r.width, r.height].map((n) => n.toFixed(1)).join(' '); }),
+      gliding: document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity).map((a) => name(a.effect.target)),
+    });
   });
 })`;
 
 /** Until the page stands in a window of this size: two frames of that size, one after the other, are alike. Throws with what moved last. */
-export async function settled(page, width, height, ms = 5000) {
+export async function settled(page, width, height, { ms = 5000, clock = Date.now } = {}) {
   let last = null, moves = 'no frame was drawn';
-  for (const from = Date.now(); Date.now() - from < ms;) {
+  for (const from = clock(); clock() - from < ms;) {
     const now = await page.evaluate(frame);
     if (!now) { last = null; moves = 'no frame was drawn'; continue; }
     if (now.width !== width || now.height !== height) { last = null; moves = `the window is ${now.width} x ${now.height}`; continue; }

@@ -2,9 +2,9 @@
 // nothing moving without end; put away it asks for nothing; and the frame around it hears two words only.
 //
 //   npm run test:tablet-finger                          every place at 1392 x 814, and whether it fits at three more sizes
-//   npm run test:tablet-finger -- --only stage,flows    these places (the names of scripts/linePlaces.mjs)
+//   npm run test:tablet-finger -- --only stages,flows   these places (the names of scripts/linePlaces.mjs)
 //   npm run test:tablet-finger -- --shots <folder>      with a picture of each
-//   npm run test:tablet-finger -- --only stage --planted   and the planted faults, which --only leaves out while the check is that of dev
+//   npm run test:tablet-finger -- --only stages --planted   and the planted faults, which --only leaves out while the check is that of dev
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { closing } from './closing.mjs';
 import { crowded } from './crowded.mjs';
 import { sleep, startEdge } from './edge.mjs';
-import { linePlaces, namesOf } from './linePlaces.mjs';
+import { linePlaces, namesOf, PC_ONLY } from './linePlaces.mjs';
 import { measured, NAMES } from './measure.mjs';
 import { tryPlanted } from './planted.mjs';
 import { scriptText } from './scriptText.mjs';
@@ -29,6 +29,12 @@ const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
 const NARROW = [390, 844], LOOKS = [OWN, ...OTHERS, NARROW].length;
 /** A recorded stage of these scenes stands still: whatever moves there moves without end. One place of each is watched so long. */
 const STILL = ['stages', 'stages-list', 'carried', 'carried-list', 'cruise', 'dispatch', 'starting', 'light'], WATCH = 10000;
+const names = namesOf(only, true).map(([name]) => name), onThePc = only?.filter((one) => one in PC_ONLY).map((one) => `${one} is not in the tablet: ${PC_ONLY[one][1]}`) ?? [];
+for (const line of onThePc) console.log(line);
+if (!names.length) {
+  console.log('FAIL no place of these is drawn here\n0 passed, 1 failed');
+  process.exit(1);
+}
 const planted = closing({ only, asked: args.includes('--planted'), script: 'src/web/scripts/tabletFinger.mjs' });
 
 /** What a run reads by its names. `unread` is what is written for a screen reader alone. */
@@ -44,8 +50,10 @@ function controls() {
     if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('[inert]') || (layer && !layer.contains(el) && layer.matches('[aria-modal="true"]'))) continue;
     let { width, height } = el.getBoundingClientRect();
     if (width <= 1 || height <= 1) continue;
+    // What a style puts over a button is on the one element its content stands in (tablet/buttons.mjs).
+    const bears = el.localName === 'button' && el.firstElementChild?.localName === 'wl-in' ? el.firstElementChild : el;
     for (const which of ['::before', '::after']) {
-      const s = getComputedStyle(el, which);
+      const s = getComputedStyle(bears, which);
       if (s.content === 'none' || s.position !== 'absolute' || s.pointerEvents === 'none') continue;
       width = Math.max(width, parseFloat(s.width) || 0);
       height = Math.max(height, parseFloat(s.height) || 0);
@@ -117,7 +125,7 @@ const endless = `document.getAnimations().filter((a) => a.effect.getComputedTimi
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
 const tablet = `${program.url}tablet/`;
-let passed = 0, failed = 0, count = 0, crowds = 0, looks = 0;
+let passed = 0, failed = 0, count = 0, crowds = 0, looks = 0, watches = 0;
 const say = (ok, name, problems = []) => {
   if (ok) passed++; else failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
@@ -190,7 +198,7 @@ const unending = async (ms = 0) => {
 try {
   await page.size(...OWN, false);
   const { places, wrongs = [], again: reopen = async () => {}, one } = await linePlaces(page, program, { only, tablet: true }), hovered = new Set();
-  const names = namesOf(only, true).map(([name]) => name), watched = new Set(STILL.map((scene) => names.find((name) => name.split('/')[0] === scene)).filter(Boolean));
+  const watched = new Set(STILL.map((scene) => names.find((name) => name.split('/')[0] === scene)).filter(Boolean));
   const resized = async (size) => {
     await page.size(...size, false);
     await settled(page, ...size);
@@ -203,6 +211,7 @@ try {
     try {
       await open(reach);
       problems.push(...await unending(watch ? WATCH : 0));
+      if (watch) watches++;
       const sizes = await page.evaluate(`(${controls})()`);
       controlsThere = sizes.count;
       problems.push(...sizes.small);
@@ -222,7 +231,9 @@ try {
       problems.push(...await unending());
       problems.push(...await hover(kinds, () => open(reach), name.startsWith('live/')), ...wrongs.splice(0));
     } catch (e) {
-      problems.push(e.message, ...wrongs.splice(0));
+      // First, so that a long list does not cut it off.
+      problems.unshift(e.message);
+      problems.push(...wrongs.splice(0));
       await page.size(...OWN, false);
     }
     return { controlsThere, problems: [...new Set(problems)] };
@@ -235,18 +246,19 @@ try {
   say(looks === names.length * LOOKS, `${names.length} places, ${looks} looks: each at ${LOOKS} sizes`);
   console.log(`${count} controls, ${hovered.size} kinds of them with the mouse held over, ${crowds} times stops closer than a finger is wide`);
   for (const [kind, how] of told) console.log(`  ${kind}: ${how}`);
-  if (!only) say(watched.size === STILL.length, `one place of each of ${STILL.length} scenes that stand still was watched`, STILL.filter((scene) => ![...watched].some((name) => name.split('/')[0] === scene)));
+  if (!only || watched.size) say(watches === (only ? watched.size : STILL.length), `${watches} scenes that stand still, one place of each watched`, only ? [] : STILL.filter((scene) => ![...watched].some((name) => name.split('/')[0] === scene)));
   if (!only) say(crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
   const reach = one('before/ready'), all = async () => [
     ...await unending(), ...(await page.evaluate(`(${controls})()`)).small,
     ...await measured(page, 600, HERE.main), ...await page.evaluate(`(${lost})(${scriptText(HERE)})`), ...await hover(new Set(), async () => {}),
   ];
   if (planted.runs) {
-    const fresh = () => open(reach), known = new Set();
-    await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless'], fresh, all, say);
-    await tryPlanted(page, ['late'], fresh, () => unending(WATCH), say);
-    await tryPlanted(page, ['restless'], fresh, () => settled(page, ...OWN).then(() => [], (e) => [e.message]), say);
-    await tryPlanted(page, ['sized', 'narrowed'], fresh, async () => (await lookAt('planted', async () => {}, known, false)).problems, say);
+    const fresh = () => open(reach), known = new Set(), looked = async (watch) => (await lookAt('planted', async () => {}, known, watch)).problems;
+    await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless', 'reach', 'untouched'], fresh, all, say);
+    await tryPlanted(page, ['late'], fresh, () => looked(true), say);
+    // The first word alone: it comes before the small press the plant has as well.
+    await tryPlanted(page, ['restless'], fresh, async () => (await looked(false)).slice(0, 1), say);
+    await tryPlanted(page, ['sized', 'narrowed'], fresh, () => looked(false), say);
   }
   // From here on the program answers by itself.
   await page.send('Fetch.disable');

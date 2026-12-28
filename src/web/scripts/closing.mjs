@@ -11,7 +11,7 @@ const git = (args) => spawnSync('git', args, { cwd: fileURLToPath(ROOT), encodin
 /** A script and every other one beside it that it reads, through others too. */
 export function partsOf(script, read = (file) => readFileSync(new URL(file, ROOT), 'utf8')) {
   const all = new Set([script]);
-  for (const one of all) for (const [, to] of read(one).matchAll(/\bfrom '(\.\/[^']+\.mjs)'/g)) all.add(posix.join(posix.dirname(one), to));
+  for (const one of all) for (const [, to] of read(one).matchAll(/\b(?:from|import)\s*\(?\s*['"](\.\/[^'"]+\.mjs)['"]/g)) all.add(posix.join(posix.dirname(one), to));
   return [...all];
 }
 
