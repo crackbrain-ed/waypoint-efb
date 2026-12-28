@@ -142,6 +142,12 @@ The one sentence that says what is happening or asked. Use one per stage, under 
 
 States: plain, working, your turn, caution, failed. Where: Fly.
 
+### StepNote
+
+What a step of the flight is at, in two lines, with its presses. Use it for every step that needs a word: first what happened or what to do, then why and what comes next. One filled button at most. The ways out are links, on with it, without it, stop. A place that was looked at is a row under it. Not for a fact that asks nothing; that is a Sentence.
+
+States: waits, tries again, your turn, failed, skipped, with rows, its words and its presses apart. Where: Fly.
+
 ### Value
 
 A small figure with its label and unit. Use it for a figure the pilot reads at a glance. Not for one already shown elsewhere on the page. An arrow beside the wind shows where it blows to. For ATC it holds the station, its frequency and the next one, each with the sign of its kind.

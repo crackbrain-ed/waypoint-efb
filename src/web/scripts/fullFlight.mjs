@@ -214,5 +214,5 @@ try {
     if (log && existsSync(log)) writeFileSync(join(shots, 'program.log'), readFileSync(log));
   }
   await own?.stop();
-  gone(folder);
+  await gone(folder);
 }

@@ -49,6 +49,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.now",
+    "label": "Leave VATSIM",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay online",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "atc.here",
    "label": "Contact on",
@@ -129,21 +148,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "coffee",
-    "label": "Leave VATSIM",
-    "press": "away.now",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay online",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -1257,6 +1262,19 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay online",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -1338,14 +1356,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Stay online",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -2442,6 +2453,19 @@
    "words": "You are away. wayPoint watches the flight and calls you.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -2514,15 +2538,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -3596,6 +3612,19 @@
    "words": "Top of descent in 2 min. Come back.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -3668,15 +3697,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -4793,6 +4814,19 @@
    "words": "Looking who is online here.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -4874,14 +4908,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -6031,6 +6058,31 @@
    "words": "XAMPLE1 is online, flown by someone else.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "Look again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "quiet": {
+    "press": "away.connect",
+    "label": "Connect anyway",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -6103,28 +6155,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Look again",
-    "press": "away.back",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "icon": "headset",
-    "label": "Connect anyway",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -7236,6 +7267,25 @@
    "second": "Connect now ends that and connects XAMPLE1.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.connect",
+    "label": "Connect now",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -7308,21 +7358,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "headset",
-    "label": "Connect now",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -8435,6 +8471,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.connect",
+    "label": "Connect now",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "atc.here",
    "label": "Contact on",
@@ -8506,21 +8561,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "headset",
-    "label": "Connect now",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -9630,6 +9671,25 @@
    "second": "Look at vPilot's controller list before you connect.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.connect",
+    "label": "Connect now",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -9702,21 +9762,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "headset",
-    "label": "Connect now",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -10833,6 +10879,19 @@
    "words": "Connecting as XAMPLE1.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -10914,14 +10973,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -12073,6 +12125,26 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     },
+     {
+      "press": "dis.values",
+      "label": "Values to copy",
+      "icon": "copy",
+      "disabled": false,
+      "opens": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -12145,21 +12217,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.values",
-    "label": "Values to copy",
-    "icon": "copy"
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -13275,6 +13333,13 @@
    "icon": "headset",
    "words": "Looking for your flight plan.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.togo",
@@ -14505,6 +14570,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.keep",
+    "label": "Keep this plan",
+    "icon": "check",
+    "disabled": false
+   },
+   "quiet": {
+    "press": "away.file",
+    "label": "File it again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -14586,22 +14670,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "check",
-    "label": "Keep this plan",
-    "press": "away.keep",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "icon": "refresh",
-    "label": "File it again",
-    "press": "away.file",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -15749,6 +15818,31 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.file",
+    "label": "File it again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "quiet": {
+    "press": "dis.filingOpen",
+    "label": "File it myself",
+    "icon": "external",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.end",
+      "label": "Carry on without it",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -15830,28 +15924,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "File it again",
-    "press": "away.file",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "icon": "external",
-    "label": "File it myself",
-    "press": "dis.filingOpen",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Carry on without it",
-    "press": "away.end",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -17007,6 +17080,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "dis.filingOpen",
+    "label": "Look at the form",
+    "icon": "external",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.end",
+      "label": "Carry on without it",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -17088,21 +17180,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "external",
-    "label": "Look at the form",
-    "press": "dis.filingOpen",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Carry on without it",
-    "press": "away.end",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -18256,6 +18334,13 @@
    "words": "Back on VATSIM, plan attached. Check your squawk.",
    "second": "wayPoint filed your flight plan again.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.togo",
@@ -19502,14 +19587,19 @@
      "tag": "Your turn",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "link",
-      "label": "Clear",
-      "press": "atc.clear",
-      "disabled": false
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "atc.clear",
+        "label": "Clear",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    },
    {
     "key": "stage",
@@ -19520,14 +19610,19 @@
      "second": "wayPoint keeps looking.",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "link",
-      "label": "Carry on without it",
-      "press": "away.end",
-      "disabled": false
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "away.end",
+        "label": "Carry on without it",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    }
   ],
   "lead": {
@@ -20714,6 +20809,19 @@
    "second": "How far top of descent and next ATC are is not known. The aircraft is more than 50 NM from the planned route. The network's data can't be read.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.tod",
    "label": "Top of descent",
@@ -20775,15 +20883,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -21757,22 +21857,26 @@
      "tag": "Your turn",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "filled",
-      "icon": "external",
-      "label": "File it myself",
+    "note": {
+     "filled": {
       "press": "dis.filingOpen",
+      "label": "File it myself",
+      "icon": "external",
       "disabled": false
      },
-     {
-      "kind": "link",
-      "icon": "skipped",
-      "label": "Skip filing",
-      "press": "dis.skip",
-      "disabled": false
+     "outs": {
+      "on": [],
+      "without": [
+       {
+        "press": "dis.skip",
+        "label": "Skip filing",
+        "icon": "skipped",
+        "disabled": false
+       }
+      ],
+      "stop": []
      }
-    ]
+    }
    },
    {
     "key": "stage",
@@ -21782,28 +21886,31 @@
      "words": "XAMPLE1 is online, flown by someone else.",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "quiet",
-      "icon": "refresh",
-      "label": "Look again",
-      "press": "away.back",
-      "disabled": false
-     },
-     {
-      "kind": "quiet",
-      "icon": "headset",
-      "label": "Connect anyway",
+    "note": {
+     "quiet": {
       "press": "away.connect",
+      "label": "Connect anyway",
+      "icon": "headset",
       "disabled": false
      },
-     {
-      "kind": "link",
-      "label": "Stay away",
-      "press": "away.cancel",
-      "disabled": false
+     "outs": {
+      "on": [
+       {
+        "press": "away.back",
+        "label": "Look again",
+        "icon": "refresh",
+        "disabled": false
+       },
+       {
+        "press": "away.cancel",
+        "label": "Stay away",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    }
   ],
   "lead": {
@@ -22956,6 +23063,19 @@
    "words": "Off VATSIM since 10:21Z. You chose to stay off.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.back",
+    "label": "Reconnect",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -23037,15 +23157,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "refresh",
-    "label": "Reconnect",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -24154,6 +24266,19 @@
    "second": "You chose to stay off.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.back",
+    "label": "Reconnect",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -24235,15 +24360,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "refresh",
-    "label": "Reconnect",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -25347,6 +25464,25 @@
    "second": "wayPoint does not count that as this flight. Reconnect asks before it ends that connection.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "net.reconnect",
+    "label": "Reconnect",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay off",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -25428,21 +25564,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Reconnect",
-    "press": "net.reconnect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay off",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -26554,6 +26676,13 @@
    "icon": "stage-descent",
    "words": "1,700 ft above the planned descent.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.run",
@@ -27746,6 +27875,19 @@
    "words": "wayPoint isn't answering. The values were read at 10:24Z.",
    "work": false
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": true
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.level",
    "label": "Level",
@@ -27790,15 +27932,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": true
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,

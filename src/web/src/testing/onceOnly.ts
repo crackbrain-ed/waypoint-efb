@@ -7,7 +7,7 @@ export interface Seen {
   /** Every sentence with its second one. */
   said: (string | null | undefined)[];
   steps: { name: string; words?: string }[];
-  /** All that can be pressed for it, also behind "Other ways". */
+  /** All that can be pressed for it. */
   presses: StageButton[];
   /** How many of them are drawn filled. */
   filled: number;

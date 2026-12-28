@@ -4,7 +4,7 @@ import { asksAgain } from '../askPlace.ts';
 import { askWorks, withoutPress } from '../dispatchRun.ts';
 import { ASK } from '../oldNames.ts';
 import { clock } from '../startFields.ts';
-import type { PlanAsk, Snapshot } from '../state.ts';
+import type { PlanAsk, Snapshot, StepState } from '../state.ts';
 import { toolOfAsk, withRole, type Role } from '../tools.ts';
 import { isAirline, isOnline } from '../viewModel.ts';
 import { formatTime, shortDate } from '../wire/format.ts';
@@ -15,6 +15,7 @@ import type { ActivityMap } from './activity.ts';
 import type { StageButton } from './buttons.ts';
 import type { StopId } from './linePlace.ts';
 import { missingNames, restLabel, withoutLabel } from './starting.ts';
+import { inOrder, noteOuts } from './stepNote.ts';
 
 /** `again`: it can't be taken back, so a phone asks once more. */
 export interface AskPress extends StageButton { again?: true }
@@ -22,8 +23,7 @@ export interface AskPress extends StageButton { again?: true }
 export interface Copy { name: string; shown: string; copied: string | null }
 /** How a step stands. `next`: nothing goes on there yet. */
 export type Look = 'work' | 'turn' | 'failed' | 'stopped' | 'next';
-/** `beside`: the one of the ways that stands beside the filled button and not in the menu. */
-export interface AskPresses { filled?: AskPress | null; beside?: AskPress | null; ways: (AskPress | false | null | undefined)[]; copies?: Copy[] }
+export interface AskPresses { filled?: AskPress | null; ways: (AskPress | false | null | undefined)[]; copies?: Copy[] }
 export interface AskCase { s: Snapshot; ask: PlanAsk; flight: string; lost: boolean; works: boolean }
 export interface AskRow {
   /** Its stop; null for one that is asked after the landing. */
@@ -78,14 +78,13 @@ const makePlan = (c: AskCase): AskPresses => {
   // Where the sentence asks for the plan that is there, it is the main button; else it stands with the other ways.
   const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bpress Use this plan\b/i.test(ask.line);
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
-    // Beside another button it has no icon: on a phone the names of both need the room.
-    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", told || (airline && (ask.open || ask.canRetry)) ? null : 'check');
+    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
   const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
-    filled, beside: told ? read : none ?? (airline && !again && read !== filled ? read : null), copies: airline ? bookingCopies(s, ask) : [],
+    filled, copies: airline ? bookingCopies(s, ask) : [],
     ways: [
       none, ...[use, open, retry, again ? readPress(c) : read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
@@ -127,6 +126,33 @@ function connectSays({ s, ask }: AskCase) {
   return { text: say(callsign && type ? 'Paste the callsign and the type in {client}, then press Connect.' : callsign ? 'Paste the callsign in {client}, then press Connect.' : type ? 'Paste the type in {client} with your callsign, then press Connect.' : 'Press Connect in {client}.') };
 }
 
+/** It ends wayPoint's filing of this flight, and nothing brings that back: where wayPoint would still go on by itself it asks once more. */
+export const endsFiling = (p: AskPress): AskPress => (p.press === 'dis.filingOpen' && p.label === MYSELF ? { ...p, again: true } : p);
+
+/** The same press: it does the same, or it has the same words. */
+const same = (a: AskPress, b: AskPress): boolean => a.press === b.press && (a.label === b.label || JSON.stringify(a.args) === JSON.stringify(b.args));
+/** What the core takes at this moment of the ways out of a step. */
+const takes = ({ s, ask }: AskCase) => (p: AskPress): boolean => {
+  switch (p.press) {
+    case 'dis.retry': case 'dis.connectAgain': return !!ask.canRetry;
+    case 'dis.notBooked': return !!ask.openPress?.mayEnd;
+    case 'dis.connectAnyway': return ask.anyway === true;
+    case 'dis.done': return !!ask.canDone || unseen(ask);
+    case 'dis.read': return live.planReadAt(s) !== 'checking';
+    case 'dis.filingRead': return !unseen(ask) && !live.active(s) && !!live.filing(s) && !live.filing(s)!.reading;
+    // Filed already, or perhaps: nothing opens a page to file it once more.
+    case 'dis.filingOpen': return !!live.filing(s)?.canOpen && !ask.mayBeFiled;
+    default: return true;
+  }
+};
+/** The ways on from an ask: those of its step by the core's table, in its order, then what only the ask itself knows. Where both have a press it has the ask's words. */
+export function waysOut(c: AskCase, st: StepState | null, main: AskPress | null, own: AskPress[]): AskPress[] {
+  const { filled, outs } = st ? noteOuts(st, { flight: c.flight, lost: c.lost, scenario: scenario(c.s), press: c.ask.openPress?.at ?? null, takes: takes(c) }) : { filled: null, outs: inOrder<AskPress>([]) };
+  const table = [filled, ...outs.on, ...outs.without, ...outs.stop].filter((p) => p !== null).map((p) => own.find((o) => same(o, p)) ?? { ...p, ...((p.press === 'dis.skip' || p.press === 'dis.done') && asksAgain({ type: p.press === 'dis.skip' ? 'skip' : 'done', ask: c.ask.id }) && { again: true as const }) });
+  const all = [...table, ...own], { on, without, stop } = inOrder(all.filter((p, i) => !(main && same(main, p)) && all.findIndex((x) => same(x, p)) === i));
+  return [...on, ...without, ...stop];
+}
+
 /** One that has only the pilot's word, and the asks to start a program. */
 const own = (c: AskCase, leave?: string): AskPresses => {
   const { s, ask } = c, says = ask.canDone || unseen(ask) ? done(c) : null, rest = ask.inRest && live.starting(s)?.canRest ? press(c, 'dis.startRest', 'Start the rest', 'refresh') : null;
@@ -165,7 +191,7 @@ export const askRows: Record<PlanAsk['id'], AskRow> = {
   disconnect: { stop: null, act: 'act.disconnect', icon: 'headset', presses: (c) => (c.ask.countdown ? connect(c) : own(c)) },
 };
 /** The page's own ask, while no sim runs. The core knows nothing of it, so only the page puts it away. */
-export const simAskRow = { stop: 'start', icon: 'power', second: 'wayPoint keeps listening for it.', later: 'Not this time' } as const;
+export const simAskRow = { stop: 'start', second: 'wayPoint keeps listening for it.', later: 'Not this time' } as const;
 
 /** An ask at the airline until it is booked, then of the plan. */
 export const rowOf = (s: Snapshot, ask: PlanAsk): AskRow =>
@@ -209,9 +235,9 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   const { ask, s } = c, own = row.says?.(c);
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
-  const line = unpressed(ask.line, label);
+  const line = unpressed(ask.line, label).replace(/^wayPoint needs you: (.)/, (_, c: string) => c.toUpperCase());
   if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
-  if (ask.amber) return { text: `Parking brake released. ${line}` };
+  if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (ask.window || ask.activity || ask.said) return { text: line };
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };

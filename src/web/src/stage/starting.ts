@@ -12,6 +12,7 @@ import { readText } from './old.ts';
 import { row, type StageList, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import type { SmallStep, StageStep } from './step.ts';
+import { kinds, twoLines } from './stepNote.ts';
 import type { Page, StageValue } from './values.ts';
 
 export type AppLook = 'notRunning' | 'running' | 'failed' | 'unknown';
@@ -159,18 +160,15 @@ const small = (s: Snapshot, run: Starting, lost: boolean): SmallStep[] =>
     ...(a.step === 'failed' && { words: begins(a.said.replace(/^Didn't start(: )?/, '')) || undefined }),
   })).map(({ words, ...x }) => (words ? { ...x, words: `${words}.` } : x));
 const activity = (state: Activity['state']): Activity => ({ state, steps: [], moves: state === 'work' ? { dots: 'Start' } : 'nothing' });
-const TURN = 'Your turn';
-/** The way on without the app stands beside the button. */
-const apart = (step: StageStep): Pick<StageStep, 'ways' | 'link'> => { const link = step.ways.find((w) => w.press === 'dis.skip'); return { ways: step.ways.filter((w) => w !== link), ...(link && { link }) }; };
 
 /** The ask for what is missing: the sentence names it, the core's line says why, and what will not happen without it stands before the press. */
 export function ofRest(s: Snapshot, ask: PlanAsk, step: StageStep, lost: boolean): StageStep {
   const run = live.starting(s);
   if (!run || run.missing.length === 0) return step;
-  const all = missingIn(run), failed = run.sim === 'notReady' || run.sim === 'closed' || all.some((t) => t.state === 'didntStart'), alone = all.length === 1 ? all[0] : null;
+  const all = missingIn(run), failed = run.sim === 'notReady' || run.sim === 'closed' || all.some((t) => t.state === 'didntStart');
   const second = [whyOf(run, ask.line), loses(all)].filter(Boolean).join(' ');
-  const sentence: StageSentence = { tone: failed ? 'failed' : 'turn', icon: failed ? 'failed' : 'hand', text: lacks(run), ...(second && { second }), ...(alone && { app: alone.id }), ...(!failed && { tag: TURN }) };
-  return { ...step, ...apart(step), look: failed ? 'failed' : 'turn', sentence, activity: activity(failed ? 'failed' : 'turn'), steps: small(s, run, lost) };
+  const sentence: StageSentence = { ...kinds[failed ? 'failed' : 'needs'], text: lacks(run), ...(second && { second }) };
+  return { ...step, look: failed ? 'failed' : 'turn', sentence, activity: activity(failed ? 'failed' : 'turn'), steps: small(s, run, lost) };
 }
 
 /** One app alone, which the pilot brought forward: its ask says as well what will not happen without it. */
@@ -193,7 +191,7 @@ export function ofRun(s: Snapshot, page: Page, flight: string, asked: boolean, a
   if (run.held) {
     if (!run.skipped) return null;
     const says = runSays(run, live.start(s)?.scenario)!;
-    return step('turn', { tone: 'turn', icon: 'hand', text: says.line, tag: TURN }, { filled: { press: 'dis.startAnyway', label: 'Start the apps anyway', icon: 'power', args: { flight }, disabled: page.lost }, ...(moving && { aside: true as const }) });
+    return step('turn', { ...kinds.needs, ...twoLines(says.line) }, { filled: { press: 'dis.startAnyway', label: 'Start the apps anyway', icon: 'power', args: { flight }, disabled: page.lost }, ...(moving && { aside: true as const }) });
   }
   if (moving) return null;
   const failed = failedSoFar(run), next = run.next ?? 'the next app';

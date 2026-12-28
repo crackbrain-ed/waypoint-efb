@@ -2,6 +2,7 @@
 import type { PlanAsk, Snapshot } from '../state.ts';
 import { LONG, type Modes } from './footViews.ts';
 import { load } from './snapshots.ts';
+import { toldFor } from './steps.ts';
 
 type Name = Parameters<typeof load>[0];
 /** So many seconds after the step at work began. */
@@ -15,6 +16,9 @@ function after(name: Name, seconds: number, change: (s: Snapshot, ask: PlanAsk) 
 const rests = (name: Name, at: string, line: string, more: Partial<PlanAsk> = {}): Snapshot => after(name, 20, (s, ask) => {
   Object.assign(ask, { window: 'stopped', line, activity: { at, since: s.now }, ...more });
   if (!('open' in more)) delete ask.open;
+  // After a press without an answer the core only looks.
+  const held = ['robotCheck', 'signedOut', 'limited'].includes(at);
+  toldFor(s, ask, more.openPress && !held ? (at === 'cantTell' && more.openPress.mayEnd ? 'nothingThere' : 'pressUnknown') : at);
 });
 /** The booking after a press without an answer: what the core says of the press, and with which button it looks. */
 const NONE_COMES = 'Press No booking there only if none comes.', LOOK = { open: 'Look at vAMSYS', canRetry: false };
@@ -38,7 +42,7 @@ export const dispatchViews = {
   book: () => [after('vamsys-window-working', 1), false], plan: () => [after('plan-window-working', 4), false], wait: () => [after('plan-window-pressed', 13), false],
   fill: () => [after('vatsim-file-working', 6), false], file: () => [human(), false], sent: () => [after('vatsim-file-pressed', 12), false], conn: () => [after('vatsim-connect-sent', 3), false],
   // Someone else flies with the callsign.
-  taken: () => [after('vatsim-connect', 0, (_, ask) => { Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', anyway: true, line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.' }); }), false],
+  taken: () => [after('vatsim-connect', 0, (s, ask) => { Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', anyway: true, line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.' }); toldFor(s, ask, 'callsignTaken'); }), false],
   // Without a window of wayPoint the page is in the pilot's browser.
   inBrowser: () => [rests('plan-window-working', 'inBrowser', "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it.", { title: 'Generate the plan', window: undefined }), false],
   // The pilot said that it is made, and it is not there: without the browser runtime, after a press of wayPoint's, and in the pilot's own browser.
@@ -55,7 +59,7 @@ export const dispatchViews = {
   bookedNone: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.', { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Book it for me' }), false],
   changed: () => [rests('plan-window-working', 'changed', 'This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.', { open: 'Fill in SimBrief' }), false],
   notPressed: () => [rests('vamsys-window-working', 'notPressed', 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.', { canRetry: true }), false],
-  alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); }), false],
+  alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); toldFor(s, ask); }), false],
   // After an unclear answer wayPoint only looks: it never presses again, and a look that finds no booking does not say that there is none.
   // Once a look has ended the pilot may say that no booking is there. Without "Book for me" the button is the airline's page.
   unsure: () => [open("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", { mayEnd: false }), false],

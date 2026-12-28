@@ -323,7 +323,7 @@ const tablet = await standIn(TABLET, '/tablet', 1392, 866), panel = await standI
   await program?.stop();
   stranger?.close();
   server?.close();
-  if (made) gone(made);
+  if (made) await gone(made);
 }
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
