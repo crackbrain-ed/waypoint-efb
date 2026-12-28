@@ -95,7 +95,7 @@
   "Month",
   "Other types",
   "A chart starts with two flights whose block time can be told.",
-  "{} in your logbook {} no block time that can be told.",
+  "wayPoint doesn't know the block time of {} in your logbook.",
   "Block hours per month, off blocks to on blocks, split by aircraft type.",
   "Firsts, runs and round numbers, from your own logbook.{}",
   "Until {}",

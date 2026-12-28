@@ -85,7 +85,7 @@ test('as usual: only a value that is told and has a usual is said to be inside i
     return said({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted } } })[2];
   };
   assert.deepEqual([[7, 7], [5, 5], [1, 1], [0, 0], [7, 5], [3, 1], [3, 0]].map(of), [
-    'All 7 values inside your usual.', 'All 5 values that can be told are inside your usual.', 'The one value that can be told is inside your usual.', 'None of its values can be told.',
+    'All 7 values inside your usual.', 'All 5 values that can be told are inside your usual.', 'The one value that can be told is inside your usual.', "wayPoint doesn't know any of its values.",
     'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with a usual.']);
 });
 
@@ -104,7 +104,7 @@ test('the line under the figure and the rows never contradict: a value under its
   for (let n = 0; n < 3000; n++) {
     const { say, strip } = book((m) => { const usual = { ...m.usual!, ...(m.id === 'centreline' && { from: 10 }) }, low = m.id === 'centreline' ? 0 : usual.from; return { value: chance() < 0.3 ? null : low + chance() * (usual.to - low), usual: chance() < 0.3 ? null : usual }; });
     const { rows } = strip!, starts = (words: string) => rows.filter((r) => r.said.startsWith(words)).length, inside = starts('Inside your usual'), closer = starts('Closer than usual'), told = rows.filter((r) => r.value !== null).length;
-    const number = /^None|^Of the values that can be \w+ none/.test(say!) ? 0 : say!.startsWith('The one') ? 1 : Number(/\d/.exec(say!)![0]);
+    const number = /^None|^wayPoint doesn't know any|^Of the values that can be \w+ none/.test(say!) ? 0 : say!.startsWith('The one') ? 1 : Number(/\d/.exec(say!)![0]);
     assert.equal(number, inside, say!);
     assert.equal(/closer than usual/.test(say!), closer === 1, say!);
     if (/can be told (are|is|none)/.test(say!)) assert.equal(told, inside + closer, say!);

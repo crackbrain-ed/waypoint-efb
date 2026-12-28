@@ -191,7 +191,7 @@ export function monthsOf(view: Insights) {
       }),
     } : null,
     empty: 'A chart starts with two flights whose block time can be told.',
-    note: without ? `${plural(without, 'flight')} in your logbook ${without === 1 ? 'has' : 'have'} no block time that can be told.` : null,
+    note: without ? `wayPoint doesn't know the block time of ${plural(without, 'flight')} in your logbook.` : null,
     how: { title: words.months, measure: measuredBy(view, 'Block hours per month, off blocks to on blocks, split by aircraft type.') },
   };
 }

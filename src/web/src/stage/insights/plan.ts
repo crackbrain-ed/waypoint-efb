@@ -54,7 +54,7 @@ export function planDrawn(page: PlanPage, view: Insights, all = false): PlanDraw
     tens: first10 === null || last10.value === null ? null : { label: planWords.tens, figure: `${first10} and ${last10.value}`, unit: 'min', under: 'off the planned air time, the middle of each' },
     spread: {
       label: `${title}, in minutes.`, words: { plan: 'plan', unit: 'min' }, head: ['Measure', 'Last flight', 'Middle', 'Every flight'], none: 'not known',
-      signs: { last: day, each: 'each flight', middle: 'the middle' }, empty: "None of it can be told against the plan.",
+      signs: { last: day, each: 'each flight', middle: 'the middle' }, empty: "wayPoint doesn't know how any of it compares with the plan.",
       rows: ROWS.map(([id, name, say]) => ({ id, name, flights: flights.map((f) => minutes(f[id], say)), middle: minutes(page[id].value, say) })),
     },
   };

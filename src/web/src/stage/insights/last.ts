@@ -50,7 +50,7 @@ function landingLead(row: LogRow, view: Pick<Around, 'band'>): Lead {
 /** Nothing stood out. Only a value that is told and has a usual can be inside it: a flight may lack the one, or the other. One under its usual is counted apart. */
 function insideSay({ counted, measures: all }: UsualOfFlight): string {
   const told = all.filter((m) => m.value !== null).length;
-  if (!told) return 'None of its values can be told.';
+  if (!told) return "wayPoint doesn't know any of its values.";
   if (!counted) return 'None of its values can be compared with a usual.';
   const which = counted === told ? 'told' : 'compared', under = all.flatMap((m) => underUsual(m) ?? []), inside = counted - under.length;
   const apart = under.map((u) => `${u.name} is ${u.word}`).join(', ');

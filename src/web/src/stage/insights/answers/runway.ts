@@ -12,7 +12,7 @@ export const runway: QuestionWords<'runway'> = {
       ...(point.value === null ? [] : [`${formatNumber(Math.abs(point.value))} ft ${point.value < 0 ? 'before' : 'past'} the threshold`]),
       ...(centreline.value === null ? [] : [`${feetOff(centreline.value)} off the centreline`]),
     ];
-    if (!places.length) return 'Too few of your last landings can be told.';
+    if (!places.length) return "wayPoint doesn't know enough of your last landings.";
     const said = `${capital(`${about && !places[0].startsWith('under') ? 'about ' : ''}${places.join(', ')}`)}${day ? ` ${day}` : ''}.`;
     return centreline.value === null && sceneryBeside ? `${said} ${BESIDE}` : said;
   },

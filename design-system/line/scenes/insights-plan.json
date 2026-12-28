@@ -57,7 +57,7 @@
       "each": "each flight",
       "middle": "the middle"
      },
-     "empty": "None of it can be told against the plan.",
+     "empty": "wayPoint doesn't know how any of it compares with the plan.",
      "rows": [
       {
        "id": "air",
@@ -555,7 +555,7 @@
       "each": "each flight",
       "middle": "the middle"
      },
-     "empty": "None of it can be told against the plan.",
+     "empty": "wayPoint doesn't know how any of it compares with the plan.",
      "rows": [
       {
        "id": "air",
@@ -659,7 +659,7 @@
       "each": "each flight",
       "middle": "the middle"
      },
-     "empty": "None of it can be told against the plan.",
+     "empty": "wayPoint doesn't know how any of it compares with the plan.",
      "rows": [
       {
        "id": "air",

@@ -70,6 +70,6 @@ export function wordFaults(text: string, names: readonly string[] = []): string[
   check(!GREETING.test(text) && (FILLER.test(words) || EMPTY.test(words)), 'filler');
   // At the end nothing says why.
   check(/\b(can['’]?t|can ?not) tell[.…]*$/i.test(words.trim()), "a bare can't tell");
-  check(/\b(can['’]?t|can ?not) be told\b/i.test(words), UNTOLD);
+  check(/\b((can|could)( ?not|n?['’]?t)|(none|nothing|no|too few|neither)\b[^.:;?!]*? can) be told\b/i.test(words), UNTOLD);
   return out;
 }
