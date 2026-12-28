@@ -248,12 +248,16 @@ test('a stop makes room for a neighbour only where that one stays on the line', 
 });
 
 test('the sign of the gate stands clear of the ring around the stop at work', () => {
-  for (const room of ROOMS) {
-    const { stops } = laid(STAGES.conn.model, room, hanging(STAGES.conn.steps)).all, gate = stops.find((s) => s.stop.id === 'gateOut'), work = stops.find((s) => s.stop.state === 'working')!;
+  let seen = 0;
+  const p = { words: WORDS, ...JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/dispatch.json', import.meta.url), 'utf8')).conn.line } as LinePicture;
+  for (const width of [320, 340, 360, 375, 390, 410, 430, 712, 1192]) {
+    const { stops } = laid(p, { width, height: 364, edge: width < 600 ? 18 : 28 }, { under: 'connect', height: 84, width: 180 }).all, gate = stops.find((s) => s.stop.id === 'gateOut'), work = stops.find((s) => s.stop.state === 'working')!;
     if (gate?.signX === undefined) continue;
     const ring = 24, sign: Box = { left: gate.signX, right: gate.signX + 18, top: gate.wordY - 14, bottom: gate.wordY + 4 };
-    assert.ok(!meet(sign, { left: work.x - ring, right: work.x + ring, top: work.y - ring, bottom: work.y + ring }), `${room.width}`);
+    assert.ok(!meet(sign, { left: work.x - ring, right: work.x + ring, top: work.y - ring, bottom: work.y + ring }), `${width}`);
+    seen++;
   }
+  assert.ok(seen > 0);
 });
 
 test('buttons that lie over each other are one crowd, also through one between them, and one alone is none', () => {
