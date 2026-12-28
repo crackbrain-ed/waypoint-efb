@@ -111,7 +111,7 @@ public sealed class SignInSignsTests : IDisposable
         using var host = new WebViewPageHost(_folder.Path, _ui.Post, new RecordingUrlOpener(), localOnly: true);
         var window = host.Open(new("Test", new Uri(pages.Origin, page), new PageRules([pages.Origin]), Eval), _ => { });
         var js = PageSigns.Robot + PageSigns.SignIn + "({ signIn: signIn(), robot: robot() })";
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         PageAnswer? answer;
         while ((answer = await window.AskAsync(JsonSerializer.Serialize(new { js }), false))?.Json is null
             || answer.Address.AbsolutePath != "/" + page)

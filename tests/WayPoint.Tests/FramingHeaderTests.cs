@@ -191,7 +191,7 @@ public sealed class FramingHeaderTests
         await client.ConnectAsync(at.Host, at.Port);
         var stream = client.GetStream();
         await stream.WriteAsync(Encoding.ASCII.GetBytes($"{method} {target} HTTP/1.1\r\nHost: {at.Authority}\r\n{more}\r\n"));
-        using var late = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var late = new CancellationTokenSource(Support.Hung);
         var text = new StringBuilder();
         var one = new byte[1];
         while (!text.ToString().EndsWith("\r\n\r\n") && await stream.ReadAsync(one, late.Token) == 1) text.Append((char)one[0]);

@@ -448,7 +448,7 @@ public sealed class AirlineListStepsTests
         await host.Setup("airline", new { value = "airline.example" });
         await host.Setup("airline/window", new { on = true });
         await host.Post("/api/airline/read", new { again = false });
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while ((await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString() != "ready")
         {
             Assert.True(DateTime.UtcNow < until, "not read");

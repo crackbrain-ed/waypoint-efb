@@ -20,15 +20,16 @@ export const NEEDS_DESKTOP = {
 
 /** Classes that GitHub's runner is too slow for, each with its reason. They are left out there only: by hand they run. */
 export const TOO_SLOW_ON_GITHUB = {
-  'WayPoint.Tests.ReportKeptTests': "Each of its restarts writes the flight store's file, and on the disk there that takes longer than a job may.",
   'WayPoint.Tests.LockHostTests+OnTheLiveChannel': 'The program closes a channel that answers too late, and there the test does.',
 };
 
 /** What takes longest, the longest on GitHub first: the parts share it out before the rest. A new one is not missed, only its part takes longer. */
-export const LONG_NET = ['Plugins.PluginOffFlightTests', 'PlanSessionTests', 'PegasusTakenBackHostTests', 'SessionRestartTests', 'PegasusHandlingHostTests', 'BookingRestartTests',
-  'Plugins.ExampleWithoutTests', 'BackupHostTests', 'PegasusOnePressHostTests', 'PinnedHandledTests', 'PinnedFlightTests', 'PegasusPagesHostTests', 'Plugins.SwitchedOffTests', 'Plugins.PluginFlightTests',
-  'PilotNameTests', 'LogbookBookTests', 'VPilotHostTests', 'KeptPlansTests', 'Plugins.PluginSwitchHostTests', 'Plugins.OwnProfilesTests', 'Plugins.ExampleServicesTests', 'ToldAtLandingTests',
-  'Plugins.RoleMissingTests', 'PhoneHostTests', 'VamsysRunTests', 'PinnedAskPressesTests', 'Plugins.InventedFlightTests', 'GapsTests', 'ClosingFlightTests'].map((name) => `WayPoint.Tests.${name}`);
+export const LONG_NET = ['Plugins.PluginOffInFlightTests', 'Plugins.PluginOffBeforeTests', 'SessionRestartTests', 'BookingRestartTests', 'ReportKeptRestartTests', 'ReportKeptTests', 'ReportKeptLaterTests',
+  'Plugins.ExampleWithoutTests', 'BackupHostTests', 'PlanSessionAwayTests', 'PlanSessionUnaskedTests', 'PlanSessionTests', 'PegasusTakenBackLaterHostTests', 'PegasusTakenBackLastHostTests',
+  'PegasusTakenBackHostTests', 'PegasusOnePressRestartHostTests', 'Plugins.PluginFlightTests', 'PegasusHandlingHostTests', 'PilotNameTests', 'LogbookBookTests', 'VPilotHostTests', 'KeptPlansTests',
+  'Plugins.PluginSwitchHostTests', 'PinnedHandledTests', 'PinnedUnsentReportTests', 'PinnedFlightTests', 'PinnedFlightSimBriefTests', 'PinnedFlightOfflineTests', 'Plugins.OwnProfilesTests',
+  'Plugins.ExampleServicesTests', 'ToldAtLandingTests', 'Plugins.RoleMissingTests', 'PhoneHostTests', 'VamsysRunTests', 'PinnedAskPressesTests', 'Plugins.InventedFlightTests', 'GapsTests',
+  'ClosingFlightTests'].map((name) => `WayPoint.Tests.${name}`);
 export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrief/debriefScene', 'pages/fly/beforeCases', 'pages/onDevice', 'pages/logbook/FlightSet', 'pages/fly/beforeOnce', 'lineRules',
   'pages/logbook/steps', 'stage/behind', 'pages/debrief/debrief', 'pages/settings/Plugins'].map((name) => `src/${name}.test.ts`);
 

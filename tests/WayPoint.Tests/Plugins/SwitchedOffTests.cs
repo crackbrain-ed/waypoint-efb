@@ -7,6 +7,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.NetworkClient;
+using static WayPoint.Tests.Plugins.SwitchedOffTests;
 
 namespace WayPoint.Tests.Plugins;
 
@@ -17,11 +18,11 @@ namespace WayPoint.Tests.Plugins;
 /// </summary>
 public sealed class SwitchedOffTests
 {
-    private static readonly string[] All = ["msfs2024", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus"];
+    internal static readonly string[] All = ["msfs2024", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus"];
 
-    private static Task Tick(Host host, string? without = null) => host.Setup("tools", new { ticked = All.Where(t => t != without) });
+    internal static Task Tick(Host host, string? without = null) => host.Setup("tools", new { ticked = All.Where(t => t != without) });
 
-    private static void IsOpen(JsonElement ask) => Assert.Contains(ask.GetProperty("state").GetString(), new[] { "current", "open" });
+    internal static void IsOpen(JsonElement ask) => Assert.Contains(ask.GetProperty("state").GetString(), new[] { "current", "open" });
 
     [Fact]
     public async Task VPilot_switched_off_in_its_countdown_never_connects_and_the_ask_stays()
@@ -368,7 +369,11 @@ public sealed class SwitchedOffTests
         for (var s = 4; s < 40; s++) Assert.Null(handling.Step(ready, TimeSpan.FromSeconds(s)));
         Assert.Null(handling.Counting);
     }
+}
 
+/// <summary>Pegasus switched off in a flight, in its countdown and with a press on its way.</summary>
+public sealed class SwitchedOffPegasusTests
+{
     [Fact]
     public async Task Pegasus_switched_off_in_its_countdown_is_neither_pressed_nor_closed_and_the_ask_stays()
     {
@@ -413,7 +418,11 @@ public sealed class SwitchedOffTests
         Assert.Empty(run.Pressed);
         IsOpen(await run.Ask("completePegasus"));
     }
+}
 
+/// <summary>Pegasus switched off right before the press or before the flight, and a switch while the programs are being started.</summary>
+public sealed class SwitchedOffPegasusPressTests
+{
     /// <summary>The press is about to be made while the worker has not come to the change yet: what is saved is asked, and nothing is pressed.</summary>
     [Theory]
     [InlineData("tick")]
@@ -427,8 +436,8 @@ public sealed class SwitchedOffTests
         Assert.True(run.Window.PressBegan.Task.IsCompleted);
         using var busy = new ManualResetEventSlim();
         using var stands = new ManualResetEventSlim();
-        var held = run.Host.Command((_, _) => { stands.Set(); return busy.Wait(TimeSpan.FromSeconds(30)); });
-        Assert.True(stands.Wait(TimeSpan.FromSeconds(30)));
+        var held = run.Host.Command((_, _) => { stands.Set(); return busy.Wait(Support.Hung); });
+        Assert.True(stands.Wait(Support.Hung));
         try
         {
             var setup = run.Host.Setup;
@@ -436,7 +445,7 @@ public sealed class SwitchedOffTests
                 : await setup.TrackerAsync(false, setup.View().Version));
             if (what == "tick and back") Assert.Equal(SetupResult.Ok, await setup.ToolsAsync(All, setup.View().Version));
             run.Window.Gate.SetResult();
-            await run.Window.Made.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await run.Window.Made.Task.WaitAsync(Support.Hung);
             // The worker had not taken it back: the press itself asked.
             Assert.False(run.Window.PressCancelled.Task.IsCompleted);
             Assert.Equal([PressResult.NotPressed], run.Window.Results);
@@ -456,7 +465,7 @@ public sealed class SwitchedOffTests
     {
         await using var run = await HandledRun.Start();
         await Tick(run.Host, without: "pegasus");
-        await run.Fly(() => false);
+        await run.Fly(() => false, everySecond: true);
         await run.Run(20);
         Assert.Equal((0, 0), (run.Window.Looks, run.Window.Attempts.Count));
         Assert.DoesNotContain((await run.Flight()).GetProperty("asks").EnumerateArray(), a => a.GetProperty("id").GetString()!.EndsWith("Pegasus", StringComparison.Ordinal));

@@ -270,7 +270,7 @@ public sealed class TabletCardTests : IDisposable
             var (asked, open) = (new TaskCompletionSource(), new TaskCompletionSource<string?>());
             _picker.Answer = () => { asked.SetResult(); return open.Task; };
             var first = host.Post("/api/tablet/folder");
-            await asked.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await asked.Task.WaitAsync(Support.Hung);
             (status, refused) = await host.Post("/api/tablet/folder");
             Assert.Equal((HttpStatusCode.Conflict, "dialog-open"), (status, refused.Code()));
             open.SetResult(chosen);

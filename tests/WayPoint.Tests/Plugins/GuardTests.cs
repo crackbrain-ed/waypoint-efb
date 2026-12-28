@@ -122,11 +122,11 @@ public sealed class GuardTests
         var lane = new CallLane();
         var batch = new CallLane.Batch([() => called++], 0);
         lane.Give(batch);
-        Assert.True(lane.Done(30_000));
+        Assert.True(lane.Done((int)Support.Hung.TotalMilliseconds));
         Assert.False(lane.Ended);
         Assert.Equal((1, CallEnd.Ended), batch.Stop(TimeSpan.Zero));
         lane.Retire(batch);
-        Assert.True(SpinWait.SpinUntil(() => lane.Ended, 30_000), "its thread waits for good");
+        Assert.True(SpinWait.SpinUntil(() => lane.Ended, Support.Hung), "its thread waits for good");
         Assert.Equal(1, called);
     }
 
@@ -139,19 +139,19 @@ public sealed class GuardTests
         var lane = new CallLane();
         var batch = new CallLane.Batch([() => { inside.Set(); gate.Wait(); }, () => second = true], 0);
         lane.Give(batch);
-        Assert.True(inside.Wait(30_000));
+        Assert.True(inside.Wait(Support.Hung));
         Assert.Equal((0, CallEnd.StillRuns), batch.Stop(TimeSpan.Zero));
         lane.Retire(batch);
         Assert.False(lane.Ended);
         gate.Set();
-        Assert.True(SpinWait.SpinUntil(() => lane.Ended, 30_000));
+        Assert.True(SpinWait.SpinUntil(() => lane.Ended, Support.Hung));
 
         var never = new CallLane();
         var unbegun = new CallLane.Batch([() => second = true], 0);
         Assert.Equal((0, CallEnd.NeverBegan), unbegun.Stop(TimeSpan.Zero));
         never.Give(unbegun);
         never.Retire(unbegun);
-        Assert.True(SpinWait.SpinUntil(() => never.Ended, 30_000));
+        Assert.True(SpinWait.SpinUntil(() => never.Ended, Support.Hung));
         Assert.False(second);
     }
 
@@ -239,7 +239,7 @@ public sealed class GuardTests
         }
         Assert.Equal((1L, 1L, false), Counted(part));
         stalled.SetResult(Answer.CantTell<PlanFound>("There is no plan."));
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while ((await Latest(part)).CantTell != "There is no plan.") Assert.True(DateTime.UtcNow < until);
         Assert.Equal((2L, 1L, false), Counted(part));
         Assert.Single(log);

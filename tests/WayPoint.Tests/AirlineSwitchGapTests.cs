@@ -381,19 +381,20 @@ public sealed class AirlineSwitchGapTests
         await Looks(async () => await At() == "ready");
         // The first reading's events are at work; the switch takes the site from them, so they are due again.
         Assert.Equal(["events"], Open());
-        (bool Busy, List<string> Open)? gap = null;
+        (bool Turned, bool Busy, List<string> Open)? gap = null;
         var told = host.Lists.Changed;
         host.Lists.Changed = () =>
         {
             told();
             if (gap is not null || host.Lists.View.Airline.Switch is not { At: AirlineSwitchAt.NotConfirmed }) return;
             // The worker has its turn on this before the next reading is opened, as it may in the program.
-            host.Command((_, _) => true).Wait(TimeSpan.FromSeconds(30));
-            gap = (host.Lists.Busy, Open());
+            var turned = host.Command((_, _) => true).Wait(Support.Hung);
+            gap = (turned, host.Lists.Busy, Open());
         };
         await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
         await Looks(() => Task.FromResult(gap is not null));
-        Assert.Equal(("", true), (string.Join(',', gap!.Value.Open), gap.Value.Busy));
+        Assert.True(gap!.Value.Turned, "the worker had no turn before the next reading");
+        Assert.Equal(("", true), (string.Join(',', gap.Value.Open), gap.Value.Busy));
         Assert.Equal(["lists"], Open());
         // The reading is over: now the events are read, once.
         var before = pages.Windows.Count;

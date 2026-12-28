@@ -94,7 +94,7 @@ public sealed class FilingWindowHostTests
             await Host.PollNetwork();
             // Answered, with a feed or with why there is none.
             await Host.Until(s => s.GetProperty("flight").GetProperty("network") is var network
-                && (network.GetProperty("readAt").ValueKind == JsonValueKind.String || network.GetProperty("why").ValueKind == JsonValueKind.String), 30);
+                && (network.GetProperty("readAt").ValueKind == JsonValueKind.String || network.GetProperty("why").ValueKind == JsonValueKind.String));
             Source.Hand.Advance(TimeSpan.FromSeconds(1));
             return Id;
         }
@@ -144,7 +144,7 @@ public sealed class FilingWindowHostTests
             Source.Hand.Advance(TimeSpan.FromSeconds(1));
             var sent = signal(Source.Hand.GetUtcNow());
             (await Source.Sink).TryWrite(sent);
-            var until = DateTime.UtcNow.AddSeconds(30);
+            var until = DateTime.UtcNow + Hung;
             // A sample has to be in before anything else is asked of the worker.
             while (sent is SimSampled && !((await Host.State()).GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
                 && at.GetDateTimeOffset() >= sent.At))
@@ -818,7 +818,7 @@ public sealed class FilingWindowHostTests
         // The window looks only when the clock moves: advance until the thing waited for is there.
         async Task Looks(Func<Task<bool>> done)
         {
-            var until = DateTime.UtcNow.AddSeconds(30);
+            var until = DateTime.UtcNow + Hung;
             while (!await done())
             {
                 Assert.True(DateTime.UtcNow < until, "timed out");
@@ -907,7 +907,7 @@ public sealed class FilingWindowHostTests
         await run.Feed();
         async Task Looks(TimeSpan each, Func<bool> done)
         {
-            var until = DateTime.UtcNow.AddSeconds(30);
+            var until = DateTime.UtcNow + Hung;
             while (!done())
             {
                 Assert.True(DateTime.UtcNow < until, "timed out");

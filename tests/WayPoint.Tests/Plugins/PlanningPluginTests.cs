@@ -104,7 +104,7 @@ public sealed class PlanningPluginTests
         public async Task Look(double seconds = 0.5)
         {
             Clock.Advance(TimeSpan.FromSeconds(seconds));
-            await Window.LookAsync().WaitAsync(TimeSpan.FromSeconds(30));
+            await Window.LookAsync().WaitAsync(Support.Hung);
         }
 
         public async Task Looks(int times) { for (var i = 0; i < times; i++) await Look(); }
@@ -116,7 +116,7 @@ public sealed class PlanningPluginTests
             {
                 Clock.Advance(PlanWindow.Every);
                 var look = Window.LookAsync();
-                await Task.WhenAny(look, Told.WasAsked.Task).WaitAsync(TimeSpan.FromSeconds(30));
+                await Task.WhenAny(look, Told.WasAsked.Task).WaitAsync(Support.Hung);
                 if (Told.Asked > 0) return look;
             }
             throw new Xunit.Sdk.XunitException("never asked");
@@ -231,7 +231,7 @@ public sealed class PlanningPluginTests
         var look = await desk.UntilAsked();
         desk.Clock.Advance(PlanWindow.YesLasts + TimeSpan.FromSeconds(1));
         wait.SetResult();
-        await look.WaitAsync(TimeSpan.FromSeconds(30));
+        await look.WaitAsync(Support.Hung);
         await desk.Looks(20);
         Assert.Equal((0, 1, MakingAt.NoAnswer), (desk.Clicks, plugin.Asked, desk.Told.At));
     }
@@ -244,7 +244,7 @@ public sealed class PlanningPluginTests
         var plugin = new Makes("one") { Does = (flight, form, _) => { (kept, had) = (form, flight); return Task.FromResult(Answer.CantTell<ActState>("later")); } };
         var desk = new Desk(plugin);
         desk.Make("one");
-        await (await desk.UntilAsked()).WaitAsync(TimeSpan.FromSeconds(30));
+        await (await desk.UntilAsked()).WaitAsync(Support.Hung);
         Assert.False((await plugin.Press(had!, kept!, default)).Known);
         Assert.Equal((0, MakingAt.NoAnswer), (desk.Clicks, desk.Told.At));
     }
@@ -268,10 +268,10 @@ public sealed class PlanningPluginTests
         Assert.False(desk.Window.TakeBack());
         desk.Make("one");
         var look = await desk.UntilAsked();
-        await there.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        await there.Task.WaitAsync(Support.Hung);
         Assert.Equal(!handedOn, desk.Window.TakeBack());
         wait.SetResult();
-        await look.WaitAsync(TimeSpan.FromSeconds(30));
+        await look.WaitAsync(Support.Hung);
         await desk.Looks(20);
         Assert.Equal((handedOn ? 1 : 0, 1), (desk.Clicks, desk.Told.Asked));
     }
@@ -285,11 +285,11 @@ public sealed class PlanningPluginTests
         var desk = new Desk(plugin);
         desk.Make("one");
         var look = await desk.UntilAsked();
-        await there.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        await there.Task.WaitAsync(Support.Hung);
         desk.Window.Stop();
         var said = desk.Told.Steps.Count;
         wait.SetResult();
-        await look.WaitAsync(TimeSpan.FromSeconds(30));
+        await look.WaitAsync(Support.Hung);
         Assert.Equal((0, false, said), (desk.Clicks, desk.Window.Busy, desk.Told.Steps.Count));
     }
 
@@ -438,7 +438,7 @@ public sealed class PlanningPluginTests
             {
                 Assert.True(i < 200, "the plugin was never asked");
                 Pages.Clock.Advance(PlanWindow.Every);
-                await Task.WhenAny(Host.HandOver.LookAsync(), _there.Task).WaitAsync(TimeSpan.FromSeconds(30));
+                await Task.WhenAny(Host.HandOver.LookAsync(), _there.Task).WaitAsync(Support.Hung);
             }
         }
 
@@ -452,7 +452,7 @@ public sealed class PlanningPluginTests
         {
             for (var i = 0; i < times; i++)
             {
-                await Host.HandOver.LookAsync().WaitAsync(TimeSpan.FromSeconds(30));
+                await Host.HandOver.LookAsync().WaitAsync(Support.Hung);
                 await Host.Command((_, _) => true);
                 Pages.Clock.Advance(PlanWindow.Every);
             }

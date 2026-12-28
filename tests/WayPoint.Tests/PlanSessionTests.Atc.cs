@@ -10,23 +10,26 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>"ATC is calling you" and a connection to VATSIM that ended in flight, by the session.</summary>
-public sealed partial class PlanSessionTests
+public abstract partial class PlanSessionSetUp
 {
-    private static readonly VPilotState Connected = new VPilotState.Connected("XAMPLE1", "XTWN");
-    private static readonly VPilotState Off = new VPilotState.Disconnected();
-    private static readonly AtcSaid Hello = new(MessageKind.Private, "EDDF_APP", null, "WPT101, hello");
+    protected static readonly VPilotState Connected = new VPilotState.Connected("XAMPLE1", "XTWN");
+    protected static readonly VPilotState Off = new VPilotState.Disconnected();
+    protected static readonly AtcSaid Hello = new(MessageKind.Private, "EDDF_APP", null, "WPT101, hello");
 
-    private void VPilot(VPilotState link) => _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
+    protected void VPilot(VPilotState link) => _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
 
     /// <summary>A feed with ATC. SUEO_FSS is the outline over the invented airports.</summary>
-    private void Feed(NetworkPilot? pilot, params string[] online)
+    protected void Feed(NetworkPilot? pilot, params string[] online)
     {
         var ticket = _session.NetworkRequest()!;
         _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(
             Plugins.VatsimPlugged.Online(At(_t), pilot, online), At(_t))), At(_t));
     }
+}
 
+/// <summary>"ATC is calling you" and a connection to VATSIM that ended in flight, by the session.</summary>
+public sealed partial class PlanSessionTests
+{
     [Fact]
     public void ATC_where_the_aircraft_is_shows_while_the_feed_is_fresh()
     {
@@ -91,17 +94,23 @@ public sealed partial class PlanSessionTests
         Run(2, 5, _ => Ground());
         Assert.Null(Flight(10).Atc);
     }
+}
 
-    private FlightAlert? OffAlert => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.OffNetwork);
+public abstract partial class PlanSessionSetUp
+{
+    protected FlightAlert? OffAlert => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.OffNetwork);
 
-    private void Enroute()
+    protected void Enroute()
     {
         Taxi();
         Climb();
         Go(150, t => Air(8000, t));
         Assert.False(Flight(_t).Quiet);
     }
+}
 
+public sealed partial class PlanSessionTests
+{
     [Fact]
     public void The_plugin_says_the_connection_ended_in_flight_and_that_it_is_back()
     {

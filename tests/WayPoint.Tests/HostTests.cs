@@ -161,7 +161,7 @@ internal sealed class Host : IAsyncDisposable
     public HttpClient PhoneClient()
     {
         var serving = PhoneListener.Serving ?? throw new InvalidOperationException("The phone listener is not serving.");
-        var client = new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = new Uri($"http://{serving}/"), Timeout = TimeSpan.FromSeconds(10) };
+        var client = new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = new Uri($"http://{serving}/"), Timeout = Hung };
         client.DefaultRequestHeaders.Add("Origin", $"http://{serving}");
         return client;
     }
@@ -319,7 +319,7 @@ internal sealed class Host : IAsyncDisposable
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
-        host.Http = new HttpClient { BaseAddress = host.Address, Timeout = TimeSpan.FromSeconds(10) };
+        host.Http = new HttpClient { BaseAddress = host.Address, Timeout = Hung };
         return host;
     }
 
@@ -341,7 +341,7 @@ internal sealed class Host : IAsyncDisposable
         {
             await Round();
             if (Latest.Sim.LastSampleAt >= at) return;
-            Assert.True(began.Elapsed < TimeSpan.FromSeconds(30), $"the sample at {at:o} never arrived");
+            Assert.True(began.Elapsed < Hung, $"the sample at {at:o} never arrived");
             if (tries > 200) await Task.Delay(1);
         }
     }
@@ -372,7 +372,7 @@ internal sealed class Host : IAsyncDisposable
     {
         using var message = new MemoryStream();
         var buffer = new byte[4096];
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var timeout = new CancellationTokenSource(Hung);
         WebSocketReceiveResult part;
         do
         {

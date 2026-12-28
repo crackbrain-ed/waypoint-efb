@@ -184,7 +184,7 @@ public sealed class PluginPlansTests
         var asked = plans.ReadLatestAsync(Id, default);
         while (clock.TimersCreated < 1 && !asked.IsCompleted) await Task.Delay(1);
         clock.Advance(TimeSpan.FromSeconds(25));
-        Assert.IsType<PlanAnswer.NoAnswer>(await asked.WaitAsync(TimeSpan.FromSeconds(30)));
+        Assert.IsType<PlanAnswer.NoAnswer>(await asked.WaitAsync(Hung));
         Assert.IsType<PlanAnswer.NoAnswer>(await plans.ReadLatestAsync(Id, default));
         Assert.Equal(1, plugin.Asked);
     }

@@ -393,7 +393,7 @@ public sealed class ExampleNetTests
         var clock = new ManualClock();
         var (asked, never) = (new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously), new TaskCompletionSource<Answer<NetworkLook>>());
         var reading = Says.Of(_ => { asked.TrySetResult(); return never.Task; }, clock).ReadFeedAsync(Id, default);
-        await asked.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await asked.Task.WaitAsync(Hung);
         // Its own ten seconds, and fifteen for each of the two answers from outside it may wait for.
         clock.Advance(TimeSpan.FromSeconds(39));
         Assert.False(reading.IsCompleted);

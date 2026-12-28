@@ -11,20 +11,19 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>A connection to VATSIM that ended without wayPoint's doing: Reconnect and Stay off, by the session.</summary>
-public sealed partial class PlanSessionTests
+public abstract partial class PlanSessionSetUp
 {
-    private static readonly VPilotCommand Asks = new(true, "XAMPLE1", "XTWN");
-    private AwayView? Away => Flight(_t).Away;
-    private AwayRecord? Record => _store.LoadUnfinished()!.State.Away;
+    protected static readonly VPilotCommand Asks = new(true, "XAMPLE1", "XTWN");
+    protected AwayView? Away => Flight(_t).Away;
+    protected AwayRecord? Record => _store.LoadUnfinished()!.State.Away;
 
-    private void Drop()
+    protected void Drop()
     {
         _plugin = Off;
         Second();
     }
 
-    private void Seconds(int seconds, Func<int, SimSample> sample)
+    protected void Seconds(int seconds, Func<int, SimSample> sample)
     {
         for (var i = 0; i < seconds; i++)
         {
@@ -34,7 +33,7 @@ public sealed partial class PlanSessionTests
     }
 
     /// <summary>On the stand, filed, and connected as VATSIM's data shows it.</summary>
-    private void OnStand()
+    protected void OnStand()
     {
         Online();
         _setup = _setup with { ConnectForMe = true, FileForMe = true };
@@ -48,7 +47,7 @@ public sealed partial class PlanSessionTests
     }
 
     /// <summary>Nobody is online here, and vPilot connects.</summary>
-    private void Reconnect(string then = "lookingForPlan")
+    protected void Reconnect(string then = "lookingForPlan")
     {
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Back));
         Second();
@@ -60,7 +59,7 @@ public sealed partial class PlanSessionTests
         Assert.Equal(then, Step);
     }
 
-    private void RestartNow()
+    protected void RestartNow()
     {
         _session.Shutdown(At(_t));
         Reopen();
@@ -68,7 +67,11 @@ public sealed partial class PlanSessionTests
         Second(3);
         Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, At(_t)));
     }
+}
 
+/// <summary>A connection to VATSIM that ended without wayPoint's doing: Reconnect and Stay off, by the session.</summary>
+public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
+{
     [Theory]
     [InlineData("prepare")]
     [InlineData("taxiOut")]

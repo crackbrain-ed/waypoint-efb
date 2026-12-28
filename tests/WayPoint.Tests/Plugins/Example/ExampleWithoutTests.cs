@@ -122,11 +122,11 @@ public sealed class ExampleWithoutTests
 
         async Task<JsonNode> Ready(string path, string what, Func<JsonNode, bool> there)
         {
-            var until = DateTime.UtcNow.AddSeconds(30);
+            var until = DateTime.UtcNow + Support.Hung;
             JsonNode said;
             while (!there(said = await run.Get(path)))
             {
-                Assert.True(DateTime.UtcNow < until, $"{what} did not come within 30 seconds. {path}: {said.ToJsonString()}");
+                Assert.True(DateTime.UtcNow < until, $"{what} did not come within {Support.Hung.TotalSeconds:0} seconds. {path}: {said.ToJsonString()}");
                 await Task.Delay(10);
             }
             return said;

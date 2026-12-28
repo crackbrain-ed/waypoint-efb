@@ -300,13 +300,13 @@ public sealed class OwnProfilesHostTests
         using var stop = new CancellationTokenSource();
         var run = new SimLinkSource(new Asked(list => { asked.Writer.TryWrite(list.Declared.Count); go.Wait(stop.Token); }), () => new(own.Variables), TimeProvider.System,
             new SimLinkTiming { RetryDelay = TimeSpan.FromMilliseconds(1) }).RunAsync(Channel.CreateUnbounded<SimSignal>().Writer, stop.Token);
-        async Task<int> Next() => await asked.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
+        async Task<int> Next() => await asked.Reader.ReadAsync().AsTask().WaitAsync(Support.Hung);
         Assert.Equal(0, await Next());
         own.Use([new("example.json", own.Files[0].Sha256!)]);
         go.Release();
         Assert.Equal(2, await Next());
         stop.Cancel();
-        await run.WaitAsync(TimeSpan.FromSeconds(30));
+        await run.WaitAsync(Support.Hung);
     }
 
     private sealed class Asked(Action<SimReadList> told) : ISimLinkFactory

@@ -151,7 +151,7 @@ internal sealed class ExampleRun : IAsyncDisposable
 
     private async Task Ready(string path, Func<JsonNode, bool> there, Action? meanwhile = null)
     {
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         for (JsonNode now; !there(now = await Run.Get(path)); await Task.Delay(10))
         {
             meanwhile?.Invoke();

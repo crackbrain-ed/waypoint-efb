@@ -533,7 +533,7 @@ public sealed class SignInLookTests : IDisposable
             {
                 var address = new Uri(pages.Origin, $"{folder}/{file}");
                 var window = host.Open(new("Test", address, new PageRules([pages.Origin]), script), _ => { });
-                var until = DateTime.UtcNow.AddSeconds(30);
+                var until = DateTime.UtcNow + Support.Hung;
                 PageAnswer? answer;
                 while ((answer = await window.AskAsync(command, false))?.Json is null || answer.Address != address)
                 {

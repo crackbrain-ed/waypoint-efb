@@ -57,7 +57,7 @@ public class LockHostTests
     {
         var texts = new List<string>();
         var buffer = new byte[65536];
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var timeout = new CancellationTokenSource(Hung);
         while (true)
         {
             using var message = new MemoryStream();
