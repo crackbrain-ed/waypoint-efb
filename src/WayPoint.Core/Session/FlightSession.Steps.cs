@@ -44,10 +44,10 @@ public sealed partial class FlightSession
         {
             if (StepTable.Of(seen.Step, seen.State) is not { } row) continue;
             var key = (seen.Step, seen.Program);
-            var since = before.TryGetValue(key, out var held) && held.State.Equals(seen.State) ? held.Since : now;
+            var since = before.TryGetValue(key, out var held) && held.State.Equals(seen.State) && held.Since <= now ? held.Since : now;
             _stepsSeen[key] = (seen.State, since);
-            var ends = seen.Open || row.At is not (StepAt.Working or StepAt.Waiting or StepAt.TryingAgain) ? null : seen.Until ?? since + (seen.Limit ?? row.Limit);
             var again = row.At == StepAt.TryingAgain;
+            var ends = seen.Open || row.At is not (StepAt.Working or StepAt.Waiting or StepAt.TryingAgain) ? null : seen.Until ?? since + (again ? row.Before(seen.Try ?? 2) : seen.Limit ?? row.Limit);
             steps.Add(new(seen.Step, row.At, since, row.Outs, StepTable.Once(seen.Step))
             {
                 Program = seen.Program, On = row.On, Why = seen.Why ?? row.Why, Until = again ? null : ends,
@@ -93,7 +93,7 @@ public sealed partial class FlightSession
     {
         if (plan.StateOf(AskId.MakePlan) is not { } ask) return null;
         var booking = flight.State.Booking;
-        if (booking?.Number is not null) return StepCase.Made;
+        if (booking?.Number is not null) return booking.PressedAt is not null ? StepCase.Made : StepCase.SeenDone;
         if (Closed(ask, booking?.PressedAt is not null) is { } over) return over;
         if (PilotBooked) return StepCase.SaidDone;
         var step = BookingStepOf(flight.Id);
@@ -142,10 +142,12 @@ public sealed partial class FlightSession
             {
                 "didntStart" or "cantTell" or "left" when Closed(asks.FirstOrDefault(a => a.Tool == tool.Id)?.Closed, false) is { } closed => closed,
                 "left" when off => StepCase.SwitchedOff,
-                "waiting" when tool.AfterSim => StepCase.WaitsForSim,
+                // Once the sim is ready it waits for its turn only.
+                "waiting" when tool.AfterSim && view.Sim is not null => StepCase.WaitsForSim,
                 "starting" when tool.Id == ProgramList.Sim => StepCase.SimStarting,
-                // It starts with the sim, and the sim has been there.
-                "withSim" when Known(tool.Id) == true || flight.Active => "wasRunning",
+                // It came up after wayPoint's start of it had failed, or was not made.
+                "running" when tool.Why is not null || asks.Any(a => a.Tool == tool.Id && a.Closed == "seen") => StepCase.SeenDone,
+                "withSim" when run.Seen(tool.Id) => StepCase.SeenDone,
                 _ => tool.State,
             };
             yield return new(StepId.Program, state) { Program = tool.Id, Why = state is "didntStart" or "cantTell" or "left" ? StepTable.ProgramWhy(tool.Why) : null };
@@ -199,7 +201,7 @@ public sealed partial class FlightSession
         if (at == ClientAt.SimNotReady && connect)
             return client!.AsksAgain ? new(step, at) { Try = client.Asks + 1 } : new(step, StepCase.TriesOver);
         return new(step, at is { } stands ? stands
-            : connect && client is { Held: true } ? StepCase.CallsignTaken : connect && client is { Waits: true } ? StepCase.CountdownCut : StepCase.NotBegun);
+            : connect && client is { Held: true } ? StepCase.CallsignTaken : connect && client?.CutBy is { } cut ? cut : StepCase.NotBegun);
     }
 
     private StepSeen RecordingStep(StoredFlight flight, SimState sim) => new(StepId.Recording,

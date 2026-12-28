@@ -22,6 +22,8 @@ public sealed class StepStateTests
     private static IEnumerable<object> Words(string field) =>
         JsonNode.Parse(StateTable.Text())!["words"]![field]!.AsArray().Select(w => (object)w!.GetValue<string>());
 
+    private static readonly object[] AskCases = [StepCase.NotBegun, StepCase.Made, StepCase.SeenDone, StepCase.SaidDone, StepCase.LeftOut];
+
     /// <summary>Each step with every state the machines behind it can give.</summary>
     private static IEnumerable<(StepId Step, object State)> EveryState() => new (StepId, IEnumerable<object>)[]
     {
@@ -33,14 +35,106 @@ public sealed class StepStateTests
         (StepId.SimReady, Words("flight.starting.sim")),
         (StepId.Recording, Every<RecorderState>()), (StepId.Recording, Every<InterruptionCause>()),
         (StepId.ClosePrograms, Words("closing.state")), (StepId.ClosePrograms, ["waiting", "leftOpen"]),
+        (StepId.Book, [.. AskCases, StepCase.PressUnknown, StepCase.NothingThere]), (StepId.Plan, [.. AskCases, StepCase.PlanToCome]),
+        (StepId.File, [.. AskCases, StepCase.PressUnknown, StepCase.NothingThere, StepCase.SignInExpired, StepCase.SignInExpiredAgain]),
+        (StepId.AppsHeld, [StepCase.WaitsForLeftOut]),
+        (StepId.Program, [StepCase.Made, StepCase.SeenDone, StepCase.SaidDone, StepCase.LeftOut, StepCase.SimStarting, StepCase.WaitsForSim, StepCase.SwitchedOff]),
+        (StepId.TrackerRefresh, [.. AskCases, StepCase.PressUnknown, StepCase.NothingThere]), (StepId.TrackerStart, [.. AskCases, StepCase.PressUnknown, StepCase.NothingThere]),
+        (StepId.TrackerComplete, [.. AskCases, StepCase.PressUnknown]), (StepId.Report, [.. AskCases, StepCase.PressUnknown]),
+        (StepId.Connect, [.. AskCases, StepCase.CallsignTaken, StepCase.CutBySim, StepCase.CutByFiling, StepCase.CutByScreen, StepCase.TriesOver]), (StepId.Disconnect, AskCases),
+        (StepId.EndQuestion, [StepCase.NotAsPlanned]),
+        (StepId.ClosePrograms, [StepCase.Made, StepCase.SeenDone, StepCase.SaidDone, StepCase.LeftOut, StepCase.FlightNotFinished]),
     }.SelectMany(m => m.Item2.Select(s => (m.Item1, s)));
 
     [Fact]
     public void Risk_1_every_state_of_every_machine_has_its_row()
     {
         Assert.Empty(EveryState().Where(s => StepTable.Of(s.Step, s.State) is null).Select(s => $"{s.Step}: {s.State}"));
+        // A case that is new in the table is listed here too, so that it can't go again unseen.
+        Assert.Empty(StepTable.Rows.Keys.Except(EveryState()));
         Assert.Empty(Enum.GetValues<StepId>().Except(StepTable.Rows.Keys.Select(k => k.Step)));
         Assert.Empty(Enum.GetValues<StepCase>().Except(StepTable.Rows.Keys.Select(k => k.State).OfType<StepCase>()));
+    }
+
+    private static StepState Told(Drive drive, StepId step, string? program = null) => drive.Snapshot.Steps!.Single(s => s.Step == step && s.Program == program);
+
+    [Fact]
+    public void A_booking_is_made_by_wayPoint_only_where_it_pressed()
+    {
+        using var pressed = State("vamsys-window-working");
+        var (id, now) = (pressed.Session.FlightId!, pressed.Snapshot.Now);
+        // Nothing is told to the job here.
+        var job = pressed.Session.BookingJobFor(id, null!)!;
+        Assert.True(pressed.Session.MayBook(id, job.Site, job.Values, now));
+        Assert.Equal(StepAt.Done, Told(pressed.BookedInWindow(), StepId.Book).State);
+        using var seen = State("vamsys-window-working").BookedInWindow();
+        Assert.Equal(StepAt.DoneByHand, Told(seen, StepId.Book).State);
+    }
+
+    [Fact]
+    public void A_program_waits_for_the_one_before_it_once_the_sim_is_ready()
+    {
+        using var ready = State("starting-tools");
+        Assert.Equal(StepOn.EarlierProgram, Told(ready, StepId.Program, ProgramId.Pegasus).On);
+        using var early = State("starting-waits-sim");
+        Assert.Equal(StepOn.Sim, Told(early, StepId.Program, "beyondatc").On);
+    }
+
+    [Fact]
+    public void A_program_that_came_up_after_it_failed_was_started_by_the_pilot()
+    {
+        using var drive = State("starting-one-failed").Look(ProgramId.Pegasus);
+        Assert.Equal(StepAt.NeedsYou, Told(drive, StepId.Program, ProgramId.VPilot).State);
+        drive.Look(ProgramId.VPilot).After(10);
+        Assert.Equal(StepAt.DoneByHand, Told(drive, StepId.Program, ProgramId.VPilot).State);
+        Assert.Equal(StepAt.Done, Told(drive, StepId.Program, ProgramId.ActiveSky).State);
+    }
+
+    [Fact]
+    public void A_program_that_starts_with_the_sim_is_not_done_before_it_was_seen()
+    {
+        using var drive = State("starting-waits-sim").Linked().Look().AppAnswer("rex-atmos-core", WayPoint.Core.Apps.AppStartResult.StartedBySim);
+        drive.Play(300);
+        Assert.True(drive.Snapshot.Flight!.Active);
+        Assert.Equal(StepAt.Waiting, Told(drive, StepId.Program, "rex-atmos-core").State);
+    }
+
+    [Fact]
+    public void A_connect_that_was_cut_names_what_cut_it()
+    {
+        using var locked = State("vatsim-connect-countdown").Clients(1, screen: false);
+        Assert.Equal(StepOn.Screen, Told(locked, StepId.Connect).On);
+        using var gone = State("vatsim-connect-countdown").Close().Clients(1);
+        Assert.Equal(StepOn.Sim, Told(gone, StepId.Connect).On);
+    }
+
+    [Fact]
+    public void A_filing_that_no_longer_agrees_is_what_a_connect_waits_for()
+    {
+        ClientFacts facts = new(true, new WayPoint.Core.Plugins.Contracts.ClientState.Disconnected(), true, "XAMPLE1", "XTWN", false, true, true, true, true, false, false, true, false);
+        ClientHandling handling = new("f", false, false, Support.Client);
+        handling.Step(facts, TimeSpan.Zero);
+        handling.Step(facts with { FilingAgrees = false }, TimeSpan.FromSeconds(1));
+        Assert.Equal(StepCase.CutByFiling, handling.CutBy);
+    }
+
+    [Fact]
+    public void Each_try_can_have_a_wait_of_its_own()
+    {
+        StepRow row = new(StepAt.TryingAgain) { TryAfter = [TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5)] };
+        Assert.Equal((4, 1, 2, 5), (row.Tries, row.Before(2)!.Value.Minutes, row.Before(3)!.Value.Minutes, row.Before(4)!.Value.Minutes));
+        Assert.Null(row.Before(5));
+        Assert.Null(new StepRow(StepAt.Working).Tries);
+    }
+
+    [Fact]
+    public void A_clock_set_back_leaves_no_step_that_begins_later_than_now()
+    {
+        using var drive = State("vamsys-window-working");
+        var now = drive.Snapshot.Now;
+        var before = now.AddHours(-1);
+        Assert.All(drive.Session.Snapshot(before).Steps!, s => Assert.Equal(before, s.Since));
+        Assert.All(drive.Session.Snapshot(now).Steps!, s => Assert.Equal(before, s.Since));
     }
 
     /// <summary>A page's step told to a session with a text of the page in each of its fields.</summary>

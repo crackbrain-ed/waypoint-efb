@@ -112,6 +112,9 @@ public sealed class ToolStarting
 
     public string FlightId { get; }
 
+    /// <summary>A look found it running.</summary>
+    public bool Seen(string id) => Find(id)?.Fact is not null;
+
     /// <summary>The flight's booking, plan or filing is still to be seen.</summary>
     public bool Held { get; private set; }
 
