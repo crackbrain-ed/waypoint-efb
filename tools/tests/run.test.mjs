@@ -125,8 +125,12 @@ function quiet(t) {
   return folder;
 }
 
-const trx = ({ passed = LEAST_NET, failed = 0, skipped = 0, outcome = 'Completed' }) => `${'<UnitTestResult testName="A.Fell(text: &quot;&lt;&quot;)" outcome="Failed">'.repeat(failed)}
-  <UnitTestResult testName="A.Waits" outcome="NotExecuted" /><ResultSummary outcome="${outcome}"><Counters total="${passed + failed + skipped}" executed="${passed + failed}" passed="${passed}" />`;
+const quoted = (name) => name.replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const trx = ({ passed = LEAST_NET, failed = 0, skipped = 0, outcome = 'Completed', fell = Array(failed).fill('A.Fell(text: "<")'), stood = [], error }) => `
+  ${fell.map((name) => `<UnitTestResult testName="${quoted(name)}" outcome="Failed">`).join('')}${stood.map((name) => `<UnitTestResult testName="${quoted(name)}" outcome="Passed" />`).join('')}
+  <UnitTestResult testName="A.Waits" outcome="NotExecuted" /><ResultSummary outcome="${outcome}"><Counters total="${passed + failed + skipped}" executed="${passed + failed}" passed="${passed}" />
+  <RunInfos>${fell.map((name) => `<RunInfo computerName="PC" outcome="Error"><Text>[xUnit.net 00:00:01.00]     ${quoted(name)} [FAIL]</Text></RunInfo>`).join('')}
+  ${error ? `<RunInfo computerName="PC" outcome="Error"><Text>${error}</Text></RunInfo>` : ''}</RunInfos>`;
 
 const AWAY = [...leftOut(sources()).keys()], SLOW = Object.keys(TOO_SLOW_ON_GITHUB);
 
@@ -134,16 +138,20 @@ const AWAY = [...leftOut(sources()).keys()], SLOW = Object.keys(TOO_SLOW_ON_GITH
 const listOf = (count) => [...Array.from({ length: count - 1 }, (_, i) => `    WayPoint.Tests.Example${i % 10}.Case(at: "a.b(${i})")`),
   '    WayPoint.Tests.Example1+Inner.Case', `    ${AWAY[0]}.Case`].join('\r\n');
 
-/** A .NET run with a stand-in for dotnet: it lists the cases, looks at how the run is asked for, and leaves a result unless that is null. */
-function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus = 0, part, asked = [] } = {}) {
+/** A .NET run with a stand-in for dotnet: it lists the cases, looks at how the run is asked for, and leaves a result unless that is null. `again` is what a second run does. */
+function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus = 0, part, asked = [], again = { status: 1, result: null } } = {}) {
+  let next = { status, result };
   return net(part, (args) => {
     if (args.includes('--list-tests')) return { status: listStatus, stdout: list };
     const after = (name) => args[args.indexOf(name) + 1];
     asked.push(all(readFileSync(after('--settings'), 'utf8'), /FullyQualifiedName~([\w.+]+)\.(?=[|<])/g));
     assert.ok(args.includes('--blame-hang'));
     assert.equal(after('--blame-hang-timeout'), '5m');
-    if (result) writeFileSync(join(after('--results-directory'), after('--logger').split('LogFileName=')[1]), trx(result));
-    return { status };
+    const now = next, file = join(after('--results-directory'), after('--logger').split('LogFileName=')[1]);
+    next = again;
+    assert.ok(!existsSync(file), 'each run has a result of its own');
+    if (now.result) writeFileSync(file, trx(now.result));
+    return { status: now.status };
   }, out);
 }
 
@@ -166,6 +174,51 @@ test('R3, R4: a .NET run is green only when all that was listed ran and passed',
   const asked = [];
   for (const how of [{ list: listOf(LEAST_NET - 1) }, { list: '' }, { listStatus: 1 }]) assert.equal(run({}, { ...how, asked }), 1, 'the list');
   assert.deepEqual(asked, []);
+});
+
+test('R3: a few that failed get one second run, and what passed only there is said', (t) => {
+  const folder = quiet(t), out = join(folder, 'net'), fell = ['WayPoint.Tests.Example1.Case(at: "a.b(1)")', 'WayPoint.Tests.Example1+Inner.Case'];
+  const first = { passed: LEAST_NET - 2, failed: 2, fell, outcome: 'Failed' }, good = { passed: 9, stood: [...fell, 'WayPoint.Tests.Example1.Case(at: "a.b(11)")'] };
+  const run = (result, how) => {
+    const asked = [];
+    console.log.mock.resetCalls();
+    const code = netRun(out, result, { status: 1, ...how, asked });
+    return { code, asked: asked.slice(1), summary: readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8').split('### ').at(-1), warned: console.log.mock.calls.map((c) => c.arguments[0]).filter((line) => line.startsWith('::warning::')) };
+  };
+  const passed = run(first, { again: { status: 0, result: good } });
+  assert.equal(passed.code, 0);
+  assert.deepEqual(passed.asked, [['WayPoint.Tests.Example1', 'WayPoint.Tests.Example1+Inner']]);
+  assert.match(passed.summary, new RegExp(`\\| ${LEAST_NET} \\| 0 \\| 0 \\|`));
+  assert.ok(passed.summary.includes(`Passed only on its second run:\n\n~~~\n${fell.join('\n')}\n~~~`));
+  assert.deepEqual(passed.warned, [`::warning::Passed only on its second run: ${fell.join(', ')}`]);
+
+  for (const [what, status, result] of [
+    ['fails again', 1, { passed: 8, failed: 1, fell: [fell[0]], stood: [fell[1]], outcome: 'Failed' }],
+    ['another case of the class fails', 1, { passed: 8, failed: 1, fell: ['WayPoint.Tests.Example1.Case(at: "a.b(11)")'], stood: fell, outcome: 'Failed' }],
+    ['a failed case is missing', 0, { passed: 8, stood: [fell[0]] }],
+    ['the exit code', 1, good],
+    ['no result', 1, null],
+  ]) {
+    const { code, asked, summary, warned } = run(first, { again: { status, result } });
+    assert.deepEqual([code, asked.length, warned.length], [1, 1, 0], what);
+    assert.match(summary, new RegExp(`\\| ${LEAST_NET - 2} \\| 2 \\| 0 \\|`), what);
+    assert.doesNotMatch(summary, /Passed only/, what);
+  }
+
+  const six = Array.from({ length: 6 }, (_, i) => `WayPoint.Tests.Example${i}.Case(at: "a.b(${i})")`);
+  for (const [what, result, how] of [
+    ['more than five', { passed: LEAST_NET - 6, failed: 6, fell: six, outcome: 'Failed' }],
+    ['a crash without a result', null],
+    ['a crash after the last case', { ...first, error: 'The active Test Run was aborted because the host process exited unexpectedly.' }],
+    ['ended before its end', { ...first, outcome: 'Aborted' }],
+    ['fewer than listed', { ...first, passed: LEAST_NET - 3 }],
+    ['ended from outside', first, { status: null }],
+    ['a class that was not to run', { ...first, fell: [fell[0], `${AWAY[0]}.Case`] }],
+    ['no whole list', first, { list: '' }],
+  ]) {
+    const { code, asked, warned } = run(result, { again: { status: 0, result: good }, ...how });
+    assert.deepEqual([code, asked.length, warned.length], [1, 0, 0], what);
+  }
 });
 
 test('R3: what is too slow on GitHub is left out there only, counted and named', (t) => {
@@ -220,7 +273,7 @@ test('R3: a run of the page tests is green only when enough ran and all passed',
 });
 
 test('the two kinds of result are read', () => {
-  assert.deepEqual(readTrx(trx({ passed: 1, failed: 1, skipped: 1, outcome: 'Failed' })), { outcome: 'Failed', passed: 1, failed: 1, skipped: 1, names: ['A.Fell(text: "<")'] });
+  assert.deepEqual(readTrx(trx({ passed: 1, failed: 1, skipped: 1, outcome: 'Failed' })), { outcome: 'Failed', passed: 1, failed: 1, skipped: 1, names: ['A.Fell(text: "<")'], stood: [], broken: false });
   // What a test prints itself comes first and does not count.
   assert.deepEqual(readNode(`${said({ passed: 7 })}${said({ passed: 1, failed: 1 })}\n✖ failing tests:\n\ntest at a.test.ts:1:1\n✖ fell (2.5ms)\n  Error: no\n`),
     { outcome: 'Completed', passed: 1, failed: 1, skipped: 1, names: ['fell'] });

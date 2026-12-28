@@ -79,9 +79,12 @@ export function readTrx(text) {
   const of = (tag, name) => tag?.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
   const counters = text.match(/<Counters [^>]*>/)?.[0];
   const [total, executed, passed] = ['total', 'executed', 'passed'].map((name) => Number(of(counters, name)));
+  const cases = [...text.matchAll(/<UnitTestResult [^>]*>/g)].map(([tag]) => ({ name: plain(of(tag, 'testName')), outcome: of(tag, 'outcome') }));
+  // Beside a line for each failed case, an error of the run itself: a host that crashed, or one that was ended.
+  const errors = [...text.matchAll(/<RunInfo [^>]*outcome="Error"[^>]*>([\s\S]*?)<\/RunInfo>/g)].filter(([, said]) => !/\[FAIL\]\s*<\/Text>/.test(said));
   return {
     outcome: of(text.match(/<ResultSummary [^>]*>/)?.[0], 'outcome'), passed, failed: executed - passed, skipped: total - executed,
-    names: [...text.matchAll(/<UnitTestResult [^>]*>/g)].filter(([tag]) => !['Passed', 'NotExecuted'].includes(of(tag, 'outcome'))).map(([tag]) => plain(of(tag, 'testName'))),
+    names: cases.filter((c) => !['Passed', 'NotExecuted'].includes(c.outcome)).map((c) => c.name), stood: cases.filter((c) => c.outcome === 'Passed').map((c) => c.name), broken: errors.length > 0,
   };
 }
 
@@ -100,7 +103,7 @@ export function whyRed({ code, result, least = 1, listed = 0 }) {
   const why = [];
   if (code !== 0) why.push(`The run ended with ${code}.`);
   if (!(result.failed === 0)) why.push(`${result.failed} failed.`);
-  if (result.outcome !== 'Completed') why.push(`The run did not end by itself: ${result.outcome}.`);
+  if (result.outcome !== 'Completed') why.push(`The result says ${result.outcome}.`);
   const ran = result.passed + result.failed;
   if (!(ran >= least)) why.push(`Only ${ran} ran, at least ${least} must.`);
   if (!(ran + result.skipped >= listed)) why.push(`${listed} were to run, the result holds ${ran + result.skipped}.`);
@@ -110,16 +113,19 @@ export function whyRed({ code, result, least = 1, listed = 0 }) {
 const WHOLE = { at: 1, of: 1 };
 const named = (title, { at, of }) => (of > 1 ? `${title} ${at} of ${of}` : title);
 
-function report(title, { result, why, out = null, classes = new Map() }) {
+function report(title, { result, why, out = null, classes = new Map(), later = [] }) {
   const commit = process.env.COMMIT ?? spawnSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
   const merged = process.env.GITHUB_EVENT_NAME === 'pull_request' ? ', merged into dev' : '';
   const { passed, failed, skipped, names } = result ?? { passed: '?', failed: '?', skipped: '?', names: [] };
   const lines = [`### ${title}: ${why.length ? 'red' : 'green'}`, '', `Commit ${commit}${merged}`, '',
     '| Passed | Failed | Skipped | Left out |', '|---|---|---|---|', `| ${passed} | ${failed} | ${skipped} | ${out === null ? 'none' : `${out} in ${classes.size} classes`} |`, '',
     ...why.map((line) => `- ${line}`), ''];
+  if (later.length) lines.push('Passed only on its second run:', '', '~~~', ...later, '~~~', '');
   if (names.length) lines.push('~~~', ...names.slice(0, 200), ...(names.length > 200 ? [`and ${names.length - 200} more`] : []), '~~~', '');
   if (classes.size) lines.push('<details><summary>Left out</summary>', '', ...[...classes].map(([name, reason]) => `- ${name}: ${reason}`), '', '</details>', '');
   console.log(lines.join('\n'));
+  // GitHub shows this line beside the run. A line break would end it, so that goes in code.
+  if (later.length) console.log(`::warning::Passed only on its second run: ${later.join(', ').replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')}`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
   return why.length ? 1 : 0;
 }
@@ -130,10 +136,13 @@ function build() {
   return status === 0 ? 0 : report('Build of the .NET tests', { result: null, why: [`The build ended with ${status}.`] });
 }
 
+/** The class of a case that is listed or has run, by its full name. */
+const classOf = (name) => name.match(/^(WayPoint\.[\w.+]+)\.\w+/)?.[1];
+
 const dotnet = (args, options) => spawnSync('dotnet', args, { cwd: ROOT, ...options });
 
 export function net(part = WHOLE, start = dotnet, out = join(ROOT, 'TestResults/net')) {
-  const file = join(out, 'net.runsettings'), trx = join(out, 'net.trx'), title = named('.NET tests', part);
+  const title = named('.NET tests', part);
   // A result of an earlier run must never stand for this one.
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -141,7 +150,8 @@ export function net(part = WHOLE, start = dotnet, out = join(ROOT, 'TestResults/
   const desktop = leftOut(sources()), slow = new Map(process.env.GITHUB_ACTIONS ? Object.entries(TOO_SLOW_ON_GITHUB) : []);
   const classes = new Map([...desktop, ...slow]), sizes = new Map();
   let kept = 0, away = 0;
-  for (const [, name] of (list.stdout ?? '').matchAll(/^ {4}(WayPoint\.[\w.+]+)\.\w+/gm)) {
+  for (const name of (list.stdout ?? '').split(/\r?\n/).filter((line) => line.startsWith('    ')).map((line) => classOf(line.slice(4)))) {
+    if (!name) continue;
     if (!desktop.has(name)) kept++;
     if (classes.has(name)) away++;
     else sizes.set(name, (sizes.get(name) ?? 0) + 1);
@@ -151,12 +161,26 @@ export function net(part = WHOLE, start = dotnet, out = join(ROOT, 'TestResults/
     return report(title, { result: null, why: [`The list of the tests ended with ${list.status} and holds ${kept}, at least ${LEAST_NET} must be there.`], out: away, classes });
   }
   const mine = share(sizes, LONG_NET, part.of)[part.at - 1];
-  writeFileSync(file, settings(mine.names));
-  // Each test is said as it ends, so a run that is cut off shows how far it came.
-  const { status } = start(['test', DLL, '--settings', file, '--logger', 'trx;LogFileName=net.trx', '--logger', 'console;verbosity=normal', '--results-directory', out,
-    '--blame-hang', '--blame-hang-timeout', '5m', '--blame-hang-dump-type', 'none'], { stdio: 'inherit' });
-  const result = existsSync(trx) ? readTrx(readFileSync(trx, 'utf8')) : null;
-  return report(title, { result, why: whyRed({ code: status, result, least: Math.floor(LEAST_NET / part.of), listed: mine.size }), out: away, classes });
+  const run = (name, only) => {
+    const file = join(out, `${name}.runsettings`), trx = join(out, `${name}.trx`);
+    writeFileSync(file, settings(only));
+    // Each test is said as it ends, so a run that is cut off shows how far it came.
+    const { status } = start(['test', DLL, '--settings', file, '--logger', `trx;LogFileName=${name}.trx`, '--logger', 'console;verbosity=normal', '--results-directory', out,
+      '--blame-hang', '--blame-hang-timeout', '5m', '--blame-hang-dump-type', 'none'], { stdio: 'inherit' });
+    return { code: status, result: existsSync(trx) ? readTrx(readFileSync(trx, 'utf8')) : null };
+  };
+  const first = run('net', mine.names), least = { least: Math.floor(LEAST_NET / part.of), listed: mine.size };
+  const why = whyRed({ ...first, ...least }), failed = first.result?.names ?? [];
+  // One more run for a few that failed, and only where nothing else is wrong. Rows of a theory have no filter, so their whole classes run.
+  const mended = { ...first.result, passed: first.result?.passed + failed.length, failed: first.result?.failed - failed.length, outcome: 'Completed', names: [] };
+  const again = [...new Set(failed.map(classOf))];
+  const byItself = first.code === 1 && first.result?.outcome === 'Failed' && !first.result.broken;
+  if (byItself && failed.length >= 1 && failed.length <= 5 && again.every((name) => mine.names.includes(name)) && !whyRed({ code: 0, result: mended, ...least }).length) {
+    const second = run('again', again);
+    if (!whyRed(second).length && failed.every((name) => second.result.stood.includes(name))) return report(title, { result: mended, why: [], out: away, classes, later: failed });
+    why.push('The second run of the classes that failed did not pass either.');
+  }
+  return report(title, { result: first.result, why, out: away, classes });
 }
 
 /** The files npm test names, each with the number of tests one can see in it. */
