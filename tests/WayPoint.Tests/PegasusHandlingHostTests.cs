@@ -586,7 +586,7 @@ public sealed class PegasusTakenBackLastHostTests
     }
 }
 
-/// <summary>No press is made twice, after a restart neither, and the proof of one flight is never another's.</summary>
+/// <summary>What the log of Pegasus proves, and what takes the proof away.</summary>
 public sealed class PegasusOnePressHostTests
 {
     [Theory]
@@ -640,7 +640,11 @@ public sealed class PegasusOnePressHostTests
         await run.Run(5);
         Assert.False(await run.Host.Command((s, _) => s.TrackerReportProven));
     }
+}
 
+/// <summary>The proof stays with its flight, and the switch turned off and on presses nothing twice.</summary>
+public sealed class PegasusOnePressNextFlightHostTests
+{
     [Fact]
     public async Task The_next_flight_does_not_have_the_last_ones_proof()
     {
@@ -673,7 +677,11 @@ public sealed class PegasusOnePressHostTests
         await run.Run(40);
         Assert.Equal(presses, run.Window.Attempts.Count);
     }
+}
 
+/// <summary>After a restart, a close under way, a save that failed and a sim that went, nothing is pressed.</summary>
+public sealed class PegasusOnePressRestartHostTests
+{
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
