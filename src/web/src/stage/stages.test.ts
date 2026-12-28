@@ -215,3 +215,12 @@ test('on the narrowest phone the gate has its words and its sign, and stops too 
     assert.ok(off.x - gate.x >= HIT, `${off.x - gate.x} px at ${width}`);
   }
 });
+
+test('at the gate the next sector is in the picture with its frequency on every width, and the gate keeps its words', () => {
+  const { model } = at('stand').picture, next = { at: 2.52, kind: 'sector' as const, label: 'Example Control', frequency: '126.700', station: 'control' as const, likely: true };
+  for (const [width, height, edge] of [[1304, 300, 40], [712, 400, 28], [390, 150, 18], [360, 150, 18]]) {
+    const p = { ...model, marks: [next] }, now = drawnOf(p), { stops, sectors } = layoutOf(p, now, viewOf(p, now, { width, height, edge }));
+    assert.deepEqual(sectors.map((s) => s.frequency), ['126.700'], `${width}`);
+    assert.equal(stops.find((s) => s.stop.id === 'gateOut')?.look, 'words', `${width}`);
+  }
+});
