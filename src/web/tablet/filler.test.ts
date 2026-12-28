@@ -11,7 +11,7 @@ const read = (path: string) => readFileSync(new URL(path, web), 'utf8');
 const filler = read('tablet/filler.js');
 
 const open = () => new JSDOM('<!doctype html><body></body>', { url: 'http://127.0.0.1/', runScripts: 'outside-only', pretendToBeVisual: true }).window;
-const media = "window.MediaQueryList = class { get matches() { return true; } addListener(f) { this.told = f; } removeListener() { this.told = null; } }; window.matchMedia = () => new MediaQueryList();";
+const media = "{ class MediaQueryList { get matches() { return true; } addListener(f) { this.told = f; } removeListener() { this.told = null; } } window.MediaQueryList = MediaQueryList; window.matchMedia = () => new MediaQueryList(); }";
 const old = (filled = true) => {
   const window = open();
   window.eval(`${media} (${makeOld})(window);`);
@@ -30,6 +30,10 @@ for (const [name, list] of Object.entries(inPage)) {
     for (const [c, answer] of Object.entries(list)) assert.equal(await filled.eval(answerOf(c)), answer, c);
   });
 }
+
+test('a listener for the width reaches the browser, and leaves it again', () => {
+  assert.equal(filled.eval("(m => { const f = () => {}; m.addEventListener('change', f); const on = m.told === f; m.removeEventListener('change', f); return on + ' ' + m.told; })(matchMedia('all'))"), 'true null');
+});
 
 test('without the filler the stand-in lacks what the filler gives', async () => {
   const bare = old(false);
