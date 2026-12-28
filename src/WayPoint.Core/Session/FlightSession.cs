@@ -1046,7 +1046,7 @@ public sealed partial class FlightSession
 
         var changes = _detector!.Process(at, sample, _pause != 0);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
-        if (_recorder.AddSample(at, _pause != 0, segment, sample) is { } row) _figures!.Add(row);
+        if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         foreach (var change in changes)
         {
             AddStage(change, at, segment);

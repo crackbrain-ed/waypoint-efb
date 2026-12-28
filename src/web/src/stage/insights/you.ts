@@ -3,13 +3,11 @@
 // name has a # for the count of what is shown.
 import { blockText, dayText, hoursText, MUTE_LABELS, milestoneText, monthWord, numberText, plural, rateTrend, RUN_RULE, shareText, untold } from '../../insights.ts';
 import type { Question } from '../../book.ts';
-import type { Band, Insights, LogRow, MuteTopic } from '../../state.ts';
+import type { Insights, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
 import type { NameOf } from '../logbook.ts';
 import { hasPage } from './answers.ts';
-import { everyLanding } from './everyLanding.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
-import { hardFrom, sidesFor } from './last20.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
 import { showOf, wayTo, type Shown, type Way } from './ways.ts';
@@ -21,7 +19,7 @@ interface How { title: string; measure: Measure }
 export interface Figure { id: string; label: string; figure?: string; ways?: Way[]; unit?: string; sign?: string; note?: string; how: How; /** It counts only what was brought in. */ imported?: true; /** The question whose page has all of it. */ asks?: { id: Question; range: 'all'; text: string } }
 
 export const words = {
-  close: 'Close', landings: 'Every landing', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Block hours by month', milestones: 'Milestones', muted: 'Muted notes',
+  close: 'Close', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Block hours by month', milestones: 'Milestones', muted: 'Muted notes',
   noMuted: 'None.', on: 'Turn on', lost: "wayPoint isn't answering. Nothing was changed.",
 };
 const NONE = 'Not recorded', LAST = 10, FIRST = 5;
@@ -93,72 +91,6 @@ export function figuresOf(view: Insights): Figure[] {
 
 /** Said where a best score or a median goes over landings of both kinds, and only there. */
 const TWO_KINDS = 'Before 1.0.16 the place on the runway did not count in the landing score.';
-
-// ---- Every landing
-
-interface Told { value: number; figure: string }
-export interface Dot { id: string; value: number | null; other?: boolean; inBand: boolean; name: string; figure: string; said: string; also?: string | null; usual: Told | null; best: boolean; month?: string }
-
-const middle = (values: readonly number[]) => { const v = [...values].sort((a, b) => a - b); return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; };
-/** As the core does it for the rates: the median of the last ten that were recorded, from the fifth on. */
-export function rolling(values: readonly (number | null)[]): (number | null)[] {
-  const told: number[] = [];
-  return values.map((v) => { if (v === null) return null; told.push(v); return told.length < FIRST ? null : middle(told.slice(-LAST)); });
-}
-
-const rateGoal = ({ coaching }: Insights): Band | null => { const goal = coaching.goals.find((g) => g.id === 'rate'); return goal?.from != null && goal.to != null ? { from: goal.from, to: goal.to } : null; };
-const same = (a: Band, b: Band) => a.from === b.from && a.to === b.to;
-const bandText = ({ from, to }: Band) => `${numberText(from)} to ${numberText(to)} ft/min`;
-
-function dotsOf(rows: readonly LogRow[], view: Insights, byG: boolean): Dot[] {
-  const values = rows.map((r) => (byG ? (r.word === null ? null : r.g) : r.rate)), usual = view.withoutValues ? values.map(() => null) : rolling(values), figure = (v: number) => (byG ? `${v.toFixed(2)} G` : `${numberText(v)} ft/min`);
-  const best = view.you.trend.points.find((p) => p.best)?.id;
-  return rows.map((row, i) => {
-    const touch = touchOf(byG ? row : { g: null, word: null, rate: row.rate }, view.band), name = dayText(row.date, view.today), said = touch && `${touch.figure} ${touch.unit}`, other = byG && touch?.by === 'rate', median = usual[i];
-    return {
-      id: row.id, value: values[i], ...(other && { other }), inBand: !!touch?.held, name, figure: said ?? NONE, ...(byG && { also: other ? said : touch?.rate ?? null }),
-      said: touch ? `${name}: ${[said, touch.word, touch.rate, other && 'G not recorded'].filter(Boolean).join(', ')}.` : `${name}: the landing was not recorded.`,
-      usual: median === null ? null : { value: median, figure: figure(median) }, best: row.id === best, ...(row.date.slice(0, 7) !== rows[i - 1]?.date.slice(0, 7) && { month: monthWord(row.date) }),
-    };
-  });
-}
-
-/** The words of the drawing: on the scale of G, or on that of the rate for a logbook without G. */
-const common = { usual: 'Usual, last 10', none: 'Not yet', bestWord: 'best landing score' };
-function chartOf(rows: readonly LogRow[], view: Insights, byG: boolean) {
-  const { band } = view, asked = rateGoal(view), goal = asked && !same(asked, band) ? asked : null, signs = { none: 'not recorded', newest: 'the newest', usual: 'your usual, last 10', best: 'your best landing score' };
-  if (!byG) return {
-    ...common, label: 'Landing rate of every landing, # in all', head: ['Day', 'Landing rate'] as [string, string], band, scale: { from: 0, to: 400 }, side: [0, 200, 400].map((at) => ({ at, text: `${at}` })), lines: true, ...(goal && { goal }),
-    signs: { ...signs, in: 'in your band', out: 'outside your band', band: 'your band', ...(goal && { goal: 'your goal' }) },
-  };
-  const mixed = rows.some((r) => touchOf(r, band)?.by === 'rate'), hard = rows.some((r) => r.word === 'hard');
-  return {
-    ...common, label: 'G at touchdown of every landing, # in all', head: ['Day', 'G at touchdown'] as [string, string], band: GOOD, scale: { from: 1.05, to: 1.7 }, side: sidesFor(hardFrom(rows, view)), other: { name: 'ft/min' }, also: { name: 'Landing rate', none: NONE },
-    signs: { ...signs, in: mixed ? 'soft, good or in your band' : 'soft or good', out: mixed ? (hard ? 'firm, hard or outside your band' : 'firm or outside your band') : hard ? 'firm or hard' : 'firm' },
-  };
-}
-
-export function landingsOf(view: Insights) {
-  const { you, band } = view, rows = [...view.logbook].reverse(), onG = rows.filter((r) => r.g !== null && r.word !== null).length, recorded = rows.filter((r) => touchOf(r, band)).length;
-  const byG = onG >= 2 || you.trend.points.length < 2, goal = rateGoal(view), { rangeFrom, rangeTo } = you.rate, without = you.trend.of - you.trend.points.length;
-  const ready = view.flights >= FIRST && recorded >= 2, points = ready ? dotsOf(rows, view, byG) : [];
-  return {
-    sub: !ready ? null : byG ? 'G at touchdown, a dot for each.' : 'Landing rate, a dot for each. G was not recorded.',
-    chart: ready ? { ...chartOf(rows, view, byG), points, first: [...points].reverse().find((p) => p.value !== null || p.other)!.id } : null,
-    empty: 'A trend starts with your fifth flight and two landings that can be told.',
-    notes: [
-      `Your band is ${bandText(band)}. Anywhere in it is fine; softer is not better.`,
-      ...(goal ? [same(goal, band) ? 'Your goal is the same band.' : `Your goal is ${bandText(goal)}.`] : []),
-      ...(rangeFrom !== null && rangeTo !== null ? [`Your own range: ${bandText({ from: rangeFrom, to: rangeTo })}, the middle half of your last 20.`] : []),
-      ...(without > 0 && !view.withoutValues ? [`${plural(without, 'landing')} without a landing rate.`] : []),
-      ...(you.trend.bestMixed && points.some((p) => p.best) ? [TWO_KINDS] : []),
-    ],
-    how: {
-      title: words.landings,
-      measure: measuredBy(view, `One dot per landing. The line is the rolling median of the last 10, from the fifth landing. ${G_METHOD} ${limits(view)} The landing rate is the vertical speed at main wheel contact, and your band is ${bandText(band)}.`.replace(/ {2,}/g, ' '), { age: plural(recorded, 'landing') }),
-    },
-  };
-}
 
 // ---- Your scores
 
@@ -287,6 +219,6 @@ export const onAgain = (topic: MuteTopic) => `${MUTE_LABELS[topic]} are on again
 /** All of the tab but the names of the airports. `flown`: null before the first recorded flight, where only what counts an import is drawn. */
 export const youOf = (view: Insights, nameOf: NameOf) => ({
   top: topOf(view), story: storyOf(view, nameOf), marks: marksOf(view), figures: figuresOf(view), calendar: calendarOf(view), hours: hoursOf(view),
-  flown: view.flights > 0 ? { landings: everyLanding ? landingsOf(view) : null, scores: scoresOf(view), months: monthsOf(view), milestones: milestonesOf(view), muted: mutedOf(view) } : null,
+  flown: view.flights > 0 ? { scores: scoresOf(view), months: monthsOf(view), milestones: milestonesOf(view), muted: mutedOf(view) } : null,
 });
 export type You = ReturnType<typeof youOf>;

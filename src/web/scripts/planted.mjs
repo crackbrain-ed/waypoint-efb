@@ -6,6 +6,7 @@ const plain = { left: '40%', top: '40%', width: '60px', height: '60px' };
 export const PLANTED = {
   small: ['a control under 44 px', button('Planted', { ...plain, height: '30px' }), /"Planted" is (60 x )?30/],
   sideways: ['a page that scrolls sideways', `(() => { const p = document.createElement('p'); p.textContent = 'Planted'; p.style.width = innerWidth + 200 + 'px'; document.querySelector('main').append(p); })()`, /scrolls sideways|cut off at the side/],
+  taller: ['a page one pixel higher than its window', `{ const p = document.createElement('p'); Object.assign(p.style, { position: 'absolute', top: '100%', width: '1px', height: '1px' }); document.body.append(p); }`, /the window scrolls beside the page/],
   words: ['words that run out of their box', `(() => { const p = document.createElement('p'); p.textContent = 'Planted words that have no room'; Object.assign(p.style, { width: '60px', whiteSpace: 'nowrap' }); const d = document.createElement('div'); d.append(p); document.querySelector('main').prepend(d); })()`, /"Planted words.*runs out of its box/],
   column: ['words that stand one under the other', `(() => { const p = document.createElement('p'); p.textContent = 'Planted words without any room'; p.style.width = '10px'; document.querySelector('main').prepend(p); })()`, /"Planted words.*one word per line/],
   covered: ['a button over another one', `${button('Planted', plain)}; ${button('Second', plain)}`, /"Planted" overlaps .*"Second"/],

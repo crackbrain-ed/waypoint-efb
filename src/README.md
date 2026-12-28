@@ -44,7 +44,7 @@ Airport names and search use a trimmed copy of the OurAirports data (https://our
 
 - Windows 10 or 11, x64.
 - .NET 10 SDK for Windows. From WSL use `dotnet.exe`, never a Linux `dotnet`.
-- MSFS 2024 SDK. The build looks at `-p:SimConnectSdk=...`, then `MSFS2024_SDK`, then `C:\MSFS 2024 SDK`.
+- MSFS 2024 SDK. The build looks at `-p:SimConnectSdk=...`, then `MSFS2024_SDK`, then `C:\MSFS 2024 SDK`. Without the SDK, `-p:SimConnectStandIn=true` builds with a small stand-in (`tests/WayPoint.SimStandIn`) that never finds a sim: for running tests only, never for flying.
 - Node.js for Windows in `C:\Program Files\nodejs` (or pass `-p:NodeDir=...`).
 - The first build needs nuget.org for the .NET Framework reference assemblies the vPilot plugin is built against.
 - For the vPilot plugin: vPilot installed (`%LOCALAPPDATA%\vPilot`, or pass `-p:VPilotDir=...`). Without it wayPoint builds and works, and says in **Settings, Plugins** that the build holds no plugin.
@@ -92,6 +92,8 @@ cmd.exe /c "npm run test:tablet"
 ```
 
 The tablet's styles are the page's own, converted in the build by `tablet/convert.mjs`: layers, `:is()`, `:has()`, containers, gaps, `min()` and the rest are written the way that browser knows them, right at every size of the page. What a style can't say there, such as a gap in a flex box or `:has()`, is done by `tablet/helper.js` when the page changes. A rule that can't be converted fails the build with its name. Write it another way, or put the tablet's form of it in `tablet/tablet.css`: under `@instead` with the same selector it takes the place of the page's declarations. An animation without end is left out.
+
+That browser gives no grid to the content of a button. In the tablet's version `tablet/buttons.mjs` puts what stands in a button into one element, `wl-in`, which takes over the layout the button asks for (`tablet/tablet.css`). The button itself stays a button.
 
 That browser has none of the PC's fonts, so the tablet's version brings its own: B612, as the page. The files, their checksums and their licence are in `design-system/line/fonts`. A character of the page's words that the font lacks fails `npm test`.
 
