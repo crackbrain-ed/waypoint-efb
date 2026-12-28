@@ -10,10 +10,9 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>"Step away" and "I'm back", by the session.</summary>
-public sealed partial class PlanSessionTests
+public abstract partial class PlanSessionSetUp
 {
-    private sealed class NotTold : IFilingJobTold
+    protected sealed class NotTold : IFilingJobTold
     {
         public void Step(FilingStep step) { }
         public Task<bool> MayPressAsync() => Task.FromResult(false);
@@ -21,17 +20,17 @@ public sealed partial class PlanSessionTests
         public void NoWindow() { }
     }
 
-    private static readonly NetworkPilot NoPlan = Pilot() with { Plan = null };
-    private readonly List<VPilotCommand> _asked = [];
-    private readonly List<FilingJob> _jobs = [];
-    private VPilotState _plugin = Connected;
+    protected static readonly NetworkPilot NoPlan = Pilot() with { Plan = null };
+    protected readonly List<VPilotCommand> _asked = [];
+    protected readonly List<FilingJob> _jobs = [];
+    protected VPilotState _plugin = Connected;
 
-    private string? Step => Flight(_t).Away?.Step;
-    private CommandResult Press(AwayPress press) => _session.PressAway(_session.FlightId!, press, At(_t));
-    private string[] Told => [.. (Flight(_t).Alerts ?? []).Where(a => a.Kind == ToastKind.Away).Select(a => a.Title)];
+    protected string? Step => Flight(_t).Away?.Step;
+    protected CommandResult Press(AwayPress press) => _session.PressAway(_session.FlightId!, press, At(_t));
+    protected string[] Told => [.. (Flight(_t).Alerts ?? []).Where(a => a.Kind == ToastKind.Away).Select(a => a.Title)];
 
     /// <summary>One second as the worker runs it: the sim, a turn of vPilot, and the filing's look.</summary>
-    private void Second(int seconds = 1)
+    protected void Second(int seconds = 1)
     {
         for (var i = 0; i < seconds; i++)
         {
@@ -40,13 +39,13 @@ public sealed partial class PlanSessionTests
         }
     }
 
-    private void Turn()
+    protected void Turn()
     {
         if (_session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, _plugin)?.Command is { } command) _asked.Add(command);
         if (_session.FilingDue(new NotTold(), At(_t)) is { } job) _jobs.Add(job);
     }
 
-    private void Cruise(bool files = true, params string[] online)
+    protected void Cruise(bool files = true, params string[] online)
     {
         Online();
         _setup = _setup with { ConnectForMe = true, FileForMe = files };
@@ -63,7 +62,7 @@ public sealed partial class PlanSessionTests
         Second();
     }
 
-    private void Leave()
+    protected void Leave()
     {
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Leave));
         Turn();
@@ -75,7 +74,7 @@ public sealed partial class PlanSessionTests
     }
 
     /// <summary>Back, nobody online here, and vPilot connects.</summary>
-    private void Return()
+    protected void Return()
     {
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Back));
         Second();
@@ -89,7 +88,7 @@ public sealed partial class PlanSessionTests
         Assert.Equal("lookingForPlan", Step);
     }
 
-    private void Feeds(NetworkPilot? pilot, int count = 2)
+    protected void Feeds(NetworkPilot? pilot, int count = 2)
     {
         for (var i = 0; i < count; i++)
         {
@@ -98,7 +97,11 @@ public sealed partial class PlanSessionTests
             Second();
         }
     }
+}
 
+/// <summary>"Step away" and "I'm back", by the session.</summary>
+public sealed class PlanSessionAwayTests : PlanSessionSetUp
+{
     [Fact]
     public void Away_and_back_with_the_same_plan_files_nothing()
     {

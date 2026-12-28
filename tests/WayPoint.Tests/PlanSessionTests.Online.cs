@@ -9,19 +9,19 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-public sealed partial class PlanSessionTests
+public abstract partial class PlanSessionSetUp
 {
-    private static readonly StartRequest OnVatsim = Plans.Start(Tools.SimBriefVatsim);
-    private const string Cid = NetFacts.Cid;
-    private static readonly Filing Filed = NetFacts.Filed;
-    private int _t;
+    protected static readonly StartRequest OnVatsim = Plans.Start(Tools.SimBriefVatsim);
+    protected const string Cid = NetFacts.Cid;
+    protected static readonly Filing Filed = NetFacts.Filed;
+    protected int _t;
 
-    private void WithVatsim() => _setup = Plans.Setup with
+    protected void WithVatsim() => _setup = Plans.Setup with
     {
         Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Member = MemberId.Parse(Cid),
     };
 
-    private string Online()
+    protected string Online()
     {
         WithVatsim();
         Connect(0);
@@ -33,43 +33,46 @@ public sealed partial class PlanSessionTests
         return ticket.FlightId;
     }
 
-    private void Go(int seconds, Func<int, SimSample> sample)
+    protected void Go(int seconds, Func<int, SimSample> sample)
     {
         Run(_t, seconds, sample);
         _t += seconds;
     }
 
-    private void Taxi() => Go(10, t => Ground(10, true, lon: -25 + t * 1e-5));
-    private void Climb()
+    protected void Taxi() => Go(10, t => Ground(10, true, lon: -25 + t * 1e-5));
+    protected void Climb()
     {
         var from = _t;
         Go(60, t => Air(500 + (t - from) * 35, t));
     }
 
     /// <summary>Lands where the climb ended, and shuts down.</summary>
-    private void Land()
+    protected void Land()
     {
         var lon = -25 + _t * 0.001;
         Go(10, _ => Ground(30, true, lon: lon));
         Go(10, _ => Ground(0, false, lon: lon));
     }
 
-    private void Feed(NetworkPilot? pilot, double? at = null)
+    protected void Feed(NetworkPilot? pilot, double? at = null)
     {
         var time = At(at ?? _t);
         var ticket = _session.NetworkRequest()!;
         _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(time, pilot is null ? [] : [pilot], [], []), time)), time);
     }
 
-    private void Filings(params Filing[] filings) => _session.ApplyNetwork(_session.NetworkRequest()!,
+    protected void Filings(params Filing[] filings) => _session.ApplyNetwork(_session.NetworkRequest()!,
         new(Filings: new NetworkRead<FilingList>.Got(new(filings), At(_t))), At(_t));
 
-    private static NetworkPilot Pilot(Filing? plan = null) => NetFacts.Pilot(plan);
+    protected static NetworkPilot Pilot(Filing? plan = null) => NetFacts.Pilot(plan);
 
-    private string? AskState(string id) => Flight(_t).Asks.SingleOrDefault(a => a.Id == id)?.State;
-    private (string State, string Note)? Check(string id) =>
+    protected string? AskState(string id) => Flight(_t).Asks.SingleOrDefault(a => a.Id == id)?.State;
+    protected (string State, string Note)? Check(string id) =>
         Flight(_t).Checks!.SingleOrDefault(c => c.Id == id) is { } c ? (c.State, c.Note) : null;
+}
 
+public sealed partial class PlanSessionTests
+{
     [Fact]
     public void A_pilot_who_dropped_off_before_pushback_stays_waiting_through_the_engine_start_and_into_the_record()
     {
