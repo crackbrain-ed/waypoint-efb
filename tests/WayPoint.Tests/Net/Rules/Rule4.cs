@@ -34,7 +34,7 @@ internal static class Rule4
             if (!w.Until) yield return new("4d", m.Step, w.At, $"it waits on {(string.IsNullOrWhiteSpace(w.On) ? "something" : w.On)}, and the state says not until when");
         }
         if (asks.Count == 0 && waits.Count == 0 && !Over(evening, m) && !UnderWay(evening, m.At)) yield return new("4a", m.Step, "state", "nothing asks and nothing waits, and the evening is not over");
-        if (asks.Count > 1 && asks.Count(q => q.First) is var first && first != 1)
+        if (asks.Count > 1 && asks.Count(q => q.First) + waits.Count(w => w is { Pilot: true, First: true }) is var first && first != 1)
             yield return new("4b", m.Step, "state", $"{string.Join(" and ", asks.Select(a => a.At).Order(StringComparer.Ordinal))} ask at once, and the state names {(first == 0 ? "none" : "more than one")} as the first");
     }
 
@@ -43,7 +43,8 @@ internal static class Rule4
 
     private static bool Missing(Evening evening, Moment m) => evening.Dispatched(m.At) is { } begun && m.At - begun.At > TimeSpan.FromSeconds(2)
         && !evening.Ledger.Any(e => e.At >= begun.At && e.At <= m.At && Evening.Says(e, Words.EndFlight, Words.StopDispatch))
-        && !evening.Moments.Any(x => x.Core == m.Core && x.At >= begun.At && x.At <= m.At && x.State?.Flight is { Closed: false });
+        // Another wayPoint that runs beside it may have a flight of its own.
+        && !evening.Moments.Any(x => x.Core == (begun.Pressed ?? m.Core) && x.At >= begun.At && x.At <= m.At && x.State?.Flight is { Closed: false });
 
     /// <summary>By the world and the pilot's words alone: ended by the pilot, or flown and parked, with nobody online and its report sent or not wanted.</summary>
     private static bool Over(Evening evening, Moment m)
@@ -52,7 +53,7 @@ internal static class Rule4
         bool Said(params string[] words) => evening.Ledger.Any(e => e.At >= begun?.At && e.At <= m.At && Evening.Says(e, words));
         // The press alone ends nothing: the state has to follow it.
         if (Said(Words.EndFlight, Words.StopDispatch) && m.State!.Flight?.Status is not (FlightStatus.Open or FlightStatus.Interrupted)) return true;
-        if (!Rule2.Ended(evening, begun?.At, m.At) || m.Online is not null) return false;
+        if (!Rule2.Ended(evening, begun?.At, m.At) || m.Connected is not null) return false;
         var start = m.State!.Flight?.Start;
         return Said(Words.NoReport) || (evening.Tracked(m.At) is null
             && !evening.Truth.Bookings.Any(b => evening.OpenAt(b, m.At) && (b.From, b.To) == (start?.From, start?.To) && !evening.Truth.Reports.Any(r => r.Booking == b.Number && r.At <= m.At)));

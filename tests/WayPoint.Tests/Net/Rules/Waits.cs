@@ -20,6 +20,8 @@ internal sealed record Waiting(string At, string? On, bool Until, params string[
 {
     /// <summary>The pilot is waited for, and wayPoint goes on by itself after it.</summary>
     public bool Pilot { get; init; }
+    /// <summary>The state names it as the one to answer now.</summary>
+    public bool First { get; init; }
     /// <summary>Something is done by itself when it runs out: which one of its place it is.</summary>
     public int? Counts { get; init; }
     /// <summary>The time the state gives for its end.</summary>
@@ -132,7 +134,9 @@ internal static class Waits
         var (at, word) = ($"ask {ask.Id}", ask.Activity?.At);
         if (ask.Countdown is { } count) return new(at, "the countdown", true, "client, the countdown") { Counts = count.Round };
         if (ask is { Id: "connect", Anyway: false }) return new(at, "the callsign to be free", false, "client, the callsign to be free");
-        if (word is null) return ask.Window is null or "stopped" ? null : new(at, null, false);
+        // What the client waits on stands in the line alone, as with the tracker.
+        const string waits = "Waiting for ";
+        if (word is null) return ask.Window is null or "stopped" ? null : new(at, ask.Id == "connect" && ask.Line.StartsWith(waits, StringComparison.Ordinal) && ask.Line.Skip(waits.Length).Take(1).Any(char.IsLetter) ? ask.Line : null, false);
         var known = Words(flight, ask);
         var limit = known?.GetValueOrDefault(word);
         if (limit == Asks) return null;
@@ -144,7 +148,7 @@ internal static class Waits
         var on = known == Tracker && word == "waiting" ? string.IsNullOrWhiteSpace(ask.Line) ? null : ask.Line : word;
         return new(at, on, counts is not null || ask.Until is not null || ask.Activity is { Since: not null, SlowAfter: > 0 }, limit is null ? [] : [limit])
         {
-            Pilot = limit is Books or Makes or Files, Counts = counts?.Round, End = ask.Until,
+            Pilot = limit is Books or Makes or Files, First = ask.State == "current", Counts = counts?.Round, End = ask.Until,
         };
     }
 

@@ -36,8 +36,13 @@ internal sealed class Tale
     public bool StoreFails { get; set; }
     public string[] Unread { get; set; } = [];
     public int Run { get; set; } = 1;
-    /// <summary>The client is on the network.</summary>
+    /// <summary>The client is connected, and the network tells of it.</summary>
     public bool Online { get; set; }
+    /// <summary>The client is connected, and the network does not tell of it yet.</summary>
+    public bool Connected { get; set; }
+    /// <summary>The core that tells, and the one the pilot presses on.</summary>
+    public string Name { get; set; } = "core";
+    public string Presses { get; set; } = "core";
     /// <summary>The network's feed stands still, or can't be read.</summary>
     public bool NoFeed { get; set; }
     /// <summary>What the core tells otherwise than it is.</summary>
@@ -55,7 +60,7 @@ internal sealed class Tale
 
     public Tale Do(string who, Act act, string on, string what)
     {
-        _ledger.Add(new(Now, who, Flight, act, on, what));
+        _ledger.Add(new(Now, who, Flight, act, on, what) { Pressed = who == Ledger.Pilot ? Presses : null });
         return this;
     }
     public Tale Core(string on, string what) => Do("core", Act.Press, on, what);
@@ -67,9 +72,9 @@ internal sealed class Tale
         for (var i = 0; i < seconds; i++)
         {
             var state = Tells(Told());
-            _moments.Add(new(_t, Now, Run: Run)
+            _moments.Add(new(_t, Now, Name, Run)
             {
-                Kept = Kept, StoreFails = StoreFails, Unread = Unread.ToHashSet(), Online = Online ? "WPT101" : null, Feed = NoFeed ? null : Now,
+                Kept = Kept, StoreFails = StoreFails, Unread = Unread.ToHashSet(), Online = Online ? "WPT101" : null, Connected = Online || Connected ? "WPT101" : null, Feed = NoFeed ? null : Now,
                 State = state, Lock = Lock ?? OpenAsks.Count(state), Page = Page(JsonSerializer.Serialize(state, Snapshot.Json)),
             });
             _t++;
@@ -357,6 +362,8 @@ public sealed class RulesTests
         ["4a still online"] = ("4a state", t => { t.Flown().Sent().Online = true; t.Shows(Idle).Wait(); }, t => t.Flown().Sent().Shows(Idle).Wait()),
         ["4a without a word"] = ("4a ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => a with { Title = " " }).Wait(), t => t.Dispatched().Asks(AskId.MakePlan).Wait()),
         ["4a Dispatch, and nothing comes"] = ("4a state", t => { t.NoFlight = true; t.Pilot(Words.Dispatch).Wait(4); }, t => { t.NoFlight = true; t.Pilot(Words.Dispatch).Wait(2).Pilot(Words.StopDispatch).Wait(5); }),
+        ["4a Dispatch, and the other wayPoint shows a flight"] = ("4a state", t => { t.NoFlight = true; t.Pilot(Words.Dispatch).Wait().Name = "second"; t.NoFlight = false; t.Wait().Name = "core"; t.NoFlight = true; t.Wait(4); },
+            t => { t.Pilot(Words.Dispatch).Wait().Name = "second"; t.NoFlight = true; t.Wait(5).Name = "core"; t.NoFlight = false; }),
         ["4a ended by a press alone"] = ("4a state", t => t.Dispatched().Shows(Idle).Pilot(Words.EndFlight).Wait(), t => t.Dispatched().Pilot(Words.EndFlight).Shows(f => Idle(f) with { Status = FlightStatus.Incomplete }).Wait()),
         ["4a holding short"] = ("4a state", t => t.Dispatched().Reads(Tale.Ground(-25, 10, true), Tale.Ground()).Shows(Idle).Wait(), t => t.Dispatched().Reads(Tale.Ground(-25, 10, true), Tale.Ground(-25, 0, true)).Shows(Idle).Wait()),
         ["4a an open booking without a report"] = ("4a state", t => t.Booked().Dispatched().Reads(Tale.Ground()).Off().Down().Shows(Idle).Wait(), t => t.Booked().Dispatched().Reads(Tale.Ground()).Off().Down().Reported().Wait().Shows(Idle).Wait()),
@@ -364,7 +371,14 @@ public sealed class RulesTests
         ["4b none first"] = ("4b state", t => t.Dispatched().Shows(f => f with { Asks = [Tale.Ask(AskId.Connect) with { State = "waiting" }, Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }] }).Wait(),
             t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan)), Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }] }).Wait().Asks(null)),
         ["4b what is first asks nothing"] = ("4b state", t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan)), Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }, Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null),
-            t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan)) with { State = "waiting" }, Tale.Ask(AskId.LoadAtOrigin), Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null)),
+            t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan) with { State = "waiting" }), Tale.Ask(AskId.LoadAtOrigin), Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null)),
+        ["4b what is first waits for the pilot"] = ("4b state", t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan) with { State = "waiting" }, "signedOut"), Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }, Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null),
+            // The pilot who is to sign in has it named as the first.
+            t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan), "signedOut"), Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }, Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null)),
+        ["4b an ask is first beside what waits for the pilot"] = ("4b state", t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan), "signedOut"), Tale.Ask(AskId.LoadAtOrigin), Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null),
+            t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan) with { State = "waiting" }, "signedOut"), Tale.Ask(AskId.LoadAtOrigin), Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null)),
+        ["4c the client waits, and names nothing"] = ("4c ask connect, 4d ask connect", t => t.Dispatched().Asks(AskId.Connect, a => a with { Window = "working" }, "Waiting for . Then wayPoint connects.").Wait().Asks(null), t => t.Dispatched().Asks(AskId.Connect, a => Tale.Works(a, "sent")).Wait().Asks(null)),
+        ["4d the client waits"] = ("4d ask connect", t => t.Dispatched().Asks(AskId.Connect, a => a with { Window = "working" }, "Waiting for MSFS. Then wayPoint connects.").Wait().Asks(null), t => t.Dispatched().Asks(AskId.Connect, a => Tale.Works(a, "sent")).Wait().Asks(null)),
         ["4c an ask"] = ("4c ask makePlan, 4d ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => a with { Window = "working" }).Wait().Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a)).Wait().Asks(null)),
         ["4c the start"] = ("4c starting, 4d starting", t => t.Dispatched().Shows(f => f with { Starting = new(true, false, [new("pegasus", "waiting", null)]) }).Wait().Asks(null), t => t.Dispatched().Shows(f => f with { Starting = new(false, false, [new("pegasus", "waiting", null)]) }).Wait()),
         ["4c the closing"] = ("4c closing, 4d closing", t => { t.Flown().Sent().Closing = new("held", 1, 20, []); t.Wait().Closing = null; }, t => t.Flown().Sent().Counts(20, 20)),
@@ -442,8 +456,10 @@ public sealed class RulesTests
         ["8b another time in the sim"] = ("8b value simTime", t => t.Reads(Tale.Ground() with { SimTimeUtc = Support.At(500) }).Wait(3).Tells = Is("simTime", Support.At(600)), t => t.Reads(Tale.Ground() with { SimTimeUtc = Support.At(500) }).Wait(3).Tells = Is("simTime", Support.At(504))),
         ["8b filed"] = ("8b filing", t => t.Dispatched().Asks(null).Shows(f => f with { Network = On("notConnected", filing: "seen") }), t => t.Dispatched().Filed().Asks(null).Shows(f => f with { Network = On("notConnected", filing: "seen") })),
         ["8b sent"] = ("8b report", t => t.Reported().Wait().Flown().Shows(Done), t => t.Flown().Sent().Shows(Done)),
+        ["8b online before the network can tell of it"] = ("8b network", t => { t.Dispatched().Connected = true; t.Shows(f => f with { Network = On("online") }).Wait(); }, t => { t.Dispatched().Online = true; t.Shows(f => f with { Network = On("online") }).Wait(); }),
+        ["8b connected before the network can tell of it"] = ("8b ask connect", t => t.Dispatched().Asks(AskId.Connect, a => Tale.Works(a, "connected", 180)).Wait().Asks(null), t => { t.Dispatched().Connected = true; t.Asks(AskId.Connect, a => Tale.Works(a, "connected", 180)).Wait().Asks(null); }),
         ["8b connected"] = ("8b ask connect", t => t.Dispatched().Asks(AskId.Connect, a => Tale.Works(a, "connected", 180)).Wait().Asks(null), t => { t.Dispatched().Online = true; t.Asks(AskId.Connect, a => Tale.Works(a, "connected", 180)).Wait().Asks(null); }),
-        ["8b online"] = ("8b network", t => Gone(t, 107), t => Gone(t, 100)),
+        ["8b online"] = ("8b network", t => Gone(t, 77), t => Gone(t, 70)),
         ["8b completed elsewhere"] = ("8b status", t => t.Gate().Off().Down(-24.9).Shows(Completed), t => t.Flown().Shows(Completed)),
         ["8b completed on the way"] = ("8b status", t => t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true)).Shows(f => Idle(Completed(f))), t => t.Flown().Shows(Completed)),
         ["8b completed, by the record of the path"] = ("8b status", t => { t.Head = new(["prepare"], "XEXA"); t.Flown().Shows(Completed); }, t => { t.Head = new(["prepare"], "XEXB"); t.Flown().Shows(Completed); }),
@@ -745,6 +761,22 @@ public sealed class RulesTests
         var moment = Moment.Of(world, 1, "core", 1, null, null, null);
         Assert.Equal((online, feed), (moment.Online is not null, moment.Feed is not null));
         Assert.False(moment.Down);
+    }
+
+    [Fact]
+    public void One_who_connects_is_online_only_once_the_feed_tells_of_it()
+    {
+        using var world = new World();
+        world.Client.Takes(new(true, "WPT101", "XTWN"));
+        (bool, bool) Now() => Moment.Of(world, 1, "core", 1, null, null, null) is var m ? (m.Connected is not null, m.Online is not null) : default;
+        Assert.Equal((false, false), Now());
+        world.Pass(3);
+        Assert.Equal((true, false), Now());
+        // The network has the pilot by then, and its feed still tells of a moment before.
+        world.Pass(12);
+        Assert.Equal((true, false), Now());
+        world.Pass(60);
+        Assert.Equal((true, true), Now());
     }
 
     [Fact]
