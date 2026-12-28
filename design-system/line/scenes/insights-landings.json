@@ -3169,7 +3169,7 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16 the place is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3581,7 +3581,7 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16 the place is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3995,7 +3995,7 @@
     "measure": {
      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16 the place is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }

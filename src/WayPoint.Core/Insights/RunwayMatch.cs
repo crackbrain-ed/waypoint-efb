@@ -7,7 +7,7 @@ using WayPoint.Core.Sim;
 namespace WayPoint.Core.Insights;
 
 /// <summary>Where on a runway a landing was, as it is told.</summary>
-/// <param name="PointFt">Past the threshold, the displaced one where there is one, to 100 ft. Minus is before it. Null: not known closely enough.</param>
+/// <param name="PointFt">Past the threshold, the displaced one where there is one, to 100 ft, also where the sim gave it: the list is no finer. Minus is before it. Null: not known closely enough.</param>
 /// <param name="CentrelineFt">To 10 ft. Plus is right of the centreline, seen in the landing direction. Null: not known closely enough.</param>
 /// <param name="Exact">The sim gave the place itself. False: it is worked out from the track, so it is "about".</param>
 public sealed record LandingPlace(double? PointFt, double? CentrelineFt, bool Exact);
@@ -61,6 +61,8 @@ public static partial class RunwayMatch
     private const double GearGivesFt = 2;
     /// <summary>How far the sink rate between two samples may be outside of the ones that were read.</summary>
     private const double SinkRoomFps = 0.5;
+    /// <summary>Farther from the way that was flown, the sim's own place is of no use.</summary>
+    private const double HeldOffFt = 1500;
     private const double PointStepFt = 100, CentrelineStepFt = 10;
     private const double FeetPerNm = 6076.12, FeetPerSecondPerKt = FeetPerNm / 3600;
 
@@ -144,6 +146,12 @@ public static partial class RunwayMatch
         var lengthOff = Math.Abs(shorter ?? 0) > LengthOffFt;
         if (lengthOff && agrees != true) return (On(null, Reasons.RunwayUnsure), null);
         var doubtful = lengthOff || (shorter > ThresholdFt && FromThresholds(end, ends, shorter.Value));
+        var displaced = end.DisplacedFt ?? 0;
+        if (Held(rows, before, at) is { } held && strip.Holds(held.Lat, held.Lon))
+        {
+            var (along, right) = strip.Place(held.Lat, held.Lon);
+            return (On(new(doubtful ? null : Rounded(along - displaced, PointStepFt), Rounded(right, CentrelineStepFt), Exact: true), doubtful ? Reasons.RunwayUnsure : null), null);
+        }
         // 0 kt between two samples that moved: no time can be worked out from it.
         if (speed <= 0) return (On(null, Reasons.PlaceUnsure), null);
         var duration = step / speed;
@@ -157,11 +165,28 @@ public static partial class RunwayMatch
             var share = seconds * speed / step;
             return strip.Place(air.Latitude!.Value + (lat - air.Latitude!.Value) * share, air.Longitude!.Value + Geo.TurnDeg(air.Longitude!.Value, lon) * share);
         }
-        var (first, last, displaced) = (After(from), After(to), end.DisplacedFt ?? 0);
+        var (first, last) = (After(from), After(to));
         var point = doubtful || wide ? null : Between(first.Along - displaced, last.Along - displaced, PointStepFt, AboutAlongFt);
         var across = Between(first.Across, last.Across, CentrelineStepFt, AboutAcrossFt);
         return (On(point is null && across is null ? null : new(point, across, Exact: false),
             doubtful ? Reasons.RunwayUnsure : point is null || across is null ? Reasons.PlaceUnsure : null), null);
+    }
+
+    /// <summary>
+    /// The place the sim holds for this contact. Until then the one of an earlier contact stands there, so it counts only when it is another
+    /// than in the last sample in the air. Of two within the time the rate is taken from, the later one counts, as for the rate.
+    /// </summary>
+    private static (double Lat, double Lon)? Held(IReadOnlyList<TrackRow> rows, int before, int at)
+    {
+        static (double Lat, double Lon)? Of(TrackRow row) => row.Sample is { TouchdownLatitude: { } lat, TouchdownLongitude: { } lon } ? (lat, lon) : null;
+        if (Of(rows[before]) is not { } old) return null;
+        var now = rows.Skip(at).TakeWhile(r => (r.At - rows[at].At).TotalSeconds <= FlightFigures.TouchdownSeconds).LastOrDefault(r => !r.Paused && Of(r) is { } place && place != old);
+        if (now is null || Of(now) is not { } held) return null;
+        var (a, b) = (rows[before].Sample, now.Sample);
+        if (b is not { Latitude: { } lat, Longitude: { } lon }) return null;
+        var (way, to) = (From(a.Latitude!.Value, a.Longitude!.Value, lat, lon), From(a.Latitude!.Value, a.Longitude!.Value, held.Lat, held.Lon));
+        var share = Length(way) is > 0 and var far ? Math.Clamp((to.East * way.East + to.North * way.North) / (far * far), 0, 1) : 0;
+        return Length((to.East - way.East * share, to.North - way.North * share)) <= HeldOffFt ? held : null;
     }
 
     /// <summary>

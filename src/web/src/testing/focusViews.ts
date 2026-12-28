@@ -13,7 +13,7 @@ export const FEW_SINCE = 'Missed on 2 of 3 flights since you picked it. Before: 
 const goesWith = (view: Insights): Insights => ({
   ...view, answers: { ...view.answers, goesWith: { pair: { first: { id: 'late', count: 63, met: 26, middle: null }, second: { id: 'notLate', count: 116, met: 104, middle: null }, waits: false, difference: null, enough: true, sets: { 'first.count': 'type=XTWN;down=late', 'first.met': 'type=XTWN;down=late;app=stable', 'second.count': 'type=XTWN;down=notlate', 'second.met': 'type=XTWN;down=notlate;app=stable' } }, types: 2, ofTypes: 3, words: GOES } },
 });
-const PLACE: GoalView['try'] = { kind: 'place', topic: 'touchdownPlace', values: { point: 2100, before: 0 }, history: null, count: null, ofLast: null };
+const PLACE: GoalView['try'] = { kind: 'place', topic: 'touchdownPlace', values: { point: 2100, before: 0, exact: 0 }, history: null, count: null, ofLast: null };
 
 export const focusViews = {
   /** As the design draws it: wayPoint names one thing. */

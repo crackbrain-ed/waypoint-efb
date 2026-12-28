@@ -37,8 +37,10 @@ public class SampleAssemblerTests
         a.Set(SimField.TouchdownVelocity, -2.5, Support.T0);
         a.Set(SimField.TouchdownPitch, -3.2, Support.T0);
         a.Set(SimField.TouchdownBank, 1.1, Support.T0);
-        var s = Round(a, SimField.TouchdownVelocity, SimField.TouchdownPitch, SimField.TouchdownBank)!;
-        Assert.Equal((-2.5, -3.2, 1.1), (s.TouchdownVelocityFps, s.TouchdownPitchDeg, s.TouchdownBankDeg));
+        a.Set(SimField.TouchdownLatitude, 47.5, Support.T0);
+        a.Set(SimField.TouchdownLongitude, -8.25, Support.T0);
+        var s = Round(a, SimField.TouchdownVelocity, SimField.TouchdownPitch, SimField.TouchdownBank, SimField.TouchdownLatitude, SimField.TouchdownLongitude)!;
+        Assert.Equal((-2.5, -3.2, 1.1, 47.5, -8.25), (s.TouchdownVelocityFps, s.TouchdownPitchDeg, s.TouchdownBankDeg, s.TouchdownLatitude, s.TouchdownLongitude));
     }
 
     [Fact]
@@ -227,7 +229,7 @@ public class SimVariablesTests
         var names = Support.Reads.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(56, names.Count);
+        Assert.Equal(58, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler(Support.Declared);
         var at = DateTimeOffset.UnixEpoch;
@@ -265,12 +267,14 @@ public class SimVariablesTests
     [Fact]
     public void The_touchdown_variables_are_read_in_the_probed_units()
     {
-        var read = new[] { SimField.TouchdownVelocity, SimField.TouchdownPitch, SimField.TouchdownBank }.Select(SimVariables.Get)
+        var read = new[] { SimField.TouchdownVelocity, SimField.TouchdownPitch, SimField.TouchdownBank, SimField.TouchdownLatitude, SimField.TouchdownLongitude }.Select(SimVariables.Get)
             .Select(v => (v.Name, v.Unit, v.Min, v.Max));
         Assert.Equal(
             [("PLANE TOUCHDOWN NORMAL VELOCITY", "feet per second", -50d, 50d),
              ("PLANE TOUCHDOWN PITCH DEGREES", "degrees", -90d, 90d),
-             ("PLANE TOUCHDOWN BANK DEGREES", "degrees", -90d, 90d)], read);
+             ("PLANE TOUCHDOWN BANK DEGREES", "degrees", -90d, 90d),
+             ("PLANE TOUCHDOWN LATITUDE", "degrees", -90d, 90d),
+             ("PLANE TOUCHDOWN LONGITUDE", "degrees", -180d, 180d)], read);
     }
 
     [Fact]
@@ -286,13 +290,13 @@ public class SimVariablesTests
         Assert.Equal(
             [(SimField.Mach, "AIRSPEED MACH", "mach", 0d, 3d, false), (SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0d, 1d, true),
              (SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0d, 50d, false)],
-            SimVariables.All.SkipLast(7).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(9).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
         Assert.Equal(
             [(SimField.Altimeter, "KOHLSMAN SETTING MB:1", "millibars", 870d, 1085d, true), (SimField.Pitch, "PLANE PITCH DEGREES", "degrees", -90d, 90d, true),
              (SimField.TimeOfDay, "ZULU TIME", "seconds", 0d, 86400d, true), (SimField.DayOfMonth, "ZULU DAY OF MONTH", "number", 1d, 31d, true),
              (SimField.MonthOfYear, "ZULU MONTH OF YEAR", "number", 1d, 12d, true), (SimField.Year, "ZULU YEAR", "number", 1d, 9999d, true),
              (SimField.AbsoluteTime, "ABSOLUTE TIME", "seconds", 1d, 315_537_897_599d, true)],
-            SimVariables.All.TakeLast(7).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(2).TakeLast(7).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
         Assert.Equal(("L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0d, 100d),
             Support.Declared.Single(v => v.Key == "gsx.cargo").Variable is var cargo ? (cargo.Name, cargo.Unit, cargo.Min, cargo.Max) : default);
         // No round waits for a declared one: they come after these.

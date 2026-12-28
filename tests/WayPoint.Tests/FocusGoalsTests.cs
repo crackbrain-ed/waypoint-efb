@@ -277,6 +277,8 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
         var note = Note(Then(3440), Picked("touchdown"))!;
         Assert.Equal(("place", "touchdownPlace", 3400d, 0d), (note.Kind, note.Topic, note.Values["point"], note.Values["before"]));
         Assert.All([-1d, -30], feet => Assert.Equal((0d, 1d), (Note(Then(feet), Picked("touchdown"))!.Values["point"], Note(Then(feet), Picked("touchdown"))!.Values["before"])));
+        List<BookRow> Placed(double exact) => [.. Then(3440).Select(r => r with { Flight = r.Flight with { Metrics = [.. r.Flight.Metrics, Books.Told("landing.exact", exact)] } })];
+        Assert.All([0d, 1], exact => Assert.Equal(exact, Note(Placed(exact), Picked("touchdown"))!.Values["exact"]));
         // Also with wayPoint's own pick.
         Assert.Equal("touchdown", View(Then(3440)).Goals.Single().Id);
         Assert.Equal(3400, Note(Then(3440))!.Values["point"]);
