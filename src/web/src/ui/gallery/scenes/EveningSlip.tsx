@@ -9,7 +9,7 @@ const evening = slip(EVENING_1);
 /** The aircraft at a minute of the first evening. */
 const along = (now: number, ground: boolean): Pick<EveningSlipProps, 'moves' | 'now'> => ({
   moves: { at: Array.from({ length: 186 }, (_, i) => i), now, name: 'The minutes of this flight', words: 'Example', press: 'example.move', onPick: () => {} },
-  now: { wire: 'example', ground, values: [['Time', '08:10Z'], ['Stage', ground ? 'Taxi out' : 'Cruise'], ['Height', ground ? 'on the ground' : 'about 36,000 ft', 'above sea level'], ['Over the ground', ground ? '14 kt' : '413 kt'], ['Wind', ground ? 'on the ground' : '16 kt ahead, 7 kt from the left', 'told 18 kt ahead'], ['ATC where you were', 'Example Centre']].map(([name, text, under]) => ({ id: name, name, text, ...(under && !ground && { under }), ...((name === 'Height' || name === 'Wind') && { air: true }) })) },
+  now: { wire: 'example', ground, wind: null, values: [['Time', '08:10Z'], ['Stage', ground ? 'Taxi out' : 'Cruise'], ['Height', ground ? 'on the ground' : 'about 36,000 ft', 'above sea level'], ['Over the ground', ground ? '14 kt' : '413 kt'], ['Wind', ground ? 'on the ground' : '16 kt ahead, 7 kt from the left', 'told 18 kt ahead'], ['ATC where you were', 'Example Centre']].map(([name, text, under]) => ({ id: name, name, text, ...(under && !ground && { under }), ...((name === 'Height' || name === 'Wind') && { air: true }) })) },
 });
 const VIEWS: Record<string, [name: string, evening: Shown, pressed?: EveningSlipProps['value']]> = {
   descent: ['a late start of descent stood out: no part is filled', { ...evening, mark: LATE_DOWN }],
@@ -33,7 +33,7 @@ export const kept: Record<string, [number, number][]> = { ...Object.fromEntries(
 
 export default function Scene({ view = 'descent' }: { view?: string }) {
   const [name, shown, pressed = null] = VIEWS[view], [value, setValue] = useState(pressed);
-  return <div style={{ maxWidth: 1160, padding: '8px 24px' }}><State name={name}><div style={{ width: '100%' }}><EveningSlip {...shown} value={value} press="example" onPick={setValue} /></div></State></div>;
+  return <div style={{ maxWidth: 1160, maxHeight: '100vh', overflowY: 'auto', padding: '8px 24px' }}><State name={name}><div style={{ width: '100%' }}><EveningSlip {...shown} value={value} press="example" onPick={setValue} /></div></State></div>;
 }
 
 /** No word on another one, the first and the last time always there, and the right part filled. */

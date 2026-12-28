@@ -140,7 +140,10 @@ export const flightViews = {
 } satisfies Record<string, () => FlightCase>;
 const answered = (page: FlightCase['page']): Promise<FlightPage> => (page === 'reading' ? new Promise(() => {}) : page === 'gone' ? Promise.reject(goneError()) : 'refused' in page ? Promise.reject(new Error(page.refused)) : Promise.resolve(structuredClone(page)));
 /** The page's calls to the core for one of them. */
-export const minutesFor = ({ minutes, debrief, id }: FlightCase): Minutes => minutes ?? (debrief?.figures.onBlocksAt && debrief.start?.at ? { ...momentsOf(debrief), id } : 'reading');
+export const minutesFor = ({ minutes, debrief, id, page }: FlightCase): Minutes => {
+  const rough = typeof page === 'object' && 'weather' in page ? page.weather : undefined;
+  return minutes ?? (debrief?.figures.onBlocksAt && debrief.start?.at ? { ...momentsOf(debrief, null, { rough, before: rough?.roughTold.reason === 'notKept' }), id } : 'reading');
+};
 export const flightCalls = ({ page, debrief, other, ...one }: FlightCase) => ({
   ...topCalls(minutesFor({ page, debrief, ...one })),
   flightPage: (id?: string) => answered(other && id === other.id ? other.page : page),

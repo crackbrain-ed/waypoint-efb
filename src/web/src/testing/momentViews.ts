@@ -1,5 +1,5 @@
 // The minutes of an invented flight and what is inside its parts, as the core answers them beside its recording.
-import type { Debrief, FlightMoments, FlightPage, Insights, InsideParts, MeasureId, Moment, MomentPhase } from '../state.ts';
+import type { Debrief, FlightMoments, FlightPage, Insights, InsideParts, MeasureId, Moment, MomentPhase, ToldSide, WeatherSides } from '../state.ts';
 import type { EveningSlipProps } from '../ui/data/EveningSlip.tsx';
 
 /** What the pilot pressed on the top of a flight, one after the other. */
@@ -10,19 +10,22 @@ const PHASES: MomentPhase[] = [...(['waypoint', 'tool', 'services', 'pilot'] as 
 const station = (kind: 'tower' | 'approach' | 'centre', callsign: string, name: string | null) => ({ state: 'station' as const, kind, callsign, name });
 const ATC: FlightMoments['atc'] = [{ state: 'notKept', kind: null, callsign: null, name: null }, station('tower', 'XEXB_TWR', 'Example Tower'), station('centre', 'XEXX_CTR', 'Example Centre'), { state: 'noneSeen', kind: null, callsign: null, name: null }, station('tower', 'XEXA_TWR', null)];
 
-/** A value for every whole minute from the Dispatch to the stand. `none`: nothing was recorded from the one minute to the other. */
-export function momentsOf(d: Debrief, none: [from: number, to: number] | null = null): FlightMoments {
+const came: ToldSide = { value: 1, reason: null };
+/** A value for every whole minute from the Dispatch to the stand. `none`: nothing was recorded from the one minute to the other. `before`: from before ATC was kept, with the wind from behind. */
+export function momentsOf(d: Debrief, none: [from: number, to: number] | null = null, { rough = { roughTold: came, roughMet: came }, before = false }: { rough?: Pick<WeatherSides, 'roughTold' | 'roughMet'>; before?: boolean } = {}): FlightMoments {
   const from = d.start!.at!, { offBlocksAt, takeOffAt, landedAt, onBlocksAt } = d.figures, minute = (at: string | null) => Math.round(((Date.parse(at!) - Date.parse(from)) / 60_000) * 10) / 10;
   const [off, up, down, on] = [offBlocksAt, takeOffAt, landedAt, onBlocksAt].map(minute), way = d.profile.points.map((p) => ({ at: minute(p.at), feet: p.altitudeFt })), descent = d.topOfDescentAt ? minute(d.topOfDescentAt) : null;
   const feetAt = (at: number) => { const next = way.findIndex((p) => p.at >= at), [a, b] = [way[next - 1], way[next]]; return !a || a.feet === null || b.feet === null ? b?.feet ?? null : a.feet + ((at - a.at) / (b.at - a.at || 1)) * (b.feet - a.feet); };
   const rows = Array.from({ length: Math.floor(on) + 1 }, (_, at): Moment => {
     const air = at >= up && at < down, phase = at < 9 ? 0 : at < 15 ? 1 : at < off - 8 ? 2 : at < off ? 3 : at < up ? 4 : at < up + 24 ? 5 : at < (descent ?? down - 20) ? 6 : at < down - 7 ? 7 : at < down ? 8 : at < on ? 9 : 10;
-    const atc = at < off ? 0 : at < up + 8 ? 1 : at < up + 70 ? 2 : at < down - 5 ? 3 : 4, empty = { minute: at, phase, height: null, ground: null, speed: null, wind: null, along: null, across: null, plan: null, atc };
+    // Weaker near the ground, and in the middle of the cruise.
+    const high = air ? Math.min(1, feetAt(at)! / 36000) : 0, along = Math.round(8 + high * (5 + 3 * Math.cos(((at - up) / (down - up)) * 2 * Math.PI))), across = Math.round(high * 7 + (1 - high) * (at > (up + down) / 2 ? -9 : 3));
+    const atc = at < off || before ? 0 : at < up + 8 ? 1 : at < up + 70 ? 2 : at < down - 5 ? 3 : 4, empty = { minute: at, phase, height: null, ground: null, speed: null, wind: null, along: null, across: null, plan: null, atc };
     if (none && at >= none[0] && at < none[1]) return empty;
-    return { ...empty, height: air ? Math.round(feetAt(at)! / 10) * 10 : 500, ground: !air, speed: air ? Math.min(430, 140 + Math.round(Math.min(at - up, down - at) * 14)) : at >= off && at < on ? 14 : 0, wind: air ? 18 : 6, along: air ? -16 : null, across: air ? 7 : null, plan: air ? -18 : null };
+    return { ...empty, height: air ? Math.round(feetAt(at)! / 10) * 10 : 500, ground: !air, speed: air ? Math.min(430, 140 + Math.round(Math.min(at - up, down - at) * 14)) : at >= off && at < on ? 14 : 0, wind: air ? Math.round(Math.hypot(along, across)) : 6, along: air ? (before ? along : -along) : null, across: air ? across : null, plan: air ? (before ? 18 : -18) : null };
   });
-  const told = { value: null, reason: 'notKept' as const };
-  return { id: d.id, from, to: onBlocksAt!, every: 1, rows, phases: PHASES, atc: ATC, marks: { offBlocks: off, takeOff: up, descent, gate: null, touchdown: down, onBlocks: on }, touchdown: { wind: 12, along: -8, across: -9, reason: null }, rough: { stretch: null, told, came: told, met: [] }, reason: null };
+  const air = down - up, stretch = (from: number, to: number) => ({ from: Math.round((up + air * from) * 10) / 10, to: Math.round((up + air * to) * 10) / 10 }), { roughTold: told, roughMet: met } = rough;
+  return { id: d.id, from, to: onBlocksAt!, every: 1, rows, phases: PHASES, atc: ATC, marks: { offBlocks: off, takeOff: up, descent, gate: null, touchdown: down, onBlocks: on }, touchdown: { wind: 12, along: before ? 8 : -8, across: -9, reason: null }, rough: { stretch: told.value ? stretch(0.42, 0.55) : null, told, came: met, met: met.value ? [{ ...stretch(0.43, 0.53), peakG: 1.4, told }] : [] }, reason: null };
 }
 
 /** `evenings` and `taxis`: so many before this one. */

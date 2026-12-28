@@ -10,17 +10,18 @@ import { spanOf, STEPS, type PartId, type Slip } from './slip.ts';
 export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight…', unread: "The minutes of this flight can't be read now.", again: 'Try again', nothing: 'Nothing was recorded at this minute.' };
 
 export interface Value { id: string; name: string; text: string; under?: string; air?: boolean }
-export interface Now { values: Value[]; ground: boolean; says: string[]; words: string }
+/** `wind`: against the way flown, where it is known in the air and at the touchdown. */
+export interface Now { values: Value[]; ground: boolean; says: string[]; words: string; wind: { along: number; across: number } | null }
 
 const stageOf = ({ stage, step }: MomentPhase) => (step ? STEPS[step] ?? PIECE_WORDS.unknown : stage && stageName(stage)) ?? CANT_TELL;
 const ATC: Record<NonNullable<AtcMoment['kind']>, string> = { centre: 'Centre', approach: 'Approach', tower: 'Tower' };
 const atcOf = ({ state, name, callsign, kind }: AtcMoment): string =>
   ({ station: name ?? callsign ?? (kind && ATC[kind]) ?? CANT_TELL, noneSeen: 'none seen', unknown: CANT_TELL, notKept: 'not kept' })[state];
+const partsText = (along: number, across: number) => [along ? alongText(along) : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean).join(', ') || 'none';
 function windOf({ wind, along, across, plan }: Moment): Pick<Value, 'text' | 'under'> {
   const under = plan === null ? 'what was told not known' : `told ${alongText(plan)}`;
   if (along === null || across === null) return wind === null ? { text: CANT_TELL, under } : { text: `${formatNumber(wind)} kt, from which side not known`, under };
-  const parts = [along ? alongText(along) : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean);
-  return { text: parts.join(', ') || 'none', under };
+  return { text: partsText(along, across), under };
 }
 
 /** The core rounds the minute of the stand to a tenth. */
@@ -43,17 +44,20 @@ export function standing(moments: Slip['moments'], places: readonly { at: number
 /** While they are read, and where they can't be read, only the time is known. */
 export const timeAt = (base: number, at: number): Value => ({ id: 'time', name: 'Time', text: formatTime(new Date(base + at * 60_000).toISOString()) });
 export function nowOf(moments: FlightMoments, { row, at }: { row: Moment; at: number }, base: number): Now {
-  const { height, ground, speed } = row, down = ground === true;
+  const { height, ground, speed } = row, down = ground === true, { touchdown: { along, across }, marks } = moments;
+  // The first minute after the wheels came down is that of the touchdown.
+  const landed = down && along !== null && across !== null && marks.touchdown !== null && row.minute >= marks.touchdown && row.minute - marks.touchdown < moments.every;
+  const wind = landed ? { along, across } : !down && row.along !== null && row.across !== null ? { along: row.along, across: row.across } : null;
   const values: Value[] = [
     timeAt(base, at), { id: 'stage', name: 'Stage', text: stageOf(moments.phases[row.phase] ?? { stage: null, step: null }) },
     { id: 'height', name: 'Height', air: true, ...(down ? { text: 'on the ground' } : height === null ? { text: CANT_TELL } : { text: `about ${formatNumber(Math.round(height / 100) * 100)} ft`, under: 'above sea level' }) },
     { id: 'speed', name: 'Over the ground', text: speed === null ? CANT_TELL : speed ? `${formatNumber(speed)} kt` : 'standing' },
-    { id: 'wind', name: 'Wind', air: true, ...(down ? { text: 'on the ground' } : windOf(row)) },
+    landed ? { id: 'wind', name: 'Wind', text: partsText(along, across), under: 'at the touchdown' } : { id: 'wind', name: 'Wind', air: true, ...(down ? { text: 'on the ground' } : windOf(row)) },
     { id: 'atc', name: 'ATC where you were', text: moments.atc[row.atc] ? atcOf(moments.atc[row.atc]) : CANT_TELL },
   ];
   const empty = height === null && ground === null && speed === null && row.wind === null;
   return {
-    values, ground: down, words: values.map((v) => `${v.name} ${v.text}${v.under ? `, ${v.under}` : ''}`).join('. '),
+    values, wind, ground: down, words: values.map((v) => `${v.name} ${v.text}${v.under ? `, ${v.under}` : ''}`).join('. '),
     says: [...(moments.reason ? [REASON_WORDS[moments.reason]] : empty ? [minuteWords.nothing] : []), ...(moments.every > 1 ? [`The values are ${moments.every} minutes apart.`] : [])],
   };
 }

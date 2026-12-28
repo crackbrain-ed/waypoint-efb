@@ -388,6 +388,18 @@ An arrow that points where the wind blows to. Use it beside the wind in figures,
 
 States: one to four heads by strength, gusts, planned as dots, old. Where: Fly.
 
+### WindStream
+
+The wind along a way flown, as a band and what runs in it. Use it around the line of a flight where the wind was measured. Its width, and how long and quick its streaks are, is the strength. Not for the wind across; that is the WindRound.
+
+States: from behind, from ahead, under 2 kt, open where it is not known, moving, still. Where: Logbook.
+
+### WindRound
+
+The wind around the aircraft, seen from above. Use it beside the words of one minute of a flight. The way flown is up. Not without those words.
+
+States: from any side, by strength, on the ground or not known, moving, still. Where: Logbook.
+
 ### Stretch
 
 A marked part of the line: turbulence, storms or time offline. Use it where the warning begins and ends. Not for a warning without a place; that is the Sentence.
@@ -554,7 +566,7 @@ States: online, none seen, not known, no flight. Where: Logbook.
 
 One evening from Dispatch to on stand, yours under the plan. Use it for one flight, to show where it left its plan. Its parts are pressed. Not for the steps before off blocks; that is the EveningLine.
 
-States: a part filled, what stood out as a stretch or a point on the way, the aircraft at a minute with what was so there, a part opened, nothing pressed, can't tell. Where: Logbook.
+States: a part filled, what stood out as a stretch or a point on the way, the wind on the way, rough air told and met, ATC online, the aircraft at a minute with what was so there, a part opened, nothing pressed, can't tell. Where: Logbook.
 
 ### UsualStrip
 

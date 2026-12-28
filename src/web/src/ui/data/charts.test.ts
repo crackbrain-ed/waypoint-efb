@@ -10,11 +10,13 @@ const nameOf = (file: string) => file.slice(0, -4).replace(/(?!^)[A-Z]/g, '-$&')
 /** The components that are drawn by the method, and the small parts beside them. */
 const charts = [...files.filter((f) => /from '\.\/Chart\.tsx'/.test(text(f))), 'Chart.tsx', 'ScoreBar.tsx', 'FormTape.tsx', 'Progress.tsx', 'Bars.tsx', 'ProfileChart.tsx', 'ApproachChart.tsx'];
 
+/** The one line in amber: rough air that was met. It is the air's and says nothing of the pilot. */
+const ROUGH = /^ *\.wl-evening-slip__rough \{ fill: none; stroke: var\(--wl-color-caution\);[^}]*\}$/m;
 /** What makes a landing look like a fault. */
 const alarming = (style: string) => style.match(/--wl-color-(caution|danger)[\w-]*/g) ?? [];
 test('risk 2: no chart has the colours of a warning or a fault, and a point outside the band has no fill', () => {
   assert.ok(charts.includes('TrendLine.tsx') && charts.includes('GateDots.tsx'), 'the charts are found');
-  for (const file of charts) assert.deepEqual([alarming(css(nameOf(file))), text(file).match(/caution|danger/g)], [[], null], file);
+  for (const file of charts) assert.deepEqual([alarming(file === 'EveningSlip.tsx' ? css('evening-slip').replace(ROUGH, '') : css(nameOf(file))), text(file).match(/caution|danger/g)], [[], null], file);
   assert.deepEqual(alarming('.a { fill: var(--wl-color-danger); }'), ['--wl-color-danger']);
   const rules = [...css('chart').matchAll(/^\s*\.wl-chart__dot(\S*) \{ (.*) \}$/gm)].map(([, on, what]) => ({ on, what }));
   assert.match(rules.find((r) => r.on === '')!.what, /fill: var\(--wl-color-chart\); stroke: var\(--wl-color-chart\)/);

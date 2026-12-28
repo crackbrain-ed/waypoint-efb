@@ -779,6 +779,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -786,6 +991,10 @@
    },
    "stands": 159,
    "now": {
+    "wind": {
+     "along": -14,
+     "across": 7
+    },
     "values": [
      {
       "id": "time",
@@ -813,7 +1022,7 @@
       "id": "wind",
       "name": "Wind",
       "air": true,
-      "text": "16 kt ahead, 7 kt from the left",
+      "text": "14 kt ahead, 7 kt from the left",
       "under": "told 18 kt ahead"
      },
      {
@@ -829,7 +1038,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 16 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
     }
    },
    "presses": {
@@ -2001,6 +2210,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 160,
+       "kt": -14
+      },
+      {
+       "at": 161,
+       "kt": -13
+      },
+      {
+       "at": 164,
+       "kt": -13
+      },
+      {
+       "at": 165,
+       "kt": -12
+      },
+      {
+       "at": 167,
+       "kt": -12
+      },
+      {
+       "at": 168,
+       "kt": -11
+      },
+      {
+       "at": 169,
+       "kt": -11
+      },
+      {
+       "at": 170,
+       "kt": -10
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -9
+      },
+      {
+       "at": 175,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -2008,6 +2422,7 @@
    },
    "stands": 64,
    "now": {
+    "wind": null,
     "values": [
      {
       "id": "time",
@@ -3217,6 +3632,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 59,
+       "kt": -8
+      },
+      {
+       "at": 62,
+       "kt": -8
+      },
+      {
+       "at": 63,
+       "kt": -9
+      },
+      {
+       "at": 65,
+       "kt": -9
+      },
+      {
+       "at": 66,
+       "kt": -10
+      },
+      {
+       "at": 68,
+       "kt": -10
+      },
+      {
+       "at": 69,
+       "kt": -11
+      },
+      {
+       "at": 70,
+       "kt": -11
+      },
+      {
+       "at": 71,
+       "kt": -12
+      },
+      {
+       "at": 73,
+       "kt": -12
+      },
+      {
+       "at": 74,
+       "kt": -13
+      },
+      {
+       "at": 77,
+       "kt": -13
+      },
+      {
+       "at": 78,
+       "kt": -14
+      },
+      {
+       "at": 81,
+       "kt": -14
+      },
+      {
+       "at": 82,
+       "kt": -13
+      },
+      {
+       "at": 86,
+       "kt": -13
+      },
+      {
+       "at": 87,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -11
+      },
+      {
+       "at": 100,
+       "kt": -11
+      },
+      {
+       "at": 101,
+       "kt": -10
+      },
+      {
+       "at": 118,
+       "kt": -10
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 126,
+       "kt": -11
+      },
+      {
+       "at": 127,
+       "kt": -12
+      },
+      {
+       "at": 132,
+       "kt": -12
+      },
+      {
+       "at": 133,
+       "kt": -13
+      },
+      {
+       "at": 137,
+       "kt": -13
+      },
+      {
+       "at": 138,
+       "kt": -14
+      },
+      {
+       "at": 141,
+       "kt": -14
+      },
+      {
+       "at": 142,
+       "kt": -13
+      },
+      {
+       "at": 145,
+       "kt": -13
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 148,
+       "kt": -12
+      },
+      {
+       "at": 149,
+       "kt": -11
+      },
+      {
+       "at": 150,
+       "kt": -11
+      },
+      {
+       "at": 151,
+       "kt": -10
+      },
+      {
+       "at": 153,
+       "kt": -10
+      },
+      {
+       "at": 154,
+       "kt": -9
+      },
+      {
+       "at": 156,
+       "kt": -9
+      },
+      {
+       "at": 157,
+       "kt": -8
+      },
+      {
+       "at": 160,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 81,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 101.4,
+      "to": 114.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 102.4,
+       "to": 112.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 45,
+       "to": 129
+      },
+      {
+       "from": 155,
+       "to": 166
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -3224,6 +3844,10 @@
    },
    "stands": 160,
    "now": {
+    "wind": {
+     "along": -8,
+     "across": -9
+    },
     "values": [
      {
       "id": "time",
@@ -3249,8 +3873,8 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
-      "text": "on the ground"
+      "text": "8 kt ahead, 9 kt from the right",
+      "under": "at the touchdown"
      },
      {
       "id": "atc",
@@ -3265,7 +3889,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -4266,6 +4890,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -4273,6 +5102,7 @@
    },
    "stands": 64,
    "now": {
+    "wind": null,
     "values": [
      {
       "id": "time",
@@ -5084,6 +5914,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -5091,6 +6126,7 @@
    },
    "stands": 64,
    "now": {
+    "wind": null,
     "values": [
      {
       "id": "time",
@@ -5944,6 +6980,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -5951,6 +7192,7 @@
    },
    "stands": 64,
    "now": {
+    "wind": null,
     "values": [
      {
       "id": "time",
@@ -7167,6 +8409,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -7174,6 +8621,10 @@
    },
    "stands": 159,
    "now": {
+    "wind": {
+     "along": -14,
+     "across": 7
+    },
     "values": [
      {
       "id": "time",
@@ -7201,7 +8652,7 @@
       "id": "wind",
       "name": "Wind",
       "air": true,
-      "text": "16 kt ahead, 7 kt from the left",
+      "text": "14 kt ahead, 7 kt from the left",
       "under": "told 18 kt ahead"
      },
      {
@@ -7217,7 +8668,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 16 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
     }
    },
    "presses": {
@@ -8414,6 +9865,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 59,
+       "kt": -8
+      },
+      {
+       "at": 62,
+       "kt": -8
+      },
+      {
+       "at": 63,
+       "kt": -9
+      },
+      {
+       "at": 65,
+       "kt": -9
+      },
+      {
+       "at": 66,
+       "kt": -10
+      },
+      {
+       "at": 68,
+       "kt": -10
+      },
+      {
+       "at": 69,
+       "kt": -11
+      },
+      {
+       "at": 70,
+       "kt": -11
+      },
+      {
+       "at": 71,
+       "kt": -12
+      },
+      {
+       "at": 73,
+       "kt": -12
+      },
+      {
+       "at": 74,
+       "kt": -13
+      },
+      {
+       "at": 77,
+       "kt": -13
+      },
+      {
+       "at": 78,
+       "kt": -14
+      },
+      {
+       "at": 81,
+       "kt": -14
+      },
+      {
+       "at": 82,
+       "kt": -13
+      },
+      {
+       "at": 86,
+       "kt": -13
+      },
+      {
+       "at": 87,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -11
+      },
+      {
+       "at": 100,
+       "kt": -11
+      },
+      {
+       "at": 101,
+       "kt": -10
+      },
+      {
+       "at": 118,
+       "kt": -10
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 126,
+       "kt": -11
+      },
+      {
+       "at": 127,
+       "kt": -12
+      },
+      {
+       "at": 132,
+       "kt": -12
+      },
+      {
+       "at": 133,
+       "kt": -13
+      },
+      {
+       "at": 137,
+       "kt": -13
+      },
+      {
+       "at": 138,
+       "kt": -14
+      },
+      {
+       "at": 141,
+       "kt": -14
+      },
+      {
+       "at": 142,
+       "kt": -13
+      },
+      {
+       "at": 145,
+       "kt": -13
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 148,
+       "kt": -12
+      },
+      {
+       "at": 149,
+       "kt": -11
+      },
+      {
+       "at": 150,
+       "kt": -11
+      },
+      {
+       "at": 151,
+       "kt": -10
+      },
+      {
+       "at": 153,
+       "kt": -10
+      },
+      {
+       "at": 154,
+       "kt": -9
+      },
+      {
+       "at": 156,
+       "kt": -9
+      },
+      {
+       "at": 157,
+       "kt": -8
+      },
+      {
+       "at": 160,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 81,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 101.4,
+      "to": 114.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 102.4,
+       "to": 112.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 45,
+       "to": 129
+      },
+      {
+       "from": 155,
+       "to": 166
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -8421,6 +10077,10 @@
    },
    "stands": 158,
    "now": {
+    "wind": {
+     "along": -8,
+     "across": -8
+    },
     "values": [
      {
       "id": "time",
@@ -8448,7 +10108,7 @@
       "id": "wind",
       "name": "Wind",
       "air": true,
-      "text": "16 kt ahead, 7 kt from the left",
+      "text": "8 kt ahead, 8 kt from the right",
       "under": "told 18 kt ahead"
      },
      {
@@ -8464,7 +10124,7 @@
      "to": 166,
      "now": 158,
      "name": "The minutes of this flight",
-     "words": "Time 08:38Z. Stage Approach. Height about 1,200 ft, above sea level. Over the ground 168 kt. Wind 16 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were XEXA_TWR"
+     "words": "Time 08:38Z. Stage Approach. Height about 1,200 ft, above sea level. Over the ground 168 kt. Wind 8 kt ahead, 8 kt from the right, told 18 kt ahead. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -9633,6 +11293,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 59,
+       "kt": -8
+      },
+      {
+       "at": 62,
+       "kt": -8
+      },
+      {
+       "at": 63,
+       "kt": -9
+      },
+      {
+       "at": 65,
+       "kt": -9
+      },
+      {
+       "at": 66,
+       "kt": -10
+      },
+      {
+       "at": 68,
+       "kt": -10
+      },
+      {
+       "at": 69,
+       "kt": -11
+      },
+      {
+       "at": 70,
+       "kt": -11
+      },
+      {
+       "at": 71,
+       "kt": -12
+      },
+      {
+       "at": 73,
+       "kt": -12
+      },
+      {
+       "at": 74,
+       "kt": -13
+      },
+      {
+       "at": 77,
+       "kt": -13
+      },
+      {
+       "at": 78,
+       "kt": -14
+      },
+      {
+       "at": 81,
+       "kt": -14
+      },
+      {
+       "at": 82,
+       "kt": -13
+      },
+      {
+       "at": 86,
+       "kt": -13
+      },
+      {
+       "at": 87,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -11
+      },
+      {
+       "at": 100,
+       "kt": -11
+      },
+      {
+       "at": 101,
+       "kt": -10
+      },
+      {
+       "at": 118,
+       "kt": -10
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 126,
+       "kt": -11
+      },
+      {
+       "at": 127,
+       "kt": -12
+      },
+      {
+       "at": 132,
+       "kt": -12
+      },
+      {
+       "at": 133,
+       "kt": -13
+      },
+      {
+       "at": 137,
+       "kt": -13
+      },
+      {
+       "at": 138,
+       "kt": -14
+      },
+      {
+       "at": 141,
+       "kt": -14
+      },
+      {
+       "at": 142,
+       "kt": -13
+      },
+      {
+       "at": 145,
+       "kt": -13
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 148,
+       "kt": -12
+      },
+      {
+       "at": 149,
+       "kt": -11
+      },
+      {
+       "at": 150,
+       "kt": -11
+      },
+      {
+       "at": 151,
+       "kt": -10
+      },
+      {
+       "at": 153,
+       "kt": -10
+      },
+      {
+       "at": 154,
+       "kt": -9
+      },
+      {
+       "at": 156,
+       "kt": -9
+      },
+      {
+       "at": 157,
+       "kt": -8
+      },
+      {
+       "at": 160,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 81,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 101.4,
+      "to": 114.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 102.4,
+       "to": 112.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 45,
+       "to": 129
+      },
+      {
+       "from": 155,
+       "to": 166
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -9640,6 +11505,10 @@
    },
    "stands": 160,
    "now": {
+    "wind": {
+     "along": -8,
+     "across": -9
+    },
     "values": [
      {
       "id": "time",
@@ -9665,8 +11534,8 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
-      "text": "on the ground"
+      "text": "8 kt ahead, 9 kt from the right",
+      "under": "at the touchdown"
      },
      {
       "id": "atc",
@@ -9681,7 +11550,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -10850,6 +12719,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 59,
+       "kt": -8
+      },
+      {
+       "at": 62,
+       "kt": -8
+      },
+      {
+       "at": 63,
+       "kt": -9
+      },
+      {
+       "at": 65,
+       "kt": -9
+      },
+      {
+       "at": 66,
+       "kt": -10
+      },
+      {
+       "at": 68,
+       "kt": -10
+      },
+      {
+       "at": 69,
+       "kt": -11
+      },
+      {
+       "at": 70,
+       "kt": -11
+      },
+      {
+       "at": 71,
+       "kt": -12
+      },
+      {
+       "at": 73,
+       "kt": -12
+      },
+      {
+       "at": 74,
+       "kt": -13
+      },
+      {
+       "at": 77,
+       "kt": -13
+      },
+      {
+       "at": 78,
+       "kt": -14
+      },
+      {
+       "at": 81,
+       "kt": -14
+      },
+      {
+       "at": 82,
+       "kt": -13
+      },
+      {
+       "at": 86,
+       "kt": -13
+      },
+      {
+       "at": 87,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -11
+      },
+      {
+       "at": 100,
+       "kt": -11
+      },
+      {
+       "at": 101,
+       "kt": -10
+      },
+      {
+       "at": 118,
+       "kt": -10
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 126,
+       "kt": -11
+      },
+      {
+       "at": 127,
+       "kt": -12
+      },
+      {
+       "at": 132,
+       "kt": -12
+      },
+      {
+       "at": 133,
+       "kt": -13
+      },
+      {
+       "at": 137,
+       "kt": -13
+      },
+      {
+       "at": 138,
+       "kt": -14
+      },
+      {
+       "at": 141,
+       "kt": -14
+      },
+      {
+       "at": 142,
+       "kt": -13
+      },
+      {
+       "at": 145,
+       "kt": -13
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 148,
+       "kt": -12
+      },
+      {
+       "at": 149,
+       "kt": -11
+      },
+      {
+       "at": 150,
+       "kt": -11
+      },
+      {
+       "at": 151,
+       "kt": -10
+      },
+      {
+       "at": 153,
+       "kt": -10
+      },
+      {
+       "at": 154,
+       "kt": -9
+      },
+      {
+       "at": 156,
+       "kt": -9
+      },
+      {
+       "at": 157,
+       "kt": -8
+      },
+      {
+       "at": 160,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 81,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 101.4,
+      "to": 114.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 102.4,
+       "to": 112.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 45,
+       "to": 129
+      },
+      {
+       "from": 155,
+       "to": 166
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -10857,6 +12931,10 @@
    },
    "stands": 160,
    "now": {
+    "wind": {
+     "along": -8,
+     "across": -9
+    },
     "values": [
      {
       "id": "time",
@@ -10882,8 +12960,8 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
-      "text": "on the ground"
+      "text": "8 kt ahead, 9 kt from the right",
+      "under": "at the touchdown"
      },
      {
       "id": "atc",
@@ -10898,7 +12976,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -11692,6 +13770,211 @@
      "stand": null
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -11699,6 +13982,10 @@
    },
    "stands": 179,
    "now": {
+    "wind": {
+     "along": -8,
+     "across": -9
+    },
     "values": [
      {
       "id": "time",
@@ -11724,8 +14011,8 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
-      "text": "on the ground"
+      "text": "8 kt ahead, 9 kt from the right",
+      "under": "at the touchdown"
      },
      {
       "id": "atc",
@@ -11740,7 +14027,7 @@
      "to": 185,
      "now": 179,
      "name": "The minutes of this flight",
-     "words": "Time 08:59Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were XEXA_TWR"
+     "words": "Time 08:59Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -12662,6 +14949,211 @@
     "notes": [
      "Not recorded 08:00Z to 08:15Z."
     ],
+    "stream": {
+     "wind": [
+      {
+       "at": 59,
+       "kt": -8
+      },
+      {
+       "at": 62,
+       "kt": -8
+      },
+      {
+       "at": 63,
+       "kt": -9
+      },
+      {
+       "at": 65,
+       "kt": -9
+      },
+      {
+       "at": 66,
+       "kt": -10
+      },
+      {
+       "at": 68,
+       "kt": -10
+      },
+      {
+       "at": 69,
+       "kt": -11
+      },
+      {
+       "at": 70,
+       "kt": -11
+      },
+      {
+       "at": 71,
+       "kt": -12
+      },
+      {
+       "at": 73,
+       "kt": -12
+      },
+      {
+       "at": 74,
+       "kt": -13
+      },
+      {
+       "at": 77,
+       "kt": -13
+      },
+      {
+       "at": 78,
+       "kt": -14
+      },
+      {
+       "at": 81,
+       "kt": -14
+      },
+      {
+       "at": 82,
+       "kt": -13
+      },
+      {
+       "at": 86,
+       "kt": -13
+      },
+      {
+       "at": 87,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -11
+      },
+      {
+       "at": 100,
+       "kt": -11
+      },
+      {
+       "at": 101,
+       "kt": -10
+      },
+      {
+       "at": 118,
+       "kt": -10
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 126,
+       "kt": -11
+      },
+      {
+       "at": 127,
+       "kt": -12
+      },
+      {
+       "at": 132,
+       "kt": -12
+      },
+      {
+       "at": 133,
+       "kt": -13
+      },
+      {
+       "at": 137,
+       "kt": -13
+      },
+      {
+       "at": 138,
+       "kt": -14
+      },
+      {
+       "at": 141,
+       "kt": -14
+      },
+      {
+       "at": 142,
+       "kt": -13
+      },
+      {
+       "at": 145,
+       "kt": -13
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 148,
+       "kt": -12
+      },
+      {
+       "at": 149,
+       "kt": -11
+      },
+      {
+       "at": 150,
+       "kt": -11
+      },
+      {
+       "at": 151,
+       "kt": -10
+      },
+      {
+       "at": 153,
+       "kt": -10
+      },
+      {
+       "at": 154,
+       "kt": -9
+      },
+      {
+       "at": 156,
+       "kt": -9
+      },
+      {
+       "at": 157,
+       "kt": -8
+      },
+      {
+       "at": 160,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 81,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 101.4,
+      "to": 114.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 102.4,
+       "to": 112.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 45,
+       "to": 129
+      },
+      {
+       "from": 155,
+       "to": 166
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -12669,6 +15161,10 @@
    },
    "stands": 160,
    "now": {
+    "wind": {
+     "along": -8,
+     "across": -9
+    },
     "values": [
      {
       "id": "time",
@@ -12694,8 +15190,8 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
-      "text": "on the ground"
+      "text": "8 kt ahead, 9 kt from the right",
+      "under": "at the touchdown"
      },
      {
       "id": "atc",
@@ -12710,7 +15206,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -13878,6 +16374,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -13885,6 +16586,10 @@
    },
    "stands": 179,
    "now": {
+    "wind": {
+     "along": -8,
+     "across": -9
+    },
     "values": [
      {
       "id": "time",
@@ -13910,8 +16615,8 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
-      "text": "on the ground"
+      "text": "8 kt ahead, 9 kt from the right",
+      "under": "at the touchdown"
      },
      {
       "id": "atc",
@@ -13926,7 +16631,7 @@
      "to": 185,
      "now": 179,
      "name": "The minutes of this flight",
-     "words": "Time 08:59Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were XEXA_TWR"
+     "words": "Time 08:59Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -14861,6 +17566,211 @@
      "stand": null
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": null
@@ -14868,6 +17778,10 @@
    },
    "stands": 159,
    "now": {
+    "wind": {
+     "along": -14,
+     "across": 7
+    },
     "values": [
      {
       "id": "time",
@@ -14895,7 +17809,7 @@
       "id": "wind",
       "name": "Wind",
       "air": true,
-      "text": "16 kt ahead, 7 kt from the left",
+      "text": "14 kt ahead, 7 kt from the left",
       "under": "told 18 kt ahead"
      },
      {
@@ -14911,7 +17825,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 16 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
     }
    },
    "presses": {
@@ -16984,6 +19898,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -16992,6 +20111,7 @@
    "part": "out",
    "stands": 77,
    "now": {
+    "wind": null,
     "values": [
      {
       "id": "time",
@@ -18242,6 +21362,211 @@
      }
     },
     "notes": [],
+    "stream": {
+     "wind": [
+      {
+       "at": 78,
+       "kt": -8
+      },
+      {
+       "at": 81,
+       "kt": -8
+      },
+      {
+       "at": 82,
+       "kt": -9
+      },
+      {
+       "at": 84,
+       "kt": -9
+      },
+      {
+       "at": 85,
+       "kt": -10
+      },
+      {
+       "at": 87,
+       "kt": -10
+      },
+      {
+       "at": 88,
+       "kt": -11
+      },
+      {
+       "at": 89,
+       "kt": -11
+      },
+      {
+       "at": 90,
+       "kt": -12
+      },
+      {
+       "at": 92,
+       "kt": -12
+      },
+      {
+       "at": 93,
+       "kt": -13
+      },
+      {
+       "at": 96,
+       "kt": -13
+      },
+      {
+       "at": 97,
+       "kt": -14
+      },
+      {
+       "at": 100,
+       "kt": -14
+      },
+      {
+       "at": 101,
+       "kt": -13
+      },
+      {
+       "at": 105,
+       "kt": -13
+      },
+      {
+       "at": 106,
+       "kt": -12
+      },
+      {
+       "at": 111,
+       "kt": -12
+      },
+      {
+       "at": 112,
+       "kt": -11
+      },
+      {
+       "at": 119,
+       "kt": -11
+      },
+      {
+       "at": 120,
+       "kt": -10
+      },
+      {
+       "at": 137,
+       "kt": -10
+      },
+      {
+       "at": 138,
+       "kt": -11
+      },
+      {
+       "at": 145,
+       "kt": -11
+      },
+      {
+       "at": 146,
+       "kt": -12
+      },
+      {
+       "at": 151,
+       "kt": -12
+      },
+      {
+       "at": 152,
+       "kt": -13
+      },
+      {
+       "at": 156,
+       "kt": -13
+      },
+      {
+       "at": 157,
+       "kt": -14
+      },
+      {
+       "at": 165,
+       "kt": -14
+      },
+      {
+       "at": 166,
+       "kt": -13
+      },
+      {
+       "at": 167,
+       "kt": -13
+      },
+      {
+       "at": 168,
+       "kt": -12
+      },
+      {
+       "at": 169,
+       "kt": -12
+      },
+      {
+       "at": 170,
+       "kt": -11
+      },
+      {
+       "at": 171,
+       "kt": -11
+      },
+      {
+       "at": 172,
+       "kt": -10
+      },
+      {
+       "at": 173,
+       "kt": -10
+      },
+      {
+       "at": 174,
+       "kt": -9
+      },
+      {
+       "at": 176,
+       "kt": -9
+      },
+      {
+       "at": 177,
+       "kt": -8
+      },
+      {
+       "at": 179,
+       "kt": -8
+      }
+     ],
+     "most": {
+      "at": 100,
+      "text": "14 kt ahead at most",
+      "short": "14 kt ahead"
+     },
+     "said": "The wind along the way was 14 kt ahead at most. Rough air was told and came.",
+     "told": {
+      "from": 120.4,
+      "to": 133.6,
+      "text": "rough air told, came"
+     },
+     "met": [
+      {
+       "from": 121.4,
+       "to": 131.5
+      }
+     ],
+     "atc": [
+      {
+       "from": 64,
+       "to": 148
+      },
+      {
+       "from": 174,
+       "to": 185
+      }
+     ],
+     "signs": {
+      "wind": "the wind on the way: wider and quicker is stronger",
+      "told": "rough air told",
+      "met": "rough air met",
+      "atc": "ATC online"
+     }
+    },
     "cities": {
      "from": "airfield",
      "to": "airfield"
@@ -18250,6 +21575,7 @@
    "part": "before",
    "stands": 63,
    "now": {
+    "wind": null,
     "values": [
      {
       "id": "time",
