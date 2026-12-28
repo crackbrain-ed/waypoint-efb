@@ -18,6 +18,36 @@ public sealed partial class PlanFlow
 
     public TrackerLogFacts Log => new(_readable, _completed, _trackedLines, _sentLines, _startsFailed);
 
+    private bool _looksAgain, _otherTracked;
+    /// <summary>When the start was asked for again: one time for one restart, so it is told once.</summary>
+    private DateTimeOffset? _askedAgainAt;
+
+    /// <summary>The flight was started in the tracker before wayPoint was closed, and nothing has shown since that it is still recorded.</summary>
+    public bool LooksAgain => _looksAgain;
+    public bool LogTracks => _tracking;
+
+    /// <summary>What a look after the restart showed: a flight that is not recorded is asked for again, one that is goes on without a word.</summary>
+    public PlanEffects LookedAgain(StillTracks seen, DateTimeOffset now)
+    {
+        if (!_looksAgain) return PlanEffects.None;
+        _otherTracked = seen == StillTracks.OtherFlight;
+        if (seen == StillTracks.CantTell) return PlanEffects.None;
+        List<PlanEvent> events = [];
+        if (seen == StillTracks.Yes)
+        {
+            _looksAgain = false;
+            if (IsOpen(AskId.TrackerRefresh)) Close(events, AskId.TrackerRefresh, "seen", $"Your booking shows in {TheTracker}", now);
+            if (IsOpen(AskId.TrackerStart)) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
+        }
+        else if (_asks.TryGetValue(AskId.TrackerStart, out var start))
+        {
+            (start.Done, start.Close, start.ClosedAt, start.Fact) = (false, "seen", null, null);
+            start.RaisedAt = _askedAgainAt ??= now;
+        }
+        Advance(now, events);
+        return new(events);
+    }
+
     private void Count(TrackerSign sign, bool moved)
     {
         switch (sign)
@@ -91,6 +121,9 @@ public sealed partial class PlanFlow
     public string? TrackerNotStarted(IReadOnlyList<AskView> asks)
     {
         var start = StateOf(AskIds.Of(TrackerStep.Start));
+        // Nobody can tell yet, or the tracker asks: that it has not started the flight is not known.
+        if (_looksAgain && !_tracking && Handling is { On: true, Still: null or StillTracks.CantTell or StillTracks.Asks } again)
+            return again.Still == StillTracks.Asks ? again.Start?.Line : again.Unsure;
         if (!WithTracker || Handling is not { On: true } || !_readable || _tracking || start == "seen"
             || StateOf(AskId.MakePlan) != "seen" || StateOf(AskIds.Of(TrackerStep.Complete)) is not null) return null;
         // Off blocks the start goes before a refresh still open.

@@ -105,6 +105,7 @@ public sealed partial class FlightSession
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
             EndedAsPlanned = EndedAsPlanned(flight, plan.Picked),
+            LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
     }
 
@@ -148,6 +149,10 @@ public sealed partial class FlightSession
     {
         if (Handled() is not { } handling || Plan is not { } plan) return null;
         var given = handling.Step(Facts(plan, now, screenSeen, running, look, logAtLook), at);
+        // Nothing new is asked in a critical phase: it is asked at the first look after it.
+        if (plan.LooksAgain && _flight is { Status: FlightStatus.Open } flight && (handling.Still == StillTracks.Yes
+            || !(flight.Active && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules))))
+            Apply(plan.LookedAgain(handling.Still, now), now);
         // The log's line closes it too, where the line is applied.
         if (handling.BookingShows)
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Refresh), $"Your booking shows in {TrackerName}", now), now);
