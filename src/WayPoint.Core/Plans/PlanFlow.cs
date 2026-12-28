@@ -757,7 +757,7 @@ public sealed partial class PlanFlow
         if (_asks.TryGetValue(AskId.TrackerStart, out var start) && start.Open)
         {
             start.Kind = _readable ? "seen" : "done";
-            if (_tracking && !_otherTracked) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
+            if (LogTracks || RestsInFlight) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
         }
         if (_onStand && StateOf(AskId.TrackerStart) is not (null or "skipped") && !_asks.ContainsKey(AskId.TrackerComplete))
             _asks[AskId.TrackerComplete] = new() { RaisedAt = now };

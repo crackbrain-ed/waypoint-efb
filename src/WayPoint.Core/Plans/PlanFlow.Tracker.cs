@@ -18,19 +18,25 @@ public sealed partial class PlanFlow
 
     public TrackerLogFacts Log => new(_readable, _completed, _trackedLines, _sentLines, _startsFailed);
 
-    private bool _looksAgain, _otherTracked;
+    private bool _looksAgain, _otherTracked, _flownInLog;
     /// <summary>When the start was asked for again: one time for one restart, so it is told once.</summary>
     private DateTimeOffset? _askedAgainAt;
 
     /// <summary>The flight was started in the tracker before wayPoint was closed, and nothing has shown since that it is still recorded.</summary>
     public bool LooksAgain => _looksAgain;
-    public bool LogTracks => _tracking;
+    /// <summary>While the look is on only the line that tracking started counts: a phase names no flight, and may be another's.</summary>
+    public bool LogTracks => _tracking && (!_looksAgain || (_trackedLines > 0 && !_otherTracked));
+
+    /// <summary>In flight an ask of before the restart is not held against a flight the log shows flown. The look goes on, and asks again when it finds nothing.</summary>
+    private bool RestsInFlight => _looksAgain && _tracking && _flownInLog && !_otherTracked && _askedAgainAt is null;
 
     /// <summary>What a look after the restart showed: a flight that is not recorded is asked for again, one that is goes on without a word.</summary>
     public PlanEffects LookedAgain(StillTracks seen, DateTimeOffset now)
     {
         if (!_looksAgain) return PlanEffects.None;
-        _otherTracked = seen == StillTracks.OtherFlight;
+        // Any other look says nothing of whose flight the log speaks of.
+        if (seen == StillTracks.OtherFlight) _otherTracked = true;
+        else if (seen is StillTracks.Yes or StillTracks.Nothing) _otherTracked = false;
         if (seen == StillTracks.CantTell) return PlanEffects.None;
         List<PlanEvent> events = [];
         if (seen == StillTracks.Yes)
@@ -56,7 +62,10 @@ public sealed partial class PlanFlow
                 _trackedLines++;
                 _completed = false;
                 break;
-            case TrackerSign.OnGround or TrackerSign.Flying: _completed = false; break;
+            case TrackerSign.OnGround or TrackerSign.Flying:
+                _completed = false;
+                _flownInLog |= moved && sign == TrackerSign.Flying;
+                break;
             // Before the flight has moved, it is the flight before's.
             case TrackerSign.Completed when moved: _completed = true; break;
             case TrackerSign.ReportSending: _sentLines++; break;
@@ -122,9 +131,9 @@ public sealed partial class PlanFlow
     {
         var start = StateOf(AskIds.Of(TrackerStep.Start));
         // Nobody can tell yet, or the tracker asks: that it has not started the flight is not known.
-        if (_looksAgain && !_tracking && Handling is { On: true, Still: null or StillTracks.CantTell or StillTracks.Asks } again)
+        if (_looksAgain && !LogTracks && Handling is { On: true, Still: null or StillTracks.CantTell or StillTracks.Asks } again)
             return again.Still == StillTracks.Asks ? again.Start?.Line : again.Unsure;
-        if (!WithTracker || Handling is not { On: true } || !_readable || _tracking || start == "seen"
+        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || start == "seen"
             || StateOf(AskId.MakePlan) != "seen" || StateOf(AskIds.Of(TrackerStep.Complete)) is not null) return null;
         // Off blocks the start goes before a refresh still open.
         var open = asks.Where(a => (a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Refresh)) || a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Start))) && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();

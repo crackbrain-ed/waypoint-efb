@@ -278,6 +278,8 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         "tray" => new(WindowReach.TrayOnly),
         "unread" => new(WindowReach.CantRead),
         "loading" => Looks.Look(view: PegasusView.Other),
+        "noStep" => Looks.Look(cancels: 1, steps: 5, line: FlightMatch.Same, view: PegasusView.Pilot),
+        "unknownLine" => Records with { UserLine = FlightMatch.Unknown },
         _ => throw new ArgumentOutOfRangeException(nameof(page)),
     };
 
@@ -295,20 +297,25 @@ public sealed class PegasusHandlingRestartTests : IDisposable
                 start = Turn(Looks.Booking);
             }
         }
-        var id = _session.FlightId!;
-        if (seen) _session.TrackerArrived(id, new(true, [TrackerSign.TrackingStarted]), At(50));
+        if (seen) _session.TrackerArrived(_session.FlightId!, new(true, [TrackerSign.TrackingStarted]), At(50));
         Assert.Equal(seen ? "seen" : "current", Start().State);
         if (where != "neverMoved") _session.Handle(new SimSampled(At(51), Ground(0, engines: true)));
         if (where == "inFlight")
             for (var t = 52; t < 70; t++) _session.Handle(new SimSampled(At(t), Air(3000 + t * 20, t)));
-        _session.Shutdown(At(80));
+        Restarted(where);
+    }
+
+    private void Restarted(string where, int at = 80)
+    {
+        var id = _session.FlightId!;
+        _session.Shutdown(At(at));
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
         _session = Open();
-        _turns = 60;
-        Parked(82, where);
-        if (where != "neverMoved") Assert.Equal(CommandResult.Ok, _session.Resume(id, At(88)));
-        Assert.Equal((id, FlightStatus.Open), (_session.FlightId, _session.Snapshot(At(89)).Flight!.Status));
+        _turns = at - 20;
+        Parked(at + 2, where);
+        if (where != "neverMoved") Assert.Equal(CommandResult.Ok, _session.Resume(id, At(at + 8)));
+        Assert.Equal((id, FlightStatus.Open), (_session.FlightId, _session.Snapshot(At(at + 9)).Flight!.Status));
         Tell();
     }
 
@@ -325,6 +332,8 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     }
 
     private double? _aboveGround;
+    /// <summary>What the log says at each look; null: nothing new.</summary>
+    private TrackerSign? _logSays;
     private AskView Start() => _session.Snapshot(At(30 + _turns)).Flight!.Asks.Single(a => a.Id == "startPegasus");
     private string? NotStarted() => _session.Snapshot(At(30 + _turns)).Flight!.OfPlugins?.GetValueOrDefault("pegasusNotStarted") as string;
 
@@ -341,8 +350,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         {
             var now = At(31 + _turns);
             _session.Handle(new SimSampled(now, _aboveGround is { } ft ? Air(5000 + ft, _turns, ft) : Ground(0, engines: _session.Snapshot(At(30 + _turns)).Flight!.Active)));
-            // The log is read and says nothing new.
-            _session.TrackerArrived(_session.FlightId!, TrackerRead.Nothing, now);
+            _session.TrackerArrived(_session.FlightId!, _logSays is { } sign ? new(true, [sign]) : TrackerRead.Nothing, now);
             var at = TimeSpan.FromSeconds(10 * (_turns + 1));
             var look = Shows(page);
             if (_session.TrackerWants(At(31 + _turns), at))
@@ -364,6 +372,8 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     [InlineData("tray", null)]
     [InlineData("unread", null)]
     [InlineData("loading", null)]
+    [InlineData("noStep", null)]
+    [InlineData("unknownLine", null)]
     public void A_start_of_before_a_restart_is_looked_at_again_and_never_pressed(string page, string? line)
     {
         foreach (var where in new[] { "atTheGate", "neverMoved", "inFlight" })
@@ -384,7 +394,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
             Assert.Equal(line is null ? [] : ["Start the flight in Pegasus."], _told.Select(t => t[..28]));
             Assert.Equal(page switch
             {
-                "records" => null, "asks" => AsksYou, "tray" or "unread" or "loading" => MayBeStarted, _ => $"Pegasus hasn't started the flight. {line}",
+                "records" => null, "asks" => AsksYou, "tray" or "unread" or "loading" or "noStep" or "unknownLine" => MayBeStarted, _ => $"Pegasus hasn't started the flight. {line}",
             }, NotStarted());
         }
     }
@@ -451,6 +461,85 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.Single(_told);
     }
 
+    /// <summary>A page that can't be read between does not make the log's next line this flight's.</summary>
+    [Theory]
+    [InlineData(TrackerSign.OnGround)]
+    [InlineData(TrackerSign.TrackingStarted)]
+    public void Another_flight_that_was_seen_holds_until_this_one_shows(TrackerSign line)
+    {
+        Reopened("atTheGate");
+        Look("other", 3);
+        Look("tray", 2);
+        _logSays = line;
+        Look("tray", 3);
+        Assert.Equal("current", Start().State);
+        Look("other", 3);
+        Assert.Equal(("current", OtherFlight), (Start().State, Start().Line));
+        Assert.Single(_told);
+        Look("records", 1);
+        Assert.Equal("seen", Start().State);
+    }
+
+    [Theory]
+    [InlineData("atTheGate", TrackerSign.OnGround)]
+    [InlineData("neverMoved", TrackerSign.OnGround)]
+    [InlineData("inFlight", TrackerSign.Flying)]
+    public void A_phase_in_the_log_is_not_this_flight_recorded(string where, TrackerSign phase)
+    {
+        Reopened(where);
+        _logSays = phase;
+        Look("listed", 4);
+        Assert.Equal(("current", NoTracking, $"Pegasus hasn't started the flight. {NoTracking}"), (Start().State, Start().Line, NotStarted()));
+        Assert.Single(_told);
+    }
+
+    /// <summary>It may well be recorded: nothing is asked, and nothing is said to have failed.</summary>
+    [Theory]
+    [InlineData("atTheGate", TrackerSign.OnGround, true)]
+    [InlineData("neverMoved", TrackerSign.OnGround, true)]
+    [InlineData("inFlight", TrackerSign.Flying, true)]
+    [InlineData("neverMoved", TrackerSign.OnGround, false)]
+    [InlineData("atTheGate", TrackerSign.OnGround, false)]
+    [InlineData("inFlight", TrackerSign.Flying, false)]
+    public void With_the_window_hidden_a_phase_in_the_log_raises_nothing(string where, TrackerSign phase, bool seen)
+    {
+        Reopened(where, seen: seen);
+        _logSays = phase;
+        for (var i = 0; i < 12; i++)
+        {
+            Look("tray", 1);
+            Assert.True(NotStarted() is null or MayBeStarted, NotStarted());
+            if (Start().State != "seen") Assert.Equal(MayBeStarted, Start().Line);
+        }
+        Assert.Empty(_told);
+        if (seen || where == "inFlight") Assert.Equal("seen", Start().State);
+        Look("listed", 3);
+        Assert.Equal(("current", NoTracking), (Start().State, Start().Line));
+        Assert.Single(_told);
+    }
+
+    [Fact]
+    public void A_start_of_the_pilots_own_that_can_t_be_told_any_more_is_looked_at_first()
+    {
+        Reopened("neverMoved", byWayPoint: false);
+        Look("listed", 3);
+        Look("tray", 3);
+        Assert.Equal(("current", "Look in Pegasus first."), (Start().State, Start().Line));
+        Assert.Single(_told);
+    }
+
+    [Fact]
+    public void Each_restart_tells_once()
+    {
+        Reopened("atTheGate");
+        Look("listed", 5);
+        Assert.Single(_told);
+        Restarted("atTheGate", 120);
+        Look("listed", 5);
+        Assert.Equal(("current", NoTracking), (Start().State, Start().Line));
+        Assert.Equal(2, _told.Count);
+    }
+
     [Theory]
     [InlineData("listed", MayBeStarted, NoTracking)]
     [InlineData("tray", MayBeStarted, MayBeStarted)]
@@ -476,15 +565,24 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.Single(_told);
     }
 
-    [Fact]
-    public void The_pilots_answer_ends_the_look()
+    [Theory]
+    [InlineData("skipped")]
+    [InlineData("done")]
+    public void The_pilots_answer_ends_the_look(string answer)
     {
         Reopened("atTheGate");
         Look("listed", 3);
-        Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerStart, At(31 + _turns)));
+        if (answer == "skipped") Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerStart, At(31 + _turns)));
+        // A first Done is asked about, the second closes it.
+        else for (var i = 0; i < 2; i++) Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerStart, At(31 + _turns)));
+        Look("listed", 5);
+        Assert.Equal(answer, Start().State);
+        Assert.False(_session.TrackerWants(At(31 + _turns), TimeSpan.FromHours(1)));
+        Assert.Single(_told);
+        if (answer != "skipped") return;
+        Restarted("atTheGate", 120);
         Look("listed", 5);
         Assert.Equal("skipped", Start().State);
-        Assert.False(_session.TrackerWants(At(31 + _turns), TimeSpan.FromHours(1)));
         Assert.Single(_told);
     }
 }

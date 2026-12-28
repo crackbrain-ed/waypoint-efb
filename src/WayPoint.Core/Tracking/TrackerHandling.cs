@@ -237,7 +237,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 CompleteStands = Stands(Of(TrackerStep.Complete).State == State.Done ? TrackerStep.Submit : TrackerStep.Complete, false),
                 Still = _facts is { LooksAgain: true } ? Still : null,
                 Unsure = Still == StillTracks.CantTell && _at - _unsureSince >= TrackerRules.WindowWait
-                    ? Of(TrackerStep.Start).Made ? MayBeStarted : $"Look in {name} first." : null,
+                    ? Of(TrackerStep.Start).Made ? MayBeStarted : LookThere : null,
             };
         }
     }
@@ -272,7 +272,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             StillTracks.OtherFlight => new(null, OtherFlight + LoadIt) { LookFirst = true },
             StillTracks.Asks => new(null, AsksLine),
             StillTracks.NotRunning => new(null, $"Waiting for {name} to run."),
-            _ => made ? new(null, MayBeStarted) { LookFirst = true } : null,
+            _ => new(null, made ? MayBeStarted : LookThere) { LookFirst = true },
         };
     }
 
@@ -348,6 +348,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     private readonly string NoTracking = $"wayPoint pressed Start Flight but sees no tracking. Look in {name} first.";
+    private readonly string LookThere = $"Look in {name} first.";
     private readonly string MayBeStarted = $"wayPoint may have pressed Start Flight. Look in {name} first.";
 
     /// <summary>The one thing the pilot has to do before the flight moves; null while wayPoint goes on by itself.</summary>
