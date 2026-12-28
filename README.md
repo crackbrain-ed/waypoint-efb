@@ -28,7 +28,8 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 - **Warns about weather.** Thunderstorms and turbulence on your route, and the forecast for your destination.
 - **Reconnects you.** If VATSIM drops you, it asks, connects vPilot again, and files again if the plan is gone.
 - **Tells you how it went.** The landing, your times against the plan, one thing to try, and the real flight beside yours.
-- **Keeps your logbook.** Every flight, your landings over time and your last approaches. All on your PC.
+- **Tells you in time.** Before top of descent, when the arrival changes, and how you landed, in Windows or as a card in the sim.
+- **Keeps your logbook.** Every flight beside what is usual for you, and what your flights answer: where you start down, where on the runway you land, what crosswind does. All on your PC.
 - **Runs on your phone too.** And on a tablet, or in the sim's own tablet.
 
 What it leaves alone: nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft.
@@ -60,11 +61,12 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 - **Weather in plain words** at both ends, from the ATIS on VATSIM or from Active Sky. What can't be read says why.
 - **Briefings.** A flight briefing on stand, an arrival briefing from top of descent, a summary once you are parked. They hold the forecast for your destination and the thunderstorm and turbulence SIGMETs on your route. wayPoint reads those from aviationweather.gov and sends it only your destination's airport code. **More**, **Briefing** switches between text and figures.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
-- **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It needs **Connect to the network** on in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
+- **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a notification. So does losing the connection to VATSIM. It needs **Connect to the network** on in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
 - **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
 - **Reconnect.** If the connection to VATSIM ends by itself during a flight, also on stand once you were connected, the flight page asks: **Reconnect** or **Stay off**. With **Connect to the network** on, Reconnect connects you once; if a controller is online where you are, it asks you first. Then it looks for your flight plan; if it is gone and **File the plan** is on, wayPoint files it again, once. During take-off, approach and landing it stays quiet.
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
-- **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings, and so can their sound.
+- **Notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. On stand it tells you when GSX has finished boarding and fuelling. In flight it tells you 5 minutes before top of descent, and when a new ATIS at your destination has another runway or QNH. Once you taxi in it tells you your landing rate and G. Each can be switched off in **Settings › Notifications**, and so can their sound.
+- **In Windows or in the sim.** With wayPoint in the sim's tablet, a notification can also come as a card in MSFS. **Where** in **Settings › Notifications** is Automatic at first: in the sim while MSFS is in front, else in Windows. Or choose Windows, MSFS or both. What needs a press from you always comes in Windows too. **Send a test** says where it went.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
 - **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.
@@ -75,7 +77,18 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 <details>
 <summary><b>After the flight</b></summary>
 
-- **Logbook and Insights.** Every flight is kept on your PC, with landing scores, your form over time, your last approaches side by side and one thing to try next time. Your VATSIM history can be imported.
+- **Logbook.** Every flight is kept on your PC and has a page of its own, with its scores and its landing on the runway. Pick flights by type, landing place, approach, start of descent, touchdown or wind across, and copy them as CSV. Your VATSIM history can be imported.
+- **Your last flight.** Insights begins with what was different on it. Seven values, such as the start of descent and the touchdown, stand beside what is usual for you. The usual comes from your own flights, once you have 10 on the type.
+- **The whole evening on one line.** Your flight over its plan, from Dispatch to on stand, with the wind along the way, rough air and where ATC was online. Move the aircraft along the line to see what was so at that minute.
+
+  ![Insights: 6 min late into the descent, seven values of the last flight beside your usual, and the flight over its plan with the wind along the way. Example data.](docs/img/insights.png)
+
+- **Your flights answer.** Where do I start down? Am I stable at 1,000 ft? What does crosswind do to my landings? How good is the plan? Each answer opens a page with its flights, and says how it is measured. With too few flights it says how many it needs.
+
+  ![The wind at your last 48 landings, seen along the runway: each point is a landing, and the farther out it stands, the stronger the wind. Example data.](docs/img/winds.png)
+
+- **Behind a number.** Press an underlined number to see the flights it counts, and open any of them. On a flight's page you can put another flight on the same type beside it.
+- **For the next flight.** wayPoint names one thing to try. Make it your goal, or choose another. With a flight planned you see your last landing at that airport. Without one you get up to three ideas from where you are parked.
 - **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
 
 </details>

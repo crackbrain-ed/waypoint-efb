@@ -2,11 +2,11 @@
 
 Written by `tools/descriptions.mjs` from `descriptions.json`; change the words there.
 
-Line is the design system for wayPoint 1.0.14: one line carries the flight, with type, space and one sky around it.
+Line is the design system of wayPoint: one line carries the flight, with type, space and one sky around it.
 
 Each part below has its name, what it is for and its states.
 
-This is the looks only. The working parts are not built yet, and the examples are invented.
+The examples are invented.
 
 ## Screens
 
@@ -128,7 +128,7 @@ States: one number, several in a sentence, in a title. Where: Logbook.
 
 A short word that changes how the text beside it is read. Use it for Your turn, plan, likely, or STD and QNH. Not for decoration or a count.
 
-States: plain, your turn, caution, not read. Where: Fly.
+States: plain, your turn, caution, not read. Where: Fly, Logbook.
 
 ### WorkingRing
 
@@ -146,13 +146,13 @@ States: plain, working, your turn, caution, failed. Where: Fly.
 
 A small figure with its label and unit. Use it for a figure the pilot reads at a glance. Not for one already shown elsewhere on the page. An arrow beside the wind shows where it blows to. For ATC it holds the station, its frequency and the next one, each with the sign of its kind.
 
-States: normal, old, no reading, a second line, opens a list, wind with its arrow, ATC station. Where: Fly, Logbook.
+States: normal, old, no reading, a second line, opens a list, its figure opens the flights behind it, wind with its arrow, ATC station. Where: Fly, Logbook.
 
 ### LeadValue
 
 The one large figure or word of a stage. Use it for what matters most right now. Never two on a page.
 
-States: figure, word, old, no reading, a second line, opens a list. Where: Fly.
+States: figure, word, old, no reading, a second line, words that go on in another line, opens a list. Where: Fly, Logbook.
 
 ### ValueGrid
 
@@ -182,7 +182,7 @@ States: on, off, busy or disabled. Where: Flows, Settings.
 
 Two or three short words side by side, with one chosen. Use it when every option fits and can be seen. Not for four or more; that is a SelectBox, or `LineOrBox`, which puts them in one line where it has room.
 
-States: chosen, not chosen, being saved, disabled, small. Where: Fly, Settings.
+States: chosen, not chosen, being saved, disabled, small. Where: Fly, Logbook, Settings.
 
 ### Slider
 
@@ -254,7 +254,7 @@ States: a switch, a press, a field, a box, open with rows under it, steps to rea
 
 A box that shows the choice and opens the full list. Use it when the list is long, needs search, or has options that are not available. Only a box that chooses a service, a network or a colour has a sign. Not to step through values one by one.
 
-States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused. Where: Fly, Settings.
+States: closed, open, choice missing, disabled, option not available, list being read, not read or empty, typed text refused. Where: Fly, Logbook, Settings.
 
 ### Scrim
 
@@ -462,9 +462,9 @@ States: on, off, not found, first and last, open, under a word of its own. Where
 
 ### Chart
 
-The space, name and axis words of every chart. Use it around each chart. Not for one figure; that is a Value.
+The space, name and axis words of every chart. Use it around each chart. What lies beyond the drawing has a sign at the edge, and its value in words. Not for one figure; that is a Value.
 
-States: drawn, empty with a reason. Where: Logbook.
+States: drawn, empty with a reason, one chosen with its words and the way on, several on one place. Where: Logbook.
 
 ### TrendLine
 
@@ -476,13 +476,13 @@ States: in the band, outside it, newest, chosen, not recorded, recorded in anoth
 
 Names with a bar and a figure, or columns over time. Use them to compare a few amounts, or how many there were in each week, month or evening. Not for landings; that is a TrendLine.
 
-States: empty, part filled, full; a column marked, chosen, stacked, not recorded. Where: Logbook.
+States: empty, part filled, full; a column marked, chosen, stacked, not recorded, still to come. Where: Logbook.
 
 ### ScoreBar
 
 A score as a number and one bar cut into its parts. Use it for the flight score. Not without a word on how it is scored. Where there is little room its parts are pressed, one open at a time.
 
-States: scored, part not measured, parts to press. Where: Logbook, Fly after landing.
+States: scored, part not measured, parts to press, no score and why. Where: Logbook.
 
 ### ScoreParts
 
@@ -518,13 +518,13 @@ States: stable, not yet, not recorded, chosen. Where: Logbook.
 
 Your first ten and last ten landings against the aim. Use it to show which way a habit moves. Not for one flight.
 
-States: first, last, aim. Where: Logbook.
+States: first, last, aim, first and last on one place, not recorded and then without a tape. Where: Logbook.
 
 ### Progress
 
 How much is done and how much is to go. Use it for a goal with an end, such as hours on a type. Not for work going on; that is a WorkingRing.
 
-States: empty, part filled, full. Where: Logbook.
+States: empty, part filled, full. Where: gallery only.
 
 ### HowMeasured
 
@@ -614,13 +614,13 @@ States: answered, changed, waiting, can't tell. Where: Logbook.
 
 The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. The wind of the chosen landing blows over it, in its true direction. Not for the way to the runway; that is the ApproachLanes.
 
-States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, centreline not told, beyond the drawing. Where: Logbook.
+States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, centreline not told, beyond the drawing, no landing with a place. Where: Logbook.
 
 ### PointField
 
 Two values of each flight, one along and one up. Use it to show whether two values go together, as the wind across and the place on the runway. It says what goes together, never why. Not for one value over time; that is the TrendLine.
 
-States: each flight, the newest, the chosen one, the second value not told, beyond the drawing. Where: Logbook.
+States: each flight, the newest, the chosen one, the second value not told, beyond the drawing, nothing to draw. Where: Logbook.
 
 ### TwoHeights
 
