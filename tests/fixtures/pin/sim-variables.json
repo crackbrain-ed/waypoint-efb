@@ -56,5 +56,7 @@
   {"name":"ZULU YEAR","unit":"number","read":"every second","optional":true,"from":1,"to":9999,"field":"Year"},
   {"name":"ABSOLUTE TIME","unit":"seconds","read":"every second","optional":true,"from":1,"to":315537897599,"field":"AbsoluteTime"},
   {"name":"PLANE TOUCHDOWN LATITUDE","unit":"degrees","read":"every second","optional":false,"from":-90,"to":90,"field":"TouchdownLatitude"},
-  {"name":"PLANE TOUCHDOWN LONGITUDE","unit":"degrees","read":"every second","optional":false,"from":-180,"to":180,"field":"TouchdownLongitude"}
+  {"name":"PLANE TOUCHDOWN LONGITUDE","unit":"degrees","read":"every second","optional":false,"from":-180,"to":180,"field":"TouchdownLongitude"},
+  {"name":"L:FSDT_GSX_CATERING_STATE","unit":"number","read":"every second","optional":true,"from":0,"to":65535,"field":"gsx.catering"},
+  {"name":"L:FSDT_GSX_DEPARTURE_STATE","unit":"number","read":"every second","optional":true,"from":0,"to":65535,"field":"gsx.pushback"}
 ]
