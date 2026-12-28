@@ -11,7 +11,7 @@ const read = (path: string) => readFileSync(new URL(path, web), 'utf8');
 const filler = read('tablet/filler.js');
 
 const open = () => new JSDOM('<!doctype html><body></body>', { url: 'http://127.0.0.1/', runScripts: 'outside-only', pretendToBeVisual: true }).window;
-const media = "window.MediaQueryList = class { get matches() { return true; } addListener(f) { this.told = f; } removeListener() { this.told = null; } }; window.matchMedia = () => new MediaQueryList();";
+const media = "{ class MediaQueryList { get matches() { return true; } addListener(f) { this.told = f; } removeListener() { this.told = null; } } window.MediaQueryList = MediaQueryList; window.matchMedia = () => new MediaQueryList(); }";
 const old = (filled = true) => {
   const window = open();
   window.eval(`${media} (${makeOld})(window);`);
