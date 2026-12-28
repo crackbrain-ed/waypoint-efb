@@ -142,6 +142,17 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_night_cant_be_told_only_after_8_landings_and_with_every_flight_worked_out()
+    {
+        BookRow Dark(int day) => Flight(day, ("landing.sunHeight", null));
+        BookRow NoLanding(int day) => Dark(day) is var row ? row with { Flight = row.Flight with { Metrics = row.Flight.Metrics.Select(m => m.Value is null ? m with { Reason = Reasons.NoTouchdown } : m).ToList() } } : row;
+        (string, string?, int) Night(int landings, params IEnumerable<BookRow> after) => One("night", [.. Book(landings, Dark), .. after]) is var a ? (a.State, a.Reason, a.ToGo) : default;
+        Assert.Equal((Answers.Waiting, null, 0), Night(7, NoLanding(7)));
+        Assert.Equal((Answers.CantTell, Reasons.NotRecorded, 0), Night(8, NoLanding(8)));
+        Assert.Equal((Answers.Waiting, null, 1), Night(8, Older(Flight(8))));
+    }
+
+    [Fact]
     public void A_flight_is_from_before_1_0_16_until_the_moment_the_book_came_to_it()
     {
         var flights = Book(3).Select(r => r.Flight).ToList();

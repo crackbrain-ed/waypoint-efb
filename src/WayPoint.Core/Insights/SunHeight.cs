@@ -1,13 +1,11 @@
 namespace WayPoint.Core.Insights;
 
-/// <summary>
-/// How high the sun stands over a place at a time, in degrees above the horizon. The short formulas of the Astronomical Almanac, the
-/// same as the page's sky in src/web/src/stage/sun.ts: within a hundredth of a degree for a century around 2000.
-/// </summary>
+// The short formulas of the Astronomical Almanac, the same as in src/web/src/stage/sun.ts: within a hundredth of a degree for a century around 2000.
 public static class SunHeight
 {
     private static readonly DateTimeOffset Epoch = new(2000, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
+    /// <summary>In degrees above the horizon.</summary>
     public static double Of(double latitude, double longitude, DateTimeOffset utc)
     {
         var n = (utc - Epoch).TotalDays;
