@@ -32,8 +32,8 @@ interface Open { panel: Panel | 'steps'; of: string }
 /** A question with its presses: the only one, or one of several that stand at once. */
 type Asked = Omit<StageQuestion, 'sentence'> & { text: string; link: StageButton | null };
 const ONE = 'one';
-/** On a phone the word after a look, and Done beside the way to the tracker, share the row of the filled button: a row more would make the page scroll, and the rows stand closer. */
-const besideFilled = (q: Asked, phone: boolean): boolean => phone && !!q.filled && (q.quiet?.press === 'dis.notBooked' || q.quiet?.press === 'dis.done');
+/** On a phone the pilot's own word that it is done, booked or not, and the plan that is offered share the row of the filled button: a row more would make the page scroll, and the rows stand closer. */
+const besideFilled = (q: Asked, phone: boolean): boolean => phone && !!q.filled && !!q.quiet && ['dis.notBooked', 'dis.done', 'dis.read', 'dis.usePlan'].includes(q.quiet.press);
 
 export interface Asks {
   /** On a phone several questions, or one with ATC over it, leave no sky free of words: the drawings behind the weather step aside, its words stay. */

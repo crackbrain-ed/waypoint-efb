@@ -210,6 +210,26 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
   assert.equal(now(closed).sentence!.text, "SimBrief's page is closed.");
 });
 
+test('a booking the pilot has already: "I\'ve booked it" stands beside the main button, and a plan that is offered takes that place', () => {
+  const beside = (s: Snapshot) => { const { buttons: { filled, quiet }, step } = now(s); return [filled?.press, quiet?.press ?? null, step!.ways.some((w) => w.press === quiet?.press)]; };
+  const offers = { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' };
+  for (const at of ['yours', 'closed', 'limited', 'bookingOpen', 'signedOut', 'pageChanged']) {
+    const s = dispatchViews.bookYours()[0];
+    current(s).activity!.at = at;
+    assert.deepEqual(beside(s), ['dis.open', 'dis.read', false], at);
+    assert.equal(now(s).buttons.quiet!.label, "I've booked it", at);
+    current(s).offers = offers;
+    assert.deepEqual(beside(s), ['dis.open', 'dis.usePlan', false], at);
+    assert.ok(now(s).step!.ways.some((w) => w.press === 'dis.read'), at);
+  }
+  const offered = now(dispatchViews.planOffered()[0]);
+  assert.equal(offered.sentence!.text, 'SimBrief has an older plan.');
+  assert.match(offered.sentence!.second!, /before you stopped Dispatch at 08:01Z\. If it is your booking's, press Use this plan\./);
+  assert.deepEqual([offered.buttons.filled!.press, offered.buttons.quiet!.press, offered.buttons.quiet!.args], ['dis.read', 'dis.usePlan', { flight: 'example', requestId: 'example-2' }]);
+  // Said already, at work, or a press nobody can tell the end of.
+  assert.deepEqual([beside(dispatchViews.bookedSaid()[0]), beside(dispatchViews.book()[0]), beside(dispatchViews.looked()[0])], [['dis.open', null, false], [undefined, null, false], ['dis.retry', 'dis.notBooked', false]]);
+});
+
 test('a booking the pilot made, with the plan not there yet: that is said, and nothing on the page tells how to book', () => {
   for (const at of ['yours', 'closed', 'noRuntime', 'limited']) {
     const [s] = dispatchViews.bookedNotThere();

@@ -93,6 +93,20 @@ test('risk 3: pressed twice, the flight is stopped once, by the route of today',
   end();
 });
 
+test('"I\'ve booked it" and "Use this plan" stand in the open, send one request of their own when pressed twice, and open nothing', async () => {
+  for (const [name, press, url, body] of [['bookYours', 'dis.read', 'plan/read', undefined], ['planOffered', 'dis.usePlan', 'plan/use', { requestId: 'example-2' }]] as const) for (const phone of [false, true]) {
+    media.phone = phone;
+    const s = dispatchViews[name]()[0], { page, sent, end } = await openLine(s), row = document.querySelector('.wl-app-shell__side')!, b = row.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!;
+    assert.deepEqual([...row.querySelectorAll('button:not(.wl-button--link)')].map((x) => (x as HTMLElement).dataset.press).filter((id) => id !== 'dis.values' && id !== 'dis.ways'), [name === 'bookYours' ? 'dis.open' : 'dis.read', press], name);
+    page.click(b);
+    page.click(b);
+    await tick();
+    assert.deepEqual(sent.map((x) => x.url), [`/api/flights/${s.flight!.id}/${url}`], name);
+    if (body) assert.deepEqual(sent[0].body, body);
+    end();
+  }
+});
+
 test('risk 4: a tablet has it as it has More\'s, one that is locked or has lost the core has none, and neither has a flight at the stand', async () => {
   const tablet = await openLine(dispatchViews.book()[0], { lock: { here: 'tablet' } });
   assert.equal(stop().length, 1);
