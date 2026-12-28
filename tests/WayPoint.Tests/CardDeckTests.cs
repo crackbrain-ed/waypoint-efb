@@ -203,6 +203,12 @@ public sealed class CardDeckTests
         deck.Show(Card("late", ToastKind.OffNetwork) with { Connected = true }, S(0));
         foreach (var tag in new[] { "p1", "p2" }) deck.Show(Card(tag), S(0));
         Assert.Equal(["off", "p1", "p2"], Titles(deck, 1));
+
+        // It goes sooner than the lost connection, which stays 60 seconds.
+        deck = new();
+        deck.Show(Card("late", ToastKind.OffNetwork) with { Connected = true }, S(0));
+        Assert.Single(Titles(deck, 19.9));
+        Assert.Empty(Titles(deck, 20));
     }
 
     /// <summary>N2-R6.</summary>

@@ -15,6 +15,7 @@
     "test:cost": "node scripts/lineCost.mjs",
     "test:cost-window": "node scripts/windowCost.mjs",
     "test:flight": "node scripts/fullFlight.mjs",
+    "test:glide": "node scripts/glides.mjs",
     "test:first": "node scripts/firstStart.mjs",
     "test:start": "node scripts/startPicture.mjs",
     "test:tablet": "node scripts/tabletOld.mjs",
