@@ -87,10 +87,10 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
     <div className="wl-root" data-act={form.act ?? undefined}>
       <AppShell title="Fly" place={place} nav={nav} sky={heights ? <SkyOf heights={heights} /> : undefined} header={<Head told={told} lost={lost} chosen={head} net={net && <NetState {...net} />} />}
         stage={{
-          before: true, long: /\S{11}/.test(form.case?.press?.text ?? ''), values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{lead}</>,
+          before: true, long: [form.case?.press, ...form.more].some((l) => /\S{11}/.test(l?.text ?? '')), values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{lead}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
           actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
-            {pair || (phone && low) ? <div className="wl-app-shell__pair">{ask}{pair ? more : start}</div> : <>{ask}{start}</>}
+            {(ask || start) && <div className="wl-app-shell__pair" data-one={!(pair || (phone && low)) || undefined}>{ask}{pair && more}{start}</div>}
             {!alone && on}
             {low ? <span className="wl-page-before__links">{more}</span> : !pair && more}
           </>,

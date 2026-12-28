@@ -100,12 +100,12 @@ export default function Scene({ view = 'first' }: { view?: string }) {
         banner={banner && <Banner {...banner} actions={banner.actions.map((a) => ({ ...a, onPress: none }))} />}
         header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
         stage={{
-          before: true, long: /\S{11}/.test(form.case?.press?.text ?? ''), values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
+          before: true, long: [form.case?.press, ...form.more].some((l) => /\S{11}/.test(l?.text ?? '')), values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
             ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={none} onChange={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
             : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title} />} />}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
           actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
-            {pair || (phone && low) ? <div className="wl-app-shell__pair">{ask}{pair ? more : start}</div> : <>{ask}{start}</>}
+            {(ask || start) && <div className="wl-app-shell__pair" data-one={!(pair || (phone && low)) || undefined}>{ask}{pair && more}{start}</div>}
             {!alone && on}
             {low ? <span className="wl-page-before__links">{more}</span> : !pair && more}
           </>,
