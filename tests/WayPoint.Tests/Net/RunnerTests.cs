@@ -118,7 +118,7 @@ public sealed class RunnerTests
             end     skipped by 40
             """, "once"));
         Assert.Equal(["Dispatch", "Stop Dispatch"], run.World.Ledger.All.Where(e => e.Who == Ledger.Pilot).Select(e => e.What));
-        Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "end" } && b.Says.Contains("line 9 was never played", StringComparison.Ordinal));
+        Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "end" } && b.Says.Contains("line 10 was never played", StringComparison.Ordinal));
     }
 
     [Theory]
