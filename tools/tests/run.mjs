@@ -13,10 +13,15 @@ const WEB = join(ROOT, 'src/web');
 export const TESTS = join(ROOT, 'tests/WayPoint.Tests');
 const DLL = join(TESTS, 'bin/x64/Release/net10.0-windows/win-x64/WayPoint.Tests.dll');
 
-/** Classes that need a desktop and are in no lane of WebView2Tests or WindowsProgramTests, each with its reason. */
-export const NEEDS_DESKTOP = {
-  'WayPoint.Tests.CrashLineTests': "Windows' crash dialog opens, in a child process.",
+/** The slow tests and those on the desktop, each with the areas it drives. A changed file that is in no area may touch them all. */
+export const DEAR = JSON.parse(readFileSync(new URL('./dear.json', import.meta.url), 'utf8'));
+export const areasOf = (name) => {
+  const member = DEAR.net[name] ?? DEAR.desktop[name] ?? DEAR.page[name] ?? [];
+  return [member.area ?? member].flat();
 };
+
+/** Classes that need a desktop and are in no lane of WebView2Tests or WindowsProgramTests, each with its reason. */
+export const NEEDS_DESKTOP = Object.fromEntries(Object.entries(DEAR.desktop).filter(([, member]) => member.why).map(([name, { why }]) => [`WayPoint.Tests.${name}`, why]));
 
 /** Classes that GitHub's runner is too slow for, each with its reason. They are left out there only: by hand they run. */
 export const TOO_SLOW_ON_GITHUB = {
@@ -36,18 +41,28 @@ export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrie
 /** The fewest cases that make a green run of the whole, a little under what there is: a filter or a list that drops too much is red. Lower one only with tests that were removed. */
 export const LEAST_NET = 9200, LEAST_PAGE = 2500;
 
-/** The classes of one source file by their full names, a nested one as Outer+Inner, and whether a mark puts it on the desktop. */
+const WINDOW = /\[Runtime(Fact|Theory)|new UiThread\(|\bUiThread \w+.*= new\(|HeadlessEdge|DesktopRig|OwnTestWindow\./;
+
+/** The classes of one source file by their full names, a nested one as Outer+Inner, whether a mark puts it on the desktop, and whether its own lines open a window. */
 export function classesIn(source) {
   const space = source.match(/^namespace ([\w.]+)/m)?.[1];
-  const found = [], around = [];
+  const found = [], around = [], open = [];
   let desktop = false;
   for (const line of source.split(/\r?\n/)) {
     if (/^\s*\[.*\bCollection\((WebView2Tests|WindowsProgramTests)\./.test(line)) desktop = true;
     const [, indent, name] = line.match(/^(\s*)(?:\[.*\]\s*)?(?:[a-z]+ )*class (\w+)/) ?? [];
-    if (!name) continue;
+    if (!name) {
+      const own = open.at(-1);
+      if (own && WINDOW.test(line)) own.found.opens = true;
+      // The outermost stays open: a text over several lines may hold a brace at its start too.
+      if (open.length > 1 && line === `${own.indent}}`) open.pop();
+      continue;
+    }
     while (around.length && around.at(-1).depth >= indent.length) around.pop();
     around.push({ depth: indent.length, name });
-    found.push({ name: `${space}.${around.map((a) => a.name).join('+')}`, desktop });
+    while (open.length && open.at(-1).indent.length >= indent.length) open.pop();
+    found.push({ name: `${space}.${around.map((a) => a.name).join('+')}`, desktop, opens: WINDOW.test(line.slice(line.indexOf(`class ${name}`) + 6 + name.length)) });
+    open.push({ indent, found: found.at(-1) });
     desktop = false;
   }
   return found;
