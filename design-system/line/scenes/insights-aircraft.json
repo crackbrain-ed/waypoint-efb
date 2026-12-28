@@ -7,8 +7,8 @@
   "fuel": "Fuel burn against plan",
   "back": "Aircraft",
   "all": "Show all",
-  "few": "A chart starts with two landings that can be told.",
-  "trendFew": "A trend starts with your fifth flight and two landings that can be told."
+  "few": "A chart starts with two landings wayPoint knows enough about.",
+  "trendFew": "A trend starts with your fifth flight and two landings wayPoint knows enough about."
  },
  "few": 8,
  "tables": {

@@ -104,6 +104,9 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     /// <summary>The longest a state is waited on; null where nothing is waited for, and for the countdown, which says its seconds itself.</summary>
     public static TimeSpan? Longest(ClientAt at) => at switch { ClientAt.Sent => EventLimit, ClientAt.Connected => FeedLimit, _ => null };
 
+    /// <summary>The connects asked for in this run of the program.</summary>
+    public int Asks => _asks;
+
     public bool ConnectUsed => _connect.Used;
     public bool DisconnectUsed => _disconnect.Used;
 
@@ -142,6 +145,11 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
 
     /// <summary>The countdown was cut, and wayPoint connects once what cut it is over.</summary>
     public bool Waits => _cut && _counting is null && MayAsk && _facts is { } f && MayConnect(f) && WaitLine(f) is not null;
+
+    /// <summary>What cut the countdown, in the order <see cref="WaitLine"/> says it; null while it does not wait.</summary>
+    public Session.StepCase? CutBy => !Waits || _facts is not { } f ? null
+        : f.SimPaused || !f.SimRunning || !f.AtOrigin || !f.OnGround ? Session.StepCase.CutBySim
+        : !f.FilingAgrees ? Session.StepCase.CutByFiling : Session.StepCase.CutByScreen;
 
     /// <summary>What ends without the pilot says so.</summary>
     private bool EndsByItself(ClientFacts f) => WaitLine(f)?.EndsWith(NothingToPress, StringComparison.Ordinal) != false;

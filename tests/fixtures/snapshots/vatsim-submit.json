@@ -836,5 +836,39 @@
       "id": "fenix-a320",
       "on": true
     }
+  ],
+  "steps": [
+    {
+      "step": "plan",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [],
+      "once": false
+    },
+    {
+      "step": "file",
+      "state": "needsYou",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "lookAgain",
+        "didItMyself",
+        "fileMyself",
+        "skipFiling"
+      ],
+      "once": true,
+      "why": "notBegun"
+    },
+    {
+      "step": "recording",
+      "state": "waiting",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "keepWaiting",
+        "crashed",
+        "endFlight"
+      ],
+      "once": false,
+      "on": "sim"
+    }
   ]
 }

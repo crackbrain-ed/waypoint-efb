@@ -162,22 +162,26 @@ public sealed class BeforeYouGoTests
     public void The_last_time_says_what_can_not_be_told()
     {
         var view = View(GoBook.Own(GoBook.Flight(0, "XEXA", "XEXC", runway: null, across: null, g: null)));
-        Assert.Equal("runway can't be told from the recording, wind across can't be told from the recording, G can't be told from the recording.", Line(view, "last"));
+        Assert.Equal("wayPoint doesn't know the runway, nor the wind across, nor the G.", Line(view, "last"));
+        var onAnother = View(GoBook.Own(GoBook.Flight(0, "XEXA", "XEXC", runway: null, across: null)), type: "XPRP");
+        Assert.EndsWith(" G, on the XTWN. wayPoint doesn't know the runway, nor the wind across.", Line(onAnother, "last"));
         // Each says its own reason: no runway fits, none is known there, or it is still to come.
         var there = Flight(5);
         static BookRow With(BookRow row, params Metric[] metrics) => row with { Flight = row.Flight with { Metrics = metrics } };
-        foreach (var (reason, said) in new[] { (Reasons.NoRunwayMatch, "no single one fits the landing"), (Reasons.NoRunwayData, "wayPoint has no runway data there") })
+        foreach (var (reason, said) in new[] { (Reasons.NoRunwayMatch, "no single one fits the landing"), (Reasons.NoRunwayData, "it has no runway data there") })
         {
             Metric None(string key) => Books.Told(key, null) with { Reason = reason };
-            Assert.Equal($"runway can't be told ({said}), wind across can't be told without the runway, 1.30 G.",
+            Assert.Equal($"1.30 G. wayPoint doesn't know the runway ({said}), nor the wind across without the runway.",
                 Line(View(GoBook.Own(With(there, None(MetricKeys.LandingRunway), None(MetricKeys.LandingCrosswind), Books.Told("landing.g", 1.3) with { Method = FlightMetrics.Method }))), "last"));
         }
         Assert.StartsWith("runway not worked out yet, wind across not worked out yet, ", Line(View(GoBook.Own(there with { Flight = there.Flight with { Metrics = [], NotWorkedOut = true } })), "last"));
         Assert.Equal(Books.Day0.UtcDateTime.Date, BeforeYouGo.Say(view).Single(l => l.Id == "last").On!.Value.ToDateTime(default));
 
-        const string Unsure = "The last landing that can be told: runway 24L, 9 kt across, 1.30 G.", Sure = "runway 24L, 9 kt across, 1.30 G.";
+        const string Unsure = "The last landing wayPoint knows enough about: runway 24L, 9 kt across, 1.30 G.", Sure = "runway 24L, 9 kt across, 1.30 G.";
         Assert.Equal(Sure, Line(View(GoBook.Own(Flight(0, null), there, Flight(6, "XEXB"))), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there, Flight(6, null))), "last"));
+        // With nothing known of it, it is not one wayPoint knows enough about.
+        Assert.StartsWith("wayPoint doesn't know the runway", Line(View(GoBook.Own(With(there, new Metric[] { Books.Told(MetricKeys.LandingRunway, null), Books.Told(MetricKeys.LandingCrosswind, null), Books.Told("landing.g", null) }), Flight(6, null))), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there with { UnreadableAfter = true }) with { Unreadable = 1 }), "last"));
         // One that can't be read, before the first row or nobody knows where; and one that lies before it for certain.
         Assert.Equal(Unsure, Line(View(GoBook.Own(there) with { Unreadable = 1 }), "last"));

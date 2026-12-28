@@ -22,7 +22,7 @@ interface How { title: string; measure: ReturnType<typeof measuredBy> }
 export const words = {
   list: 'Airports', newest: 'Newest places', noPlace: 'Your first landing at an airport puts a stamp here.', routes: 'Routes flown most', all: 'Show all', back: 'Airports', taxi: 'Taxi times here',
   runway: runwayWords.title, rose: roseWords.title, openFlight: runwayWords.open, landings: 'Your landings here',
-  noRoute: 'No flight has both of its airports recorded.', fewTaxi: 'A chart starts with two visits whose taxi times can be told.',
+  noRoute: 'No flight has both of its airports recorded.', fewTaxi: 'A chart starts with two visits whose taxi times wayPoint knows.',
 };
 /** What the globe always says. */
 export const globe = {

@@ -477,5 +477,69 @@
       "id": "fenix-a320",
       "on": true
     }
+  ],
+  "steps": [
+    {
+      "step": "simReady",
+      "state": "needsYou",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "startAppsNow",
+        "keepWaiting"
+      ],
+      "once": false,
+      "why": "simClosed"
+    },
+    {
+      "step": "program",
+      "state": "needsYou",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "startNow",
+        "startedIt",
+        "notThisTime"
+      ],
+      "once": false,
+      "program": "activeSky",
+      "why": "refused"
+    },
+    {
+      "step": "program",
+      "state": "needsYou",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "startNow",
+        "startedIt",
+        "notThisTime"
+      ],
+      "once": false,
+      "program": "msfs2024",
+      "why": "gone"
+    },
+    {
+      "step": "program",
+      "state": "waiting",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "startNow",
+        "startedIt",
+        "notThisTime"
+      ],
+      "once": false,
+      "program": "rex-atmos-core",
+      "on": "sim"
+    },
+    {
+      "step": "recording",
+      "state": "waiting",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "keepWaiting",
+        "crashed",
+        "endFlight"
+      ],
+      "once": false,
+      "on": "sim"
+    }
   ]
 }

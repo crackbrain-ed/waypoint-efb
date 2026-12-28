@@ -1048,5 +1048,19 @@
       "id": "fenix-a320",
       "on": true
     }
+  ],
+  "steps": [
+    {
+      "step": "recording",
+      "state": "waiting",
+      "since": "2026-01-10T10:24:50\u002B00:00",
+      "outs": [
+        "keepWaiting",
+        "crashed",
+        "endFlight"
+      ],
+      "once": false,
+      "on": "sim"
+    }
   ]
 }

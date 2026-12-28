@@ -109,12 +109,12 @@ public sealed class PegasusHandlingTests
     // The reasons for the log.
     private const string NotAsKnown = "page not known";
     private const string Asks = "question or second window";
-    private const string NotTold = "this flight's booking can't be told";
+    private const string NotTold = "wayPoint doesn't know if the booking is this flight's";
     private const string Brake = "parking brake not seen set";
-    private const string Sim = "the sim's state can't be told or doesn't allow a press";
+    private const string Sim = "wayPoint doesn't know the sim's state, or it doesn't allow a press";
     private const string NotCompleted = "the log doesn't say completed";
     private const string EndedElsewhere = "the flight did not end at its planned airport";
-    private const string EndUnknown = "where the flight ended can't be told";
+    private const string EndUnknown = "wayPoint doesn't know where the flight ended";
 
     // What the pilot reads.
     private const string PressContinue = "wayPoint needs you: press Continue in Pegasus.";
@@ -1644,7 +1644,7 @@ public sealed class PegasusHandlingTests
 /// <summary>The facts a session reads from the sim, on the example flight brought to its stand, with no host.</summary>
 public sealed class PegasusHandlingFactsTests : IDisposable
 {
-    private const string Cant = "the sim's state can't be told or doesn't allow a press";
+    private const string Cant = "wayPoint doesn't know the sim's state, or it doesn't allow a press";
 
     private readonly TempFolder _folder = new();
     private readonly FlightStore _store;
@@ -1753,11 +1753,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     [Theory]
     [InlineData("a far stand", null)]
-    [InlineData("back at a departure airport beside the destination", "where the flight ended can't be told")]
-    [InlineData("as near to both", "where the flight ended can't be told")]
-    [InlineData("a departure airport nobody can place", "where the flight ended can't be told")]
-    [InlineData("a destination nobody can place", "where the flight ended can't be told")]
-    [InlineData("at a neighbour of the destination", "where the flight ended can't be told")]
+    [InlineData("back at a departure airport beside the destination", "wayPoint doesn't know where the flight ended")]
+    [InlineData("as near to both", "wayPoint doesn't know where the flight ended")]
+    [InlineData("a departure airport nobody can place", "wayPoint doesn't know where the flight ended")]
+    [InlineData("a destination nobody can place", "wayPoint doesn't know where the flight ended")]
+    [InlineData("at a neighbour of the destination", "wayPoint doesn't know where the flight ended")]
     public void Risk_4_only_a_flight_known_to_have_ended_at_its_destination_is_completed(string ends, string? why)
     {
         const double fourNm = 0.08;
@@ -1795,7 +1795,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.False(Turns(3));
         Assert.NotNull(_session.Snapshot(_now).Tracker);
         Assert.False(Turns(15));
-        Assert.Equal("where the flight ended can't be told", _why);
+        Assert.Equal("wayPoint doesn't know where the flight ended", _why);
     }
 
     /// <summary>K28.4: the pilot's own file says the brake is set, and the sim does not: Complete is not pressed, as without the file.</summary>

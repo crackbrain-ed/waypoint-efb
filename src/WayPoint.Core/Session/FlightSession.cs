@@ -636,7 +636,7 @@ public sealed partial class FlightSession
         if (unfinished is not { } flight) return;
         var saved = flight.LastSavedAt ?? flight.StartedAt;
         _recorder.Begin(flight, saved, stored: true);
-        (_flight, _takenUp) = (flight, flight.Id);
+        (_flight, _takenUp, _leftBefore) = (flight, flight.Id, flight.Id);
         // The last sample, not the last save: that one can be of a time without the sim. Under a question nothing was looked at since.
         (_servicesAsOf, _servicesUnjudged) = (flight.State.Detector.LastAt, flight.Id);
         var services = ServiceWatch.Ended(flight.Services);
@@ -1538,6 +1538,7 @@ public sealed partial class FlightSession
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, StillConnected = _stillConnected,
+            Steps = StepsNow(state, now),
         };
     }
 

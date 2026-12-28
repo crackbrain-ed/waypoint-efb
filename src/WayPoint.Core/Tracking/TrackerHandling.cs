@@ -112,12 +112,12 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private const string StepOver = "the button of this page is the pilot's to press";
     private const string Disabled = "button disabled";
     private const string Changed = "the window changed";
-    private const string CantTellSim = "the sim's state can't be told or doesn't allow a press";
+    private const string CantTellSim = "wayPoint doesn't know the sim's state, or it doesn't allow a press";
     private const string EndedElsewhere = "the flight did not end at its planned airport";
-    private const string EndUnknown = "where the flight ended can't be told";
+    private const string EndUnknown = "wayPoint doesn't know where the flight ended";
     private const string NoBrake = "parking brake not seen set";
     private const string NotCompleted = "the log doesn't say completed";
-    private const string NotTold = "this flight's booking can't be told";
+    private const string NotTold = "wayPoint doesn't know if the booking is this flight's";
     private const string Comment = "a comment in the report";
     private const string Left = "the pilot took over";
     private const string NotSaved = "the flight can't be saved";
@@ -185,6 +185,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     /// <summary>What held or ended a step at the last turn, in fixed words for the log.</summary>
     public string? Why => _why;
+
+    public bool IsDone(TrackerStep step) => Of(step).State == State.Done;
+
+    /// <summary>The step ended with a press that was made, or may have been, and nothing says what came of it.</summary>
+    public bool MayBeMade(TrackerStep step) => Of(step) is { State: State.Stopped, Made: true };
 
     public bool Awaiting(TrackerStep step) => Of(step) is { State: State.Pressed, Out: true };
 
@@ -625,7 +630,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         WindowReach.TrayOnly or WindowReach.NotRunning => "no open window",
         WindowReach.Elevated => $"{name} runs as administrator",
         WindowReach.OtherPlace => $"{name} runs from another folder",
-        WindowReach.NoPath => $"where {name} is installed can't be told",
+        WindowReach.NoPath => $"wayPoint doesn't know where {name} is installed",
         WindowReach.SeveralPrograms => $"more than one {name} is open",
         _ => "the window can't be read",
     };

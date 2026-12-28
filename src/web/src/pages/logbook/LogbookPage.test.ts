@@ -427,7 +427,7 @@ test('risk 3: looking sends nothing, the presses use the four routes of today, a
   assert.match(main(without.page), /It needs your VATSIM ID\./);
   assert.equal(buttons(without.page, 'See what VATSIM has').length, 0);
   without.page.click(without.page.find('[data-press="hist.id"]'));
-  await settle();
+  await until(() => shownSection(without.page) === 'Accounts');
   assert.equal(without.page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Settings');
   assert.equal(shownSection(without.page), 'Accounts');
   assert.deepEqual(without.sent, []);
