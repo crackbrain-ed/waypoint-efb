@@ -12,7 +12,7 @@ export default function Plan({ page, view, down, choice }: AnswerProps<'plan'>) 
     <>
       <section className="wl-page-insights__section" aria-labelledby="plan">
         <h2 className="wl-page-logbook__title" id="plan">{title}</h2>
-        <div data-v="ins.plan.spread"><PlanSpread {...spread} /></div>
+        <div data-v="ins.plan.spread"><PlanSpread {...spread} ids={page.flights.map((f) => f.id)} /></div>
         {note && <p className="wl-page-insights__sub" data-v="ins.plan.left">{note}</p>}
         <div><Button kind="link" start press="ins.plan.open" onPress={() => down({ tab: 'logbook', flight: open.id })}>{open.text}</Button></div>
       </section>
