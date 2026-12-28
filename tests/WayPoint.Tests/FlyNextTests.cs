@@ -52,7 +52,7 @@ public sealed class FlyNextTests
         var view = View(own);
         Assert.Equal([("place", "XEXC")], view.Offers.Select(o => (o.Kind, o.To)));
         Assert.Equal(1, view.Offers[0].Of);
-        Assert.Equal("The one other airport wayPoint knows from your flights, 1 landing there. 1 since then may have been there: it can't be told.", FlyNext.Say(view.Offers[0]));
+        Assert.Equal("The one other airport wayPoint knows from your flights, 1 landing there. 1 since then may have been there: wayPoint doesn't know.", FlyNext.Say(view.Offers[0]));
         // From there nothing is offered either.
         Assert.Equal("Your last flight ended at an airport wayPoint does not know. The sim is not read now.", Nothing(View(GoBook.Own(Flight(0, "XEXA", "XOLD")))));
         // Placed by a plan it is the airport the file has under another code: that one is offered.
@@ -69,6 +69,7 @@ public sealed class FlyNextTests
         Assert.All(view.Offers, o => Assert.Equal("XEXA", o.From));
         Assert.Equal(["The way you came, 3:20 h in the air.", "Longest not seen of 4 airports from your flights with wayPoint, 1 landing there.",
             "XREG, longest not flown of 2 types with wayPoint."], view.Offers.Select(FlyNext.Say));
+        Assert.Equal("The way you came. wayPoint doesn't know the air time.", FlyNext.Say(Offer(view, "way")! with { AirMinutes = null }));
         Assert.Equal([Rows[4].Date, Rows[0].Date, Rows[2].Date], view.Offers.Select(o => o.On));
         Assert.Equal(Rows[2].Date, view.Offers[2].RouteOn);
     }
@@ -122,7 +123,7 @@ public sealed class FlyNextTests
             with { Unfinished = [Books.Day0.AddDays(2)], Sessions = [GoBook.Session(2, "XEXB", null), GoBook.Session(-5, null, null)] };
         var view = View(own);
         Assert.Equal(("XEXD", 3), (Offer(view, "place")!.To, Offer(view, "place")!.Unknown));
-        Assert.EndsWith(" 3 since then may have been there: it can't be told.", FlyNext.Say(Offer(view, "place")!));
+        Assert.EndsWith(" 3 since then may have been there: wayPoint doesn't know.", FlyNext.Say(Offer(view, "place")!));
 
         // A session that went there since then makes it seen, and says so where it stays the longest.
         var brought = View(own with { Sessions = [GoBook.Session(2, "XEXB", "XEXD")] });

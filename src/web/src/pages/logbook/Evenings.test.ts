@@ -66,7 +66,7 @@ test('a point says its evening, opens its flight, and is still chosen on the way
 test('few evenings and none: the sentences of today, and no chart', async () => {
   for (const [name, line] of [['four', true], ['one', true], ['no evening', false]] as const) {
     const { page, end } = await openEvenings(eveningsViews[name]());
-    assert.match(part(page, 'evening-bars'), /A trend starts with your fifth flight and two evenings that can be told\./, name);
+    assert.match(part(page, 'evening-bars'), /A trend starts with your fifth flight and two evenings wayPoint knows enough about\./, name);
     assert.equal(page.all('[data-v="ev.bars"] .wl-chart').length, 0, name);
     assert.equal(page.all('[data-v="ev.last"] .wl-chart').length, line ? 1 : 0, name);
     assert.match(part(page, 'caught'), /Last 30 days: nothing to report\./, name);

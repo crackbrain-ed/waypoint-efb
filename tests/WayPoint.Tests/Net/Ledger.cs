@@ -8,6 +8,8 @@ internal enum Act { Open, Go, Front, Close, Browser, Ask, Press, Never, Start, S
 /// <param name="What">The control, the program or the address.</param>
 internal sealed record Entry(DateTimeOffset At, string Who, string? Flight, Act Act, string On, string What)
 {
+    /// <summary>The core whose page the pilot pressed on.</summary>
+    public string? Pressed { get; init; }
     public override string ToString() => $"{At:HH:mm:ss} {Who} {Act} {On}: {What}{(Flight is null ? "" : $" ({Flight})")}";
 }
 
@@ -24,11 +26,31 @@ internal sealed class Ledger(TimeProvider clock)
     /// <summary>Told before the stand-in answers, so what the core had written down by then can be looked at.</summary>
     public Action<Entry> Heard { get; set; } = _ => { };
 
-    public IReadOnlyList<Entry> All { get { lock (_gate) return [.. _all]; } }
+    public IReadOnlyList<Entry> All { get { lock (_gate) return [.. InOrder(_all, e => e.Act is Act.Start or Act.Stop ? (e.At, e.Who) : null, e => e.What)]; } }
 
-    public void Add(string who, Act act, string on, string what)
+    /// <summary>A core starts and closes its programs all at once, each on its own. The PC decides which one is first, so they stand by their names.</summary>
+    /// <param name="together">The same for those that were at once; null for one that has its place.</param>
+    public static IEnumerable<T> InOrder<T>(IEnumerable<T> all, Func<T, object?> together, Func<T, string> name)
     {
-        var entry = new Entry(clock.GetUtcNow(), who, Flight(who), act, on, what);
+        List<T> now = [];
+        object? of = null;
+        foreach (var one in all)
+        {
+            var mine = together(one);
+            if (now.Count > 0 && !(mine is not null && mine.Equals(of)))
+            {
+                foreach (var e in now.OrderBy(name, StringComparer.Ordinal)) yield return e;
+                now.Clear();
+            }
+            of = mine;
+            now.Add(one);
+        }
+        foreach (var e in now.OrderBy(name, StringComparer.Ordinal)) yield return e;
+    }
+
+    public void Add(string who, Act act, string on, string what, string? pressed = null)
+    {
+        var entry = new Entry(clock.GetUtcNow(), who, Flight(who), act, on, what) { Pressed = pressed };
         lock (_gate) _all.Add(entry);
         Heard(entry);
     }

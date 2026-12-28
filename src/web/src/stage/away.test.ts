@@ -76,7 +76,7 @@ test('risk 2: what the buttons say is what they do', () => {
   assert.deepEqual(said(ended), ['away.connect: Connect anyway', 'away.cancel: Stay off']);
   assert.deepEqual([step('taken').buttons.filled!.first, ended.buttons.filled!.first], ['away.cancel', undefined]);
   assert.deepEqual(said(step('planChanged', { mine: 'a', theirs: 'b' })), ['away.keep: Keep this plan', 'away.file: File it again']);
-  assert.deepEqual(said(built(awayViews.stayOff()[0])), ['away.back: Connect again']);
+  assert.deepEqual(said(built(awayViews.stayOff()[0])), ['away.back: Reconnect']);
 });
 
 test('risk 3: the time to be back is that of the core, and an empty field gives no figure', () => {

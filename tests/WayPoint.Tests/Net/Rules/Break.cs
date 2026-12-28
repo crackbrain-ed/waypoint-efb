@@ -24,6 +24,8 @@ internal static class Words
     public const string Disconnect = "Disconnect now", CloseNow = "Close now", FlyOn = "Fly on from here", StartNow = "Start it now", OpenTracker = "Open the tracker";
     public const string KeepOpen = "Keep them open", StopDisconnect = "Stop the disconnect", StayOff = "Stay off", NotThisTime = "Not this time";
     public const string Reset = "Reset", Restore = "Restore";
+    public const string Done = "Done", DoneIt = "I've done it", MadeIt = "I've made it", UsePlan = "Use this plan", OpenPlan = "Open the planner", OpenFiling = "Open the filing";
+    public const string StartRest = "Start the rest", StartAnyway = "Start anyway", SignIn = "Sign in", SentIt = "It's sent";
 
     public static FrozenSet<string> All { get; } = typeof(Words).GetFields().Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToFrozenSet();
 }
@@ -43,7 +45,7 @@ internal sealed record Moment(int Step, DateTimeOffset At, string Core = "core",
     public string? Page { get; init; }
     private IReadOnlyList<string>? _other;
     /// <summary>The fields of the state that such a page is told otherwise.</summary>
-    public IReadOnlyList<string> Other => _other ??= Page is null || State is null ? [] : Differs(JsonNode.Parse(Page), JsonSerializer.SerializeToNode(State, Snapshot.Json));
+    public IReadOnlyList<string> Other { get => _other ??= Page is null || State is null ? [] : Differs(JsonNode.Parse(Page), JsonSerializer.SerializeToNode(State, Snapshot.Json)); init => _other = value; }
 
     private static IReadOnlyList<string> Differs(JsonNode? a, JsonNode? b)
     {
@@ -56,7 +58,9 @@ internal sealed record Moment(int Step, DateTimeOffset At, string Core = "core",
     public int? Lock { get; init; }
     /// <summary>No core ran, or its store alone is looked at: only then is it no fault that no state is there.</summary>
     public bool Down { get; init; }
-    /// <summary>Whom the network really has online: a callsign, or null.</summary>
+    /// <summary>Whom the client is really connected as: a callsign, or null.</summary>
+    public string? Connected { get; init; }
+    /// <summary>Whom the network's feed tells of now, which comes later.</summary>
     public string? Online { get; init; }
     /// <summary>The moment the network's feed tells of; null while it can't be read.</summary>
     public DateTimeOffset? Feed { get; init; }
@@ -64,7 +68,7 @@ internal sealed record Moment(int Step, DateTimeOffset At, string Core = "core",
     public static Moment Of(World world, int step, string core, int run, Snapshot? state, string? page, Kept? kept, bool down = false) => new(step, world.Now, core, run)
     {
         State = state, Page = page, Lock = state is null ? null : OpenAsks.Count(state), Kept = kept, Down = down, StoreFails = world.Is("store", "fails"), Unread = UnreadIn(world).ToHashSet(),
-        Online = world.Client.Online(world.Now), Feed = world.Is("internet", "off") || world.Is("network", "down", "limited") ? null : world.Network.Stamp,
+        Connected = world.Client.Connected, Online = world.Client.Online(world.Network.Stamp), Feed = world.Is("internet", "off") || world.Is("network", "down", "limited") ? null : world.Network.Stamp,
     };
 
     private static IEnumerable<string> UnreadIn(World world)

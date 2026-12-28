@@ -153,7 +153,7 @@ public sealed partial class SessionWorker
             var started = await parts.Starter.StartAsync(path, options, ct);
             _log?.Invoke($"Starting {id}: {started.Result}.");
             if (started is { Result: AppStartResult.Started, Run: null } && app.Close)
-                _log?.Invoke($"{id}: its process could not be told, so it will not be asked to close.");
+                _log?.Invoke($"{id}: wayPoint doesn't know its process, so it will not be asked to close.");
             AppAnswered(id, started.Result, run: started.Run);
         }
         catch (OperationCanceledException) { AppDropped(flight, ct, id); }
@@ -219,7 +219,7 @@ public sealed partial class SessionWorker
             var tools = view.Tools.Where(t => !t.App || names.ContainsKey(t.Id)).Select(t => t.App ? t with { Name = names[t.Id] } : t).ToList();
             view = tools.Count == 0 ? null : view with { Tools = tools };
         }
-        session.ClosingSeen(view);
+        session.ClosingSeen(view, _closing.Over);
     }
 
     private async Task CloseApp(string id, AppRun run, int round)

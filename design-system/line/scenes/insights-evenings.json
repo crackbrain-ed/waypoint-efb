@@ -6,7 +6,7 @@
   "open": "Open this flight",
   "notKept": "Not kept before 1.0.16.",
   "notRead": "No service was read on this evening.",
-  "noEnd": "A service was read, its end can't be told.",
+  "noEnd": "A service was read, but wayPoint doesn't know its end.",
   "notWhole": "A service was read, not from its start to its end.",
   "fact": "A fact about your evenings, not part of any score."
  },
@@ -165,7 +165,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -670,7 +670,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1175,7 +1175,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1696,7 +1696,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2090,7 +2090,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2618,7 +2618,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2627,7 +2627,7 @@
      "title": "Dispatch to off blocks",
      "chart": null,
      "says": [
-      "A trend starts with your fifth flight and two evenings that can be told.",
+      "A trend starts with your fifth flight and two evenings wayPoint knows enough about.",
       "A fact about your evenings, not part of any score."
      ],
      "how": {
@@ -2768,7 +2768,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2777,7 +2777,7 @@
      "title": "Dispatch to off blocks",
      "chart": null,
      "says": [
-      "A trend starts with your fifth flight and two evenings that can be told.",
+      "A trend starts with your fifth flight and two evenings wayPoint knows enough about.",
       "A fact about your evenings, not part of any score."
      ],
      "how": {
@@ -2824,7 +2824,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
+       "method": "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2833,7 +2833,7 @@
      "title": "Dispatch to off blocks",
      "chart": null,
      "says": [
-      "A trend starts with your fifth flight and two evenings that can be told. 7 without a value.",
+      "A trend starts with your fifth flight and two evenings wayPoint knows enough about. 7 without a value.",
       "A fact about your evenings, not part of any score."
      ],
      "how": {

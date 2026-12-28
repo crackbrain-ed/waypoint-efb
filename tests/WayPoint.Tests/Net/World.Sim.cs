@@ -26,20 +26,29 @@ internal sealed class SimStand(World world) : ISimSource
     private static SimSample At(double lat, double lon) => Support.Ground(lat: lat, lon: lon);
 
     /// <summary>The flight of the path that is set, from now on.</summary>
-    public IReadOnlyList<SimSignal> Path()
+    /// <param name="name">Of the fixture; null for the one that stands for the path.</param>
+    public IReadOnlyList<SimSignal> Path(string? name = null)
     {
-        var flight = world.Is("path", "planned") ? Support.Example() : Flown.Fixture("returned-flight.jsonl");
+        var flight = (name ?? (world.Is("path", "planned") ? Example : "returned-flight")) is var its && its == Example ? Support.Example() : Flown.Fixture(its + ".jsonl");
         var by = world.Now.AddSeconds(1) - flight.StartUtc;
         return [.. flight.Signals().Select(s => s with { At = s.At + by })];
     }
 
-    public void Fly()
+    public const string Example = "example-flight";
+
+    /// <param name="from">The second of it the pilot loads into, as with engines that run already.</param>
+    public void Fly(string? name = null, int from = 0)
     {
         Up = _flies = true;
         world.Became("msfs", "gate");
         _ahead.Clear();
         (_moved, _left) = (false, false);
-        foreach (var signal in Path()) _ahead.Enqueue(signal);
+        var (skip, now) = (TimeSpan.FromSeconds(from == 0 ? 0 : from + 1), world.Now);
+        foreach (var signal in Path(name).Select(s => s with { At = s.At - skip }))
+            if (signal.At >= now) _ahead.Enqueue(signal);
+            else if (signal is not SimSampled) _ahead.Enqueue(signal with { At = now });
+        // The load is over: the sim is there at once with its first reading.
+        if (from > 0) Second();
     }
 
     public async Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
@@ -146,6 +155,8 @@ internal sealed class SimStand(World world) : ISimSource
             }
             if (!Up || world.Is("msfs", "hung")) return;
             var t = world.Ran.TotalSeconds;
+            // The sim's own clock goes on beside an aircraft that stands.
+            if (!_paused && _stands.SimTimeUtc is { } told && Last?.At is { } then) _stands = _stands with { SimTimeUtc = told + (world.Now - then) };
             Give(new SimSampled(world.Now, world.At("msfs") switch
             {
                 "moving" => Support.Ground(15, true, lon: -25 + t * 1e-4),

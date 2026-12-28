@@ -23,7 +23,7 @@ export function toldCell({ value: told, reason: whyTold }: ToldSide, { value: me
     return { text: UNKNOWN, under: [...new Set([whyOf(whyTold), whyOf(whyMet)])].join(' '), quiet: true };
   }
   if (told === null) return { text: met ? 'came' : 'did not come', under: whyTold === 'notKept' ? 'What was told was not kept.' : `What was told is not known. ${whyOf(whyTold)}`, ...(met ? { strong: true } : { quiet: true }) };
-  if (met === null) return { text: told ? 'told' : 'not told', under: `If it came can't be told. ${whyOf(whyMet)}`, ...(!told && { quiet: true }) };
+  if (met === null) return { text: told ? 'told' : 'not told', under: `wayPoint doesn't know if it came. ${whyOf(whyMet)}`, ...(!told && { quiet: true }) };
   if (told) return { text: met ? 'told, came' : 'told, did not come', strong: true };
   return met ? { text: 'not told, came', strong: true } : { text: 'none told, none came', quiet: true };
 }
@@ -47,14 +47,14 @@ export const windTitle = (id: string, view: Insights) => { const row = view.logb
 /** What the wind that was not in the plan gave or cost, by the core's own account of the air time. */
 function minutesSay({ account }: FlightPage): string {
   const air = account.parts.find((p) => p.id === 'air'), wind = air?.inside.find((p) => p.id === 'wind')?.shown ?? null;
-  if (wind === null) return `What it did to the air time can't be told.${air?.whole ? ` ${air.whole === 'goAround' ? 'There was a go-around in it.' : whyNot(air.whole)}` : ''}`;
+  if (wind === null) return `wayPoint doesn't know what it did to the air time.${air?.whole ? ` ${air.whole === 'goAround' ? 'There was a go-around in it.' : whyNot(air.whole)}` : ''}`;
   return wind ? `That ${wind < 0 ? 'gave' : 'cost'} ${Math.abs(wind)} min${wind < 0 ? ' back' : ''}.` : 'That changed the air time by less than a minute.';
 }
 function windSays(page: FlightPage): string[] {
   const { wind: { told, met, ofOneWay, reason } } = page;
   if (told.value === null && met.value === null) return [...new Set([reason, told.reason, met.reason].filter((r) => r !== null).map(whyOf))];
   if (told.value === null) return [`Met ${alongText(met.value!)}. What was told is not known. ${whyOf(reason ?? told.reason)}`];
-  if (met.value === null) return [`Told ${alongText(told.value)}. What was met can't be told. ${whyOf(met.reason)}`];
+  if (met.value === null) return [`Told ${alongText(told.value)}. wayPoint doesn't know what was met. ${whyOf(met.reason)}`];
   if (!ofOneWay) return ['What was told and what was met are averages of different ways, so they are not set side by side.'];
   return [`Told ${alongText(told.value)}, met ${alongText(met.value)}. ${minutesSay(page)}`];
 }

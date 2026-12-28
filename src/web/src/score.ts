@@ -24,11 +24,11 @@ export const REASON_WORDS: Record<Reason, string> = {
   noPlanWind: 'The plan has no wind.',
   noWind: 'Too little wind was recorded.',
   noTakeOff: 'No take-off was recorded.',
-  noTops: "The top of climb or descent can't be told.",
+  noTops: "wayPoint doesn't know the top of climb or descent.",
   online: 'Online under ATC, holds, slots and vectors are not yours.',
   noSchedule: 'There is no schedule to be on.',
   noTimes: "The times weren't recorded.",
-  goAroundTime: "The go-around's time can't be told.",
+  goAroundTime: "wayPoint doesn't know when the go-around was.",
   fuelUnproven: "wayPoint can't read fuel yet.",
   unreadable: "wayPoint can't read the recorded track.",
   planUnread: "wayPoint can't read this flight's plan now.",
@@ -57,8 +57,8 @@ export const PART_NAMES: Record<PartId, string> = {
 };
 
 export const MISSING_WORDS: Record<MissingId, string> = {
-  flaps: 'flaps', gear: 'gear', path: 'path', gate1000: '1,000 ft', gate500: '500 ft', g: 'G', pitch: 'pitch', bank: 'bank',
-  climb: 'top of climb', descent: 'top of descent', levels: 'levels', offBlocks: 'off blocks', onBlocks: 'on blocks',
+  flaps: 'the flaps', gear: 'the gear', path: 'the path', gate1000: 'the approach at 1,000 ft', gate500: 'the approach at 500 ft', g: 'the G', pitch: 'the pitch', bank: 'the bank',
+  climb: 'the top of climb', descent: 'the top of descent', levels: 'the levels', offBlocks: 'the time off blocks', onBlocks: 'the time on blocks',
 };
 
 /** The touchdown part's rule, and that older flights went over to it. */
@@ -76,7 +76,7 @@ const PLACE_RULE = (p: Limits['place']) => `The touchdown gets full marks from $
 const NEVER_COMPARED = "Never compared with the airline's points or with other pilots.";
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const list = (words: string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
+const list = (words: string[], last = 'and') => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} ${last} ${words.at(-1)}`);
 /** A reason inside a sentence: "the recording has a gap". */
 const inside = (reason: Reason | null) => {
   const words = REASON_WORDS[reason ?? 'notRecorded'].replace(/\.$/, '');
@@ -127,7 +127,7 @@ function over(d: Debrief, gate: Gate): string {
 }
 
 const feet = (gate: Gate) => `${formatNumber(gate.feet)} ft`;
-const untold = (missing: MissingId[]) => (missing.length === 0 ? '' : `${capital(list(missing.map((m) => MISSING_WORDS[m])))} can't be told.`);
+const untold = (missing: MissingId[]) => (missing.length === 0 ? '' : `wayPoint doesn't know ${list(missing.map((m) => MISSING_WORDS[m]), 'or')}.`);
 const sentences = (...parts: string[]) => parts.filter(Boolean).join(' ');
 
 function stable(d: Debrief, part: Part, limits?: true): string {
@@ -340,7 +340,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       method: sentences(
         `Method: ${d.method}.`,
         "Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100.",
-        landing ? `${d.limits ? `${TOUCHDOWN_RULE(d.limits.gMax)} ${PLACE_RULE(d.limits.place)}` : ''} The healthy band is not widened, because gusts can't be told.`.trim()
+        landing ? `${d.limits ? `${TOUCHDOWN_RULE(d.limits.gMax)} ${PLACE_RULE(d.limits.place)}` : ''} The healthy band is not widened, because wayPoint doesn't know the gusts.`.trim()
           : 'The landing is scored on its own and not counted again here.',
       ),
       footer: NEVER_COMPARED,

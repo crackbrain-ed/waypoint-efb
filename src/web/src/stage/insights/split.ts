@@ -60,7 +60,7 @@ export function splitDrawn(id: SplitQuestion, asked: Asked, view: Insights): Spl
     what: `${VALUES[id].what}. ${ofSay(asked, view)}, by ${byText(by)}.`, rows, few: most && { ids: most, all: `Show all ${groups.length} airframes` },
     signs: rows.some((r) => r.values) ? { each: words.each, middle: rows.some((r) => r.values && r.values.middle !== null) ? words.middle : null } : null,
     notes: [
-      ...(cantTell ? [`${plural(cantTell, 'flight')} can't be told and ${cantTell === 1 ? 'is' : 'are'} in no group.`] : []),
+      ...(cantTell ? [`wayPoint doesn't know where ${plural(cantTell, 'flight')} ${cantTell === 1 ? 'belongs, so it is' : 'belong, so they are'} in no group.`] : []),
       ...(toCome ? [`${plural(toCome, 'flight')} ${toCome === 1 ? 'is' : 'are'} still being worked out and in no group yet.`] : []),
       `Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why.`,
     ],

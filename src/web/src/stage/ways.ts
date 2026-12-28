@@ -27,11 +27,16 @@ export function waysOf(s: Snapshot, page: Page): StageWays {
   if (!flight || page.lost) return { outs, menu: [] };
   if (charts && live.chartsButton(s) && live.status(s) !== 'completed') outs.push({ press: 'out.charts', icon: 'map', text: 'Charts', args: { flight }, href: charts, opens: `Opens in ${nameOf(CHARTS)}` });
   if (live.mayTrack(s) && netOf(s, page).state === 'online') outs.push({ press: 'net.track', icon: 'target', text: 'Radar', args: { flight, at: live.now(s) }, href: null, opens: say('Opens {network} Radar') });
-  return { outs, menu: inMenu(reconnect(s, page), 'Reconnect') };
+  const back = reconnect(s, page);
+  return { outs, menu: back ? inMenu(back, back.label) : [] };
 }
 
-/** Step away is the button of the page. Where the page gives that place to something else, it is in the menu. */
-export function withStepAway<D extends { ways: StageWays; buttons: { quiet: StageButton | null }; step?: { questions?: { quiet: StageButton | null }[] } }>(s: Snapshot, page: Page, d: D): D {
-  const own = stepAway(s, page), drawn = [d.buttons, ...(d.step?.questions ?? [])].some((x) => x.quiet?.press === own?.press);
-  return own && !drawn && !page.lost ? { ...d, ways: { ...d.ways, menu: [...d.ways.menu, ...inMenu(own, own.label)] } } : d;
+/** The way back to the network, by the lost connection's own press and by that of a time away. */
+const BACK = ['net.reconnect', 'away.back'];
+interface Pressed { filled: StageButton | null; quiet: StageButton | null }
+/** What the page has a button for is not in the menu too, and what it gives no place to is there: Step away and Reconnect. */
+export function withMenu<D extends { ways: StageWays; buttons: Pressed & { link: StageButton | null }; step?: { ways: StageButton[]; questions?: (Pressed & { ways: StageButton[] })[] } }>(s: Snapshot, page: Page, d: D): D {
+  const { buttons: b, step } = d, drawn = [b.filled, b.quiet, b.link, ...(step?.ways ?? []), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet, ...q.ways])].map((x) => x?.press ?? ''), own = page.lost ? null : stepAway(s, page);
+  const menu = drawn.some((id) => BACK.includes(id)) ? d.ways.menu.filter((x) => !BACK.includes(x.press)) : d.ways.menu;
+  return { ...d, ways: { ...d.ways, menu: own && !drawn.includes(own.press) ? [...menu, ...inMenu(own, own.label)] : menu } };
 }

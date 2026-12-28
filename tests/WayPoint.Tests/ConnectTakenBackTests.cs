@@ -455,9 +455,11 @@ public sealed class ConnectTakenBackTests
     {
         await using var pipe = await OnThePipe.Start();
         await pipe.Connects();
-        var pressed = System.Diagnostics.Stopwatch.StartNew();
-        await pipe.Off("switch");
-        Assert.InRange(pressed.Elapsed, TimeSpan.FromSeconds(1), ClientHandling.AnswerLimit + TimeSpan.FromSeconds(3));
+        var waits = pipe.Run.Waits;
+        var off = pipe.Off("switch");
+        // On a clock that stands there is no answer.
+        Assert.NotSame(off, await Task.WhenAny(off, Task.Delay(TimeSpan.FromSeconds(1))));
+        await pipe.Run.LimitIsOver(off, waits);
         Assert.Equal("vPilot did not answer, so wayPoint can't tell if it connects. Look in vPilot, and connect there if it does not.", await pipe.Line());
     }
 
@@ -506,11 +508,11 @@ public sealed class ConnectTakenBackTests
             await run.Filed();
             for (var i = 0; !link.Asked.Task.IsCompleted && i < 200; i++) await Task.WhenAny(run.Turns(1), link.Asked.Task).WaitAsync(Limit);
             await link.Asked.Task.WaitAsync(Limit);
-            var pressed = System.Diagnostics.Stopwatch.StartNew();
+            var waits = run.Waits;
             var off = run.Host.Setup("vpilot/connect", new { on = false });
             Assert.True(await run.Host.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(1)));
-            await off;
-            Assert.InRange(pressed.Elapsed, TimeSpan.FromSeconds(1), ClientHandling.AnswerLimit + TimeSpan.FromSeconds(3));
+            Assert.NotSame(off, await Task.WhenAny(off, Task.Delay(TimeSpan.FromSeconds(1))));
+            await run.LimitIsOver(off, waits);
         }
         finally { link.Back.TrySetResult(ClientAnswer.NoAnswer); }
     }

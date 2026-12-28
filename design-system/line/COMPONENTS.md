@@ -42,7 +42,7 @@ The examples are invented.
 
 **Reconnecting**: The callsign wayPoint connects as, its three steps under the aircraft, and the time offline in grey. Nothing is needed. Check the squawk when it is done.
 
-**VATSIM lost**: That the connection is gone, in amber and with its own shape in the header. Connect again.
+**VATSIM lost**: That the connection is gone, in amber and with its own shape in the header. Reconnect.
 
 **Offline flight**: The flight's values without ATC. The line ahead is dotted, because no station is asked for. Open Charts, or switch the arrival weather to METAR.
 

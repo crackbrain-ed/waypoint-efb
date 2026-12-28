@@ -57,7 +57,7 @@
       "each": "each flight",
       "middle": "the middle"
      },
-     "empty": "None of it can be told against the plan.",
+     "empty": "wayPoint doesn't know how any of it compares with the plan.",
      "rows": [
       {
        "id": "air",
@@ -555,7 +555,7 @@
       "each": "each flight",
       "middle": "the middle"
      },
-     "empty": "None of it can be told against the plan.",
+     "empty": "wayPoint doesn't know how any of it compares with the plan.",
      "rows": [
       {
        "id": "air",
@@ -631,7 +631,7 @@
    },
    "plan": {
     "title": "Against the plan, last 20 flights with this type",
-    "note": "Flights that can be told: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.",
+    "note": "Flights wayPoint knows enough about: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.",
     "says": [
      "9 of 19 flights were at most 2 min from the planned air time.",
      "With the wind taken out it is 12 of the 16 whose wind can be compared."
@@ -659,7 +659,7 @@
       "each": "each flight",
       "middle": "the middle"
      },
-     "empty": "None of it can be told against the plan.",
+     "empty": "wayPoint doesn't know how any of it compares with the plan.",
      "rows": [
       {
        "id": "air",
@@ -1396,11 +1396,11 @@
         "cells": [
          {
           "text": "told",
-          "under": "If it came can't be told. wayPoint couldn't read all of it."
+          "under": "wayPoint doesn't know if it came. wayPoint couldn't read all of it."
          },
          {
           "text": "not told",
-          "under": "If it came can't be told. wayPoint couldn't read all of it.",
+          "under": "wayPoint doesn't know if it came. wayPoint couldn't read all of it.",
           "quiet": true
          }
         ]
@@ -1493,7 +1493,7 @@
         "cells": [
          {
           "text": "told",
-          "under": "If it came can't be told. It is still being worked out."
+          "under": "wayPoint doesn't know if it came. It is still being worked out."
          },
          {
           "text": "came",
@@ -1513,7 +1513,7 @@
          },
          {
           "text": "told",
-          "under": "If it came can't be told. The recording has a gap."
+          "under": "wayPoint doesn't know if it came. The recording has a gap."
          }
         ]
        },
