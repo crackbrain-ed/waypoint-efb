@@ -853,7 +853,7 @@
       ],
       "once": false,
       "program": "vpilot",
-      "on": "sim"
+      "on": "earlierProgram"
     },
     {
       "step": "program",
@@ -866,7 +866,7 @@
       ],
       "once": false,
       "program": "pegasus",
-      "on": "sim"
+      "on": "earlierProgram"
     },
     {
       "step": "trackerRefresh",

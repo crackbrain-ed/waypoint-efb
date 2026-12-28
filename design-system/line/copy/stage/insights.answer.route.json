@@ -2,7 +2,7 @@
   "The same route again?",
   "{from} before",
   "{from} to {to}",
-  "This time can't be told",
+  "wayPoint doesn't know how long it took this time",
   "{minutes} this time",
   "{departure} to {arrival}{null} {Boolean}.",
   ", {times} times.",

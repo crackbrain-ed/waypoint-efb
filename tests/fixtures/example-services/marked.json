@@ -766,6 +766,14 @@
       {"id":"exampleair","on":true},
       {"id":"exampleplanner","on":true},
       {"id":"examplenet","on":true}
+    ],
+    "steps": [
+      {"step":"book","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":true},
+      {"step":"plan","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":false},
+      {"step":"file","state":"doneByHand","since":"2026-01-10T10:01:11+00:00","outs":[],"once":true},
+      {"step":"program","state":"doneByHand","since":"2026-01-10T10:01:11+00:00","outs":[],"once":false,"program":"msfs2024"},
+      {"step":"connect","state":"needsYou","since":"2026-01-10T10:01:11+00:00","outs":["connectNow","connected","flyOffline"],"once":false,"why":"notBegun"},
+      {"step":"recording","state":"waiting","since":"2026-01-10T10:00:05+00:00","outs":["endFlight"],"once":false,"on":"flightEnd"}
     ]
   },
   "state900": {
@@ -1118,6 +1126,14 @@
       {"id":"exampleair","on":true},
       {"id":"exampleplanner","on":true},
       {"id":"examplenet","on":true}
+    ],
+    "steps": [
+      {"step":"book","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":true},
+      {"step":"plan","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":false},
+      {"step":"file","state":"doneByHand","since":"2026-01-10T10:01:11+00:00","outs":[],"once":true},
+      {"step":"program","state":"doneByHand","since":"2026-01-10T10:01:11+00:00","outs":[],"once":false,"program":"msfs2024"},
+      {"step":"connect","state":"doneByHand","since":"2026-01-10T10:02:03+00:00","outs":[],"once":false},
+      {"step":"recording","state":"waiting","since":"2026-01-10T10:00:05+00:00","outs":["endFlight"],"once":false,"on":"flightEnd"}
     ]
   },
   "state2540": {
@@ -1481,6 +1497,14 @@
       {"id":"exampleair","on":true},
       {"id":"exampleplanner","on":true},
       {"id":"examplenet","on":true}
+    ],
+    "steps": [
+      {"step":"book","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":true},
+      {"step":"plan","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":false},
+      {"step":"file","state":"doneByHand","since":"2026-01-10T10:01:11+00:00","outs":[],"once":true},
+      {"step":"program","state":"doneByHand","since":"2026-01-10T10:01:11+00:00","outs":[],"once":false,"program":"msfs2024"},
+      {"step":"connect","state":"doneByHand","since":"2026-01-10T10:02:03+00:00","outs":[],"once":false},
+      {"step":"recording","state":"waiting","since":"2026-01-10T10:00:05+00:00","outs":["endFlight"],"once":false,"on":"flightEnd"}
     ]
   },
   "state3590": {
@@ -1889,6 +1913,14 @@
       {"id":"exampleair","on":true},
       {"id":"exampleplanner","on":true},
       {"id":"examplenet","on":true}
+    ],
+    "steps": [
+      {"step":"book","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":true},
+      {"step":"plan","state":"doneByHand","since":"2026-01-10T10:00:10+00:00","outs":[],"once":false},
+      {"step":"file","state":"doneByHand","since":"2026-01-10T10:01:11+00:00","outs":[],"once":true},
+      {"step":"connect","state":"doneByHand","since":"2026-01-10T10:02:03+00:00","outs":[],"once":false},
+      {"step":"recording","state":"done","since":"2026-01-10T10:47:15+00:00","outs":[],"once":false},
+      {"step":"disconnect","state":"doneByHand","since":"2026-01-10T10:59:03+00:00","outs":[],"once":false}
     ]
   },
   "lists": {

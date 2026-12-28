@@ -173,7 +173,7 @@ export const awayRows: Record<AwayStep, Row> = {
 /** The pilot stays off by choice: one line, and the way back. That the client is connected as another flight comes first. */
 const quietOff: Row = {
   says: ({ away: a }) => (a.observer ? caution('users', otherConnection(a)!, 'You chose to stay off.') : { tone: 'plain', icon: 'headset', text: a.sinceUnknown ? say('Off {network}. You chose to stay off.') : say(`Off {network} since ${formatTime(a.since)}. You chose to stay off.`) }),
-  values: 'own', quiet: press('away.back', 'Connect again', 'refresh'),
+  values: 'own', quiet: press('away.back', 'Reconnect', 'refresh'),
 };
 /** A step this page does not know: what the core says of it. */
 const unknown: Row = { says: ({ away: a }) => ({ tone: 'plain', icon: 'headset', text: a.line ?? say('You are off {network}.') }), values: 'own' };

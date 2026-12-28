@@ -3913,7 +3913,7 @@
     ]
    },
    "left": [
-    "3 more flights can't be told and are not in it.",
+    "wayPoint doesn't know if 3 more flights belong here, so they are not in it.",
     "1 more flight is still being worked out and not in it yet."
    ],
    "points": {

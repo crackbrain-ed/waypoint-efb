@@ -27,16 +27,26 @@ public enum StepCase
     /// <summary>The programs wait for a step that the pilot left out.</summary>
     WaitsForLeftOut,
     SimStarting, WaitsForSim, SwitchedOff,
-    CallsignTaken, CountdownCut, TriesOver,
+    CallsignTaken, TriesOver,
+    /// <summary>The countdown to the connect was cut, and wayPoint counts anew once this is there again.</summary>
+    CutBySim, CutByFiling, CutByScreen,
     /// <summary>The flight did not end as planned, so the pilot is asked before anything of its end runs.</summary>
     NotAsPlanned,
     FlightNotFinished,
 }
 
 /// <param name="Limit">How long the state lasts at most. Null: until something else ends it.</param>
-/// <param name="Tries">With <see cref="TryingAgain"/>: how many there are in all, each this <paramref name="Limit"/> after the last.</param>
-public sealed record StepRow(StepAt At, StepOn? On = null, StepWhy? Why = null, TimeSpan? Limit = null, int? Tries = null)
+public sealed record StepRow(StepAt At, StepOn? On = null, StepWhy? Why = null, TimeSpan? Limit = null)
 {
+    /// <summary>With <see cref="TryingAgain"/>: the wait before the second try, before the third, and so on.</summary>
+    public IReadOnlyList<TimeSpan> TryAfter { get; init; } = [];
+
+    /// <summary>How many tries there are in all, the first one too.</summary>
+    public int? Tries => TryAfter.Count == 0 ? null : TryAfter.Count + 1;
+
+    /// <summary>The wait before this try; null when there is no such try.</summary>
+    public TimeSpan? Before(int next) => next >= 2 && next <= Tries ? TryAfter[next - 2] : null;
+
     public IReadOnlyList<StepOut> Outs { get; init; } = [];
 }
 
@@ -181,7 +191,7 @@ public static class StepTable
         Row(it, new(Waiting, StepOn.Feed) { Outs = outs }, FilingAt.Unread);
         Row(it, new(Waiting, StepOn.Disconnect) { Outs = outs }, FilingAt.StillConnected);
         Row(it, new(Waiting, StepOn.SiteLimit) { Outs = outs }, FilingAt.Limited);
-        Row(it, new(TryingAgain, Why: StepWhy.SignInExpired, Limit: TimeSpan.Zero, Tries: 2) { Outs = atSignIn }, StepCase.SignInExpired);
+        Row(it, new(TryingAgain, Why: StepWhy.SignInExpired) { Outs = atSignIn, TryAfter = [TimeSpan.Zero] }, StepCase.SignInExpired);
         Needs(it, atSignIn, (StepCase.SignInExpiredAgain, StepWhy.SignInExpired));
         Needs(it, outs,
             (StepCase.NotBegun, StepWhy.NotBegun), (FilingAt.OtherFiling, StepWhy.OtherFiling), (FilingAt.ChecksDiffer, StepWhy.Differs),
@@ -256,8 +266,11 @@ public static class StepTable
             Over(step);
         }
         Row(on, new(Waiting, StepOn.Feed, Limit: ClientHandling.FeedLimit) { Outs = connect }, ClientAt.Connected);
-        Row(on, new(TryingAgain, Why: StepWhy.SimNotReady, Limit: ClientHandling.RetryAfter, Tries: ClientHandling.MaxAsks) { Outs = connect }, ClientAt.SimNotReady);
-        Row(on, new(Waiting, StepOn.Sim) { Outs = connect }, StepCase.CountdownCut);
+        Row(on, new(TryingAgain, Why: StepWhy.SimNotReady)
+            { Outs = connect, TryAfter = [.. Enumerable.Repeat(ClientHandling.RetryAfter, ClientHandling.MaxAsks - 1)] }, ClientAt.SimNotReady);
+        Row(on, new(Waiting, StepOn.Sim) { Outs = connect }, StepCase.CutBySim);
+        Row(on, new(Waiting, StepOn.Filing) { Outs = connect }, StepCase.CutByFiling);
+        Row(on, new(Waiting, StepOn.Screen) { Outs = connect }, StepCase.CutByScreen);
         Needs(on, connect, (StepCase.TriesOver, StepWhy.SimNotReady), (StepCase.CallsignTaken, StepWhy.CallsignTaken), (ClientAt.Disconnected, StepWhy.NotConnected));
         Row(off, new(Done), ClientAt.Disconnected);
         Needs(off, disconnect, (ClientAt.Connected, StepWhy.StillConnected), (ClientAt.SimNotReady, StepWhy.Refused));
