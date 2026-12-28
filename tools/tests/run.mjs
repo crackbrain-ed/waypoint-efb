@@ -30,7 +30,7 @@ export const LONG_NET = ['Plugins.PluginOffInFlightTests', 'Plugins.PluginOffBef
   'Plugins.PluginSwitchHostTests', 'PinnedHandledTests', 'PinnedUnsentReportTests', 'PinnedFlightTests', 'PinnedFlightSimBriefTests', 'PinnedFlightOfflineTests', 'Plugins.OwnProfilesTests',
   'Plugins.ExampleServicesTests', 'ToldAtLandingTests', 'Plugins.RoleMissingTests', 'PhoneHostTests', 'VamsysRunTests', 'PinnedAskPressesTests', 'Plugins.InventedFlightTests', 'GapsTests',
   'ClosingFlightTests'].map((name) => `WayPoint.Tests.${name}`);
-export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrief/debriefScene', 'pages/fly/beforeCases', 'pages/onDevice', 'pages/logbook/FlightSet', 'pages/fly/beforeOnce', 'lineRules',
+export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrief/debriefScene', 'pages/fly/beforeCases', 'pages/onDevice', 'pages/logbook/FlightSet', 'wire/drawn/fly', 'wire/drawn/insights', 'wire/drawn/after', 'pages/fly/beforeOnce', 'lineRules',
   'pages/logbook/steps', 'stage/behind', 'pages/debrief/debrief', 'pages/settings/Plugins'].map((name) => `src/${name}.test.ts`);
 
 /** The fewest cases that make a green run of the whole, a little under what there is: a filter or a list that drops too much is red. Lower one only with tests that were removed. */
