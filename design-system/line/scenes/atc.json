@@ -1342,7 +1342,7 @@
    {
     "kind": "filled",
     "icon": "refresh",
-    "label": "Connect again",
+    "label": "Reconnect",
     "press": "net.reconnect",
     "disabled": false
    },
@@ -1366,13 +1366,7 @@
     "outside": "Opens in Navigraph Charts"
    }
   ],
-  "menu": [
-   {
-    "text": "Reconnect",
-    "press": "net.reconnect",
-    "icon": "refresh"
-   }
-  ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -1389,7 +1383,7 @@
      },
      {
       "wire": "atc.lost",
-      "label": "Connect again",
+      "label": "Reconnect",
       "text": "wayPoint connects vPilot again and looks for your flight plan. If the plan is gone, wayPoint files it once."
      },
      {

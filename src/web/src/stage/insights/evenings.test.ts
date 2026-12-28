@@ -43,7 +43,7 @@ test('E8.1c: a step has its middle beside it, the services say each of them, and
   assert.deepEqual([stepsOf(apart.account, []).note, stepsOf(apart.account, []).rows.some((r) => 'mark' in r)], [null, false]);
   assert.deepEqual([kept, unread].map((e) => { const { figure, under, bar } = stepsOf(e.account, e.middles).rows[2]; return [figure, under, bar]; }), [["can't tell", 'Not kept before 1.0.16.', undefined], ["can't tell", 'No service was read on this evening.', undefined]]);
   const why = (reason: 'noEnd' | 'noTimes') => { const { account: a, middles: m } = evening([['tool', 9]], [], { reason }); return stepsOf(a, m).rows[2].under; };
-  assert.deepEqual([why('noEnd'), why('noTimes')], ["A service was read, its end can't be told.", 'A service was read, not from its start to its end.']);
+  assert.deepEqual([why('noEnd'), why('noTimes')], ["A service was read, but wayPoint doesn't know its end.", 'A service was read, not from its start to its end.']);
   assert.equal(stepsOf({ ...apart.account, services: [] }, apart.middles).rows.find((r) => r.id === 'services')!.under, undefined, 'no service known: no sentence');
   assert.equal(stepsOf(kept.account, kept.middles).note, 'The middle of your last 20 evenings before this one, over all aircraft.');
 });
@@ -67,13 +67,13 @@ test('no median and no chart before the fifth flight and two evenings', () => {
   for (const [name, left] of [['four', ''], ['one', ''], ['no evening', ' 7 without a value.']] as const) {
     const { top, bars } = of(eveningsViews[name]());
     assert.doesNotMatch(JSON.stringify(top), /middle/, name);
-    assert.deepEqual([bars.chart, bars.says[0]], [null, `A trend starts with your fifth flight and two evenings that can be told.${left}`], name);
+    assert.deepEqual([bars.chart, bars.says[0]], [null, `A trend starts with your fifth flight and two evenings wayPoint knows enough about.${left}`], name);
   }
   // One evening of forty flights is no median.
   const view = full();
   view.evenings.bars = view.evenings.bars.slice(-1);
   view.evenings.median = { value: 52, counted: 1, of: 40 };
-  assert.equal(of(view).bars.says[0], 'A trend starts with your fifth flight and two evenings that can be told. 39 without a value.');
+  assert.equal(of(view).bars.says[0], 'A trend starts with your fifth flight and two evenings wayPoint knows enough about. 39 without a value.');
   assert.deepEqual(of(eveningsViews['no evening']()).top, { quiet: null, title: 'From Dispatch to off blocks', say: null });
 });
 
@@ -142,7 +142,7 @@ test('how each part is measured is said with the words of today', () => {
   view.unreadable = 1;
   const { last, bars, caught } = of(view);
   assert.deepEqual([last, bars, caught].map((p) => p.how.title), ['Evening timeline', 'Dispatch to off blocks', 'Caught']);
-  assert.match(last.how.measure.method, /^From pressing Dispatch to off blocks, split by what was stored: .* What can't be told apart is called that\. The pushback itself comes after this time\. It is inside taxi out\. 1 flight can't be read and is left out\. Method /);
+  assert.match(last.how.measure.method, /^From pressing Dispatch to off blocks, split by what was stored: .* Where wayPoint doesn't know what a minute was, it is called not told apart\. The pushback itself comes after this time\. It is inside taxi out\. 1 flight can't be read and is left out\. Method /);
   assert.match(bars.how.measure.method, /^Minutes from pressing Dispatch to off blocks, with the middle of the last 5\. Your first ten evenings are named from 60 evenings on\./);
   assert.match(caught.how.measure.method, /^A check that found a difference before off blocks, and each newer plan that was read\./);
 });

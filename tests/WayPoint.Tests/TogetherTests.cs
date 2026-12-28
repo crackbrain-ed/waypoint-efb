@@ -210,7 +210,7 @@ public sealed class TogetherTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         var gaps = Change(After40([.. Times(10, 1.5), null, .. Times(10, 1.5)]))!;
         Assert.True(gaps.Gaps);
-        Assert.Equal("20 of your last 20 landings that can be told were higher in G than 30 of the 40 before them.", Changed.Say(gaps));
+        Assert.Equal("20 of your last 20 landings wayPoint knows enough about were higher in G than 30 of the 40 before them.", Changed.Say(gaps));
         Assert.True(Change(After40([.. Times(20, 1.5), null]))!.Gaps);
         // One before the twenty is no part of what is said of them.
         Assert.False(Change(After40([null, .. Times(20, 1.5)]))!.Gaps);

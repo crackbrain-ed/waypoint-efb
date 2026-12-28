@@ -4,7 +4,7 @@ import type { GoalChoice } from '../../state.ts';
 import type { PressRow } from '../rows.ts';
 
 export const logbookFocus = {
-  'ins.goals.save': { on: 'Page of the goals: Save, "Use wayPoint\'s pick"; Insights: "Make it my goal"', does: 'save the goals', who: 'all', kind: 'choice', send: ({ goals, version }: { goals: GoalChoice[]; version: string }) => postGoals(goals, version) },
+  'ins.goals.save': { on: 'Page of the goals: Save; Insights: "Make it my goal"', does: 'save the goals', who: 'all', kind: 'choice', send: ({ goals, version }: { goals: GoalChoice[]; version: string }) => postGoals(goals, version) },
   'ins.focus.change': { on: '"Change" under "For the next flight"', does: 'open the page of the goals', who: 'all' },
   'ins.goals.first': { on: 'A goal on their page, or "No goal"', does: 'choose it; nothing is saved before Save', who: 'all' },
   'ins.goals.second': { on: 'The second goal on the page, or none', does: 'choose it; nothing is saved before Save', who: 'all' },

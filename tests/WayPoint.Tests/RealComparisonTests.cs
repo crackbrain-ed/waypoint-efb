@@ -60,7 +60,7 @@ public sealed class RealComparisonTests
     {
         const string rest = " The real flight's runways show in its summary while it is kept.";
         Assert.Equal("You landed on runway 24; the plan names 06 and 24 (plan)." + rest, RunwayLine(240));
-        Assert.Equal("The runway you landed on can't be told; the plan names 06 and 24 (plan)." + rest, RunwayLine(null));
+        Assert.Equal("wayPoint doesn't know which runway you landed on; the plan names 06 and 24 (plan)." + rest, RunwayLine(null));
         Assert.Equal("You landed on runway 06; the plan names 24 (plan)." + rest, RunwayLine(60, null));
         Assert.Equal("You landed on runway 24; the plan names none." + rest, RunwayLine(240, null, null));
     }
@@ -77,7 +77,7 @@ public sealed class RealComparisonTests
     [InlineData(240.5, null)]
     [InlineData(370, null)]
     public void Only_the_code_of_a_runway_end_is_named(double code, string? name) =>
-        Assert.StartsWith(name is null ? "The runway you landed on can't be told;" : $"You landed on runway {name};", RunwayLine(code));
+        Assert.StartsWith(name is null ? "wayPoint doesn't know which runway you landed on;" : $"You landed on runway {name};", RunwayLine(code));
 
     [Theory]
     [InlineData(92d, 88d)]
@@ -171,7 +171,7 @@ public sealed class RealComparisonTests
     }
 
     [Fact]
-    public void Risk_2_only_the_untrue_runway_line_is_made_anew()
+    public void Risk_2_only_a_runway_line_in_old_words_is_made_anew()
     {
         ComparisonLine[] others =
         [
@@ -183,6 +183,14 @@ public sealed class RealComparisonTests
         Assert.Equal(RunwayLine(240), RealComparison.Shown(old, 240, "06", "24", false).Single().Words);
         // A plan that can't be read now is not a plan that names none.
         Assert.Equal("You landed on runway 24. The real flight's runways show in its summary while it is kept.", RealComparison.Shown(old, 240, null, null, true).Single().Words);
+        // What it said of the plan stays, also where the plan can't be read now.
+        const string plan = "; the plan names 06 and 24 (plan). The real flight's runways show in its summary while it is kept.";
+        ComparisonLine[] unknown = [new("runway", "The runway you landed on can't be told" + plan)];
+        foreach (var unread in new[] { false, true })
+        {
+            Assert.Equal("wayPoint doesn't know which runway you landed on" + plan, RealComparison.Shown(unknown, null, null, null, unread).Single().Words);
+            Assert.Equal("You landed on runway 24" + plan, RealComparison.Shown(unknown, 240, null, null, unread).Single().Words);
+        }
     }
 }
 

@@ -215,8 +215,8 @@ public sealed class KeptPlansTests : IDisposable
         ComparisonLine[] kept = [new("runway", "wayPoint doesn't record which runway you used; plan 16, 34 (plan). The real flight's runways show in its summary while it is kept.")];
         _store.SaveTwin("a", new(At(0), "fr24", "found", null, null, null, null, "XEXA-XEXB", false, false, true, 1, new(kept, At(0))));
         string Line(FlightSession session) => Assert.Single(Debrief(session, "a").Real!.Lines).Words;
-        Assert.Equal("The runway you landed on can't be told. The real flight's runways show in its summary while it is kept.", Line(New(Missing)));
-        Assert.StartsWith("The runway you landed on can't be told; the plan names 16 and 34 (plan).", Line(New()));
+        Assert.Equal("wayPoint doesn't know which runway you landed on. The real flight's runways show in its summary while it is kept.", Line(New(Missing)));
+        Assert.StartsWith("wayPoint doesn't know which runway you landed on; the plan names 16 and 34 (plan).", Line(New()));
     }
 
     [Fact]

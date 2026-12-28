@@ -9,7 +9,7 @@ export const route: QuestionWords<'route'> = {
   question: 'The same route again?',
   say: ({ values: { departure, arrival, times, minutes, from, to } }) => {
     const before = from === null || to === null ? null : `${from === to ? hours(from) : `${hours(from)} to ${hours(to)}`} before`;
-    const now = minutes === null ? "This time can't be told" : `${hours(minutes)} this time`;
+    const now = minutes === null ? "wayPoint doesn't know how long it took this time" : `${hours(minutes)} this time`;
     return `${departure} to ${arrival}${times === null ? '.' : `, ${formatNumber(times)} times.`} ${[now, before].filter(Boolean).join(', ')}.`;
   },
   waits: (_, { logbook: [last] }) => { const end = last && landedAt(last); return `${last?.from && end ? `${last.from} to ${end}` : 'This route'} once so far.`; },
