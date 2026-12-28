@@ -199,6 +199,11 @@ test('risk 2: the winds at an airport go each by its own runway, and one without
   here[1].windAhead = null;
   Object.assign(here[2], { runway: null, runwayToCome: true });
   assert.deepEqual([rose()!.chart.landings.length, rose()!.sub], [5, 'The wind of 5 of your last 8 landings here. 1 is not worked out yet. The runway or the wind of 2 is not known.']);
+  // One whose runway is known, its place and its wind not yet: the runway says so, and the winds not again.
+  Object.assign(here[2], { runway: '24', windLeft: null, windAhead: null, measures: here[2].measures.map(() => null) });
+  const { runway, rose: winds } = airportOf(view, 'XEXA', infoOf)!;
+  assert.match(runway!.sub!, /\. 1 is not worked out yet\./);
+  assert.equal(winds!.sub, 'The wind of 5 of your last 8 landings here. The runway or the wind of 2 is not known.');
   here.slice(1).forEach((r) => { r.runway = null; });
   assert.equal(rose(), null);
 });

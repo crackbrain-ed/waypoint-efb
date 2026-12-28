@@ -19,8 +19,11 @@ import { useInfo } from './useNames.ts';
 import { drawnWays, Ways } from './Ways.tsx';
 
 type Open = { open: (flight: string) => void };
-type Kept = { kept: [string, (id: string) => void] };
-function Runway({ sub, chart, note, how, open, kept: [picked, pick] }: NonNullable<AirportPage['runway']> & Open & Kept) {
+function Runway({ sub, chart, note, how, open, onChosen }: NonNullable<AirportPage['runway']> & Open & { onChosen: (id: string | null) => void }) {
+  // The drawing chooses the newest first.
+  const [picked, pick] = useKept('ap.runway', '');
+  // Told only while it is drawn: where this part has failed, the winds keep their own way on.
+  useLayoutEffect(() => { onChosen(chart && chosenOn(chart.landings, picked)); return () => onChosen(null); }, [chart, picked, onChosen]);
   return (
     <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="on-runway">
       <div className="wl-page-insights__head">
@@ -57,12 +60,10 @@ function Landings({ rows, open }: { rows: NonNullable<AirportPage['landings']> }
 }
 
 export default function OneAirport({ view, code, onSub, down }: TabProps) {
-  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), [drawn, setDrawn] = useState(false);
+  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), [drawn, setDrawn] = useState(false), [above, setAbove] = useState<string | null>(null);
   // What is drawn by its width knows it only now, and is drawn again: a phone's list in place of the table. The way back from a flight waits for it.
   useLayoutEffect(() => setDrawn(true), []);
   useReading(!drawn);
-  // The drawing chooses the newest first.
-  const kept = useKept('ap.runway', '');
   const opens = (flight: string) => down({ tab: 'logbook', flight });
   // The arrow that was pressed is gone, and the focus with it, or the page has put it on the tab: it goes on at the airport, which is read out then.
   useLayoutEffect(() => { const at = document.activeElement ?? document.body; if (at === document.body || at.matches('[role="tab"]')) title.current?.focus(); }, [code]);
@@ -85,8 +86,8 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
           </ul>
         )}
       </section>
-      {runway && <Safe part="airport.runway" on={airport} key={airport.code}><Runway {...runway} open={opens} kept={kept} /></Safe>}
-      {rose && <Safe part="airport.winds" on={airport} key={`${airport.code} winds`}><Winds {...rose} open={opens} elsewhere={(runway?.chart && chosenOn(runway.chart.landings, kept[0])) ?? undefined} /></Safe>}
+      {runway && <Safe part="airport.runway" on={airport} key={airport.code}><Runway {...runway} open={opens} onChosen={setAbove} /></Safe>}
+      {rose && <Safe part="airport.winds" on={airport} key={`${airport.code} winds`}><Winds {...rose} open={opens} elsewhere={above ?? undefined} /></Safe>}
       {landings && <Safe part="airport.landings" on={airport}><Landings rows={landings} open={opens} /></Safe>}
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="taxi">
         <div className="wl-page-insights__head">
