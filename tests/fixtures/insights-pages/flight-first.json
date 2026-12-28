@@ -39,6 +39,8 @@
   "runwayToCome": false,
   "runway": "24",
   "across": 12,
+  "windLeft": -12,
+  "windAhead": 8,
   "side": -10,
   "exact": true
  },
