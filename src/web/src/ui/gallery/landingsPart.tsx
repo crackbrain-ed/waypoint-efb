@@ -6,13 +6,14 @@ import { FigureTable, type FigureTableProps } from '../data/FigureTable.tsx';
 import { PointField, type PointFieldProps } from '../data/PointField.tsx';
 import { RunwayView, type RunwayViewProps } from '../data/RunwayView.tsx';
 import { TrendLine, type TrendLineProps } from '../data/TrendLine.tsx';
+import { WindRose, type WindRoseProps } from '../weather/WindRose.tsx';
 import { nothing, withNumbers } from './bookParts.tsx';
 
 /** What stands on the four pages of a landing, from data that was worked out once. pages/logbook/landingsScene.test.ts holds them to the page. */
 type Trend = Omit<TrendLineProps, 'label' | 'value' | 'press' | 'onPick' | 'onOpen' | 'open'> & { label: string };
 export interface LandingsData {
   figures: { id: string; label: string; figure?: string; unit?: string; sign?: string; under?: string }[];
-  changed: string[]; says: string[]; title: string | null; sub: string | null;
+  changed: string[]; says: string[]; rose: { title: string; sub: string | null; line: Omit<WindRoseProps, 'pick'> } | null; title: string | null; sub: string | null;
   chart: null | { kind: 'trend'; line: Trend } | { kind: 'runway'; line: Omit<RunwayViewProps, 'pick'> } | { kind: 'field'; line: Omit<PointFieldProps, 'pick'> };
   empty: string | null; only: { id: string; said: string } | null; notes: string[];
   groups: { title: string; table: Pick<FigureTableProps, 'head' | 'rows' | 'least'>; note: string } | null;
@@ -26,8 +27,8 @@ function Drawing({ kind, line, pick }: NonNullable<LandingsData['chart']> & { pi
   return <TrendLine {...more} label={(shown) => label.replace('#', `${shown}`)} {...pick} />;
 }
 
-export function LandingsPart({ figures, changed, says, title, sub, chart, empty, only, notes, groups, words }: LandingsData & { words: LandingsWords }) {
-  const [picked, pick] = useState('');
+export function LandingsPart({ figures, changed, says, rose, title, sub, chart, empty, only, notes, groups, words }: LandingsData & { words: LandingsWords }) {
+  const [picked, pick] = useState(''), [blown, blow] = useState('');
   return (
     <div className="wl-page-insights__landings">
       {(figures.length > 0 || says.length > 0) && (
@@ -36,6 +37,13 @@ export function LandingsPart({ figures, changed, says, title, sub, chart, empty,
           {changed.length > 0 && <p data-v="ins.landing.changed"><b>{words.changed}</b> {changed.join(' ')}</p>}
           {says.map((text) => <p key={text}>{text}</p>)}
         </div>
+      )}
+      {rose && (
+        <section className="wl-page-insights__section" aria-labelledby="winds">
+          <h2 className="wl-page-logbook__title" id="winds">{rose.title}</h2>
+          {rose.sub && <p className="wl-page-insights__sub">{rose.sub}</p>}
+          <div data-v="ins.landing.winds"><WindRose {...rose.line} pick={{ value: blown, press: 'ins.landing.wind', onPick: blow, onOpen: nothing, open: { text: words.open, press: 'ins.landing.open' } }} /></div>
+        </section>
       )}
       <section className="wl-page-insights__section" aria-labelledby={title ? 'landings' : 'answer'}>
         {title && <h2 className="wl-page-logbook__title" id="landings">{title}</h2>}

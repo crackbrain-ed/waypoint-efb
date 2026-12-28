@@ -10,9 +10,8 @@
   .wl-figure-table__opens { color: var(--wl-color-accent); }
   .wl-figure-table__name { font: var(--wl-type-control-strong); }
   .wl-figure-table__opens:hover { color: var(--wl-color-accent-strong); }
-  .wl-figure-table__beside { color: var(--wl-color-muted); }
+  .wl-figure-table__beside, .wl-figure-table__cell[data-look="quiet"] { color: var(--wl-color-muted); }
   .wl-figure-table__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-figure-table__cell[data-look="quiet"] { color: var(--wl-color-muted); }
   .wl-figure-table__cell[data-look="strong"] { font: var(--wl-type-control-strong); }
   .wl-figure-table__cell--column { padding: var(--wl-space-2) 0 var(--wl-space-2) var(--wl-space-4); text-align: right; }
   /* A figure stays in one line; the words under it, and a word in place of a figure, may break. */

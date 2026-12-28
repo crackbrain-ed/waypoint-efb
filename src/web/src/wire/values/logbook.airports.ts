@@ -12,6 +12,7 @@ export const logbookAirports = {
   'ap.one': { shows: 'One airport: its city, its landings and what was only filed', reads: ['insights.airports', 'airports.name'], shape: AIRPORTS, missing: NEVER, pace: 'open' },
   'ap.one.figures': { shows: 'Its landings, its approaches, its taxi times, its runways and the most wind across', reads: ['insights.airports', 'insights.band'], shape: [...AIRPORTS, 'insights.shareText', 'insights.untold'], missing: { sign: 'Not recorded' }, pace: 'open' },
   'ap.one.runway': { shows: 'Where the last landings came down on the runway', reads: ['insights.logbook', 'insights.airports', 'insights.band'], shape: ['stage/insights/onRunway.ts'], missing: 'hide', pace: 'open' },
+  'ap.one.winds': { shows: 'The wind at the last landings, each along its own runway', reads: ['insights.logbook', 'insights.airports', 'insights.band'], shape: [...AIRPORTS, 'stage/insights/onRunway.ts'], missing: 'hide', pace: 'open' },
   'ap.one.beside': { shows: "The runways whose scenery doesn't fit wayPoint's data", reads: ['insights.airports'], shape: AIRPORTS, missing: 'hide', pace: 'open' },
   'ap.one.landings': { shows: 'Each landing there', reads: ['insights.logbook', 'insights.band'], shape: [...AIRPORTS, 'stage/insights/touch.ts'], missing: { sign: 'not known' }, pace: 'open' },
   'ap.one.taxi': { shows: 'The taxi times of each visit', reads: ['insights.airports'], shape: AIRPORTS, missing: { says: 'A chart starts with two visits whose taxi times can be told.' }, pace: 'open' },

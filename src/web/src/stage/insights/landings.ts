@@ -3,7 +3,7 @@
 import { dayText, plural } from '../../insights.ts';
 import type { Insights, LogRow, PageFlight, Pair } from '../../state.ts';
 import { CHANGED } from './changed.ts';
-import { flightName, landedAt, runwayWords, type onRunway } from './onRunway.ts';
+import { flightName, landedAt, runwayWords, type onRunway, type roseOf } from './onRunway.ts';
 import { having, wayTo, type Way } from './ways.ts';
 
 export interface LandingFigure { id: string; label: string; figure?: string; unit?: string; sign?: string; under?: string }
@@ -27,6 +27,8 @@ export interface LandingDrawn {
   /** What changed, a sentence for each measure. */
   changed: string[];
   says: string[];
+  /** The wind of each landing, above the drawing. */
+  rose: { title: string; sub: string | null; line: NonNullable<ReturnType<typeof roseOf>> } | null;
   title: string | null;
   sub: string | null;
   chart: LandingChart | null;

@@ -6,6 +6,7 @@ import type { PlanSpreadProps, SpreadRow } from '../data/PlanSpread.tsx';
 import type { FieldPoint, PointFieldProps } from '../data/PointField.tsx';
 import type { WayLinesProps, WayPoint } from '../data/WayLines.tsx';
 import type { RunwayLanding, RunwayViewProps } from '../data/RunwayView.tsx';
+import type { RoseLanding, WindRoseProps } from '../weather/WindRose.tsx';
 import type { TwoCountsProps } from '../data/TwoCounts.tsx';
 import type { UsualRow, UsualStripProps } from '../data/UsualStrip.tsx';
 
@@ -78,6 +79,16 @@ export const LANDINGS = PLACES.map(([past, side, g], i) => landing(i, past, side
 export const RUNWAY: Omit<RunwayViewProps, 'landings'> = {
   label: 'The runway from above with your touchdowns.', words: { threshold: 'threshold', short: '0', unit: 'ft', larger: ['Landing from the left. Sideways is drawn', 'times larger.'], beyond: 'Beyond the drawing:', more: ['and', 'more'], together: { of: 'One of', place: 'landings on this place.', spot: 'landings drawn on this spot.', next: 'Press it for the next one.', enter: 'Enter opens this one.' } }, head: ['Flight', 'Place', 'Touchdown'],
   signs: { newest: 'newest', soft: 'soft or good', firm: 'firm or hard', none: 'touchdown not recorded', along: 'centreline not known' }, empty: 'No landing has a place on its runway.',
+};
+/** The wind at a landing, in knots: ahead or behind, and from the left or the right. */
+export const windOn = (along: number, across: number): string => [along && `${Math.abs(along)} kt ${along < 0 ? 'ahead' : 'behind'}`, across && `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}`].filter(Boolean).join(', ') || 'none along or across';
+export const inWind = (one: RunwayLanding, along: number, across: number): RunwayLanding => ({ ...one, air: { wind: { along, across }, text: `the wind at touchdown: ${windOn(along, across)}` } });
+export const rose = (i: number, along: number, across: number, near: RoseLanding['near'] = true): RoseLanding => ({ id: `f${i}`, name: `${(i % 28) + 1} Dec, XEXB to XEXA, runway 24`, wind: { along, across }, text: windOn(along, across), near, more: `${near === null ? 'Centreline not known' : near ? 'About 10 ft off the centreline' : 'About 40 ft off the centreline'}, 1.24 G.` });
+/** Sixty of them, most from ahead, the newest 8 kt ahead and 9 kt from the right. */
+export const ROSE = Array.from({ length: 60 }, (_, i) => { const across = ((i * 13) % 31) - 15; return i === 59 ? rose(i, -8, -9) : rose(i, 3 - ((i * 7) % 15), across, i % 17 === 5 ? null : Math.abs(across) <= 10); });
+export const WINDS_AT: Omit<WindRoseProps, 'landings' | 'pick'> = {
+  label: 'The wind at your last landings, seen in the landing direction', words: { lead: 'You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.', unit: 'kt', beyond: RUNWAY.words.beyond, more: RUNWAY.words.more, together: { ...RUNWAY.words.together, place: 'landings with this wind.' } },
+  head: ['Flight', 'Wind', 'Place and touchdown'], signs: { newest: 'newest', in: 'within 20 ft of the centreline', out: 'farther off', none: 'centreline not known' },
 };
 /** 300 of them, many on one place. */
 export const MANY = Array.from({ length: 300 }, (_, i): RunwayLanding => ({ ...landing(i, 900 + ((i * 37) % 23) * 70, ((i * 11) % 9) * 10 - 40, 1.1 + ((i * 7) % 12) / 20), name: `${(i % 28) + 1} Dec, XEXB to XEXA` }));

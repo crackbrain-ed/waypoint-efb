@@ -7,7 +7,7 @@ import { say } from '../../wire/names.ts';
 import { isSpot, type Spot } from '../sun.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { measuredBy } from './measured.ts';
-import { besideSay, landedAt, landedOn, onRunway, pastOf, runwayWords } from './onRunway.ts';
+import { besideSay, landedAt, landedOn, onRunway, pastOf, roseOf, roseWords, runwayWords, WINDS } from './onRunway.ts';
 import { airportsSay, recorded } from './passport.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
 import { countedFor, having, wayTo, type Way } from './ways.ts';
@@ -21,7 +21,7 @@ interface How { title: string; measure: ReturnType<typeof measuredBy> }
 
 export const words = {
   list: 'Airports', newest: 'Newest places', noPlace: 'Your first landing at an airport puts a stamp here.', routes: 'Routes flown most', all: 'Show all', back: 'Airports', taxi: 'Taxi times here',
-  runway: runwayWords.title, openFlight: runwayWords.open, landings: 'Your landings here',
+  runway: runwayWords.title, rose: roseWords.title, openFlight: runwayWords.open, landings: 'Your landings here',
   noRoute: 'No flight has both of its airports recorded.', fewTaxi: 'A chart starts with two visits whose taxi times can be told.',
 };
 /** What the globe always says. */
@@ -240,6 +240,15 @@ function figuresOf(a: AirportStats, view: Insights): AirportFigure[] {
   ].filter((f): f is AirportFigure => f !== null);
 }
 
+/** The wind at the last landings here, each along its own runway, so that landings on different runways lie rightly beside each other. Null under two. */
+function roseDrawn({ code, runways }: AirportStats, view: Insights) {
+  const rows = landingsAt(view, code).slice(0, WINDS), beside = new Set(runways?.runways.filter((r) => r.sceneryBeside).map((r) => r.runway));
+  const chart = roseOf(rows.map((r) => landedOn(r, view, r.runway !== null && beside.has(r.runway))), view, `The wind at your last landings at ${code}, seen in the landing direction`);
+  if (!chart) return null;
+  const drawn = chart.landings.length, left = rows.filter((r) => !chart.landings.some((l) => l.id === r.id)), later = left.filter((r) => r.runwayToCome).length, never = left.length - later, last = `your last ${plural(rows.length, 'landing')} here, each in its own landing direction.`;
+  return { chart, sub: [left.length ? `${drawn} of ${last}` : `Y${last.slice(1)}`, later > 0 && `${later} ${later === 1 ? 'is' : 'are'} not worked out yet.`, never > 0 && `The runway or the wind of ${never} is not known.`].filter(Boolean).join(' ') };
+}
+
 /** The last landings on their runways. Null where no landing has a place on one and nothing explains it: the part is left out then, never drawn empty. */
 function runwayOf({ code, runways }: AirportStats, view: Insights) {
   const ends = runways?.runways ?? [], beside = new Set(ends.filter((r) => r.sceneryBeside).map((r) => r.runway)), names = [...beside];
@@ -290,7 +299,7 @@ export function airportOf(view: Insights, code: string | undefined, infoOf: Info
     code: a.code, name: infoOf(a.code)?.name ?? null, title: a.visits ? `${a.code}, ${plural(a.visits, 'landing')}` : a.code,
     ways: wayTo(a.sets, 'visits', a.visits, `${a.code}, `),
     visits: never ? NO_VISIT : !a.visits || !a.firstVisit ? `${plural(a.flights, 'flight')} from here, no landing yet.` : a.visits > 1 && last ? `First on ${dayText(a.firstVisit, view.today)}, last on ${dayText(last, view.today)}.` : `On ${dayText(a.firstVisit, view.today)}.`, filed: filed(a.imported),
-    figures: figuresOf(a, view), runway: runwayOf(a, view), landings: rows.length ? rows : null,
+    figures: figuresOf(a, view), runway: runwayOf(a, view), rose: roseDrawn(a, view), landings: rows.length ? rows : null,
     how: { title: `Your figures at ${a.code}`, measure: measuredBy(view, `A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. ${TAXI} ${G_METHOD} ${limits(view, a.code)}`.trim(), { imported: a.imported > 0 }) } as How,
     taxi: {
       sub: never ? null : `Median ${timed(a.taxiIn.value, 'in')}, ${timed(a.taxiOut.value, 'out')}${left ? `; ${left}` : ''}.`,

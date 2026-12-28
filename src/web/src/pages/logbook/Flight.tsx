@@ -48,7 +48,7 @@ function Runway({ page, view }: Below) {
       <h2 className="wl-page-logbook__title" id="flight-runway">{words.runway}</h2>
       <RunwayView {...runwayWords} label={runway.label} landings={runway.landings} empty={runway.empty} />
       {runway.say && <p>{runway.say}</p>}
-      <p className="wl-page-logbook__quiet">{runway.wind}</p>
+      {runway.wind && <p className="wl-page-logbook__quiet">{runway.wind}</p>}
     </section>
   );
 }

@@ -1212,11 +1212,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -2896,11 +2903,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.42 G"
+      "figure": "1.42 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -4169,11 +4183,18 @@
       "side": null,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": 0,
+        "across": 0
+       },
+       "text": "the wind at touchdown: none along or across"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold. How far off the centreline is not known. The scenery of this runway doesn't fit wayPoint's data.",
-    "wind": "The wind at touchdown: none along or across."
+    "wind": null
    },
    "gaps": {
     "rows": [],
@@ -4600,7 +4621,11 @@
       "side": null,
       "touch": "soft",
       "place": "",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": null,
+       "text": "the wind at touchdown is not known. wayPoint can't read the recorded track."
+      }
      }
     ],
     "say": null,
@@ -6123,11 +6148,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -7308,11 +7340,18 @@
       "side": -50,
       "touch": "soft",
       "place": "2,100 ft past the threshold, 50 ft left of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": 3,
+        "across": 12
+       },
+       "text": "the wind at touchdown: 3 kt behind, 12 kt from the left"
+      }
      }
     ],
     "say": "2,100 ft past the threshold, 50 ft left of the centreline.",
-    "wind": "The wind at touchdown: 3 kt behind, 12 kt from the left."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -8968,11 +9007,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -10665,11 +10711,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -12349,11 +12402,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -13602,11 +13662,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -15112,11 +15179,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -16856,11 +16930,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -18776,11 +18857,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -20233,11 +20321,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [
@@ -21946,11 +22041,18 @@
       "side": 10,
       "touch": "soft",
       "place": "about 2,100 ft past the threshold, about 10 ft right of the centreline",
-      "figure": "1.24 G"
+      "figure": "1.24 G",
+      "air": {
+       "wind": {
+        "along": -8,
+        "across": -9
+       },
+       "text": "the wind at touchdown: 8 kt ahead, 9 kt from the right"
+      }
      }
     ],
     "say": "About 2,100 ft past the threshold, about 10 ft right of the centreline.",
-    "wind": "The wind at touchdown: 8 kt ahead, 9 kt from the right."
+    "wind": null
    },
    "gaps": {
     "rows": [

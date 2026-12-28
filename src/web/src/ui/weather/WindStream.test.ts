@@ -6,7 +6,7 @@ import type { Streak, StreamPoint } from './WindStream.tsx';
 
 const WindStream = await part('weather/WindStream', 'WindStream');
 const one = async <T>(name: string) => await part('weather/WindStream', name) as unknown as T;
-const [halfOf, MOST, ROUND] = [await one<(kt: number, narrow: boolean) => number>('halfOf'), await one<number>('MOST'), await one<number>('ROUND')];
+const [halfOf, MOST, ROUND, OVER] = [await one<(kt: number, narrow: boolean) => number>('halfOf'), await one<number>('MOST'), await one<number>('ROUND'), await one<number>('OVER')];
 const layersOf = await part('weather/WindStream', 'layersOf') as unknown as (all: Streak[], most: number) => { turn: number; way: number; phase: number; all: Streak[] }[];
 const root = window.document.documentElement, front = { is: true };
 Object.defineProperty(window.document, 'hasFocus', { value: () => front.is });
@@ -78,7 +78,7 @@ test('nothing of the stream is drawn beside the band, still or on its way, on a 
 });
 
 test('risk 3: never more than 180 streaks, however long the way is and in however many pieces', () => {
-  assert.ok(MOST + ROUND <= 180);
+  assert.ok(MOST + ROUND + OVER <= 180);
   const most = [show([level(20, 0, 9000)]), show(Array.from({ length: 300 }, (_, i) => level(20, i * 12, i * 12 + 9)))].map((p) => streaks(p).length);
   assert.ok(most.every((n) => n > 100 && n <= MOST), `${most}`);
   // What moves is a few layers, also where the wind changes at every place; with a wind that turns round all the time it stands.

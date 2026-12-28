@@ -39,6 +39,8 @@
   "runwayToCome": false,
   "runway": "06L",
   "across": 3,
+  "windLeft": 3,
+  "windAhead": 8,
   "side": -10,
   "exact": false
  },
