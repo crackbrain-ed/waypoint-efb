@@ -407,36 +407,36 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Equal(all, Kept(id));
     }
 
-    /// <summary>The states and moments of integrations.md 15.7, from the first look at 05:27:14 on, through the plugin that reads them.</summary>
+    /// <summary>The states of integrations.md 15.7, with example times, from the first look on, through the plugin that reads them.</summary>
     [Fact]
     public void The_order_seen_in_the_sim_gives_each_service_its_times_and_one_notification()
     {
-        static int S(string time) => (int)(TimeSpan.Parse(time) - TimeSpan.Parse("05:27:14")).TotalSeconds;
+        static int S(string time) => (int)(TimeSpan.Parse(time) - TimeSpan.Parse("10:01:10")).TotalSeconds;
         (int At, string Part, int State)[] seen =
         [
             (0, "boarding", 5), (0, "refuel", 4), (0, "catering", 1), (0, "pushback", 1),
-            (S("05:30:22"), "boarding", 6), (S("05:30:29"), "catering", 4), (S("05:30:56"), "refuel", 5), (S("05:31:02"), "boarding", 1),
-            (S("05:31:52"), "catering", 5), (S("05:35:22"), "catering", 6), (S("05:35:32"), "catering", 1),
-            (S("05:38:37"), "refuel", 6), (S("05:38:47"), "refuel", 1),
-            (S("05:42:43"), "pushback", 4), (S("05:42:43"), "boarding", 3), (S("05:42:43"), "refuel", 3), (S("05:42:43"), "catering", 3),
-            (S("05:44:21"), "pushback", 5),
-            (S("05:46:57"), "pushback", 1), (S("05:46:57"), "boarding", 1), (S("05:46:57"), "refuel", 1), (S("05:46:57"), "catering", 1),
+            (S("10:04:25"), "boarding", 6), (S("10:04:33"), "catering", 4), (S("10:05:01"), "refuel", 5), (S("10:05:05"), "boarding", 1),
+            (S("10:05:57"), "catering", 5), (S("10:09:35"), "catering", 6), (S("10:09:45"), "catering", 1),
+            (S("10:12:59"), "refuel", 6), (S("10:13:09"), "refuel", 1),
+            (S("10:17:12"), "pushback", 4), (S("10:17:12"), "boarding", 3), (S("10:17:12"), "refuel", 3), (S("10:17:12"), "catering", 3),
+            (S("10:18:54"), "pushback", 5),
+            (S("10:21:36"), "pushback", 1), (S("10:21:36"), "boarding", 1), (S("10:21:36"), "refuel", 1), (S("10:21:36"), "catering", 1),
         ];
         _handler.Instead = new WayPoint.Plugins.Gsx.GsxPlugin();
         Open();
         Connect();
         var id = Start();
         HashSet<string> told = [];
-        for (var end = S("05:47:30"); _t < end;)
+        for (var end = S("10:22:10"); _t < end;)
         {
-            Run(1, t => seen.Where(s => s.At <= t).Aggregate(t < S("05:44:41") ? Ground() : t < S("05:46:57") ? Rolls(t) : Ground(0, true, lon: -24.99),
+            Run(1, t => seen.Where(s => s.At <= t).Aggregate(t < S("10:19:15") ? Ground() : t < S("10:21:36") ? Rolls(t) : Ground(0, true, lon: -24.99),
                 (sample, s) => sample.Own($"gsx.{s.Part}", s.State)));
             foreach (var alert in _session.Snapshot(At(_t)).Flight!.Alerts ?? []) told.Add($"{alert.Id}: {alert.Body}");
         }
         Assert.Equal(
             [
-                Row(StandService.Boarding, null, S("05:30:22")), Row(StandService.Fuel, S("05:30:56"), S("05:38:37")),
-                Row(StandService.Catering, S("05:31:52"), S("05:35:22")), Row(StandService.Pushback, S("05:44:21"), S("05:46:57")),
+                Row(StandService.Boarding, null, S("10:04:25")), Row(StandService.Fuel, S("10:05:01"), S("10:12:59")),
+                Row(StandService.Catering, S("10:05:57"), S("10:09:35")), Row(StandService.Pushback, S("10:18:54"), S("10:21:36")),
             ], Kept(id));
         Assert.EndsWith(": Boarding and fuelling are done.", Assert.Single(told));
     }
