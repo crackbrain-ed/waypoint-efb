@@ -33,7 +33,7 @@ const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) =
 // page and the tablet's press in its place are the same thing here.
 const boxes = `(() => {
   const named = new Set(document.querySelectorAll(${JSON.stringify(NAMED)}));
-  return [...document.querySelectorAll('#root *, body > .wl-root *')].filter((e) => !e.ownerSVGElement && !e.matches('${PC_DRAWS}')).map((e) => {
+  return [...document.querySelectorAll('#root *, body > .wl-root *')].filter((e) => !e.ownerSVGElement && !e.matches('${PC_DRAWS}, wl-in')).map((e) => {
     // A link out of the page is a press in the tablet, and the header's has a class more, for a narrow window.
     const r = e.getBoundingClientRect(), shown = e.checkVisibility(), tag = e.matches('a, button') ? 'press' : e.tagName.toLowerCase();
     return [tag + [...e.classList].filter((c) => c !== 'wl-header__out').map((c) => '.' + c).join(''), shown ? [r.left, r.top, r.width, r.height].map((n) => +n.toFixed(2)) : null, named.has(e)];

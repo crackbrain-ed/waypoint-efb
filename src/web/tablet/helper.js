@@ -178,6 +178,16 @@
     }
   }
 
+  // That browser sets the content of a button in the middle, as high as it is; a grid and a flex box are as high as the button
+
+  function fills() {
+    var boxes = Array.prototype.filter.call(find('button > wl-in'), function (el) { el.style.minHeight = ''; return /grid|flex/.test(window.getComputedStyle(el).display); });
+    boxes.map(function (el) {
+      var s = window.getComputedStyle(el.parentNode);
+      return el.parentNode.clientHeight - px(s.paddingTop) - px(s.paddingBottom);
+    }).forEach(function (room, i) { boxes[i].style.minHeight = room + 'px'; });
+  }
+
   // Icons: the older name of the link
 
   var XLINK = 'http://www.w3.org/1999/xlink';
@@ -195,7 +205,7 @@
   function pass() {
     var from = window.performance.now();
     asked = false;
-    if (document.body) { icons(); marks(); boxes(); if (noGap) gaps(); }
+    if (document.body) { icons(); marks(); boxes(); if (noGap) gaps(); fills(); }
     // What the pass itself changed is no news.
     watcher.takeRecords();
     helper.passes++;
@@ -204,7 +214,7 @@
   }
   function ask() { if (!asked) { asked = true; window.requestAnimationFrame(pass); } }
   watcher = new window.MutationObserver(function (list) {
-    if (list.some(function (m) { return m.type !== 'characterData' || wrapped.some(function (box) { return box.el.contains(m.target); }); })) ask();
+    if (list.some(function (m) { return m.type !== 'characterData' || m.target.parentNode && m.target.parentNode.closest('button') || wrapped.some(function (box) { return box.el.contains(m.target); }); })) ask();
   });
   function start() {
     noGap = !knowsGap();
