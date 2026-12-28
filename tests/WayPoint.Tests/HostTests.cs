@@ -349,13 +349,13 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>Everything asked of the worker before this is done, and its state is out.</summary>
     public async Task Round()
     {
-        try { await _worker.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10)); }
+        try { await _worker.Command((_, _) => true).WaitAsync(Hung); }
         // The worker is stopped: its last state stands.
         catch (OperationCanceledException) { }
         // Says whether the PC was starved or the worker stuck: a long thread pool queue is the first.
         catch (TimeoutException e)
         {
-            throw new TimeoutException($"The worker did not answer within 10 s; thread pool: {ThreadPool.PendingWorkItemCount} work items waiting, "
+            throw new TimeoutException($"The worker did not answer within {Hung.TotalSeconds:0} s; thread pool: {ThreadPool.PendingWorkItemCount} work items waiting, "
                 + $"{ThreadPool.ThreadCount} threads, {ThreadPool.CompletedWorkItemCount} done.", e);
         }
     }
