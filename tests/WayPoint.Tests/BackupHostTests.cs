@@ -59,7 +59,8 @@ public sealed class BackupHostTests : IDisposable
         using var hold = new ManualResetEventSlim();
         using var asked = new ManualResetEventSlim();
         var looks = 0;
-        _free = () => { Interlocked.Increment(ref looks); asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        // Longer than Round waits, so a copy on the worker's thread is seen.
+        _free = () => { Interlocked.Increment(ref looks); asked.Set(); hold.Wait(2 * Hung); return null; };
         await using var host = await Start(source);
         await Fly(host, source);
         Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
@@ -153,7 +154,7 @@ public sealed class BackupHostTests : IDisposable
         var source = new PumpedSource();
         using var hold = new ManualResetEventSlim();
         using var asked = new ManualResetEventSlim();
-        _free = () => { asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        _free = () => { asked.Set(); hold.Wait(2 * Hung); return null; };
         await using (var host = await Start(source))
         {
             await Fly(host, source);
@@ -194,7 +195,7 @@ public sealed class BackupHostTests : IDisposable
         var source = new PumpedSource();
         using var hold = new ManualResetEventSlim();
         using var asked = new ManualResetEventSlim();
-        _free = () => { asked.Set(); hold.Wait(TimeSpan.FromSeconds(60)); return null; };
+        _free = () => { asked.Set(); hold.Wait(2 * Hung); return null; };
         await using (var host = await Start(source))
         {
             await Fly(host, source);
