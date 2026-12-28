@@ -86,7 +86,8 @@ internal static class Waits
     {
         List<Asked> all = [];
         // Before a flight: what the look found, once the pilot asked for one.
-        if (Looks(s) is { Rows: [var row, ..] }) all.Add(new("found", true, true, row.Links.Count > 0));
+        // The flight that is not over is one question with its own ask: the press leads there.
+        if (Looks(s) is { Rows: [var row, ..] } && !(row.Case == FoundCase.EndNotOver && s.Flight is { } ending && Open(ending).Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete)))) all.Add(new("found", true, true, row.Links.Count > 0));
         if (s.Flight is not { } flight) return all;
         // Going on with it and ending it are one beside the other.
         if (flight is { Status: FlightStatus.Interrupted, Interruption: null or { ResumeWaiting: false } }) all.Add(new("interruption", true, true, true));

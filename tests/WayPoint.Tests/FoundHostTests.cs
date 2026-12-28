@@ -8,13 +8,13 @@ public sealed class FoundHostTests
 {
     private const string Number = "778899";
 
-    private static readonly object Dispatch = new
+    internal static readonly object Dispatch = new
     {
         scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00", asks = true,
     };
 
     /// <summary>The airline's site with, or without, a booking open from XEXA to XEXB. Its number is in the address of its page.</summary>
-    private sealed class Site : IAsyncDisposable
+    internal sealed class Site : IAsyncDisposable
     {
         public ScriptedPages Pages { get; } = new();
         public Host Host = null!;
@@ -72,7 +72,10 @@ public sealed class FoundHostTests
         await site.Until(s => Site.Question(s) is not null);
         var row = (await site.Host.State()).GetProperty("found").GetProperty("rows")[0];
         Assert.Equal(("planProven", "flyBooking", "XEXA", "XEXB"), (row.GetProperty("case").GetString(), row.GetProperty("main").GetString(), row.GetProperty("from").GetString(), row.GetProperty("to").GetString()));
-        await site.Host.Ok("/api/found/fly", new { scenario = "vamsysOffline" });
+        // Another booking than the one that is there, or none named, starts nothing.
+        foreach (var to in new[] { "XEXC", null }) Assert.NotEqual(System.Net.HttpStatusCode.OK, (await site.Host.Post("/api/found/fly", new { scenario = "vamsysOffline", from = "XEXA", to })).Item1);
+        Assert.False(Site.Flies(await site.Host.State()));
+        await site.Host.Ok("/api/found/fly", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB" });
         await site.Until(Site.Flies);
         var flight = (await site.Host.State()).GetProperty("flight");
         Assert.Equal("900000002", flight.GetProperty("plan").GetProperty("requestId").GetString());
@@ -120,20 +123,6 @@ public sealed class FoundHostTests
         Assert.False(state.TryGetProperty("found", out _));
         Assert.DoesNotContain(state.GetProperty("steps").EnumerateArray(), s => s.GetProperty("step").GetString() == "look");
         Assert.DoesNotContain(site.Pages.Windows, w => w.Request.Title.Contains("vAMSYS"));
-    }
-
-    [Fact]
-    public async Task Without_the_switch_for_the_airline_none_of_its_pages_is_read_and_going_on_opens_none()
-    {
-        await using var site = await Site.Open(booked: true, booksForMe: false);
-        var asked = await site.Host.Ok("/api/flights", Dispatch);
-        Assert.Equal("unread", Site.Question(asked));
-        var row = asked.GetProperty("found").GetProperty("rows")[0];
-        Assert.Equal("goOn", row.GetProperty("main").GetString());
-        var state = await site.Host.Ok("/api/found/go-on");
-        Assert.True(Site.Flies(state));
-        Assert.Empty(site.Pages.Windows);
-        Assert.Empty(site.Host.Opener.Opened);
     }
 
     [Fact]

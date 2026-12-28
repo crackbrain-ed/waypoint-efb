@@ -40,7 +40,11 @@ public static class OpenAsks
     public static int Count(Snapshot s) => Found(s) + OfFlight(s);
 
     /// <summary>What was found before a flight asks one question, or the look waits for the pilot at the airline. What the list shows without a press asks nothing.</summary>
-    private static int Found(Snapshot s) => s.Found is { Places.Count: > 0 } found && (found.Rows.Count > 0 || found is { Since: not null, Until: null }) ? 1 : 0;
+    private static int Found(Snapshot s) => s.Found is { Places.Count: > 0 } found && (found.Rows.Count > 0 || found is { Since: not null, Until: null }) && !EndIsAsked(s, found) ? 1 : 0;
+
+    /// <summary>The flight that is not over is one question with its own ask.</summary>
+    private static bool EndIsAsked(Snapshot s, FoundView found) => found.Rows is [{ Case: FoundCase.EndNotOver }, ..] && s.Flight is { Closed: false } f
+        && f.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a is { State: "current" or "waiting", InRest: false });
 
     private static int OfFlight(Snapshot s)
     {

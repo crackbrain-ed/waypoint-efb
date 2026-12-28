@@ -50,8 +50,8 @@ public sealed partial class SessionWorker
             _listBefore = _plans?.Lists?.ReadAt;
         }
         _bookingsOpen = false;
-        // Only with the pilot's switch for the airline: without it no page of it is opened or read, and the place says so.
-        if (MayRead(s, out var site) == ListsResult.Ok && _plans!.Lists is { } lists)
+        // The pilot's press on Dispatch is enough for this one reading, also without their switch for the airline.
+        if (MayRead(s, out var site, forLook: true) == ListsResult.Ok && _plans!.Lists is { } lists)
         {
             var old = lists.View.At != ListsAt.Ready || lists.ReadAt == _listBefore;
             s.LookHeld(lists.Read(site, again || old, TakeAirlineWindow)?.At);
@@ -68,7 +68,7 @@ public sealed partial class SessionWorker
             return;
         }
         var view = lists.View;
-        s.AirlineSeen(!ReadsAirline || AirlineOff is not null ? new(ListsAt.NotInUse, false, false, null, null, null) : new(view.At, lists.Busy, lists.Shown, view.ReadAt, view.Open, lists.Mark, lists.Held?.At));
+        s.AirlineSeen(!(ReadsAirline || s.Looks) || AirlineOff is not null ? new(ListsAt.NotInUse, false, false, null, null, null) : new(view.At, lists.Busy, lists.Shown, view.ReadAt, view.Open, lists.Mark, lists.Held?.At));
     }
 
     /// <summary>After each work item: the look goes one step on.</summary>
@@ -144,7 +144,16 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>"Look again", also the look when the pilot comes back from the airline's site.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> LookAgainAsync(bool back = false) => Command((s, now) => back && !_bookingsOpen ? CommandResult.Ok : LookOnceMore(s, now));
+    public Task<(CommandResult Result, Snapshot Snapshot)> LookAgainAsync(bool back = false) => Command((s, now) => !back ? LookOnceMore(s, now) : _bookingsOpen ? LookBack(s, now) : CommandResult.Ok);
+
+    /// <summary>The look that comes by itself is only with the pilot's switch for the airline. Without it the form stands free, and the next Dispatch looks.</summary>
+    private CommandResult LookBack(FlightSession s, DateTimeOffset now)
+    {
+        if (ReadsAirline) return LookOnceMore(s, now);
+        _bookingsOpen = false;
+        s.LeaveLook();
+        return CommandResult.Ok;
+    }
 
     private CommandResult LookOnceMore(FlightSession s, DateTimeOffset now)
     {
@@ -158,12 +167,12 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>"Fly this booking", and "Yes, fly it" with the plan that was shown. The list is read again first when it is old.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> FlyBookingAsync(string? scenario, string? plan) => Command((s, now) =>
+    public Task<(CommandResult Result, Snapshot Snapshot)> FlyBookingAsync(string? scenario, string? plan, string? from, string? to) => Command((s, now) =>
     {
         if (Jumpseating) return CommandResult.Jumpseating;
         if (!LooksFirst(scenario)) return CommandResult.QuestionChanged;
         SeeAirline(s);
-        var result = s.FlyBooking(scenario, plan, now);
+        var result = s.FlyBooking(scenario, plan, (from, to), now);
         if (result != CommandResult.Ok) return result;
         ReadForLook(s, again: false);
         return LookJobs(now);
@@ -197,6 +206,6 @@ public sealed partial class SessionWorker
     {
         // What the pilot did there wayPoint can't know.
         _listBefore = _plans?.Lists?.ReadAt;
-        if (_bookingsOpen && s.CanStart) LookOnceMore(s, now);
+        if (_bookingsOpen && s.CanStart) LookBack(s, now);
     }
 }

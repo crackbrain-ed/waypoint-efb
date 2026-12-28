@@ -127,7 +127,7 @@ export const listCalls: ListCalls = {
 
 /** The look before a flight of the airline. */
 export const foundCalls = {
-  fly: (scenario: ScenarioId, plan?: string) => post<Snapshot>('/api/found/fly', { scenario, plan }),
+  fly: (scenario: ScenarioId, { from, to }: { from: string; to: string }, plan?: string) => post<Snapshot>('/api/found/fly', { scenario, from, to, plan }),
   notItsPlan: (plan: string) => post<Snapshot>('/api/found/not-its-plan', { plan }),
   other: () => post<Snapshot>('/api/found/other'),
   look: () => post<Snapshot>('/api/found/look'),

@@ -126,8 +126,8 @@ public sealed record FiledFlight(string? Callsign, string From, string To, DateT
 
     public static FiledFlight Of(Plans.PlanSummary plan) => new(plan.Callsign, plan.Origin.Icao, plan.Destination.Icao, plan.Times.EstOut, plan.MadeAt);
 
-    /// <summary>What either side does not say does not make it another flight.</summary>
-    public bool Same(Plans.PlanSummary plan) => (From, To) == (plan.Origin.Icao, plan.Destination.Icao)
+    /// <summary>What one side does not say does not make it another flight; the route alone is no flight.</summary>
+    public bool Same(Plans.PlanSummary plan) => (Callsign, Departure) is not (null, null) && (From, To) == (plan.Origin.Icao, plan.Destination.Icao)
         && (Callsign is null || plan.Callsign is null || Callsign.Equals(plan.Callsign, StringComparison.OrdinalIgnoreCase))
         && (Departure is not { } left || plan.Times.EstOut is not { } leaves || left.UtcDateTime.Date == leaves.UtcDateTime.Date || (left - leaves).Duration() < OneDay);
 }

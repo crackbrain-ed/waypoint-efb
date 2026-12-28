@@ -30,8 +30,8 @@ internal static class PilotHand
         if (Presses.TryGetValue(word, out var press))
             return state.Found?.Rows.FirstOrDefault(r => r.Main == press || r.Links.Contains(press)) is not { } row ? null : press switch
             {
-                FoundPress.FlyBooking => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario }),
-                FoundPress.ItsPlan => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, plan = row.Plan?.Id }),
+                FoundPress.FlyBooking => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, from = row.From, to = row.To }),
+                FoundPress.ItsPlan => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, plan = row.Plan?.Id, from = row.From, to = row.To }),
                 FoundPress.NotItsPlan => new(word, "/api/found/not-its-plan", new { plan = row.Plan?.Id }),
                 FoundPress.AnotherFlight => new(word, "/api/found/other"),
                 FoundPress.OpenBookings => new(word, "/api/airline/open"),
@@ -39,6 +39,7 @@ internal static class PilotHand
                 _ => new(word, "/api/found/go-on"),
             };
         if (word == Words.KeepOpen) return state.Closing is { State: "countdown", Round: var closing } ? new(word, "/api/closing/keep", new { round = closing }) : null;
+        if (word == Words.SignIn && Of("site") is null && state.Found?.Rows.Any(r => r.Main == FoundPress.SignIn || r.Links.Contains(FoundPress.SignIn)) == true) return new(word, "/api/found/sign-in");
         if (word == Words.SignIn && Of("site") is null) return SignIn(state);
         if (word == Words.SignIn) return Of("site") is { } site && state.Sessions?.ContainsKey(site) == true ? new(word, $"/api/sessions/{site}/sign-in") : null;
         if (state.Flight is not { } flight) return null;
