@@ -15,7 +15,7 @@ export const logbookYou = {
   'you.marks': { shows: 'The longest, the most wind, the longest run', reads: ['insights.marks'], shape: ['stage/insights/year.ts'], missing: { sign: 'Not recorded' }, pace: 'open' },
   'ins.next': { shows: 'The next round number of flights', reads: ['insights.marks'], shape: ['stage/insights/year.ts'], missing: 'never', pace: 'open' },
   'year.top': { shows: 'A year: its flights, its air time and its first landings', reads: ['insights.years'], shape: ['stage/insights/year.ts'], missing: { says: 'Air time not recorded.' }, pace: 'open' },
-  'year.months': { shows: 'Its air time month by month', reads: ['insights.years'], shape: ['stage/insights/year.ts'], missing: { says: 'still to come, or: air time not recorded' }, pace: 'open' },
+  'year.months': { shows: 'Its air time month by month', reads: ['insights.years'], shape: ['stage/insights/year.ts', 'stage/insights/ways.ts'], missing: { says: 'still to come, or: air time not recorded' }, pace: 'open' },
   'year.lines': { shows: 'What was the most in it, and the landings of each type', reads: ['insights.years', 'insights.types'], shape: ['stage/insights/year.ts'], missing: { sign: 'Not recorded' }, pace: 'open' },
   'you.scores': { shows: 'The scores', reads: ['insights.scores', 'insights.scoresMixed'], shape: YOU, missing: { says: 'Trends after 5 flights, or: Scores start with your fourth flight on a type.' }, pace: 'open' },
   'you.calendar': { shows: 'The calendar', reads: ['insights.calendar'], shape: YOU, missing: 'never', pace: 'open' },

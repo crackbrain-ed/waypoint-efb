@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using WayPoint.App;
@@ -61,6 +62,31 @@ public sealed class FailedRouteLogTests
             $"Route failed: POST /api/example/{{id}}/lambda: ArgumentException in {nameof(B4_R1_a_route_that_throws_leaves_one_line_without_the_value_in_its_path_or_message)}.",
         ], log);
         Assert.All(log, line => Assert.DoesNotContain(Sent, line, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task A_part_of_the_page_that_fails_leaves_one_line_of_names_and_nothing_else_of_what_was_sent()
+    {
+        static HttpRequestMessage Told(object body) => new(HttpMethod.Post, "/api/page/fault") { Content = JsonContent.Create(body) };
+        var log = new ConcurrentQueue<string>();
+        WebServer.WebParts parts = null!;
+        await using var host = await Host.Start(new QuietSource(), parted: p => parts = p with { Log = log.Enqueue });
+        await using var web = WebServer.Build(new AppOptions { Port = 0 }, parts);
+        await web.StartAsync();
+        using var http = new HttpClient { BaseAddress = new(web.Urls.Single()) };
+        async Task<HttpStatusCode> Send(object body) { using var answer = await http.SendAsync(Told(body)); return answer.StatusCode; }
+
+        object known = new { part = "answer.evening", kind = "TypeError", at = "Answer-Ab1_x.js:1:2345", message = Sent, stack = Sent };
+        Assert.Equal(HttpStatusCode.OK, await Send(known));
+        Assert.Equal(HttpStatusCode.OK, await Send(known));
+        Assert.Equal(HttpStatusCode.OK, await Send(new { part = "flight.score", kind = "TypeError", at = $"C:\\{Sent}.js:1:2" }));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = $"answer {Sent}", kind = "TypeError" }));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = "answer.evening\nPage", kind = "TypeError" }));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = "answer.evening", kind = $"{Sent} was not found" }));
+        Assert.Equal(["Page: answer.evening can't be shown: TypeError at Answer-Ab1_x.js:1:2345.", "Page: flight.score can't be shown: TypeError."], log);
+
+        for (var i = 0; i < 2 * PageFaults.Most; i++) await Send(new { part = $"answer.x{i}", kind = "TypeError" });
+        Assert.Equal(PageFaults.Most, log.Count);
     }
 
     /// <summary>A2b.9: the page gave its request up. Nothing failed, so nothing is written.</summary>

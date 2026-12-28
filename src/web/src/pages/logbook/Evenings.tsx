@@ -8,6 +8,7 @@ import { Tag } from '../../ui/base/Tag.tsx';
 import { EveningLine } from '../../ui/data/EveningLine.tsx';
 import type { HowMeasuredProps } from '../../ui/data/HowMeasured.tsx';
 import { Dots, Steps } from './EveningParts.tsx';
+import { Safe } from '../Safe.tsx';
 import { Measured } from './Measured.tsx';
 import { Rhythm } from './Rhythm.tsx';
 import type { TabProps } from './tab.ts';
@@ -20,7 +21,7 @@ function Section({ id, title, place, how, subs, children }: { id: string; title:
         <Measured {...how} />
         {subs.map((text) => <p className="wl-page-insights__sub" key={text}>{text}</p>)}
       </div>
-      {children}
+      <Safe part={`logbook.${id}`}>{children}</Safe>
     </section>
   );
 }
@@ -56,7 +57,7 @@ export default function Evenings({ view, start, down }: TabProps) {
             ))}
           </ul>
         </Section>
-        <Rhythm view={view} />
+        <Safe part="logbook.rhythm" on={view}><Rhythm view={view} /></Safe>
       </div>
     </>
   );

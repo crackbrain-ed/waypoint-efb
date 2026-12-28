@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { howHome } from '../../stage/insights/last.ts';
 import { missing } from '../around/NoPage.tsx';
+import { Safe } from '../Safe.tsx';
 import { FirstPage } from './FirstPage.tsx';
 import { homeFor, homeOrder, type HomeEntry } from './homePart.ts';
 import { LastFlight } from './LastFlight.tsx';
@@ -14,7 +15,7 @@ type Without = 'failed' | 'late' | null;
 function Section({ entry, width, props, onWithout }: { entry: HomeEntry; width: string; props: TabProps; onWithout: (id: HomeEntry['id'], why: Without) => void }) {
   const { Part, why } = usePart(entry);
   useEffect(() => onWithout(entry.id, why), [entry.id, why, onWithout]);
-  return <div className={`wl-page-logbook__${width}`}>{Part && <Part {...props} />}</div>;
+  return <div className={`wl-page-logbook__${width}`}>{Part && <Safe part={`home.${entry.id}`} on={props.view}><Part {...props} /></Safe>}</div>;
 }
 
 export default function Home(props: TabProps) {
@@ -25,7 +26,7 @@ export default function Home(props: TabProps) {
   return (
     <>
       <div className="wl-page-logbook">
-        <LastFlight {...props} />
+        <Safe part="home.last" on={view}><LastFlight {...props} /></Safe>
         {homeOrder.map(({ id, width }) => { const entry = homeFor(id); return entry && (entry.shown?.(view) ?? true) && <Section entry={entry} width={width} props={props} onWithout={onWithout} key={id} />; })}
         {/* Once for all sections that did not come. */}
         {said && <div className="wl-page-logbook__group">{said.sentence}<div>{said.press}</div></div>}

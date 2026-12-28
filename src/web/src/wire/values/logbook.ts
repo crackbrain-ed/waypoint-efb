@@ -11,7 +11,7 @@ export const logbook = {
   'log.trend': { shows: 'The last 20 landings as one line', reads: ['insights.logbook', 'insights.band'], shape: ['stage/insights/last20.ts'], missing: { says: 'no line under two' }, pace: 'press' },
   'log.tabs': { shows: 'How many flights there are', reads: ['insights.flights'], shape: ['insights.plural'], missing: 'hide', pace: 'open' },
   'log.left': { shows: "How many flights can't be read", reads: ['insights.unreadable'], shape: ['insights.plural'], missing: 'hide', pace: 'open' },
-  'log.how': { shows: 'How it is measured', reads: ['insights.method', 'insights.scoreMethod', 'insights.through', 'insights.typeLimits', 'insights.unreadable'], shape: ['insights.measure', 'stage/insights/touch.ts'], missing: 'never', pace: 'open' },
+  'log.how': { shows: 'How it is measured', reads: ['insights.method', 'insights.scoreMethod', 'insights.through', 'insights.typeLimits', 'insights.unreadable'], shape: ['insights.measure', 'stage/insights/touch.ts', 'stage/insights/measured.ts', 'stage/insights/csv.ts'], missing: 'never', pace: 'open' },
   'log.rows': { shows: 'The flights, each with what stood out on it', reads: ['insights.logbook', 'insights.band'], shape: ['stage/logbook.ts', 'stage/insights/measures.ts'], missing: { sign: 'Not recorded' }, pace: 'press' },
   'log.imported': { shows: 'The flights that were brought in, each with its mark', reads: ['insights.importedRows'], shape: ['stage/logbook.ts'], missing: { says: 'No route: no flight plan' }, pace: 'press' },
 

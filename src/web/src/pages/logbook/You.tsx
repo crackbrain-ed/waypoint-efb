@@ -14,6 +14,7 @@ import { DayGrid } from '../../ui/data/DayGrid.tsx';
 import { Measures } from '../../ui/data/HowMeasured.tsx';
 import { TrendLine } from '../../ui/data/TrendLine.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
+import { Safe } from '../Safe.tsx';
 import { Facts } from './Facts.tsx';
 import { Measured } from './Measured.tsx';
 import { Muted } from './Muted.tsx';
@@ -51,7 +52,7 @@ function Section({ id, title, how, sub, children }: { id: string; title: string;
         <Measured {...how} />
         {sub && <p className="wl-page-insights__sub">{sub}</p>}
       </div>
-      {children}
+      <Safe part={`logbook.${id}`}>{children}</Safe>
     </section>
   );
 }
@@ -135,7 +136,7 @@ export default function You({ view, start, open, down, lost, actions, change }: 
           </div>
           <Figures figures={figures} down={down} />
         </section>
-        {flown && <Story {...story} down={down} />}
+        {flown && <Safe part="logbook.story" on={view}><Story {...story} down={down} /></Safe>}
         {marks && (
           <section className="wl-page-insights__section" aria-labelledby="marks">
             <h2 className="wl-page-insights-you__title" id="marks">{year.marks}</h2>

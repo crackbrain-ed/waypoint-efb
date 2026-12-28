@@ -6,6 +6,7 @@ import { DebriefContext, type OpenDebrief } from './debriefPage.ts';
 import { bookFrom, eventsFrom, tabOf, useBookAddress } from './bookAddress.ts';
 import { HOP, hopNow, useBookSteps } from './bookSteps.ts';
 import { titleAt } from './finger.ts';
+import { FaultContext, type PageFault } from './fault.ts';
 import { LockContext, type PhoneApi, type PinApi } from './lockContext.ts';
 import { withoutReads } from './lost.ts';
 import { pageFor, type OwnPage } from './page.ts';
@@ -39,6 +40,8 @@ export interface Core extends InsightsCalls {
   history: () => Promise<HistoryState>;
   setup: () => Promise<SetupView>;
   report?: ReportCalls;
+  /** A part of the page that can't be drawn, for wayPoint's own log. */
+  fault?: (fault: PageFault) => void;
 }
 
 export interface LockCalls {
@@ -53,7 +56,7 @@ export interface LockCalls {
 const noInput = () => {};
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper, wallpaperThumb, insights, approaches, flightPage, moments, answerPage, answers, flightSet, seen, saveGoals, mute, unmute, history, lock, lockNow, pin, phone, input = noInput, report = reportCalls, still = false, actions, onPage }:
+export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper, wallpaperThumb, insights, approaches, flightPage, moments, answerPage, answers, flightSet, seen, saveGoals, mute, unmute, history, lock, lockNow, pin, phone, input = noInput, report = reportCalls, fault, still = false, actions, onPage }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean; still?: boolean; actions: Actions; onPage?: () => void }) {
   useTools();
   const lastPlace = useRef<LastPlace | null>(null);
@@ -278,9 +281,9 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
           <ReportContext.Provider value={reports}>
             <ArrivalContext.Provider value={{ opening: then, arrived, onOpened: () => setThen(null), section }}>
               {lock.locked ? <Lock lock={lock} actions={actions} /> : (
-                <DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn, events: between }}>
+                <FaultContext.Provider value={fault ?? null}><DebriefContext.Provider value={openDebrief}><BookContext.Provider value={newBook}><FlowContext.Provider value={flow}><StartContext.Provider value={{ draft: looked, change, reads: lists, flownOn, events: between }}>
                   <LineApp onPage={onPage} over={over} setupVersion={async () => (await setup()).version} told={snapshot} lost={lost} lock={lock} page={page} fromLogbook={book} go={(to) => { if (snapshot) go(to); }} actions={actions} still={still || look.reduceMotion} last={lastPlace} pictures={{ ownUrl: ownId ? ownPictures[ownId] : undefined, thumb: wallpaperThumb }} />
-                </StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider>
+                </StartContext.Provider></FlowContext.Provider></BookContext.Provider></DebriefContext.Provider></FaultContext.Provider>
               )}
             </ArrivalContext.Provider>
           </ReportContext.Provider>

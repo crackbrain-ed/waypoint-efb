@@ -20,6 +20,7 @@ import { learn } from '../tools.ts';
 import { live } from './select.ts';
 import { activities } from './activities.ts';
 import { calledFor, say } from './names.ts';
+import type { ValueRow } from './rows.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
 
 const guide = file('design-system/line/content-guide.md');
@@ -33,6 +34,30 @@ test('the new pages keep the rules, and their sentences are those of the copy in
   assert.ok(sources.length > 9, `${sources.length} files`);
   assert.ok(sources.filter(([path]) => !path.endsWith('.css')).flatMap(([path, text]) => saidIn(path, text)).length > 40);
   assert.deepEqual(wrongWords(sources, inventory()), []);
+});
+
+/** The files of the insights with words in them, each with the rows of the map that name it as what shapes them. */
+const sourcesOf = (files: Files) => files.filter(([path, text]) => /^stage\/(insights\/|logbook\.ts|history\.ts)/.test(path) && saidIn(path, text).length > 0).map(([path]) => ({
+  path, rows: Object.entries(values as Record<string, ValueRow>).filter(([, row]) => row.shape.includes(path) && (row.reads.length > 0 || row.page)).map(([id]) => id),
+}));
+
+test('risk 2: every sentence of the insights has a value it comes from', () => {
+  const files = newSources(), found = sourcesOf(files);
+  assert.ok(found.length > 40, `${found.length} files`);
+  assert.deepEqual(found.filter((f) => !f.rows.length).map((f) => f.path), []);
+  assert.deepEqual(sourcesOf([['stage/insights/planted.ts', "export const say = 'Nobody knows where this comes from.';"]]), [{ path: 'stage/insights/planted.ts', rows: [] }]);
+});
+
+/** A place among others, a run that is over, and what is made to be passed on. */
+const COMPARED = /\bother pilots?\b|\bstreaks?\b|\bbroken?\b|\bshar(e|ed|ing)\b|\brank(ed|ing)?\b/i, NEVER = 'Never compared with other pilots';
+const comparing = (files: Files) => files.flatMap(([path, text]) => saidIn(path, text).filter((s) => COMPARED.test(s.text.replace(NEVER, ''))).map((s) => `${path}: ${s.text}`));
+
+test('risk 3: no sentence of the insights speaks of other pilots, of a broken run or of sharing', () => {
+  const book = newSources().filter(([path]) => /^(stage\/(insights\/|logbook\.ts|history\.ts)|pages\/logbook\/|app\/insights)/.test(path));
+  assert.ok(book.length > 80, `${book.length} files`);
+  assert.ok(book.some(([path, text]) => saidIn(path, text).some((s) => s.text.includes(NEVER))));
+  assert.deepEqual(comparing(book), []);
+  assert.equal(comparing([['stage/insights/planted.ts', "export const a = 'Better than most other pilots.', b = 'You broke your run of 8.', c = 'Share this flight.';"]]).length, 3);
 });
 
 test('a component has no words of its own, and the scenes of the gallery stay outside', () => {

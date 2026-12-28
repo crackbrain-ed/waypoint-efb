@@ -18857,7 +18857,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "3",
       "unit": "the last 50"
      },

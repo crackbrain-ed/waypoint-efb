@@ -123,6 +123,53 @@ test('risk 1: every row is drawn, and none waits for a task or for the core', ()
   assert.ok(Object.keys(values).length > 200 && Object.keys(presses).length > 130 && Object.keys(activities).length === 22);
 });
 
+/** What a pilot of 1.0.14 had in the Logbook: each value and press with the tabs it stands on now, and the ids of today where it has others. A dialog has no tab. */
+interface Kept { was: string; what: string; on: string[] | null; now?: string[] }
+const tabOf = (markup: string) => /role="tab"[^>]*aria-selected="true"[^>]*>(?:<[^>]*>)*([^<]*)/.exec(markup)?.[1] ?? null;
+const lostOf = (kept: Kept[], drawn: Scene[]): string[] => {
+  const places = drawn.map(({ markup }) => ({ tab: tabOf(markup), ids: new Set([...markup.matchAll(/\bdata-(?:v|press)="([^"]*)"/g)].map((m) => m[1])) }));
+  return kept.flatMap(({ was, what, on, now = [was] }) => {
+    const there = (id: string, tab?: string) => places.some((p) => p.ids.has(id) && (!on || (tab ? p.tab === tab : on.includes(p.tab ?? ''))));
+    return [...now.filter((id) => !there(id)).map((id) => `${was} (${what}): ${id} is not drawn`), ...(on ?? []).filter((tab) => !now.some((id) => there(id, tab))).map((tab) => `${was} (${what}): not on ${tab}`)];
+  });
+};
+
+test('nothing of the insights of 1.0.14 is lost: each value and press stands on its tab, by its own id or by that of its new place', () => {
+  const kept = JSON.parse(file('tests/fixtures/pin/insights-1.0.14.json')) as Kept[];
+  assert.equal(new Set(kept.map((k) => k.was)).size, 113);
+  assert.deepEqual(lostOf(kept, scenes), []);
+  const drawn = (tab: string, id: string): Scene[] => [{ name: 'sample', place: 'pc', markup: `<button role="tab" aria-selected="true">${tab}</button><b data-v="${id}"></b>` }];
+  const one: Kept = { was: 'a.one', what: 'One', on: ['You'] };
+  assert.deepEqual(lostOf([one], drawn('You', 'a.one')), []);
+  assert.deepEqual(lostOf([one], drawn('Flights', 'a.one')), ['a.one (One): a.one is not drawn', 'a.one (One): not on You']);
+  assert.deepEqual(lostOf([{ ...one, now: ['b.one'] }], drawn('You', 'b.one')), []);
+});
+
+// ---- One thing stands first (R1)
+
+const SIZES = ['title', 'call', 'ask', 'word', 'figure'], styles = readdirSync(new URL('../../../../design-system/line/', import.meta.url), { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/'))
+  .filter((f) => /^(components|pages)\//.test(f) && f.endsWith('.css')).map((f) => file(`design-system/line/${f}`)).join('\n').replace(/\/\*[^]*?\*\//g, '');
+const large = [...styles.matchAll(/([^{};]+)\{[^{}]*?\bfont: var\(--wl-type-(title|call|ask|word|figure)\)/g)].map((m) => ({ of: m[1].trim(), size: SIZES.indexOf(m[2]) })).filter((r) => !r.of.includes('::'));
+/** What is written largest in the open part of a page, and it is no score. */
+const firstWrong = ({ name, markup }: Scene): string[] => {
+  const page = document.createElement('div');
+  page.innerHTML = markup;
+  const sizes = new Map<Element, number>();
+  for (const { of, size } of large) for (const e of page.querySelectorAll(`[role="tabpanel"] :is(${of})`)) sizes.set(e, Math.max(size, sizes.get(e) ?? 0));
+  const top = [...sizes].filter(([, size]) => size === Math.max(...sizes.values())).map(([e]) => e);
+  return [...(top.length > 1 ? [`${name}: as large as each other: ${top.map((e) => e.textContent).join(' | ')}`] : []), ...top.filter((e) => /score/i.test(`${e.textContent} ${e.className}`)).map((e) => `${name}: a score stands first: ${e.textContent}`)];
+};
+
+test('risk 3: on every page of the Logbook one thing stands first, and never a score', () => {
+  const book = scenes.filter((s) => tabOf(s.markup) !== null);
+  assert.ok(large.length > 12 && book.length > 300, `${large.length} sizes, ${book.length} scenes`);
+  assert.deepEqual(book.flatMap(firstWrong), []);
+  const planted = (inside: string): Scene => ({ name: 'sample', place: 'pc', markup: `<div role="tabpanel"><h2 class="wl-page-insights__answer">8 landings</h2>${inside}</div>` });
+  assert.deepEqual(firstWrong(planted('<b class="wl-value__figure">3</b>')), []);
+  assert.deepEqual(firstWrong(planted('<h2 class="wl-page-insights-you__top">40 flights</h2>')), ['sample: as large as each other: 40 flights | 8 landings']);
+  assert.match(firstWrong(planted('<b class="wl-lead-value__figure">Score 88</b>')).join(), /a score stands first/);
+});
+
 test('a row without a drawing, a drawing without a row, and a mark that is over fail', () => {
   const row = { shows: 'x', reads: [], shape: ['text'], missing: 'hide', pace: 'snap' } as const;
   const few = (more: object = {}): Maps => ({ values: { 'a.one': { ...row, ...more } }, presses: { 'a.press': { on: 'x', does: 'x', who: 'pc' } }, activities: {} });
