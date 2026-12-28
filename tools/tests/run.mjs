@@ -3,9 +3,9 @@
 //   node tools/tests/run.mjs net     those tests, without the classes that need a desktop
 //   node tools/tests/run.mjs page    the tests of the page and of the tools, after npm ci in src/web
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const TESTS = join(ROOT, 'tests/WayPoint.Tests');
@@ -16,8 +16,8 @@ export const NEEDS_DESKTOP = {
   'WayPoint.Tests.CrashLineTests': "Windows' crash dialog opens, in a child process.",
 };
 
-/** About 97 in 100 of the 9,527 .NET cases that need no desktop: a run of fewer is red. Lower it only with tests that were removed. */
-export const LEAST_NET = 9200;
+/** The fewest cases that make a green run, a little under what there is: a filter or a list that drops too much is red. Lower one only with tests that were removed. */
+export const LEAST_NET = 9200, LEAST_PAGE = 2500;
 
 /** The classes of one source file by their full names, a nested one as Outer+Inner, and whether a mark puts it on the desktop. */
 export function classesIn(source) {
@@ -57,12 +57,12 @@ export function readTrx(text) {
   };
 }
 
-/** What node's own report says at its end; null when it never got there. */
+/** What node's own report says at its end, whatever a test printed before; null when it never got there. */
 export function readNode(text) {
-  const said = (name) => Number(text.match(new RegExp(`^\\S+ ${name} (\\d+)\\r?$`, 'm'))?.[1] ?? NaN);
+  const said = (name) => Number([...text.matchAll(new RegExp(`^\\S+ ${name} (\\d+)\\r?$`, 'gm'))].at(-1)?.[1] ?? NaN);
   const [passed, failed, cancelled, skipped, todo] = ['pass', 'fail', 'cancelled', 'skipped', 'todo'].map(said);
   if ([passed, failed, cancelled, skipped, todo].some(Number.isNaN)) return null;
-  const list = text.split(/^\S+ failing tests:\r?$/m)[1] ?? '';
+  const list = failed + cancelled > 0 ? text.split(/^\S+ failing tests:\r?$/m).slice(1).at(-1) ?? '' : '';
   return { outcome: 'Completed', passed, failed: failed + cancelled, skipped: skipped + todo, names: [...list.matchAll(/^✖ (.*?)(?: \([\d.]+ms\))?\r?$/gm)].map((m) => m[1]) };
 }
 
@@ -99,32 +99,37 @@ function build() {
   return status === 0 ? 0 : report('Build of the .NET tests', { result: null, why: [`The build ended with ${status}.`] });
 }
 
-function net() {
-  const out = join(ROOT, 'TestResults/net'), file = join(out, 'net.runsettings'), trx = join(out, 'net.trx');
+const dotnet = (args, options) => spawnSync('dotnet', args, { cwd: ROOT, ...options });
+
+export function net(start = dotnet, out = join(ROOT, 'TestResults/net')) {
+  const file = join(out, 'net.runsettings'), trx = join(out, 'net.trx');
   // A result of an earlier run must never stand for this one.
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const classes = leftOut(sources());
   writeFileSync(file, settings(classes));
-  const list = spawnSync('dotnet', ['test', DLL, '--list-tests'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 });
+  const list = start(['test', DLL, '--list-tests'], { encoding: 'utf8', maxBuffer: 1e8 });
   const cases = [...(list.stdout ?? '').matchAll(/^ {4}(WayPoint\..*)$/gm)].map((m) => m[1]);
   const away = cases.filter((name) => classes.some((c) => name.startsWith(`${c}.`))).length;
-  const { status } = spawnSync('dotnet', ['test', DLL, '--settings', file, '--logger', 'trx;LogFileName=net.trx', '--results-directory', out,
-    '--blame-hang', '--blame-hang-timeout', '5m', '--blame-hang-dump-type', 'none'], { cwd: ROOT, stdio: 'inherit' });
+  const { status } = start(['test', DLL, '--settings', file, '--logger', 'trx;LogFileName=net.trx', '--results-directory', out,
+    '--blame-hang', '--blame-hang-timeout', '5m', '--blame-hang-dump-type', 'none'], { stdio: 'inherit' });
   const result = existsSync(trx) ? readTrx(readFileSync(trx, 'utf8')) : null;
-  return report('.NET tests', { result, why: whyRed({ code: status, result, least: LEAST_NET, listed: cases.length - away }), out: away, classes });
+  const why = whyRed({ code: status, result, least: LEAST_NET, listed: cases.length - away });
+  if (list.status !== 0 || !cases.length) why.push(`The tests could not be listed: ${list.status}, ${cases.length} found.`);
+  return report('.NET tests', { result, why, out: away, classes });
 }
 
-async function page() {
+export async function page(command = 'npm test', echo = (part) => process.stdout.write(part)) {
   let text = '';
-  const run = spawn('npm test', { cwd: join(ROOT, 'src/web'), shell: true, stdio: ['ignore', 'pipe', 'inherit'] });
-  run.stdout.setEncoding('utf8').on('data', (part) => { text += part; process.stdout.write(part); });
+  const run = spawn(command, { cwd: join(ROOT, 'src/web'), shell: true, stdio: ['ignore', 'pipe', 'inherit'] });
+  run.stdout.setEncoding('utf8').on('data', (part) => { text += part; echo(part); });
   const code = await new Promise((done) => run.on('close', done).on('error', () => done(-1)));
   const result = readNode(text);
-  return report('Page tests', { result, why: whyRed({ code, result }) });
+  return report('Page tests', { result, why: whyRed({ code, result, least: LEAST_PAGE }) });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Real paths: the folder may be reached through a junction.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const what = { build, net, page }[process.argv[2]];
   if (!what) console.error('node tools/tests/run.mjs build | net | page');
   process.exitCode = what ? await what() : 2;
