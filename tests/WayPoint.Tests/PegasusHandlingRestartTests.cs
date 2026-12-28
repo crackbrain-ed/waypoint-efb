@@ -2,6 +2,7 @@ using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Tests.Plugins;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -256,5 +257,332 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     {
         // Continue belongs to the refresh ask and Next to the start ask: answering takes their out press back.
         Assert.False(OutAfterAnswering(ask, ask == AskId.TrackerRefresh ? Looks.Notice : Looks.Pilot()));
+    }
+
+    private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
+    private const string MayBeStarted = "wayPoint may have pressed Start Flight. Look in Pegasus first.";
+    private const string OtherFlight = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
+    private const string AsksYou = "Pegasus asks you something. Answer it there: wayPoint presses nothing until then.";
+
+    private static readonly PegasusLook Records = Looks.Look(complete: ControlState.Disabled, cancels: 1, line: FlightMatch.Same, view: PegasusView.Other);
+
+    private static PegasusLook Shows(string page) => page switch
+    {
+        "records" => Records,
+        "listed" => Looks.Card(),
+        "noBooking" => Looks.Empty,
+        "notStarted" => Looks.Booking,
+        "other" => Records with { UserLine = FlightMatch.Differs },
+        "asks" => Records with { Question = true, Box = true },
+        "notRunning" => new(WindowReach.NotRunning),
+        "tray" => new(WindowReach.TrayOnly),
+        "unread" => new(WindowReach.CantRead),
+        "loading" => Looks.Look(view: PegasusView.Other),
+        "noStep" => Looks.Look(cancels: 1, steps: 5, line: FlightMatch.Same, view: PegasusView.Pilot),
+        "unknownLine" => Records with { UserLine = FlightMatch.Unknown },
+        _ => throw new ArgumentOutOfRangeException(nameof(page)),
+    };
+
+    /// <summary>The flight was started in the tracker, and wayPoint was closed and opened again.</summary>
+    private void Reopened(string where, bool byWayPoint = true, bool seen = true)
+    {
+        Booked();
+        if (byWayPoint)
+        {
+            Assert.Equal(TrackerStep.Next, Pressed(Looks.Pilot()));
+            for (TrackerStep? start = null; start != TrackerStep.Start;)
+            {
+                Assert.True(_turns < 20);
+                _session.Handle(new SimSampled(At(21 + _turns), Ground()));
+                start = Turn(Looks.Booking);
+            }
+        }
+        if (seen) _session.TrackerArrived(_session.FlightId!, new(true, [TrackerSign.TrackingStarted]), At(50));
+        Assert.Equal(seen ? "seen" : "current", Start().State);
+        if (where != "neverMoved") _session.Handle(new SimSampled(At(51), Ground(0, engines: true)));
+        if (where == "inFlight")
+            for (var t = 52; t < 70; t++) _session.Handle(new SimSampled(At(t), Air(3000 + t * 20, t)));
+        Restarted(where);
+    }
+
+    private void Restarted(string where, int at = 80)
+    {
+        var id = _session.FlightId!;
+        _session.Shutdown(At(at));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _session = Open();
+        _turns = at - 20;
+        Parked(at + 2, where);
+        if (where != "neverMoved") Assert.Equal(CommandResult.Ok, _session.Resume(id, At(at + 8)));
+        Assert.Equal((id, FlightStatus.Open), (_session.FlightId, _session.Snapshot(At(at + 9)).Flight!.Status));
+        Tell();
+    }
+
+    private void Parked(int from, string where)
+    {
+        _aboveGround = where == "inFlight" ? 20000 : null;
+        _session.Handle(new SimConnected(At(from), "MSFS 2024"));
+        _session.Handle(new SimRunning(At(from), true));
+        for (var t = from; t < from + 5; t++)
+        {
+            _session.Handle(new SimSampled(At(t), where == "inFlight" ? Air(5000, t) : Ground(0, engines: where != "neverMoved")));
+            _session.Tick(At(t));
+        }
+    }
+
+    private double? _aboveGround;
+    /// <summary>What the log says at each look; null: nothing new.</summary>
+    private TrackerSign? _logSays;
+    private AskView Start() => _session.Snapshot(At(30 + _turns)).Flight!.Asks.Single(a => a.Id == "startPegasus");
+    private string? NotStarted() => _session.Snapshot(At(30 + _turns)).Flight!.OfPlugins?.GetValueOrDefault("pegasusNotStarted") as string;
+
+    private readonly ToastRules _toasts = new();
+    private readonly List<string> _told = [];
+    /// <summary>What Windows is given to show, at each look.</summary>
+    private void Tell() => _told.AddRange(_toasts.Look(_session.Snapshot(At(30 + _turns)), new(), inFront: false)
+        .OfType<ToastChange.Show>().Where(s => s.Toast.Kind == ToastKind.NeedsYou && s.Toast.Tag.Contains("startPegasus", StringComparison.Ordinal)).Select(s => s.Toast.Body));
+
+    /// <summary>Looks as the worker takes them, each only when it is due. None of them may give a press.</summary>
+    private void Look(string page, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var now = At(31 + _turns);
+            _session.Handle(new SimSampled(now, _aboveGround is { } ft ? Air(5000 + ft, _turns, ft) : Ground(0, engines: _session.Snapshot(At(30 + _turns)).Flight!.Active)));
+            _session.TrackerArrived(_session.FlightId!, _logSays is { } sign ? new(true, [sign]) : TrackerRead.Nothing, now);
+            var at = TimeSpan.FromSeconds(10 * (_turns + 1));
+            var look = Shows(page);
+            if (_session.TrackerWants(At(31 + _turns), at))
+                Assert.Null(_session.TrackerTurn(At(31 + _turns), at, true, look.Reach != WindowReach.NotRunning, look.Told(), _session.TrackerLogNow()));
+            _turns++;
+            Tell();
+        }
+    }
+
+    /// <summary>Null: no question. An ask that is told is told once, however often is looked.</summary>
+    [Theory]
+    [InlineData("records", null)]
+    [InlineData("listed", NoTracking)]
+    [InlineData("noBooking", NoTracking)]
+    [InlineData("notStarted", NoTracking)]
+    [InlineData("other", OtherFlight)]
+    [InlineData("asks", AsksYou)]
+    [InlineData("notRunning", "Waiting for Pegasus to run.")]
+    [InlineData("tray", null)]
+    [InlineData("unread", null)]
+    [InlineData("loading", null)]
+    [InlineData("noStep", null)]
+    [InlineData("unknownLine", null)]
+    public void A_start_of_before_a_restart_is_looked_at_again_and_never_pressed(string page, string? line)
+    {
+        foreach (var where in new[] { "atTheGate", "neverMoved", "inFlight" })
+        {
+            if (where != "atTheGate") Again();
+            Reopened(where);
+            Assert.Equal(("seen", null), (Start().State, NotStarted()));
+            Look(page, 1);
+            // One look is not yet told as a fault.
+            Assert.Equal(("seen", null), (Start().State, NotStarted()));
+            for (var i = 0; i < 12; i++)
+            {
+                Look(page, 1);
+                if (Start().State == "current") Assert.Equal(line, Start().Line);
+            }
+            Assert.Equal(line is null ? "seen" : "current", Start().State);
+            if (line is not null) Assert.Equal(line, Start().Line);
+            Assert.Equal(line is null ? [] : ["Start the flight in Pegasus."], _told.Select(t => t[..28]));
+            Assert.Equal(page switch
+            {
+                "records" => null, "asks" => AsksYou, "tray" or "unread" or "loading" or "noStep" or "unknownLine" => MayBeStarted, _ => $"Pegasus hasn't started the flight. {line}",
+            }, NotStarted());
+        }
+    }
+
+    private void Again()
+    {
+        _session.Shutdown(At(200));
+        _store.Dispose();
+        File.Delete(_folder.Db);
+        _store = FlightStore.Open(_folder.Db);
+        (_session, _turns) = (Open(), 0);
+        _told.Clear();
+    }
+
+    [Fact]
+    public void Close_to_the_ground_nothing_is_asked_and_after_it_once()
+    {
+        Reopened("inFlight");
+        _aboveGround = 1000;
+        Look("listed", 8);
+        Assert.Equal("seen", Start().State);
+        Assert.Empty(_told);
+        _aboveGround = 20000;
+        Look("listed", 8);
+        Assert.Equal(("current", NoTracking), (Start().State, Start().Line));
+        Assert.Single(_told);
+    }
+
+    [Theory]
+    [InlineData("window")]
+    [InlineData("log")]
+    public void What_was_asked_again_goes_by_itself_once_the_flight_is_recorded(string how)
+    {
+        Reopened("atTheGate");
+        Look("listed", 3);
+        Assert.Equal("current", Start().State);
+        if (how == "log") _session.TrackerArrived(_session.FlightId!, new(true, [TrackerSign.TrackingStarted]), At(31 + _turns));
+        else Look("records", 1);
+        Assert.Equal(("seen", null), (Start().State, NotStarted()));
+        Look("records", 3);
+        Assert.False(_session.TrackerWants(At(31 + _turns), TimeSpan.FromHours(1)));
+        Assert.Single(_told);
+    }
+
+    /// <summary>A page that comes and goes, and one that can't be read between: it is one fault, told once.</summary>
+    [Fact]
+    public void A_flight_that_is_not_recorded_is_told_once_whatever_shows_between()
+    {
+        Reopened("atTheGate");
+        foreach (var page in new[] { "notRunning", "loading", "asks", "listed", "tray", "listed", "notRunning", "notStarted" }) Look(page, 3);
+        Assert.Single(_told);
+        Assert.Equal(NoTracking, Start().Line);
+    }
+
+    /// <summary>A line of its log names no flight.</summary>
+    [Fact]
+    public void A_phase_in_the_log_does_not_hide_that_another_flight_is_recorded()
+    {
+        Reopened("atTheGate");
+        Look("other", 3);
+        _session.TrackerArrived(_session.FlightId!, new(true, [TrackerSign.OnGround]), At(31 + _turns));
+        Look("other", 3);
+        Assert.Equal(("current", OtherFlight), (Start().State, Start().Line));
+        Assert.Single(_told);
+    }
+
+    /// <summary>A page that can't be read between does not make the log's next line this flight's.</summary>
+    [Theory]
+    [InlineData(TrackerSign.OnGround)]
+    [InlineData(TrackerSign.TrackingStarted)]
+    public void Another_flight_that_was_seen_holds_until_this_one_shows(TrackerSign line)
+    {
+        Reopened("atTheGate");
+        Look("other", 3);
+        Look("tray", 2);
+        _logSays = line;
+        Look("tray", 3);
+        Assert.Equal("current", Start().State);
+        Look("other", 3);
+        Assert.Equal(("current", OtherFlight), (Start().State, Start().Line));
+        Assert.Single(_told);
+        Look("records", 1);
+        Assert.Equal("seen", Start().State);
+    }
+
+    [Theory]
+    [InlineData("atTheGate", TrackerSign.OnGround)]
+    [InlineData("neverMoved", TrackerSign.OnGround)]
+    [InlineData("inFlight", TrackerSign.Flying)]
+    public void A_phase_in_the_log_is_not_this_flight_recorded(string where, TrackerSign phase)
+    {
+        Reopened(where);
+        _logSays = phase;
+        Look("listed", 4);
+        Assert.Equal(("current", NoTracking, $"Pegasus hasn't started the flight. {NoTracking}"), (Start().State, Start().Line, NotStarted()));
+        Assert.Single(_told);
+    }
+
+    /// <summary>It may well be recorded: nothing is asked, and nothing is said to have failed.</summary>
+    [Theory]
+    [InlineData("atTheGate", TrackerSign.OnGround, true)]
+    [InlineData("neverMoved", TrackerSign.OnGround, true)]
+    [InlineData("inFlight", TrackerSign.Flying, true)]
+    [InlineData("neverMoved", TrackerSign.OnGround, false)]
+    [InlineData("atTheGate", TrackerSign.OnGround, false)]
+    [InlineData("inFlight", TrackerSign.Flying, false)]
+    public void With_the_window_hidden_a_phase_in_the_log_raises_nothing(string where, TrackerSign phase, bool seen)
+    {
+        Reopened(where, seen: seen);
+        _logSays = phase;
+        for (var i = 0; i < 12; i++)
+        {
+            Look("tray", 1);
+            Assert.True(NotStarted() is null or MayBeStarted, NotStarted());
+            if (Start().State != "seen") Assert.Equal(MayBeStarted, Start().Line);
+        }
+        Assert.Empty(_told);
+        if (seen || where == "inFlight") Assert.Equal("seen", Start().State);
+        Look("listed", 3);
+        Assert.Equal(("current", NoTracking), (Start().State, Start().Line));
+        Assert.Single(_told);
+    }
+
+    [Fact]
+    public void A_start_of_the_pilots_own_that_can_t_be_told_any_more_is_looked_at_first()
+    {
+        Reopened("neverMoved", byWayPoint: false);
+        Look("listed", 3);
+        Look("tray", 3);
+        Assert.Equal(("current", "Look in Pegasus first."), (Start().State, Start().Line));
+        Assert.Single(_told);
+    }
+
+    [Fact]
+    public void Each_restart_tells_once()
+    {
+        Reopened("atTheGate");
+        Look("listed", 5);
+        Assert.Single(_told);
+        Restarted("atTheGate", 120);
+        Look("listed", 5);
+        Assert.Equal(("current", NoTracking), (Start().State, Start().Line));
+        Assert.Equal(2, _told.Count);
+    }
+
+    [Theory]
+    [InlineData("listed", MayBeStarted, NoTracking)]
+    [InlineData("tray", MayBeStarted, MayBeStarted)]
+    [InlineData("records", MayBeStarted, null)]
+    public void A_start_whose_tracking_was_never_seen_is_not_said_to_have_failed_before_it_is_known(string page, string before, string? after)
+    {
+        Reopened("neverMoved", seen: false);
+        Assert.True(_session.TrackerWants(At(31 + _turns), TimeSpan.FromSeconds(10 * _turns)));
+        Assert.Equal((before, null), (Start().Line, NotStarted()));
+        Look(page, 8);
+        Assert.Equal(after is null ? "seen" : "current", Start().State);
+        if (after is not null) Assert.Equal(after, Start().Line);
+        Assert.Equal(page == "listed" ? 1 : 0, _told.Count);
+    }
+
+    /// <summary>The pilot started it by hand: wayPoint does not make a first press of its own out of that.</summary>
+    [Fact]
+    public void A_start_of_the_pilots_own_is_asked_for_again_and_not_pressed()
+    {
+        Reopened("neverMoved", byWayPoint: false);
+        Look("notStarted", 20);
+        Assert.Equal(("current", "wayPoint needs you: start the flight in Pegasus."), (Start().State, Start().Line));
+        Assert.Single(_told);
+    }
+
+    [Theory]
+    [InlineData("skipped")]
+    [InlineData("done")]
+    public void The_pilots_answer_ends_the_look(string answer)
+    {
+        Reopened("atTheGate");
+        Look("listed", 3);
+        if (answer == "skipped") Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerStart, At(31 + _turns)));
+        // A first Done is asked about, the second closes it.
+        else for (var i = 0; i < 2; i++) Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerStart, At(31 + _turns)));
+        Look("listed", 5);
+        Assert.Equal(answer, Start().State);
+        Assert.False(_session.TrackerWants(At(31 + _turns), TimeSpan.FromHours(1)));
+        Assert.Single(_told);
+        if (answer != "skipped") return;
+        Restarted("atTheGate", 120);
+        Look("listed", 5);
+        Assert.Equal("skipped", Start().State);
+        Assert.Single(_told);
     }
 }
