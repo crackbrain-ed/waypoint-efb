@@ -1542,6 +1542,12 @@
       "confidence": "cantTell",
       "reason": "noRunwayData"
     },
+    "landing.sunHeight": {
+      "value": 51.13,
+      "unit": "\u00B0",
+      "confidence": "computed",
+      "reason": null
+    },
     "gate1000.speed": {
       "value": 156.0614525139665,
       "unit": "kt",
@@ -1647,6 +1653,12 @@
     "gate500.localiser": {
       "value": null,
       "unit": "share",
+      "confidence": "cantTell",
+      "reason": "notRecorded"
+    },
+    "gate1000.altimeter": {
+      "value": null,
+      "unit": "hPa",
       "confidence": "cantTell",
       "reason": "notRecorded"
     },

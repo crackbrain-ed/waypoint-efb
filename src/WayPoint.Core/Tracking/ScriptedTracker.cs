@@ -184,7 +184,7 @@ public sealed class ScriptedTracker(string path, Func<TimeSpan> elapsed, TimePro
             $"ok={holds.Ok} noFlight={YesNo(look.NoFlight)} noBookings={YesNo(look.NoneListed)} question={YesNo(look.Question)} other={holds.Other}",
             $"unnamed={holds.Unnamed} cancels={holds.Cancels} fields={holds.Fields} empty={(holds.Fields == 0 ? "none" : YesNo(holds.Empty))}",
             $"loggedOut={YesNo(look.SignedOut)} steps={holds.Steps} line={Camel(look.Line)} booking={Camel(look.Booking)} listed={Camel(holds.Listed)}",
-            $"mayEnd={YesNo(holds.MayEnd)} buttons={holds.Buttons}");
+            $"mayEnd={YesNo(holds.MayEnd)} buttons={holds.Buttons} icons=0 airports=0 scrolls=0");
         return look with { Shape = words, Words = words };
     }
 

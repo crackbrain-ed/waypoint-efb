@@ -33,6 +33,7 @@ public sealed class StageSnapshotTests
     {
         private readonly TempFolder _folder;
         private FlightStore _store;
+        public FlightStore Store => _store;
         private FixtureFlight _flight = Example();
         private DateTimeOffset _now;
 

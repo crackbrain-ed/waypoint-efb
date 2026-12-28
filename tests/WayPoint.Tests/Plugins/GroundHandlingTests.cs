@@ -55,6 +55,10 @@ public sealed class GroundHandlingTests
     [Fact]
     public void The_plugin_asks_to_read_the_sim_and_to_be_found_and_closed_and_for_nothing_else() => Assert.Equal([Capability.SimRead, Capability.InstallRead, Capability.ProgramClose], new GsxPlugin().Manifest.Capabilities);
 
+    [Fact]
+    public void The_catering_and_the_pushback_are_read_by_the_names_seen_in_the_sim() => Assert.Equal(
+        ["L:FSDT_GSX_CATERING_STATE", "L:FSDT_GSX_DEPARTURE_STATE"], new GsxPlugin().Manifest.Variables.Where(v => v.Key is "catering" or "pushback").Select(v => v.Name));
+
     [Theory]
     [InlineData(1, HandlingState.NotCalled)]
     [InlineData(2, HandlingState.NotAvailable)]
@@ -65,12 +69,17 @@ public sealed class GroundHandlingTests
     [InlineData(0, null)]
     [InlineData(7, null)]
     [InlineData(-1, null)]
+    [InlineData(65535, null)]
     [InlineData(65536, null)]
     [InlineData(null, null)]
     public void Each_number_has_one_meaning_and_any_other_none(int? number, HandlingState? state)
     {
-        var status = Read(Ground().Own("gsx.refuel", number).Own("gsx.boarding", number));
-        Assert.Equal((state, state), (status.Refuel, status.Boarding));
+        foreach (var part in new[] { "refuel", "boarding", "catering", "pushback" })
+        {
+            var status = Read(Ground().Own($"gsx.{part}", number));
+            HandlingState? Of(string one) => one == part ? state : null;
+            Assert.Equal((Of("refuel"), Of("boarding"), Of("catering"), Of("pushback")), (status.Refuel, status.Boarding, status.Catering, status.Pushback));
+        }
     }
 
     /// <summary>K4, risk 2: variables that are not in this sim read 0.</summary>

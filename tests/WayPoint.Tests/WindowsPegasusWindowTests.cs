@@ -40,7 +40,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     {
         NotLoggedIn = "Not Logged Example", StepBar = ["Pilot Example", "Booking Example", "Flight Example", "Report Example"],
         Header = "ExampleHeader", UserInfo = "ExampleUserInfo", FlightView = "ExampleFlightView", PilotView = "ExamplePilotView",
-        BookingView = "ExampleBookingView", SelectView = "ExampleSelectView",
+        BookingView = "ExampleBookingView", SelectView = "ExampleSelectView", QuestionBox = "ExampleQuestion",
     };
 
     private static readonly TrackedFlight Flight = new("EXA001", "XEXA", "XEXB");
@@ -229,17 +229,19 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         Assert.Equal((PegasusView.Pilot, question, !question), (look.View, look.Question, PegasusShapes.PilotPage(look)));
     }
 
-    [Fact]
-    public async Task Refresh_is_the_only_button_in_its_view_and_header_buttons_are_never_it()
+    [Theory]
+    [InlineData("button:\uF2F1", "pressed ?")]
+    [InlineData("button:~Refresh", "pressed Refresh")]
+    public async Task Refresh_is_the_only_button_in_its_view_and_header_buttons_are_never_it(string button, string pressed)
     {
-        var window = await StartIn("views", SelectPage);
+        var window = await StartIn("views", [.. SelectPage.Select(i => i == "button:~Refresh" ? button : i)]);
         var real = RealViews();
         var look = await real.LookAsync(Exe, Flight, default);
         Assert.Equal((ControlState.Enabled, 3, true, true), (look.Control(PegasusControl.Refresh), look.UnnamedButtons, look.NoFlight, look.NoBookings));
         Assert.Equal(new PressAnswer(PressResult.Pressed),
             await real.PressAsync(PegasusControl.Refresh, look, Exe, Flight, () => true, default));
-        // The view's own button, not one of the header's three.
-        Assert.Equal("pressed Refresh", await window.Line());
+        // The view's own button, not one of the header's three. An icon comes through the pipe as "?".
+        Assert.Equal(pressed, await window.Line());
         await window.Order("disable view:ExampleSelectView");
         Assert.Equal(ControlState.Disabled, (await real.LookAsync(Exe, Flight, default)).Control(PegasusControl.Refresh));
     }
@@ -248,12 +250,14 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     [InlineData("two")]
     [InlineData("none")]
     [InlineData("header")]
+    [InlineData("letters")]
     public async Task Two_buttons_in_the_view_or_no_view_is_not_refresh(string how)
     {
         string[] page = how switch
         {
-            "two" => [.. HeaderButtons, "view:ExampleSelectView", "button:~A", "button:~B", "text:No Example", "text:No examples found", "end"],
+            "two" => [.. HeaderButtons, "view:ExampleSelectView", "button:~A", "button:\uF2F1", "text:No Example", "text:No examples found", "end"],
             "none" => [.. HeaderButtons, "text:No Example", "text:No examples found", "button:~Refresh"],
+            "letters" => [.. HeaderButtons, "view:ExampleSelectView", "button:\uF2F1\uF2F1", "text:No Example", "text:No examples found", "end"],
             // The view holds a header: its button is the header's, never Refresh.
             _ => ["view:ExampleSelectView", "view:ExampleHeader", "button:~H", "end", "text:No Example", "text:No examples found", "end"],
         };
@@ -287,6 +291,19 @@ public sealed class WindowsPegasusWindowTests : IDisposable
             await real.PressAsync(PegasusControl.Start, booking, Exe, other, () => true, default));
         Assert.Equal(PressResult.Pressed, (await real.PressAsync(PegasusControl.Start, booking, Exe, Flight, () => true, default)).Result);
         Assert.Equal("pressed Begin Example", await window.Line());
+    }
+
+    [Fact]
+    public async Task Risk_6_a_question_that_opens_over_the_page_after_the_look_is_not_answered_and_nothing_behind_it_is_pressed()
+    {
+        var window = await StartIn("views", Pages(BookingPage, [.. BookingPage, "view:ExampleQuestion", "field", "button:Yes", "button:No", "end"]));
+        var real = RealViews();
+        var before = await real.LookAsync(Exe, Flight, default);
+        await window.Order("next");
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"),
+            await real.PressAsync(PegasusControl.Start, before, Exe, Flight, () => true, default));
+        var asking = await real.LookAsync(Exe, Flight, default);
+        Assert.Equal((true, true, 0), (asking.Question, asking.Box, asking.OtherButtons));
     }
 
     [Fact]

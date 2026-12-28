@@ -106,6 +106,12 @@
       "confidence": "cantTell",
       "reason": "noTouchdown"
     },
+    "landing.sunHeight": {
+      "value": null,
+      "unit": "\u00B0",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
     "gate1000.speed": {
       "value": null,
       "unit": "kt",
@@ -211,6 +217,12 @@
     "gate500.localiser": {
       "value": null,
       "unit": "share",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.altimeter": {
+      "value": null,
+      "unit": "hPa",
       "confidence": "cantTell",
       "reason": "noTouchdown"
     },

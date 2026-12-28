@@ -43,6 +43,13 @@ public sealed class OwnWindows
 
     internal static OwnWindowCalls RealCalls { get; } = new(ToolProcess.PathOf, ToolProcess.Higher, (_, off) => off, () => { }, _ => { });
 
+    // The private use area: a program may give a button without a word nothing, or one letter of an icon font.
+    private static bool Nameless(string name) => name is "" or [>= '\uE000' and <= '\uF8FF'];
+
+    /// <param name="onlyOne">The control whose view holds the button, declared as the only button there.</param>
+    internal static string? ControlOf(OwnWindow declared, string name, bool header, string? onlyOne) =>
+        declared.Controls.FirstOrDefault(c => c.Name == name)?.Key ?? (Nameless(name) && !header ? onlyOne : null);
+
     /// <summary>The service of this type for this plugin alone; null for one that is not from here. Reading does not lead to pressing.</summary>
     public IHostService? For(PluginManifest plugin, Type service)
     {
@@ -177,7 +184,7 @@ public sealed class OwnWindows
         private bool Located(OwnControl control, Seen seen, AutomationElement button, string name)
         {
             if (control.Name is { } its) return its == name;
-            if (name.Length != 0) return false;
+            if (!Nameless(name)) return false;
             var walker = TreeWalker.ControlViewWalker;
             AutomationElement? holder = null;
             var holders = 0;
@@ -278,7 +285,7 @@ public sealed class OwnWindows
                 var name = now.Name ?? "";
                 if (kind == ControlType.Button)
                 {
-                    var control = name.Length > 0 ? declared.Controls.FirstOrDefault(c => c.Name == name)?.Key : header ? null : onlyOne;
+                    var control = ControlOf(declared, name, header, onlyOne);
                     var button = new WindowElement(ElementKind.Button, name, "", place) { Control = control };
                     // Each is a call into the program, so only what is declared is asked: its lists are long.
                     if (control is not null)

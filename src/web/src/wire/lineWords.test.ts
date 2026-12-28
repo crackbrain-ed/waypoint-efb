@@ -22,7 +22,6 @@ import { activities } from './activities.ts';
 import { calledFor, say } from './names.ts';
 import type { ValueRow } from './rows.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
-import { landings } from './values/logbook.you.ts';
 
 const guide = file('design-system/line/content-guide.md');
 
@@ -49,7 +48,7 @@ if (process.env.UPDATE_SOURCES) {
   }));
   writeFileSync(new URL(`../../../../${SOURCES}`, import.meta.url), `[\n${now.map((l) => `  ${JSON.stringify(l)}`).join(',\n')}\n]\n`);
 }
-const kept = JSON.parse(file(SOURCES)) as Source[], rows: Record<string, ValueRow> = { ...values, ...landings };
+const kept = JSON.parse(file(SOURCES)) as Source[], rows: Record<string, ValueRow> = values;
 /** What is wrong between the sentences of the insights and the list of the values they come from. */
 function sourceFaults(files: Files, list: Source[]): string[] {
   const said = files.filter(([path]) => OF_INSIGHTS.test(path)).flatMap(([path, text]) => saidBy(path, text).flatMap(({ at, says }) => says.map((s) => `${path} ${at}: ${s}`)));

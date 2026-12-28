@@ -1,8 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
@@ -205,6 +207,15 @@ public class AltimeterSessionTests
         public FlightSession Session => _drive.Session;
         public Snapshot Snapshot => Session.Snapshot(_now);
 
+        /// <summary>The flight once it is over: its rows from the file, and one of its values.</summary>
+        public (IReadOnlyList<TrackRow> Rows, Metric Value) Landed(string key)
+        {
+            var store = To(3000)._drive.Store;
+            var flight = store.Load(Assert.Single(store.LoadCompleted("replay")).Id)!;
+            var rows = store.LoadTrack(flight.Id);
+            return (rows, FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), null).Single(m => m.Key == key));
+        }
+
         /// <summary>To that second of the flight; the fixture's pause of a minute comes on top.</summary>
         public Flown To(int t)
         {
@@ -307,6 +318,31 @@ public class AltimeterSessionTests
         Assert.Null(drive.Snapshot.Flight!.Altimeter);
     }
 
+    [Theory]
+    [InlineData(1013.25, null)]
+    [InlineData(1012, 1012d)]
+    public void B4_risk_2_the_file_keeps_a_setting_only_from_when_it_was_seen_to_move(double set, double? atGate)
+    {
+        using var drive = new Flown(Set(set, 1013.25, set));
+        var (rows, value) = drive.Landed(MetricKeys.GateAltimeter);
+        Assert.All(rows.Where(r => r.At < At(80)), r => Assert.Null(r.Sample.AltimeterHpa));
+        Assert.Equal(atGate is null ? [] : [1012d, 1013.25], rows.Select(r => r.Sample.AltimeterHpa).OfType<double>().Distinct());
+        Assert.Equal((atGate, atGate is null ? Reasons.NotRecorded : null), (value.Value, value.Reason));
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(-9, true)]
+    [InlineData(null, null)]
+    public void B4_risk_1_night_at_the_landing_is_the_sims_own_and_without_its_time_not_told(int? hoursOff, bool? night)
+    {
+        // Every flight here lands at the same time of the PC.
+        using var drive = new Flown(Changed(t => hoursOff is { } off ? t.Replace("2026-01-10T10:00:05Z", FormattableString.Invariant($"2026-01-10T{10 + off:00}:00:05Z"))
+            : System.Text.RegularExpressions.Regex.Replace(t, @",""simTimeUtc"":""[^""]+""", "")));
+        var sun = drive.Landed(MetricKeys.LandingSunHeight).Value;
+        Assert.Equal((night, night is null ? Reasons.NotRecorded : null), (sun.Value is { } height ? height < -InsightsRules.NightSunUnder : null, sun.Reason));
+    }
+
     [Fact]
     public void The_replay_gives_the_pitch_and_the_sims_time()
     {
@@ -403,13 +439,13 @@ public class AltimeterSessionTests
     }
 
     [Fact]
-    public void Nothing_but_the_value_for_the_page_reads_the_sims_time()
+    public void Nothing_but_the_value_for_the_page_and_the_night_at_a_landing_reads_the_sims_time()
     {
-        // Risk 5: a new reader has to be named here, with its reason.
+        // Risk 5: a new reader has to be named here, with its reason. The file keeps it, and the metrics take the height of the sun from it.
         var src = Path.Combine(Root(), "src");
         var readers = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Split(Path.DirectorySeparatorChar).Contains("obj") && File.ReadAllText(f).Contains("SimTimeUtc")).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal);
-        Assert.Equal(["FixtureFlight.cs", "FlightSession.cs", "SampleAssembler.cs", "SimSample.cs"], readers);
+        Assert.Equal(["FixtureFlight.cs", "FlightMetrics.cs", "FlightSession.cs", "FlightStore.cs", "SampleAssembler.cs", "SimSample.cs"], readers);
         Assert.Equal(1, File.ReadAllText(Path.Combine(src, "WayPoint.Core", "Session", "FlightSession.cs")).Split("SimTimeUtc").Length - 1);
     }
 }

@@ -1,6 +1,7 @@
 // What is pressed on the top of a flight, on Insights and on its own page: a value, a part of the evening and the aircraft on the line.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
+import { flushSync } from 'react-dom';
 import { act, close, type Page } from '../../testing/dom.ts';
 import { flightCalls, flightViews, pageOf } from '../../testing/flightViews.ts';
 import { latest } from '../../testing/homeViews.ts';
@@ -148,6 +149,8 @@ test('what is pressed stays where it is on the screen when something opens or cl
   landing.getBoundingClientRect = () => ({ height: high() }) as DOMRect;
   const top = (value: string) => page.find(`[data-press="ins.last.value"][value="${value}"]`).getBoundingClientRect().top;
   for (const [i, b] of page.all('[data-press="ins.last.value"]').entries()) b.getBoundingClientRect = () => ({ top: high() + i * 44 - scroll }) as DOMRect;
+  // A browser draws between the way down to a press and the way up from it; jsdom does not.
+  for (const b of page.all('[data-press="ins.last.value"]')) b.addEventListener('click', () => flushSync(() => {}), true);
   const before = top('point');
   page.click(page.find('[data-press="ins.last.value"][value="point"]'));
   assert.deepEqual([top('point'), scroll], [before, 290]);

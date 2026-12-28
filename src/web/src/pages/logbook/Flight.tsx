@@ -1,5 +1,5 @@
 // The page of one flight: its top as on Insights, then what was told and met, the landing in parts and on the runway, its pauses, and the real flight.
-import { useCallback, type ReactNode } from 'react';
+import { useCallback, useRef, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { readingWords } from '../../reading.ts';
 import { backTo, flightHead, flightHero, gapsOf, howFlight, realOf, runwayOf, runwayWords, scoreOf, toldRows, words, type Line } from '../../stage/insights/flight.ts';
 import type { Debrief, FlightPage, Insights } from '../../state.ts';
@@ -15,6 +15,7 @@ import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept, useReading } from './useKept.ts';
 import { useRead } from './useRead.ts';
+import { useSteady } from './useSteady.ts';
 
 interface Told { page: FlightPage; d: Debrief | null }
 
@@ -23,16 +24,16 @@ const Lines = ({ lines }: { lines: readonly Line[] }) => (
 );
 type Below = Told & { view: Insights };
 /** One of two that stand beside each other. */
-const Half = ({ id, title, wire, children }: { id: string; title: string; wire: string; children: ReactNode }) => (
-  <section className="wl-page-insights-flight__half" aria-labelledby={id} data-v={wire}><h2 className="wl-page-logbook__title" id={id}>{title}</h2>{children}</section>
+const Half = ({ id, title, wire, children, ...held }: { id: string; title: string; wire: string; children: ReactNode; ref?: Ref<HTMLElement>; onClick?: (e: MouseEvent) => void }) => (
+  <section className="wl-page-insights-flight__half" aria-labelledby={id} data-v={wire} {...held}><h2 className="wl-page-logbook__title" id={id}>{title}</h2>{children}</section>
 );
 
 const Met = ({ page }: Below) => <Half id="flight-told" title={words.told} wire="fl.told"><Lines lines={toldRows(page)} /></Half>;
 
 function Score({ page, d }: Below) {
-  const score = scoreOf(page, d), [part, setPart] = useKept<string | null>('part', score.open);
+  const score = scoreOf(page, d), [part, setPart] = useKept<string | null>('part', score.open), block = useRef<HTMLElement>(null), hold = useSteady(block);
   return (
-    <Half id="flight-score" title={score.title} wire="fl.score">
+    <Half id="flight-score" title={score.title} wire="fl.score" ref={block} onClick={hold}>
       <div>
         <ScoreBar number={score.none ? undefined : 'above'} none={score.none ?? ''} label={words.parts} parts={score.parts} head={words.partsHead} pick={{ value: part, press: 'fl.score.part', onPick: setPart }} />
         <Lines lines={[score.flight]} />

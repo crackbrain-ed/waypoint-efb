@@ -56,8 +56,8 @@ test('every state has its words: what is named, what is a goal, and why there is
 
 test('a goal of the touchdown says the place on the runway too, and one flight has its own words', () => {
   const say = (more: Partial<GoalView>, id: 'touchdown' | 'descent' = 'touchdown') => { const view = measured(latest()); return focusSay(coached(view, [{ ...counted(view, { id }), ...more }])).goals[0]; };
-  for (const [point, before, text] of [[3400, 0, 'Your last touchdown was about 3,400 ft past the threshold.'], [-100, 1, 'Your last touchdown was about 100 ft before the threshold.'], [0, 1, 'Your last touchdown was just before the threshold.'], [0, 0, 'Your last touchdown was just past the threshold.']] as const) {
-    assert.ok(say({ try: { kind: 'place', topic: 'touchdownPlace', values: { point, before }, history: null, count: null, ofLast: null } }).lines.includes(text));
+  for (const [point, before, text, exact = 0] of [[3400, 0, 'Your last touchdown was about 3,400 ft past the threshold.'], [3400, 0, 'Your last touchdown was 3,400 ft past the threshold.', 1], [-100, 1, 'Your last touchdown was about 100 ft before the threshold.'], [0, 1, 'Your last touchdown was just before the threshold.'], [0, 0, 'Your last touchdown was just past the threshold.']] as const) {
+    assert.ok(say({ try: { kind: 'place', topic: 'touchdownPlace', values: { point, before, exact }, history: null, count: null, ofLast: null } }).lines.includes(text));
   }
   const last = (met: boolean) => say({ flights: [{ id: 'f0', met }], misses: { missed: met ? 0 : 1, judged: 1, unjudged: 0 } }, 'descent');
   assert.equal(last(false).lines[0], 'Missed on 1 of 1 flight, late. The aim is 2 min around it.');

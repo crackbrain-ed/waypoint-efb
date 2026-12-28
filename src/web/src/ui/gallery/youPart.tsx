@@ -16,7 +16,7 @@ type Line = Omit<TrendLineProps, 'label' | 'value' | 'press' | 'onPick' | 'form'
 interface Drawn { sub: string | null; how: How; chart: Line | null; empty: string }
 interface First { id: string; icon: string; name: string; when: string }
 interface Fact { id: string; name: string; value: string; ways?: Way[]; when?: string; note?: string; flight?: string }
-type Titles = Record<'landings' | 'scores' | 'calendar' | 'hours' | 'months' | 'milestones' | 'muted' | 'noMuted' | 'on', string>;
+type Titles = Record<'scores' | 'calendar' | 'hours' | 'months' | 'milestones' | 'muted' | 'noMuted' | 'on', string>;
 type YearTitles = Record<'story' | 'allMonths' | 'marks' | 'how' | 'back' | 'byMonth', string>;
 export interface YearData {
   words: YearTitles; how: YouData['how'];
@@ -36,7 +36,7 @@ export interface YouData {
     calendar: { shown: Shown; sub: string; how: How; chart: Omit<DayGridProps, 'label' | 'press'> & { label: string } };
     hours: { shown: Shown; first: { hour: string; day: string }; sub: string | null; none: string | null; byHour: BarsProps; byDay: BarsProps; note: string; how: How };
     flown: null | {
-      landings: Drawn & { notes: string[] }; scores: Drawn;
+      scores: Drawn;
       months: { sub: string; chart: BarsProps | null; empty: string; note: string | null; how: How };
       milestones: { sub: string; rows: First[]; next: First | null; few: { count: number; all: string } | null; how: How };
       muted: { topic: string; name: string; until: string }[];
@@ -48,11 +48,11 @@ const counted = (label: string) => (shown: number) => label.replace('#', `${show
 const Notes = ({ notes }: { notes: readonly string[] }) => <div>{notes.map((n) => <p className="wl-page-insights-you__note" key={n}>{n}</p>)}</div>;
 const Empty = ({ children }: { children: string }) => <p className="wl-page-insights__empty">{children}</p>;
 
-function Trend({ chart, empty, wire, form, press }: { chart: Line | null; empty: string; wire: string; form: 'dots' | 'scores'; press: string }) {
+function Trend({ chart, empty, wire, press }: { chart: Line | null; empty: string; wire: string; press: string }) {
   const [value, setValue] = useState(chart?.first ?? '');
   if (!chart) return <div data-v={wire}><Empty>{empty}</Empty></div>;
   const { label, first: _, ...line } = chart;
-  return <div data-v={wire}><TrendLine form={form} {...line} label={counted(label)} value={value} press={press} onPick={setValue} onOpen={nothing} /></div>;
+  return <div data-v={wire}><TrendLine form="scores" {...line} label={counted(label)} value={value} press={press} onPick={setValue} onOpen={nothing} /></div>;
 }
 
 const Line = ({ name, value, ways, when, note }: Fact) => (
@@ -154,9 +154,8 @@ export function YouPart({ words, titles, how: { link, close, words: facts }, lef
         )}
         {section('calendar', calendar, <div data-v="you.calendar"><DayGrid {...days} label={counted(label)} press="you.day" value={day} onPick={setDay} way={(id) => <Shows ways={calendar.shown[id]} />} /></div>)}
         {section('hours', hours, <><div data-v="you.hours">{hours.none ? <Empty>{hours.none}</Empty> : <div className="wl-page-insights-you__hours"><Bars {...hours.byHour} pick={by(hour, 'you.hour', setHour)} /><Bars {...hours.byDay} pick={by(weekday, 'you.weekday', setWeekday)} /></div>}</div><Notes notes={[hours.note]} /></>)}
-        {flown && section('scores', flown.scores, <Trend {...flown.scores} wire="you.scores" form="scores" press="you.score" />)}
+        {flown && section('scores', flown.scores, <Trend {...flown.scores} wire="you.scores" press="you.score" />)}
         {flown && section('months', flown.months, <><div data-v="you.months">{flown.months.chart ? <Bars {...flown.months.chart} /> : <Empty>{flown.months.empty}</Empty>}</div>{flown.months.note && <Notes notes={[flown.months.note]} />}</>)}
-        {flown?.landings && section('landings', flown.landings, <><Trend {...flown.landings} wire="you.rates" form="dots" press="you.landing" /><Notes notes={flown.landings.notes} /></>)}
         {flown && section('milestones', flown.milestones, (
           <>
             <ul data-v="you.milestones" tabIndex={-1}>

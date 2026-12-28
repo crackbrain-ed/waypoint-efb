@@ -122,13 +122,13 @@ public interface IFlightStore : IDisposable
 /// <summary>Every flight in one SQLite file. Times are UTC milliseconds.</summary>
 public sealed class FlightStore : IFlightStore
 {
-    private const int Version = 13;
+    private const int Version = 15;
     /// <summary>The newest format this wayPoint reads.</summary>
     public const int NewestVersion = Version;
     /// <summary>The oldest version this wayPoint works with, when the copy before the step to <see cref="Version"/> can't be made.</summary>
     private const int Works = 9;
     /// <summary>The versions that brought what a file still below them goes without.</summary>
-    private const int WithViews = 10, WithGaps = 11, WithServices = 12, WithAtc = 13;
+    private const int WithViews = 10, WithGaps = 11, WithServices = 12, WithAtc = 13, WithPlace = 14, WithSimTime = 15;
     /// <summary>The topic of the row that says from when each time away and each loss of contact was kept.</summary>
     public const string Since1016 = "1.0.16";
     /// <summary>The kind of the rows in coaching that say from when something was kept: no goal and no mute.</summary>
@@ -149,7 +149,7 @@ public sealed class FlightStore : IFlightStore
             on_ground INTEGER, engines_running_mask INTEGER NOT NULL, engines_known_mask INTEGER NOT NULL,
             touchdown_velocity_fps REAL, touchdown_pitch_deg REAL, touchdown_bank_deg REAL,
             peak_g REAL, flaps_index INTEGER, gear_down INTEGER, sim_rate REAL, slew INTEGER, nav_cdi REAL, nav_gsi REAL,
-            nav_has_gs INTEGER,
+            nav_has_gs INTEGER, touchdown_latitude REAL, touchdown_longitude REAL, sim_time INTEGER, altimeter_hpa REAL,
             PRIMARY KEY (flight_id, seq));
         CREATE TABLE stage_changes (
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, stage TEXT, at INTEGER,
@@ -279,6 +279,16 @@ public sealed class FlightStore : IFlightStore
         ALTER TABLE track_samples ADD COLUMN nav_has_gs INTEGER;
         """;
 
+    private const string FromVersion13 = """
+        ALTER TABLE track_samples ADD COLUMN touchdown_latitude REAL;
+        ALTER TABLE track_samples ADD COLUMN touchdown_longitude REAL;
+        """;
+
+    private const string FromVersion14 = """
+        ALTER TABLE track_samples ADD COLUMN sim_time INTEGER;
+        ALTER TABLE track_samples ADD COLUMN altimeter_hpa REAL;
+        """;
+
     /// <summary>One step per version: the first leads to version 2, the last to <see cref="Version"/>. A new one goes below the others.</summary>
     private static readonly string[] Migrations =
     [
@@ -294,6 +304,8 @@ public sealed class FlightStore : IFlightStore
         GapsTable,
         ServicesTable,
         AtcTable,
+        FromVersion13,
+        FromVersion14,
     ];
 
     private static string Reached(int version) => $"PRAGMA user_version = {version};";
@@ -519,6 +531,9 @@ public sealed class FlightStore : IFlightStore
                 OnGround = Value("on_ground") is DBNull ? null : (long)Value("on_ground") != 0,
                 TouchdownVelocityFps = Number("touchdown_velocity_fps"), TouchdownPitchDeg = Number("touchdown_pitch_deg"),
                 TouchdownBankDeg = Number("touchdown_bank_deg"),
+                TouchdownLatitude = _at < WithPlace ? null : Number("touchdown_latitude"), TouchdownLongitude = _at < WithPlace ? null : Number("touchdown_longitude"),
+                SimTimeUtc = _at < WithSimTime || Value("sim_time") is DBNull ? null : DateTimeOffset.FromUnixTimeMilliseconds((long)Value("sim_time")),
+                AltimeterHpa = _at < WithSimTime ? null : Number("altimeter_hpa"),
                 PeakG = Number("peak_g"), FlapsIndex = Value("flaps_index") is DBNull ? null : (int)(long)Value("flaps_index"),
                 GearDown = Flag("gear_down"), SimRate = Number("sim_rate"), Slew = Flag("slew"),
                 LocaliserNeedle = Number("nav_cdi"), GlideSlopeNeedle = Number("nav_gsi"), HasGlideSlope = Flag("nav_has_gs"),
@@ -706,11 +721,13 @@ public sealed class FlightStore : IFlightStore
                 known |= 1 << i;
                 if (on) running |= 1 << i;
             }
-            Insert(tx, "track_samples", id, r.Seq, Ms(r.At), r.Paused, r.Segment, s.Latitude, s.Longitude, s.AltitudeFt,
+            object?[] place = _at < WithPlace ? [] : [s.TouchdownLatitude, s.TouchdownLongitude];
+            object?[] dated = _at < WithSimTime ? [] : [s.SimTimeUtc is { } sim ? Ms(sim) : null, s.AltimeterHpa];
+            Insert(tx, "track_samples", [id, r.Seq, Ms(r.At), r.Paused, r.Segment, s.Latitude, s.Longitude, s.AltitudeFt,
                 s.PressureAltitudeFt, s.HeightAboveGroundFt, s.IndicatedSpeedKt, s.GroundSpeedKt, s.VerticalSpeedFpm,
                 s.HeadingMagneticDeg, s.WindFromDeg, s.WindSpeedKt, s.FuelKg, s.OnGround, running, known,
                 s.TouchdownVelocityFps, s.TouchdownPitchDeg, s.TouchdownBankDeg, s.PeakG, s.FlapsIndex, s.GearDown, s.SimRate,
-                s.Slew, s.LocaliserNeedle, s.GlideSlopeNeedle, s.HasGlideSlope);
+                s.Slew, s.LocaliserNeedle, s.GlideSlopeNeedle, s.HasGlideSlope, .. place, .. dated]);
         }
         foreach (var r in batch.Stages)
             Insert(tx, "stage_changes", id, r.Seq, Text(r.Stage), Ms(r.At), Text(r.Basis), Ms(r.NoticedAt), r.Segment);

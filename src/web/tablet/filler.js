@@ -103,9 +103,11 @@
   function none() { return []; }
   add(window.Element.prototype, 'getAnimations', none);
   add(window.Document.prototype, 'getAnimations', none);
-  if (window.MediaQueryList) {
-    add(window.MediaQueryList.prototype, 'addEventListener', function (_, told) { this.addListener(told); });
-    add(window.MediaQueryList.prototype, 'removeEventListener', function (_, told) { this.removeListener(told); });
+  if (window.matchMedia) {
+    // That engine has no window.MediaQueryList: its prototype is reached by one of its lists.
+    var lists = Object.getPrototypeOf(window.matchMedia('all'));
+    add(lists, 'addEventListener', function (_, told) { this.addListener(told); });
+    add(lists, 'removeEventListener', function (_, told) { this.removeListener(told); });
   }
   if (!window.CSS) put(window, 'CSS', {});
   add(window.CSS, 'escape', function (value) {

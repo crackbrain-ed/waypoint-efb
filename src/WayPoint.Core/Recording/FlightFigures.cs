@@ -15,7 +15,7 @@ public sealed class FlightFigures
     private const double JumpSpeedKt = 1000;
     private const double TrackSeconds = 10;
     private const double TrackMinNm = 0.1;
-    private const double TouchdownSeconds = 2;
+    internal const double TouchdownSeconds = 2;
     private const int RecentRows = 120;
     private const int MaxPoints = 240;
     private const int MaxGaps = 20;
