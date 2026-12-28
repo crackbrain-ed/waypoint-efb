@@ -141,6 +141,7 @@ public sealed partial class SessionWorker
             if (plugin != plans.Setup.Pilots.Planner || !other) continue;
             plans.Airframes?.Forget();
             plans.Airframes?.Save(null, _airframesKept = []);
+            _session.AirframesSeen(_airframesKept);
         }
         if (another)
         {
