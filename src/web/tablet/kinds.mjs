@@ -138,6 +138,14 @@ export async function* behaviour(page) {
   const late = await after(`document.querySelector('.wide').style.fontFamily = 'Late'; document.fonts.load('16px Late').then(() => 0)`);
   yield [late === 1, `a font that comes late: ${late} pass`];
 
+  const old = await passes();
+  await page.evaluate(`addEventListener('resize', () => { window.heard = tabletHelper.passes; }, { once: true })`);
+  await page.size(800, 814, false);
+  await page.evaluate(frames(3));
+  yield [await page.evaluate('window.heard') === old + 1, 'a new size is worked in before the page hears of it'];
+  await page.size(1392, 814, false);
+  await page.evaluate(frames(3));
+
   await page.evaluate(`window.pressed = 0; addEventListener('click', (e) => { if (e.target.localName === 'button') pressed++; })`);
   const drag = async (selector, x, y) => {
     const at = await page.evaluate(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return [r.left + 100, r.top + 30]; })()`);

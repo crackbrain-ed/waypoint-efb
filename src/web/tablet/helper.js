@@ -1,5 +1,5 @@
 // What a style can't say in the tablet's browser (2017). Plain ES5, loaded between the filler and the page's script.
-// It works when the page changes, at most once in a frame, and never by the clock. It sends nothing to anyone.
+// It works when the page changes, at most once in a frame and once more for a new size, and never by the clock. It sends nothing to anyone.
 (function (window) {
   'use strict';
   var document = window.document, html = document.documentElement;
@@ -223,7 +223,8 @@
     ask();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.addEventListener('resize', ask);
+  // At once: the page's own listeners measure where a panel goes.
+  window.addEventListener('resize', pass);
   // Letters of another width break the lines elsewhere.
   window.addEventListener('load', ask);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
