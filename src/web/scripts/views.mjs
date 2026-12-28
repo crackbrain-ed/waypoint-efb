@@ -5,14 +5,26 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ended, gone, sleep } from './edge.mjs';
+import { ended, gone, over, sleep } from './edge.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
-const freePort = () => new Promise((ok) => {
-  const s = createServer();
-  s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
-});
+const given = new Set();
+/** Never one twice, and below those Windows gives out by itself (49152 on), so that nobody takes it before the program does. */
+async function freePort() {
+  for (;;) {
+    const port = 20000 + Math.floor(Math.random() * 20000);
+    if (given.has(port)) continue;
+    given.add(port);
+    const s = createServer();
+    if (await new Promise((ok) => { s.once('error', () => ok(false)).listen(port, '127.0.0.1', () => s.close(() => ok(true))); })) return port;
+  }
+}
+
+/** The example flight in its cruise, where nothing changes for 40 minutes: a page that is read early shows what one read late shows. */
+export const STANDING = { from: 1240, speed: 0.1 };
+/** Shortly before its landing: the debrief is there within half a minute, and stays. */
+export const LANDING = { from: 2400, speed: 20 };
 
 const DRAWN = ['skylines.js', 'app-icons', 'wallpapers', 'line'].map((f) => `design-system/${f}`);
 /** The newest of the files a build is made of. The scripts of this folder, the tests and the kept pictures are none of them. */
@@ -46,7 +58,7 @@ export function onSmallCores() {
  * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
  * `port` starts it where one ran before. `speed` and `from` say how fast the flight goes and at which second it starts, `fixture` which one it is, `more` what else the
  * program is started with. `settings` null: an empty profile, as on the first start. `seen`: its window is drawn on the screen, and answers DevTools.
- * `aside`: as `seen`, on a desktop no screen shows, so nothing comes over what the pilot does: its splash and its window are drawn there. `started` is told its process id at once.
+ * `aside`: as `seen`, on a desktop no screen shows, so nothing comes over what the pilot does: its splash and its window are drawn there. `started` is told its process id and its folder at once.
  */
 export async function startProgram({ exe: named, settings = {}, logbook = 'full', port, speed = 20, from = 0, seen = false, fixture: flight = join(root, 'tests', 'fixtures', 'example-flight.jsonl'), more = [], aside = false, started } = {}) {
   onSmallCores();
@@ -67,9 +79,16 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
   const child = spawn(aside ? launcher : exe, [...(aside ? ['hidden', exe] : []), '--sim', 'fake', '--fixture', flight, '--speed', String(speed), '--from', String(from),
     '--port', String(port), '--data', data, ...(logbook ? ['--logbook', logbook] : []), ...more],
   { stdio: 'ignore', env: { ...process.env, ...((seen || aside) && { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0' }), ...(!seen && { WAYPOINT_TEST_UNSEEN_WINDOWS: aside ? 'drawn' : '1' }) } });
-  started?.(child.pid);
+  started?.(child.pid, data);
   const url = `http://127.0.0.1:${port}/`;
+  const stop = async () => {
+    // The launcher's own program goes with it.
+    if (aside && child.exitCode === null) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+    await ended(child);
+    await gone(data);
+  };
   for (let i = 0; i < 150; i++) {
+    if (over(child)) { await stop(); throw new Error(`the program ended as it started, with ${child.exitCode}: its port ${port} may be taken`); }
     try { if ((await fetch(url)).ok) break; } catch { /* not up yet */ }
     await sleep(200);
   }
@@ -78,11 +97,7 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
     folder: dirname(exe),
     data,
     pid: child.pid,
-    stop: async () => {
-      // The launcher's own program goes with it.
-      if (aside && child.exitCode === null) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-      await ended(child);
-      gone(data);
-    },
+    ended: () => over(child),
+    stop,
   };
 }
