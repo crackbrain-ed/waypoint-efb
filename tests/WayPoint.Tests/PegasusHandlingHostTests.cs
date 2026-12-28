@@ -264,7 +264,7 @@ internal sealed class HandledRun : IAsyncDisposable
 
 /// <summary>
 /// Handling Pegasus through the whole program. Every test flies a flight, and the tests of a class run one after another, so they
-/// are in four classes: what is pressed and asked here, then a press taken back, one never made twice, and the window's pages.
+/// are in classes that take about as long as each other.
 /// </summary>
 public sealed class PegasusHandlingHostTests
 {
@@ -352,7 +352,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Contains(run.Countdowns, c => c.Pegasus);
         Assert.DoesNotContain(run.Countdowns, c => c.Pegasus && c.Closing);
     }
+}
 
+/// <summary>Where wayPoint does not finish by itself, the ask says what is left to the pilot.</summary>
+public sealed class PegasusHandlingAskHostTests
+{
     [Theory]
     [InlineData("send-fails", MayBeSent, 2)]
     [InlineData("question", PressComplete, 0)]
@@ -394,7 +398,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal(("Complete the flight in Pegasus", "wayPoint needs you: press Submit in Pegasus."),
             (ask.GetProperty("title").GetString(), ask.GetProperty("line").GetString()));
     }
+}
 
+/// <summary>A countdown needs a screen that somebody sees, and ends with Leave it to me.</summary>
+public sealed class PegasusHandlingCountdownHostTests
+{
     [Fact]
     public async Task A_countdown_needs_a_connected_unlocked_screen()
     {
