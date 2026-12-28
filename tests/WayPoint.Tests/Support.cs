@@ -55,6 +55,9 @@ internal static class Support
 {
     public static readonly DateTimeOffset T0 = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
 
+    /// <summary>Only stops a run that hangs: no test asserts on it, and no limit of the program's is measured with it.</summary>
+    public static readonly TimeSpan Hung = TimeSpan.FromSeconds(60);
+
     /// <summary>The variables of the plugins the program is built with, and with them all that is asked of the sim.</summary>
     public static IReadOnlyList<DeclaredVariable> Declared { get; } = WayPoint.Core.Plugins.PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All);
     public static SimReadList Reads { get; } = new(Declared);
