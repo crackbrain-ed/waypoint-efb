@@ -1,7 +1,7 @@
 // The page before a flight as the tests, the check of the maps and the gallery have it: each view is what the core has told, and what the pilot
 // typed or chose. All of it is invented. A flight that was cancelled fills the form again, so it stands for one that was filled in.
 import type { EventFilter, EventsView } from '../events.ts';
-import type { AirlineLists, JumpseatAt, JumpseatView, KeptStart, SetupView, Snapshot } from '../state.ts';
+import type { AirlineLists, Found, FoundPress, FoundRow, JumpseatAt, ListsAt, JumpseatView, KeptStart, SetupView, Snapshot } from '../state.ts';
 import { wholeCatalogue } from './plugins.ts';
 import { loadSetup } from './snapshots.ts';
 import { appsOut } from './standingViews.ts';
@@ -103,6 +103,35 @@ const none: Partial<AirlineLists> = { readAt: null, flights: [], fleet: null, fr
 export const limited: Partial<AirlineLists> = { at: 'limited', limit: 'wayPoint has read your flights often enough for now. Ask again at 10:05Z.', limitSeconds: 600 };
 const wideOpen = { from: 'XEXA', to: 'XEXB', listName: 'Sampleville Airport', listCode: 'XEXB' };
 
+const T = { read: '2026-06-10T10:01:00Z', made: '2026-06-10T09:12:00Z' }, route = { from: 'XEXA', to: 'XEXB' }, another = ['anotherFlight'] as FoundPress[];
+const PLACES_READ: Found['places'] = [{ place: 'airline', at: 'read', readAt: T.read }, { place: 'tracker', at: 'read', readAt: T.read }, { place: 'planner', at: 'read', readAt: T.read }];
+/** A look has ended, or runs, with what it found. */
+export const foundView = (rows: FoundRow[], more: Partial<Found> = {}, lists: Partial<AirlineLists> = { open: wideOpen, from: 'XEXB', fleet: null }, way: Way = 'vamsysVatsim'): BeforeView => ({ ...told(before(way), { now: T.read, found: { places: PLACES_READ, rows, starts: true, ...more } }), lists: airlineLists(lists) });
+const blind = (why: ListsAt): Partial<Found> => ({ places: [{ place: 'airline', at: 'notRead', why }] }), made = (to = 'XEXB') => ({ id: 'plan-1', from: 'XEXA', to, madeAt: T.made });
+/** Every case the core can find, with its presses as the core gives them. */
+export const foundViews = {
+  looking: () => foundView([], { since: '2026-06-10T10:00:40Z', until: '2026-06-10T10:02:10Z', places: [{ place: 'airline', at: 'reading' }, { place: 'tracker', at: 'read', readAt: T.read }, { place: 'planner', at: 'waiting' }] }, { at: 'reading', fleet: null }),
+  signsIn: () => foundView([], { since: '2026-06-10T10:00:40Z', places: [{ place: 'airline', at: 'reading', why: 'signedOut' }] }, { at: 'signedOut', fleet: null }),
+  proven: () => foundView([{ case: 'planProven', main: 'flyBooking', links: another, ...route, plan: made(), readAt: T.read }]),
+  asked: () => foundView([{ case: 'planAsked', main: 'itsPlan', links: ['notItsPlan', 'anotherFlight'], ...route, plan: made(), readAt: T.read }]),
+  noPlan: () => foundView([{ case: 'planMissing', main: 'flyBooking', links: another, ...route, readAt: T.read }]),
+  otherOne: () => foundView([{ case: 'planMissing', main: 'flyBooking', links: another, ...route, plan: made('XEXC'), readAt: T.read }]),
+  planUnread: () => foundView([{ case: 'planUnread', main: 'flyBooking', links: another, ...route, readAt: T.read }], { places: [], starts: false }),
+  stays: () => foundView([{ case: 'staysBooked', main: 'openBookings', links: ['flyBooking', 'lookAgain'], ...route, readAt: T.read }], { starts: false }),
+  routeUnread: () => foundView([{ case: 'routeUnread', main: 'openBookings', links: ['lookAgain', 'anotherFlight'], readAt: T.read }]),
+  flownBefore: () => foundView([{ case: 'flown', main: 'openBookings', links: another, ...route, readAt: T.read, flownAt: '2026-06-09T18:20:00Z' }]),
+  tracked: () => foundView([{ case: 'tracked', main: 'flyBooking', links: another, ...route, readAt: T.read }, { case: 'planProven', main: 'flyBooking', links: another, ...route, plan: made(), readAt: T.read }]),
+  trackedOther: () => foundView([{ case: 'tracked', main: 'lookAgain', links: another, readAt: T.read }], {}, {}),
+  endThere: () => foundView([{ case: 'endInTracker', main: 'lookAgain', links: [], readAt: T.read }], { starts: false }, {}),
+  out: () => foundView([{ case: 'signedOut', main: 'signIn', links: ['withoutAirline', 'lookAgain'] }], blind('signedOut'), { at: 'signedOut', fleet: null }),
+  unread: () => foundView([{ case: 'unread', main: 'lookAgain', links: ['goOn'] }], blind('noAnswer'), { at: 'noAnswer', fleet: null }),
+  unreadLimit: () => foundView([{ case: 'unread', main: 'lookAgain', links: ['goOn'], again: '2026-06-10T10:04:00Z' }], blind('limited'), { ...limited, fleet: null }),
+  unreadAsks: () => foundView([{ case: 'unread', main: 'lookAgain', links: ['signIn', 'goOn'] }], blind('robotCheck'), { at: 'robotCheck', fleet: null }),
+  unreadOff: () => foundView([{ case: 'unread', main: 'goOn', links: ['openBookings'] }], blind('notInUse'), { at: 'notInUse', off: 'Its plugin does not work.', fleet: null }),
+  unreadAlone: () => foundView([{ case: 'unread', main: 'lookAgain', links: [] }], { ...blind('noAnswer'), starts: false }, { at: 'noAnswer' }),
+  endOpen: () => foundView([{ case: 'endNotOver', main: 'answerEnd', links: ['endAsItIs'], ...route, flight: 'example-9' }], {}, {}),
+} satisfies Record<string, () => BeforeView>;
+
 /** The cases before Dispatch: the seven of the mock, and those that follow the nearest of them. */
 export const caseViews = {
   signedOut: () => signedOut(before('vamsysVatsim', flown)),
@@ -118,7 +147,6 @@ export const caseViews = {
   jumpTo: () => ({ ...away(), press: 'fly.jumpseat.other' }),
   jumping: () => jumpsTo('working'),
   jumpFailed: () => jumpsTo('notPressed'),
-  booked: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ open: wideOpen, from: 'XEXB', fleet: null }) }),
   connected: () => told(before('vamsysVatsim', flown), { stillConnected: 'XAMPLE1' }),
   byHand: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'unreadable', readAt: null, flights: [], fleet: null, from: null }) }),
   account: () => before('vamsysVatsim', null, {}, { airline: 'none' as never }),
@@ -129,8 +157,6 @@ export const caseViews = {
   jumpLimit: () => jumpsTo('noWindow', {}, limited),
   noFlights: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ flights: [], fleet: null }) }),
   jumpNoFlights: () => away({ flights: [] }),
-  bookedLimit: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ ...limited, open: wideOpen, from: 'XEXB', fleet: null }) }),
-  bookedSignedOut: () => ({ ...signedOut(before('vamsysVatsim')), lists: airlineLists({ at: 'signedOut', open: wideOpen, from: 'XEXB', fleet: null }) }),
   signedOutFlights: () => ({ ...signedOut(before('vamsysVatsim')), lists: airlineLists({ ...none, at: 'signedOut' }), open: 'fly.lists.aircraft' }),
   asksFlights: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ ...none, at: 'robotCheck' }), open: 'fly.lists.aircraft' }),
   limitFlights: () => ({ ...before('vamsysVatsim', flown), lists: airlineLists(limited), open: 'fly.lists.aircraft' }),
@@ -143,7 +169,7 @@ export const caseViews = {
 } satisfies Record<string, () => BeforeView>;
 
 export const beforeViews = {
-  ...caseViews,
+  ...caseViews, ...foundViews,
   jumpLongName: () => ({ ...jumpsTo('several'), called: LONGEST }),
   first: () => before('vamsysVatsim'),
   ready: () => before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }),

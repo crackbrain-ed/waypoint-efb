@@ -11,6 +11,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Greeting } from '../../ui/base/Greeting.tsx';
 import { Icon } from '../../ui/base/Icon.tsx';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
+import { hasPresses, StepNote, type StepPress } from '../../ui/base/StepNote.tsx';
 import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
 import { WorkingRing } from '../../ui/base/WorkingRing.tsx';
 import { Choice, type Option } from '../../ui/form/Choice.tsx';
@@ -29,7 +30,7 @@ import { Head } from '../Frame.tsx';
 import { LineLink } from '../outside.tsx';
 import { SkyOf } from '../PageSky.tsx';
 import type { PageProps } from '../registry.ts';
-import { drawSentence } from '../stageParts.tsx';
+import { drawSentence, sentenceProps } from '../stageParts.tsx';
 import { StartContext } from '../../startView.ts';
 import { eventLines } from './footEvents.tsx';
 import { underStop, wordsOf } from './steps.ts';
@@ -63,12 +64,14 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
   const from = useAirport(form.from), to = useAirport(form.to), { type, head, net, picture, between, heights, foot, activity, steps, flight } = aroundForm({ s: told, fly, form, apps: held.apps, ends: endsOf(told, from, to), town: (code) => names(code).town });
   const drawing = useAircraftDrawing(type), key = JSON.stringify(foot);
   const airports = useMemo(() => foot.map((a): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), [key]);
-  const { shown, phone } = useShown(airports, true), said = sentence && !form.greets && drawSentence(sentence, lost);
+  const own = (l: FormLink): StepPress => ({ press: l.press, label: l.text, icon: l.icon, disabled: lost || (!!held.asking && held.asking !== l.press), busy: held.asking === l.press, onPress: () => held.press(l) });
+  const question = form.case?.found, note = question && { filled: form.case!.press && own(form.case!.press), outs: { on: question.links.map(own) } };
+  const { shown, phone } = useShown(airports, true), said = sentence && !form.greets && (note ? <StepNote {...sentenceProps(sentence, lost)} {...note} rows={question!.rows} part="words" /> : drawSentence(sentence, lost));
   // The way to fly there all the same stands with the sentence that names it, beside the large field there is no room on a tablet.
   const alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch || form.case?.press ? 'link' : 'filled'} press={way.press} onPress={() => held.press(way)}>{way.text}</Button>;
   // Under two buttons the way round the reminder takes no more room than its line, so that the first screen holds all.
   const low = form.case?.id === 'unsent' && !!form.case?.press && !!dispatch, more = form.more.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={() => held.press(l)}>{l.text}</Button>);
-  const ask = form.case?.press && <Button icon={form.case.press.icon} press={form.case.press.press} disabled={form.case.press.disabled} onPress={() => held.press(form.case!.press!)}>{form.case.press.text}</Button>;
+  const ask = note ? hasPresses(note, phone) && <StepNote {...note} part="presses" /> : form.case?.press && <Button icon={form.case.press.icon} press={form.case.press.press} disabled={form.case.press.disabled} onPress={() => held.press(form.case!.press!)}>{form.case.press.text}</Button>;
   // On a phone the window of a jumpseat and reading again after it stand side by side: a row more would scroll.
   const pair = phone && form.case?.id === 'jumpseat' && !!ask && more.length === 1;
   const lead: ReactNode = form.first
@@ -88,7 +91,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
         stage={{
           before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{lead}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
-          actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
+          actions: ((dispatch || way) && !alone || form.more.length > 0 || ask) && <>
             {pair ? <div className="wl-app-shell__pair">{ask}{more}</div> : ask}
             {dispatch && <Button kind={dispatch.opens || dispatch.quiet ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={held.dispatch}>Dispatch</Button>}
             {!alone && on}

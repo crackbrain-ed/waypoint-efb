@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { jumpseatSays } from '../../jumpseat.ts';
 import type { AirlineLists, AirlineSwitchAt, JumpseatAt, ListsAt, Snapshot } from '../../state.ts';
-import { airlineLists, away, before, beforeViews, caseViews, events, jumpsTo, recent, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
+import { airlineLists, away, before, beforeViews, caseViews, events, foundViews, jumpsTo, recent, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore } from '../../testing/openBefore.ts';
 import { act, close, document, pageTools } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
@@ -76,7 +76,9 @@ test('the steps of the jumpseat move with the core: at work, read, there', async
 
 test('risk 1: with a booking open nothing starts a jumpseat, in no state of it and wherever the aircraft stands', async () => {
   for (const at of [null, ...JUMPS]) for (const listed of ['ready', 'reading', 'noAnswer'] as const) {
-    const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXD' }, view = at ? jumpsTo(at, {}, { open, at: listed }) : away({ open, at: listed }), b = await openBefore(view), name = `${at}, ${listed}`;
+    const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXD' }, view = at ? jumpsTo(at, {}, { open, at: listed }) : away({ open, at: listed });
+    view.snapshot.found = foundViews.planUnread().snapshot.found;
+    const b = await openBefore(view), name = `${at}, ${listed}`;
     const starts = b.page.all<HTMLButtonElement>('[data-press="fly.jumpseat.other"], [data-press="fly.pick.jumpseat"], [data-press="fly.jumpseat"]').filter((e) => !/did not go through/.test(e.textContent!));
     assert.deepEqual(starts.map((e) => e.textContent), [], name);
     assert.ok(!dispatch(b), `${name}: no booking beside it`);
@@ -143,44 +145,13 @@ test('risk 2: after an unclear answer wayPoint only looks, and nothing on the pa
   }
 });
 
-test('risk 2: a flight that is booked already is not dispatched, and each press is one request of today', async () => {
-  const own = " wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself.", b = await openBefore(caseViews.booked());
-  assert.deepEqual([words(b), labels(b)], [`This flight is booked in vAMSYS already.${own}`, ['Change it in vAMSYS', 'Read again']]);
-  await press(b, 'Change it in vAMSYS');
-  assert.deepEqual(posts(b), [['/api/airline/open', null]]);
-  b.end();
-  // Its route is not told: it is not guessed. No other airline is offered while it is open.
-  const lists = airlineLists({ open: { from: null, to: null, listName: '<img onerror=x>', listCode: null }, airline: { name: 'Example Air', from: 'select', choices: 2, list: [{ id: 'a1', name: 'Example Air', prefix: 'XEA', current: true }, { id: 'a2', name: 'Sample Wings', prefix: 'XWS', current: false }] } });
-  const u = await openBefore({ ...before('vamsysVatsim'), lists });
-  assert.equal(words(u), `A flight is booked in vAMSYS already.${own}`);
-  u.page.click(u.boxOf('fly.pick.way'));
+test('no other airline is offered while a booking is open, and the ways without one are', async () => {
+  const airline: AirlineLists['airline'] = { name: 'Example Air', from: 'select', choices: 2, list: [{ id: 'a1', name: 'Example Air', prefix: 'XEA', current: true }, { id: 'a2', name: 'Sample Wings', prefix: 'XWS', current: false }] }, b = await openBefore({ ...foundViews.routeUnread(), lists: airlineLists({ open: { from: null, to: null, listName: '<img onerror=x>', listCode: null }, airline }) });
+  b.page.click(b.boxOf('fly.pick.way'));
   await tick();
-  assert.ok(!u.options().some((o) => /Sample Wings/.test(o.textContent!)));
-  assert.ok(u.options().some((o) => /My own route/.test(o.textContent!)), 'the way it names is there');
-  u.end();
-  // Where wayPoint makes no plan that way is not there, and it is not named.
-  const n = await openBefore(switchedOff(caseViews.booked(), ['simbrief']));
-  assert.equal(words(n), "This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. Start Pegasus yourself.");
-  n.end();
-  // A planner that is not set up is asked for first, and the way over it waits.
-  const unset = caseViews.booked();
-  unset.snapshot.setup.simbrief = 'none' as never;
-  const w = await openBefore(unset);
-  assert.equal(words(w), 'SimBrief is not set up yet.');
-  assert.doesNotMatch(w.page.text(), /with the same airports/);
-  w.end();
-  // The tracker is the one of this way of flying, by its own name, and none is named where it has none.
-  for (const [other, says] of [['Example Tracker', ' Start Example Tracker yourself.'], [null, '']] as const) {
-    const c = wholeCatalogue(), way = c.page!.scenarios.find((x) => x.id === 'vamsysVatsim')!, was = c.page!.about.find((a) => a.role === 'tracker')!;
-    way.tools = way.tools.filter((id) => id !== was.id);
-    if (other) { c.plugins.push({ ...c.plugins.find((p) => p.id === was.id)!, id: 'exampleTracker', name: other }); c.page!.about.push({ ...was, id: 'exampleTracker', name: other, called: other }); way.tools.push('exampleTracker'); }
-    const view = caseViews.booked();
-    pageTools.learn(c);
-    const t = await openBefore(view);
-    assert.equal(words(t), `This flight is booked in vAMSYS already. wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports.${says}`);
-    t.end();
-    pageTools.learn(wholeCatalogue());
-  }
+  assert.ok(!b.options().some((o) => /Sample Wings/.test(o.textContent!)));
+  assert.ok(b.options().some((o) => /My own route/.test(o.textContent!)));
+  b.end();
 });
 
 test('each other press sends what today sends: a sign-in, the window, the report, the plan and the site', async () => {
@@ -253,8 +224,8 @@ test('a jumpseat that waits for the pilot and a list that asks the same say it o
 test('nothing hides behind a case that holds: a booking behind a sign-in or a question, the last flight behind an unknown way', async () => {
   const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' };
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
-    const b = await openBefore({ ...before('vamsysVatsim'), lists: airlineLists({ at, open }) });
-    assert.match(text(b, '.wl-page-before__under'), /XEXA to XEXB is booked in vAMSYS already\..*Change it in vAMSYS/, at);
+    const b = await openBefore({ ...foundViews.planUnread(), lists: airlineLists({ at, open }) });
+    assert.deepEqual([b.said().includes('You have a booking, XEXA to XEXB.'), labels(b)], [true, ['Fly this booking']], at);
     assert.ok(!dispatch(b), at);
     b.end();
   }
@@ -346,7 +317,7 @@ test('a button that is named is in the view, in every case with an unsent report
   const b = await openBefore(v);
   assert.deepEqual(kinds(b), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]);
   await press(b, 'Dispatch');
-  assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: '', to: '' }]);
+  assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: '', to: '', asks: true }]);
   b.end();
 });
 
@@ -380,7 +351,7 @@ test('the pilot books alone: Dispatch sends what the page of today sends, with n
   for (const view of [caseViews.byHand(), before('vamsysOffline', null, {}, { bookForMe: false })]) {
     const b = await openBefore(view);
     await press(b, 'Dispatch');
-    assert.deepEqual(b.starts(), [{ scenario: view.snapshot.setup.featured, from: '', to: '' }]);
+    assert.deepEqual(b.starts(), [{ scenario: view.snapshot.setup.featured, from: '', to: '', asks: true }]);
     b.end();
   }
 });

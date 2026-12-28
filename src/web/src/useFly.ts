@@ -199,7 +199,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const signedOut = sites.find((s): s is SessionSite => !!s && snapshot.sessions?.[s] === 'signedOut') ?? null;
   const bar = barFor({
     scenario, from, to, registration, callsign, books: airline && listed, plans: !out.includes(SITE.planner) && (airline ? listed : !!setup.makePlan), apps: null,
-    missing: openBooking ? 'You have an open booking in vAMSYS, so wayPoint books no other flight.' : otherFlight ? "SimBrief's latest plan is for another flight. Choose on its card." : same ?? (missingSlot ? `One thing missing: ${missingWords[missingSlot]}` : waitingFrom), setup: needs, signedOut,
+    missing: otherFlight ? "SimBrief's latest plan is for another flight. Choose on its card." : same ?? (missingSlot ? `One thing missing: ${missingWords[missingSlot]}` : waitingFrom), setup: needs, signedOut,
   });
 
   const [busy, setBusy] = useState(false);
@@ -209,7 +209,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const disabled = !bar.ready || busy || lost;
 
   const post = (read: ProfilesView | null): StartRequest => {
-    const base = { scenario, from, to };
+    const base = { scenario, from, to, ...(airline && { asks: true }) };
     if (!planned) return base;
     if (airline && !listed) return base;
     if (airline) {

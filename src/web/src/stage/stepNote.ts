@@ -163,14 +163,13 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
   const go = (id: string, label: string, icon: string, args: object = {}): NotePress => ({ press: id, label: fill(label, st), icon, args: { flight, ...args }, disabled: lost });
   const skip = (label: string) => (ask ? go('dis.skip', label, 'skipped', { ask }) : null), done = (label: string) => (ask ? go('dis.done', label, 'check', { ask }) : null);
   switch (out) {
-    case 'lookAgain': return step === 'book' ? go('dis.retry', 'Look again', 'refresh') : step === 'file' ? go('dis.filingRead', 'Look again', 'refresh') : null;
+    case 'lookAgain': return step === 'look' ? go('found.look', 'Look again', 'refresh') : step === 'book' ? go('dis.retry', 'Look again', 'refresh') : step === 'file' ? go('dis.filingRead', 'Look again', 'refresh') : null;
     // With the network's plugin on only its data closes the filing and the connection.
     case 'didItMyself': return step === 'book' ? go('dis.read', "I've booked it", 'check') : step === 'plan' ? go('dis.read', "I've generated it", 'check') : tracker ? done('Done') : null;
     case 'notThere': return step === 'book' ? go('dis.notBooked', 'No booking there', 'eye-off', { press }) : null;
     // An app has an ask of its own only once its start is over.
     case 'notThisTime': return step === 'program' && st.state !== 'needsYou' ? null : skip(step === 'book' ? 'Skip booking' : step === 'plan' ? 'Skip the plan' : step === 'program' ? 'Go on without {it}' : 'Not this time');
-    // Before a flight there is none to open the page for.
-    case 'signIn': return step === 'look' ? null : go(step === 'file' ? 'dis.filingOpen' : 'dis.open', 'Sign in to {place}', 'external');
+    case 'signIn': return step === 'look' ? go('found.signIn', 'Sign in', 'external') : go(step === 'file' ? 'dis.filingOpen' : 'dis.open', 'Sign in to {place}', 'external');
     case 'makeAgain': return go('dis.open', 'Open {place}', 'external');
     case 'readAgain': return go('dis.read', 'Read plan again', 'refresh');
     case 'fileMyself': return go('dis.filingOpen', 'File it myself', 'external', { site: true });
@@ -189,8 +188,9 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
     case 'itsSent': return done("It's sent");
     case 'noReport': return tracker ? skip('Not this time') : null;
     case 'leaveIt': return step === 'disconnect' ? skip('Not this time') : st.state === 'needsYou' || round === undefined ? null : go('close.keep', 'Keep them open', 'x', { round });
+    case 'goOn': return step === 'look' ? go('found.goOn', 'Go on', 'arrow-right') : null;
     // The steps that take these come with their own screens.
-    case 'connected': case 'startAppsNow': case 'keepWaiting': case 'crashed': case 'sendAsItIs': case 'later': case 'doIt': case 'goOn': return null;
+    case 'connected': case 'startAppsNow': case 'keepWaiting': case 'crashed': case 'sendAsItIs': case 'later': case 'doIt': return null;
   }
 }
 /** The presses of a step: the first is filled where it is the pilot's turn, and the others are links in their order. */

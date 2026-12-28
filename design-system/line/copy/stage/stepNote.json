@@ -1,4 +1,10 @@
 [
+  "wayPoint looks for a booking of yours.",
+  "wayPoint looks for your booking",
+  "The look is skipped.",
+  "wayPoint books nothing before it has looked.",
+  "wayPoint found something and asks you first.",
+  { "says": "Look at your bookings in {airline}.", "reads": "Look at your bookings in vAMSYS." },
   "Your turn",
   "Waits.",
   "Tries again.",

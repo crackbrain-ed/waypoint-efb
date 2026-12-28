@@ -44,7 +44,7 @@ test('every row of the table is drawn: a kind, two lines without a gap, one fill
 /** The outs of the core that have no press there, by their own word, with the steps or the states they are missing in. Whoever builds a press takes it out here. */
 const NO_PRESS: Record<string, string[]> = {
   startAppsNow: ['simReady'], keepWaiting: ['simReady', 'recording'], crashed: ['recording'], connected: ['connect'], sendAsItIs: ['endQuestion'], noReport: ['endQuestion'], later: ['endQuestion'], doIt: ['disconnect', 'closePrograms'],
-  goOn: ['look'], signIn: ['look'], lookAgain: ['look', 'trackerRefresh', 'trackerStart', 'trackerComplete', 'report'], notThere: ['file', 'trackerRefresh', 'trackerStart'],
+  lookAgain: ['trackerRefresh', 'trackerStart', 'trackerComplete', 'report'], notThere: ['file', 'trackerRefresh', 'trackerStart'],
   // Only the network's own data says that it is filed.
   didItMyself: ['file'],
   startWithout: ['appsHeld.booking', 'appsHeld.plan', 'appsHeld.filing'], notThisTime: ['appsHeld', 'program.waiting', 'program.withSim', 'program.waitsForSim'],

@@ -14,5 +14,6 @@ export const found = {
   'found.back': { on: "wayPoint's page in front again after \"Open bookings\"", does: 'look once more, once for each opening', who: 'all', snapshot: true, send: () => foundCalls.back() },
   'found.goOn': { on: 'Link "Go on", where the bookings could not be read', does: 'start the flight; nothing is booked before a look shows that no booking is open', who: 'all', opens: 'yes', snapshot: true, works: 'act.book', send: () => foundCalls.goOn() },
   'found.signIn': { on: 'Button "Sign in"', does: "show the airline's window; the look goes on after it", who: 'all', opens: 'yes', snapshot: true, send: () => foundCalls.signIn() },
+  'found.answer': { on: 'Button "Answer it"', does: 'open the page of the last flight, which asks about its report', who: 'all' },
   'found.leave': { on: 'Link "Fly without the airline"', does: 'end the look, for another way to fly', who: 'all', snapshot: true, send: () => foundCalls.leave() },
 } as const satisfies Record<string, PressRow>;

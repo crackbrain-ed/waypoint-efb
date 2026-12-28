@@ -121,7 +121,7 @@
   "plg.need",
   "pre.call",
   "pre.case.blocked",
-  "pre.case.booked",
+  "pre.case.found",
   "pre.case.jump",
   "pre.case.otherplan",
   "pre.case.signedOut",
@@ -256,6 +256,15 @@
   "fly.sessions",
   "fly.signIn",
   "fly.swap",
+  "found.answer",
+  "found.back",
+  "found.fly",
+  "found.goOn",
+  "found.leave",
+  "found.look",
+  "found.notItsPlan",
+  "found.other",
+  "found.signIn",
   "head.time",
   "hist.question.change",
   "hist.question.leave",
@@ -326,8 +335,8 @@
   ]
  },
  "scenes": {
-  "pc": 443,
-  "device": 464,
+  "pc": 478,
+  "device": 499,
   "book": 0
  }
 }

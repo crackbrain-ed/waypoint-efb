@@ -5,13 +5,13 @@ import { airportNames, distanceNm, lookUpAirport } from '../../airports.ts';
 import type { EventFilter } from '../../events.ts';
 import { FormFlowContext } from '../../flowView.ts';
 import { PlacesContext } from '../../places.ts';
-import { checks, cleaned, flightOf, flightsTo, formOf, presetTime, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
+import { checks, cleaned, flightOf, flightsTo, formOf, presetTime, wayOff, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
 import { jumpseatRow, type JumpseatPick } from '../../stage/beforeCases.ts';
 import { fromSetup } from '../../stage/formLine.ts';
 import { recentOf } from '../../stage/recent.ts';
 import { activities } from '../../wire/activities.ts';
 import { BookContext } from '../../book.ts';
-import { SITE } from '../../oldNames.ts';
+import { ASK, SITE } from '../../oldNames.ts';
 import { neverByItself } from '../../startFields.ts';
 import { answered, done, noStart, StartContext } from '../../startView.ts';
 import type { SetupView } from '../../state.ts';
@@ -82,6 +82,20 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   const looking = useSyncExternalStore(actions.subscribe, () => actions.running().some((r) => r.id === 'fly.sessions'));
   const form: Form = formOf({ s: told, fly, lost, name, asked, typed: typed.text, unknown, place: names, far, jumpseat, act: activities['act.jumpseat'] });
 
+  // One press of the question at a time: a second beside it would be about what was found before.
+  const its = form.case?.found, asking = useSyncExternalStore(actions.subscribe, () => actions.running().find((r) => r.id === 'fly.airline.open' || (r.id.startsWith('found.') && r.id !== 'found.back'))?.id ?? null);
+  const opens = !lost && !!its && [form.case!.press, ...its.links].some((l) => l?.press === 'fly.airline.open');
+  // The pilot comes back from the airline's site. The core looks once for each opening, and not where none was opened.
+  useEffect(() => {
+    if (!opens) return undefined;
+    const back = () => { if (document.visibilityState !== 'hidden') void press('found.back'); };
+    window.addEventListener('focus', back);
+    document.addEventListener('visibilitychange', back);
+    return () => { window.removeEventListener('focus', back); document.removeEventListener('visibilitychange', back); };
+  }, [opens, press]);
+  /** Another way to fly was chosen: a Dispatch that waits for the look goes with it, so that it can't start beside. */
+  const leave = () => { if (told.found?.places.length) fly.tell(done(press('found.leave'))); };
+
   useEffect(() => {
     if (!flownOn?.current) return;
     flownOn.current = false;
@@ -134,6 +148,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   const way = (id: string) => {
     setKept(EMPTY);
     const other = id.startsWith('airline-') ? fly.identity?.list?.find((a) => a.id === id.slice('airline-'.length)) : null;
+    if (other || id !== fly.kind) leave();
     if (other) {
       if (!fly.airline) fly.pickScenario(scenarioFor('airline', fly.netOf('airline')));
       return fly.lists.switchAirline(other.id, other.name);
@@ -187,7 +202,11 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.signIn': ({ airline }) => fly.sign(airline ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
     'fly.checkPlan': fly.checkPlan, 'fly.plan.use': ({ use }) => fly.usePlan(!!use), 'fly.swap': fly.swap,
     'plg.toPlugins': ({ plugin }) => go('settings', { plugin, ...(form.case?.id !== 'account' && { switched: true }) }),
-    'fly.airline.open': fly.openAirline, 'fly.recent.all': () => go('logbook'),
+    'fly.airline.open': fly.openAirline, 'found.answer': () => go(null), 'dis.skip': ({ flight }) => { if (flight) fly.tell(done(press('dis.skip', { flight, ask: ASK.complete }))); },
+    'found.fly': ({ plan }) => fly.tell(done(press('found.fly', { scenario: scenarioFor('airline', fly.netOf('airline')), plan }))), 'found.notItsPlan': ({ plan }) => { if (plan) fly.tell(done(press('found.notItsPlan', { plan }))); },
+    'found.other': () => fly.tell(done(press('found.other'))), 'found.look': () => fly.tell(done(press('found.look'))), 'found.goOn': () => fly.tell(done(press('found.goOn'))), 'found.signIn': () => fly.tell(done(press('found.signIn'))),
+    'found.leave': () => { leave(); const kind = fly.accounts.planner && !wayOff(told, 'planned') ? 'planned' : 'free'; fly.pickScenario(scenarioFor(kind, fly.netOf(kind))); },
+    'fly.recent.all': () => go('logbook'),
     'fly.jumpseat': ({ icao, notThrough }) => { if (icao) fly.lists.jumpseat(icao, !!notThrough); }, 'fly.jumpseat.other': () => setJumpseat(jumpseat.opened ? SHUT : { opened: true, to: '' }),
     'fly.openTracker': ({ flight }) => { if (flight) fly.tell(done(press('fly.openTracker', { flight }))); },
     'fly.reportSent': ({ flight }) => { if (flight) fly.tell(done(press('fly.reportSent', { flight }))); },
@@ -198,9 +217,9 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   return {
     /** Over the flights: pressed again it is off. */
     first: (id: string) => (id === 'airport' ? fly.setEventAirport(null) : fly.setEventFilter(fly.eventFilter === id ? null : id as EventFilter)),
-    form, fly, checks, apps, looking, names, recent: recentOf(told, (code) => names(code).town), open: (id: string) => book?.open(id), pick, take, where, airports, again,
+    form, fly, checks, apps, looking, names, asking, recent: recentOf(told, (code) => names(code).town), open: (id: string) => book?.open(id), pick, take, where, airports, again,
     typed: (text: string) => setKept({ text, at: 'short', kind: fly.kind }), network: (id: string) => fly.pickScenario(scenarioFor(fly.kind, id === 'online')), // While a Dispatch runs nothing else of this page is sent. The Logbook only opens.
-    press: ({ press: id, args = {} }: FormLink) => { if (!fly.busy || id === 'fly.recent.all') presses[id]?.(args); },
+    press: ({ press: id, args = {} }: FormLink) => { if ((!fly.busy && !(its && (lost || asking))) || id === 'fly.recent.all') presses[id]?.(args); },
     /** Quiet, it opens the box that is missing. Else it sends the form as it is shown, once. */
     dispatch: () => { if (form.dispatch?.opens) document.querySelector<HTMLElement>(NEED)?.click(); else if (form.dispatch && !form.dispatch.disabled) void send(); },
   };

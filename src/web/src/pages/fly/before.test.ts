@@ -27,7 +27,7 @@ const net = (b: Open) => b.page.all('[data-v="pre.net"] [aria-checked="true"], [
 const twin = { from: 'XEXA', to: 'XEXB', registration: 'XX-AAA' }, planned = { ...twin, aircraftType: 'XTWN', departureTime: '10:30', callsign: 'XAMPLE1' };
 const booking = { ...twin, row: { callsign: 'XAMPLE1', departs: '10:03' }, departureAt: '2026-06-10T10:03:00.000Z' };
 const posted: Record<string, object> = {
-  vamsysVatsim: { scenario: 'vamsysVatsim', ...booking }, vamsysOffline: { scenario: 'vamsysOffline', ...booking },
+  vamsysVatsim: { scenario: 'vamsysVatsim', ...booking, asks: true }, vamsysOffline: { scenario: 'vamsysOffline', ...booking, asks: true },
   simbriefVatsim: { scenario: 'simbriefVatsim', ...planned, keepProfile: true }, simbriefOffline: { scenario: 'simbriefOffline', ...planned, keepProfile: true },
   justFly: { scenario: 'justFly', from: 'XEXA', to: 'XEXB' },
   'a plan already made': { scenario: 'simbriefVatsim', ...planned, departureTime: '10:15', planId: 'p1' },
