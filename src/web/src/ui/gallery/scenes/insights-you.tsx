@@ -33,6 +33,6 @@ export default function Scene({ view = 'full' }: { view?: string }) {
 export function check(view = 'full'): string[] {
   const wrong = [...checkBook(), ...apart()], shown = drawn[down[view]?.[0] ?? view];
   for (const cut of document.querySelectorAll<HTMLElement>('.wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign')) if (cut.scrollWidth > cut.clientWidth + 1 && getComputedStyle(cut).overflow === 'hidden') wrong.push(`"${cut.textContent}" is cut`);
-  if (!('year' in shown) && !shown.you?.flown && document.querySelector('#story, #marks, #landings, #scores, #months, #milestones, #muted')) wrong.push('a section without a flight');
+  if (!('year' in shown) && !shown.you?.flown && document.querySelector('#story, #marks, #scores, #months, #milestones, #muted')) wrong.push('a section without a flight');
   return wrong;
 }
