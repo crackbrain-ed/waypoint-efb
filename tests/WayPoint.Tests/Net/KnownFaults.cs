@@ -10,9 +10,10 @@ namespace WayPoint.Tests.Net;
 /// <param name="Mend">What takes it away.</param>
 /// <param name="Since">The day it was found, "2026-12-28".</param>
 /// <param name="Says">What goes wrong for the pilot.</param>
-internal sealed record KnownFault(string Run, string Rule, string At, string Sentence, string Mend, string Since, string Says)
+/// <param name="Runs">How many times each run shows it.</param>
+internal sealed record KnownFault(string Rule, string At, string Sentence, string Mend, string Since, string Says, IReadOnlyDictionary<string, int> Runs)
 {
-    public override string ToString() => $"{Run}, {Rule}, {At}: {Says}. {Mend}";
+    public override string ToString() => $"{Rule}, {At}: {Says}. {Mend}";
 }
 
 /// <param name="Known">The faults that showed as they are listed.</param>
@@ -24,10 +25,10 @@ internal sealed record Verdict(IReadOnlyList<KnownFault> Known, IReadOnlyList<st
 /// <param name="Says">What an entry without it lacks.</param>
 internal sealed record Guard(IReadOnlyList<string> Runs, string Mend, string Says)
 {
-    public bool Holds(KnownFault f) => !Runs.Any(r => r == "*" || f.Run == r || f.Run.StartsWith(r + "-", StringComparison.Ordinal)) || Regex.IsMatch(f.Mend, Mend);
+    public bool Holds(KnownFault f) => !Runs.Any(r => r == "*" || f.Runs.Keys.Any(run => run == r || run.StartsWith(r + "-", StringComparison.Ordinal))) || Regex.IsMatch(f.Mend, Mend);
 }
 
-/// <summary>A break a run is expected to show, from a folder the run is given. An entry stands for one break of one run, and must go once that is gone.</summary>
+/// <summary>A break a run is expected to show, from a folder the run is given. An entry stands for one fault, and names each run that shows it and how often: no more and no fewer.</summary>
 internal static partial class KnownFaults
 {
     public const string Variable = "WAYPOINT_NET_EXTRA", File = "known-faults.json", GuardFile = "guard.json";
@@ -46,7 +47,8 @@ internal static partial class KnownFaults
     {
         var (all, guards) = (List<KnownFault>(text, File), List<Guard>(guard, GuardFile));
         if (guards.Count == 0 || guards.Any(g => g.Runs.Count == 0 || g.Mend.Length == 0)) throw new InvalidDataException($"{GuardFile}: it guards nothing");
-        var wrong = all.SelectMany(f => Wrong(f, runs).Concat(guards.Where(g => !g.Holds(f)).Select(g => $"not one that {g.Says}")).Select(w => $"{f.Run} {f.Rule}: {w}")).ToList();
+        var wrong = all.SelectMany(f => Wrong(f, runs).Concat(guards.Where(g => !g.Holds(f)).Select(g => $"not one that {g.Says}")).Select(w => $"{f.Rule}, {f.At}: {w}"))
+            .Concat(all.GroupBy(f => (f.Rule, f.At, f.Sentence, f.Mend, f.Says)).Where(g => g.Count() > 1).Select(g => $"{g.First()} stands there twice")).ToList();
         return wrong.Count == 0 ? all : throw new InvalidDataException($"{File}:\n{string.Join("\n", wrong)}");
     }
 
@@ -58,7 +60,12 @@ internal static partial class KnownFaults
 
     private static IEnumerable<string> Wrong(KnownFault f, IReadOnlyCollection<string> runs)
     {
-        if (!runs.Contains(f.Run)) yield return "there is no such run";
+        if (f.Runs.Count == 0) yield return "names no run";
+        foreach (var (run, times) in f.Runs)
+        {
+            if (!runs.Contains(run)) yield return $"there is no such run as {run}";
+            if (times < 1) yield return $"{run} shows it {times} times";
+        }
         if (!Part().IsMatch(f.Rule)) yield return "names no part of a rule";
         if (string.IsNullOrWhiteSpace(f.At) || string.IsNullOrWhiteSpace(f.Sentence) || string.IsNullOrWhiteSpace(f.Says)) yield return "does not say where, or what goes wrong";
         if (string.IsNullOrWhiteSpace(f.Mend)) yield return "names no mend";
@@ -67,15 +74,19 @@ internal static partial class KnownFaults
 
     public static Verdict Judge(string run, IEnumerable<Break> breaks, IReadOnlyList<KnownFault> all)
     {
-        var (left, known, wrong) = (all.Where(f => f.Run == run).ToList(), new List<KnownFault>(), new List<string>());
+        // The one that says the most is taken first.
+        var named = all.Where(f => f.Runs.ContainsKey(run)).OrderByDescending(f => f.Sentence.Length).ToList();
+        var left = named.ToDictionary(f => f, f => f.Runs[run], ReferenceEqualityComparer.Instance);
+        var (known, wrong) = (new List<KnownFault>(), new List<string>());
         foreach (var b in breaks)
-            if (left.FirstOrDefault(f => (f.Rule, f.At) == (b.Rule, b.At) && b.Says.Contains(f.Sentence, StringComparison.Ordinal)) is { } fault)
+            if (named.FirstOrDefault(f => left[f] > 0 && (f.Rule, f.At) == (b.Rule, b.At) && b.Says.Contains(f.Sentence, StringComparison.Ordinal)) is { } fault)
             {
-                left.Remove(fault);
+                left[fault]--;
                 known.Add(fault);
             }
             else wrong.Add(b.ToString());
-        wrong.AddRange(left.Select(f => $"run {run} is green: take its entry out ({f.Rule}, {f.At})"));
+        wrong.AddRange(named.Where(f => left[f] == f.Runs[run]).Select(f => $"run {run} no longer shows it: take it out of the entry ({f.Rule}, {f.At})"));
+        wrong.AddRange(named.Where(f => left[f] > 0 && left[f] < f.Runs[run]).Select(f => $"run {run} shows it {f.Runs[run] - left[f]} times, and the entry says {f.Runs[run]} ({f.Rule}, {f.At})"));
         return new(known, wrong);
     }
 

@@ -42,6 +42,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -123,15 +136,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Montevideo, likely",
@@ -1245,6 +1250,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -1326,15 +1344,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Montevideo, likely",
@@ -2448,6 +2458,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -2529,15 +2552,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Montevideo, likely",
@@ -3646,6 +3661,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -3727,15 +3755,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Montevideo, likely",
@@ -4839,6 +4859,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -4920,15 +4953,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Montevideo, likely",
@@ -6028,6 +6053,19 @@
    "words": "Thunderstorms near XAAAD in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -6109,15 +6147,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Montevideo, likely",
@@ -7222,6 +7252,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -7303,15 +7346,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Montevideo, likely",

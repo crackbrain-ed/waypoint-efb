@@ -44,6 +44,13 @@
    "share": 0.08333333333333333,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "std.off",
    "label": "Off blocks in",
@@ -586,7 +593,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -1076,6 +1083,13 @@
    "icon": "stage-taxi-out",
    "words": "Taxi to runway 16.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "std.rwy",
@@ -2102,6 +2116,13 @@
    "icon": "stage-climb",
    "words": "Top of climb in 4 min.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.level",
@@ -3295,6 +3316,13 @@
    "icon": "stage-descent",
    "words": "1,700 ft above the planned descent.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.run",
@@ -4503,6 +4531,13 @@
    "words": "Approach to runway 34.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.run",
    "label": "Runway 34 in",
@@ -5640,6 +5675,13 @@
    "words": "Taxi to the stand.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "txi.onb",
    "label": "On blocks in",
@@ -6612,6 +6654,13 @@
    "icon": "turbulence",
    "words": "Severe turbulence warned here near XAAAE.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.run",
@@ -7827,6 +7876,13 @@
    "words": "Set standard. You are above the transition level.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.level",
    "label": "Level",
@@ -9033,6 +9089,19 @@
    "words": "Set standard. You are above the transition level.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -9117,15 +9186,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -10285,6 +10346,13 @@
    "icon": "go-around",
    "words": "Going around.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.level",

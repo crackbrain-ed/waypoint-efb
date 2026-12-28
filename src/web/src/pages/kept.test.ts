@@ -409,8 +409,11 @@ test("risk R12: locking lets go of the address of the pilot's own picture", asyn
 const press = async (b: Element, detail: number) => { act(() => { b.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail })); }); await tick(); };
 const f6 = () => act(() => { document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true })); });
 const passed = (ms = 420) => act(() => new Promise<void>((ok) => setTimeout(ok, ms)));
-/** The buttons that answer what is asked. */
-const answers = (page: Page) => page.all<HTMLButtonElement>('.wl-app-shell__stage :is(.wl-app-shell__side, .wl-app-shell__presses) button').filter((b) => !/^(more|atc)\./.test(b.dataset.press!));
+/** The buttons that answer what is asked, the main one of the first question before the links. */
+const answers = (page: Page) => {
+  const all = page.all<HTMLButtonElement>('.wl-app-shell__stage :is(.wl-app-shell__side, .wl-app-shell__ask, .wl-step-note__outs) button').filter((b) => !/^(more|atc)\./.test(b.dataset.press!)), its = all[0]?.closest('.wl-app-shell__ask'), main = all.find((b) => (!its || its.contains(b)) && !b.matches('.wl-button--link'));
+  return main ? [main, ...all.filter((b) => b !== main)] : all;
+};
 const asking = () => load('vatsim-differs'), calm = (): Snapshot => load('vatsim-cruise');
 
 test('risk R2: a question that has just come takes no press from a pointer, on the PC and on a phone, and one from the keyboard at once', async () => {
@@ -465,6 +468,17 @@ test('R7: F6 goes to the question and back, and it never takes the focus by itse
   assert.ok(document.activeElement === answers(page).find((b) => !b.disabled), document.activeElement?.outerHTML.slice(0, 160));
   f6();
   assert.ok(document.activeElement === rail, document.activeElement?.outerHTML.slice(0, 160));
+  end();
+});
+
+test('R7: a question with links alone is reached by F6 too', async () => {
+  const { page, end } = await openLine(load('vatsim-connect')), rail = page.all<HTMLElement>('.wl-nav-rail__place')[1];
+  assert.equal(page.all('.wl-app-shell__stage .wl-button--filled').length, 0);
+  rail.focus();
+  f6();
+  assert.equal((document.activeElement as HTMLElement).dataset.press, 'dis.values', 'the first of them');
+  f6();
+  assert.ok(document.activeElement === rail);
   end();
 });
 

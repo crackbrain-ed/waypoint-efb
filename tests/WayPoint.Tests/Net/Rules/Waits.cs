@@ -11,7 +11,8 @@ namespace WayPoint.Tests.Net;
 /// <param name="First">The state names it as the one to answer now.</param>
 /// <param name="Says">It has words of its own.</param>
 /// <param name="Beside">There is a way on beside its main step.</param>
-internal sealed record Asked(string At, bool First, bool Says, bool Beside);
+/// <param name="Begins">wayPoint does it by itself in a moment, so it is counted nowhere yet.</param>
+internal sealed record Asked(string At, bool First, bool Says, bool Beside, bool Begins = false);
 
 /// <param name="On">What it waits on, as the state says it; null where the state says nothing.</param>
 /// <param name="Until">The state says until when.</param>
@@ -39,7 +40,7 @@ internal static class Waits
     private const string BookingAsks = "yours bookingOpen alreadyBooked elsewhere noFlight severalFlights listUnread noAircraft severalAircraft noTimeZone dayUnclear differs missing notReady refused noButton "
         + "pageChanged noAnswer notRecorded notPressed otherAirline moved cantTell closed noRuntime noPlanYet";
     private const string MakingAsks = "differs missing noButton pageChanged noRuntime noAnswer closed notRecorded notFound changed inBrowser";
-    private const string FilingAsks = "otherFiling checksDiffer noText textDiffers unread differs missing pageError noButton buttonOff pageChanged noAnswer noLongerFits moved notRecorded closed noRuntime cantTell";
+    private const string FilingAsks = "otherFiling checksDiffer noText textDiffers differs missing pageError noButton buttonOff pageChanged noAnswer noLongerFits moved notRecorded closed noRuntime cantTell";
 
     public static IReadOnlyDictionary<string, string> Booking { get; } = Known(BookingAsks, new()
     {
@@ -52,7 +53,7 @@ internal static class Waits
     });
     public static IReadOnlyDictionary<string, string> Filing { get; } = Known(FilingAsks, new()
     {
-        ["checking"] = "filing, the feed", ["working"] = "filing, a page to open", ["pressed"] = "filing, the proof", ["signedOut"] = Files, ["robotCheck"] = Files,
+        ["checking"] = "filing, the feed", ["unread"] = "filing, the feed", ["working"] = "filing, a page to open", ["pressed"] = "filing, the proof", ["signedOut"] = Files, ["robotCheck"] = Files,
         ["stillConnected"] = "filing, the flight before to go off", ["limited"] = "filing, wayPoint's own limit",
     });
     public static IReadOnlyDictionary<string, string> Client { get; } = Known("stopped alreadyConnected failed noAnswer noEvent noFeed notRecorded", new()
@@ -85,7 +86,7 @@ internal static class Waits
         // Going on with it and ending it are one beside the other.
         if (flight is { Status: FlightStatus.Interrupted, Interruption: null or { ResumeWaiting: false } }) all.Add(new("interruption", true, true, true));
         foreach (var ask in Open(flight).Where(a => Of(s, flight, a) is null))
-            all.Add(new($"ask {ask.Id}", ask.State == "current", !string.IsNullOrWhiteSpace(ask.Title), Skips.Contains(ask.Id)));
+            all.Add(new($"ask {ask.Id}", ask.State == "current", !string.IsNullOrWhiteSpace(ask.Title), Skips.Contains(ask.Id), Begins(s, ask)));
         // The page asks for the sim itself, by these same fields.
         if (AsksForSim(s, flight)) all.Add(new("ask sim", false, true, true));
         if (flight.Away is { } away && Away.TryGetValue(Word(away.Step), out var waits) && waits.Length == 0) all.Add(new("away", false, true, true));
@@ -139,7 +140,10 @@ internal static class Waits
         if (word is null) return ask.Window is null or "stopped" ? null : new(at, ask.Id == "connect" && ask.Line.StartsWith(waits, StringComparison.Ordinal) && ask.Line.Skip(waits.Length).Take(1).Any(char.IsLetter) ? ask.Line : null, false);
         var known = Words(flight, ask);
         var limit = known?.GetValueOrDefault(word);
-        if (limit == Asks) return null;
+        // The word alone does not tell a try that comes again from the last one.
+        if (limit == Asks || Step(s, ask)?.State == StepAt.NeedsYou) return null;
+        // With no end it is the pilot who goes on.
+        if (word == "limited" && ask.Until is null) return null;
         // It says in its line alone that the pilot is needed.
         if (known == Tracker && word == "waiting" && ask.Line.StartsWith("wayPoint needs you: ", StringComparison.Ordinal)) return null;
         if (known == Tracker && word == "pressed") limit = ask.Id == AskIds.Shown(AskId.TrackerRefresh) ? "tracker, its flight" : ask.Id == AskIds.Shown(AskId.TrackerComplete) ? "tracker, the sent report" : limit;
@@ -151,6 +155,22 @@ internal static class Waits
             Pilot = limit is Books or Makes or Files, First = ask.State == "current", Counts = counts?.Round, End = ask.Until,
         };
     }
+
+    // By the names the state gives them, and by its own times: the program's count has a list of its own.
+    private static readonly Dictionary<string, StepId[]> Steps = new()
+    {
+        [AskIds.Shown(AskId.MakePlan)] = [StepId.Book, StepId.Plan], [AskIds.Shown(AskId.SubmitFiling)] = [StepId.File], [AskIds.Shown(AskId.Connect)] = [StepId.Connect], [AskIds.Shown(AskId.Disconnect)] = [StepId.Disconnect],
+        [AskIds.Shown(AskId.TrackerRefresh)] = [StepId.TrackerRefresh], [AskIds.Shown(AskId.TrackerStart)] = [StepId.TrackerStart], [AskIds.Shown(AskId.TrackerComplete)] = [StepId.TrackerComplete, StepId.Report],
+    };
+
+    private static StepState? Step(Snapshot s, AskView ask) => Steps.TryGetValue(ask.Id, out var its)
+        ? s.Steps?.FirstOrDefault(x => its.Contains(x.Step) && x.State is not (StepAt.Done or StepAt.DoneByHand or StepAt.Skipped)) : null;
+
+    /// <summary>Its step stands as not begun for less than a minute, and the pilot's switch for it is on.</summary>
+    private static bool Begins(Snapshot s, AskView ask) => Step(s, ask) is { State: StepAt.NeedsYou, Why: StepWhy.NotBegun } step && s.Now - step.Since < TimeSpan.FromSeconds(60)
+        && ask is { Activity: null, Window: null, Stalled: false, Anyway: null } && s.Flight!.PlanRead?.State != "failed"
+        && (step.Step is StepId.Book ? s.Setup.BookForMe : step.Step is StepId.Plan ? s.Setup.MakePlan : step.Step is StepId.File ? s.Setup.FileForMe
+            : step.Step is StepId.Connect or StepId.Disconnect ? s.Setup.ConnectForMe : s.Setup.HandleTracker);
 
     private static IReadOnlyDictionary<string, string>? Words(FlightView flight, AskView ask) =>
         ask.Id == AskIds.Shown(AskId.MakePlan) ? Registries.Ways.Of(flight.Start?.Scenario ?? "").Airline is null ? Making : Booking

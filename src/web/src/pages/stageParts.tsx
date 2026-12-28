@@ -9,7 +9,8 @@ import type { StageValue } from '../stage/values.ts';
 import type { StageWay, StageWays } from '../stage/ways.ts';
 import { Button } from '../ui/base/Button.tsx';
 import { MoreList, type MoreRow } from '../ui/base/MoreList.tsx';
-import { Sentence } from '../ui/base/Sentence.tsx';
+import { Sentence, type SentenceProps } from '../ui/base/Sentence.tsx';
+import { StepNote, type StepNoteProps } from '../ui/base/StepNote.tsx';
 import type { ValueProps } from '../ui/base/Value.tsx';
 import type { LineStop } from '../ui/line/geometry.ts';
 import { Menu, type MenuItem } from '../ui/overlay/Menu.tsx';
@@ -96,16 +97,17 @@ export function useEarly(actions: Actions, id: SentId): string | null {
 /** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
 const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read'];
 /** A sentence of the model as it is drawn. */
-export const drawSentence = ({ tone, icon, app, text, second, tag, share, time, ends }: StageSentence, lost: boolean, little = false): ReactNode => <Sentence tone={tone} icon={icon} app={app} second={little && ends ? undefined : second} tag={tag} share={share} time={time} work={!lost}>{text}</Sentence>;
-/** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. `listed`: the list that is open. */
-export function useSaid({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, lost: boolean, actions: Actions, little = false, listed: StageList | null = null): { drawn: ReactNode; refused: boolean } {
+export const sentenceProps = ({ text, second, ends, ...s }: StageSentence, lost: boolean, little = false): SentenceProps => ({ ...s, second: little && ends ? undefined : second, work: !lost, children: text });
+export const drawSentence = (said: StageSentence, lost: boolean): ReactNode => <Sentence {...sentenceProps(said, lost)} />;
+/** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. `listed`: the list that is open. `note`: the presses that stand with it. */
+export function useSaid({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, lost: boolean, actions: Actions, little = false, listed: StageList | null = null, note: Pick<StepNoteProps, 'filled' | 'quiet' | 'outs'> = {}): { drawn: ReactNode; refused: boolean } {
   const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...[step, ...(step?.questions ?? [])].flatMap((q) => q?.ways ?? []).map((w) => w.press as SentId), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet]).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
   // One that came too early is over by itself. While the open list has its press, the words stand there.
   const held = useEarly(actions, 'dis.read'), there = !!listed?.presses?.some((p) => p.press === 'dis.read');
   const refused = useSyncExternalStore(actions.subscribe, () => ids.filter((id) => id !== 'dis.read' || (held !== null && !there) || actions.refusal(id)?.code !== 'too-early').map(actions.refusal).find((r) => r !== null) ?? null);
   // Questions that stand together are drawn with their presses, so here is only what is said over them.
-  const own = sentence && !step?.questions ? drawSentence(sentence, lost, little) : null;
+  const own = sentence && !step?.questions ? <StepNote {...sentenceProps(sentence, lost, little)} {...note} part="words" /> : null;
   // The presses of a step stay, and so do the words they answer.
-  if (refused && !lost) return { refused: true, drawn: <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{step && own}</> };
+  if (refused && !lost) return { refused: true, drawn: <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{(step || note.outs?.on?.length || note.outs?.stop?.length) && own}</> };
   return { refused: false, drawn: own };
 }
