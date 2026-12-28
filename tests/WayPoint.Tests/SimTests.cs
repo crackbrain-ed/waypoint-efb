@@ -229,7 +229,7 @@ public class SimVariablesTests
         var names = Support.Reads.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(58, names.Count);
+        Assert.Equal(60, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler(Support.Declared);
         var at = DateTimeOffset.UnixEpoch;
@@ -303,7 +303,7 @@ public class SimVariablesTests
         Assert.Equal([SimField.ParkingBrake, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot,
                 SimField.Altimeter, SimField.Pitch, SimField.TimeOfDay, SimField.DayOfMonth, SimField.MonthOfYear, SimField.Year, SimField.AbsoluteTime],
             SimVariables.All.Where(v => v.Optional).Select(v => v.Field));
-        Assert.Equal(["gsx.refuel", "gsx.boarding", "gsx.boarded", "gsx.cargo", "any2gsx.port", "a220-300.parkingBrakeSwitch", "a220-300.autopilotMaster", "fenix-a320.parkingBrakeSwitch"], Support.Declared.Select(v => v.Key));
+        Assert.Equal(["gsx.refuel", "gsx.boarding", "gsx.boarded", "gsx.cargo", "gsx.catering", "gsx.pushback", "any2gsx.port", "a220-300.parkingBrakeSwitch", "a220-300.autopilotMaster", "fenix-a320.parkingBrakeSwitch"], Support.Declared.Select(v => v.Key));
         Assert.DoesNotContain(SimVariables.All, v => v.Peak && v.Field is SimField.Mach or SimField.Autopilot or SimField.FlapPositions);
     }
 }
