@@ -1,0 +1,25 @@
+{
+  "fixture": "touch-and-go.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "a touch and go at the destination, a circuit, and a full stop there"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut",
+      "climb",
+      "cruise",
+      "descent",
+      "approach",
+      "taxiIn",
+      "onStand"
+    ],
+    "parked": {
+      "airport": "XEXB"
+    }
+  }
+}

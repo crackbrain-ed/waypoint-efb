@@ -1,0 +1,25 @@
+{
+  "fixture": "jump-over-landing.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "from the approach straight to the stand at the destination"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut",
+      "climb",
+      "cruise",
+      "descent",
+      "approach",
+      "taxiIn",
+      "onStand"
+    ],
+    "parked": {
+      "airport": "XEXB"
+    }
+  }
+}
