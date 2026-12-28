@@ -1,0 +1,97 @@
+// After a press the page glides to what is new. What it glides from and to is measured here in a layout of the test's own; scripts/glides.mjs does it in the browser.
+import assert from 'node:assert/strict';
+import { afterEach, after, beforeEach, test } from 'node:test';
+import { act, close, window, type Page } from '../../testing/dom.ts';
+import { latest } from '../../testing/homeViews.ts';
+import { historyAt } from '../../testing/logbookViews.ts';
+import { agreed } from '../../testing/momentViews.ts';
+import { openHome } from '../../testing/openHome.ts';
+import { load } from '../../testing/snapshots.ts';
+
+const own = { rect: window.Element.prototype.getBoundingClientRect, high: window.innerHeight, match: window.matchMedia };
+let end = () => {}, asked = 0, now = 0;
+const waits = new Map<number, (now: number) => void>();
+let id = 0;
+Object.assign(globalThis, { requestAnimationFrame: (f: (now: number) => void) => { asked++; waits.set(++id, f); return id; }, cancelAnimationFrame: (one: number) => { waits.delete(one); } });
+const places = new Map<Element, [top: number, height: number]>(), watch = new MutationObserver(() => {});
+watch.observe(document, { childList: true, subtree: true });
+beforeEach(() => {
+  // Everything stands under what comes before it, and is as high as what is in it.
+  const place = (one: Element) => {
+    if (watch.takeRecords().length || !places.size) { places.clear(); [...document.querySelectorAll('[role="tabpanel"], [role="tabpanel"] *:not(svg *)')].forEach((each, i) => places.set(each, [i * 10, (each.querySelectorAll('*:not(svg *)').length + 1) * 10])); }
+    return places.get(one) ?? [0, 0];
+  };
+  window.Element.prototype.getBoundingClientRect = function () {
+    const [top, height] = place(this);
+    let by = 0;
+    for (let one: Element | null = this; one; one = one.parentElement) by += Number(/translateY\((-?[\d.]+)px\)/.exec(one.getAttribute('style') ?? '')?.[1] ?? 0);
+    return { top: top + by, bottom: top + by + height, height, left: 0, right: 100, width: 100 } as DOMRect;
+  };
+  Object.assign(window, { innerHeight: 1e6 });
+});
+afterEach(() => { end(); end = () => {}; window.Element.prototype.getBoundingClientRect = own.rect; Object.assign(window, { innerHeight: own.high, matchMedia: own.match }); });
+after(close);
+
+const frame = async (ms: number) => { now += ms; await act(async () => { const all = [...waits.values()]; waits.clear(); for (const one of all) one(now); }); };
+const rest = async () => { for (let i = 0; i < 60 && waits.size; i++) await frame(40); };
+const open = async (look = {}) => { const opened = await openHome({ told: { ...load('vatsim-cruise'), look: { panelOpacity: 100, showTips: true, reduceMotion: false, ...look } }, insights: agreed(latest()), history: historyAt() }, { still: false }); end = opened.end; await rest(); asked = 0; return opened.page; };
+const PRESSES = [['value', 'touchdown'], ['value', 'point'], ['part', 'out'], ['value', 'pushback'], ['part', 'air'], ['part', 'air'], ['value', 'speed'], ['part', 'in'], ['value', 'descent'], ['part', 'before']];
+const press = async (page: Page, [kind, value]: string[]) => { page.click(page.find(`[data-press="ins.last.${kind}"][value="${value}"]`)); await act(async () => {}); };
+const panel = (page: Page) => page.find('[role="tabpanel"]').innerHTML.replace(/ style=""| data-enter="[^"]*"|_r_\w+_/g, '');
+const gliding = (page: Page) => page.all('[role="tabpanel"] [style*="px)"], svg.wl-chart circle[style], svg.wl-chart [style*="opacity"]').filter((one) => !one.closest('.wl-digits, .wl-wind-stream, .wl-wind-round')).length;
+
+test('risk 1: ten presses one on the other end in the same page as ten that each came to rest, and the words are the last ones at once', async () => {
+  const page = await open(), said: string[] = [];
+  let most = 0;
+  for (const one of PRESSES) { await press(page, one); said.push(page.text('main')); most = Math.max(most, gliding(page)); await rest(); assert.equal(gliding(page), 0); }
+  const slow = panel(page);
+  assert.ok(most > 3, `${most} glide`);
+  end();
+  const quick = await open();
+  for (const [i, one] of PRESSES.entries()) { await press(quick, one); assert.equal(quick.text('main'), said[i]); await frame(40); await frame(60); }
+  assert.ok(gliding(quick) > 0);
+  await rest();
+  assert.ok(panel(quick) === slow, 'the same page');
+  assert.equal(waits.size, 0, 'no frame is asked for after the end');
+});
+
+test('a glide begins where a thing stands, also on the way of another, and what opens is not seen over what lies under it', async () => {
+  const page = await open(), notes = () => page.find('[data-v="ins.last.notes"]').getBoundingClientRect().top;
+  const first = notes();
+  await press(page, ['part', 'air']);
+  assert.ok(Math.abs(notes() - first) < 1, `${notes()} and ${first}`);
+  await frame(40); await frame(80);
+  const way = notes(), inside = page.find('[data-v="ins.last.inside"]'), cut = Number(/clip-path: inset\(\S+ \S+ ([\d.]+)px/.exec(inside.getAttribute('style')!)![1]), box = inside.getBoundingClientRect();
+  assert.ok(way > first + 10, `${way}`);
+  assert.ok(cut > 0 && box.bottom - cut <= way, `${box.bottom - cut} over ${way}`);
+  await press(page, ['value', 'touchdown']);
+  assert.ok(Math.abs(notes() - way) < 1, `${notes()} and ${way}`);
+});
+
+test('the aircraft flies along the line after a press, and is there at once by a key', async () => {
+  const page = await open(), at = () => (page.find('.wl-evening-slip__aircraft').getAttribute('transform')!.match(/-?[\d.]+/g)!).slice(0, 2).map(Number), minute = () => page.find('[data-aircraft]').getAttribute('data-aircraft');
+  await press(page, ['value', 'pushback']);
+  await rest();
+  const from = at(), seen: number[][] = [];
+  await press(page, ['value', 'touchdown']);
+  assert.equal(minute(), '179');
+  assert.deepEqual(at(), from);
+  for (let i = 0; i < 30 && waits.size; i++) { await frame(40); seen.push(at()); }
+  assert.ok(seen.every(([x], i) => !i || x >= seen[i - 1][0]) && seen.at(-1)![0] > from[0] + 300, `${seen}`);
+  assert.ok(Math.min(...seen.map(([, y]) => y)) < from[1] - 100, 'over the top of the way');
+  asked = 0;
+  act(() => page.find('[data-press="ins.last.move"]').focus());
+  page.key('Home');
+  assert.deepEqual([minute(), at(), asked], ['0', [expected(page), from[1]], 0]);
+});
+const expected = (page: Page) => Number(page.find('.wl-evening-slip__now-at').getAttribute('cx'));
+
+test('risk 3: with "Movement: Less" and with reduced motion no frame is asked for and nothing is on its way', async () => {
+  for (const [reduceMotion, windows] of [[true, false], [false, true]]) {
+    Object.assign(window, { matchMedia: (query: string) => ({ matches: windows && query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }) });
+    const page = await open({ reduceMotion });
+    assert.equal(document.documentElement.getAttribute('data-wl-motion'), 'still');
+    for (const one of PRESSES) { await press(page, one); assert.deepEqual([asked, gliding(page)], [0, 0], `${one}`); }
+    end();
+  }
+});
