@@ -46,7 +46,7 @@ function guard(change: (built: Built) => void = () => {}) {
   writeFileSync(join(pc, 'index-1.css'), '.wl-button{margin:0}');
   writeFileSync(page, '<!doctype html><html lang="en" data-tablet><script src="/tablet/assets/filler-1.js"></script><script defer src="/tablet/assets/helper-1.js"></script><script defer src="/tablet/assets/index-1.js"></script><link rel="stylesheet" href="/tablet/assets/index-1.css">');
   cpSync(join(root, 'src/web/tablet/filler.js'), join(tablet, 'filler-1.js'));
-  for (const f of ['helper-1.js', 'index-1.js']) writeFileSync(join(tablet, f), '');
+  for (const f of ['helper-1.js', 'index-1.js']) writeFileSync(join(tablet, f), f === 'index-1.js' ? '"wl-in"' : '');
   writeFileSync(join(tablet, 'index-1.css'), '');
 
   const built: Built = { pc, tablet, style: (of, css) => appendFileSync(join(of === 'pc' ? pc : tablet, 'index-1.css'), css) };
@@ -95,6 +95,7 @@ for (const [page, name] of [['pc', "the PC's page"], ['tablet', "the tablet's ve
 }
 refused.push(
   ['a script of more than 1.3 times what the tablet had before V1', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ' '.repeat(Math.floor(1559234 * 1.3) + 1)), /the tablet's script has 2027005 bytes, 1\.300 times/],
+  ['a script that draws its buttons without buttons.mjs', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ''), /every button is drawn through buttons\.mjs/],
   ['a font file outside the PC\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.pc, '../B612-Bold.ttf')), /the typeface in the PC's page: its three files and no other/],
   ['a font file outside the tablet\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.tablet, '../B612-Bold.ttf')), /every font file lies beside the styles/],
   ['a style from another host', (b) => b.style('pc', '@import url(https://fonts.example/b612.css);'), /the page's styles fetch no other style/],

@@ -54,6 +54,8 @@ assert.deepEqual(ours.filter((f) => !f.endsWith('.txt') && !faces(css).some(({ u
 const V1 = 1559234, TIMES = 1.3, size = bytes(script).length;
 assert.ok(size <= V1 * TIMES, `the tablet's script has ${size} bytes, ${(size / V1).toFixed(3)} times what it had before V1: over ${TIMES}`);
 
+assert.match(read(`assets/${script}`), /\bwl-in\b/, 'every button is drawn through buttons.mjs');
+
 // The program serves only plain names under /tablet/.
 assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-9._\\/-]+$/.test(f)), [], 'names of plain letters, digits, ".", "_" and "-"');
 
