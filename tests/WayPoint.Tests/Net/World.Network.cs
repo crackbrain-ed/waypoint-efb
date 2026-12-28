@@ -13,6 +13,9 @@ internal sealed class NetworkStand(World world)
 
     private DateTimeOffset? _stood;
 
+    /// <summary>How much later than usual a filing shows, in the feed and in the list.</summary>
+    public TimeSpan Late { get; set; }
+
     /// <summary>From here on the feed stands still, or goes on.</summary>
     public void Stands(bool still) => _stood = still ? Stamp : null;
 
@@ -58,7 +61,7 @@ internal sealed class NetworkStand(World world)
     private string Filings()
     {
         var all = new JsonArray();
-        foreach (var filing in world.Truth.Filings.Where(f => f.InFeed || !world.Is("filing", "pressed")))
+        foreach (var filing in world.Truth.Filings.Where(f => (f.InFeed || !world.Is("filing", "pressed")) && f.At + Late <= world.Now))
             for (var twice = 0; twice < 2; twice++)
             {
                 var one = JsonNode.Parse(PinnedWeb.Read("vatsim", filing.File))![0]!.DeepClone();
@@ -77,7 +80,7 @@ internal sealed class NetworkStand(World world)
     private string Feed()
     {
         var stamp = Stamp;
-        var filed = Filed is { InFeed: true } f && f.At + ToReachFeed <= stamp ? Filed : null;
+        var filed = Filed is { InFeed: true } f && f.At + ToReachFeed + Late <= stamp ? Filed : null;
         var online = world.Client.Online(stamp);
         var file = world.Is("client", "taken") ? "taken.json"
             : world.Is("filing", "stillConnected") || online is { } other && other != ClientStand.Callsign ? "connected-other-callsign.json"

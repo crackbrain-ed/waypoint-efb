@@ -23,6 +23,8 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
 {
     /// <summary>Of what the core's log is to say that failed, a part each: "Reading the network failed".</summary>
     public IReadOnlyList<string> Fails { get; init; } = [];
+    /// <summary>What must be so at its last step, not only once: "1 filings".</summary>
+    public IReadOnlyList<IReadOnlyList<string>> Lasts { get; init; } = [];
     public static readonly IReadOnlyList<string> Pilots = ["script", "willing", "absent", "refusing"];
     /// <summary>Of the path as it is flown.</summary>
     public static readonly IReadOnlyDictionary<string, string> Marks = new Dictionary<string, string> { ["airborne"] = "flight", ["parked"] = "parked" };
@@ -35,6 +37,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
         int? limit = null;
         Ends? end = null;
         List<string> cases = [], start = [], fails = [];
+        List<IReadOnlyList<string>> lasts = [];
         List<Scene> scenes = [];
         List<(int, IReadOnlyList<string>)> expects = [];
         List<string>? when = null;
@@ -62,6 +65,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
                     when = words[1..];
                     break;
                 case "expect" when words is ["expect", "by", _, _, ..] && Number(2) is { } by: expects.Add((by, words[3..])); break;
+                case "expect" when words is ["expect", "end", _, _, ..]: lasts.Add(words[2..]); break;
                 case "expect" when words is ["expect", "line", { Length: > 0 } said]: fails.Add(said); break;
                 case "end":
                     if (words is ["end", "done" or "skipped" or "gate", "by", _] && Number(3) is { } last) end = new(words[1], last);
@@ -90,7 +94,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
         if (end?.By is { } to && to != int.MaxValue && to > limit) wrong.Add("its end is later than its limit");
         if (when is not null) wrong.Add("its last \"when\" holds nothing");
         if (scenes.Any(a => a.Deed == Deed.Fly) != (flight != "none")) wrong.Add("a flight is named and never flown, or flown and not named");
-        return wrong.Count == 0 ? new(name, cases, start, flight, pilot, limit!.Value, scenes, expects, end!) { Fails = fails }
+        return wrong.Count == 0 ? new(name, cases, start, flight, pilot, limit!.Value, scenes, expects, end!) { Fails = fails, Lasts = lasts }
             : throw new InvalidDataException($"{file} is no evening:\n{string.Join("\n", wrong)}");
     }
 
@@ -105,7 +109,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
 
     private static Dictionary<string, string> Values(IEnumerable<string> words) => words.ToDictionary(w => w.Split('=')[0], w => w[(w.IndexOf('=') + 1)..]);
 
-    /// <summary>"act=press:network:file", or "act=open:airline" for anything opened there; null for any other word.</summary>
+    /// <summary>"act=press:network:file", or "act=open:airline" for anything opened there, in a new window or the one it has; null for any other word.</summary>
     public static (Act Act, string On, string? What)? Done(string word) => word.StartsWith("act=", StringComparison.Ordinal) && word[4..].Split(':', 3) is [var act, var on, .. var what]
         && Enum.TryParse<Act>(act, true, out var does) && World.Table.Parts.Any(p => p.Id == on) ? (does, on, what.FirstOrDefault()) : null;
 

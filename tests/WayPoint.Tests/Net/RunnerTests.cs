@@ -178,6 +178,77 @@ public sealed class RunnerTests
         Assert.DoesNotContain(run.World.Truth.Readings, r => r.Sample.GroundSpeedKt >= 1);
     }
 
+    /// <summary>A page may be opened again in the window that is there.</summary>
+    [Fact]
+    public async Task The_sign_in_is_offered_where_a_step_waits_for_it_and_a_page_opened_again_counts()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     signs-in
+            start   auto=on airline=in
+            flight  none
+            pilot   script
+            limit   120
+            at 5    pilot press Dispatch from=XEXA to=XEXB
+            when    act=open:airline
+            at +2   world airline=expired
+            when    offers="Sign in"
+            pilot   press "Sign in"
+            at +2   world airline=in
+            when    act=open:airline
+            pilot   press "Stop Dispatch"
+            end     skipped by 110
+            """, "signs-in"), (evening, step) =>
+        {
+            if (step == 40) evening.World.Ledger.Add("core", Act.Go, "airline", "/");
+            return Task.CompletedTask;
+        });
+        Assert.Empty(run.Wrong);
+        Assert.Equal(["Dispatch", "Sign in", "Stop Dispatch"], run.World.Ledger.All.Where(e => e.Who == Ledger.Pilot).Select(e => e.What));
+    }
+
+    /// <summary>What was right for a while counts at its end again.</summary>
+    [Theory]
+    [InlineData("0", true)]
+    [InlineData("1", false)]
+    public async Task What_a_script_expects_at_the_end_is_counted_there(string bookings, bool wrong)
+    {
+        var run = await EveningRun.Play(Script.Read(Short.Replace("end     skipped", $"expect  by 100 0 bookings\nexpect  end {bookings} bookings\nend     skipped"), "it"),
+            (evening, step) =>
+            {
+                if (step == 15) evening.World.Truth.Bookings.Add(new("900001", "XEXA", "XEXB", "WPT101", "X-EXMP", ""));
+                return Task.CompletedTask;
+            });
+        Assert.Equal(wrong ? ["at its end it was not so: 0 bookings"] : [], run.Wrong);
+    }
+
+    [Fact]
+    public async Task A_page_and_a_late_filing_are_given_beside_a_state()
+    {
+        var run = await EveningRun.Play(Script.Read(Short.Replace("at 20 ", "at 8    world pegasus=unknown page=extraCancel\nat 9    world filing=none late=90\nat 20 "), "it"));
+        Assert.Equal("extraCancel", run.World.Tracker.Page);
+        Assert.Equal(TimeSpan.FromSeconds(90), run.World.Network.Late);
+    }
+
+    /// <summary>Two evenings that stop at different places are no one fault.</summary>
+    [Fact]
+    public async Task An_evening_that_does_not_end_says_where_it_stands()
+    {
+        async Task<string> Says(string script) => (await EveningRun.Play(Script.Read(script, "it"))).Breaks.Single(b => b is { Rule: "5b", At: "end" }).Says;
+        var open = Short.Replace("at 20   pilot press \"Stop Dispatch\"", "");
+        Assert.Contains("msfs closed, flight Open, asked: ask ", await Says(open));
+        Assert.Contains("msfs closed, flight none, asked: nothing, waits: nothing", await Says(open.Replace("at 5    pilot press Dispatch from=XEXA to=XEXB", "").Replace("skipped by 30", "gate by 30")));
+    }
+
+    [Fact]
+    public void A_file_that_goes_while_the_folder_is_taken_is_left_out()
+    {
+        using var from = new TempFolder();
+        using var to = new TempFolder();
+        File.WriteAllText(Path.Combine(from.Path, "kept"), "text");
+        EveningRun.Take([Path.Combine(from.Path, "gone"), Path.Combine(from.Path, "kept")], from.Path, to.Path);
+        Assert.Equal("kept", Path.GetFileName(Assert.Single(Directory.GetFiles(to.Path))));
+    }
+
     [Fact]
     public async Task A_run_that_breaks_a_rule_is_red()
     {

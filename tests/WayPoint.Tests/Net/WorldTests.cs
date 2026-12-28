@@ -157,22 +157,25 @@ public sealed partial class WorldTests : IDisposable
         Assert.Equal(200, (await Ask(PlanAt)).Status);
     }
 
-    [Fact]
-    public async Task The_feed_is_never_fresher_than_15_seconds_and_tells_nothing_newer()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]
+    public async Task The_feed_is_never_fresher_than_15_seconds_and_tells_nothing_newer(int late)
     {
+        _world.Network.Late = TimeSpan.FromSeconds(late);
         _world.Set("progClient.running");
         await Connect();
         _world.Pass(2);
         await PressForm(await Ready(Filing));
         var (online, filed) = (_world.Now.AddSeconds(-1), _world.Now);
-        for (var i = 0; i < 60; i++, _world.Pass(1))
+        for (var i = 0; i < 60 + late; i++, _world.Pass(1))
         {
             var feed = JsonDocument.Parse((await Ask(FeedAt)).Body).RootElement;
             var stamp = feed.GetProperty("general").GetProperty("update_timestamp").GetDateTimeOffset();
             Assert.InRange((_world.Now - stamp).TotalSeconds, 15, 30);
             var pilot = feed.GetProperty("pilots").EnumerateArray().FirstOrDefault(p => p.GetProperty("callsign").GetString() == ClientStand.Callsign);
             Assert.Equal(online + ClientStand.ToShow <= stamp, pilot.ValueKind == JsonValueKind.Object);
-            if (online + ClientStand.ToShow <= stamp) Assert.Equal(filed.AddSeconds(15) <= stamp, pilot.GetProperty("flight_plan").ValueKind == JsonValueKind.Object);
+            if (online + ClientStand.ToShow <= stamp) Assert.Equal(filed.AddSeconds(15 + late) <= stamp, pilot.GetProperty("flight_plan").ValueKind == JsonValueKind.Object);
         }
     }
 
