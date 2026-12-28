@@ -163,6 +163,7 @@ public class PhoneHostTests
         ["GET /api/insights/flight/{id}/moments"] = "The minutes on the page of a flight, which a phone shows too; a flight of the pilot's own book without its positions, read only",
         ["GET /api/insights/set"] = "The flights behind a number in Insights, which a phone shows too; the ids of the pilot's own flights, read only",
         ["POST /api/insights/answer/{id}/seen"] = "Opening an answer on a phone counts for the whole book; it keeps the time of it and changes nothing else",
+        ["POST /api/page/fault"] = "A part of the page that can't be drawn, which can be so on a phone alone; it writes one line of names into wayPoint's log",
         ["POST /api/setup/briefing"] = "Text or Figures at the top of More on the flight page, which a phone shows too; behind its PIN like every setting",
         ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",
         ["POST /api/flights/{id}/booking/none"] = "No booking there at the booking, which a phone shows too, like Try again; it opens nothing and presses nothing",

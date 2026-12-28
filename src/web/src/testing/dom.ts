@@ -9,6 +9,7 @@ import type { PhoneApi, PinApi } from '../lockContext.ts';
 import type { ReportCalls } from '../useReport.ts';
 import { wholeCatalogue } from './plugins.ts';
 import type { InsightsCalls } from '../book.ts';
+import type { PageFault } from '../fault.ts';
 import type { AirlineLists, Coaching, Debrief, FlightPage, GoalChoice, HistoryState, ApproachesView, Insights, MuteTopic, SetupView, Snapshot } from '../state.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
@@ -122,11 +123,13 @@ export interface Options {
   report?: ReportCalls;
   /** Without movement. */
   still?: boolean;
+  /** Takes the faults of the parts. Without it a fault stays a failure of the test. */
+  fault?: (told: PageFault) => void;
   /** What its presses go through. */
   actions: Actions;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, flightPage, moments, answerPage, answers, flightSet, seen, saveGoals, mute, unmute, history, report, still, actions }: Options): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, debrief, setup, wallpaper, wallpaperThumb, lock, lockNow, input, pin, phone, insights, approaches, flightPage, moments, answerPage, answers, flightSet, seen, saveGoals, mute, unmute, history, report, fault, still, actions }: Options): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -204,7 +207,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, debrief
   });
   const update = (next: Snapshot | null, nowLost = false, nextLock?: LockState) => {
     if (nextLock) current_lock = nextLock;
-    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, still, actions, ...core, ...lockCalls() })));
+    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, fault, still, actions, ...core, ...lockCalls() })));
   };
   update(snapshot, lost);
   // Read anew each time: a page change replaces the root. The toast stands beside it.
