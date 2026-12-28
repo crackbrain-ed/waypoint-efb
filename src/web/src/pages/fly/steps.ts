@@ -22,16 +22,25 @@ export const signWords = { notRunning: 'not running', running: 'running', failed
 export const STEP_ROWS = { phone: 4, wide: 7 };
 /** Of the apps, which can be twelve and some of them with their words. */
 const APP_ROWS = 5;
+/** On a phone the ways out need the room while something is asked. */
+const ASKED_ROWS = 2;
 
 export interface UnderStop { under: string; steps: SmallStep[]; work: boolean; before?: string; after?: string }
 /** `said`: the sentence over the line, and what stands under it. A phone has no room to say the same twice. */
 export function underStop(step: Pick<StageAsk, 'under' | 'steps' | 'act' | 'work' | 'questions'> | null | undefined, phone: boolean, ...said: (string | undefined)[]): UnderStop | null {
   if (!step || step.steps.length === 0) return null;
   const apps = step.act === 'act.start', stand = [...said, ...(step.questions ?? []).map((q) => q.sentence.text)];
-  const { shown, hidden } = shortened(step.steps, phone ? STEP_ROWS.phone : apps ? APP_ROWS : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} ${wordsOf(step.act).states.stopped}`].filter(Boolean).join(', ');
+  // Nor does it name the apps again that the sentence has just named.
+  const named = stand.join(' '), left = phone && apps ? step.steps.filter((x) => x.state !== 'stopped' || !named.includes(x.name)) : step.steps;
+  if (phone && apps && !step.work && left.every((x) => x.state === 'done')) return null;
+  // The sentence is about the only one that failed, and says why.
+  const one = apps && left.filter((x) => x.words).length === 1 ? left.find((x) => x.words && named.includes(x.name)) : undefined, row = one && { ...one, words: undefined };
+  const { shown, hidden } = shortened(left.map((x) => (x === one ? row! : x)), phone ? (apps && !step.work ? ASKED_ROWS : STEP_ROWS.phone) : apps ? APP_ROWS : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} ${wordsOf(step.act).states.stopped}`].filter(Boolean).join(', ');
   return { under: step.under, steps: phone ? shown.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : shown, work: step.work, ...(hidden.done > 0 && { before: apps ? `${hidden.done} more running` : `${hidden.done} ${wordsOf(step.act).states.done}` }), ...(after && { after }) };
 }
 
+/** A phone has no room for these: the report is in Settings too, and the other asks are in More. */
+export const NOT_ON_A_PHONE: readonly string[] = ['report.open', 'more.bring'];
 const button = (press: PressId, label: string, icon: string, disabled = false): StageButton => ({ press, label, icon, args: {}, disabled });
 /** The link that opens the values a form needs. */
 export const VALUES = button('dis.values', 'Values to copy', 'copy');

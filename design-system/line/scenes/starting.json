@@ -1079,8 +1079,7 @@
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
+      "state": "failed"
      }
     ],
     "work": false,
@@ -1090,24 +1089,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
       "state": "done"
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
+      "state": "failed"
      }
     ],
     "work": false,
+    "before": "2 more running",
     "all": true
    }
   },
@@ -2167,8 +2158,7 @@
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
+      "state": "failed"
      },
      {
       "name": "Pegasus",
@@ -2191,8 +2181,7 @@
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
+      "state": "failed"
      },
      {
       "name": "Pegasus",
@@ -4867,8 +4856,7 @@
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
+      "state": "failed"
      },
      {
       "name": "Example App 6",
@@ -4887,25 +4875,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Example Application with a very long name indeed",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
       "state": "done"
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
-     },
-     {
-      "name": "Example App 6",
-      "state": "done"
+      "state": "failed"
      }
     ],
     "work": false,
-    "before": "8 more running",
+    "before": "10 more running",
     "all": true
    }
   },
@@ -6101,8 +6080,7 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed",
-      "words": "Windows didn't start it."
+      "state": "failed"
      },
      {
       "name": "Example App 2",
@@ -6131,8 +6109,7 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed",
-      "words": "Windows didn't start it."
+      "state": "failed"
      },
      {
       "name": "Example App 3",
@@ -7342,24 +7319,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "Volanta",
       "state": "done"
      },
      {
       "name": "MSFS 2024",
       "state": "work"
-     },
-     {
-      "name": "REX Atmos Core",
-      "state": "stopped"
      }
     ],
     "work": false,
-    "after": "1 not running",
+    "before": "1 more running",
     "all": true
    }
   },
@@ -7785,30 +7754,7 @@
     "work": false,
     "all": true
    },
-   "phone": {
-    "under": "start",
-    "steps": [
-     {
-      "name": "Volanta",
-      "state": "done"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "stopped"
-     },
-     {
-      "name": "REX Atmos Core",
-      "state": "stopped"
-     },
-     {
-      "name": "BeyondATC",
-      "state": "stopped"
-     }
-    ],
-    "work": false,
-    "before": "1 more running",
-    "all": true
-   }
+   "phone": null
   },
   "moves": null,
   "title": "Starting",
@@ -8234,8 +8180,7 @@
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
+      "state": "failed"
      },
      {
       "name": "Pegasus",
@@ -8249,24 +8194,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "MSFS 2024",
       "state": "done"
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
-     },
-     {
-      "name": "Pegasus",
-      "state": "done"
+      "state": "failed"
      }
     ],
     "work": false,
+    "before": "2 more running",
     "all": true
    }
   },
@@ -9334,29 +9271,7 @@
     "work": false,
     "all": true
    },
-   "phone": {
-    "under": "start",
-    "steps": [
-     {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "stopped"
-     },
-     {
-      "name": "vPilot",
-      "state": "stopped"
-     },
-     {
-      "name": "Pegasus",
-      "state": "stopped"
-     }
-    ],
-    "work": false,
-    "all": true
-   }
+   "phone": null
   },
   "moves": null,
   "route": 1,
@@ -10440,23 +10355,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "MSFS 2024",
       "state": "done"
      },
      {
       "name": "vPilot",
       "state": "unknown"
-     },
-     {
-      "name": "Pegasus",
-      "state": "done"
      }
     ],
     "work": false,
+    "before": "2 more running",
     "all": true
    }
   },
@@ -15476,23 +15384,17 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "MSFS 2024",
       "state": "done"
      },
      {
       "name": "vPilot",
       "state": "work"
-     },
-     {
-      "name": "Pegasus",
-      "state": "toCome"
      }
     ],
     "work": false,
+    "before": "1 more running",
+    "after": "1 to come",
     "all": true
    }
   },

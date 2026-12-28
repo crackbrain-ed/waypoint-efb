@@ -1,8 +1,7 @@
 /* AppShell: The frame of a page: places, header, top, line and foot. */
 @layer wl-components {
   .wl-app-shell { position: relative; display: grid; grid-template: minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); height: var(--wl-size-view); overflow: hidden; }
-  /* Nothing of the page has a layer of its own: a sheet, a dialog or a toast that opens in it then lies over the places too.
-     Over the page: its drawings go on behind the places, and every place can still be pressed. */
+  /* Nothing of the page has a layer of its own, so a sheet, a dialog or a toast in it lies over the places too. The places stay over its drawings. */
   .wl-app-shell__nav { z-index: var(--wl-layer-sticky); }
   .wl-app-shell__main { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
   .wl-app-shell__head { min-width: 0; }
@@ -10,12 +9,12 @@
   /* What scrolls is inside. */
   .wl-app-shell__page[data-fixed="true"] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: var(--wl-space-6) 0 0; overflow: hidden; }
   .wl-app-shell__about { padding-bottom: var(--wl-space-4); color: var(--wl-color-muted); font: var(--wl-type-label); }
-  /* The line is as high as the small steps under it, and the foot as its words, however many: then the stage scrolls.
+  /* The line is as high as its small steps, and the foot as its words: then the stage scrolls.
      It reaches under the places, so that what it cuts off begins at the window's edge; the bands themselves do not. */
   .wl-app-shell__stage { position: relative; display: grid; grid-template: min-content minmax(min-content, 1fr) min-content / minmax(0, 1fr); min-height: 0; margin-left: calc(var(--wl-size-rail) * -1); padding-left: var(--wl-size-rail); overflow-x: hidden; overflow-y: auto; }
   .wl-app-shell__stage[data-foot="none"] { grid-template-rows: min-content minmax(min-content, 1fr); }
   .wl-app-shell__stage[data-before="true"] { grid-template-rows: min-content var(--wl-size-stops) minmax(min-content, 1fr); }
-  /* A flight that is over: the line keeps its height, and the rows come after it. */
+  /* A flight that is over: the rows come after the line. */
   .wl-app-shell__stage[data-below="true"] { grid-template-rows: min-content calc(var(--wl-size-view) * .5) auto; }
   /* Before a flight the rows begin under the first screen. */
   .wl-app-shell__stage[data-before="true"][data-below="true"] { grid-template-rows: min-content var(--wl-size-stops) minmax(min-content, 1fr) 0; }
@@ -36,7 +35,7 @@
   /* On the middle of the big word. */
   .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: var(--wl-space-2); }
   .wl-app-shell__boxes { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(5, minmax(calc(var(--wl-size-hit) * 2), max-content)) minmax(0, 1fr); gap: var(--wl-space-3); }
-  /* The sixth track is the rest of the row, for the notes: no box stands in it. */
+  /* The sixth track is for the notes: no box stands in it. */
   .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: 1; }
   /* The small steps hang into the space above the weather. The empty foot takes no press. */
   .wl-app-shell__line { position: relative; min-width: 0; min-height: var(--wl-size-foot); }
@@ -44,16 +43,16 @@
   .wl-app-shell__foot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; min-height: var(--wl-size-foot); padding: 0 var(--wl-space-page) var(--wl-space-4); pointer-events: none; }
   /* Words between the line and the foot: the foot keeps their room free. */
   .wl-app-shell__free { position: relative; grid-area: 3 / 1; align-self: start; padding: 0 var(--wl-space-page); }
-  /* Here the foot begins right under the line: an event over an airport needs a finger's room. */
+  /* An event over an airport needs a finger's room. */
   @media (max-height: 700px) { .wl-app-shell__foot { padding-top: var(--wl-space-3); } }
   .wl-app-shell__stage[data-free="true"] .wl-app-shell__foot { grid-area: 3 / 1; padding-top: calc(var(--wl-size-hit) + var(--wl-space-4)); }
   .wl-app-shell__pictures { position: absolute; grid-area: 3 / 1 / 4 / 2; top: 0; right: 0; bottom: 0; left: calc(var(--wl-size-rail) * -1); pointer-events: none; }
   /* Steps and questions leave no sky free of words here. */
   @media (max-height: 700px) { .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures { display: none; } }
   .wl-app-shell__airports { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: var(--wl-space-5); min-width: 0; pointer-events: auto; }
-  /* Before a flight one has a line more: their names stand at one height. */
+  /* Their names stand at one height. */
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__airports { align-items: flex-start; }
-  /* A note ends in a press as high as a finger, which reaches past its line. */
+  /* A note ends in a press that reaches past its line. */
   .wl-app-shell__notes { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 5), max-content)); gap: var(--wl-space-6) var(--wl-space-8); padding-bottom: var(--wl-space-6); color: var(--wl-color-muted); font: var(--wl-type-label); pointer-events: auto; }
   /* On a phone that press has a row of its own. */
   @media (max-width: 700px) { .wl-app-shell__notes { gap: var(--wl-space-2) var(--wl-space-8); padding-bottom: var(--wl-space-3); } }
@@ -64,7 +63,7 @@
     .wl-app-shell__between + .wl-app-shell__notes { padding-bottom: var(--wl-space-10); }
   }
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
-  /* Before a flight the route keeps its width: a press beside it takes the rest, and a long name in it breaks. */
+  /* A long name in the route breaks. */
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { grid-template-columns: minmax(min-content, 1fr) auto; }
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__values { min-width: min-content; }
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__side { overflow-wrap: anywhere; }
@@ -79,8 +78,7 @@
   @media (max-width: 900px) {
     .wl-app-shell__call { grid-auto-flow: row; }
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
-    /* Between the line and the weather, with room to both. */
-    .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
+      .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
     /* The route is whole beside the button of a case. */
     .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { column-gap: var(--wl-space-1); }
     .wl-app-shell__boxes { grid-template-columns: minmax(calc(var(--wl-size-hit) * 5), 1fr) repeat(2, minmax(0, 1fr)); }

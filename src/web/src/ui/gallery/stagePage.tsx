@@ -97,9 +97,9 @@ function hung(under: UnderStop | null | undefined, act?: string): LineProps['ste
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => ({ ...s, second: little && ends ? undefined : second, children: words });
 const nothing = () => {};
 /** A press that does nothing here. `stop`: the last way out. */
-const noted = ({ filled, quiet, outs }: Note, stop?: NotePress | false) => {
+const noted = ({ filled, quiet, outs }: Note, phone: boolean, stop?: NotePress | false) => {
   const all = (list: NotePress[]) => list.map((b) => ({ ...b, onPress: nothing }));
-  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], outs: { on: all(outs.on), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
+  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], outs: { on: all(outs.on.filter((b) => !phone || !['report.open', 'more.bring'].includes(b.press))), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
 };
 const pressed = ({ label, icon, ...b }: Omit<Drawn['buttons'][number], 'icon'> & { icon?: string | null }) => <Button key={b.kind + b.press} {...b} icon={icon ?? undefined} start={b.kind === 'link'} onPress={nothing}>{label}</Button>;
 
@@ -127,7 +127,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', onward: true, run: () => stopped(one, crowd) } }))] } });
   // On a low phone it stands with the last of several questions.
-  const low = useLowPhone(), one = note && noted(note, stop), links = one && [...one.outs.on, ...one.outs.without, ...one.outs.stop], apart = questions && !low && stop ? [{ kind: 'link' as const, ...stop }] : [];
+  const low = useLowPhone(), one = note && noted(note, phone, stop), links = one && [...one.outs.on, ...one.outs.without, ...one.outs.stop], apart = questions && !low && stop ? [{ kind: 'link' as const, ...stop }] : [];
   const waiting = !!act && !moves?.work && !!(note?.filled ?? questions?.some((q) => q.note.filled));
   const actions = one ? [...(hasPresses(one, phone) ? [<StepNote key="presses" {...one} part="presses" />] : []), ...(sentence || phone ? [] : links!.map((b) => pressed({ kind: 'link', ...b })))] : [...buttons, ...apart].map(pressed);
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
@@ -138,8 +138,8 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
         header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, low && i === questions.length - 1 && stop)} /> })),
-          tight: !!steps?.wide || !!questions,
+          sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
+          tight: !!steps?.wide || !!questions || (phone && !!atc && !!note),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,

@@ -24,7 +24,7 @@ import type { PageProps } from '../registry.ts';
 import { sentenceProps, useEarly } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
 import { useAsked } from './useAsked.ts';
-import { askedOf, haltOf, notesOf, ONE, underStop, VALUES, wordsOf } from './steps.ts';
+import { askedOf, haltOf, NOT_ON_A_PHONE, notesOf, ONE, underStop, VALUES, wordsOf } from './steps.ts';
 
 /** What is open, and for which question. */
 interface Open { panel: 'values' | 'steps'; of: string }
@@ -86,7 +86,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const apart = many && !low;
   const notes = notesOf(asked, lost).map(({ filled, quiet, outs }, i): Asks['note'] => {
     const of = asked[i].key, all = (list: StageButton[]) => list.map((b) => own(b, of));
-    return { filled: filled && own(filled, of), quiet: quiet && own(quiet, of), outs: { on: all(outs.on), without: all(outs.without), stop: [...all(outs.stop), ...(!apart && i === asked.length - 1 ? halt : [])] } };
+    return { filled: filled && own(filled, of), quiet: quiet && own(quiet, of), outs: { on: all(outs.on.filter((b) => !phone || !NOT_ON_A_PHONE.includes(b.press))), without: all(outs.without), stop: [...all(outs.stop), ...(!apart && i === asked.length - 1 ? halt : [])] } };
   });
   const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: <StepNote {...sentenceProps(q.sentence, lost, phone)} {...notes[i]} /> }));
   const links = (all: StepPress[]) => all.map(({ press: id, label, icon, ...p }) => <Button key={id} kind="link" start icon={icon ?? undefined} press={id} {...p}>{label}</Button>);
@@ -119,7 +119,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const titled = many && of ? { title: of.text, heading: true } : { title: VALUES.label };
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many, full: phone && !!step && (many || !!atc), buttons: drawn, note: many ? {} : notes[0], questions, press, steps, waits: !!step && !step.work && asked.some((q) => q.filled), activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many || (phone && !!step && !!atc), full: phone && !!step && (many || !!atc), buttons: drawn, note: many ? {} : notes[0], questions, press, steps, waits: !!step && !step.work && asked.some((q) => q.filled), activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) || ofp ? (
