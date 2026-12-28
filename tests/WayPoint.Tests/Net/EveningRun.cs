@@ -326,7 +326,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
     {
         var truth = World.Truth;
         if (words is ["found", "booking", var from, var to])
-            return First.Core?.State.Found?.Rows.Any(r => (r.From, r.To) == (from, to)) == true || truth.Bookings.Any(b => !b.Gone && (b.From, b.To) == (from, to) && _copies[0].Core?.State.Flight is { } flight
+            return First.Core?.State.Found?.Rows.Any(r => (r.From, r.To) == (from, to)) == true || truth.Bookings.Any(b => !b.Gone && (b.From, b.To) == (from, to) && First.Core?.State.Flight is { } flight
                 && (JsonSerializer.Serialize(flight.Asks, Snapshot.Json).Contains(b.Number, StringComparison.Ordinal) || flight.Plan is { } plan && truth.Plans.Any(p => p.RequestId == plan.RequestId && p.StaticId.EndsWith($"-{b.Number}", StringComparison.Ordinal))));
         if (words is [var count, var what] && int.TryParse(count, out var n))
             return n == what switch

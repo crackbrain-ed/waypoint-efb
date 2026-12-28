@@ -1,5 +1,6 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using static WayPoint.Tests.Support;
 
@@ -83,6 +84,20 @@ public sealed class FilingStopTests : PlanSessionSetUp
         Assert.False(_session.MayFile(id, "900000102", At(_t)));
 
         AskView Ask() => Flight(_t).Asks.Single(a => a.Id == "submitFiling");
+    }
+
+    /// <summary>What the press filed is not known, or its route alone: it is no flight's, and holds none back.</summary>
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("route", false)]
+    [InlineData("callsign", true)]
+    public void A_kept_press_holds_back_only_the_flight_it_names(string? kept, bool holds)
+    {
+        var plan = Plans.Read("matching.json", "wp-test").Plan;
+        var of = kept is null ? null : FiledFlight.Of(plan) with { Departure = null, Callsign = kept == "callsign" ? plan.Callsign : null };
+        var flow = new PlanFlow("f1", new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0)), [], plugins: BuiltIns(),
+            cancelled: [new(At(0), "wp-test", false, ["900000101"]) { Filing = new("900000101", At(0)) { Of = of } }]);
+        Assert.Equal(holds, flow.PressedBefore(plan) is not null);
     }
 
     [Theory]

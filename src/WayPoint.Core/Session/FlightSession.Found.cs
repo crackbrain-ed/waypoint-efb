@@ -17,6 +17,8 @@ public sealed partial class FlightSession
     private sealed class FoundLook
     {
         public DateTimeOffset Since;
+        /// <summary>The press that starts something by itself once the look is over. A later look does not make it younger.</summary>
+        public DateTimeOffset Pressed;
         /// <summary>The Dispatch that waits for this look.</summary>
         public StartRequest? Asked;
         /// <summary>"Fly this booking" waits for it: the way to fly, and the booking that was shown.</summary>
@@ -28,6 +30,8 @@ public sealed partial class FlightSession
         public bool Anew;
         public DateTimeOffset? TrackerSince, PlanSince;
         public TrackerSeen? Tracker;
+
+        public bool StartsByItself(DateTimeOffset now) => now - Pressed < PressCounts;
     }
 
     private FoundLook? _beforeStart;
@@ -57,6 +61,9 @@ public sealed partial class FlightSession
     /// <summary>Why a Dispatch would be refused as it is typed; null when it would not.</summary>
     public CommandResult? Refused(StartRequest request, DateTimeOffset now) => Start(request, now, null, only: true) is var said and not CommandResult.Ok ? said : null;
 
+    /// <summary>A look stands, begun by a press.</summary>
+    public bool Looks => _beforeStart is not null;
+
     /// <summary>The look still reads: a press meanwhile is part of it.</summary>
     public bool LookReads(DateTimeOffset now) => _beforeStart is not null && LookStands(now) is LookAt.Reading;
 
@@ -64,14 +71,20 @@ public sealed partial class FlightSession
     public void LookFirst(StartRequest asked, DateTimeOffset now)
     {
         ForgetFlown();
-        _beforeStart = new() { Since = now, Asked = asked };
+        _beforeStart = new() { Since = now, Pressed = now, Asked = asked };
     }
 
-    /// <summary>One look more, on the pilot's press or when they come back from the airline's site. A Dispatch that waits goes on waiting.</summary>
+    /// <summary>One look more, on the pilot's press or when they come back from the airline's site.</summary>
     public void LookAgain(DateTimeOffset now)
     {
         ForgetFlown();
-        _beforeStart = new() { Since = now, Anew = true, Asked = _anotherFlight ? null : _beforeStart?.Asked };
+        _beforeStart = new() { Since = now, Pressed = _beforeStart?.Pressed ?? default, Anew = true, Asked = _anotherFlight ? null : _beforeStart?.Asked };
+    }
+
+    /// <summary>"Open bookings": what the pilot does there wayPoint can't know, so the press of before starts nothing by itself any more.</summary>
+    public void BookingsOpened()
+    {
+        if (_beforeStart is { } look) look.Pressed = default;
     }
 
     /// <summary>The pilot is at the airline's window now: the look has its time anew.</summary>
@@ -89,8 +102,9 @@ public sealed partial class FlightSession
     public void LeaveLook() => (_beforeStart, _anotherFlight, _notItsPlan, _itsPlan) = (null, false, null, null);
 
     /// <summary>The Dispatch that "Go on" starts though nobody could see whether a booking is open; null when none waits.</summary>
-    public StartRequest? GoesOn(DateTimeOffset now) => _beforeStart is { Asked: { } asked }
-        && LookStands(now) is LookAt.Reading or LookAt.SignedOut or LookAt.ChooseAirline or LookAt.RobotCheck or LookAt.Limited or LookAt.Unread ? asked : null;
+    public StartRequest? GoesOn(DateTimeOffset now) => _beforeStart is { Asked: { } asked } && OpenReport() is null
+        && (LookStands(now) is LookAt.Reading or LookAt.SignedOut or LookAt.ChooseAirline or LookAt.RobotCheck or LookAt.Limited or LookAt.Unread
+            || Rows(now)!.Any(r => r.Main == FoundPress.GoOn || r.Links.Contains(FoundPress.GoOn))) ? asked : null;
 
     /// <summary>"Another flight": the booking stays, and nothing is started beside it.</summary>
     public CommandResult AnotherFlight(DateTimeOffset now)
@@ -117,11 +131,12 @@ public sealed partial class FlightSession
     /// booking that is offered.
     /// </summary>
     /// <param name="its">With "Yes, fly it": the plan the pilot was shown.</param>
-    public CommandResult FlyBooking(string? scenario, string? its, DateTimeOffset now)
+    /// <param name="shown">The booking the pilot was shown.</param>
+    public CommandResult FlyBooking(string? scenario, string? its, (string? From, string? To) shown, DateTimeOffset now)
     {
         if (scenario is null || !Scenarios.Has(scenario) || !Scenarios.Of(scenario).Booked) return CommandResult.UnknownScenario;
         if (!CanStart) return CommandResult.FlightOpen;
-        if (Rows(now) is not { } rows || Open is not { From: { } from, To: { } to } || FlownBooking() is not null
+        if (Rows(now) is not { } rows || Open is not { From: { } from, To: { } to } || (from, to) != shown || FlownBooking() is not null
             || rows.Any(r => r.Case is FoundCase.EndNotOver or FoundCase.EndInTracker || (r.Case == FoundCase.Tracked && r.Main != FoundPress.FlyBooking))) return CommandResult.QuestionChanged;
         if (its is not null)
         {
@@ -129,7 +144,7 @@ public sealed partial class FlightSession
             _itsPlan = its;
         }
         _anotherFlight = false;
-        _beforeStart = new() { Since = now, Flies = scenario, Shown = (_airlineSeen?.Mark?.Number, from, to), Tracker = _beforeStart?.Tracker };
+        _beforeStart = new() { Since = now, Pressed = now, Flies = scenario, Shown = (_airlineSeen?.Mark?.Number, from, to), Tracker = _beforeStart?.Tracker };
         return CommandResult.Ok;
     }
 
@@ -188,12 +203,12 @@ public sealed partial class FlightSession
         }
         if (look.Flies is { } scenario)
         {
-            if (MayFly(look)) return new LookNext.Fly(scenario);
+            if (look.StartsByItself(now) && MayFly(look)) return new LookNext.Fly(scenario);
             // Another booking, none, or one that can't be seen: the question stands again.
             look.Flies = null;
             return null;
         }
-        var asked = look.Asked;
+        var asked = look.StartsByItself(now) ? look.Asked : null;
         if (Rows(now) is { Count: > 0 })
         {
             if (asked is not { Asks: false }) return null;
@@ -201,7 +216,7 @@ public sealed partial class FlightSession
         }
         // Nothing is in the way of the form.
         LeaveLook();
-        return asked is not null && now - look.Since < PressCounts ? new LookNext.Start(asked) : null;
+        return asked is null ? null : new LookNext.Start(asked);
     }
 
     /// <summary>The booking is the one that was shown, and its plan is known, said, or not there.</summary>
@@ -258,6 +273,8 @@ public sealed partial class FlightSession
             rows.Add(_anotherFlight ? new(FoundCase.EndInTracker, FoundPress.LookAgain, []) { ReadAt = tracker.At }
                 : new(FoundCase.Tracked, same ? FoundPress.FlyBooking : FoundPress.LookAgain, [FoundPress.AnotherFlight]) { From = same ? from : null, To = same ? to : null, ReadAt = tracker.At });
         }
+        // A Dispatch that waits is never held by a booking: what it starts books nothing.
+        FoundPress[] goesOn = look?.Asked is null || OpenReport() is not null ? [] : [FoundPress.GoOn];
         if (Open is not null && (look is null || BookingCounts))
         {
             var flown = FlownBooking();
@@ -265,9 +282,9 @@ public sealed partial class FlightSession
             var proof = plan is null ? (PlanOfBooking?)null : Proof(plan);
             var shown = plan is null ? null : new FoundPlan(plan.RequestId, plan.Origin.Icao, plan.Destination.Icao, plan.MadeAt);
             FoundRow row = from is null
-                    ? new(FoundCase.RouteUnread, FoundPress.OpenBookings, _anotherFlight ? [FoundPress.LookAgain] : [FoundPress.LookAgain, FoundPress.AnotherFlight])
-                : flown is not null ? new(FoundCase.Flown, FoundPress.OpenBookings, _anotherFlight ? [FoundPress.LookAgain] : [FoundPress.AnotherFlight])
-                : _anotherFlight ? new(FoundCase.StaysBooked, FoundPress.OpenBookings, [FoundPress.FlyBooking, FoundPress.LookAgain])
+                    ? new(FoundCase.RouteUnread, FoundPress.OpenBookings, _anotherFlight ? [FoundPress.LookAgain, .. goesOn] : [FoundPress.LookAgain, FoundPress.AnotherFlight, .. goesOn])
+                : flown is not null ? new(FoundCase.Flown, FoundPress.OpenBookings, _anotherFlight ? [FoundPress.LookAgain, .. goesOn] : [FoundPress.AnotherFlight, .. goesOn])
+                : _anotherFlight ? new(FoundCase.StaysBooked, FoundPress.OpenBookings, [FoundPress.FlyBooking, FoundPress.LookAgain, .. goesOn])
                 : proof is PlanOfBooking.Linked or PlanOfBooking.Numbered ? new(FoundCase.PlanProven, FoundPress.FlyBooking, [FoundPress.AnotherFlight]) { Plan = shown }
                 : proof is PlanOfBooking.NotProven && plan!.RequestId != _notItsPlan
                     ? new(FoundCase.PlanAsked, FoundPress.ItsPlan, [FoundPress.NotItsPlan, FoundPress.AnotherFlight]) { Plan = shown }
@@ -280,10 +297,10 @@ public sealed partial class FlightSession
         {
             // Without a Dispatch that waits there is nothing to go on with: the form is there.
             var signedOut = _airlineSeen?.At == ListsAt.SignedOut;
-            // The pilot has wayPoint not read the airline: another look would find no more.
-            rows.Add(_airlineSeen?.At == ListsAt.NotInUse ? new(FoundCase.Unread, look.Asked is null ? null : FoundPress.GoOn, [FoundPress.OpenBookings])
+            // The airline's plugin is not in use: another look would find no more.
+            rows.Add(_airlineSeen?.At == ListsAt.NotInUse ? new(FoundCase.Unread, goesOn is [var press] ? press : null, [FoundPress.OpenBookings])
                 : signedOut ? new(FoundCase.SignedOut, FoundPress.SignIn, [FoundPress.WithoutAirline, FoundPress.LookAgain]) { ReadAt = readAt }
-                : new(FoundCase.Unread, FoundPress.LookAgain, [.. _airlineSeen?.At is ListsAt.ChooseAirline or ListsAt.RobotCheck ? new[] { FoundPress.SignIn } : [], .. look.Asked is null ? new FoundPress[0] : [FoundPress.GoOn]]) { ReadAt = readAt, Again = look.Held ?? _airlineSeen?.Again });
+                : new(FoundCase.Unread, FoundPress.LookAgain, [.. _airlineSeen?.At is ListsAt.ChooseAirline or ListsAt.RobotCheck ? new[] { FoundPress.SignIn } : [], .. goesOn]) { ReadAt = readAt, Again = look.Held ?? _airlineSeen?.Again });
         }
         return rows;
     }
@@ -311,7 +328,7 @@ public sealed partial class FlightSession
         if (_beforeStart is not { } look) return rows.Count == 0 && none is null ? null : new([], rows) { NoBooking = none };
         return new(PlacesOf(look, now), rows)
         {
-            Since = reading ? look.Since : null, Until = reading && stands == LookAt.Reading ? look.Since + LookLimit : null, Starts = look.Asked is not null || look.Flies is not null, NoBooking = none,
+            Since = reading ? look.Since : null, Until = reading && stands == LookAt.Reading ? look.Since + LookLimit : null, Starts = look.StartsByItself(now) && (look.Asked is not null || look.Flies is not null), NoBooking = none,
         };
     }
 
