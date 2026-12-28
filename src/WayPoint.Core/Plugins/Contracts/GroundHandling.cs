@@ -31,7 +31,7 @@ public sealed record HandlingStatus(HandlingState? Refuel, HandlingState? Boardi
     /// <summary>How far the catering is. Null when the plugin can't tell: that is not "not called".</summary>
     public HandlingState? Catering { get; init; }
 
-    /// <summary>How far the pushback is. Null when the plugin can't tell: that is not "not called".</summary>
+    /// <summary>How far the pushback is. Null when the plugin can't tell: that is not "not called". From running to not called is an end too.</summary>
     public HandlingState? Pushback { get; init; }
 }
 

@@ -237,6 +237,7 @@ cancelled
 cancels
 capability
 cards
+catering
 ceiling
 celsius
 centreline

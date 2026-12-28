@@ -10,6 +10,7 @@ public enum SimField
     AtcModel, AtcType, AtcId, AtcAirline, AtcFlightNumber,
     Mach, Autopilot, FlapPositions,
     Altimeter, Pitch, TimeOfDay, DayOfMonth, MonthOfYear, Year, AbsoluteTime,
+    TouchdownLatitude, TouchdownLongitude,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
@@ -79,6 +80,9 @@ public static class SimVariables
         new(SimField.Year, "ZULU YEAR", "number", 1, 9999, true),
         // Seconds since the start of the year 1, UTC. It stands in when one of the four above is not given.
         new(SimField.AbsoluteTime, "ABSOLUTE TIME", "seconds", 1, 315_537_897_599, true),
+        // Until a landing they hold the place of an earlier one.
+        new(SimField.TouchdownLatitude, "PLANE TOUCHDOWN LATITUDE", "degrees", -90, 90),
+        new(SimField.TouchdownLongitude, "PLANE TOUCHDOWN LONGITUDE", "degrees", -180, 180),
     ];
 
     /// <summary>

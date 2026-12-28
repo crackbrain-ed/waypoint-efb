@@ -94,14 +94,19 @@ public sealed class ServiceWatch
                 if (goesOn && last is { Final: false }) rows = Put(rows, last, last with { To = null });
                 else rows = Begin(rows, last, service, Within(before?.At, at, Near) ? at : null, null);
             }
-            // Only "done" is an end. Back at the start, or no state, is none: "done" lasts seconds and can be missed. The empty
-            // answers a program gives between running and done do not hide the turn, as long as it went on answering.
+            // The pushback goes back to its start without "done". How long ago it ran is known only from the look before.
+            else if (service == StandService.Pushback && now == HandlingState.NotCalled && before is { State: HandlingState.Running } ran)
+            {
+                if (last is { To: null, Final: false }) rows = Put(rows, last, Within(ran.At, at, Near) ? last with { To = at } : last with { Final = true });
+            }
+            // Of the others only "done" is an end. Back at the start, or no state, is none: "done" lasts seconds and can be missed. The
+            // empty answers a program gives between running and done do not hide the turn, as long as it went on answering.
             else if (now == HandlingState.Done && before is not null)
             {
                 DateTimeOffset? end = followed ? at : null;
                 if (goesOn && last is { To: null, Final: false }) rows = end is null ? rows : Put(rows, last, last with { To = end });
-                // One that was not seen to run.
-                else if (!doneBefore) rows = Begin(rows, last, service, null, end);
+                // One that was not seen to run. A pushback that is back at its start and then says "done" ended already.
+                else if (!doneBefore && !goesOn) rows = Begin(rows, last, service, null, end);
             }
         }
         return rows;

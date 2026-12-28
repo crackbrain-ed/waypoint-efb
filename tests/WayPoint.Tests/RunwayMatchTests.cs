@@ -140,6 +140,73 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
                     }
     }
 
+    /// <summary>The place the sim holds, so many feet from the beginning of the runway, as the samples from `from` on have it.</summary>
+    private static Func<int, SimSample, SimSample> Holds(params (int From, double Along, double Right)[] places) => (i, s) =>
+    {
+        var (_, along, right) = places.Last(p => p.From <= i);
+        var (lat, lon) = Off(West.Lat, West.Lon, West.Heading, along, right);
+        return s with { TouchdownLatitude = lat, TouchdownLongitude = lon };
+    };
+
+    /// <summary>The landing before this one, on the same runway: near enough to be taken for this one's.</summary>
+    private static readonly (int, double, double) Earlier = (int.MinValue, 1000, -30);
+
+    private static void Place(double exact, double? point, double? side, Flown flown, RunwayDirectory? runways = null)
+    {
+        var m = Told(flown, runways ?? List(West));
+        Assert.Equal((exact, point, side), (Value(m, "landing.exact"), m["landing.point"].Value, m["landing.centreline"].Value));
+    }
+
+    [Fact]
+    public void Risk_1_the_place_of_the_sim_counts_only_when_it_changed_at_this_touchdown()
+    {
+        // The contact is at 1,640 ft, 12 ft right; worked out from the track it is about 1,600 or 1,700.
+        var about = Told(Land(West, 1640, 12), List(West));
+        void About(params (int, double, double)[] places) => Place(0, about["landing.point"].Value, about["landing.centreline"].Value, Land(West, 1640, 12, change: Holds(places)));
+        About(Earlier);
+        Place(1, 1700, 20, Land(West, 1640, 12, change: Holds(Earlier, (0, 1660, 17))));
+        // A second later is still this contact, three are not, and what was there in the last second of the air is an earlier one's.
+        Place(1, 1700, 20, Land(West, 1640, 12, change: Holds(Earlier, (1, 1660, 17))));
+        Place(1, 1700, 20, Land(West, 1640, 12, change: Holds(Earlier, (2, 1660, 17))));
+        About(Earlier, (3, 1660, 17));
+        About(Earlier, (-1, 1660, 17));
+        // One wrong reading in the air does not make the earlier place a new one.
+        About(Earlier, (-1, 0, 0), (0, 1000, -30));
+        // Beside the runway, and too far from the way flown until 2 s after the contact, which ends about 2,200 ft along.
+        About(Earlier, (0, 1660, 400));
+        Place(1, 3600, 20, Land(West, 1640, 12, change: Holds(Earlier, (0, 3600, 17))));
+        About(Earlier, (0, 3800, 17));
+        // Read in a pause only.
+        var paused = Land(West, 1640, 12, change: Holds(Earlier, (1, 1660, 17), (2, 1000, -30)));
+        Place(0, about["landing.point"].Value, about["landing.centreline"].Value, paused with { Rows = paused.Rows.Select(r => r.Seq == 101 ? r with { Paused = true } : r).ToList() });
+        // Not read in the air: nothing says that it changed.
+        Place(0, about["landing.point"].Value, about["landing.centreline"].Value, Land(West, 1640, 12, change: (i, s) => i < 0 ? s : Holds((0, 1660, 17))(i, s)));
+        // Over a step too long for a point from the track the sim still has one.
+        Place(1, 1700, 20, Land(West, 1640, 12, every: 1.5, change: Holds(Earlier, (0, 1660, 17))));
+    }
+
+    [Fact]
+    public void Risk_1_after_a_bounce_the_place_is_that_of_the_last_contact()
+    {
+        // The first contact is 3 s before the last one, and the wheels are off the runway for two samples.
+        Func<int, SimSample, SimSample> Bounced(params (int, double, double)[] places) => (i, s) => Holds(places)(i, i == -3 ? s with { OnGround = true } : s);
+        Place(1, 1700, 20, Land(West, 1640, 12, change: Bounced(Earlier, (-3, 900, 0), (0, 1660, 17))));
+        var m = Told(Land(West, 1640, 12, change: Bounced(Earlier, (-3, 900, 0))), List(West));
+        Assert.Equal(0, Value(m, "landing.exact"));
+        Assert.InRange(Value(m, "landing.point"), 1500, 1800);
+        // Two within one sample: the later one, as the rate has it.
+        Place(1, 1700, 20, Land(West, 1640, 12, change: Holds(Earlier, (0, 1500, 0), (1, 1660, 17))));
+    }
+
+    [Fact]
+    public void Risk_3_a_list_that_does_not_fit_leaves_the_point_out_also_where_the_sim_gave_the_place()
+    {
+        var change = Holds(Earlier, (0, 1660, 17));
+        Place(1, null, 20, Land(West, 1640, 12, change: change), List(West with { Said = 9400 }));
+        OnlyNoPlace("runwayUnsure", Land(West, 1640, 12, change: change), List(West with { Said = 9400, SaidHeading = 245 }));
+        Place(1, 1200, 20, Land(West, 1640, 12, change: change), List(West with { Displaced = 500 }));
+    }
+
     /// <summary>How far off the told touchdown points are at most, and how many landings are told one. Error 0 with none told.</summary>
     private static (double Worst, int Told, int Of) Errors(double kt, double gives, int every)
     {

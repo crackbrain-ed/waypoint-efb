@@ -1276,8 +1276,8 @@ export interface FlownApproach {
 }
 export type GoalId = 'stable' | 'touchdown' | 'rate' | 'descent' | 'pushback' | 'threshold' | 'centreline';
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
-/** The place of the last touchdown, beside a goal of the touchdown: feet past the threshold. */
-export interface PlaceNote { kind: 'place'; topic: 'touchdownPlace'; values: { point: number; before: number }; history: null; count: null; ofLast: null }
+/** The place of the last touchdown, beside a goal of the touchdown: feet past the threshold. `exact` 0: it is "about". */
+export interface PlaceNote { kind: 'place'; topic: 'touchdownPlace'; values: { point: number; before: number; exact: number }; history: null; count: null; ofLast: null }
 export interface GoalView extends GoalChoice { chosen: boolean; type: string | null; last: boolean[]; met: number; unjudged: number; try: Note | PlaceNote | null; /** A flight of the last five is still to come: none is counted. */ waits: boolean;
   /** The last 20 flights it is counted over, oldest first, and how often it was missed on them. Empty and null while one is still to come. */
   flights: { id: string; met: boolean | null }[]; misses: Misses | null;
