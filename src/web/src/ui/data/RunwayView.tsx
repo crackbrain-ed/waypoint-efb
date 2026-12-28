@@ -64,7 +64,9 @@ const LONG = 6000, ASIDE = 40, AIMING = 1000;
 const EDGE = 10;
 const SIGN: Record<string, PointSign> = { soft: 'in', firm: 'out' };
 const signOf = (l: RunwayLanding) => SIGN[l.touch ?? ''] ?? 'none';
-const placed = ({ landings }: Data) => landings.filter((l): l is Placed => l.past !== null);
+const onIt = (l: RunwayLanding): l is Placed => l.past !== null, placed = ({ landings }: Data) => landings.filter(onIt);
+/** The one the drawing has chosen. Null where nothing can be picked: with one landing on it, or none. */
+export const chosenOn = (landings: readonly RunwayLanding[], value: string) => { const all = landings.filter(onIt); return all.length > 1 ? all[chosenAt(all, value)].id : null; };
 const heightOf = (width: number) => 2 * (width < NARROW ? SMALL : HALF) + TOP + FOOT;
 const edges = () => ({ left: 0, right: 0, top: TOP, bottom: FOOT });
 const table = ({ landings, head }: Data) => ({ head, rows: landings.map((l) => ({ id: l.id, cells: [l.name, l.place, l.figure] })) });
@@ -156,7 +158,7 @@ const spotsOf = (data: Data, box: Box) => { const { spot } = placesIn(box); retu
 
 /** The runway from above with the place of each touchdown, landing from the left. */
 export function RunwayView({ label, signs, empty, pick, ...given }: RunwayViewProps) {
-  const all = placed(given), chosen = pick && all.length > 1 ? all[chosenAt(all, pick.value)].id : undefined, data: Data = { ...given, chosen };
+  const all = placed(given), chosen = pick && (chosenOn(given.landings, pick.value) ?? undefined), data: Data = { ...given, chosen };
   return <Chart label={label} data={data} draw={draw} table={table} edges={edges} height={heightOf} under={under} empty={all.length ? undefined : empty} signs={signsOf(signs)}
     pick={pick && chosen !== undefined ? { ...pick, value: chosen, of: pointsOf, spots: spotsOf, together: data.words.together, pressed: true } : undefined} />;
 }

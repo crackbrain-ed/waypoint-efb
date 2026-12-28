@@ -13,7 +13,8 @@ const LITTLE = 2;
 const AROUND = 24;
 const LEAD = 'wl-lead-value', HOLDS = /^(DIV|SECTION|UL|OL|LI|DL|TABLE|TBODY)$/, INLINE = /^(SPAN|B|A|I)$/;
 /** These draw their own movement, or none. */
-const OWN = '[data-aircraft], .wl-wind-stream, .wl-wind-round, .wl-globe__sight, .wl-wind-rose__aircraft ~ .wl-runway-view__across', OVER = '[popover], dialog, .wl-said';
+const movesItself = (mark: Node) => !!(mark as Element).closest?.('[data-aircraft], .wl-wind-stream, .wl-wind-round, .wl-globe__sight, .wl-wind-rose__aircraft ~ .wl-runway-view__across');
+const liesOver = (one: Element) => one.matches('[popover], dialog, .wl-said');
 const eased = (way: number) => 1 - (1 - way) ** 3;
 
 /** What a mark of a drawing is made of: its numbers, and all else of it. */
@@ -37,7 +38,7 @@ function standing(page: HTMLElement, at: number, slides: ReadonlyMap<Element, nu
   const places = new Map<Element, Place>(), marks = new Map<SVGElement, Shape>(), charts = new Set<Element>(), high = window.innerHeight;
   const look = (one: Element, by: number) => {
     const box = one.getBoundingClientRect(), off = by + (slides.get(one) ?? 0), place: Place = { top: box.top - off, bottom: box.bottom - off };
-    if (!box.height || one.matches(OVER)) return;
+    if (!box.height || liesOver(one)) return;
     places.set(one, place);
     if (one.classList.contains(LEAD)) place.text = one.textContent;
     if (box.bottom < 0 || box.top > high) return;
@@ -53,7 +54,7 @@ function standing(page: HTMLElement, at: number, slides: ReadonlyMap<Element, nu
     const all = [...chart.querySelectorAll<SVGElement>('circle, rect, path')];
     if (all.length > MARKS) continue;
     charts.add(chart);
-    for (const mark of all) { const now = mark.closest(OWN) ? null : shapeOf(mark); if (now) marks.set(mark, now); }
+    for (const mark of all) { const now = movesItself(mark) ? null : shapeOf(mark); if (now) marks.set(mark, now); }
   }
   return { at, places, marks, charts };
 }
@@ -124,7 +125,7 @@ function wayOf(page: HTMLElement, was: Stand, before: Way, own: boolean, now: St
 
 function draw({ slides, opens, marks, fades, left }: Way) {
   for (const [one, far] of slides) styleOf(one).transform = `translateY(${+(far * left).toFixed(2)}px)`;
-  for (const [one, { far, under }] of opens) styleOf(one).clipPath = `inset(-${AROUND}px -${AROUND}px ${left ? +Math.max(0, far * left - under).toFixed(2) : -AROUND}px)`;
+  for (const [one, { far, under }] of opens) styleOf(one).clipPath = [`inset(${-AROUND}px`, `${-AROUND}px`, `${left ? +Math.max(0, far * left - under).toFixed(2) : -AROUND}px)`].join(' ');
   for (const [mark, [from, to]] of marks) shape(mark, along(from, to, left));
   for (const one of fades) styleOf(one).opacity = `${+(1 - left).toFixed(3)}`;
 }
@@ -152,7 +153,7 @@ export function useGlides(place: RefObject<HTMLElement | null>): void {
     const rest = () => { land(); stood = null; watch.disconnect(); };
     const run = () => { const from = way.left; stop = lineClock.run((to) => { way.left = from * (1 - eased(to)); if (to < 1) draw(way); else land(); }, GLIDE); };
     const changed = (all: readonly MutationRecord[]) => {
-      if (!stood || all.every(({ target }) => (target as Element).closest?.(OWN))) return;
+      if (!stood || all.every(({ target }) => movesItself(target))) return;
       if (dragging || performance.now() > until || !lineClock.moves()) return rest();
       stop();
       clear(way);

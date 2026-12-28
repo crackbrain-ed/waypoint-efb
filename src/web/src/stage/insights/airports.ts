@@ -240,13 +240,15 @@ function figuresOf(a: AirportStats, view: Insights): AirportFigure[] {
   ].filter((f): f is AirportFigure => f !== null);
 }
 
-/** The wind at the last landings here, each along its own runway, so that landings on different runways lie rightly beside each other. Null under two. */
-function roseDrawn({ code, runways }: AirportStats, view: Insights) {
+/** "1 is not worked out yet." */
+const toCome = (n: number) => n > 0 && `${n} ${n === 1 ? 'is' : 'are'} not worked out yet.`;
+/** The wind at the last landings here, each along its own runway, so that landings on different runways lie rightly beside each other. Null under two. `above` is what the runway says over it: what stands there is not said again. */
+function roseDrawn({ code, runways }: AirportStats, view: Insights, above: string | null = null) {
   const rows = landingsAt(view, code).slice(0, WINDS), beside = new Set(runways?.runways.filter((r) => r.sceneryBeside).map((r) => r.runway));
   const chart = roseOf(rows.map((r) => landedOn(r, view, r.runway !== null && beside.has(r.runway))), view, `The wind at your last landings at ${code}, seen in the landing direction`);
   if (!chart) return null;
-  const drawn = chart.landings.length, left = rows.filter((r) => !chart.landings.some((l) => l.id === r.id)), later = left.filter((r) => r.runwayToCome).length, never = left.length - later, last = `your last ${plural(rows.length, 'landing')} here, each in its own landing direction.`;
-  return { chart, sub: [left.length ? `${drawn} of ${last}` : `Y${last.slice(1)}`, later > 0 && `${later} ${later === 1 ? 'is' : 'are'} not worked out yet.`, never > 0 && `The runway or the wind of ${never} is not known.`].filter(Boolean).join(' ') };
+  const drawn = chart.landings.length, left = rows.filter((r) => !chart.landings.some((l) => l.id === r.id)), later = left.filter((r) => r.runwayToCome).length, never = left.length - later, waits = toCome(later), last = `your last ${plural(rows.length, 'landing')} here.`;
+  return { chart, sub: [`The wind of ${left.length ? `${drawn} of ` : ''}${last}`, waits && !above?.includes(`. ${waits}`) && waits, never > 0 && `The runway or the wind of ${never} is not known.`].filter(Boolean).join(' ') };
 }
 
 /** The last landings on their runways. Null where no landing has a place on one and nothing explains it: the part is left out then, never drawn empty. */
@@ -261,7 +263,7 @@ function runwayOf({ code, runways }: AirportStats, view: Insights) {
   const last = `your last ${plural(rows.length, 'landing')} here${newest ? '' : ' with a known runway'}, each in its own landing direction.`;
   return {
     sub: !drawn ? null : [
-      drawn.placed === rows.length ? `Y${last.slice(1)}` : `${drawn.placed} of ${last}`, later > 0 && `${later} ${later === 1 ? 'is' : 'are'} not worked out yet.`,
+      drawn.placed === rows.length ? `Y${last.slice(1)}` : `${drawn.placed} of ${last}`, toCome(later),
       never > 0 && `${never} ${never === 1 ? 'has' : 'have'} no place on the runway.`, side > 0 && `The centreline of ${side} is not worked out yet.`,
     ].filter(Boolean).join(' '),
     chart: drawn?.chart ?? null, note,
@@ -295,11 +297,12 @@ export function airportOf(view: Insights, code: string | undefined, infoOf: Info
   if (!a) return null;
   const never = onlyFiled(a), times = a.log.flatMap((v) => (v.in === null && v.out === null ? [] : [Math.max(v.in ?? 0, v.out ?? 0)])), top = Math.max(5, Math.ceil((Math.max(0, ...times) * 1.2) / 5) * 5);
   const landed = a.log.map((v) => v.date), left = leftOut(a), rows = landingRows(a.code, view), last = landed.at(-1), TAXI = 'Taxi in is landing to on blocks. Taxi out is off blocks to take-off.';
+  const runway = runwayOf(a, view);
   return {
     code: a.code, name: infoOf(a.code)?.name ?? null, title: a.visits ? `${a.code}, ${plural(a.visits, 'landing')}` : a.code,
     ways: wayTo(a.sets, 'visits', a.visits, `${a.code}, `),
     visits: never ? NO_VISIT : !a.visits || !a.firstVisit ? `${plural(a.flights, 'flight')} from here, no landing yet.` : a.visits > 1 && last ? `First on ${dayText(a.firstVisit, view.today)}, last on ${dayText(last, view.today)}.` : `On ${dayText(a.firstVisit, view.today)}.`, filed: filed(a.imported),
-    figures: figuresOf(a, view), runway: runwayOf(a, view), rose: roseDrawn(a, view), landings: rows.length ? rows : null,
+    figures: figuresOf(a, view), runway, rose: roseDrawn(a, view, runway?.sub), landings: rows.length ? rows : null,
     how: { title: `Your figures at ${a.code}`, measure: measuredBy(view, `A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. ${TAXI} ${G_METHOD} ${limits(view, a.code)}`.trim(), { imported: a.imported > 0 }) } as How,
     taxi: {
       sub: never ? null : `Median ${timed(a.taxiIn.value, 'in')}, ${timed(a.taxiOut.value, 'out')}${left ? `; ${left}` : ''}.`,

@@ -6,7 +6,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { Bars } from '../../ui/data/Bars.tsx';
 import { FigureTable } from '../../ui/data/FigureTable.tsx';
-import { RunwayView } from '../../ui/data/RunwayView.tsx';
+import { chosenOn, RunwayView } from '../../ui/data/RunwayView.tsx';
 import { WindRose } from '../../ui/weather/WindRose.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
 import { All } from './Airports.tsx';
@@ -19,9 +19,11 @@ import { useInfo } from './useNames.ts';
 import { drawnWays, Ways } from './Ways.tsx';
 
 type Open = { open: (flight: string) => void };
-function Runway({ sub, chart, note, how, open }: NonNullable<AirportPage['runway']> & Open) {
+function Runway({ sub, chart, note, how, open, onChosen }: NonNullable<AirportPage['runway']> & Open & { onChosen: (id: string | null) => void }) {
   // The drawing chooses the newest first.
   const [picked, pick] = useKept('ap.runway', '');
+  // Told only while it is drawn: where this part has failed, the winds keep their own way on.
+  useLayoutEffect(() => { onChosen(chart && chosenOn(chart.landings, picked)); return () => onChosen(null); }, [chart, picked, onChosen]);
   return (
     <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="on-runway">
       <div className="wl-page-insights__head">
@@ -35,13 +37,13 @@ function Runway({ sub, chart, note, how, open }: NonNullable<AirportPage['runway
   );
 }
 
-function Winds({ sub, chart, open }: NonNullable<AirportPage['rose']> & Open) {
+function Winds({ sub, chart, open, elsewhere }: NonNullable<AirportPage['rose']> & Open & { elsewhere?: string }) {
   const [picked, pick] = useKept('ap.wind', '');
   return (
     <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="winds">
       <h2 className="wl-page-logbook__title" id="winds">{words.rose}</h2>
       <p className="wl-page-insights__sub">{sub}</p>
-      <div data-v="ap.one.winds"><WindRose {...chart} pick={{ value: picked, press: 'ap.wind', onPick: pick, onOpen: open, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
+      <div data-v="ap.one.winds"><WindRose {...chart} pick={{ value: picked, press: 'ap.wind', onPick: pick, onOpen: open, elsewhere, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
     </section>
   );
 }
@@ -58,7 +60,7 @@ function Landings({ rows, open }: { rows: NonNullable<AirportPage['landings']> }
 }
 
 export default function OneAirport({ view, code, onSub, down }: TabProps) {
-  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), [drawn, setDrawn] = useState(false);
+  const infoOf = useInfo(), airport = useMemo(() => airportOf(view, code, infoOf), [view, code, infoOf]), title = useRef<HTMLHeadingElement>(null), [drawn, setDrawn] = useState(false), [above, setAbove] = useState<string | null>(null);
   // What is drawn by its width knows it only now, and is drawn again: a phone's list in place of the table. The way back from a flight waits for it.
   useLayoutEffect(() => setDrawn(true), []);
   useReading(!drawn);
@@ -84,8 +86,8 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
           </ul>
         )}
       </section>
-      {runway && <Safe part="airport.runway" on={airport} key={airport.code}><Runway {...runway} open={opens} /></Safe>}
-      {rose && <Safe part="airport.winds" on={airport} key={`${airport.code} winds`}><Winds {...rose} open={opens} /></Safe>}
+      {runway && <Safe part="airport.runway" on={airport} key={airport.code}><Runway {...runway} open={opens} onChosen={setAbove} /></Safe>}
+      {rose && <Safe part="airport.winds" on={airport} key={`${airport.code} winds`}><Winds {...rose} open={opens} elsewhere={above ?? undefined} /></Safe>}
       {landings && <Safe part="airport.landings" on={airport}><Landings rows={landings} open={opens} /></Safe>}
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="taxi">
         <div className="wl-page-insights__head">

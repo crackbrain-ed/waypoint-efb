@@ -210,8 +210,8 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, debrief
     act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, fault, still, actions, ...core, ...lockCalls() })));
   };
   update(snapshot, lost);
-  // Read anew each time: a page change replaces the root. The toast stands beside it.
-  const current = () => host.firstElementChild as HTMLElement;
+  // Read anew each time: a page change replaces the root. The toast and a line for screen readers stand beside it.
+  const current = () => host.querySelector<HTMLElement>(':scope > :not(.wl-said)')!;
   const find = <T extends Element>(selector: string): T => {
     const found = host.querySelector<T>(selector);
     if (!found) throw new Error(`nothing matches ${selector}`);
