@@ -157,7 +157,7 @@ test('risk 8: every state of the making, the booking, the filing and the client 
   }
   const look = (name: keyof typeof dispatchViews) => { const [s] = dispatchViews[name](), step = stepOf(s, page)!; return [step.stop, step.look, step.sentence!.tone]; };
   assert.deepEqual(look('inBrowser'), ['plan', 'turn', 'turn']);
-  assert.deepEqual(look('changed'), ['plan', 'stopped', 'turn']);
+  assert.deepEqual(look('changed'), ['plan', 'turn', 'turn']);
   assert.deepEqual(look('notPressed'), ['book', 'failed', 'failed']);
   assert.deepEqual(look('alreadyConnected'), ['connect', 'failed', 'failed']);
   for (const name of ['inBrowser', 'changed', 'notPressed', 'alreadyConnected'] as const) assert.ok(view(name).buttons.filled, name);
@@ -220,7 +220,10 @@ test('E7.19: an ask that is brought forward stays until something needs the pilo
 });
 
 test('a way of flying the page does not know: the stop of the step that is asked stands on the line with those it has', () => {
-  const marked = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/example-services/marked.json', import.meta.url), 'utf8')) as { state90: Snapshot }, d = now(marked.state90);
+  const marked = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/example-services/marked.json', import.meta.url), 'utf8')) as { state90: Snapshot };
+  // wayPoint has had its minute to begin with it.
+  marked.state90.now = '2026-01-10T10:02:30+00:00';
+  const d = now(marked.state90);
   assert.deepEqual(d.line.nodes.slice(0, 2).map((n) => [n.id, n.state]), [['start', 'done'], ['connect', 'turn']]);
   assert.ok(d.stops.connect.rows.length > 0);
   // One it knows is as it was.

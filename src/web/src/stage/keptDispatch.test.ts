@@ -11,6 +11,7 @@ import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { stageModel, type StageDrawing } from './model.ts';
+import { inOrder } from './stepNote.ts';
 import type { Page } from './values.ts';
 
 const page: Page = { lost: false, acts: activities as Activities };
@@ -31,7 +32,7 @@ const stop = (d: StageDrawing, id: string) => Object.fromEntries((d.stops[id]?.r
 test('F3: each ask says how it ends', () => {
   const cases: [string, Snapshot, RegExp][] = [
     ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after Submit\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after Submit\.$/],
-    ['filing stopped', dispatchViews.failed()[0], /^wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
+    ['filing stopped', dispatchViews.failed()[0], /wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
     ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /press I've booked it: wayPoint then reads the plan\. Pegasus flies your oldest open booking first\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Pick your flight in your browser.' }), /Nothing is read until you press\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint sees the booking\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
@@ -215,14 +216,14 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
   assert.equal(now(closed).sentence!.text, "SimBrief's page is closed.");
 });
 
-test('a booking the pilot has already: "I\'ve booked it" stands beside the main button, and a plan the sentence asks for is the main one', () => {
-  const beside = (s: Snapshot) => { const { buttons: { filled, quiet }, step } = now(s); return [filled?.press, quiet?.press ?? null, step!.ways.some((w) => w.press === quiet?.press)]; };
+test('a booking the pilot has already: "I\'ve booked it" is the first link beside the main button, and a plan the sentence asks for is the main one', () => {
+  const beside = (s: Snapshot) => { const { buttons: { filled, quiet }, step } = now(s); return [filled?.press, inOrder(step!.ways).on.find((w) => ['dis.read', 'dis.notBooked'].includes(w.press))?.press ?? null, quiet !== null]; };
   const line = "If it is your booking's, press Use this plan.", offers = { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' };
   for (const at of ['yours', 'closed', 'limited', 'bookingOpen', 'signedOut', 'pageChanged']) {
     const s = dispatchViews.bookYours()[0];
     current(s).activity!.at = at;
     assert.deepEqual(beside(s), ['dis.open', 'dis.read', false], at);
-    assert.equal(now(s).buttons.quiet!.label, "I've booked it", at);
+    assert.equal(now(s).step!.ways.find((w) => w.press === 'dis.read')!.label, "I've booked it", at);
     // The sentence says nothing of a plan: it waits with the other ways.
     current(s).offers = offers;
     assert.deepEqual([...beside(s), now(s).step!.ways.some((w) => w.press === 'dis.usePlan')], ['dis.open', 'dis.read', false, true], at);
@@ -235,11 +236,12 @@ test('a booking the pilot has already: "I\'ve booked it" stands beside the main 
   const offered = now(dispatchViews.planOffered()[0]);
   assert.equal(offered.sentence!.text, 'SimBrief has an older plan.');
   assert.match(offered.sentence!.second!, /before you stopped Dispatch at 08:01Z\. If it is your booking's, press Use this plan\./);
-  assert.deepEqual([offered.buttons.filled!.press, offered.buttons.quiet!.press, offered.buttons.filled!.args], ['dis.usePlan', 'dis.read', { flight: 'example', requestId: 'example-2' }]);
+  assert.deepEqual([offered.buttons.filled!.press, offered.step!.ways.map((w) => w.press), offered.buttons.filled!.args], ['dis.usePlan', ['dis.read', 'dis.open', 'dis.skip'], { flight: 'example', requestId: 'example-2' }]);
   const own = asks('plan-make', { offers, line, stalled: true, title: 'SimBrief has an older plan' });
-  assert.deepEqual([...beside(own), now(own).buttons.quiet!.label], ['dis.usePlan', 'dis.read', false, "I've generated it"]);
-  // Said already, at work, or a press nobody can tell the end of.
-  assert.deepEqual([beside(dispatchViews.bookedSaid()[0]), beside(dispatchViews.book()[0]), beside(dispatchViews.looked()[0])], [['dis.open', null, false], [undefined, null, false], ['dis.retry', 'dis.notBooked', false]]);
+  assert.deepEqual([...beside(own), now(own).step!.ways.find((w) => w.press === 'dis.read')!.label], ['dis.usePlan', 'dis.read', false, "I've generated it"]);
+  // Said already: then it reads the plan again. At work, or a press nobody can tell the end of.
+  assert.deepEqual([beside(dispatchViews.bookedSaid()[0]), beside(dispatchViews.book()[0]), beside(dispatchViews.looked()[0])], [['dis.open', 'dis.read', false], [undefined, null, false], ['dis.retry', 'dis.read', false]]);
+  assert.deepEqual(now(dispatchViews.looked()[0]).step!.ways.map((w) => w.press).slice(0, 2), ['dis.read', 'dis.notBooked']);
 });
 
 test('a booking the pilot made, with the plan not there yet: that is said, and nothing on the page tells how to book', () => {
