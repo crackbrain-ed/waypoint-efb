@@ -27,7 +27,8 @@ export function waysOf(s: Snapshot, page: Page): StageWays {
   if (!flight || page.lost) return { outs, menu: [] };
   if (charts && live.chartsButton(s) && live.status(s) !== 'completed') outs.push({ press: 'out.charts', icon: 'map', text: 'Charts', args: { flight }, href: charts, opens: `Opens in ${nameOf(CHARTS)}` });
   if (live.mayTrack(s) && netOf(s, page).state === 'online') outs.push({ press: 'net.track', icon: 'target', text: 'Radar', args: { flight, at: live.now(s) }, href: null, opens: say('Opens {network} Radar') });
-  return { outs, menu: inMenu(reconnect(s, page), 'Reconnect') };
+  const back = reconnect(s, page);
+  return { outs, menu: back ? inMenu(back, back.label) : [] };
 }
 
 /** The way back to the network, by the lost connection's own press and by that of a time away. */

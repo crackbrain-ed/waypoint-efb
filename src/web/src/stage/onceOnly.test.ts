@@ -12,7 +12,9 @@ import { learn, withRole } from '../tools.ts';
 import { activities } from '../wire/activities.ts';
 import type { StageButton } from './buttons.ts';
 import { debriefTop } from './debrief/debrief.ts';
+import { reconnect } from './dropped.ts';
 import { stageModel, type StageModel } from './model.ts';
+import { waysOf, withMenu } from './ways.ts';
 
 learn(wholeCatalogue());
 const raw = Object.fromEntries([...new Set([...core, ...vatsimNames, ...vamsysNames, ...pegasusNames, ...startingNames, ...planNames])].map((n) => [n, () => [load(n), false] as [Snapshot, boolean]]));
@@ -231,4 +233,11 @@ test('the way back to a lost network stands exactly once, on the page or in the 
     ended++;
   }
   assert.ok(ended >= 6, `${ended} of the debrief`);
+});
+
+test('a drawing with no button for the way back keeps it in the menu', () => {
+  const s = droppedOut(stageViews.cruise.flying()[0]), page = { lost: false }, ways = waysOf(s, page);
+  const inMenu = (filled: StageButton | null) => withMenu(s, page, { ways, buttons: { filled, quiet: null, link: null } }).ways.menu.map((w) => w.text);
+  assert.deepEqual(inMenu(null), ['Reconnect']);
+  assert.deepEqual(inMenu(reconnect(s, page)), []);
 });

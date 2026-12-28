@@ -17,7 +17,7 @@
     "away": { "name": "Away", "sees": "How long until you must be back, the point on the line where that is, and what wayPoint watches.", "does": "Press I'm back." },
     "taken": { "name": "Callsign taken", "sees": "That someone else flies the callsign, and how long until you must be back.", "does": "Look again, or stay away." },
     "reconnect": { "name": "Reconnecting", "sees": "The callsign wayPoint connects as, its three steps under the aircraft, and the time offline in grey.", "does": "Nothing is needed. Check the squawk when it is done." },
-    "lost": { "name": "VATSIM lost", "sees": "That the connection is gone, in amber and with its own shape in the header.", "does": "Connect again." },
+    "lost": { "name": "VATSIM lost", "sees": "That the connection is gone, in amber and with its own shape in the header.", "does": "Reconnect." },
     "offline": { "name": "Offline flight", "sees": "The flight's values without ATC. The line ahead is dotted, because no station is asked for.", "does": "Open Charts, or switch the arrival weather to METAR." },
     "approach": { "name": "Approach", "sees": "The distance to the runway, height and descent, Tower's frequency, and the last points of the line.", "does": "Call Tower. Open Charts or Radar." },
     "debrief": { "name": "After landing", "sees": "The landing with its word, the times, what to try next time, and the whole flight as one line.", "does": "Fly on from here, or open the Logbook." },

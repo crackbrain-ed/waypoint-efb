@@ -23041,7 +23041,7 @@
    {
     "kind": "quiet",
     "icon": "refresh",
-    "label": "Connect again",
+    "label": "Reconnect",
     "press": "away.back",
     "disabled": false
    }
@@ -24239,7 +24239,7 @@
    {
     "kind": "quiet",
     "icon": "refresh",
-    "label": "Connect again",
+    "label": "Reconnect",
     "press": "away.back",
     "disabled": false
    }
@@ -25344,7 +25344,7 @@
    "tone": "caution",
    "icon": "users",
    "words": "vPilot is connected as XAMPLE9, not XAMPLE1.",
-   "second": "wayPoint does not count that as this flight. Connect again asks before it ends that connection.",
+   "second": "wayPoint does not count that as this flight. Reconnect asks before it ends that connection.",
    "work": true
   },
   "lead": {
@@ -25432,7 +25432,7 @@
    {
     "kind": "filled",
     "icon": "refresh",
-    "label": "Connect again",
+    "label": "Reconnect",
     "press": "net.reconnect",
     "disabled": false
    },
@@ -25473,7 +25473,7 @@
      },
      {
       "wire": "atc.lost",
-      "label": "Connect again",
+      "label": "Reconnect",
       "text": "wayPoint connects vPilot again and looks for your flight plan. If the plan is gone, wayPoint files it once."
      },
      {

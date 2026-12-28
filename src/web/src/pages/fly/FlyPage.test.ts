@@ -330,7 +330,7 @@ test('off the network by itself there is one way back in the window, wide, narro
     const { page, end } = await openLine(s, { lock: { here }, lost }), opens = page.all('[data-press="net.menu"]')[0];
     if (opens) page.click(opens);
     const all = [...document.querySelectorAll<HTMLButtonElement>('[data-press="net.reconnect"], [data-press="away.back"]')];
-    assert.deepEqual(all.map((b) => [b.textContent, b.disabled]), [['Connect again', lost]], at);
+    assert.deepEqual(all.map((b) => [b.textContent, b.disabled]), [['Reconnect', lost]], at);
     end();
   }
 });
@@ -377,11 +377,11 @@ test('a call: rings leave the aircraft, not in still mode, and Clear sends once 
   quiet.end();
 });
 
-test('risk 4: the lost connection stands in the sentence and beside the callsign, and Connect again asks the core once', async () => {
+test('risk 4: the lost connection stands in the sentence and beside the callsign, and Reconnect asks the core once', async () => {
   const { page, sent, end } = await openLine(stageViews.atc.dropped()[0]);
   assert.deepEqual([page.find('.wl-sentence').dataset.tone, page.text('.wl-sentence__words')], ['caution', 'VATSIM connection lost.']);
   assert.match(page.find('.wl-net-state').outerHTML, /data-state="lost"/);
-  page.click(page.button('Connect again'));
+  page.click(page.button('Reconnect'));
   await tick();
   assert.equal(sent.length, 1);
   assert.match(sent[0].url, /\/away\//);
