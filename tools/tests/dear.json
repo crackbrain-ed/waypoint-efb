@@ -179,6 +179,9 @@
     ],
     "text": [
       "README.md", "src/README.md", "docs/", "design-system/README.md", "LICENSE", "THIRD-PARTY-NOTICES.md"
+    ],
+    "tools": [
+      ".github/", "tools/release/", "tools/site/"
     ]
   },
   "net": {

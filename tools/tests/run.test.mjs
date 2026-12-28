@@ -139,7 +139,7 @@ const listOf = (count) => [...Array.from({ length: count - 1 }, (_, i) => `    W
   '    WayPoint.Tests.Example1+Inner.Case', `    ${AWAY[0]}.Case`].join('\r\n');
 
 /** A .NET run with a stand-in for dotnet: it lists the cases, looks at how the run is asked for, and leaves a result unless that is null. `again` is what a second run does. */
-function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus = 0, part, asked = [], again = { status: 1, result: null } } = {}) {
+function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus = 0, part, only, asked = [], again = { status: 1, result: null } } = {}) {
   let next = { status, result };
   return net(part, (args) => {
     if (args.includes('--list-tests')) return { status: listStatus, stdout: list };
@@ -152,7 +152,7 @@ function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus 
     assert.ok(!existsSync(file), 'each run has a result of its own');
     if (now.result) writeFileSync(file, trx(now.result));
     return { status: now.status };
-  }, out);
+  }, out, only);
 }
 
 test('R3, R4: a .NET run is green only when all that was listed ran and passed', (t) => {
@@ -211,6 +211,7 @@ test('R3: a few that failed get one second run, and what passed only there is sa
     ['red without a failed case', { passed: LEAST_NET, outcome: 'Failed' }],
     ['a crash without a result', null],
     ['a crash after the last case', { ...first, error: 'The active Test Run was aborted because the host process exited unexpectedly.' }],
+    ['a crash that says it is complete', { passed: LEAST_NET, error: 'The host process exited unexpectedly.' }, { status: 0 }],
     ['ended before its end', { ...first, outcome: 'Aborted' }],
     ['fewer than listed', { ...first, passed: LEAST_NET - 3 }],
     ['ended from outside', first, { status: null }],
@@ -254,6 +255,26 @@ test('R3: the parts together are the whole, and nothing is in two', async (t) =>
   for (const name of LONG_NET) assert.ok(classes.has(name), name);
   for (const name of LONG_PAGE) assert.ok(pageFiles().has(name), name);
   assert.deepEqual([undefined, '2/4', '4/4', '5/4', '0/4', '2', ''].map(partOf), [{ at: 1, of: 1 }, { at: 2, of: 4 }, { at: 4, of: 4 }, null, null, null, null]);
+});
+
+test('R3: a run of chosen tests holds all that was chosen, and a window only by name', async (t) => {
+  const out = join(quiet(t), 'net'), one = LEAST_NET / 10, asked = [];
+  const run = (result, only, how) => netRun(out, result, { asked, ...how, only: (name) => only.includes(name) });
+  assert.equal(run({ passed: one }, ['WayPoint.Tests.Example2']), 0);
+  assert.equal(run({ passed: one - 1 }, ['WayPoint.Tests.Example2']), 1, 'fewer than chosen');
+  assert.equal(run({ passed: 2 }, [AWAY[0], 'WayPoint.Tests.Example1+Inner']), 0);
+  assert.deepEqual(asked.map((names) => names.sort()), [['WayPoint.Tests.Example2'], ['WayPoint.Tests.Example2'], [AWAY[0], 'WayPoint.Tests.Example1+Inner'].sort()]);
+  // No filter at all would start every class.
+  assert.equal(run({}, []), 1);
+  assert.equal(run({ passed: one }, ['WayPoint.Tests.Example2'], { list: listOf(LEAST_NET - 1) }), 1, 'the list');
+  assert.equal(asked.length, 3);
+  process.env.GITHUB_ACTIONS = 'true';
+  assert.equal(run({ passed: 1 }, [SLOW[0]], { list: [listOf(LEAST_NET), `    ${SLOW[0]}.Case`].join('\n') }), 0);
+
+  const files = [], names = [...pageFiles().keys()].slice(0, 3);
+  const pages = (only, passed) => page(undefined, (these) => { files.push(these); return spawn(process.execPath, ['-e', `process.stdout.write(${JSON.stringify(said({ passed }))})`]); }, () => {}, (name) => only.includes(name));
+  assert.deepEqual([await pages(names, 3), await pages(names, 1), await pages([], 3)], [0, 1, 1]);
+  assert.deepEqual(files.map((these) => [...these].sort()), [[...names].sort(), [...names].sort()]);
 });
 
 const said = ({ passed = LEAST_PAGE, failed = 0, end = 'ℹ skipped 1\nℹ todo 0\n' } = {}) => `ℹ tests 9\nℹ pass ${passed}\nℹ fail ${failed}\nℹ cancelled 0\n${end}`;
@@ -354,6 +375,8 @@ test('a class that opens a window has a mark or a reason', () => {
 
 /** docs/ is the website: the tools' own tests look at it. */
 const DOCUMENT = /^docs\/|\.md$|(^|\/)LICENSE$/;
+/** Their own tests are quick, so they run after every change. */
+const QUICK_ONLY = ['.github/', 'tools/release/', 'tools/site/'];
 
 test('each area on the list has its paths, and each path is there and in one area', () => {
   const used = new Set();
@@ -376,7 +399,9 @@ test('each area on the list has its paths, and each path is there and in one are
   assert.deepEqual(builds.filter((file) => paths.some((path) => file.startsWith(path))), []);
   // An area without a member runs nothing slow: it may hold only what no test drives.
   const idle = Object.entries(DEAR.areas).filter(([area]) => !used.has(area)).flatMap(([, held]) => held);
-  assert.deepEqual(files.filter((file) => idle.some((path) => file.startsWith(path)) && !DOCUMENT.test(file)), []);
+  assert.deepEqual(files.filter((file) => idle.some((path) => file.startsWith(path)) && !DOCUMENT.test(file) && !QUICK_ONLY.some((path) => file.startsWith(path))), []);
+  assert.deepEqual(DEAR.areas.tools, QUICK_ONLY);
+  assert.deepEqual(paths.filter((path) => 'tools/tests/'.startsWith(path) || path.startsWith('tools/tests/')), []);
 });
 
 test('each page test on the list is there, and each that draws a page is on it', () => {
