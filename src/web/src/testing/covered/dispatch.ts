@@ -29,15 +29,15 @@ export default async function dispatch(): Promise<Scene[]> {
     const add = (what: string) => scenes.push({ name: `Dispatch, ${name}${what}, on ${place}`, place, markup: document.body.innerHTML });
     add('');
     const all = (press: string) => [...document.querySelectorAll<HTMLElement>(`[data-press="${press}"]`)];
-    for (const press of ['more.stop', 'more.value', 'dis.values', 'dis.ways', 'steps.all']) for (let i = 0; i < all(press).length; i++) {
+    for (const press of ['more.stop', 'more.value', 'dis.values', 'steps.all']) for (let i = 0; i < all(press).length; i++) {
       page.click(all(press)[i]);
       add(`, ${press} ${i + 1}`);
-      // A press that can't be taken back is asked about once more on a phone.
-      const again = press === 'dis.ways' && place === 'device' ? document.querySelector<HTMLElement>('.wl-menu [data-press="dis.done"], .wl-menu [data-press="dis.skip"]') : null;
-      if (again) { page.click(again); add(', asked once more'); }
       const scrim = document.querySelector<HTMLElement>('.wl-scrim');
       if (scrim) page.click(scrim);
     }
+    // A press that can't be taken back is asked about once more on a phone.
+    const again = place === 'device' ? document.querySelector<HTMLButtonElement>('[data-press="dis.done"], [data-press="dis.skip"]') : null;
+    if (again && !again.disabled) { page.click(again); if (document.querySelector('.wl-page-around__sure')) add(', asked once more'); const scrim = document.querySelector<HTMLElement>('.wl-scrim'); if (scrim) page.click(scrim); }
     // The asks behind the one in front, in More.
     if (name === 'vamsys-pegasus-amber' || name === 'asks') { openMore(page); pressThere('more.asks'); add(', the asks in More'); }
     end();

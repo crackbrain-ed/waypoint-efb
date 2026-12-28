@@ -127,7 +127,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private const string Differs = "another flight's booking";
     private readonly string NoSim = $"{name} hasn't found the sim";
 
-    private const string Needs = "wayPoint needs you: ";
+    /// <summary>Its line begins so where the pilot is waited for, while its state says no more than that it waits.</summary>
+    internal const string Needs = "wayPoint needs you: ";
     private readonly string UnknownPage = $"wayPoint doesn't know this page of {name}. ";
     private readonly string AsksLine = $"{name} asks you something. Answer it there: wayPoint presses nothing until then.";
     private readonly string HiddenLine = $"{name} runs but its window is hidden.";

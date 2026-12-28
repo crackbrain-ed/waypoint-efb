@@ -58,13 +58,13 @@ function movesOf(step: StageStep, page: Page, last: number | null, here: number)
   return { kind: 'run', from: here, to, doneAt: last };
 }
 
-/** The one step that failed has its mark at the stop, and the sentence over the line has the reason and the press: under the stop they would stand a second time. */
-const hung = (step: StageStep): SmallStep[] => (step.sentence && step.steps.length === 1 && step.steps[0].state === 'failed' ? [] : step.steps);
+/** The one app that failed has its mark at the stop, and the sentence over the line has the reason and the press: under the stop they would stand a second time. */
+const hung = (step: StageStep): SmallStep[] => (step.sentence && step.steps.length === 1 && step.look !== 'work' ? [] : step.steps);
 
 const asked = (step: StageStep, page: Page, last: number | null, here: number): StageAsk => ({
   // Later in the flight the apps are a list in More, not steps under the aircraft.
   act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? hung(step) : step.look === 'work' && step.act !== 'act.start' ? step.steps : [], work: step.look === 'work' && !page.lost,
-  moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: step.look === 'failed' || step.look === 'stopped',
+  moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: !!step.wrong || step.look === 'failed',
 });
 
 const BEFORE: Record<StopId, [number, number]> = { book: [-11.75, -1], plan: [-11.75, -1], file: [-9.6, -1.6], start: [-9, 1.4], connect: [-7, 2.2] };
@@ -126,7 +126,7 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
   });
   const next = nextOf(s, before, stop, !live.plan(s) && live.planReadAt(s) === 'failed'), its = next && drawing.stops[next.id], stops = its ? { ...drawing.stops, [next.id]: { ...its, rows: [...its.rows, next.row] } } : drawing.stops;
   // Never beside the small steps, which name the apps themselves.
-  const signs = step && step.stop === 'start' && step.steps.length ? [] : appSigns(s, page.lost);
+  const signs = step && step.stop === 'start' && hung(step).length ? [] : appSigns(s, page.lost);
   return led(s, page, { ...drawing, stops, stop: page.lost ? null : endingOf(s), ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
 }
 
@@ -138,7 +138,7 @@ function listed<T extends Pick<StageStep, 'sentence'>>(d: StageDrawing, step: T)
   return { ...step, sentence };
 }
 
-/** One button and one more as a link. The others are in the menu beside them. */
+/** One button. The others are links under the words. */
 function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, last: number | null): StageDrawing {
   const step = its && { ...listed(d, its), ...(its.also && { also: its.also.map((x) => listed(d, x)) }) };
   const here = d.line.aircraft.at, whole = { ...d, route: here < 0 ? routeOf(s, step) : null };
@@ -147,12 +147,13 @@ function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, la
   const off = d.step, own = asked(step, page, last, here), mine = off && !own.steps.length ? { ...own, act: off.act, steps: off.steps, work: off.work, moves: off.moves } : own, said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
   // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way, and in flight not to the apps.
   const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!step.aside || (here >= 0 && step.act === 'act.start') || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
-  const both = !!said && !!d.sentence && asks && (answers || !page.lost);
+  // Without the core the step stands under that, with the time it was read.
+  const both = !!said && !!d.sentence && (page.lost ? step.look !== 'next' || (asks && answers) : asks);
   if (both || beside.length > 0) {
     const questions = [step, ...beside].flatMap((x, i): StageQuestion[] => {
       // The pause is said once.
       const sentence = i === 0 && !both ? said : x.sentence;
-      return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.link ? [...x.ways, x.link] : x.ways, copies: x.copies, wrong: x.look === 'failed' || x.look === 'stopped' }] : [];
+      return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.ways, copies: x.copies, wrong: !!x.wrong || x.look === 'failed' }] : [];
     });
     if (both) {
       const stage = d.sentence!, less = page.lost || step.aside ? 0 : questions.findIndex((q) => asUrgent(stage, q.sentence));
@@ -160,12 +161,10 @@ function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, la
     }
     return { ...whole, sentence: questions[0].sentence, activity: step.activity, step: { ...mine, ways: [], copies: [], wrong: false, questions }, buttons: { filled: null, quiet: off && both ? null : quiet, link: both ? null : link } };
   }
-  const second = filled && step.filled ? [step.filled] : [], all = [...second, ...step.ways, ...(link && step.link ? [step.link] : [])], [one] = all;
-  // Alone it is a link. Where a report can be written there is a menu already.
-  const alone = all.length === 1 && !link && !step.link && !mine.wrong;
+  const second = filled && step.filled ? [step.filled] : [];
   return {
-    ...whole, sentence: page.lost ? d.sentence : mostUrgent(said, d.sentence), activity: step.activity, step: { ...mine, ways: alone ? [] : all },
-    buttons: { filled: filled ?? step.filled, quiet: step.quiet ?? quiet, link: link ?? step.link ?? (alone ? one : null) },
+    ...whole, sentence: page.lost ? d.sentence : mostUrgent(said, d.sentence), activity: step.activity, step: { ...mine, ways: [...second, ...step.ways] },
+    buttons: { filled: filled ?? step.filled, quiet: step.quiet ?? quiet, link },
   };
 }
 
@@ -187,8 +186,8 @@ export function withStep(s: Snapshot, page: Page, d: StageDrawing): StageDrawing
   // The route between the airports belongs to the steps: with nothing asked the stand has the line alone.
   if (!step) return d;
   const drawn = led(s, page, d, step, null), at = here < 0 && step.stop ? stopAt[step.stop] : null;
-  // Its stop with the steps comes into the picture, and the aircraft stays in it.
-  if (at === null || !step.steps.length || !d.line.nodes.some((n) => n.id === step.stop)) return drawn;
+  // Its stop comes into the picture, and the aircraft stays in it.
+  if (at === null || step.look === 'next' || !d.line.nodes.some((n) => n.id === step.stop)) return drawn;
   const camera = { ...d.line.camera, from: at - 1.2, to: Math.max(at + 5.8, here + 0.9) };
   return { ...drawn, line: { ...d.line, camera, own: step.stop }, picture: { ...d.picture, model: { ...d.picture.model, camera, own: step.stop } } };
 }

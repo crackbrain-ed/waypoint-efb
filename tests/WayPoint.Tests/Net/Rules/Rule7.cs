@@ -56,8 +56,8 @@ internal static class Rule7
     /// <summary>Null where the word says that it can't be told: against any other word that is another state.</summary>
     private static bool? Runs(string state) => state switch { "running" or "wasRunning" => true, "cantTell" => null, _ => false };
 
-    /// <summary>All that is the pilot's to do. A sign-in that is waited for is that as well.</summary>
-    public static int Asking(Snapshot state) => Waits.Questions(state).Count + Waits.All(state).Count(w => w.Pilot);
+    /// <summary>All that is the pilot's to do. A sign-in that is waited for is that as well, and wayPoint's own limit once its time has passed.</summary>
+    public static int Asking(Snapshot state) => Waits.Questions(state).Count(q => !q.Begins) + Waits.All(state).Count(w => w.Pilot || (w.On == "limited" && w.End <= state.Now));
 
     private static IEnumerable<Break> Counted(Moment m, Snapshot state)
     {

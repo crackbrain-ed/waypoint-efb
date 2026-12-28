@@ -8,7 +8,7 @@ export interface Stage {
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
   /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
-  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Its two presses stand at the two ends of their row. */ apart?: boolean }[];
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]}[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -72,7 +72,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
               {asks.map((a) => (
                 <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} data-many={many(a.presses ?? []) || undefined} key={a.key}>
                   {a.sentence}
-                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined} data-apart={a.apart || undefined}>{a.presses}</div>}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined}>{a.presses}</div>}
                 </div>
               ))}
             </div>
