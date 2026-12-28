@@ -91,6 +91,26 @@ public sealed class StepStateTests
     }
 
     [Fact]
+    public void A_program_wayPoint_started_that_comes_up_late_is_not_called_the_pilots()
+    {
+        using var late = State("starting-tools").After(40);
+        Assert.Equal(StepWhy.NotSeen, Told(late, StepId.Program, ProgramId.VPilot).Why);
+        late.Look(ProgramId.VPilot).After(10);
+        Assert.Equal(StepAt.Done, Told(late, StepId.Program, ProgramId.VPilot).State);
+        using var restarted = State("starting-tools").Back().Look(ProgramId.VPilot).After(10);
+        Assert.Equal(StepAt.Done, Told(restarted, StepId.Program, ProgramId.VPilot).State);
+    }
+
+    [Fact]
+    public void A_program_that_left_and_came_back_without_wayPoint_was_started_by_the_pilot()
+    {
+        using var drive = State("starting-tools").After(40).Look(ProgramId.VPilot).Back();
+        Assert.Equal(StepAt.NeedsYou, Told(drive, StepId.Program, ProgramId.VPilot).State);
+        drive.Look(ProgramId.VPilot).After(10);
+        Assert.Equal(StepAt.DoneByHand, Told(drive, StepId.Program, ProgramId.VPilot).State);
+    }
+
+    [Fact]
     public void A_program_that_starts_with_the_sim_is_not_done_before_it_was_seen()
     {
         using var drive = State("starting-waits-sim").Linked().Look().AppAnswer("rex-atmos-core", WayPoint.Core.Apps.AppStartResult.StartedBySim);

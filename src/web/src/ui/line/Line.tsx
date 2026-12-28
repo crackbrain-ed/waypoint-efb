@@ -61,7 +61,7 @@ function useGlide(now: Drawn, placed: boolean, width: number, still: boolean, cl
   return glide.drawn;
 }
 
-/** The whole flight as one line, from Book to On blocks, with the aircraft, ATC, warnings and the steps of what is at work. */
+/** The whole flight as one line, from Book to the gate at the arrival, with the aircraft, ATC, warnings and the steps of what is at work. */
 export function Line(props: LineProps) {
   const { model, list, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0, edge: 0 });

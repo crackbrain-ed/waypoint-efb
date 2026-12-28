@@ -29,7 +29,7 @@ export interface InterruptedDrawing {
 /** The part of the line for the stage before it, and where the aircraft is held when this page never saw it placed. */
 const shapes: Record<string, { camera: [number, number]; at: number; ground?: true }> = {
   taxiOut: { camera: [-1.2, 3.2], at: 0.5, ground: true }, climb: { camera: [-0.2, 6], at: 2.7 }, cruise: { camera: [4, 11.9], at: 6.3 },
-  descent: { camera: DOWN, at: 9.4 }, approach: { camera: DOWN, at: 10.9 }, taxiIn: { camera: [10.6, 13.3], at: 12.05, ground: true },
+  descent: { camera: DOWN, at: 9.4 }, approach: { camera: DOWN, at: 10.9 }, taxiIn: { camera: [10.6, 14.1], at: 12.05, ground: true },
 };
 const STAND = { camera: [-1.6, 5.4] as [number, number], at: AT_STAND, ground: true as const };
 /** Where a flight stands on the line whose stage is not known now, by the last stage that was. */

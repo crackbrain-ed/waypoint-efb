@@ -100,6 +100,7 @@ internal sealed class Host : IAsyncDisposable
         FakeFiling = services.FakeFiling!;
         Filing = (WayPoint.Core.Network.FilingWindow)services.Filing;
         Lists = services.Lists!;
+        Airframes = services.Airframes;
         VPilot = (ScriptedVPilot)services.Client;
         if (pin is not null) { PinStore.Record = Pins.Cheap(pin); PinStore.State = PinFile.Held; }
         Lock = new PinLock(PinStore, LockClock, () => OpenAsks.Count(hub.Latest), messages: () => OpenAsks.Messages(hub.Latest));
@@ -185,6 +186,7 @@ internal sealed class Host : IAsyncDisposable
     public FakeFilingPage FakeFiling { get; private set; } = null!;
     public WayPoint.Core.Network.FilingWindow Filing { get; private set; } = null!;
     public WayPoint.Core.Booking.Lists.AirlineListWindow Lists { get; private set; } = null!;
+    public WayPoint.Core.Aircraft.SavedAirframesFile Airframes { get; }
     public ScriptedVPilot VPilot { get; private set; } = null!;
     /// <summary>One turn of the connecting, as the 1 s poll takes it.</summary>
     public Task ConnectTurn() => _worker.PollClientAsync();

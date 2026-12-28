@@ -42,7 +42,7 @@ const SIGNS = {
   'the pages': ['flight', 'flows', 'logbook', 'settings'],
   'the sections of Settings': ['palette', 'window', 'bell', 'user', 'plug', 'devices', 'logbook', 'waypoint'],
   'the services': ['ticket', 'route-plane', 'globe', 'power', 'headset', 'map', 'flight', 'cloud'],
-  'the stages on the line': ['off-blocks', 'stage-taxi-out', 'takeoff', 'stage-climb', 'stage-cruise', 'stage-descent', 'landing', 'stage-taxi-in', 'stand', 'plane'],
+  'the stages on the line': ['off-blocks', 'stage-taxi-out', 'takeoff', 'stage-climb', 'stage-cruise', 'stage-descent', 'landing', 'stage-taxi-in', 'on-blocks', 'stand', 'plane'],
   'the sentence': ['needs-you', 'hand', 'pin', 'mismatch', 'gauge', 'turbulence', 'plug', 'coffee', 'users', 'passengers', 'check', 'award'],
   'the steps': ['check', 'power', 'file', 'headset'],
   'the presses': ['play', 'external', 'refresh', 'search', 'swap', 'undo', 'route-plane', 'coffee'],

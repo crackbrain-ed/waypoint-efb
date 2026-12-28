@@ -142,15 +142,17 @@ public sealed partial class FlightSession
         foreach (var tool in view.Tools)
         {
             var off = tool.Why is "off" or "unticked" || (tool.State == "left" && refusal?.Invoke(tool.Id) is "off" or "unticked");
+            var started = run.Started(tool.Id);
             object state = tool.State switch
             {
-                "didntStart" or "cantTell" or "left" when Closed(asks.FirstOrDefault(a => a.Tool == tool.Id)?.Closed, false) is { } closed => closed,
+                "didntStart" or "cantTell" or "left" when Closed(asks.FirstOrDefault(a => a.Tool == tool.Id)?.Closed, started) is { } closed => closed,
                 "left" when off => StepCase.SwitchedOff,
                 // Once the sim is ready it waits for its turn only.
                 "waiting" when tool.AfterSim && view.Sim is not null => StepCase.WaitsForSim,
                 "starting" when tool.Id == ProgramList.Sim => StepCase.SimStarting,
+                "wasRunning" when started => StepCase.Made,
                 // It came up after wayPoint's start of it had failed, or was not made.
-                "running" when tool.Why is not null || asks.Any(a => a.Tool == tool.Id && a.Closed == "seen") => StepCase.SeenDone,
+                "running" when !started && (tool.Why is not null || asks.Any(a => a.Tool == tool.Id && a.Closed == "seen")) => StepCase.SeenDone,
                 "withSim" when run.Seen(tool.Id) => StepCase.SeenDone,
                 _ => tool.State,
             };
