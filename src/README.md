@@ -60,6 +60,8 @@ dotnet.exe test
 
 The build also builds the page (`src/web`) with the Windows Node and copies it beside the program.
 
+On GitHub, `.github/workflows/tests.yml` runs the tests for each pull request into `dev` and each push to it: the web tests and every .NET test that needs no desktop, except two classes that are too slow there. The .NET classes that open a window or a browser run on a PC only: those in a lane of `WebView2Tests` or `WindowsProgramTests`, and those that `tools/tests/run.mjs` names with a reason. So do the two slow classes; that file names them too. `net` runs the classes of up to five failed cases once more and says which passed only then. `node tools/tests/run.mjs build`, `net` and `page` run the same by hand; `build` takes the stand-in for SimConnect, so build again before you fly.
+
 Web tests, and the page alone:
 
 ```
