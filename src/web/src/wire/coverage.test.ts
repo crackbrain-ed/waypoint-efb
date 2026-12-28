@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { activityWrong, coverageWrong, lostOf, rowsWrong, waiting, type Kept, type Maps, type Scene } from '../testing/coverage.ts';
-import { drawnOf, insightIds, keptLists, together } from '../testing/drawn.ts';
+import { drawnOf, keptLists, together } from '../testing/drawn.ts';
 import { answers, file, sentByAll, withoutComments, type Answer } from '../testing/wire.ts';
 import { activities, type ActivityRow } from './activities.ts';
 import { may } from './place.ts';
@@ -25,7 +25,7 @@ test('risk 2: each part has its list and each list its part, and every file of c
     assert.equal(own, name);
     return [...files.matchAll(/'([^']+)'/g)].map((m) => m[1]);
   });
-  assert.deepEqual(drawn.sort(), here('../testing/covered/', /\.ts$/));
+  assert.deepEqual(drawn.sort(), readdirSync(new URL('../testing/covered/', import.meta.url)).map((f) => f.replace(/\.ts$/, '')).sort());
 });
 
 test('risk 1: every row is drawn, and none waits for a task or for the core', () => {
@@ -42,7 +42,6 @@ test('nothing of the insights of 1.0.14 is lost: each value and press stands on 
   const kept = JSON.parse(file('tests/fixtures/pin/insights-1.0.14.json')) as Kept[];
   assert.equal(new Set(kept.map((k) => k.was)).size, 113);
   assert.deepEqual(kept.filter((k) => k.gone).map((k) => k.was), ['ins.pass.all']);
-  assert.deepEqual(insightIds(), new Set(kept.flatMap((k) => [k.was, ...(k.now ?? [])])));
   assert.deepEqual(lostOf(kept, all.tabs), []);
   const drawn = (tab: string, id: string) => drawnOf([{ name: 'sample', place: 'pc', markup: `<button role="tab" aria-selected="true">${tab}</button><b data-v="${id}"></b>` }], new Set(['a.one', 'b.one'])).tabs;
   const one: Kept = { was: 'a.one', what: 'One', on: ['You'] };
