@@ -180,6 +180,8 @@ public sealed class BeforeYouGoTests
         const string Unsure = "The last landing wayPoint knows enough about: runway 24L, 9 kt across, 1.30 G.", Sure = "runway 24L, 9 kt across, 1.30 G.";
         Assert.Equal(Sure, Line(View(GoBook.Own(Flight(0, null), there, Flight(6, "XEXB"))), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there, Flight(6, null))), "last"));
+        // With nothing known of it, it is not one wayPoint knows enough about.
+        Assert.StartsWith("wayPoint doesn't know the runway", Line(View(GoBook.Own(With(there, new Metric[] { Books.Told(MetricKeys.LandingRunway, null), Books.Told(MetricKeys.LandingCrosswind, null), Books.Told("landing.g", null) }), Flight(6, null))), "last"));
         Assert.Equal(Unsure, Line(View(GoBook.Own(there with { UnreadableAfter = true }) with { Unreadable = 1 }), "last"));
         // One that can't be read, before the first row or nobody knows where; and one that lies before it for certain.
         Assert.Equal(Unsure, Line(View(GoBook.Own(there) with { Unreadable = 1 }), "last"));

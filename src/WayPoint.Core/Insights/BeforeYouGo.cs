@@ -182,7 +182,7 @@ public static class BeforeYouGo
     {
         List<GoLine> lines = [new("been", null, Say(view.Been))];
         if (view.Last is { } last)
-            lines.Add(new("last", last.Date, (last.Sure ? "" : "The last landing wayPoint knows enough about: ")
+            lines.Add(new("last", last.Date, (last.Sure || last is { Runway: null, Across: null, G: null } ? "" : "The last landing wayPoint knows enough about: ")
                 + KnownFirst(last.Runway is { } runway ? $"runway {runway}" : last.Missing.Runway,
                     last.Across is { } across ? Text($"{across} kt across") : last.Missing.Across,
                     last.G is { } g ? Text($"{g:0.00} G") : last.Missing.G,
