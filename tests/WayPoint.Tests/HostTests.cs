@@ -280,14 +280,19 @@ internal sealed class Host : IAsyncDisposable
     public async Task<JsonElement> Dispatched(object request, bool opens = false)
     {
         // Each reading has a time of its own, also where the clock stands.
-        var now = (_listsClock ?? TimeProvider.System).GetUtcNow().AddTicks(++_listsRead);
-        foreach (var (field, value) in new (string, object)[] { ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", now), ("_readShown", now), ("_readBegan", now) })
-            typeof(WayPoint.Core.Booking.Lists.AirlineListWindow).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(Lists, value);
+        JustRead(Lists, (_listsClock ?? TimeProvider.System).GetUtcNow().AddTicks(++_listsRead));
         await this.Ok("/api/flights", request);
         // The flight before may still stand there, completed, or one that was only seen in the sim.
         var state = await this.Until(s => s.TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object && flight.GetProperty("status").GetString() == "open"
             && flight.TryGetProperty("start", out var start) && start.ValueKind == JsonValueKind.Object);
         return opens ? await OpenAirline() : state;
+    }
+
+    /// <summary>The airline's list as after a reading that found no booking.</summary>
+    internal static void JustRead(WayPoint.Core.Booking.Lists.AirlineListWindow lists, DateTimeOffset at)
+    {
+        foreach (var (field, value) in new (string, object)[] { ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", at), ("_readShown", at), ("_readBegan", at) })
+            typeof(WayPoint.Core.Booking.Lists.AirlineListWindow).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(lists, value);
     }
 
     /// <summary>The pilot opens the airline's page. In the browser it opens by a command behind the press.</summary>

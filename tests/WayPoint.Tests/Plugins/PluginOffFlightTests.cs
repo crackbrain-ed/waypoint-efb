@@ -82,8 +82,7 @@ public sealed class PluginOffFlightTests
                 flight.StartUtc.AddSeconds(second.Key));
             if (second.Key == 3)
             {
-                run.FlightId = (await run.Post("/api/flights", new { scenario = Tools.VamsysVatsim, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" }))
-                    ["flight"]!["id"]!.GetValue<string>();
+                await run.Dispatch(new { scenario = Tools.VamsysVatsim, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" });
                 await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle", "The first look");
                 run.Outside.Made = true;
                 // The pilot's press; with the planner off it is their own word that it is made.
@@ -222,8 +221,7 @@ public sealed class PluginOffBeforeTests
     {
         var run = await PinnedRun.Start(PinnedRun.Everything with { PluginsOff = ["simbrief"], BookForMe = books, MakePlan = false });
         if (choose is not null) foreach (var plugins in run.Plugins) choose(plugins.Rules);
-        run.FlightId = (await run.Post("/api/flights", new { scenario = way, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" }))
-            ["flight"]!["id"]!.GetValue<string>();
+        await run.Dispatch(new { scenario = way, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" });
         await run.Pass(5);
         return run;
     }
