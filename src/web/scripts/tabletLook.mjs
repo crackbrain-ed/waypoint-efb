@@ -102,10 +102,16 @@ async function drawer({ page, program }) {
     }
     return drawings;
   };
-  const both = async (reach, all, spoil) => {
-    const pc = await through(program.url, reach, all), { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: noFlexGap });
-    try { return [pc, await through(tablet, reach, all, spoil)]; } finally { await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }); }
+  /** Draws with a script that runs before the page's own, and takes it away after. */
+  const drawnWith = async (source, draw) => {
+    const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source });
+    try { return await draw(); } finally { await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }); }
   };
+  const both = async (reach, all, spoil) => [
+    // A device on the home network has no clipboard, nor has the tablet.
+    await drawnWith('delete Navigator.prototype.clipboard', () => through(program.url, reach, all)),
+    await drawnWith(noFlexGap, () => through(tablet, reach, all, spoil)),
+  ];
   return { places: new Map(places), one, wrongs, both };
 }
 
