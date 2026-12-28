@@ -13,7 +13,7 @@ const LITTLE = 2;
 const AROUND = 24;
 const LEAD = 'wl-lead-value', HOLDS = /^(DIV|SECTION|UL|OL|LI|DL|TABLE|TBODY)$/, INLINE = /^(SPAN|B|A|I)$/;
 /** These draw their own movement, or none. */
-const OWN = '[data-aircraft], .wl-wind-stream, .wl-wind-round', OVER = '[popover], dialog, .wl-said';
+const OWN = '[data-aircraft], .wl-wind-stream, .wl-wind-round, .wl-globe__sight, .wl-wind-rose__aircraft ~ .wl-runway-view__across', OVER = '[popover], dialog, .wl-said';
 const eased = (way: number) => 1 - (1 - way) ** 3;
 
 /** What a mark of a drawing is made of: its numbers, and all else of it. */

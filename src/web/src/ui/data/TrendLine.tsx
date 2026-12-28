@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { freeRoom, pieces, runs, wordWidth, xAt, yAt, type Box, type Point } from '../lib/chart.ts';
 import { fewOf, recorded } from '../lib/shown.ts';
 import { Band, BestMark, Chart, chosenAt, Dot, FootWords, Line, PickedSlot, sideOf, SideWords, type Picked, type PointSign, type Sign, type Signs } from './Chart.tsx';
@@ -159,9 +160,12 @@ function draw(data: Data, box: Box) {
       {band?.text && <text className="wl-trend-line__band" x="0" y={yAt(band.from, range, box) + 17}>{band.text}</text>}
       <SideWords box={box} scale={range} words={words} lines={lines} />
       {goal && [goal.from, goal.to].map((v) => <Line points={[{ x: box.left, y: yAt(v, range, box) }, { x: box.right, y: yAt(v, range, box) }]} straight dash key={v} />)}
-      <Line points={pieces(points.map((p, i) => on(p.usual?.value, i)))} quiet />
-      <Line points={pieces(points.map((p, i) => on(p.second?.value, i)))} dash />
-      {!dots && <Line points={spots} />}
+      {/* Through other flights it is another line. */}
+      <Fragment key={`${points[0]?.id} ${points[n - 1]?.id} ${n}`}>
+        <Line points={pieces(points.map((p, i) => on(p.usual?.value, i)))} quiet />
+        <Line points={pieces(points.map((p, i) => on(p.second?.value, i)))} dash />
+        {!dots && <Line points={spots} />}
+      </Fragment>
       {spots.map((s, i) => {
         const p = points[i], newest = i === n - 1;
         // What has no value on this scale never stands on it.
@@ -174,7 +178,7 @@ function draw(data: Data, box: Box) {
       {spot && !slot && <Dot {...spot} kind={kindOf(chosen)} chosen size={size} />}
       {!spot && chosen?.other && <Dot x={x(at)} y={under} kind={kindOf(chosen)} chosen size={3} />}
       {rows.other && <text className="wl-chart__word" x="0" y={under + 5} data-row="">{rows.other.name}</text>}
-      {rows.gates.map((g, r) => <GateMarks box={box} y={row(first + r)} name={g.name} values={points.map((p) => p.gates?.[r] ?? 'none')} key={g.id} />)}
+      {rows.gates.map((g, r) => <GateMarks box={box} y={row(first + r)} name={g.name} values={points.map((p) => p.gates?.[r] ?? 'none')} ids={points.map((p) => p.id)} key={g.id} />)}
       {rows.score && <text className="wl-chart__word" x="0" y={row(first + rows.gates.length) + 5} data-row="">{rows.score.name}</text>}
       {rows.score && points.map((p, i) => p.score && <text className={i === at ? 'wl-chart__word wl-chart__word--strong' : 'wl-chart__word'} x={x(i)} y={row(first + rows.gates.length) + 5} textAnchor="middle" key={p.id}>{p.score}</text>)}
       {tall && chosen && <text className="wl-chart__word wl-chart__word--strong" x={Math.max(half, Math.min(box.width - half, x(at)))} y="14" textAnchor="middle">{chosen.figure}</text>}

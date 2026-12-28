@@ -40,13 +40,13 @@ const SIGN = { yes: 'in', not: 'out', none: 'none' } as const;
 export const GATE_ROW = 26;
 
 /** One row of gates in a drawing: its name at the side and a point in each slot of the plot. A chart of landings draws its gates with it too. */
-export function GateMarks({ box, y, name, values, newest }: { box: Box; y: number; name: string; values: readonly Gate[]; newest?: boolean }) {
+export function GateMarks({ box, y, name, values, ids, newest }: { box: Box; y: number; name: string; values: readonly Gate[]; /** The flight of each. */ ids: readonly string[]; newest?: boolean }) {
   // Fifty in a phone's width are smaller, so that none lies on the next.
   const size = Math.max(2, Math.min(4, (box.right - box.left) / values.length / 2 - 1));
   return (
     <>
       <text className="wl-gate-dots__name" x="0" y={y + 5} data-row="">{name}</text>
-      {values.map((v, i) => <Dot x={xAt(i, values.length, box)} y={y} kind={SIGN[v]} size={size} newest={newest && i === values.length - 1} key={i} />)}
+      {values.map((v, i) => <Dot x={xAt(i, values.length, box)} y={y} kind={SIGN[v]} size={size} newest={newest && i === values.length - 1} key={ids[i]} />)}
     </>
   );
 }
@@ -58,7 +58,7 @@ const table = ({ head, flights, rows, words }: Data) => ({ head: [head, ...rows.
 const draw = ({ flights, rows, newest, chosen }: Data, box: Box) => (
   <>
     {chosen !== undefined && <PickedSlot box={box} i={chosenAt(flights, chosen)} n={flights.length} />}
-    {rows.map((r, i) => <GateMarks box={box} y={(i + 0.5) * GATE_ROW} name={r.name} values={r.values} newest={newest !== undefined} key={r.id} />)}
+    {rows.map((r, i) => <GateMarks box={box} y={(i + 0.5) * GATE_ROW} name={r.name} values={r.values} ids={flights.map((f) => f.id)} newest={newest !== undefined} key={r.id} />)}
   </>
 );
 const pointsOf = ({ flights, rows, words }: Data) => flights.map((f, i) => ({ id: f.id, name: f.name, said: <>{f.name}: <b>{f.said ?? rows.map((r) => `${r.name} ${words[r.values[i] ?? 'none']}`).join(', ')}</b>.</> }));

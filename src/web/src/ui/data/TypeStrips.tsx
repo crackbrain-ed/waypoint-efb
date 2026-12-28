@@ -67,7 +67,7 @@ function draw({ types, scale, band, zones, narrow }: Data, box: Box) {
             {zone('soft', from, band.from, y)}{zone('good', band.from, band.to, y)}{zone('firm', band.to, end, y)}{zone('hard', end, to, y)}
             {t.limit && word !== undefined && <text className="wl-type-strips__name" x={word} y={y + 5}>{t.limit.text}</text>}
             {/* Landings with the same figure lie beside each other. */}
-            {t.landings.map((l, i) => <Dot x={x(l.value)} y={y + (((i * 7) % 5) - 2) * 4} kind={l.inBand ? 'in' : 'out'} size={3} key={i} />)}
+            {t.landings.map((l, i) => <Dot x={x(l.value)} y={y + (((i * 7) % 5) - 2) * 4} kind={l.inBand ? 'in' : 'out'} size={3} key={t.landings.length - i} />)}
             {t.median && <path className="wl-type-strips__median" d={`M${x(t.median.value)} ${y - HIGH / 2 - 2}V${y + HIGH / 2 + 2}`} />}
           </g>
         );

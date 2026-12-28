@@ -104,9 +104,11 @@ function act(what) {
 export async function hasRead(page, now) {
   for (let still = 0, t = 0; still < 2 && t < 5000; t += 16) { await page.evaluate('new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 100); })'); still = now.asking.size || !now.named ? 0 : still + 1; }
 }
+/** The scene is of a part that can't be shown, and waits for just that. */
+export const asksFall = (held) => /page\.part/.test(held?.until ?? '');
 /** What a place says that it may not: that a part, or the page, can't be shown, where the scene doesn't wait for just that (`until`). */
 export async function fallen(page, held) {
-  if (/page\.part/.test(held?.until ?? '')) return [];
+  if (asksFall(held)) return [];
   return page.evaluate(`(() => { const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = new Set(); for (let n; (n = all.nextNode());) for (const said of ${JSON.stringify(Object.values(CANT_SHOW))}) if (n.data.includes(said)) out.add('something fell: "' + said + '"'); return [...out]; })()`);
 }
 const nameOf = (what) => JSON.stringify(what).slice(0, 160);

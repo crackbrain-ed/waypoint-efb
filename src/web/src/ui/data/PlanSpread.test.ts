@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
-import { PLAN, spread, spreads } from '../gallery/measures.ts';
+import { GATES, PLAN, spread, spreads } from '../gallery/measures.ts';
 import type { SpreadRow } from './PlanSpread.tsx';
 
-const PlanSpread = await part('data/PlanSpread');
+const PlanSpread = await part('data/PlanSpread'), GateDots = await part('data/GateDots');
 const show = (rows: SpreadRow[]) => draw(h(PlanSpread, { ...PLAN, rows }));
 const all = (place: Element, what: string) => [...place.querySelectorAll(`svg.wl-chart ${what}`)];
 const xs = (place: Element) => all(place, '.wl-chart__dot').map((d) => Number(d.getAttribute('cx')));
@@ -54,4 +54,17 @@ test('the same flights draw nothing again', () => {
   const { place, again } = show(spreads(20)), first = drawingOf(place);
   again(h(PlanSpread, { ...PLAN, rows: spreads(20) }));
   assert.ok(drawingOf(place) === first);
+});
+
+test('from the last 20 flights to all of them, each mark that is still there is the one of the same flight', () => {
+  const book = Array.from({ length: 40 }, (_, n) => `f${n}`), minutes = book.map((_, n) => (n * 7) % 23 - 9), some = <T,>(all: readonly T[], n: number) => all.slice(-n);
+  const plan = (n: number, ids = true) => h(PlanSpread, { ...PLAN, rows: [spread('Air time', some(minutes, n)), spread('Taxi in', some(minutes, n))], ...(ids && { ids: some(book, n) }) });
+  const gates = (n: number) => h(GateDots, { ...GATES, whole: true, flights: some(book, n).map((id) => ({ id, name: id })), rows: ['a', 'b'].map((id) => ({ id, name: id, values: some(minutes, n).map((m) => (m > 0 ? 'yes' : 'not')) })) });
+  for (const [name, of] of [['minutes', plan], ['minutes without their flights', (n: number) => plan(n, false)], ['gates', gates]] as const) {
+    const { place, again } = draw(of(20)), flightOf = (n: number) => new Map(all(place, '.wl-chart__dot').map((d, i) => [d, some(book, n)[i % n]])), before = flightOf(20);
+    again(of(40));
+    const now = flightOf(40), stayed = [...before].filter(([mark]) => now.has(mark));
+    assert.deepEqual([now.size, stayed.length], [80, 40], name);
+    assert.deepEqual(stayed.map(([mark]) => now.get(mark)), stayed.map(([, flight]) => flight), name);
+  }
 });

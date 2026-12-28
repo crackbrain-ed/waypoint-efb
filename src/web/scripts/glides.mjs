@@ -29,6 +29,7 @@ try {
     await openHeld(page, program.url, change(held), now);
     await hasRead(page, now);
   };
+  const less = (held) => { held.told.look = { panelOpacity: 100, showTips: true, ...held.told.look, reduceMotion: true }; return held; };
   const top = (one) => page.evaluate(`document.querySelector(${JSON.stringify(one)}).getBoundingClientRect().top`);
   /** Brings it to the middle of the window, as a pilot would before the press. */
   const near = (one) => page.evaluate(`(() => { const main = document.querySelector('main'), box = document.querySelector(${JSON.stringify(one)}).getBoundingClientRect(); main.scrollTop += box.top - innerHeight / 2; })()`);
@@ -36,6 +37,17 @@ try {
   const mouse = (type, x, y, buttons) => page.send('Input.dispatchMouseEvent', { type, x, y, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
   const press = async (one) => { const [x, y] = await middle(one); await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y, 0); };
   const rest = () => stands(page);
+  /** By how much the pressed thing leaves its place while `go` presses in it, and after it. */
+  const leaves = async (one, go) => {
+    await near(one);
+    await sleep(100);
+    const before = await top(one);
+    let far = 0;
+    await go();
+    for (let i = 0; i < 6; i++) { far = Math.max(far, Math.abs(await top(one) - before)); await sleep(80); }
+    await rest();
+    return Math.max(far, Math.abs(await top(one) - before));
+  };
   const drawn = () => page.evaluate(`document.querySelector('[role="tabpanel"]').innerHTML.replace(/ data-enter="[^"]*"| style=""| data-move="on"/g, '')`);
   /** What the browser animates by the styles, without the wind, which runs as long as it is seen. */
   const animated = () => page.evaluate(`document.querySelector('[role="tabpanel"]').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length`);
@@ -44,15 +56,7 @@ try {
     const at = `${width}x${height}`;
     await open(width, height);
     let far = 0;
-    for (const one of PRESSES) {
-      await near(one);
-      await sleep(100);
-      const before = await top(one);
-      await press(one);
-      for (let i = 0; i < 6; i++) { far = Math.max(far, Math.abs(await top(one) - before)); await sleep(80); }
-      await rest();
-      far = Math.max(far, Math.abs(await top(one) - before));
-    }
+    for (const one of PRESSES) far = Math.max(far, await leaves(one, () => press(one)));
     say(far <= 1, `${at}: the pressed row stays where it is, also on the way: ${far.toFixed(1)} px at most`);
     const slow = await drawn(), asked = await page.evaluate('window.asked');
     await sleep(500);
@@ -87,6 +91,23 @@ try {
     say(Math.abs(stood - wide * 0.3) < 5 && Math.abs(dragged - wide * 0.8) < 5 && to !== minute, `${at}: the aircraft is under the mouse at once: ${dragged.toFixed(0)} of ${(wide * 0.8).toFixed(0)} px`);
   }
 
+  // The parts of the score, and the flight beside this one, also where nothing moves.
+  for (const [width, height, change, name] of [[390, 844], [800, 1280], [1280, 800], [390, 844, less, ', still'], [800, 1280, less, ', still']]) {
+    await open(width, height, change);
+    const at = `${width}x${height}${name ?? ''}`, parts = await page.evaluate(`[...document.querySelectorAll('[data-press="fl.score.part"]')].map((e) => e.value)`), PICK = '.wl-select-box[data-press="fl.beside.pick"]';
+    let far = 0;
+    for (const value of [...parts, ...parts.reverse()]) { const one = `[data-press="fl.score.part"][value="${value}"]`; far = Math.max(far, await leaves(one, () => press(one))); }
+    say(parts.length > 2 && far <= 1, `${at}: a pressed part of the score stays where it is: ${far.toFixed(1)} px at most`);
+    far = 0;
+    for (const n of [1, 2, 0]) far = Math.max(far, await leaves(PICK, async () => {
+      await press(PICK);
+      await page.until(`document.querySelectorAll('[role="option"]').length > ${n}`, 'the list');
+      await sleep(400);
+      await press(`[id="${await page.evaluate(`document.querySelectorAll('[role="option"]')[${n}].id`)}"]`);
+    }));
+    say(far <= 1, `${at}: the choice of the flight beside this one stays where it is: ${far.toFixed(1)} px at most`);
+  }
+
   // Minutes that come late: what can be pressed on the flight, and all over it, stays. On a phone the key under it gets more signs.
   for (const [width, height] of [[390, 844], [1280, 800]]) {
     await page.evaluate("window.name = 'late'");
@@ -104,7 +125,6 @@ try {
     await page.evaluate("window.name = ''");
   }
 
-  const less = (held) => { held.told.look = { panelOpacity: 100, showTips: true, ...held.told.look, reduceMotion: true }; return held; };
   for (const [name, change, reduced] of [['"Movement: Less"', less, false], ['reduced motion', undefined, true], ['the tablet', (held) => ({ ...held, tablet: true }), false]]) {
     await open(800, 1280, change, reduced);
     let moved = 0;
