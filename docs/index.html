@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17162a">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=ceeab1d1">
+<link rel="stylesheet" href="site.css?v=ac2f41f7">
 <script>document.documentElement.className='js'</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"wayPoint EFB","description":"Free EFB for MSFS 2024 and virtual airlines. One press books (vAMSYS airlines only), plans in SimBrief, files on VATSIM and starts your programs. On your PC, your phone and inside the sim.","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://waypoint-efb.app/","image":"https://waypoint-efb.app/img/og.jpg","downloadUrl":"https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe","sameAs":"https://github.com/crackbrain-ed/waypoint-efb"}</script>
 </head>
@@ -89,7 +89,7 @@
   <div class="scene" id="window"></div>
   <div class="wall">
     <h2>It calls you when it matters</h2>
-    <p>Do something else in the meantime. You get a notification when wayPoint needs you, when a controller writes to you, when it is time to come back for the descent and when the flight is done. The clock on these cards is Sofia time.</p>
+    <p>Do something else in the meantime. wayPoint calls you when it needs you, when GSX has finished boarding and fuelling, when a controller writes, before the descent and when the runway changes at your VATSIM destination. In Windows or, with wayPoint in the sim’s tablet, on a card in MSFS. These cards show Sofia time.</p>
   </div>
   <div class="monitor" id="monitor"><div class="cards"><template class="late">
     <img class="needs" src="img/card-needs.webp" width="1062" height="402" alt="Notification, 19:17: wayPoint needs you. Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows.">
@@ -170,8 +170,14 @@
 
 <section class="tens" id="approaches" data-clock="19:55">
   <h2>Are you getting better?</h2>
-  <p>The logbook lays your last ten approaches over each other, height in one chart and speed in the other. The white line is this flight. Where the lines meet early, you were settled early.</p>
-  <picture><source media="(min-width:1240px)" srcset="img/approaches-w.webp" width="2500" height="940"><source media="(min-width:940px)" srcset="img/approaches-m.webp" width="1740" height="1180"><img loading="lazy" src="img/approaches-p.webp" width="1170" height="1230" alt="Two charts from 10 NM to the runway. Height against a 3 degree path: tonight about 50 ft above at 1,000 ft. Speed above your own touchdown speed: tonight settled by 3.5 NM, usually by 5.3 NM."></picture>
+  <p>After a flight the logbook shows you what was different this time. It learns what is usual for you from your own flights; ten are enough to start.</p>
+  <picture class="usual"><source media="(min-width:1240px)" srcset="img/usual-w.webp" width="2264" height="1656"><source media="(min-width:720px)" srcset="img/usual-m.webp" width="1752" height="1656"><img loading="lazy" src="img/usual-p.webp" width="1122" height="2622" alt="The logbook after LBSF to EHAM: 6 min late into the descent. 16 of your last 20 started down between 4 min early and 5 min late. Seven values stand beside your usual: start of descent, speed at 1,000 ft, touchdown 1.21 G, past the threshold, off the centreline, air time without wind, Dispatch to off blocks. Below, the flight drawn over its plan with the wind along the way, rough air and the time with ATC online."></picture>
+  <p class="move">The whole evening is one line. Move the aircraft along it and see the wind, your height and who was on ATC at that minute.</p>
+  <div class="asks">
+    <div><h3>Where do you start down?</h3><p>Each flight against its plan, early or late.</p><img loading="lazy" src="img/ask-descent.webp" width="1110" height="990" alt="Within 2 min of the plan on 8 of 20 flights, late on 8. Each of the last 20 flights is a point around the plan."></div>
+    <div><h3>Where on the runway do you land?</h3><p>Your last landings, all on one runway.</p><img loading="lazy" src="img/ask-runway.webp" width="1110" height="1596" alt="About 1,900 ft past the threshold, 10 ft off the centreline. The touchdowns of 20 landings on the runway, seen from above."></div>
+    <div><h3>What does crosswind do to your landings?</h3><p>Where the wind came from, and how well you kept the centreline.</p><img loading="lazy" src="img/ask-wind.webp" width="1110" height="1506" alt="About 20 ft off the centreline with 10 kt across, under 5 ft with under 5 kt. The wind at the last 48 landings around the aircraft."></div>
+  </div>
 </section>
 
 <section class="rest" id="more" data-clock="19:55">
@@ -179,7 +185,7 @@
   <div class="item line"><div><h3>The whole flight on one line</h3><p>One look shows what waits for you: turbulence, controllers, top of descent and landing, each where you meet it.</p></div><picture><source media="(min-width:1240px)" srcset="img/line-w.webp" width="1800" height="330"><img loading="lazy" src="img/line-p.webp" width="1062" height="498" alt="The line of the flight at 17:36Z: turbulence close ahead, then top of descent 19:07Z and landing 19:34Z."></picture></div>
   <div class="item"><h3>What to do now</h3><p>The next thing to do, when it is time for it: runway, squawk, frequency, altimeter.</p><picture><source media="(min-width:720px)" srcset="img/now.webp" width="1086" height="879"><img loading="lazy" src="img/now-p.webp" width="1086" height="306" alt="wayPoint, 17:02Z: 12,600 ft. Set standard. You are above the transition level."></picture></div>
   <div class="item skies"><h3>Weather ahead</h3><p>Your destination in plain words, and the thunderstorms on your way.</p><img loading="lazy" src="img/weather.webp" width="1062" height="384" alt="EHAM, light rain, 200 degrees 11 kt, QNH 1014."></div>
-  <div class="item log"><h3>Logbook</h3><p>Every flight with its landing, its debrief and one thing to try next time.</p><img loading="lazy" src="img/log.webp" width="1062" height="459" alt="Last flight: 1.21 G, a good landing."></div>
+  <div class="item log"><h3>One flight beside another</h3><p>The same route, or the same airport again: put the two flights side by side. You can also set yourself a goal for the next one.</p><img loading="lazy" src="img/log.webp" width="1068" height="840" alt="Two flights from LBSF to EHAM, 10 January and 13 December, their heights drawn over each other up to the landing."></div>
   <div class="item"><h3>Phone and tablet</h3><p>Your flight on the sofa or beside the yoke. Scan a code, set a PIN and it is there, on your Wi-Fi.</p></div>
   <div class="item"><h3>Back on VATSIM</h3><p>If the connection drops, press Reconnect. wayPoint connects you again and files your plan again if it is gone.</p></div>
   <div class="item"><h3>Where to next</h3><p>The next leg from where you parked, a jumpseat if your aircraft is elsewhere, and the events of your airline and VATSIM in one list.</p></div>
