@@ -1538,6 +1538,7 @@ public sealed partial class FlightSession
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, StillConnected = _stillConnected,
+            Steps = StepsNow(state, now),
         };
     }
 

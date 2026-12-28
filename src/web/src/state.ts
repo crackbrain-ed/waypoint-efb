@@ -1050,6 +1050,47 @@ export interface BackupNotice {
   file?: string | null;
 }
 
+export type StepId =
+  | 'book' | 'plan' | 'file' | 'appsHeld' | 'program' | 'simReady' | 'trackerRefresh' | 'trackerStart' | 'connect' | 'recording' | 'endQuestion'
+  | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
+export type StepAt =
+  | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
+export type StepOn =
+  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
+  | 'simGone' | 'screen' | 'tracker' | 'trackerBooking' | 'report' | 'flightEnd' | 'yourAnswer';
+export type StepWhy =
+  | 'notBegun' | 'yours' | 'youStopped' | 'youLeftOut' | 'stepLeftOut' | 'switchedOff' | 'signInExpired' | 'otherBookingOpen' | 'alreadyBooked'
+  | 'otherAirline' | 'otherSite' | 'notListed' | 'severalListed' | 'listUnread' | 'noAircraft' | 'severalAircraft' | 'dayUnclear' | 'differs'
+  | 'fieldMissing' | 'notReady' | 'refused' | 'noButton' | 'buttonOff' | 'pageChanged' | 'pageError' | 'noAnswer' | 'windowClosed' | 'noWindow'
+  | 'notFound' | 'flightChanged' | 'planChanged' | 'otherFiling' | 'noFilingText' | 'notConfirmed' | 'notPressed' | 'pressUnknown'
+  | 'notSaved' | 'notSeen' | 'noFile' | 'needsAdmin' | 'badOptions' | 'fileChanged' | 'gone' | 'interrupted' | 'tooLate' | 'cantSee' | 'leftOpen'
+  | 'simNotReady' | 'simClosed' | 'flightReplaced' | 'restarted' | 'moved' | 'flightNotFinished' | 'flightUnknown' | 'notAsPlanned'
+  | 'trackerStopped' | 'callsignTaken' | 'connectedAlready' | 'notConnected' | 'stillConnected';
+export type StepOut =
+  | 'lookAgain' | 'didItMyself' | 'notThere' | 'notThisTime' | 'signIn' | 'makeAgain' | 'readAgain' | 'fileMyself' | 'skipFiling' | 'startWithout'
+  | 'startNow' | 'startedIt' | 'startAppsNow' | 'keepWaiting' | 'openTracker' | 'goOnWithoutTracker' | 'connectNow' | 'connected' | 'flyOffline'
+  | 'crashed' | 'resume' | 'endFlight' | 'sendAsItIs' | 'noReport' | 'later' | 'itsSent' | 'doIt' | 'leaveIt';
+
+/** Where one step of the flight stands. `once`: it can't be undone, and is pressed once. */
+export interface StepState {
+  step: StepId;
+  state: StepAt;
+  since: string;
+  /** The presses that lead on. */
+  outs: StepOut[];
+  once: boolean;
+  /** Which program, by its id: only with step 'program'. */
+  program?: string;
+  on?: StepOn;
+  why?: StepWhy;
+  /** When this state ends by itself; absent when it does not, or when that is not known. */
+  until?: string;
+  /** While trying again: when, which try it will be, and of how many. */
+  nextTry?: string;
+  try?: number;
+  tries?: number;
+}
+
 export interface Snapshot {
   now: string;
   /** Until the next Dispatch or "It's sent", of a flight finished without its report: whose report was not seen as sent; '' when the callsign is unknown. */
@@ -1169,6 +1210,8 @@ export interface Snapshot {
   needs?: Record<string, string[]>;
   /** What is said or asked about the pilot's apps, oldest first. */
   appNotices?: AppNotice[];
+  /** Where each step of the flight stands, in the order of the evening; absent without a flight. */
+  steps?: StepState[];
 }
 
 export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'forward' | 'complete' | 'submit'; round: number; secondsLeft: number }
