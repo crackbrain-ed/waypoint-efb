@@ -4,16 +4,19 @@
 //   npm run test:tablet-finger                          every place at 1392 x 814, and whether it fits at three more sizes
 //   npm run test:tablet-finger -- --only stage,flows    these places (the names of scripts/linePlaces.mjs)
 //   npm run test:tablet-finger -- --shots <folder>      with a picture of each
+//   npm run test:tablet-finger -- --only stage --planted   and the planted faults, which --only leaves out while the check is that of dev
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { closing } from './closing.mjs';
 import { crowded } from './crowded.mjs';
 import { sleep, startEdge } from './edge.mjs';
-import { linePlaces } from './linePlaces.mjs';
+import { linePlaces, namesOf } from './linePlaces.mjs';
 import { measured, NAMES } from './measure.mjs';
 import { tryPlanted } from './planted.mjs';
 import { scriptText } from './scriptText.mjs';
+import { settled } from './settled.mjs';
 import { startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
@@ -23,10 +26,13 @@ const shots = opt('shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
 /** So narrow, stops of the line lie closer than a finger is wide: only that is looked at there. */
-const NARROW = [390, 844];
+const NARROW = [390, 844], LOOKS = [OWN, ...OTHERS, NARROW].length;
+/** A recorded stage of these scenes stands still: whatever moves there moves without end. One place of each is watched so long. */
+const STILL = ['stages', 'stages-list', 'carried', 'carried-list', 'cruise', 'dispatch', 'starting', 'light'], WATCH = 10000;
+const planted = closing({ only, asked: args.includes('--planted'), script: 'src/web/scripts/tabletFinger.mjs' });
 
 /** What a run reads by its names. `unread` is what is written for a screen reader alone. */
-const HERE = { all: '#root *, body > .wl-root *', unread: '.wl-said', gives: NAMES.gives, main: 'main', still: /^(stages|stages-list|carried|carried-list|cruise|dispatch|starting|light)\// };
+const HERE = { all: '#root *, body > .wl-root *', unread: '.wl-said', gives: NAMES.gives, main: 'main' };
 
 /** In the page: every control in sight with its box; what a style puts over it to be pressed counts. */
 function controls() {
@@ -111,7 +117,7 @@ const endless = `document.getAnimations().filter((a) => a.effect.getComputedTimi
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
 const tablet = `${program.url}tablet/`;
-let passed = 0, failed = 0, count = 0, crowds = 0;
+let passed = 0, failed = 0, count = 0, crowds = 0, looks = 0;
 const say = (ok, name, problems = []) => {
   if (ok) passed++; else failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
@@ -173,52 +179,75 @@ const stops = async (problems, w, h) => {
   problems.push(...all.map((p) => `${w} x ${h}: ${p}`));
 };
 const told = new Map();
+/** What moves without end: seen now, or as soon as it begins within `ms`. */
+const unending = async (ms = 0) => {
+  for (const from = Date.now(); ;) {
+    const moving = await page.evaluate(endless);
+    if (moving.length || Date.now() - from >= ms) return moving.map((m) => `moves without end: ${m}`);
+    await sleep(500);
+  }
+};
 try {
   await page.size(...OWN, false);
   const { places, wrongs = [], again: reopen = async () => {}, one } = await linePlaces(page, program, { only, tablet: true }), hovered = new Set();
-  for (const [name, reach] of places) {
+  const names = namesOf(only, true).map(([name]) => name), watched = new Set(STILL.map((scene) => names.find((name) => name.split('/')[0] === scene)).filter(Boolean));
+  const resized = async (size) => {
+    await page.size(...size, false);
+    await settled(page, ...size);
+    await reopen();
+  };
+  /** One place: as it opens, at every size, and again after them. */
+  const lookAt = async (name, reach, kinds, watch) => {
+    const problems = [];
+    let controlsThere = 0;
     try {
       await open(reach);
-      const problems = [];
-      // A recorded stage stands still: whatever moves there for 10 s moves without end.
-      const from = Date.now();
-      do {
-        const moving = await page.evaluate(endless);
-        if (moving.length) { problems.push(...moving.map((m) => `moves without end: ${m}`)); break; }
-        if (HERE.still.test(name)) await sleep(500);
-      } while (HERE.still.test(name) && Date.now() - from < 10000);
+      problems.push(...await unending(watch ? WATCH : 0));
       const sizes = await page.evaluate(`(${controls})()`);
-      count += sizes.count;
+      controlsThere = sizes.count;
       problems.push(...sizes.small);
       if (shots) writeFileSync(join(shots, `${name.replaceAll('/', '-')}.png`), await page.shot());
       for (const [w, h] of [OWN, ...OTHERS]) {
-        await page.size(w, h, false);
-        await sleep(150);
-        await reopen();
+        await resized([w, h]);
         const found = await measured(page, 600, HERE.main);
         for (const p of [...found, ...await page.evaluate(`(${lost})(${scriptText(HERE)})`)]) problems.push(`${w} x ${h}: ${p}`);
         await stops(problems, w, h);
+        looks++;
         if (shots && w === 700) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-700.png`), await page.shot());
       }
-      await page.size(...NARROW, false);
-      await sleep(150);
-      await reopen();
+      await resized(NARROW);
       await stops(problems, ...NARROW);
+      looks++;
+      await resized(OWN);
+      problems.push(...await unending());
+      problems.push(...await hover(kinds, () => open(reach), name.startsWith('live/')), ...wrongs.splice(0));
+    } catch (e) {
+      problems.push(e.message, ...wrongs.splice(0));
       await page.size(...OWN, false);
-      await sleep(150);
-      await reopen();
-      problems.push(...await hover(hovered, () => open(reach), name.startsWith('live/')), ...wrongs.splice(0));
-      say(!problems.length, `${name}, ${sizes.count} controls`, [...new Set(problems)]);
-    } catch (e) { say(false, name, [e.message]); }
+    }
+    return { controlsThere, problems: [...new Set(problems)] };
+  };
+  for (const [name, reach] of places) {
+    const { controlsThere, problems } = await lookAt(name, reach, hovered, watched.has(name));
+    count += controlsThere;
+    say(!problems.length, `${name}, ${controlsThere} controls${watched.has(name) ? `, watched for ${WATCH / 1000} s` : ''}`, problems);
   }
+  say(looks === names.length * LOOKS, `${names.length} places, ${looks} looks: each at ${LOOKS} sizes`);
   console.log(`${count} controls, ${hovered.size} kinds of them with the mouse held over, ${crowds} times stops closer than a finger is wide`);
   for (const [kind, how] of told) console.log(`  ${kind}: ${how}`);
+  if (!only) say(watched.size === STILL.length, `one place of each of ${STILL.length} scenes that stand still was watched`, STILL.filter((scene) => ![...watched].some((name) => name.split('/')[0] === scene)));
   if (!only) say(crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
   const reach = one('before/ready'), all = async () => [
-    ...(await page.evaluate(endless)).map((m) => `moves without end: ${m}`), ...(await page.evaluate(`(${controls})()`)).small,
+    ...await unending(), ...(await page.evaluate(`(${controls})()`)).small,
     ...await measured(page, 600, HERE.main), ...await page.evaluate(`(${lost})(${scriptText(HERE)})`), ...await hover(new Set(), async () => {}),
   ];
-  await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless'], () => open(reach), all, say);
+  if (planted.runs) {
+    const fresh = () => open(reach), known = new Set();
+    await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless'], fresh, all, say);
+    await tryPlanted(page, ['late'], fresh, () => unending(WATCH), say);
+    await tryPlanted(page, ['restless'], fresh, () => settled(page, ...OWN).then(() => [], (e) => [e.message]), say);
+    await tryPlanted(page, ['sized', 'narrowed'], fresh, async () => (await lookAt('planted', async () => {}, known, false)).problems, say);
+  }
   // From here on the program answers by itself.
   await page.send('Fetch.disable');
 
@@ -300,5 +329,5 @@ try {
   await stop();
   await program.stop();
 }
-console.log(`${passed} passed, ${failed} failed`);
+console.log(`${passed} passed, ${failed} failed; ${planted.says}`);
 process.exit(failed ? 1 : 0);
