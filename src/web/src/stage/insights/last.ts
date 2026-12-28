@@ -5,7 +5,7 @@ import { homeNotes } from '../../insightsHome.ts';
 import type { Account, Debrief, ImportedView, Insights, LogRow, Measure, MeasureId, UsualOfFlight } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute, plannedSay } from '../logbook.ts';
-import { changedRule } from './answers.ts';
+import { changedRule, tensRule } from './answers.ts';
 import { chosenOf, type Chosen } from './chosen.ts';
 import { measuredBy } from './measured.ts';
 import { countSay, measures, standSay, stripOf, underUsual, USUAL_RULE, type Strip } from './measures.ts';
@@ -131,7 +131,7 @@ export const importedSay = ({ onlineMinutes }: ImportedView) =>
 /** How the whole page is measured. */
 export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
-  measure: measuredBy(view, `${USUAL_RULE} ${changedRule} `
-    + 'The form is your first 10 flights that have the value against the last 10, as medians; below 20 nothing is compared. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. '
+  measure: measuredBy(view, `${USUAL_RULE} ${tensRule} For the landing over all types it is from 20 landings. ${changedRule} `
+    + 'For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. '
     + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

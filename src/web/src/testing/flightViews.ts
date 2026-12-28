@@ -55,10 +55,10 @@ export function flightOf(insights: Insights, d: Debrief, at = 0, more: Partial<F
 }
 /** The page of the last flight, which Insights reads for what is inside a part. */
 export const pageOf = (view: Insights) => (view.last ? flightOf(view, view.home.latest ?? latest().home.latest!) : null);
-/** With the one that stands beside it at first. */
-function withFirst(one: FlightCase): FlightCase {
-  if (typeof one.page === 'string' || 'refused' in one.page) return one;
-  const { sameRoute, sameLanding } = one.page.beside, first = [...sameRoute, ...sameLanding][0];
+/** With the one that stands beside it at first. Its recording judges the landing as its page does. */
+function withFirst(given: FlightCase): FlightCase {
+  if (typeof given.page === 'string' || 'refused' in given.page) return given;
+  const { page, debrief } = given, one = { ...given, page, debrief: debrief && { ...debrief, landing: page.landing } }, { sameRoute, sameLanding } = one.page.beside, first = [...sameRoute, ...sameLanding][0];
   return first ? { ...one, other: { id: first.id, page: flightOf(one.insights, latest().home.latest!, one.insights.logbook.findIndex((r) => r.id === first.id)) } } : one;
 }
 const NO_REAL = { number: null, type: null, compared: false, rows: [], sentences: [] };

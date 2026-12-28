@@ -149,7 +149,7 @@ export function eveningsOf(view: Insights) {
   return {
     top: topOf(view),
     last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. What can't be told apart is called that. The pushback itself comes after this time. It is inside taxi out.") } },
-    bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Minutes from pressing Dispatch to off blocks, with the middle of the last 5.') } },
+    bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Minutes from pressing Dispatch to off blocks, with the middle of the last 5. Your first ten evenings are named from 60 evenings on.') } },
     caught: { ...caughtOf(view), how: { title: 'Caught', measure: measuredBy(view, 'A check that found a difference before off blocks, and each newer plan that was read.') } },
   };
 }

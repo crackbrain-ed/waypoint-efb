@@ -2065,7 +2065,7 @@
      }
     },
     "milestones": {
-     "sub": "Firsts, streaks and round numbers, from your own logbook.",
+     "sub": "Firsts, runs and round numbers, from your own logbook.",
      "rows": [
       {
        "id": "bestScore 2026-01-09 0",
@@ -2161,7 +2161,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -4097,7 +4097,7 @@
      }
     },
     "milestones": {
-     "sub": "Firsts, streaks and round numbers, from your own logbook.",
+     "sub": "Firsts, runs and round numbers, from your own logbook.",
      "rows": [
       {
        "id": "bestScore 2026-01-09 0",
@@ -4193,7 +4193,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6041,7 +6041,7 @@
      }
     },
     "milestones": {
-     "sub": "Firsts, streaks and round numbers, from your own logbook.",
+     "sub": "Firsts, runs and round numbers, from your own logbook.",
      "rows": [
       {
        "id": "bestScore 2026-01-09 0",
@@ -6137,7 +6137,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6830,7 +6830,7 @@
      }
     },
     "milestones": {
-     "sub": "Firsts, streaks and round numbers, from your own logbook.",
+     "sub": "Firsts, runs and round numbers, from your own logbook.",
      "rows": [
       {
        "id": "firstLanding 2025-06-10 0",
@@ -6881,7 +6881,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7310,7 +7310,7 @@
      }
     },
     "milestones": {
-     "sub": "Firsts, streaks and round numbers, from your own logbook.",
+     "sub": "Firsts, runs and round numbers, from your own logbook.",
      "rows": [
       {
        "id": "firstType 2026-01-09 0",
@@ -7343,7 +7343,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7743,7 +7743,7 @@
      }
     },
     "milestones": {
-     "sub": "Firsts, streaks and round numbers, from your own logbook.",
+     "sub": "Firsts, runs and round numbers, from your own logbook.",
      "rows": [
       {
        "id": "firstType 2026-01-09 0",
@@ -7776,7 +7776,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }

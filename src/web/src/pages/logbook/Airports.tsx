@@ -10,6 +10,7 @@ import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import { Globe } from '../../ui/data/Globe.tsx';
 import { Stamps } from '../../ui/data/Stamps.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
+import { Safe } from '../Safe.tsx';
 import { Measured } from './Measured.tsx';
 import { placeOf, type Place } from './airportPlace.ts';
 import type { TabProps } from './tab.ts';
@@ -111,13 +112,13 @@ export default function Airports({ view, start, onSub, still }: TabProps) {
         </section>
         {there && (
           <section className="wl-page-logbook__narrow wl-page-insights__section" aria-label={map.title} ref={globe}>
-            <div data-v="ap.map"><Globe {...map.globe} value={there.code} said={there.said} asked={asked} onChoose={pick} /></div>
+            <div data-v="ap.map"><Safe part="logbook.globe" on={tab}><Globe {...map.globe} value={there.code} said={there.said} asked={asked} onChoose={pick} /></Safe></div>
             <div className="wl-page-insights__head"><span /><Measured {...map.how} />{map.sub && <p className="wl-page-insights__sub">{map.sub}</p>}</div>
             {map.note && <p className="wl-page-insights__sub">{map.note}</p>}
           </section>
         )}
-        {places && <Newest {...places} place={place} onOpen={(code) => { place.stamp = true; open(code); }} />}
-        {routes && <Routes {...routes} place={place} />}
+        {places && <Safe part="logbook.newest" on={tab}><Newest {...places} place={place} onOpen={(code) => { place.stamp = true; open(code); }} /></Safe>}
+        {routes && <Safe part="logbook.routes" on={tab}><Routes {...routes} place={place} /></Safe>}
       </div>
       {begin}
     </>

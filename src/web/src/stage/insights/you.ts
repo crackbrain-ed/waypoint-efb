@@ -271,11 +271,11 @@ const NEWEST = 6;
 export function milestonesOf(view: Insights) {
   const { milestones, next } = view.you;
   return {
-    sub: `Firsts, streaks and round numbers, from your own logbook.${view.you.trend.bestMixed && milestones.some((m) => m.kind === 'bestScore') ? ` ${TWO_KINDS}` : ''}`,
+    sub: `Firsts, runs and round numbers, from your own logbook.${view.you.trend.bestMixed && milestones.some((m) => m.kind === 'bestScore') ? ` ${TWO_KINDS}` : ''}`,
     rows: milestones.map((m, i) => { const { icon, name, when } = milestoneText(m, view.today); return { id: `${m.kind} ${m.date} ${i}`, icon: icon === 'star' ? 'award' : icon, name, when }; }),
     next: next ? { id: 'next', icon: 'timer', name: plural(next.hours, 'hour'), when: `${plural(next.toGo, 'hour')} to go` } : null,
     few: milestones.length > NEWEST + 1 ? { count: NEWEST, all: `Show all ${milestones.length}` } : null,
-    how: { title: words.milestones, measure: measuredBy(view, `Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. ${RUN_RULE}`) },
+    how: { title: words.milestones, measure: measuredBy(view, `Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. ${RUN_RULE}`) },
   };
 }
 

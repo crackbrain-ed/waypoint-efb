@@ -3,6 +3,7 @@ import { setOf, withOne } from '../../stage/insights/set.ts';
 import { countSay, howFlights, leftOut, words } from '../../stage/logbook.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
+import { Safe } from '../Safe.tsx';
 import { History } from './History.tsx';
 import { Imported } from './Imported.tsx';
 import { Last20 } from './Last20.tsx';
@@ -17,9 +18,9 @@ export default function Flights(props: TabProps) {
   return (
     <>
       {none && left && <p data-v="log.left">{left}</p>}
-      {none ? !view.imported && <div className="wl-page-logbook__group"><Sentence>{words.first}</Sentence>{begin}</div> : <><Last20 view={view} down={down} /><SetPickers conditions={{}} view={view} onPick={(key, value) => value !== null && down({ tab: 'logbook', set: setOf(withOne({}, key, value)) })} /><Listed view={view} flights={view.logbook} title={countSay(view)} wire="log.tabs" sub={left && <p className="wl-page-insights__sub" data-v="log.left">{left}</p>} down={down} /></>}
-      <Imported view={view} />
-      <History {...props} />
+      {none ? !view.imported && <div className="wl-page-logbook__group"><Sentence>{words.first}</Sentence>{begin}</div> : <><Safe part="flights.last20"><Last20 view={view} down={down} /></Safe><SetPickers conditions={{}} view={view} onPick={(key, value) => value !== null && down({ tab: 'logbook', set: setOf(withOne({}, key, value)) })} /><Safe part="flights.list"><Listed view={view} flights={view.logbook} title={countSay(view)} wire="log.tabs" sub={left && <p className="wl-page-insights__sub" data-v="log.left">{left}</p>} down={down} /></Safe></>}
+      <Safe part="flights.imported"><Imported view={view} /></Safe>
+      <Safe part="flights.history"><History {...props} /></Safe>
       {view.imported && begin}
       {!none && <div data-v="log.how"><Measured {...howFlights(view)} /></div>}
     </>

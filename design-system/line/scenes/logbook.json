@@ -1003,7 +1003,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },
@@ -1945,7 +1945,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },
@@ -2887,7 +2887,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },
@@ -3829,7 +3829,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },
@@ -4731,7 +4731,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "41",
       "unit": "the last 50"
      },
@@ -5712,7 +5712,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "3",
       "unit": "the last 50"
      },
@@ -6659,7 +6659,7 @@
      },
      {
       "id": "routes",
-      "label": "Flight plans with a route",
+      "label": "Plans with a route",
       "figure": "2",
       "unit": "the last 50"
      },

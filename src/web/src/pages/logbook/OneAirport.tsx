@@ -10,6 +10,7 @@ import { RunwayView } from '../../ui/data/RunwayView.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
 import { All } from './Airports.tsx';
 import { placeOf } from './airportPlace.ts';
+import { Safe } from '../Safe.tsx';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
 import { useKept, useReading } from './useKept.ts';
@@ -71,8 +72,8 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
           </ul>
         )}
       </section>
-      {runway && <Runway {...runway} open={opens} key={airport.code} />}
-      {landings && <Landings rows={landings} open={opens} />}
+      {runway && <Safe part="airport.runway" on={airport} key={airport.code}><Runway {...runway} open={opens} /></Safe>}
+      {landings && <Safe part="airport.landings" on={airport}><Landings rows={landings} open={opens} /></Safe>}
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="taxi">
         <div className="wl-page-insights__head">
           <h2 className="wl-page-logbook__title" id="taxi">{words.taxi}</h2>

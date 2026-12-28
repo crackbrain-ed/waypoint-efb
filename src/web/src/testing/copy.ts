@@ -121,6 +121,16 @@ export function saidIn(path: string, source: string): Said[] {
   return found;
 }
 
+/** The texts of a source by the declaration they stand in, each once. */
+export function saidBy(path: string, source: string): { at: string; says: string[] }[] {
+  const said = saidIn(path, source), line = (at: number) => source.slice(0, at).split('\n').length;
+  return (parseSync(path, source).program.body as unknown as Node[]).flatMap((n) => {
+    const d = (n.declaration ?? n) as { id?: { name: string }; declarations?: { id: { name?: string } }[] }, from = line(n.start), to = line(n.end as number);
+    const says = [...new Set(said.filter((s) => s.line >= from && s.line <= to).map((s) => s.text))];
+    return says.length ? [{ at: d.id?.name ?? d.declarations?.[0].id.name ?? '', says }] : [];
+  });
+}
+
 /** What a style sheet does to words: louder by capitals, or words of its own. */
 const styleFaults = (css: string): string[] => [
   ...(/text-transform\s*:\s*(uppercase|capitalize)|small-caps/.test(css) ? ['capitals as style'] : []),

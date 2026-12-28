@@ -5,6 +5,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import type { HowMeasuredProps } from '../../ui/data/HowMeasured.tsx';
+import { Safe } from '../Safe.tsx';
 import { Measured } from './Measured.tsx';
 import { useKept } from './useKept.ts';
 import { withWays } from './Ways.tsx';
@@ -17,7 +18,7 @@ export function Section({ id, title, place, how, sub, at, children }: { id: stri
         {how && <Measured {...how} />}
         {sub && <p className="wl-page-insights__sub">{sub}</p>}
       </div>
-      {children}
+      <Safe part={`logbook.${id}`}>{children}</Safe>
     </section>
   );
 }

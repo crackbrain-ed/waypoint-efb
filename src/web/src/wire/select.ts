@@ -477,6 +477,7 @@ export const flight = {
 export const moments = {
   rows: (m: FlightMoments) => m.rows,
   phases: (m: FlightMoments) => m.phases,
+  rough: (m: FlightMoments) => m.rough,
   atc: (m: FlightMoments) => m.atc,
 };
 
