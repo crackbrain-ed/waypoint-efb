@@ -53,12 +53,17 @@ public sealed class ReportKeptTests : IDisposable
     private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
         () => _setup, null, Keeper(), _clock, _plugins);
 
-    private void Restart(TimeSpan later = default)
+    private void Restart(TimeSpan later = default, Action<StoredFlight>? change = null)
     {
         _clock.Advance(At(_now) + later - _clock.GetUtcNow());
         _session.Shutdown(At(_now));
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
+        if (change is not null && _store.LoadNewest("real", 1) is [var flight])
+        {
+            change(flight);
+            _store.Save(new FlightBatch(flight, [], [], []));
+        }
         _session = Open(_store);
     }
 
@@ -494,17 +499,15 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal((true, null), (_session.TrackerToOpen(id).Known, _session.TrackerToOpen(id).Tracker));
     }
 
-    /// <summary>
-    /// Risk 4: the flight ended about 10 nm from its planned airport, or that can't be told. Whatever then comes, a "Completed" in the log, the
-    /// summary the pilot opened, "Send it", a restart, an aircraft loaded at the destination since, wayPoint presses nothing and says why.
-    /// </summary>
+    /// <summary>The aircraft stands at the destination all along, loaded there since: only where the flight itself ended holds the report back.</summary>
     [Theory]
-    [InlineData("-20.765000", "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.")]
-    [InlineData("", "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.")]
-    public void No_way_sends_the_report_of_a_flight_not_known_to_have_ended_as_planned(string destination, string why)
+    [InlineData("-20.965000", "-20.765000", "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.")]
+    [InlineData("-25.000000", "", "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.")]
+    public void No_way_sends_the_report_of_a_flight_not_known_to_have_ended_as_planned(string was, string now, string why)
     {
-        _planned = raw => raw.Replace("-20.965000", destination);
+        _planned = raw => raw.Replace(was, now);
         var id = Fly();
+        if (now.Length > 0) _parked = _parked with { Longitude = double.Parse(now, System.Globalization.CultureInfo.InvariantCulture) };
         void Tried()
         {
             Log(TrackerSign.Completed);
@@ -513,7 +516,11 @@ public sealed class ReportKeptTests : IDisposable
                 Assert.Null(Turns(page, 80));
                 Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
                 Assert.Null(Turns(page, 80));
-                Assert.Equal((false, why), (Snap().Flight!.Report!.CanSend, Snap().Flight!.Report!.Held));
+                var report = Snap().Flight!.Report!;
+                Assert.False(report.CanSend);
+                // After a restart a page without this flight's line leaves open whether it was sent.
+                if (report.MayBeSent) Assert.StartsWith("wayPoint presses nothing, as ", report.Held);
+                else Assert.Equal(why, report.Held);
             }
             Assert.Equal(why, Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
             Assert.Equal(0, _presses);
@@ -522,7 +529,6 @@ public sealed class ReportKeptTests : IDisposable
         for (var i = 0; i < 2; i++)
         {
             Restart();
-            _parked = _parked with { Longitude = -20.765 };
             SimAgain();
             Assert.Equal(id, Snap().Flight!.Id);
             Tried();
@@ -530,6 +536,37 @@ public sealed class ReportKeptTests : IDisposable
         // The pilot's own press in Pegasus still ends it.
         Log(TrackerSign.ReportSending);
         Assert.Null(Snap().Flight!.Report);
+    }
+
+    [Theory]
+    [InlineData("-20.765000", "wayPoint presses nothing, as this flight did not end at its planned airport.")]
+    [InlineData("", "wayPoint presses nothing, as it can't tell whether this flight ended at its planned airport.")]
+    public void A_report_that_may_be_sent_is_not_also_said_to_be_unsent(string destination, string why)
+    {
+        _planned = raw => raw.Replace("-20.965000", destination);
+        Fly();
+        Restart();
+        SimAgain();
+        // Pegasus shows no flight: it may have been sent while wayPoint was closed.
+        Log(TrackerSign.Completed);
+        Assert.Null(Turns(Looks.Empty));
+        Assert.Equal(new ReportView(false, true, true, why), Snap().Flight!.Report);
+        Assert.Equal("Your report may already be sent. Look in Pegasus before you press anything.", Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public void A_last_place_not_known_to_be_on_the_ground_is_no_end_at_the_planned_airport(bool? grounded)
+    {
+        var id = Fly();
+        Restart(change: f => f.State.Detector.Grounded = grounded);
+        SimAgain();
+        Log(TrackerSign.Completed);
+        Assert.Null(Turns(End()));
+        Assert.Equal(grounded == true, Snap().Flight!.Report!.CanSend);
+        Assert.Equal(grounded == true ? CommandResult.Ok : CommandResult.ReportYours, _session.SendReport(id, At(_now)));
     }
 
     /// <summary>X9.</summary>

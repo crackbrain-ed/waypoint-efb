@@ -57,8 +57,9 @@ public sealed partial class FlightSession
     {
         if (OpenReport() is null) return null;
         var handling = Handled();
-        return new(MaySendReport(now), _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly), ReportOnly,
-            _rowsUnread || Plan is not { } plan ? null : handling?.ReportHeld(Facts(plan, now, false, null, null, null)));
+        var maybe = _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly);
+        return new(MaySendReport(now), maybe, ReportOnly,
+            _rowsUnread || Plan is not { } plan ? null : handling?.ReportHeld(Facts(plan, now, false, null, null, null), maybe));
     }
 
     private bool MaySendReport(DateTimeOffset now) =>

@@ -66,7 +66,7 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
     }
 
     [Flags]
-    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32, List = 64, News = 128, Scroll = 256 }
+    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32, List = 64, News = 128, Scroll = 256, Box = 512 }
 
     private Within Inside(WindowElement e, Within within)
     {
@@ -80,10 +80,11 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
         if (e.Class == names.BookingView) inside |= Within.Booking;
         if (e.Class == names.Header) inside |= Within.Header;
         if (e.Class == names.ScrollBar) inside |= Within.Scroll;
+        if (e.Class == names.QuestionBox) inside |= Within.Box;
         return inside;
     }
 
-    /// <summary>One letter of the private use area: an icon of a font, not a word.</summary>
+    // The private use area: one letter of an icon font.
     private static bool IsIcon(string name) => name is [>= '\uE000' and <= '\uF8FF'];
 
     /// <summary>What the window holds, as counts, states and matches.</summary>
@@ -104,6 +105,8 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
         {
             var within = e.In >= 0 ? places[e.In] : Within.None;
             places.Add(within);
+            // Whatever it asks or offers says nothing of the page behind it.
+            if (within.HasFlag(Within.Box)) continue;
             switch (e.Kind)
             {
                 case ElementKind.Button:
@@ -161,7 +164,7 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
         return new(WindowReach.Open)
         {
             Window = window.Window, Controls = states, NoFlight = noFlight, NoBookings = noBookings,
-            Question = (warns && view != PegasusView.Notice) || window.Asks, OtherButtons = other,
+            Box = seen.HasFlag(Within.Box), Question = (warns && view != PegasusView.Notice) || window.Asks || seen.HasFlag(Within.Box), OtherButtons = other,
             UnnamedButtons = unnamed, Cancels = cancels, TextFields = fields, FieldEmpty = fields == 1 ? empty : null,
             View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line, MayEnd = mayEnd, Buttons = buttons,
             HeaderIcons = icons, AirportButtons = airports, ScrollButtons = scrolls,

@@ -50,14 +50,12 @@ internal static class Looks
     public static PegasusLook Summary => Look(submit: ControlState.Enabled, cancels: 1, fields: 1, empty: true);
 }
 
-/// <summary>The recorded pages of a real Pegasus, as the window's service gives them: kinds, classes and names, with a made-up flight.</summary>
 internal static class RealPages
 {
     public static readonly TrackedFlight Flight = new("EXA001", "XEXA", "XEXB");
-    /// <summary>Where a button, a page's own or another, is planted: the view of each page that holds its buttons.</summary>
     public static readonly IReadOnlyDictionary<string, string> Views = new Dictionary<string, string>
     {
-        ["pilot"] = "FlightPilotView", ["booking"] = "FlightBookingView", ["flight"] = "FlightActiveFlightView",
+        ["select"] = "BookingSelectView", ["pilot"] = "FlightPilotView", ["booking"] = "FlightBookingView", ["flight"] = "FlightActiveFlightView",
     };
 
     public static ImmutableList<WindowElement> Of(string page)
@@ -73,8 +71,9 @@ internal static class RealPages
             var (kind, rest) = item.Split(' ', 2) is [var a, var b] ? (a, b.Split(" | ")) : throw new FormatException(line);
             seen.Add(kind switch
             {
-                "button" => Button(Name(rest[0]), into, enabled: rest.Length == 1),
-                "text" => new(ElementKind.Text, rest[1], rest[0], into),
+                "button" => Button(seen, Name(rest[0]), into, enabled: rest.Length == 1),
+                "text" => new(ElementKind.Text, Name(rest[1]), rest[0], into, Shown: Declared.Texts.Any(t => rest[1].StartsWith(t.Text, StringComparison.Ordinal)) ? true : null),
+                "field" => new(ElementKind.Field, "", "", into) { Empty = false },
                 "list" => new(ElementKind.List, "", rest[0], into),
                 "other" => new(ElementKind.Other, "", rest[0], into),
                 _ => throw new FormatException(line),
@@ -89,31 +88,41 @@ internal static class RealPages
     private static string Name(string said) => said == "~" ? "" : said.StartsWith("U+", StringComparison.Ordinal)
         ? ((char)int.Parse(said[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToString() : said;
 
-    /// <summary>As the service gives a button: its key, and its state for a declared one alone.</summary>
-    private static WindowElement Button(string name, int into, bool enabled = true)
+    private static readonly OwnWindow Declared = PegasusNames.Shipped.Window;
+
+    /// <summary>As the service gives it: its control by the service's own rule, and its state for a declared one alone.</summary>
+    private static WindowElement Button(IReadOnlyList<WindowElement> page, string name, int into, bool enabled = true)
     {
-        var control = PegasusNames.Shipped.Window.Controls.FirstOrDefault(c => c.Name is { } its && its == name)?.Key;
+        List<string> holders = [];
+        for (var up = into; up >= 0; up = page[up].In) holders.Add(page[up].Class);
+        var onlyOne = holders.Select(h => Declared.Controls.FirstOrDefault(c => c.OnlyIn == h && h.Length > 0)?.Key).FirstOrDefault(k => k is not null);
+        var control = WayPoint.App.OwnWindows.ControlOf(Declared, name, holders.Contains(Declared.Header!), onlyOne);
         return new(ElementKind.Button, name, "", into, control is null ? null : enabled, control is not null && enabled ? true : null) { Control = control };
     }
 
-    /// <summary>One more button in the element of that class.</summary>
     public static ImmutableList<WindowElement> With(this ImmutableList<WindowElement> page, string name, string inClass) =>
-        page.Add(Button(name, page.FindIndex(e => e.Class == inClass) is >= 0 and var at ? at : throw new ArgumentException(inClass)));
+        page.Add(Button(page, name, page.FindIndex(e => e.Class == inClass) is >= 0 and var at ? at : throw new ArgumentException(inClass)));
 
     public static ImmutableList<WindowElement> Saying(this ImmutableList<WindowElement> page, string was, string now) =>
         [.. page.Select(e => e.Kind == ElementKind.Text ? e with { Name = e.Name.Replace(was, now) } : e)];
 
-    /// <summary>The flight page once the flight can be ended.</summary>
     public static ImmutableList<WindowElement> End { get; } =
         [.. Of("flight").Select(e => e.Name == "Complete Flight" ? e with { Enabled = true, Shown = true } : e),
             new(ElementKind.Text, PegasusNames.Shipped.MayEnd, "TextBlock", Of("flight").FindIndex(e => e.Class == "DataGrid"), null, true)];
+
+    /// <summary>The box Pegasus opens over the page after Cancel, with these buttons.</summary>
+    public static ImmutableList<WindowElement> Asking(this ImmutableList<WindowElement> page, params string[] buttons)
+    {
+        var box = Of("question");
+        ImmutableList<WindowElement> asking = [.. page, .. box.Where(e => e.Kind != ElementKind.Button).Select(e => e with { In = e.In < 0 ? -1 : e.In + page.Count })];
+        return buttons.Aggregate(asking, (all, name) => all.With(name, "MsBoxStandardView"));
+    }
 
     public static ImmutableList<WindowElement> Page(string page) => page == "end" ? End : Of(page);
 
     public static PegasusLook Look(this ImmutableList<WindowElement> page, TrackedFlight? flight = null) =>
         new PegasusWindow(PegasusNames.Shipped, null!, null!).Read(new(WindowReach.Open) { Window = "w1", Elements = page }, flight ?? Flight);
 
-    /// <summary>What wayPoint takes the page for: the button it may press there, or none.</summary>
     public static TrackerStep? Known(this PegasusLook look) => look.Told() is var told && told.Completes ? TrackerStep.Complete : told.Step;
 }
 
@@ -128,7 +137,9 @@ public sealed class PegasusShapesTests
             ? (l.OtherButtons, l.HeaderIcons, l.AirportButtons, l.ScrollButtons, l.UnnamedButtons, l.Cancels) : default;
         Assert.Equal((0, 3, 0, 0, 4, 1), Counts("pilot"));
         Assert.Equal((0, 3, 2, 0, 4, 1), Counts("booking"));
-        Assert.Equal((0, 3, 0, 4, 4, 1), Counts("flight"));
+        Assert.Equal((0, 4, 0, 4, 4, 1), Counts("flight"));
+        Assert.Equal(FlightMatch.Same, RealPages.Of("flight").Look().UserLine);
+        Assert.False(PegasusShapes.EndPage(RealPages.Of("flight").Look()));
         Assert.Equal([TrackerStep.Next, TrackerStep.Start, TrackerStep.Complete, TrackerStep.Complete], Real.Select(p => RealPages.Page(p).Look().Known()!.Value));
         Assert.True(PegasusShapes.PilotPage(RealPages.Of("pilot").Look()));
         Assert.True(PegasusShapes.StartPage(RealPages.Of("booking").Look()));
@@ -141,14 +152,72 @@ public sealed class PegasusShapesTests
             Assert.DoesNotContain(PegasusNames.Shipped.Window.Controls, c => c.Name == name);
     }
 
+    [Theory]
+    [InlineData("\uF2F1", true)]
+    [InlineData("", true)]
+    [InlineData("\uF2F1\uF2F1", false)]
+    [InlineData("R", false)]
+    [InlineData("Reload Example", false)]
+    public void The_lone_button_of_the_bookings_is_Refresh_only_with_an_icon_or_nothing_for_a_name(string name, bool known)
+    {
+        var page = RealPages.Of("select");
+        var look = page.SetItem(page.FindIndex(e => e.Name == "\uF2F1"), Renamed(page, name)).Look();
+        Assert.Equal(known ? ControlState.Enabled : ControlState.Missing, look.Control(PegasusControl.Refresh));
+        Assert.Equal(known ? TrackerStep.Refresh : null, look.Known());
+        // The name of a control is that control wherever it stands.
+        Assert.Equal("next", RealPages.Of("select").With("Next", "BookingSelectView")[^1].Control);
+    }
+
+    [Theory]
+    [InlineData("flight")]
+    [InlineData("end")]
+    [InlineData("pilot")]
+    [InlineData("booking")]
+    [InlineData("select")]
+    public void Risk_6_a_question_of_Pegasuss_over_a_page_is_the_pilots_whatever_buttons_it_has(string page)
+    {
+        var real = RealPages.Page(page);
+        foreach (var buttons in new[] { new[] { "Yes", "No" }, ["OK"], ["Continue"], ["Submit", "Cancel"] })
+        {
+            var look = real.Asking(buttons).Look();
+            var told = look.Told();
+            Assert.Equal((true, true, null, false, false, false), (told.Question, told.AsksPilot, told.Forward, told.Completes, told.ReportOpen, told.ReportReady));
+            Assert.Null(told.Step);
+            // Nothing of it is counted to the page, so what is behind it stays known as what it is.
+            Assert.Equal(real.Look() with { Question = true, Box = true, Controls = look.Controls }, look);
+            Assert.Equal(real.Look().Controls, look.Controls);
+        }
+    }
+
+    private static WindowElement Renamed(ImmutableList<WindowElement> page, string name) =>
+        page.With(name, "BookingSelectView")[^1];
+
+    [Fact]
+    public void Two_buttons_in_the_bookings_or_one_of_the_header_are_not_Refresh()
+    {
+        var page = RealPages.Of("select");
+        foreach (var second in new[] { "\uF013", "" })
+        {
+            var look = page.With(second, "BookingSelectView").Look();
+            Assert.Equal((ControlState.Several, null), (look.Control(PegasusControl.Refresh), look.Known()));
+        }
+        var into = page.FindIndex(e => e.Class == "HeaderControl");
+        Assert.All(page.Where(e => e.In == into), e => Assert.Null(e.Control));
+        // A header inside the view keeps its buttons too.
+        var inside = page.Add(new(ElementKind.Other, "", "HeaderControl", page.FindIndex(e => e.Class == "BookingSelectView")));
+        inside = inside.Add(WayPoint.App.OwnWindows.ControlOf(PegasusNames.Shipped.Window, "\uF013", header: true, "refresh") is null
+            ? new(ElementKind.Button, "\uF013", "", inside.Count - 1) : throw new InvalidOperationException());
+        Assert.Equal(TrackerStep.Refresh, inside.Look().Known());
+    }
+
     [Fact]
     public void Risk_5_an_older_Pegasus_whose_header_has_no_names_and_whose_pages_lack_the_new_buttons_is_known()
     {
         foreach (var page in Real)
         {
-            // The places are kept: a button that is gone becomes an element that holds nothing.
+            // It had no fourth button in the header. The places are kept: a button that is gone becomes an element that holds nothing.
             ImmutableList<WindowElement> older = [.. RealPages.Page(page).Select(e =>
-                e.Kind != ElementKind.Button ? e : e.Name is [>= '\uE000' and <= '\uF8FF'] ? e with { Name = "" }
+                e.Kind != ElementKind.Button ? e : e.Name == "\uF04C" ? new(ElementKind.Other, "", "", e.In) : e.Name is [>= '\uE000' and <= '\uF8FF'] ? e with { Name = "" }
                 : PegasusNames.Shipped.ScrollButtons.Append("Airport Info").Contains(e.Name) ? new(ElementKind.Other, "", "", e.In) : e)];
             var look = older.Look();
             Assert.Equal((0, 0, 0, 7), (look.HeaderIcons, look.AirportButtons, look.ScrollButtons, look.UnnamedButtons));
@@ -186,6 +255,7 @@ public sealed class PegasusShapesTests
         };
         Assert.NotNull(real.Look().Known());
         Assert.Null(look.Look().Known());
+        if (what == "airport name") Assert.Equal(page == "booking" ? (0, 3) : (1, 0), (look.Look().OtherButtons, look.Look().AirportButtons));
     }
 
     [Fact]
