@@ -86,8 +86,9 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   const its = form.case?.found, asking = useSyncExternalStore(actions.subscribe, () => actions.running().find((r) => r.id === 'fly.airline.open' || (r.id.startsWith('found.') && r.id !== 'found.back'))?.id ?? null);
   const opens = !lost && !!its && [form.case!.press, ...its.links].some((l) => l?.press === 'fly.airline.open');
   // The pilot comes back from the airline's site. The core looks once for each opening, and not where none was opened.
+  // On the sim's tablet that look would ask "Open on the PC?" without a press: "Look again" is there.
   useEffect(() => {
-    if (!opens) return undefined;
+    if (!opens || __TABLET__) return undefined;
     const back = () => { if (document.visibilityState !== 'hidden') void press('found.back'); };
     window.addEventListener('focus', back);
     document.addEventListener('visibilitychange', back);
