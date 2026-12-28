@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { LEAST_NET, LEAST_PAGE, LONG_NET, LONG_PAGE, NEEDS_DESKTOP, classesIn, leftOut, net, page, pageFiles, partOf, readNode, readTrx, settings, share, sources } from './run.mjs';
+import { LEAST_NET, LEAST_PAGE, LONG_NET, LONG_PAGE, NEEDS_DESKTOP, TOO_SLOW_ON_GITHUB, classesIn, leftOut, net, page, pageFiles, partOf, readNode, readTrx, settings, share, sources } from './run.mjs';
 
 const FLOW = readFileSync(new URL('../../.github/workflows/tests.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const all = (text, what) => [...text.matchAll(what)].map((m) => m[1] ?? m[0]);
@@ -36,7 +36,7 @@ function rights(text) {
   for (const step of steps(text)) if (step.uses?.includes('/checkout@')) assert.equal(step.with, '\npersist-credentials: false');
   // Every expression there is; none of them holds words that a pull request can choose.
   assert.deepEqual(new Set(all(code, /\$\{\{ *(.*?) *\}\}/g)), new Set(['github.event.pull_request.number || github.run_id', "github.event_name == 'pull_request'",
-    'github.event.pull_request.head.sha || github.sha', '!cancelled()', 'matrix.part']));
+    'github.event.pull_request.head.sha || github.sha', '!cancelled()', 'matrix.part', 'runner.temp']));
 }
 
 function pinned(text) {
@@ -51,8 +51,9 @@ function honest(text) {
   for (const key of all(code.slice(code.indexOf('\njobs:')), /^ {4}([\w-]+):/gm)) assert.ok(['name', 'runs-on', 'timeout-minutes', 'permissions', 'strategy', 'defaults', 'steps'].includes(key), key);
   assert.deepEqual(all(code, /^ {4}defaults:\n((?: {5,}.*\n)+)/gm), ['      run:\n        shell: cmd\n']);
   const every = steps(text);
-  for (const { name, uses, run, with: _, 'working-directory': __, ...more } of every) {
+  for (const { name, uses, run, with: _, env, 'working-directory': __, ...more } of every) {
     // One plain command to a step, so its own exit code is the step's.
+    if (env !== undefined) assert.equal(env, '\nTEMP: ${{ runner.temp }}\nTMP: ${{ runner.temp }}');
     if (run !== undefined) assert.doesNotMatch(run.replace('${{ matrix.part }}', ''), /[\n|&;<>$]/);
     assert.deepEqual(more, uses?.startsWith('actions/upload-artifact@') ? { if: '${{ !cancelled() }}' } : {});
   }
@@ -99,6 +100,7 @@ test('R3: no step hides a failure or is passed over', () => refused(honest,
   ['run: node tools/tests/run.mjs page ${{ matrix.part }}/3', 'run: |\n          node tools/tests/run.mjs page ${{ matrix.part }}/3\n          echo done'],
   ['part: [1, 2, 3, 4, 5, 6]', 'part: [1, 2, 3, 4, 5]'],
   ['matrix.part }}/6', 'matrix.part }}/7'],
+  ['          TMP: ${{ runner.temp }}\n', '          NODE_OPTIONS: --test-only\n'],
   ['fail-fast: false', 'fail-fast: true'],
   ['      - name: Test\n', '      - name: Test\n        continue-on-error: true\n'],
   ['      - name: Test\n', '      - name: Test\n        if: false\n'],
@@ -112,11 +114,12 @@ test('R4: every job has a time limit', () => refused(limited, ['    timeout-minu
 
 /** A folder for results; what the runs say goes there and not into the summary of a real run. */
 function quiet(t) {
-  const folder = mkdtempSync(join(tmpdir(), 'wp-tests-')), before = process.env.GITHUB_STEP_SUMMARY;
+  const folder = mkdtempSync(join(tmpdir(), 'wp-tests-')), before = { ...process.env };
+  delete process.env.GITHUB_ACTIONS;
   process.env.GITHUB_STEP_SUMMARY = join(folder, 'summary.md');
   t.mock.method(console, 'log', () => {});
   t.after(() => {
-    if (before === undefined) delete process.env.GITHUB_STEP_SUMMARY; else process.env.GITHUB_STEP_SUMMARY = before;
+    for (const name of ['GITHUB_STEP_SUMMARY', 'GITHUB_ACTIONS']) if (before[name] === undefined) delete process.env[name]; else process.env[name] = before[name];
     rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
   });
   return folder;
@@ -125,7 +128,7 @@ function quiet(t) {
 const trx = ({ passed = LEAST_NET, failed = 0, skipped = 0, outcome = 'Completed' }) => `${'<UnitTestResult testName="A.Fell(text: &quot;&lt;&quot;)" outcome="Failed">'.repeat(failed)}
   <UnitTestResult testName="A.Waits" outcome="NotExecuted" /><ResultSummary outcome="${outcome}"><Counters total="${passed + failed + skipped}" executed="${passed + failed}" passed="${passed}" />`;
 
-const AWAY = leftOut(sources());
+const AWAY = [...leftOut(sources()).keys()], SLOW = Object.keys(TOO_SLOW_ON_GITHUB);
 
 /** What dotnet lists: `count` cases in ten classes, a class that needs a desktop, and one whose name only starts the same. */
 const listOf = (count) => [...Array.from({ length: count - 1 }, (_, i) => `    WayPoint.Tests.Example${i % 10}.Case(at: "a.b(${i})")`),
@@ -163,6 +166,20 @@ test('R3, R4: a .NET run is green only when all that was listed ran and passed',
   const asked = [];
   for (const how of [{ list: listOf(LEAST_NET - 1) }, { list: '' }, { listStatus: 1 }]) assert.equal(run({}, { ...how, asked }), 1, 'the list');
   assert.deepEqual(asked, []);
+});
+
+test('R3: what is too slow on GitHub is left out there only, counted and named', (t) => {
+  const out = join(quiet(t), 'net'), classes = new Set(sources().flatMap(classesIn).map((c) => c.name));
+  const list = [listOf(LEAST_NET - SLOW.length), ...SLOW.map((name) => `    ${name}.Case`)].join('\r\n'), asked = [];
+  for (const name of SLOW) assert.ok(classes.has(name) && !AWAY.includes(name), `${name} is gone or left out anyway: take it off the list`);
+  assert.equal(netRun(out, {}, { list, asked }), 0);
+  assert.doesNotMatch(readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8'), /ReportKeptTests/);
+  process.env.GITHUB_ACTIONS = 'true';
+  assert.equal(netRun(out, {}, { list, asked }), 0);
+  assert.deepEqual(asked[0].filter((name) => !asked[1].includes(name)).sort(), [...SLOW].sort());
+  const summary = readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8').split('### ').at(-1);
+  assert.match(summary, new RegExp(`\\| ${1 + SLOW.length} in ${AWAY.length + SLOW.length} classes \\|`));
+  for (const [name, reason] of Object.entries(TOO_SLOW_ON_GITHUB)) assert.ok(summary.includes(`- ${name}: ${reason}\n`));
 });
 
 test('R3: the parts together are the whole, and nothing is in two', async (t) => {
@@ -247,5 +264,5 @@ test('R3, R4: the list of what needs a desktop fits the sources', () => {
   // A collection of another kind has to say here first whether it needs a desktop.
   for (const mark of marks) assert.match(mark, /^(WebView2Tests\.\w+|WindowsProgramTests\.Name)$/);
   for (const name of Object.keys(NEEDS_DESKTOP)) assert.ok(classes.some((c) => c.name === name && !c.desktop), `${name} is gone or has a mark: take it off the list`);
-  assert.equal(leftOut(texts).length, marks.length + Object.keys(NEEDS_DESKTOP).length);
+  assert.equal(leftOut(texts).size, marks.length + Object.keys(NEEDS_DESKTOP).length);
 });

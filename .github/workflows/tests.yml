@@ -59,7 +59,11 @@ jobs:
       # Kept answers in the fixtures hold the local hours of a zone two hours ahead of UTC.
       - name: Set the time zone
         run: tzutil /s "FLE Standard Time"
+      # On the runner's work disk: many tests write a flight store's file, and the system disk is slow at that.
       - name: Test
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
         run: node tools/tests/run.mjs net ${{ matrix.part }}/6
       - name: Keep the results
         if: ${{ !cancelled() }}

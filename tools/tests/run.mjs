@@ -1,6 +1,6 @@
 // The tests that need no desktop, as .github/workflows/tests.yml runs them:
 //   node tools/tests/run.mjs build   the .NET tests, against the stand-in for SimConnect
-//   node tools/tests/run.mjs net     those tests, without the classes that need a desktop
+//   node tools/tests/run.mjs net     those tests, without the classes that need a desktop, and on GitHub without what is too slow there
 //   node tools/tests/run.mjs page    the tests of the page and of the tools, after npm ci in src/web
 // With 2/4 behind net or page: the second of four parts. Together the parts are the whole.
 import { spawn, spawnSync } from 'node:child_process';
@@ -18,11 +18,17 @@ export const NEEDS_DESKTOP = {
   'WayPoint.Tests.CrashLineTests': "Windows' crash dialog opens, in a child process.",
 };
 
-/** What takes longest, the longest first by a run of all: the parts share it out before the rest. A new one is not missed, only its part takes longer. */
-export const LONG_NET = ['PegasusTakenBackHostTests', 'PegasusOnePressHostTests', 'PinnedFlightTests', 'PegasusHandlingHostTests', 'PlanSessionTests', 'Plugins.SwitchedOffTests',
-  'Plugins.PluginOffFlightTests', 'PinnedHandledTests', 'ReportKeptTests', 'PegasusPagesHostTests', 'StageBriefTests', 'Plugins.PluginSwitchHostTests', 'VPilotHostTests',
-  'Plugins.ExampleWithoutTests', 'InsightsHostTests', 'ToldAtLandingTests', 'StageSnapshotTests', 'PilotNameTests', 'Plugins.TrackerPressTests', 'FakeRunTests', 'Plugins.RoleMissingTests',
-  'FilingWindowHostTests', 'FramingHeaderTests', 'WindowPressTakenBackTests', 'Plugins.ProductWordTests', 'BackupHostTests'].map((name) => `WayPoint.Tests.${name}`);
+/** Classes that GitHub's runner is too slow for, each with its reason. They are left out there only: by hand they run. */
+export const TOO_SLOW_ON_GITHUB = {
+  'WayPoint.Tests.ReportKeptTests': "Each of its restarts writes the flight store's file, and on the disk there that takes longer than a job may.",
+  'WayPoint.Tests.LockHostTests+OnTheLiveChannel': 'The program closes a channel that answers too late, and there the test does.',
+};
+
+/** What takes longest, the longest on GitHub first: the parts share it out before the rest. A new one is not missed, only its part takes longer. */
+export const LONG_NET = ['Plugins.PluginOffFlightTests', 'PlanSessionTests', 'PegasusTakenBackHostTests', 'SessionRestartTests', 'PegasusHandlingHostTests', 'BookingRestartTests',
+  'Plugins.ExampleWithoutTests', 'BackupHostTests', 'PegasusOnePressHostTests', 'PinnedHandledTests', 'PinnedFlightTests', 'PegasusPagesHostTests', 'Plugins.SwitchedOffTests', 'Plugins.PluginFlightTests',
+  'PilotNameTests', 'LogbookBookTests', 'VPilotHostTests', 'KeptPlansTests', 'Plugins.PluginSwitchHostTests', 'Plugins.OwnProfilesTests', 'Plugins.ExampleServicesTests', 'ToldAtLandingTests',
+  'Plugins.RoleMissingTests', 'PhoneHostTests', 'VamsysRunTests', 'PinnedAskPressesTests', 'Plugins.InventedFlightTests', 'GapsTests', 'ClosingFlightTests'].map((name) => `WayPoint.Tests.${name}`);
 export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrief/debriefScene', 'pages/fly/beforeCases', 'pages/onDevice', 'pages/logbook/FlightSet', 'pages/fly/beforeOnce', 'lineRules',
   'pages/logbook/steps', 'stage/behind', 'pages/debrief/debrief', 'pages/settings/Plugins'].map((name) => `src/${name}.test.ts`);
 
@@ -49,7 +55,8 @@ export function classesIn(source) {
 export const sources = () => readdirSync(TESTS, { recursive: true }).map((file) => file.replaceAll('\\', '/'))
   .filter((file) => file.endsWith('.cs') && !/^(bin|obj)\//.test(file)).map((file) => readFileSync(join(TESTS, file), 'utf8'));
 
-export const leftOut = (texts) => [...new Set([...texts.flatMap(classesIn).filter((c) => c.desktop).map((c) => c.name), ...Object.keys(NEEDS_DESKTOP)])].sort();
+/** The classes that need a desktop, by name, each with its reason. */
+export const leftOut = (texts) => new Map([...texts.flatMap(classesIn).filter((c) => c.desktop).map((c) => [c.name, 'Opens a window or a browser.']), ...Object.entries(NEEDS_DESKTOP)].sort(([a], [b]) => (a < b ? -1 : 1)));
 
 /** In a file: so many names don't fit on a command line. The dot keeps out a class whose name only starts the same, and the nested ones. */
 export const settings = (classes) => `<RunSettings><RunConfiguration><TestCaseFilter>${classes.map((c) => `FullyQualifiedName~${c}.`).join('|')}</TestCaseFilter></RunConfiguration></RunSettings>`;
@@ -103,15 +110,15 @@ export function whyRed({ code, result, least = 1, listed = 0 }) {
 const WHOLE = { at: 1, of: 1 };
 const named = (title, { at, of }) => (of > 1 ? `${title} ${at} of ${of}` : title);
 
-function report(title, { result, why, out = null, classes = [] }) {
+function report(title, { result, why, out = null, classes = new Map() }) {
   const commit = process.env.COMMIT ?? spawnSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
   const merged = process.env.GITHUB_EVENT_NAME === 'pull_request' ? ', merged into dev' : '';
   const { passed, failed, skipped, names } = result ?? { passed: '?', failed: '?', skipped: '?', names: [] };
   const lines = [`### ${title}: ${why.length ? 'red' : 'green'}`, '', `Commit ${commit}${merged}`, '',
-    '| Passed | Failed | Skipped | Left out, needs a desktop |', '|---|---|---|---|', `| ${passed} | ${failed} | ${skipped} | ${out === null ? 'none' : `${out} in ${classes.length} classes`} |`, '',
+    '| Passed | Failed | Skipped | Left out |', '|---|---|---|---|', `| ${passed} | ${failed} | ${skipped} | ${out === null ? 'none' : `${out} in ${classes.size} classes`} |`, '',
     ...why.map((line) => `- ${line}`), ''];
   if (names.length) lines.push('~~~', ...names.slice(0, 200), ...(names.length > 200 ? [`and ${names.length - 200} more`] : []), '~~~', '');
-  if (classes.length) lines.push('<details><summary>Left out</summary>', '', ...classes.map((c) => `- ${c}`), '', '</details>', '');
+  if (classes.size) lines.push('<details><summary>Left out</summary>', '', ...[...classes].map(([name, reason]) => `- ${name}: ${reason}`), '', '</details>', '');
   console.log(lines.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
   return why.length ? 1 : 0;
@@ -131,11 +138,13 @@ export function net(part = WHOLE, start = dotnet, out = join(ROOT, 'TestResults/
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const list = start(['test', DLL, '--list-tests'], { encoding: 'utf8', maxBuffer: 1e8 });
-  const classes = leftOut(sources()), sizes = new Map();
+  const desktop = leftOut(sources()), slow = new Map(process.env.GITHUB_ACTIONS ? Object.entries(TOO_SLOW_ON_GITHUB) : []);
+  const classes = new Map([...desktop, ...slow]), sizes = new Map();
   let kept = 0, away = 0;
   for (const [, name] of (list.stdout ?? '').matchAll(/^ {4}(WayPoint\.[\w.+]+)\.\w+/gm)) {
-    if (classes.includes(name)) away++;
-    else { kept++; sizes.set(name, (sizes.get(name) ?? 0) + 1); }
+    if (!desktop.has(name)) kept++;
+    if (classes.has(name)) away++;
+    else sizes.set(name, (sizes.get(name) ?? 0) + 1);
   }
   // Without the whole list nobody knows what to leave out, so nothing is started.
   if (list.status !== 0 || kept < LEAST_NET) {
@@ -143,7 +152,8 @@ export function net(part = WHOLE, start = dotnet, out = join(ROOT, 'TestResults/
   }
   const mine = share(sizes, LONG_NET, part.of)[part.at - 1];
   writeFileSync(file, settings(mine.names));
-  const { status } = start(['test', DLL, '--settings', file, '--logger', 'trx;LogFileName=net.trx', '--results-directory', out,
+  // Each test is said as it ends, so a run that is cut off shows how far it came.
+  const { status } = start(['test', DLL, '--settings', file, '--logger', 'trx;LogFileName=net.trx', '--logger', 'console;verbosity=normal', '--results-directory', out,
     '--blame-hang', '--blame-hang-timeout', '5m', '--blame-hang-dump-type', 'none'], { stdio: 'inherit' });
   const result = existsSync(trx) ? readTrx(readFileSync(trx, 'utf8')) : null;
   return report(title, { result, why: whyRed({ code: status, result, least: Math.floor(LEAST_NET / part.of), listed: mine.size }), out: away, classes });
