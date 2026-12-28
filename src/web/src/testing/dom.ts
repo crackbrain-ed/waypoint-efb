@@ -44,9 +44,10 @@ Object.defineProperty(window, 'matchMedia', {
 const { act, createElement } = await import('react');
 const { createRoot } = await import('react-dom/client');
 const server = await createServer({
-  root: fileURLToPath(new URL('../..', import.meta.url)),
-  server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
-  define: { __TABLET__: String(tablet) },
+  // Without the page's own config file: beside its `server` part Vite drops `watch: null` and watches the whole folder.
+  root: fileURLToPath(new URL('../..', import.meta.url)), configFile: false, define: { __TABLET__: String(tablet) },
+  oxc: { jsx: { runtime: 'automatic' } }, optimizeDeps: { noDiscovery: true },
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'silent',
 });
 const { AppView } = await server.ssrLoadModule('/src/App.tsx');
 /** A module of the page, for a test that renders one component by itself. */
