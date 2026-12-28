@@ -178,15 +178,14 @@
     }
   }
 
-  // That browser sets the content of a button in the middle, as high as it is; a grid and a flex box are as high as the button.
-  // One that draws the button as a grid makes a column of its own only as wide as the content: there it gets the button's width too.
+  // That browser sets the content of a button in the middle, as high as it is; a grid and a flex box are as high as the button
 
   function fills() {
-    var boxes = Array.prototype.filter.call(find('button > wl-in'), function (el) { el.style.minHeight = el.style.minWidth = ''; return /grid|flex/.test(window.getComputedStyle(el).display); });
+    var boxes = Array.prototype.filter.call(find('button > wl-in'), function (el) { el.style.minHeight = ''; return /grid|flex/.test(window.getComputedStyle(el).display); });
     boxes.map(function (el) {
-      var s = window.getComputedStyle(el.parentNode), wide = el.parentNode.clientWidth - px(s.paddingLeft) - px(s.paddingRight);
-      return [el.parentNode.clientHeight - px(s.paddingTop) - px(s.paddingBottom), wide - el.offsetWidth > 1 ? wide + 'px' : ''];
-    }).forEach(function (room, i) { boxes[i].style.minHeight = room[0] + 'px'; boxes[i].style.minWidth = room[1]; });
+      var s = window.getComputedStyle(el.parentNode);
+      return el.parentNode.clientHeight - px(s.paddingTop) - px(s.paddingBottom);
+    }).forEach(function (room, i) { boxes[i].style.minHeight = room + 'px'; });
   }
 
   // Icons: the older name of the link
