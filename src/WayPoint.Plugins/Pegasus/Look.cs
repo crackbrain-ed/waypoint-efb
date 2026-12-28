@@ -19,8 +19,13 @@ public sealed record PegasusLook(WindowReach Reach)
 
     /// <summary>A second visible window, one that asks, or a text that warns.</summary>
     public bool Question { get; init; }
+    public bool Box { get; init; }
 
-    /// <summary>Named buttons outside the list and "Cancel".</summary>
+    public int HeaderIcons { get; init; }
+    public int AirportButtons { get; init; }
+    public int ScrollButtons { get; init; }
+
+    /// <summary>Named buttons that nothing else here counts.</summary>
     public int OtherButtons { get; init; }
     public int UnnamedButtons { get; init; }
     public int Cancels { get; init; }

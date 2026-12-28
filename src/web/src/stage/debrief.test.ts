@@ -215,6 +215,18 @@ test('risk 5: with the switch off the report is the pilot\'s: wayPoint says that
   }
 });
 
+test('a report that wayPoint holds back says why, beside the way to the tracker and never beside a press that sends', () => {
+  const held = 'This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.';
+  for (const mayBeSent of [true, false]) {
+    const s = load('pegasus-send');
+    s.flight!.report = { canSend: false, mayBeSent, afterRestart: true, held };
+    const t = top(s), said = t.questions?.find((q) => q.key === 'question')?.sentence ?? t.sentence!;
+    assert.ok(`${said.text} ${said.second}`.includes(held), JSON.stringify(said));
+    assert.equal(t.buttons.filled!.press, 'fly.openTracker');
+    assert.ok(!presses(t).includes('deb.reportSend'));
+  }
+});
+
 test('the touchdown point says about until the sim gave the place, and why where it can\'t be told', () => {
   const point = (value: number | null, exact: number, reason: Reason | null = null) => belowOf(whole((x) => {
     x.metrics['landing.point'] = { value, unit: 'ft', confidence: value === null ? 'cantTell' : 'computed', reason };

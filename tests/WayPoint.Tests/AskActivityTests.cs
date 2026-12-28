@@ -258,7 +258,7 @@ public sealed class AskActivityTests
             List<string> said = [];
             ClientHandling client = new("f", false, false, Support.Client);
             TrackerHandling tracker = new("f", "the tracker", Enum.GetValues<TrackerStep>().ToHashSet(), _ => false);
-            TrackerFacts facts = new(true, true, true, true, false, false, true, false, true, true, true, true, true, new(true, true, 1, 0, 0), true, null, null) { CompleteAsk = true };
+            TrackerFacts facts = new(true, true, true, true, false, false, true, false, true, true, true, true, true, new(true, true, 1, 0, 0), true, null, null) { CompleteAsk = true, EndedAsPlanned = true };
             for (var i = 1; i <= 60; i++)
             {
                 var at = TimeSpan.FromSeconds(i);
