@@ -1,0 +1,9 @@
+{
+  "tool": "handling", "program": "GSX", "version": "no version", "seen": "2026-12-28",
+  "entries": [
+    { "id": "called", "what": "a service that is called begins more than a minute later", "shows": { "states": [4, 5], "calledForMoreThanSeconds": 60 } },
+    { "id": "running", "what": "a service under way", "shows": { "state": 5 } },
+    { "id": "done", "what": "how long a service says that it is done, before it can be called again", "shows": { "refuel": [[6, 10], [1]], "boarding": [[6, 40], [1]] } },
+    { "id": "pushback", "what": "the pushback by its seconds, from the call on, the seconds changed: it never says that it is done, and the other services are passed over until it is", "shows": { "pushback": [[4, 102], [5, 162], [1]], "refuel": [[3, 264], [1]], "boarding": [[3, 264], [1]] } }
+  ]
+}

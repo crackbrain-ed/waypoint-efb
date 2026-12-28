@@ -1,0 +1,11 @@
+{
+  "tool": "airline", "program": "vAMSYS", "version": "no version", "seen": "2026-12-20",
+  "entries": [
+    { "id": "noBooking", "what": "the flight list without a booking", "shows": { "menu": ["Flights From (code)"], "jumpseatButtons": 1, "flightsFrom": "the pilot's airport" } },
+    { "id": "bookingOpen", "what": "the flight list with a booking open: its airport stands in words alone", "shows": { "menu": ["Additional Booking", "View Booking"], "jumpseatButtons": 0, "flightsFrom": "the booking's arrival", "airportCode": false } },
+    { "id": "jumpseat", "what": "a second or two after \"Submit\" the box is gone, a message names the airport, and so does the menu", "shows": { "address": "/phoenix/flight-center/routes", "withinSeconds": [1, 2], "box": false, "message": "the new airport", "menu": "the new airport" } },
+    { "id": "ownAirport", "what": "the box does not offer the airport the pilot is at", "shows": { "ownAirportOffered": false } },
+    { "id": "choice", "what": "one card for each airline of the pilot; nothing marks the one that is open", "shows": { "address": "/select", "cardHolds": ["id", "name", "pilot", "prefix"], "marked": false } },
+    { "id": "changed", "what": "\"You have changed Virtual Airlines\", with one button back", "shows": { "airlineChanged": true, "flights": 0 } }
+  ]
+}

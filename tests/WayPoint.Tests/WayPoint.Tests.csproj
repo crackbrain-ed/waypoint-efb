@@ -33,6 +33,7 @@
     <None Include="..\fixtures\*.jsonl" Link="fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The reader takes no unknown field, so what a flight holds and what is true stands beside it. -->
     <None Include="..\fixtures\*.head.json" Link="fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\net\**\*.*" Link="fixtures\net\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\app-versions\*.json" Link="fixtures\app-versions\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\simbrief\*.json" Link="fixtures\simbrief\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\report\*.json" Link="fixtures\report\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

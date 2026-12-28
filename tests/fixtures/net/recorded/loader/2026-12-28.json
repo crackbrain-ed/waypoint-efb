@@ -1,0 +1,6 @@
+{
+  "tool": "loader", "program": "Any2GSX", "version": "no version", "seen": "2026-12-28",
+  "entries": [
+    { "id": "waits", "what": "it stays in its preparation and calls no service", "shows": { "phase": "Preparation", "called": [] } }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "tool": "panel", "program": "MSFS 2024's own browser", "version": "1.9.37", "seen": "2026-12-26",
+  "entries": [
+    { "id": "request", "what": "what a page of the sim sends with a request", "shows": { "origin": "coui://html_ui", "referer": null, "secFetch": false } },
+    { "id": "ownHeader", "what": "a header of the page's own is asked for first", "shows": { "preflight": "OPTIONS" } }
+  ]
+}

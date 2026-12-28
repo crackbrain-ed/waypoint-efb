@@ -1,0 +1,7 @@
+{
+  "tool": "tracker", "program": "Pegasus", "version": "2.0.19 Beta 12", "seen": null,
+  "entries": [
+    { "id": "rejected", "what": "a take-off roll that ends on the runway", "shows": { "log": ["Flight Phase: Takeoff", "Flight Phase: Rejected Takeoff, Taxi Out", "Flight Phase: Takeoff"] } },
+    { "id": "returned", "what": "a short flight that levels off low and goes back", "shows": { "cruise": false, "lastLog": "Flight Phase: Completed" } }
+  ]
+}

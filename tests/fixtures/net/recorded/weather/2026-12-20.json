@@ -1,0 +1,6 @@
+{
+  "tool": "weather", "program": "aviationweather.gov", "version": "no version", "seen": "2026-12-20",
+  "entries": [
+    { "id": "forecast", "what": "one entry for each airport", "shows": { "fields": ["[].fcsts[].fcstChange", "[].fcsts[].probability", "[].fcsts[].timeBec", "[].fcsts[].timeFrom", "[].fcsts[].timeTo", "[].fcsts[].wdir", "[].fcsts[].wgst", "[].fcsts[].wspd", "[].fcsts[].wxString", "[].icaoId", "[].issueTime"] } }
+  ]
+}

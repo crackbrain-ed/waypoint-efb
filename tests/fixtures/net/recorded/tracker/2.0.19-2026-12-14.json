@@ -1,0 +1,12 @@
+{
+  "tool": "tracker", "program": "Pegasus", "version": "2.0.19", "seen": "2026-12-14",
+  "entries": [
+    { "id": "program", "what": "its process", "shows": { "process": "Pegasus" } },
+    { "id": "tray", "what": "in the tray it has no window to read", "shows": { "window": false } },
+    { "id": "phases", "what": "the phases of one flight in its log, in their order; the first comes when the recording starts, the cruise after four minutes of level flight, the last half a second after the engines are off",
+      "shows": { "log": ["Telemetry recording started", "Flight Phase: CockpitPreparation", "Flight Phase: Pushback", "Flight Phase: TaxiOut", "Flight Phase: Takeoff", "Flight Phase: Climb", "Flight Phase: Cruise", "Flight Phase: Descent",
+        "Flight Phase: Approach", "Flight Phase: Final Approach", "Flight Phase: Landing", "Flight Phase: TaxiIn", "Flight Phase: Shutdown", "Flight Phase: Completed"], "levelBeforeCruiseSeconds": 240 } },
+    { "id": "summary", "what": "what \"Complete Flight\" opens: the figures of the flight and one empty text field", "shows": { "buttons": ["Cancel", "Submit", "icon", "icon", "icon", "icon"], "fields": ["empty"] } },
+    { "id": "sent", "what": "after \"Submit\": the line in the same second, and the page without a flight within twelve", "shows": { "log": ["Sending PIREP"], "withinSeconds": [1, 12], "texts": ["No Flight", "No bookings found."] } }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "tool": "network", "program": "VATSIM", "version": "no version", "seen": "2026-12-14",
+  "entries": [
+    { "id": "nothingFiled", "what": "the feed before a plan is filed", "shows": { "inFeed": false } },
+    { "id": "filed", "what": "a filed plan is in the feed about half a minute later, by the feed's own time", "shows": { "seconds": 29, "atMostSeconds": 30, "inFeed": true, "fields": ["callsign", "cid", "flight_plan", "last_updated"] } },
+    { "id": "filings", "what": "the member's filings: the same plan stands there more than once, and its route is without the departure and the arrival procedure",
+      "shows": { "moreThanOnce": true, "procedures": false, "fields": ["aircraft", "alt", "altitude", "arr", "assignedsquawk", "callsign", "connection_id", "dep", "deptime", "filed", "hrsenroute", "hrsfuel", "id", "minenroute", "minsfuel", "rmks", "route"] } },
+    { "id": "connected", "what": "a pilot who connects is in the feed 10 to 25 s later, by the feed's own time, with the filed plan, and no longer among the plans that wait", "shows": { "seconds": [10, 25], "online": true, "plan": true, "waits": false } },
+    { "id": "refused", "what": "asked too often", "shows": { "status": 403 } }
+  ]
+}

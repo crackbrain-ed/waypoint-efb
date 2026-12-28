@@ -1,0 +1,110 @@
+{
+  "tracker": {
+    "program": "Pegasus",
+    "app": null,
+    "recorded": [
+      {"version": "2.0.19", "seen": "2026-12-14"},
+      {"version": "2.0.19 Beta 12", "seen": "2026-12-18"},
+      {"version": "2.0.19", "seen": "2026-12-21"},
+      {"version": "2.0.19 Beta 12", "seen": "2026-12-28"},
+      {"version": "2.0.19 Beta 12", "seen": null}
+    ],
+    "parts": ["pegasus", "progTracker"],
+    "example": ["pegasus.cantRead", "pegasus.notSignedIn", "pegasus.trackingOther", "pegasus.reportComment", "pegasus.sendFails", "pegasus.unknown", "pegasus.kept", "pegasus.lost", "progTracker.missing", "progTracker.admin", "progTracker.two", "progTracker.otherPlace", "progTracker.hung", "progTracker.asks", "progTracker.version", "progTracker.noStart"]
+  },
+  "airline": {
+    "program": "vAMSYS",
+    "app": null,
+    "recorded": [
+      {"version": "no version", "seen": "2026-12-14"},
+      {"version": "no version", "seen": "2026-12-20"},
+      {"version": "no version", "seen": "2026-12-21"},
+      {"version": "no version", "seen": "2026-12-27"},
+      {"version": "no version", "seen": "2026-12-28"}
+    ],
+    "parts": ["booking", "place", "airline"],
+    "example": ["booking.two", "booking.gone", "booking.flown", "booking.pressed", "booking.changed", "place.asked", "airline.out", "airline.expired", "airline.check", "airline.changed", "airline.down"]
+  },
+  "planner": {
+    "program": "SimBrief",
+    "app": null,
+    "recorded": [
+      {"version": "no version", "seen": "2026-12-14"},
+      {"version": "no version", "seen": "2026-12-15"},
+      {"version": "no version", "seen": "2026-12-16"}
+    ],
+    "parts": ["plan", "planner"],
+    "example": ["plan.none", "plan.other", "plan.old", "plan.unproven", "plan.newer", "plan.down", "plan.keptUnread", "planner.expired", "planner.check", "planner.changed", "planner.down"]
+  },
+  "network": {
+    "program": "VATSIM",
+    "app": null,
+    "recorded": [
+      {"version": "no version", "seen": "2026-12-14"},
+      {"version": "no version", "seen": "2026-12-19"},
+      {"version": "no version", "seen": "2026-12-28"}
+    ],
+    "parts": ["filing", "network", "away"],
+    "example": ["filing.differs", "filing.earlier", "filing.old", "filing.pressed", "filing.stillConnected", "network.expired", "network.check", "network.changed", "network.down", "network.stale", "away.off", "away.covered", "away.planGone", "away.planChanged"]
+  },
+  "client": {
+    "program": "vPilot",
+    "app": "vpilot",
+    "recorded": [
+      {"version": "3.12.1", "seen": "2026-12-14"}
+    ],
+    "parts": ["client", "progClient"],
+    "example": ["client.old", "client.connectedOther", "client.observer", "client.taken", "client.silent", "client.refuses", "client.dropped", "progClient.missing", "progClient.admin", "progClient.two", "progClient.otherPlace", "progClient.hung", "progClient.asks", "progClient.version", "progClient.noStart"]
+  },
+  "loader": {
+    "program": "Any2GSX",
+    "app": "any2gsx",
+    "recorded": [
+      {"version": "0.5.5", "seen": "2026-12-14"},
+      {"version": "no version", "seen": "2026-12-28"}
+    ],
+    "parts": ["loader"],
+    "example": ["loader.none"]
+  },
+  "handling": {
+    "program": "GSX",
+    "app": null,
+    "recorded": [
+      {"version": "4.1.2", "seen": "2026-12-14"},
+      {"version": "no version", "seen": "2026-12-28"}
+    ],
+    "parts": ["handling"],
+    "example": []
+  },
+  "sim": {
+    "program": "MSFS 2024",
+    "app": null,
+    "recorded": [
+      {"version": "1.9.37", "seen": null},
+      {"version": "12.2", "seen": "2026-12-14"},
+      {"version": "no version", "seen": "2026-12-17"},
+      {"version": "no version", "seen": "2026-12-19"}
+    ],
+    "parts": ["msfs", "path"],
+    "example": ["msfs.menu", "msfs.hung", "msfs.slew", "msfs.fast", "msfs.setBack", "msfs.otherType", "msfs.otherAirport", "path.planned", "path.hop", "path.early", "path.diverted", "path.offAirport", "path.returnToStand", "path.goAround", "path.touchAndGo", "path.hold", "path.pastMidnight", "path.offRoute", "path.longTaxiIn"]
+  },
+  "panel": {
+    "program": "MSFS 2024's own browser",
+    "app": null,
+    "recorded": [
+      {"version": "1.9.37", "seen": "2026-12-26"},
+      {"version": "1.9.37", "seen": "2026-12-28"}
+    ],
+    "parts": [],
+    "example": []
+  },
+  "weather": {
+    "program": "aviationweather.gov",
+    "app": null,
+    "recorded": [
+      {"version": "no version", "seen": "2026-12-20"}
+    ],
+    "parts": ["weather"],
+    "example": ["weather.unread"]
+  }
+}

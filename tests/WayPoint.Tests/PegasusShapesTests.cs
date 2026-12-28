@@ -58,11 +58,13 @@ internal static class RealPages
         ["select"] = "BookingSelectView", ["pilot"] = "FlightPilotView", ["booking"] = "FlightBookingView", ["flight"] = "FlightActiveFlightView",
     };
 
-    public static ImmutableList<WindowElement> Of(string page)
+    public static ImmutableList<WindowElement> Of(string page) => Read(page, "fixtures", "pegasus", "pages-2.0.19-beta12-20261228.txt");
+
+    public static ImmutableList<WindowElement> Read(string page, params string[] file)
     {
         var seen = ImmutableList.CreateBuilder<WindowElement>();
         List<int> holders = [];
-        var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "fixtures", "pegasus", "pages-2.0.19-beta12-20261228.txt"));
+        var lines = File.ReadAllLines(Path.Combine([AppContext.BaseDirectory, .. file]));
         foreach (var line in lines.SkipWhile(l => l != $"== {page}").Skip(1).TakeWhile(l => l.Length > 0))
         {
             var item = line.TrimStart();
@@ -73,7 +75,7 @@ internal static class RealPages
             {
                 "button" => Button(seen, Name(rest[0]), into, enabled: rest.Length == 1),
                 "text" => new(ElementKind.Text, Name(rest[1]), rest[0], into, Shown: Declared.Texts.Any(t => rest[1].StartsWith(t.Text, StringComparison.Ordinal)) ? true : null),
-                "field" => new(ElementKind.Field, "", "", into) { Empty = false },
+                "field" => new(ElementKind.Field, "", "", into) { Empty = rest.Length > 1 },
                 "list" => new(ElementKind.List, "", rest[0], into),
                 "other" => new(ElementKind.Other, "", rest[0], into),
                 _ => throw new FormatException(line),

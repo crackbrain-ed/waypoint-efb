@@ -1,0 +1,11 @@
+{
+  "tool": "loader", "program": "Any2GSX", "version": "0.5.5", "seen": "2026-12-14",
+  "entries": [
+    { "id": "program", "what": "its process", "shows": { "process": "Any2GSX" } },
+    { "id": "samePlan", "what": "once a plan is taken in, the status holds the plan's request id", "shows": { "ofpId": "the plan's request id",
+      "fields": ["aircraftPath", "aircraftTitle", "externalControl", "ofpId", "phase", "profile", "profileGsx", "servicesCalled", "servicesQueued", "servicesSkipped", "state"] } },
+    { "id": "planBefore", "what": "minutes after a new booking the status still holds the plan before", "shows": { "ofpId": "the plan before" } },
+    { "id": "pushback", "what": "its phase while the aircraft is pushed back", "shows": { "phase": "Pushback" } },
+    { "id": "arrival", "what": "once the engines are off at the stand it holds no plan any more", "shows": { "phase": "Arrival", "ofpId": 0 } }
+  ]
+}

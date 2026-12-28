@@ -1,0 +1,6 @@
+{
+  "tool": "planner", "program": "SimBrief", "version": "no version", "seen": "2026-12-15",
+  "entries": [
+    { "id": "signedOut", "what": "without a sign-in the options page shows no form", "shows": { "form": false } }
+  ]
+}

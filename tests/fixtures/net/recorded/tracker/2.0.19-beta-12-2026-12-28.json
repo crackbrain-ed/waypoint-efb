@@ -1,0 +1,13 @@
+{
+  "tool": "tracker", "program": "Pegasus", "version": "2.0.19 Beta 12", "seen": "2026-12-28",
+  "capture": "fixtures/pegasus/pages-2.0.19-beta12-20261228.txt",
+  "entries": [
+    { "id": "listed", "what": "one booking in the list, and no flight open", "page": "select" },
+    { "id": "pilot", "what": "the first page of a flight", "page": "pilot" },
+    { "id": "booking", "what": "the page a flight is started from", "page": "booking" },
+    { "id": "flight", "what": "a flight under way, with its table of events", "page": "flight" },
+    { "id": "question", "what": "the box that \"Cancel\" opens over the page; the press itself reports an error, and the buttons behind the box are off", "page": "question", "shows": { "pressReportsError": true, "behind": ["Cancel, off", "Complete Flight, off"] } },
+    { "id": "cancelled", "what": "after \"Yes\": the booking is listed again and can be started anew, and the log has no line of it",
+      "shows": { "view": "BookingSelectView", "buttons": ["icon"], "texts": ["No Flight"], "log": [], "startsAgain": true } }
+  ]
+}
