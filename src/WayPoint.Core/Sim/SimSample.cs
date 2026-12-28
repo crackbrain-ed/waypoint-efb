@@ -52,6 +52,8 @@ public sealed record SimSample
     public double? TouchdownVelocityFps { get; init; }
     public double? TouchdownPitchDeg { get; init; }
     public double? TouchdownBankDeg { get; init; }
+    public double? TouchdownLatitude { get; init; }
+    public double? TouchdownLongitude { get; init; }
 
     /// <summary>The highest G since the sample before.</summary>
     public double? PeakG { get; init; }

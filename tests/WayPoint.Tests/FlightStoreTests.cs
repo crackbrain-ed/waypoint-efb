@@ -163,7 +163,7 @@ public sealed class FlightStoreTests : IDisposable
     public void LoadTrack_returns_what_was_saved()
     {
         using var store = FlightStore.Open(_folder.Db);
-        var full = Ground(12, true) with { TouchdownVelocityFps = -2.5, TouchdownPitchDeg = -3.2, TouchdownBankDeg = 1.1, WindFromDeg = 250, WindSpeedKt = 8, FuelKg = 4000.5, HeadingMagneticDeg = 270,
+        var full = Ground(12, true) with { TouchdownVelocityFps = -2.5, TouchdownPitchDeg = -3.2, TouchdownBankDeg = 1.1, TouchdownLatitude = -35.5, TouchdownLongitude = -25.25, WindFromDeg = 250, WindSpeedKt = 8, FuelKg = 4000.5, HeadingMagneticDeg = 270,
             PeakG = 1.21, FlapsIndex = 3, GearDown = true, SimRate = 1, Slew = false, LocaliserNeedle = -12.5, GlideSlopeNeedle = 30, HasGlideSlope = true };
         var empty = new WayPoint.Core.Sim.SimSample { EnginesRunning = [false, null, true, null] };
         // The aircraft title is the flight's column, not the sample's.
@@ -788,6 +788,35 @@ public sealed class FlightStoreTests : IDisposable
         Directory.Delete(FlightStore.CopyOf(_folder.Db, 9) + ".part");
         FlightStore.Open(_folder.Db).Dispose();
         Assert.Equal([OldBooks.Newest], Read(_folder.Db, "PRAGMA user_version"));
+    }
+
+    public static TheoryData<int> Older => [.. Enumerable.Range(1, FlightStore.NewestVersion - 1)];
+
+    /// <summary>The row counts of every table of an older book are held by <see cref="GapsTests"/>.</summary>
+    [Theory]
+    [MemberData(nameof(Older))]
+    public void Risk_2_a_book_of_each_older_version_opens_twice_and_keeps_the_touchdown_place_from_then_on(int version)
+    {
+        var landed = Batch(Flight() with { Id = "b" }, 0) with { Samples = [new(0, At(0), false, 0, Ground() with { TouchdownLatitude = -35.5, TouchdownLongitude = -25.25 })] };
+        using (var store = FlightStore.Open(_folder.Db)) store.Save(landed with { Flight = Flight() });
+        Sql(_folder.Db, OldBooks.Back(version));
+        using (var store = FlightStore.Open(_folder.Db)) store.Save(landed);
+        using var again = FlightStore.Open(_folder.Db);
+        (double?, double?) Place(string id) => Assert.Single(again.LoadTrack(id)).Sample is var s ? (s.TouchdownLatitude, s.TouchdownLongitude) : default;
+        Assert.Equal([(null, null), (-35.5, -25.25)], new[] { Place("a"), Place("b") });
+    }
+
+    [Fact]
+    public void Risk_2_a_file_left_at_version_13_keeps_its_flights_without_the_touchdown_place()
+    {
+        using (FlightStore.Open(_folder.Db)) { }
+        Sql(_folder.Db, OldBooks.Back(13));
+        Directory.CreateDirectory(FlightStore.CopyOf(_folder.Db, 13) + ".part");
+        using var store = FlightStore.Open(_folder.Db);
+        Assert.Equal(["13"], Read(_folder.Db, "PRAGMA user_version"));
+        store.Save(Batch(Flight(), 0) with { Samples = [new(0, At(0), false, 0, Ground() with { TouchdownBankDeg = 1, TouchdownLatitude = -35.5, TouchdownLongitude = -25.25 })] });
+        var sample = Assert.Single(store.LoadTrack("a")).Sample;
+        Assert.Equal((1d, (double?)null), (sample.TouchdownBankDeg, sample.TouchdownLatitude));
     }
 
     [Fact]
