@@ -44,7 +44,7 @@ test('every row of the table is drawn: a kind, two lines without a gap, one fill
 /** The outs of the core that have no press there, by their own word, with the steps or the states they are missing in. Whoever builds a press takes it out here. */
 const NO_PRESS: Record<string, string[]> = {
   startAppsNow: ['simReady'], keepWaiting: ['simReady', 'recording'], crashed: ['recording'], connected: ['connect'], sendAsItIs: ['endQuestion'], noReport: ['endQuestion'], later: ['endQuestion'], doIt: ['disconnect', 'closePrograms'],
-  lookAgain: ['trackerRefresh', 'trackerStart', 'trackerComplete', 'report'], notThere: ['file', 'trackerRefresh', 'trackerStart'],
+  goOn: ['look'], signIn: ['look'], lookAgain: ['look', 'trackerRefresh', 'trackerStart', 'trackerComplete', 'report'], notThere: ['file', 'trackerRefresh', 'trackerStart'],
   // Only the network's own data says that it is filed.
   didItMyself: ['file'],
   startWithout: ['appsHeld.booking', 'appsHeld.plan', 'appsHeld.filing'], notThisTime: ['appsHeld', 'program.waiting', 'program.withSim', 'program.waitsForSim'],
@@ -181,5 +181,5 @@ test('a step wayPoint does by itself and has not begun yet is no question, and b
   for (const asked of [view(90, true), view(2, false)]) assert.deepEqual([asked.sentence!.tag, !!asked.buttons.filled], [TURN, true]);
 });
 
-const stepIds: Record<StepId, true> = { book: true, plan: true, file: true, appsHeld: true, program: true, simReady: true, trackerRefresh: true, trackerStart: true, connect: true, recording: true, endQuestion: true, trackerComplete: true, report: true, disconnect: true, closePrograms: true };
+const stepIds: Record<StepId, true> = { look: true, book: true, plan: true, file: true, appsHeld: true, program: true, simReady: true, trackerRefresh: true, trackerStart: true, connect: true, recording: true, endQuestion: true, trackerComplete: true, report: true, disconnect: true, closePrograms: true };
 test('the table has every step of the page', () => assert.deepEqual([...new Set(stepTable.map((r) => r.step))].sort(), Object.keys(stepIds).sort()));
