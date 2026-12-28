@@ -37,8 +37,8 @@ internal sealed record Part(string Id, string Default, IReadOnlyList<PartState> 
 internal sealed record Never(IReadOnlyList<string> A, IReadOnlyList<string> B, string Why, IReadOnlyList<string>? But = null, bool AtStart = false);
 
 /// <param name="Seconds">Null: the wait has no limit.</param>
-/// <param name="Code">The limit, or what waits where there is none.</param>
-internal sealed record Wait(string On, double? Seconds, string Code);
+/// <param name="Limit">The limit, or what waits where there is none.</param>
+internal sealed record Wait(string On, double? Seconds, string Limit);
 
 /// <param name="Sends">The fields it gives their words.</param>
 /// <param name="Besides">Its other words, which go to none of them.</param>
@@ -156,7 +156,7 @@ internal sealed record StateTable
                 if (state != Passes && !keys.Contains(state)) yield return $"{type}.{member} is {state}, which the table lacks";
         foreach (var type in Enums.Keys.Intersect(NoStates.Keys)) yield return $"{type} is mapped and said to hold no state";
         foreach (var field in Words.Keys.Intersect(OpenWords.Keys)) yield return $"{field} has words and is said to be open";
-        foreach (var twice in Waits.GroupBy(w => w.Value.Code).Where(g => g.Count() > 1)) yield return $"{string.Join(" and ", twice.Select(w => w.Key))}: two waits with the limit {twice.Key}";
+        foreach (var twice in Waits.GroupBy(w => w.Value.Limit).Where(g => g.Count() > 1)) yield return $"{string.Join(" and ", twice.Select(w => w.Key))}: two waits with the limit {twice.Key}";
         foreach (var (name, w) in Waits)
             if (w.Seconds is <= 0 || string.IsNullOrWhiteSpace(w.On)) yield return $"{name}: a wait on nothing, or of no time";
     }

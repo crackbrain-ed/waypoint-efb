@@ -77,7 +77,7 @@ public sealed class StateTableTests
     [Fact]
     public void Every_limit_of_a_wait_is_the_programs_own()
     {
-        None(Table.Waits.Where(w => w.Value.Seconds is { } s ? Named.Time(w.Value.Code)?.TotalSeconds != s : Named.Find(w.Value.Code) is null).Select(w => $"\"waits\", {w.Key}: not {w.Value.Seconds?.ToString() ?? "there"} by {w.Value.Code}"));
+        None(Table.Waits.Where(w => w.Value.Seconds is { } s ? Named.Time(w.Value.Limit)?.TotalSeconds != s : Named.Find(w.Value.Limit) is null).Select(w => $"\"waits\", {w.Key}: not {w.Value.Seconds?.ToString() ?? "there"} by {w.Value.Limit}"));
     }
 
     [Theory]
