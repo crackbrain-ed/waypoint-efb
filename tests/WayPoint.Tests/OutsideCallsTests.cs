@@ -351,6 +351,24 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Null(gated.Until(new("https://airline.example/")));
     }
 
+    [Fact]
+    public async Task A_start_opened_again_takes_a_turn_and_none_is_given_past_the_limit()
+    {
+        var (calls, pages) = (Calls(), new ScriptedPages());
+        var window = new OutsidePages(pages, calls, _clock).Open(new("A page", new("https://dispatch.simbrief.com/options/custom"), new PageRules(SimBriefAddress.Origins), ""), _ => { });
+        window.Again();
+        Assert.Equal(1, pages.Window.Agains);
+        var counted = calls.Today()[OutsideSite.SimBriefPage];
+        // The gap between two pages is waited out here too.
+        var turn = pages.Window.Request.Turn!();
+        Assert.Equal((false, counted + 1), (turn.IsCompleted, calls.Today()[OutsideSite.SimBriefPage]));
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.True(await turn.WaitAsync(TimeSpan.FromSeconds(10)));
+        pages.Window.Request.Answered!(429);
+        Assert.False(await pages.Window.Request.Turn!());
+        Assert.Equal(counted + 1, calls.Today()[OutsideSite.SimBriefPage]);
+    }
+
     private sealed class Told : IBookingJobTold
     {
         public readonly List<BookingStep> Steps = [];

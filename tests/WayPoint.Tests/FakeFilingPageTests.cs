@@ -87,6 +87,16 @@ public sealed class FakeFilingPageTests
         Assert.Equal(["file"], real.Page.Presses);
     }
 
+    [RuntimeFact]
+    public async Task A_sign_in_sent_twice_ends_signed_in_on_the_form_which_is_pressed_once()
+    {
+        await using var real = new Real("signed-in-twice");
+        await Run(real, s => s.At == FilingAt.Pressed, real.Page.NextPress);
+        // The second one's answer is an expired page. The window left it for its start, and sent the form no third time.
+        Assert.Equal(2, real.Page.SignIns);
+        Assert.Equal(["file"], real.Page.Presses);
+    }
+
     [RuntimeTheory]
     [InlineData("differs-route", FilingAt.Differs)]
     [InlineData("differs-level", FilingAt.Differs)]

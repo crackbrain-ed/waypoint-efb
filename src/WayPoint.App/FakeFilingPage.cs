@@ -33,7 +33,7 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
 
     public static readonly string[] Modes =
     [
-        "ok", "signed-out", .. Form.Select(f => "differs-" + f.Field.ToLowerInvariant()),
+        "ok", "signed-out", "signed-in-twice", .. Form.Select(f => "differs-" + f.Field.ToLowerInvariant()),
         "missing", "no-button", "disabled", "twice", "changed", "error", "silent",
     ];
 
@@ -43,6 +43,11 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
     private Uri? _origin;
     private DateTimeOffset? _pressedAt;
     private volatile bool _signedIn;
+    private int _signIns;
+    private readonly TaskCompletionSource _firstSent = new(TaskCreationOptions.RunContinuationsAsynchronously), _secondSent = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>How often the sign-in form was sent.</summary>
+    public int SignIns => Volatile.Read(ref _signIns);
 
     /// <summary>Null until the first use.</summary>
     public Uri? Origin { get { lock (_gate) return _origin; } }
@@ -75,15 +80,25 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
             web.MapGet("/pilots/flightplan", (HttpContext c) =>
             {
                 _served.TrySetResult();
-                return mode == "signed-out" && !_signedIn
+                return mode is "signed-out" or "signed-in-twice" && !_signedIn
                     ? Results.Redirect("/sign-in?next=" + Uri.EscapeDataString(c.Request.Path + c.Request.QueryString))
                     : Html(Page(c.Request.QueryString.Value ?? ""));
             });
             web.MapGet("/sign-in", (HttpContext c) =>
-                Html(Read("sign-in.html").Replace("{next}", Uri.EscapeDataString(c.Request.Query["next"].ToString()))));
-            web.MapPost("/sign-in", (HttpContext c) =>
+                Html(Read("sign-in.html").Replace("{next}", Uri.EscapeDataString(c.Request.Query["next"].ToString()))
+                    + (mode == "signed-in-twice" ? "<script>var form = document.querySelector('form'); form.submit(); fetch('/sign-in/first').then(function () { form.submit(); });</script>" : "")));
+            web.MapGet("/sign-in/first", () => _firstSent.Task);
+            web.MapPost("/sign-in", async (HttpContext c) =>
             {
+                var sent = Interlocked.Increment(ref _signIns);
                 _signedIn = true;
+                if (mode == "signed-in-twice")
+                {
+                    // The first is good, and its answer comes too late: the second one's has taken its place.
+                    (sent == 1 ? _firstSent : _secondSent).TrySetResult();
+                    if (sent > 1) return Results.Content("<!doctype html><title>Page Expired</title><p>419</p>", "text/html", statusCode: 419);
+                    await _secondSent.Task;
+                }
                 var next = c.Request.Query["next"].ToString();
                 return Results.Redirect(next.StartsWith("/pilots/", StringComparison.Ordinal) ? next : "/pilots/flightplan");
             });

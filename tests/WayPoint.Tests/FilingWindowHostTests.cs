@@ -327,7 +327,7 @@ public sealed class FilingWindowHostTests
         var ask = await run.Ask(a => Window(a) == "waiting");
         Assert.Equal("Sign in to VATSIM", ask.GetProperty("open").GetString());
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
-        Assert.Equal(1, window.Fronts);
+        Assert.Equal((1, 1), (window.Fronts, window.Agains));
         window.SignIn = false;
         window.Shown.Clear();
         window.Load(window.Address);
@@ -350,6 +350,33 @@ public sealed class FilingWindowHostTests
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
         Assert.Equal(1, run.Pages.Window.Fronts);
         Assert.DoesNotContain(run.Host.Log, l => l.Contains("XMARKER99"));
+    }
+
+    private sealed class NotTold : IFilingJobTold
+    {
+        public void Step(FilingStep step) { }
+        public Task<bool> MayPressAsync() => Task.FromResult(false);
+        public bool SwitchedOn => true;
+        public void NoWindow() { }
+    }
+
+    /// <summary>With the press used the job's address has no values: the held window, whose address has them, is never opened afresh.</summary>
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public async Task A_held_window_is_opened_afresh_only_for_a_job_at_its_own_address(bool pressed, int again)
+    {
+        var (pages, clock) = (new ScriptedPages(), new ManualClock());
+        var address = new Uri("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString("(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
+        var place = new WayPoint.Core.Plugins.PluginPages(null, () => VatsimForm.Plugins);
+        var window = new FilingWindow(pages, clock, job => place.Filing(VatsimForm.On, job.Address));
+        FilingJob Job(bool look) => new("f", "p", look && pressed ? new UriBuilder(address) { Query = "" }.Uri : address, look ? null : VatsimForm.Text(address), look, new NotTold()) { On = VatsimForm.On };
+        window.File(Job(look: false));
+        pages.Window.SignIn = true;
+        await window.LookAsync();
+        window.File(Job(look: true));
+        Assert.Equal((1, 1, again), (pages.Windows.Count, pages.Window.Fronts, pages.Window.Agains));
+        window.Stop();
     }
 
     /// <summary>The one value that differs is there as data, both sides, so the page need not read the sentence.</summary>

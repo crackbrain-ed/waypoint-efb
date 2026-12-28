@@ -127,7 +127,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         {
             if ((_running ?? _left) is not { } running) return false;
             running.Shown = true;
-            running.Window?.Front();
+            running.Window?.Again();
             return true;
         }
     }

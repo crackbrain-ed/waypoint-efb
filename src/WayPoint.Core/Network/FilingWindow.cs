@@ -79,7 +79,9 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 if (open.Steps is null || !(open.Told ?? open.Steps.Step).Works)
                 {
                     open.Shown = true;
-                    open.Window?.Front();
+                    // Its own address holds what the job had then: never opened afresh for a job at another one.
+                    if (open.Start == start) open.Window?.Again();
+                    else open.Window?.Front();
                 }
                 return;
             }

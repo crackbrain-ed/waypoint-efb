@@ -38,6 +38,12 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
                 calls.Answered(site, status);
                 told?.Invoke(status);
             },
+            Turn = async () =>
+            {
+                if (calls.KeptOut(site) is not null || calls.Take(site) is not { No: false } again) return false;
+                if (again.Wait > TimeSpan.Zero) await Task.Delay(again.Wait, clock);
+                return true;
+            },
         };
         window.Begin(turn.Wait, () => inner.Open(request, ended));
         return window;
@@ -89,6 +95,12 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
         {
             lock (_gate) _front = true;
             Window?.Front();
+        }
+
+        public void Again()
+        {
+            lock (_gate) _front = true;
+            Window?.Again();
         }
 
         public void Hide()
