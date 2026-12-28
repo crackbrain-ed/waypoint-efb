@@ -8,6 +8,7 @@ import { placeLine } from '../../stage/placeLine.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { tabId, Tabs } from '../../ui/form/Tabs.tsx';
+import { useGlides } from '../../ui/lib/glide.ts';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { missing } from '../around/NoPage.tsx';
 import { Head } from '../Frame.tsx';
@@ -40,7 +41,8 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   const { view: read, failed, again, change } = useView(book, newestOf(told)), waiting = read && !read.unread ? waitingSay(read, isRecording(told)) : null;
   // A book that is read in part is not shown yet.
   const view = read?.unread ? null : read;
-  const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null);
+  const sub = placeIn(view, book.sub), entry = partFor(sub)!, { Part, why } = usePart(entry), chosen = markedFor(sub.tab), page = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null);
+  useGlides(panel);
   // The page's code may come after the place was pressed; what had the focus is gone then.
   // Another set or another choice in the place of the open one is the same page: what was pressed on it keeps the focus.
   const id = `${book.depth} ${sub.set === undefined ? pageKeyOf(sub) : 'set'}`, asked = useRef<TabProps['asked']>(null), was = useRef<{ id: string; part: TabEntry['id']; depth: number } | null>(null), growing = useRef<MutationObserver | null>(null);
@@ -112,7 +114,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
     <div className="wl-root" ref={page}>
       <AppShell title={words.title} about={about} place={place} nav={nav} header={head}>
         <div className="wl-page-logbook__tabs">{tabs}</div>
-        <div className="wl-page-logbook__part" id={PANEL} role="tabpanel" aria-labelledby={label}>
+        <div className="wl-page-logbook__part" id={PANEL} ref={panel} role="tabpanel" aria-labelledby={label}>
           {unread}
           {/* Until the flights are read every part says the same. */}
           {waiting && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={waiting.rests ? 'plain' : 'working'} icon="logbook" work={!lost}>{waiting.says}</Sentence><p className="wl-page-logbook__quiet">{waiting.left}</p></div>}

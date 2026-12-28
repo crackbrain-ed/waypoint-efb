@@ -55,7 +55,7 @@ export interface ApproachLanesProps {
 
 /** What is drawn, all of it plain. */
 interface Data {
-  lanes: (Omit<LaneLook, 'why'> & { before: LanePoint[][]; /** Of many approaches before, in place of their lines. */ usual: readonly UsualPoint[] | null; newest: LanePoint[] })[];
+  lanes: (Omit<LaneLook, 'why'> & { /** Which approaches they are, the newest first and then those before it. */ ids: string[]; before: LanePoint[][]; /** Of many approaches before, in place of their lines. */ usual: readonly UsualPoint[] | null; newest: LanePoint[] })[];
   gates: ApproachLanesProps['gates'];
   ends: readonly [string, string];
   strip: { side: string; segments: (Segment & { text: string; short: string })[]; gear: { nm: number; text: string } | null; usual: { nm: number; text: string } | null } | null;
@@ -152,10 +152,10 @@ function draw({ lanes, gates, ends, strip, narrow = false }: Data, box: Box) {
         {/* A drawing of its own: what runs out of the lane ends at its edge. */}
         <svg x={box.left} y={top} width={box.right - box.left} height={plot}>
           {lane.usual && <path className="wl-approach-lanes__usual" d={area(lane.usual)} />}
-          <g className="wl-approach-lanes__past">{lane.before.map((points, n) => <Line points={line(points)} straight quiet key={n} />)}</g>
-          <Line points={line(lane.newest)} straight newest />
+          <g className="wl-approach-lanes__past">{lane.before.map((points, n) => <Line points={line(points)} straight quiet key={lane.ids[n + 1]} />)}</g>
+          <Line points={line(lane.newest)} straight newest key={lane.ids[0]} />
         </svg>
-        {lane.before.map((points, n) => <Fragment key={n}>{signs(points)}</Fragment>)}
+        {lane.before.map((points, n) => <Fragment key={lane.ids[n + 1]}>{signs(points)}</Fragment>)}
         {lane.usual && (['to', 'from'] as const).map((end) => <Fragment key={end}>{signs(endOf(lane.usual!, end), false, end === 'to' ? 1 : -1)}</Fragment>)}
         {signs(lane.newest, true)}
         {lane.say && beside(lane, lane.say, at)}
@@ -198,8 +198,8 @@ const told = (points: readonly LanePoint[]) => points.filter((p) => p.value !== 
 /** The last approaches over each other, the newest bright: height and speed on one axis, and under them its flaps and gear. From ten before the newest on they are one band, the usual; fewer are drawn each by itself. A lane that nothing was recorded for is not drawn, and its reason stands under the chart. */
 export function ApproachLanes({ label, approaches, band, height, speed, gates, ends, config, head, say, signs, empty }: ApproachLanesProps) {
   const newest = approaches.at(0), points = newest?.points ?? [];
-  const all = ([[height, pathOf, band?.height], [speed, speedOf, band?.speed]] as const).map(([{ why, ...look }, of, wide]) => ({ wide, why, look, newest: newest ? of(newest) : [], before: approaches.slice(1).map(of).filter(told) })).map((l) => ({ ...l, usual: l.wide ?? usualOf(l.before) }));
-  const lanes = all.filter((l) => told(l.newest) || l.before.length > 0 || l.usual).map(({ look, newest: line, before, usual }) => ({ ...look, newest: told(line) ? line : [], before: usual ? [] : before, usual }));
+  const all = ([[height, pathOf, band?.height], [speed, speedOf, band?.speed]] as const).map(([{ why, ...look }, of, wide]) => ({ wide, why, look, newest: newest ? of(newest) : [], past: approaches.slice(1).map((a) => ({ id: a.id, points: of(a) })).filter((a) => told(a.points)) })).map((l) => { const before = l.past.map((a) => a.points); return { ...l, before, usual: l.wide ?? usualOf(before) }; });
+  const lanes = all.filter((l) => told(l.newest) || l.before.length > 0 || l.usual).map(({ look, newest: line, past, before, usual }) => ({ ...look, ids: [newest!.id, ...past.map((a) => a.id)], newest: told(line) ? line : [], before: usual ? [] : before, usual }));
   const segments = flapSegments(points).map((s) => ({ ...s, ...config.step(s.position) })), at = gearAt({ points }), gear = at === null ? null : { nm: at, text: config.gearDown };
   const usual = config.usual || null, strip = segments.length || gear || usual ? { side: config.flaps, segments, gear, usual } : null;
   const whys = newest ? [...all.filter((l) => !told(l.newest)).map((l) => ({ about: l.look.name, text: l.why })), ...(config.why ?? []).map((text) => ({ about: '', text }))] : [];
