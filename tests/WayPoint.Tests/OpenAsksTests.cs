@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Session;
+using WayPoint.Tests.Net;
 
 namespace WayPoint.Tests;
 
@@ -121,8 +122,55 @@ public class OpenAsksTests
     }
 
     [Fact]
-    public void An_interrupted_flight_counts_nothing()
+    public void An_interrupted_flight_asks_one_question_until_the_pilot_goes_on_with_it()
     {
-        Assert.Equal(0, OpenAsks.Count(Load("interrupted-sim-closed")));
+        Assert.Equal(1, OpenAsks.Count(Load("interrupted-sim-closed")));
+        Assert.Equal(0, OpenAsks.Count(Load("resume-waiting")));
+    }
+
+    public static TheoryData<string> Kept => [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)];
+
+    [Theory]
+    [MemberData(nameof(Kept))]
+    public void Every_kept_state_counts_what_asks_the_pilot(string name)
+    {
+        var snapshot = Load(name);
+        Assert.Equal(Rule7.Asking(snapshot), OpenAsks.Count(snapshot));
+    }
+
+    [Fact]
+    public void What_wayPoint_is_at_is_no_question_and_every_other_word_of_an_ask_is_one()
+    {
+        foreach (var (name, id, words) in new[]
+        {
+            ("vamsys-window-opening", "makePlan", Waits.Booking), ("plan-window-working", "makePlan", Waits.Making), ("vatsim-file-working", "submitFiling", Waits.Filing),
+            ("vatsim-connect", "connect", Waits.Client), ("vamsys-pegasus-start", "startPegasus", Waits.Tracker),
+        })
+            foreach (var word in words.Keys)
+            {
+                var snapshot = Load(name, n =>
+                {
+                    foreach (var ask in n["flight"]!["asks"]!.AsArray()) ask!["state"] = (string?)ask["id"] == id ? "current" : "done";
+                    var its = n["flight"]!["asks"]!.AsArray().Single(a => (string?)a!["id"] == id)!;
+                    (its["activity"], its["line"], its["countdown"], its["anyway"]) = (new JsonObject { ["at"] = word }, "Example line.", null, null);
+                });
+                Assert.True(Rule7.Asking(snapshot) == OpenAsks.Count(snapshot), $"{id}, {word}");
+            }
+    }
+
+    [Fact]
+    public void A_time_away_and_a_jumpseat_count_while_they_wait_for_the_pilot()
+    {
+        foreach (var step in Waits.Away.Keys)
+        {
+            var away = Load("vatsim-away", n => n["flight"]!["away"]!["step"] = step);
+            Assert.True(Rule7.Asking(away) == OpenAsks.Count(away), step);
+        }
+        foreach (var at in Enum.GetValues<WayPoint.Core.Booking.JumpseatAt>())
+        {
+            var seat = Load("vamsys-jumpseat");
+            seat = seat with { Jumpseat = new(at, "XEXA") };
+            Assert.True(Rule7.Asking(seat) == OpenAsks.Count(seat), at.ToString());
+        }
     }
 }
