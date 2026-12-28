@@ -52,12 +52,12 @@ function insideSay({ counted, measures: all }: UsualOfFlight): string {
   const told = all.filter((m) => m.value !== null).length;
   if (!told) return "wayPoint doesn't know any of its values.";
   if (!counted) return 'None of its values can be compared with a usual.';
-  const which = counted === told ? 'told' : 'compared', under = all.flatMap((m) => underUsual(m) ?? []), inside = counted - under.length;
+  const which = counted === told ? 'wayPoint knows' : 'that can be compared', under = all.flatMap((m) => underUsual(m) ?? []), inside = counted - under.length;
   const apart = under.map((u) => `${u.name} is ${u.word}`).join(', ');
-  if (under.length && !inside) return `Of the values that can be ${which} none is inside your usual: ${apart}.`;
-  if (under.length) return `${inside} of ${counted === all.length ? `${counted} values` : `the ${counted} values that can be ${which}`} ${inside === 1 ? 'is' : 'are'} inside your usual, ${apart}.`;
+  if (under.length && !inside) return `Of the values ${which} none is inside your usual: ${apart}.`;
+  if (under.length) return `${inside} of ${counted === all.length ? `${counted} values` : `the ${counted} values ${which}`} ${inside === 1 ? 'is' : 'are'} inside your usual, ${apart}.`;
   if (counted === all.length) return `All ${counted} values inside your usual.`;
-  return counted === 1 ? `The one value that can be ${which} is inside your usual.` : `All ${counted} values that can be ${which} are inside your usual.`;
+  return counted === 1 ? `The one value ${which} is inside your usual.` : `All ${counted} values ${which} are inside your usual.`;
 }
 
 /** What leads, the line under it, and the measure both speak of. */
