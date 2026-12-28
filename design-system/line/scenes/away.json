@@ -22071,13 +22071,7 @@
     "outside": "Opens in Navigraph Charts"
    }
   ],
-  "menu": [
-   {
-    "text": "Reconnect",
-    "press": "net.reconnect",
-    "icon": "refresh"
-   }
-  ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -23223,13 +23217,7 @@
     "outside": "Opens in Navigraph Charts"
    }
   ],
-  "menu": [
-   {
-    "text": "Reconnect",
-    "press": "net.reconnect",
-    "icon": "refresh"
-   }
-  ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -24376,13 +24364,7 @@
     "outside": "Opens in Navigraph Charts"
    }
   ],
-  "menu": [
-   {
-    "text": "Reconnect",
-    "press": "net.reconnect",
-    "icon": "refresh"
-   }
-  ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",

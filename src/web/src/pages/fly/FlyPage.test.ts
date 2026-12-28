@@ -7,7 +7,7 @@ import { openLine, openWaiting, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load } from '../../testing/snapshots.ts';
-import { calling, stageViews } from '../../testing/stageViews.ts';
+import { calling, droppedOut, stageViews } from '../../testing/stageViews.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
@@ -316,6 +316,21 @@ test('the open menu that loses its last entry gives the focus to the online stat
     await tick();
     const state = page.find('[data-v="head.net"]');
     assert.deepEqual([menuItems().length, state.tagName, document.activeElement === state], [0, 'SPAN', opened]);
+    end();
+  }
+});
+
+test('off the network by itself there is one way back in the window, wide, narrow and on a phone, on the PC and on another device', async (t) => {
+  t.after(() => { media.width = Infinity; media.phone = false; });
+  const views = { taxiOut: stageViews.stages.taxiOut, flying: stageViews.cruise.flying, nosim: stageViews.missing.nosim, stand: stageViews.dispatch.off } as Record<string, () => [Snapshot, boolean]>;
+  for (const [name, make] of Object.entries(views)) for (const quiet of [false, true]) for (const width of [1280, 1000, 390]) for (const here of ['pc', 'device'] as const) for (const lost of [false, true]) {
+    const s = droppedOut(make()[0]), at = `${name}, ${width}, ${here}${quiet ? ', stays off' : ''}${lost ? ', the core lost' : ''}`;
+    s.flight!.away!.quiet = quiet;
+    Object.assign(media, { width, phone: width < 700 });
+    const { page, end } = await openLine(s, { lock: { here }, lost }), opens = page.all('[data-press="net.menu"]')[0];
+    if (opens) page.click(opens);
+    const all = [...document.querySelectorAll<HTMLButtonElement>('[data-press="net.reconnect"], [data-press="away.back"]')];
+    assert.deepEqual(all.map((b) => [b.textContent, b.disabled]), [['Connect again', lost]], at);
     end();
   }
 });

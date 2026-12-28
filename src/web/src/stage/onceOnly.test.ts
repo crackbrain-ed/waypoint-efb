@@ -7,7 +7,7 @@ import { debriefViews, unreadViews } from '../testing/debriefViews.ts';
 import { faults, type Seen } from '../testing/onceOnly.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { names as core, load, pegasusNames, planNames, startingNames, vamsysNames, vatsimNames } from '../testing/snapshots.ts';
-import { stageViews } from '../testing/stageViews.ts';
+import { calling, droppedOut, stageViews } from '../testing/stageViews.ts';
 import { learn, withRole } from '../tools.ts';
 import { activities } from '../wire/activities.ts';
 import type { StageButton } from './buttons.ts';
@@ -197,4 +197,38 @@ test('what is waited for after a press says what comes if nothing does, where th
   assert.match(second('vamsys-window-pressed')!, /^If no booking shows within a minute, wayPoint says so here\./);
   // With the plugin off the core promises nothing, and neither does the page.
   assert.equal(second('plan-window-pressed', (s) => { const ask = s.flight!.asks!.find((a) => a.state === 'current')!; ask.line = ask.line.replace(/ If no plan.*/, ''); }), undefined);
+});
+
+test('the way back to a lost network stands exactly once, on the page or in the menu, in every state of a flight', () => {
+  const back = ['net.reconnect', 'away.back'], stages = new Set<string>(), asked = new Set<string>();
+  let seen = 0, ended = 0;
+  for (const [name, first] of scenes) for (const quiet of [false, true]) for (const call of [false, true]) for (const lost of [false, true]) {
+    const s = structuredClone(first);
+    if (!s.flight?.network || s.flight.status !== 'open') continue;
+    droppedOut(s);
+    s.flight.away!.quiet = quiet;
+    if (call) calling(s);
+    const m = model(s, lost), at = `${name}${quiet ? ', stays off' : ''}${call ? ', called' : ''}${lost ? ', the core lost' : ''}`;
+    if (!m.built) continue;
+    const page = seenOf(m).presses.filter((b) => back.includes(b.press)), menu = m.ways.menu.filter((w) => back.includes(w.press));
+    if (lost) { assert.ok(menu.length === 0 && page.length <= 1 && page.every((b) => b.disabled), at); continue; }
+    assert.equal(page.length + menu.length, 1, `${at}: ${page.length} on the page, ${menu.length} in the menu`);
+    assert.ok(page.every((b) => !b.disabled), at);
+    seen++;
+    stages.add(m.stage);
+    if (m.step?.questions) asked.add(m.stage);
+  }
+  assert.ok(seen > 200 && stages.size >= 7 && asked.size >= 3, `${seen} states of ${[...stages]}, with questions ${[...asked]}`);
+  // The debrief has no button for it.
+  for (const [name, make] of Object.entries(debriefViews)) for (const quiet of [false, true]) {
+    const { told, debrief, own } = make();
+    if (!own || !told.flight?.network) continue;
+    droppedOut(told);
+    told.flight.away!.quiet = quiet;
+    const { ways: { menu }, buttons: { filled, quiet: second, link }, questions } = debriefTop(told, debrief, own, { lost: false, asked: false, sent: false, unread: null, maps: activities })!;
+    const drawn = there([filled, second, link, ...(questions ?? []).flatMap((q) => q.presses)]).filter((b) => back.includes(b.press));
+    assert.deepEqual([drawn.length, menu.filter((x) => back.includes(x.press)).map((x) => x.text)], [0, ['Reconnect']], name);
+    ended++;
+  }
+  assert.ok(ended >= 6, `${ended} of the debrief`);
 });
