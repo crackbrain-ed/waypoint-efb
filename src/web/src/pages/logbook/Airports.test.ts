@@ -229,6 +229,30 @@ test('Back from an airport a stamp has opened goes on at the stamp, also when th
   end();
 });
 
+const waysOn = (page: Page) => page.all('[data-press="ap.landing"]').map((e) => e.closest('[data-v]')!.getAttribute('data-v')).filter((v) => v !== 'ap.one.landings');
+test('the runway and the winds have one way on to one flight, and each its own where two are chosen', async () => {
+  const { page, end } = await openAirports({ view: airportsViews.full().view, code: 'XEXA' }), named = (press: string) => page.find(`[data-press="${press}"]`).getAttribute('aria-valuetext');
+  assert.deepEqual(waysOn(page), ['ap.one.runway']);
+  key(page.find('[data-press="ap.runway"]'), 'ArrowLeft');
+  assert.deepEqual(waysOn(page), ['ap.one.runway', 'ap.one.winds']);
+  for (let i = 0; i < 8 && named('ap.wind') !== named('ap.runway'); i++) key(page.find('[data-press="ap.wind"]'), 'ArrowLeft');
+  assert.equal(named('ap.wind'), named('ap.runway'));
+  assert.deepEqual(waysOn(page), ['ap.one.runway']);
+  end();
+});
+
+test('where the runway can not be drawn the winds keep their way on', async (t) => {
+  const { runwayWords } = await source('/src/stage/insights/onRunway.ts') as typeof import('../../stage/insights/onRunway.ts'), { larger } = runwayWords.words, write = console.error, held = (e: Event) => e.preventDefault();
+  window.addEventListener('error', held);
+  t.after(() => { runwayWords.words.larger = larger; console.error = write; window.removeEventListener('error', held); });
+  runwayWords.words.larger = null as never;
+  console.error = () => {};
+  const parts: string[] = [], { page, end } = await openAirports({ view: airportsViews.full().view, code: 'XEXA' }, { fault: ({ part }) => { parts.push(part); } });
+  await settle();
+  assert.deepEqual([[...new Set(parts)], waysOn(page)], [['airport.runway'], ['ap.one.winds']]);
+  end();
+});
+
 for (const width of [1304, 354]) test(`Back from a flight finds the airport as it was, ${width} wide: the whole list, the height and the focus`, async (t) => {
   const own = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'clientWidth')!;
   Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => width });

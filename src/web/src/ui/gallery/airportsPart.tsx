@@ -6,7 +6,7 @@ import { Value } from '../base/Value.tsx';
 import { Bars, type BarsProps } from '../data/Bars.tsx';
 import { FigureTable, type FigureRow } from '../data/FigureTable.tsx';
 import { Globe, type GlobeProps } from '../data/Globe.tsx';
-import { RunwayView, type RunwayViewProps } from '../data/RunwayView.tsx';
+import { chosenOn, RunwayView, type RunwayViewProps } from '../data/RunwayView.tsx';
 import { WindRose, type WindRoseProps } from '../weather/WindRose.tsx';
 import { Stamps, type Stamp } from '../data/Stamps.tsx';
 import { drawnNumbers, How, nothing, Numbers, withNumbers, type Way, type HowFacts, type HowWords } from './bookParts.tsx';
@@ -130,7 +130,7 @@ export function OneAirportPart({ one: { title, ways, name, visits, filed, figure
         <Part id="winds">
           <h2 className="wl-page-logbook__title" id="winds">{words.rose}</h2>
           <p className="wl-page-insights__sub">{rose.sub}</p>
-          <div data-v="ap.one.winds"><WindRose {...rose.chart} pick={{ value: blown, press: 'ap.wind', onPick: blow, onOpen: nothing, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
+          <div data-v="ap.one.winds"><WindRose {...rose.chart} pick={{ value: blown, press: 'ap.wind', onPick: blow, onOpen: nothing, elsewhere: (runway?.chart && chosenOn(runway.chart.landings, picked)) ?? undefined, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
         </Part>
       )}
       {landings && (

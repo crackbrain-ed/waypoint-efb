@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../base/Button.tsx';
 import { Value } from '../base/Value.tsx';
-import type { Picked } from '../data/Chart.tsx';
+import { chosenAt, type Picked } from '../data/Chart.tsx';
 import { FigureTable, type FigureTableProps } from '../data/FigureTable.tsx';
 import { PointField, type PointFieldProps } from '../data/PointField.tsx';
 import { RunwayView, type RunwayViewProps } from '../data/RunwayView.tsx';
@@ -28,7 +28,7 @@ function Drawing({ kind, line, pick }: NonNullable<LandingsData['chart']> & { pi
 }
 
 export function LandingsPart({ figures, changed, says, rose, title, sub, chart, empty, only, notes, groups, words }: LandingsData & { words: LandingsWords }) {
-  const [picked, pick] = useState(''), [blown, blow] = useState('');
+  const [picked, pick] = useState(''), [blown, blow] = useState(''), above = rose?.line.landings;
   return (
     <div className="wl-page-insights__landings">
       {(figures.length > 0 || says.length > 0) && (
@@ -49,7 +49,7 @@ export function LandingsPart({ figures, changed, says, rose, title, sub, chart, 
         {title && <h2 className="wl-page-logbook__title" id="landings">{title}</h2>}
         {sub && <p className="wl-page-insights__sub">{sub}</p>}
         <div data-v="ins.landing.drawing">
-          {chart ? <Drawing {...chart} pick={{ value: picked, press: 'ins.landing.pick', onPick: pick, onOpen: nothing, open: { text: words.open, press: 'ins.landing.open' } }} /> : empty && <p className="wl-page-insights__empty">{empty}</p>}
+          {chart ? <Drawing {...chart} pick={{ value: picked, press: 'ins.landing.pick', onPick: pick, onOpen: nothing, elsewhere: above?.[chosenAt(above, blown)]?.id, open: { text: words.open, press: 'ins.landing.open' } }} /> : empty && <p className="wl-page-insights__empty">{empty}</p>}
           {only && <><p>{only.said}</p><div><Button kind="link" start press="ins.landing.open" onPress={nothing}>{words.open}</Button></div></>}
         </div>
         {notes.map((text) => <p className="wl-page-insights__sub" key={text}>{text}</p>)}
