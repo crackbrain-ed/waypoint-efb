@@ -3442,7 +3442,7 @@
      "unit": "G, a good landing",
      "landing": true
     },
-    "say": "The minutes against the plan can't be told. There is no plan.",
+    "say": "wayPoint doesn't know the minutes against the plan. There is no plan.",
     "noSlip": null,
     "notes": [
      {
@@ -3812,27 +3812,27 @@
       "before": {
        "name": "Dispatch to off blocks",
        "figure": "64 min",
-       "say": "Off blocks against the plan can't be told. There is no plan. Services at the stand took 31 of the 64 min."
+       "say": "wayPoint doesn't know how off blocks compares with the plan. There is no plan. Services at the stand took 31 of the 64 min."
       },
       "out": {
        "name": "Taxi out",
        "figure": "14 min",
-       "say": "Taxi out against the plan can't be told. There is no plan."
+       "say": "wayPoint doesn't know how taxi out compares with the plan. There is no plan."
       },
       "air": {
        "name": "Air time",
        "figure": "1:41 h",
-       "say": "Air time against the plan can't be told. There is no plan."
+       "say": "wayPoint doesn't know how air time compares with the plan. There is no plan."
       },
       "in": {
        "name": "Taxi in",
        "figure": "6 min",
-       "say": "Taxi in against the plan can't be told. There is no plan."
+       "say": "wayPoint doesn't know how taxi in compares with the plan. There is no plan."
       },
       "stand": null
      },
      "notes": [
-      "Whether rough air came can't be told."
+      "wayPoint doesn't know whether rough air came."
      ],
      "stream": {
       "wind": [
@@ -5780,12 +5780,12 @@
       "air": {
        "name": "Air time",
        "figure": "1:41 h",
-       "say": "Air time against the plan can't be told. Where the flight was going is not known."
+       "say": "wayPoint doesn't know how air time compares with the plan. Where the flight was going is not known."
       },
       "in": {
        "name": "Taxi in",
        "figure": "6 min",
-       "say": "Taxi in against the plan can't be told. Where the flight was going is not known."
+       "say": "wayPoint doesn't know how taxi in compares with the plan. Where the flight was going is not known."
       },
       "stand": null
      },

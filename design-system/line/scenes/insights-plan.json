@@ -1396,11 +1396,11 @@
         "cells": [
          {
           "text": "told",
-          "under": "If it came can't be told. wayPoint couldn't read all of it."
+          "under": "wayPoint doesn't know if it came. wayPoint couldn't read all of it."
          },
          {
           "text": "not told",
-          "under": "If it came can't be told. wayPoint couldn't read all of it.",
+          "under": "wayPoint doesn't know if it came. wayPoint couldn't read all of it.",
           "quiet": true
          }
         ]
@@ -1493,7 +1493,7 @@
         "cells": [
          {
           "text": "told",
-          "under": "If it came can't be told. It is still being worked out."
+          "under": "wayPoint doesn't know if it came. It is still being worked out."
          },
          {
           "text": "came",
@@ -1513,7 +1513,7 @@
          },
          {
           "text": "told",
-          "under": "If it came can't be told. The recording has a gap."
+          "under": "wayPoint doesn't know if it came. The recording has a gap."
          }
         ]
        },

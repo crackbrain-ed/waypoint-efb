@@ -100,7 +100,7 @@ public static class BeforeYouGo
                 && !sessions.Any(s => s.Imported.Session.Start > row.Flight.At && (s.To is null || Named(s.To)));
             last = new(row.Flight.Id, row.Date, row.Aircraft, RunwayOf(row), Together.WindAcross(row), row.Touchdown.G, sure)
             {
-                Missing = (Why(row, "runway", MetricKeys.LandingRunway), Why(row, "wind across", MetricKeys.LandingCrosswind), Why(row, "G", "landing.g")),
+                Missing = (Why(row, "the runway", MetricKeys.LandingRunway), Why(row, "the wind across", MetricKeys.LandingCrosswind), Why(row, "the G", "landing.g")),
             };
         }
 
@@ -129,16 +129,22 @@ public static class BeforeYouGo
         };
     }
 
+    private const string Unknown = "wayPoint doesn't know ";
+
     /// <summary>What is said of a value of the landing that is not there.</summary>
     private static string Why(BookRow row, string what, string key) =>
-        row.Flight.WaitsFor(key) ? $"{what} not worked out yet"
+        row.Flight.WaitsFor(key) ? $"{what["the ".Length..]} not worked out yet"
             : Answers.Why(row, key) switch
             {
-                Reasons.NoRunwayMatch or Reasons.NoRunwayData when key != MetricKeys.LandingRunway => $"{what} can't be told without the runway",
-                Reasons.NoRunwayMatch => $"{what} can't be told (no single one fits the landing)",
-                Reasons.NoRunwayData => $"{what} can't be told (wayPoint has no runway data there)",
-                _ => $"{what} can't be told from the recording",
+                Reasons.NoRunwayMatch or Reasons.NoRunwayData when key != MetricKeys.LandingRunway => $"{Unknown}{what} without the runway",
+                Reasons.NoRunwayMatch => $"{Unknown}{what} (no single one fits the landing)",
+                Reasons.NoRunwayData => $"{Unknown}{what} (it has no runway data there)",
+                _ => $"{Unknown}{what}",
             };
+
+    /// <summary>"wayPoint doesn't know the runway, nor the G": who doesn't know is said once.</summary>
+    private static string InARow(params string[] parts) => string.Join(", ", parts.Select((part, i) =>
+        i > 0 && new[] { part, parts[i - 1] }.All(p => p.StartsWith(Unknown, StringComparison.Ordinal)) ? $"nor {part[Unknown.Length..]}" : part));
 
     /// <summary>The name of the runway end a landing was on: 241 is "24L". Null: can't tell.</summary>
     public static string? RunwayOf(BookRow row) =>
@@ -173,9 +179,9 @@ public static class BeforeYouGo
         List<GoLine> lines = [new("been", null, Say(view.Been))];
         if (view.Last is { } last)
             lines.Add(new("last", last.Date, (last.Sure ? "" : "The last landing that can be told: ")
-                + (last.Runway is { } runway ? $"runway {runway}" : last.Missing.Runway) + ", "
-                + (last.Across is { } across ? Text($"{across} kt across") : last.Missing.Across) + ", "
-                + (last.G is { } g ? Text($"{g:0.00} G") : last.Missing.G)
+                + InARow(last.Runway is { } runway ? $"runway {runway}" : last.Missing.Runway,
+                    last.Across is { } across ? Text($"{across} kt across") : last.Missing.Across,
+                    last.G is { } g ? Text($"{g:0.00} G") : last.Missing.G)
                 + (last.Type is { } flown && !string.Equals(flown, view.Type, StringComparison.OrdinalIgnoreCase) ? $", on the {flown}" : "") + "."));
         if (view.Runways is { } runways)
             lines.Add(new("runways", null, string.Join(", ", runways.Runways.Select((r, i) =>

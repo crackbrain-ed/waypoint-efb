@@ -135,7 +135,7 @@
     "from": "XEXA",
     "to": "XEXC",
     "route": "XEXA to XEXC",
-    "why": "Longest not seen of 6 airports wayPoint knows from your flights, 2 landings there. Last seen in a session brought in. 1 more last seen that day. 3 since then may have been there: it can't be told. 1 flight can't be read, and may have been there since.",
+    "why": "Longest not seen of 6 airports wayPoint knows from your flights, 2 landings there. Last seen in a session brought in. 1 more last seen that day. 3 since then may have been there: wayPoint doesn't know. 1 flight can't be read, and may have been there since.",
     "when": "Last on 17 Mar 2025.",
     "press": "Plan XEXA to XEXC"
    }

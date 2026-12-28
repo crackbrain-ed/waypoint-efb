@@ -117,11 +117,11 @@ test('every answer of the core has its sentence', () => {
   assert.deepEqual(questions.filter((q) => !found.includes(q)), []);
   for (const name of ['one', 'four', 'full', 'full-imported', 'imported', 'none'] as const) { const each = loadInsights(name); each.answers.answers.forEach((a) => whole(`${name}, ${a.id}`, answerSay(a, each))); }
   const says = (...of: Parameters<typeof answer>) => answerSay(answer(...of), insights), place = (value: number | null) => ({ value, count: 20, of: 20, toGo: 0 }), none = { told: 0, came: 0, didNotCome: 0, cantTell: 0, noneTold: 0, cameNotTold: 0, noneToldCantTell: 0, notKnown: 0 };
-  assert.equal(says('runway', { values: { point: place(-100), centreline: place(null), about: false, sceneryBeside: true } } as never), "100 ft before the threshold. Off the centreline can't be told: the scenery there doesn't fit wayPoint's data.");
+  assert.equal(says('runway', { values: { point: place(-100), centreline: place(null), about: false, sceneryBeside: true } } as never), "100 ft before the threshold. wayPoint doesn't know how far off the centreline you were: the scenery there doesn't fit its data.");
   assert.equal(says('stable', { count: 20, values: { stable: 20, out: [], notAt500: 0, known500: 18, goneAround: 0, knownGoAround: 20 } } as never), '20 of 20 times. At 500 ft on all 18 that can be told.');
   assert.equal(says('wind', { values: { centreline: pair([9, 10], [9, 10], 'not') } } as never), 'No difference worth naming.');
-  assert.equal(says('told', { alone: true, values: { storm: { ...none, told: 1, cantTell: 1 }, rough: { ...none, told: 1, didNotCome: 1 } } } as never), "Thunderstorms told. If it came can't be told. Rough air told, and did not come.");
-  assert.equal(says('told', { count: 31, values: { storm: { ...none, noneTold: 31, cameNotTold: 2 }, rough: { ...none, told: 2, cantTell: 1, didNotCome: 1 } } } as never), "Thunderstorms never told, came twice all the same. Rough air told twice, 1 did not come, 1 can't be told. 31 flights kept a briefing.");
+  assert.equal(says('told', { alone: true, values: { storm: { ...none, told: 1, cantTell: 1 }, rough: { ...none, told: 1, didNotCome: 1 } } } as never), "Thunderstorms told. wayPoint doesn't know if they came. Rough air told, and did not come.");
+  assert.equal(says('told', { count: 31, values: { storm: { ...none, noneTold: 31, cameNotTold: 2 }, rough: { ...none, told: 2, cantTell: 1, didNotCome: 1 } } } as never), "Thunderstorms never told, came twice all the same. Rough air told twice, 1 did not come, wayPoint doesn't know about 1. 31 flights kept a briefing.");
 });
 
 test('the briefing: what is said of told, came, came untold and can not be told is what a second count of the flights finds', () => {
@@ -137,8 +137,8 @@ test('the briefing: what is said of told, came, came untold and can not be told 
     assert.equal(/not told on/.test(text), !told && left > 0, at);
     assert.equal(number(/air told (once|twice|\d+)/), told || null, at);
     assert.equal(number(/came (once|twice|\d+)(?: times)? (?:without being told|all the same)/), untold || null, at);
-    const came = number(/, (none|\d+) came/), not = number(/, (\d+) did not/), open = number(/, (\d+) can't be told/);
-    assert.equal(/whether it came can't be told/.test(text) ? told : open, of(true, null) || null, at);
+    const came = number(/, (none|\d+) came/), not = number(/, (\d+) did not/), open = number(/wayPoint doesn't know about (\d+)/);
+    assert.equal(/wayPoint doesn't know if (it|they) came/.test(text) ? told : open, of(true, null) || null, at);
     // A number that is said is right, and one that is not follows from those that are.
     if (came !== null) assert.equal(came, of(true, true), at); else assert.equal(of(true, true), 0, at);
     if (not !== null) assert.equal(not, of(true, false), at); else if (told && of(true, null)) assert.equal(of(true, false), 0, at);
@@ -149,5 +149,5 @@ test('the briefing: what is said of told, came, came untold and can not be told 
   for (let i = 0; i < 500; i++) check(Array.from({ length: 1 + next(60) }, () => kinds[next(kinds.length)]));
   const said = (more: Partial<Parameters<typeof counted>[1]>) => counted('Rough air', { told: 0, came: 0, didNotCome: 0, cantTell: 0, noneTold: 0, cameNotTold: 0, noneToldCantTell: 0, notKnown: 0, ...more });
   assert.deepEqual([said({ told: 1, cantTell: 1 }), said({ noneTold: 1, notKnown: 7 }), said({ told: 14, came: 7, didNotCome: 7, noneTold: 17, cameNotTold: 5 })],
-    ["Rough air told once, whether it came can't be told.", 'Rough air not told on the 1 flight that kept it.', 'Rough air told 14 times, 7 came, came 5 times without being told.']);
+    ["Rough air told once, wayPoint doesn't know if it came.", 'Rough air not told on the 1 flight that kept it.', 'Rough air told 14 times, 7 came, came 5 times without being told.']);
 });

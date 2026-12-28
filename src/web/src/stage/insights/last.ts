@@ -69,7 +69,7 @@ function leadOf(row: LogRow, view: Around, last: Flown['last']): { lead: Lead; s
   if (usual.ready && usual.waits) return { ...landing, say: view.waiting ? `What was different shows when your older flights are worked out: ${plural(view.waiting, 'flight')} to go.` : null };
   if (usual.ready) return { ...landing, say: insideSay(usual) };
   const { atStand, parts } = account, far = farthestOf(account), why = parts.find((p) => p.reason)?.reason;
-  if (atStand === null || far === null) return { ...landing, say: why ? `The minutes against the plan can't be told. ${whyNot(why)}` : null };
+  if (atStand === null || far === null) return { ...landing, say: why ? `wayPoint doesn't know the minutes against the plan. ${whyNot(why)}` : null };
   const [figure, unit] = standSay(atStand);
   return {
     lead: { figure, unit, landing: false },

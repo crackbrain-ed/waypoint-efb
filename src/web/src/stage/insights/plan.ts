@@ -22,14 +22,14 @@ function airSays(flights: readonly PlanOn[], toGo: number): string[] {
   const known = flights.filter((f) => f.air !== null), calm = known.filter((f) => f.calm !== null), close = (all: (number | null)[]) => all.filter((m) => Math.abs(m!) <= CLOSE).length;
   const last = flights.at(-1), waits = toGo ? `The wind is still being worked out: ${plural(toGo, 'flight')} to go.` : null;
   if (known.length < COUNTED) {
-    if (last?.air == null) return ["The last flight's air time against the plan can't be told."];
+    if (last?.air == null) return ["wayPoint doesn't know the last flight's air time against the plan."];
     const said = `${last.air ? `${longer(last.air)} than planned` : 'As planned'}`;
-    if (last.calm === null) return waits ? [`${said}.`, waits] : [`${said}. How much of it was the wind can't be told.`];
+    if (last.calm === null) return waits ? [`${said}.`, waits] : [`${said}. wayPoint doesn't know how much of it was the wind.`];
     return [`${said}: wind ${signed(last.air - last.calm)}, the rest ${signed(last.calm)}.`];
   }
   const within = `${close(known.map((f) => f.air))} of ${formatNumber(known.length)} flights were at most ${CLOSE} min from the planned air time.`, without = close(calm.map((f) => f.calm));
   if (waits) return [within, waits];
-  if (!calm.length) return [within, "How much of it was the wind can't be told."];
+  if (!calm.length) return [within, "wayPoint doesn't know how much of it was the wind."];
   return [within, `With the wind taken out it is ${without}${calm.length < known.length ? ` of the ${formatNumber(calm.length)} whose wind can be compared` : ''}.`];
 }
 

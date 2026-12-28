@@ -442,7 +442,7 @@ public sealed class RealWorldServiceTests : IDisposable
         Assert.Equal("You landed on runway 34; the plan names 16 and 34 (plan). The real flight's runways show in its summary while it is kept.", shown[2].Words);
         Assert.Equal([kept[0], kept[1], kept[3], kept[4]], [shown[0], shown[1], shown[3], shown[4]]);
         LandedOn(null);
-        Assert.StartsWith("The runway you landed on can't be told; the plan names 16 and 34 (plan).", _session.Debrief(Id, At(3000)).Debrief!.Real!.Lines[2].Words);
+        Assert.StartsWith("wayPoint doesn't know which runway you landed on; the plan names 16 and 34 (plan).", _session.Debrief(Id, At(3000)).Debrief!.Real!.Lines[2].Words);
         Assert.Equal(before, KeptWords());
         Assert.Equal(kept, _store.LoadTwin(Id)!.Comparison!.Lines);
     }

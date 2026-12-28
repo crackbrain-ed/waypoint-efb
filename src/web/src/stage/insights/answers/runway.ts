@@ -2,7 +2,7 @@ import { formatNumber } from '../../../wire/format.ts';
 import { capital, dayOf, feetOff } from './words.ts';
 import type { QuestionWords } from './words.ts';
 
-const BESIDE = "Off the centreline can't be told: the scenery there doesn't fit wayPoint's data.";
+const BESIDE = "wayPoint doesn't know how far off the centreline you were: the scenery there doesn't fit its data.";
 
 export const runway: QuestionWords<'runway'> = {
   question: 'Where on the runway do I come down?',

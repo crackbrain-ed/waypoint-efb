@@ -137,7 +137,7 @@ test('without a G the rate leads; without either it says so; without a plan why 
   const view = withoutG();
   view.logbook[0].rate = null;
   assert.deepEqual(said(view).slice(0, 2), ['Landing not recorded', undefined]);
-  assert.deepEqual(said(noPlan()), ['1.24', 'G, a good landing', "The minutes against the plan can't be told. There is no plan."]);
+  assert.deepEqual(said(noPlan()), ['1.24', 'G, a good landing', "wayPoint doesn't know the minutes against the plan. There is no plan."]);
 });
 
 test('the evening: every moment at its minute after Dispatch, the parts and their sum, and a part that can\'t be told', () => {
@@ -152,7 +152,7 @@ test('the evening: every moment at its minute after Dispatch, the parts and thei
   // The page's line has said the usual minutes already.
   assert.doesNotMatch(slip(onlyGround()).parts.before.say, /of your last/);
   const away = slip(odd());
-  assert.deepEqual([away.parts.stand, away.moments[3].plan, away.parts.air.say], [null, null, "Air time against the plan can't be told. Where the flight was going is not known."]);
+  assert.deepEqual([away.parts.stand, away.moments[3].plan, away.parts.air.say], [null, null, "wayPoint doesn't know how air time compares with the plan. Where the flight was going is not known."]);
 });
 
 test('what was not recorded is said, and nothing is drawn over it', () => {
