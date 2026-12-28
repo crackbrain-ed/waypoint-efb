@@ -178,14 +178,14 @@
     }
   }
 
-  // Buttons that ask for a grid: that browser sets the content in the middle of a higher button, a grid begins at its top
+  // That browser sets the content of a button in the middle, as high as it is; a grid and a flex box are as high as the button
 
   function fills() {
-    var grids = Array.prototype.filter.call(find('button > wl-in'), function (el) { el.style.minHeight = ''; return window.getComputedStyle(el).display === 'grid'; });
-    grids.map(function (el) {
+    var boxes = Array.prototype.filter.call(find('button > wl-in'), function (el) { el.style.minHeight = ''; return /grid|flex/.test(window.getComputedStyle(el).display); });
+    boxes.map(function (el) {
       var s = window.getComputedStyle(el.parentNode);
       return el.parentNode.clientHeight - px(s.paddingTop) - px(s.paddingBottom);
-    }).forEach(function (room, i) { grids[i].style.minHeight = room + 'px'; });
+    }).forEach(function (room, i) { boxes[i].style.minHeight = room + 'px'; });
   }
 
   // Icons: the older name of the link

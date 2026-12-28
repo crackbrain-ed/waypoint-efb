@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { convert } from './convert.mjs';
@@ -21,16 +22,31 @@ test('a button keeps its own press, state and focus with its content one element
   const icon = first.querySelector('i')!;
   assert.ok(icon.closest('button') === first);
   first.focus();
+  await draw(false, 'Flows');
+  assert.ok(button() === first && window.document.activeElement === first, 'the same button, still in focus');
   await act(async () => icon.dispatchEvent(new window.MouseEvent('click', { bubbles: true })));
   assert.deepEqual(told.splice(0), ['press', 'around']);
-  await draw(true, 'Flows');
-  assert.ok(button() === first && window.document.activeElement === first, 'the same button, still in focus');
-  assert.equal(first.textContent, 'iconFlows');
+  await draw(true, 'Logbook');
+  assert.ok(button() === first, 'the same button');
+  assert.equal(first.textContent, 'iconLogbook');
   await act(async () => first.click());
   assert.deepEqual(told, [], 'a button that is off does nothing');
   await act(async () => root.render(jsx('button', { type: 'button', 'aria-label': 'Close' })));
   assert.equal(button().innerHTML, '', 'nothing goes into an empty button');
   await act(async () => root.unmount());
+});
+
+test('one child or many, the button keeps its key and has them in one element', () => {
+  for (const made of [jsx('button', { children: 'one' }, 'k'), jsxs('button', { children: ['one', 'two'] }, 'k')]) assert.deepEqual([made.type, made.key, made.props.children.type], ['button', 'k', 'wl-in']);
+});
+
+test('a press on what stands in a button that is off is the button\'s own', () => {
+  const style = window.document.createElement('style');
+  style.textContent = convert('', readFileSync(new URL('tablet.css', import.meta.url), 'utf8')).css;
+  window.document.head.append(style);
+  window.document.body.innerHTML = '<button disabled><wl-in></wl-in></button><button><wl-in></wl-in></button>';
+  assert.deepEqual([...window.document.querySelectorAll('wl-in')].map((e) => window.getComputedStyle(e).pointerEvents === 'none'), [true, false]);
+  style.remove();
 });
 
 test('a style for the child of a button finds it one element deeper, with the weight it had', () => {
