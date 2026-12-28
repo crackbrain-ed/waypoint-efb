@@ -85,7 +85,6 @@
   "more.stop",
   "more.value",
   "nav.place",
-  "net.menu",
   "net.track",
   "out.charts",
   "overlay.close",
@@ -99,8 +98,8 @@
   "": []
  },
  "scenes": {
-  "pc": 215,
-  "device": 206,
+  "pc": 206,
+  "device": 197,
   "book": 0
  }
 }
