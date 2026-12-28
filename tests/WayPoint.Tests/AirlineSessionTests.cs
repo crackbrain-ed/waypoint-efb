@@ -319,30 +319,63 @@ public sealed class AirlineSessionTests : IDisposable
     }
 
     [Theory]
-    [InlineData("as it is")]
-    [InlineData("after a restart")]
-    public void A_cancelled_flights_plan_is_not_taken_for_the_next_one(string how)
+    [InlineData("as it is", false)]
+    [InlineData("as it is", true)]
+    [InlineData("after a restart", false)]
+    [InlineData("after a restart", true)]
+    public void A_cancelled_flights_plan_is_offered_to_the_next_one_and_taken_only_by_Use_this_plan(string how, bool books)
     {
+        _setup = _setup with { BookForMe = books };
         BookThenCancel();
         var session = _session;
-        if (how == "after a restart")
-            session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
+        Again();
         Assert.Equal(CommandResult.Ok, session.Start(Airline(), At(3700)));
         var next = session.FlightId!;
-        session.PlanArrived(session.PlanRead(next, ReadReason.MadeThePlan).Ticket!, Older(), At(3702));
-        var flight = session.Snapshot(At(3703)).Flight!;
-        Assert.Null(flight.Plan);
-        Assert.Equal("cancelled", flight.PlanRead!.Latest!.Verdict);
+        foreach (var reason in new[] { ReadReason.Start, ReadReason.BookingSeen })
+        {
+            session.PlanArrived(new ReadTicket(next, session.Generation, reason, new ReadContext(), _setup.Planner!), Older(), At(3701));
+            NotTaken();
+        }
+        for (var press = 0; press < 2; press++)
+        {
+            session.SaidBooked(next, () => { }, At(3702));
+            session.PlanArrived(session.PlanRead(next, ReadReason.MadeThePlan).Ticket!, Older(), At(3702));
+            var ask = NotTaken();
+            Assert.Equal(("SimBrief has an older plan", "This plan, XEXA to XEXB, was made 08:00Z, before you stopped Dispatch at 11:00Z. If it is your booking's, press Use this plan."), (ask.Title, ask.Line));
+            Again();
+        }
+        session.PlanArrived(session.PlanRead(next, ReadReason.MadeThePlan).Ticket!, Older(), At(3704));
+        Assert.Equal(CommandResult.Ok, session.UseOffered(next, "900000001", At(3705)));
+        // Pressed twice it is taken once.
+        Assert.NotEqual(CommandResult.Ok, session.UseOffered(next, "900000001", At(3705)));
+        Again();
+        session.PlanArrived(session.PlanRead(next, ReadReason.MadeThePlan).Ticket!, Older(), At(3707));
+        Assert.Equal("900000001", session.Snapshot(At(3708)).Flight!.Plan!.RequestId);
+
+        AskView NotTaken()
+        {
+            var flight = session.Snapshot(At(3703)).Flight!;
+            var ask = flight.Asks!.Single(a => a.Id == "makePlan");
+            Assert.Null(flight.Plan);
+            Assert.Equal(("cancelled", "900000001"), (flight.PlanRead!.Latest!.Verdict, ask.Offers!.RequestId));
+            return ask;
+        }
+        void Again()
+        {
+            if (how != "after a restart") return;
+            session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
+        }
     }
 
     [Fact]
-    public void A_booking_never_read_from_before_the_cancel_is_refused_and_one_made_after_it_taken()
+    public void A_booking_from_before_the_cancel_and_one_made_after_it_are_offered_and_not_taken()
     {
         BookThenCancel();
         Assert.Equal(CommandResult.Ok, _session.Start(Airline(), At(3700)));
         var id = Flight(3701).Id;
         _session.PlanArrived(Press(id), Older("900000005"), At(3702));
         Assert.False(Taken());
+        Assert.Equal("900000005", Flight(3702).Asks!.Single(a => a.Id == "makePlan").Offers!.RequestId);
         var raw = Plans.Text("matching.json", "vamsys-900001").Replace("2026-01-10T10:00:30Z", At(3650).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")).Replace("900000002", "900000006");
         _session.PlanArrived(Press(id), new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), At(3703));
         // Made after the cancel and before this Dispatch: offered, and taken by name.

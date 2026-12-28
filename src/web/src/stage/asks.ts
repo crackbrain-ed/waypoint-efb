@@ -22,7 +22,8 @@ export interface AskPress extends StageButton { again?: true }
 export interface Copy { name: string; shown: string; copied: string | null }
 /** How a step stands. `next`: nothing goes on there yet. */
 export type Look = 'work' | 'turn' | 'failed' | 'stopped' | 'next';
-export interface AskPresses { filled?: AskPress | null; ways: (AskPress | false | null | undefined)[]; copies?: Copy[] }
+/** `beside`: the one of the ways that stands beside the filled button and not in the menu. */
+export interface AskPresses { filled?: AskPress | null; beside?: AskPress | null; ways: (AskPress | false | null | undefined)[]; copies?: Copy[] }
 export interface AskCase { s: Snapshot; ask: PlanAsk; flight: string; lost: boolean; works: boolean }
 export interface AskRow {
   /** Its stop; null for one that is asked after the landing. */
@@ -74,14 +75,19 @@ const BOOK = 'Book it for me';
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
-  const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}), read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+  // Where the sentence asks for the plan that is there, it is the main button; else it stands with the other ways.
+  const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bpress Use this plan\b/i.test(ask.line);
+  const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
+    // Beside another button it has no icon: on a phone the names of both need the room.
+    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", told || (airline && (ask.open || ask.canRetry)) ? null : 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
-  const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = ask.open ? open : retry ?? read;
+  const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
+  const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
-    filled, copies: airline ? bookingCopies(s, ask) : [],
+    filled, beside: told ? read : none ?? (airline && !again && read !== filled ? read : null), copies: airline ? bookingCopies(s, ask) : [],
     ways: [
-      ask.offers && press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }), none, ...[open, retry, airline && saidBooked(ask) && !pluginOff(s, 'plan') ? readPress(c) : read].filter((p) => p !== filled),
+      none, ...[use, open, retry, again ? readPress(c) : read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
     ],
   };
@@ -223,7 +229,7 @@ const SEES = 'wayPoint will see it.', UNSEEN = "wayPoint can't see it: press Don
  * Null while wayPoint works, and without the core, which sees nothing then.
  */
 export function closes({ s, ask, lost, works }: AskCase): string | null {
-  if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest' || /\bpress Done\b|wayPoint (sees|will see|goes on by itself|files after that)/i.test(ask.line)) return null;
+  if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest' || /\bpress Done\b|wayPoint (sees|will see|goes on by itself|files after that|reads the plan after that)/i.test(ask.line)) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
   if (ask.id === 'makePlan') {
     if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.line) ? null : 'Nothing is read until you press.';

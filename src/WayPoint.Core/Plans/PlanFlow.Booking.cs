@@ -189,7 +189,7 @@ public sealed partial class PlanFlow
         line = step.At switch
         {
             BookingAt.Yours => $"Press {BookThereWords}. Pick your flight, set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton} there. "
-                + (PlannerOff ? $"Then press I've booked it to go on. {NoPlanRead}" : "wayPoint reads the plan after that."),
+                + (PlannerOff ? $"Then press I've booked it to go on. {NoPlanRead}" : "wayPoint reads the plan after that. Booked already? Then press I've booked it."),
             BookingAt.Booked or BookingAt.NoPlanYet when PlannerOff => $"Booked. {NoPlanRead} Press I've booked it to go on.",
             BookingAt.Opening => Working("opening the route list"),
             BookingAt.Finding => Working("finding the flight"),
