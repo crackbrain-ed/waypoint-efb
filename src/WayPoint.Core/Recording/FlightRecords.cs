@@ -116,7 +116,31 @@ public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset?
 /// <param name="Again">Written by older versions: an earlier press may have booked too.</param>
 /// <param name="PilotBooked">The pilot said "I've booked it", and has not asked for wayPoint's booking since. Older versions read a record without a press.</param>
 public sealed record BookingRecord(DateTimeOffset? PressedAt, string? Number, DateTimeOffset? BookedAt, DateTimeOffset? RetryAt = null, bool Again = false,
-    bool PilotBooked = false);
+    bool PilotBooked = false)
+{
+    /// <summary>The flight was started with this booking, read as open: wayPoint neither made it nor may make another.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Found { get; init; }
+
+    /// <summary>With <see cref="Found"/>: the plan the booking's page links to.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PlanId { get; init; }
+
+    /// <summary>The pilot went on while nobody could see whether a booking is open. It goes with "Book it for me" after a look that found none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unseen { get; init; }
+
+    /// <summary>The pilot said that the report of the flight is sent.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ReportSaid { get; init; }
+
+    /// <summary>A booking that is known to be there.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Known => Found || Number is not null;
+
+    /// <summary>The number is in no log.</summary>
+    public override string ToString() => nameof(BookingRecord);
+}
 
 /// <param name="Held">Nothing of it is started yet: the flight's booking, plan or filing is still to be seen.</param>
 public sealed record StartRun(IReadOnlyList<StartMark> Tools, bool Held = false);
@@ -197,7 +221,14 @@ public sealed record NetworkRows(IReadOnlyList<ExternalRecord> External, IReadOn
 }
 
 /// <summary>What is remembered of a cancelled flight, so its plan is never taken for another one.</summary>
-public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Airline, IReadOnlyList<string> RequestIds);
+public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Airline, IReadOnlyList<string> RequestIds)
+{
+    /// <summary>The number of its booking, where it was known: the booking stays at the airline.</summary>
+    public string? Booking { get; init; }
+
+    /// <summary>The number is in no log.</summary>
+    public override string ToString() => nameof(CancelledFlight);
+}
 
 /// <summary>The plan picked up for a flight, with the planner's document as it was read.</summary>
 public sealed record PlanRecord(string RequestId, string? StaticId, DateTimeOffset MadeAt, DateTimeOffset PickedAt, string RawJson);
