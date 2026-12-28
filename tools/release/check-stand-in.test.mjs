@@ -140,7 +140,8 @@ describe('pack.ps1', () => {
 });
 
 test('R1: the mark is built into the library', () => {
-  assert.match(read(PROJECT).replace(/<!--.*?-->/gs, ''), /<ItemGroup>\s*<AssemblyMetadata Include="[^"]+" Value="\$\(StandInMark\)" \/>\s*<\/ItemGroup>/);
+  const outside = read(PROJECT).split('<!--').map((part, i) => (i ? part.slice(part.indexOf('-->') + 3) : part)).join('');
+  assert.match(outside, /<ItemGroup>\s*<AssemblyMetadata Include="[^"]+" Value="\$\(StandInMark\)" \/>\s*<\/ItemGroup>/);
 });
 
 test('R4: the command line alone turns the stand-in on, and the build says so', windows, () => {
