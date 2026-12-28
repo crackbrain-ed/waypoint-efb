@@ -211,6 +211,7 @@ test('R3: a few that failed get one second run, and what passed only there is sa
     ['red without a failed case', { passed: LEAST_NET, outcome: 'Failed' }],
     ['a crash without a result', null],
     ['a crash after the last case', { ...first, error: 'The active Test Run was aborted because the host process exited unexpectedly.' }],
+    ['a crash that says it is complete', { passed: LEAST_NET, error: 'The host process exited unexpectedly.' }, { status: 0 }],
     ['ended before its end', { ...first, outcome: 'Aborted' }],
     ['fewer than listed', { ...first, passed: LEAST_NET - 3 }],
     ['ended from outside', first, { status: null }],
@@ -374,6 +375,8 @@ test('a class that opens a window has a mark or a reason', () => {
 
 /** docs/ is the website: the tools' own tests look at it. */
 const DOCUMENT = /^docs\/|\.md$|(^|\/)LICENSE$/;
+/** Their own tests are quick, so they run after every change. */
+const QUICK_ONLY = ['.github/', 'tools/release/', 'tools/site/'];
 
 test('each area on the list has its paths, and each path is there and in one area', () => {
   const used = new Set();
@@ -396,7 +399,9 @@ test('each area on the list has its paths, and each path is there and in one are
   assert.deepEqual(builds.filter((file) => paths.some((path) => file.startsWith(path))), []);
   // An area without a member runs nothing slow: it may hold only what no test drives.
   const idle = Object.entries(DEAR.areas).filter(([area]) => !used.has(area)).flatMap(([, held]) => held);
-  assert.deepEqual(files.filter((file) => idle.some((path) => file.startsWith(path)) && !DOCUMENT.test(file)), []);
+  assert.deepEqual(files.filter((file) => idle.some((path) => file.startsWith(path)) && !DOCUMENT.test(file) && !QUICK_ONLY.some((path) => file.startsWith(path))), []);
+  assert.deepEqual(DEAR.areas.tools, QUICK_ONLY);
+  assert.deepEqual(paths.filter((path) => 'tools/tests/'.startsWith(path) || path.startsWith('tools/tests/')), []);
 });
 
 test('each page test on the list is there, and each that draws a page is on it', () => {

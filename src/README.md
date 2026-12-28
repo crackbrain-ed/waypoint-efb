@@ -62,7 +62,7 @@ The build also builds the page (`src/web`) with the Windows Node and copies it b
 
 On GitHub, `.github/workflows/tests.yml` runs the tests for each pull request into `dev` and each push to it: the web tests and every .NET test that needs no desktop, except one class that GitHub is too slow for. The .NET classes that open a window or a browser run on a PC only: those in a lane of `WebView2Tests` or `WindowsProgramTests`, and those that `tools/tests/run.mjs` names with a reason. So does the slow class; that file names it too. `net` runs the classes of up to five failed cases once more and says which passed only then. `node tools/tests/run.mjs build`, `net` and `page` run the same by hand; `build` takes the stand-in for SimConnect, so build again before you fly.
 
-For a change on a branch, `node tools/tests/affected.mjs` builds and runs every quick test, and of the slow ones on `tools/tests/dear.json` those in the areas the change touches; a file in no area runs them all. It says what it left out. `--print` only shows the choice, `--add` runs more, `--desktop` also runs the chosen classes that open a window, and `--again` only what failed.
+For a change on a branch, `node tools/tests/affected.mjs` builds and runs every quick test, and of the slow ones on `tools/tests/dear.json` those in the areas the change touches; a file in no area runs them all. It says what it left out. `--print` only shows the choice, `--add` runs more, and `--desktop` also runs the chosen classes that open a window.
 
 Web tests, and the page alone:
 

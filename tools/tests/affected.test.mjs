@@ -29,7 +29,7 @@ const names = (choice) => [...choice.net, ...choice.page, ...choice.desktop, ...
 const ALL = [LIST.net, LIST.desktop, LIST.page].flatMap(Object.keys).sort();
 
 test('rule 1: a file in no area, or a change nobody knows, runs everything', () => {
-  for (const files of [null, ['Directory.Build.props'], ['src/Skyline.cs'], ['docs/a.md', '.github/workflows/tests.yml'], ['tests/WayPoint.Tests/a.csproj']]) {
+  for (const files of [null, ['Directory.Build.props'], ['src/Skyline.cs'], ['docs/a.md', '.github/a.yml'], ['tests/WayPoint.Tests/a.csproj']]) {
     const choice = chosen(files);
     assert.deepEqual([choice.everything, names(choice), choice.leftOut.net, choice.leftOut.page], [true, ALL, [], []], String(files));
   }
@@ -49,6 +49,7 @@ test('rule 3: a file with a route touches the answers', () => {
   const texts = { 'src/Sky/Sun.cs': 'app.MapGet("/api/sun", Sun);', 'docs/a.md': '"/api/sun"' };
   assert.deepEqual(chosen(['src/Sky/Sun.cs'], { texts }).areas, ['answers', 'sky']);
   assert.deepEqual(chosen(['docs/a.md'], { texts }).areas, ['text']);
+  assert.deepEqual(chosen(['src/Sky/Sun.cs'], { was: (file) => texts[file] }).areas, ['answers', 'sky'], 'its last route is gone');
 });
 
 test('rule 5: a changed test runs itself and what uses it, a changed helper runs everything', () => {
@@ -67,6 +68,34 @@ test('rule 5: a changed test runs itself and what uses it, a changed helper runs
   const { 'SkyTests.cs': gone, ...sources } = SOURCES;
   assert.deepEqual(of('tests/WayPoint.Tests/SkyTests.cs', { sources, texts: { 'tests/WayPoint.Tests/SkyTests.cs': gone } }), ['SkyTests']);
   assert.equal(of('tests/WayPoint.Tests/SkyTests.cs', { sources }), 'everything');
+});
+
+test('rule 5: every kind of type a test file gives away is followed, and a static using too', () => {
+  for (const kind of ['public class', 'internal static class', 'public record', 'public readonly record struct', 'public sealed record class', 'internal struct', 'public interface', 'internal enum']) {
+    const sources = { ...SOURCES, 'QuickTests.cs': `${source('QuickTests')}\n${kind} Given { }\n`, 'KeptTests.cs': source('KeptTests', { body: 'Take<Given>();' }) };
+    assert.deepEqual(names(chosen(['tests/WayPoint.Tests/QuickTests.cs'], { sources })), ['KeptTests'], kind);
+  }
+  for (const [line, users] of [['using static WayPoint.Tests.QuickTests;', ['KeptTests']], ['using Q = WayPoint.Tests.QuickTests;', ['KeptTests']], ['using WayPoint.QuickTests;', []]]) {
+    const sources = { ...SOURCES, 'KeptTests.cs': `${line}\n${source('KeptTests')}` };
+    assert.deepEqual(names(chosen(['tests/WayPoint.Tests/QuickTests.cs'], { sources })), users, line);
+  }
+});
+
+test('rule 5: a changed helper of the page tests runs what imports it, through others and by the names of a part', () => {
+  const at = 'src/web/src/testing/', list = { ...LIST, areas: { ...LIST.areas, text: ['docs/', at] }, page: Object.fromEntries(['direct', 'through', 'part', 'open', 'any', 'none'].map((name) => [`src/a/${name}.test.ts`, 'page-sky'])) };
+  const texts = {
+    direct: "import { a } from '../testing/ground.ts';", through: "await import('../testing/views.ts');", part: "import { part } from '../testing/drawnPart.ts';\nawait part('sky', ['sun', 'sun.set']);",
+    open: "import { part } from '../testing/drawnPart.ts';\nawait part('sky', names);", any: 'await import(`../testing/covered/${file}.ts`);', none: '',
+  };
+  const web = () => new Map([[`${at}views.ts`, "export * from './deep.ts';"], [`${at}deep.ts`, "import './ground.ts';"], [`${at}drawnPart.ts`, 'import(`./covered/${from}.ts`);'], [`${at}covered/sun.set.ts`, "import '../moon.ts';"]]);
+  const of = (file) => chosen([at + file], { list, web, pages: new Map([...Object.entries(texts).map(([name, text]) => [`src/a/${name}.test.ts`, text]), ['src/quick.test.ts', "import './testing/quick.ts';"], ['src/testing/own.test.ts', '']]) }).page.map((name) => name.slice(6, -8));
+  assert.deepEqual(of('ground.ts'), ['direct', 'through']);
+  assert.deepEqual(of('drawnPart.ts'), ['part', 'open']);
+  assert.deepEqual(of('covered/sun.ts'), ['part', 'open', 'any']);
+  assert.deepEqual(of('covered/rain.ts'), ['open', 'any']);
+  assert.deepEqual(of('moon.ts'), ['part', 'open', 'any']);
+  assert.deepEqual([of('quick.ts'), of('own.test.ts')], [[], []]);
+  assert.deepEqual(of('page.html'), Object.keys(texts), 'nobody says who takes it');
 });
 
 test('rule 6: a changed fixture runs what names it, beside its area', () => {
@@ -129,7 +158,7 @@ test('risk 1: git tells of a change in every form, and one it can\'t tell of is 
 });
 
 test('risk 2: no word takes a test out, and a change of the list or of these scripts runs everything', () => {
-  for (const words of [['--skip', 'a'], ['net'], ['--add'], ['--add', '--print'], ['--base'], ['--base', '--output=x'], ['--base', 'a b'], ['--base', 'a;b'], ['--again', '--add', 'a'], ['--again', '--print'], ['--again', '--base', 'dev']]) assert.equal(wordsOf(words), null, words.join(' '));
+  for (const words of [['--skip', 'a'], ['net'], ['--add'], ['--add', '--print'], ['--base'], ['--base', '--output=x'], ['--base', 'origin/a b'], ['--base', 'origin/a;b'], ['--base', 'origin/'], ['--base', 'HEAD'], ['--base', 'dev'], ['--base', 'c0ffee'], ['--again']]) assert.equal(wordsOf(words), null, words.join(' '));
   assert.deepEqual(wordsOf(['--base', 'origin/x-1.0', '--add', 'a,b', '--add', 'c', '--desktop']), { base: 'origin/x-1.0', add: ['a', 'b', 'c'], desktop: true });
   for (const files of [null, [], ['src/Sky/Wind.cs'], ['src/Gate/A.cs', 'docs/a.md']]) for (const add of [['SkyTests'], ['gate'], ['QuickTests'], ['page-sky', 'src/kept.test.ts']]) {
     const more = names(chosen(files, { add }));
@@ -142,38 +171,39 @@ const COMMIT = 'c0ffee';
 const FEW = 40, ORDER = Object.keys(DEAR.net);
 
 /** The whole command with stand-ins: git tells of `files`, dotnet lists quick and slow classes and leaves a result, node says what the page tests said. */
-function rig(t, files, { fell = [], pageSays = '', pageCode = 0, short = 0, status = 0, commit = COMMIT, list = DEAR } = {}) {
+function rig(t, files, { fell = [], pageCode = 0, short = 0, status = 0, was = null, list = DEAR } = {}) {
   const folder = mkdtempSync(join(tmpdir(), 'wp-tests-')), before = process.env.GITHUB_STEP_SUMMARY, out = join(folder, 'TestResults');
   delete process.env.GITHUB_STEP_SUMMARY;
   if (before !== undefined) t.after(() => { process.env.GITHUB_STEP_SUMMARY = before; });
   for (const name of ['log', 'error']) t.mock.method(console, name, () => {});
   t.after(() => rmSync(folder, { recursive: true, force: true, maxRetries: 5 }));
-  const did = { git: [], builds: 0, net: [], page: [], kept: [] }, how = { fell, pageSays, pageCode, short, status, commit }, kept = join(out, 'affected.json');
+  const did = { git: [], builds: 0, net: [], page: [], kept: [] }, kept = join(out, 'affected.json');
   const listed = [...Array.from({ length: LEAST_NET }, (_, i) => `Quick${i % FEW}Tests`), ...ORDER, ...Object.keys(DEAR.desktop)];
   const run = {
     list, out, echo: () => {},
     git: (args) => {
       did.git.push(args);
-      if (args[0] === 'rev-parse') return { status: 0, stdout: `${how.commit}\n` };
-      return { status: args[0] === 'show' ? 128 : how.status, stdout: args[0] === 'diff' ? files.join('\0') : '' };
+      if (args[0] === 'rev-parse') return { status: 0, stdout: args.includes('--abbrev-ref') ? 'feature/mine\n' : `${COMMIT}\n` };
+      if (args[0] === 'show') return { status: was === null ? 128 : 0, stdout: was ?? '' };
+      return { status, stdout: args[0] === 'diff' ? files.join('\0') : '' };
     },
     build: () => { did.builds++; did.kept.push(existsSync(kept)); return 0; },
     dotnet: (args) => {
       if (args.includes('--list-tests')) return { status: 0, stdout: listed.map((name) => `    WayPoint.Tests.${name}.Case`).join('\n') };
       const after = (name) => args[args.indexOf(name) + 1], asked = [...readFileSync(after('--settings'), 'utf8').matchAll(/~WayPoint\.Tests\.([\w.+]+)\.(?=[|<])/g)].map((m) => m[1]);
       did.net.push(asked);
-      const count = listed.filter((name) => asked.includes(name)).length - how.short, bad = how.fell.filter((name) => asked.includes(name));
+      const count = listed.filter((name) => asked.includes(name)).length - short, bad = fell.filter((name) => asked.includes(name));
       writeFileSync(join(after('--results-directory'), after('--logger').split('LogFileName=')[1]), `${bad.map((name) => `<UnitTestResult testName="WayPoint.Tests.${name}.Case" outcome="Failed">`).join('')}
         <ResultSummary outcome="${bad.length ? 'Failed' : 'Completed'}"><Counters total="${count}" executed="${count}" passed="${count - bad.length}" />`);
       return { status: bad.length ? 1 : 0 };
     },
     node: (names) => {
       did.page.push(names);
-      const said = `ℹ pass ${names.length}\nℹ fail ${how.pageCode}\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n${how.pageSays}`;
-      return spawn(process.execPath, ['-e', `process.stdout.write(${JSON.stringify(said)}); process.exitCode = ${how.pageCode}`]);
+      const said = `ℹ pass ${names.length}\nℹ fail ${pageCode}\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n`;
+      return spawn(process.execPath, ['-e', `process.stdout.write(${JSON.stringify(said)}); process.exitCode = ${pageCode}`]);
     },
   };
-  return { did, how, main: (...words) => main(words, run), result: () => JSON.parse(readFileSync(kept, 'utf8')), kept, printed: () => console.log.mock.calls.map((c) => c.arguments[0]).join('\n') };
+  return { did, main: (...words) => main(words, run), result: () => JSON.parse(readFileSync(kept, 'utf8')), kept, printed: () => console.log.mock.calls.map((c) => c.arguments[0]).join('\n') };
 }
 const QUICK = Array.from({ length: FEW }, (_, i) => `Quick${i}Tests`), REPORT = Object.keys(DEAR.net).filter((name) => [DEAR.net[name]].flat().includes('report'));
 
@@ -184,8 +214,8 @@ test('the command builds, runs the quick tests with the chosen ones, and says wh
   assert.deepEqual([did.builds, did.net.length, did.net[0].sort()], [1, 1, [...QUICK, ...REPORT].sort()]);
   const slow = Object.keys(DEAR.page).filter((name) => [DEAR.page[name]].flat().includes('report'));
   assert.deepEqual(did.page[0].sort(), [...pageFiles().keys()].filter((name) => !DEAR.page[name] || slow.includes(name)).sort());
-  const { leftOut, first, commit, needsDesktop } = result();
-  assert.deepEqual([commit, first.net.passed, first.page.passed, leftOut.net.length], [COMMIT, LEAST_NET + REPORT.length, did.page[0].length, ORDER.length - REPORT.length]);
+  const { leftOut, runs, commit, needsDesktop } = result();
+  assert.deepEqual([commit, runs.net.passed, runs.page.passed, leftOut.net.length], [COMMIT, LEAST_NET + REPORT.length, did.page[0].length, ORDER.length - REPORT.length]);
   for (const name of [...leftOut.net, ...leftOut.page, ...leftOut.desktop, ...needsDesktop]) assert.ok(printed().includes(name), name);
   assert.match(printed(), new RegExp(`\n${COMMIT} \\| node tools/tests/affected.mjs \\| passed \\d+ \\| failed 0 \\| left out \\d+ \\| \\d+ s$`));
 });
@@ -221,41 +251,31 @@ test('risk 4: a name from git or from a word is only compared', async (t) => {
   for (const args of did.git.filter(([word]) => word === 'show')) assert.match(args[1], /^origin\/dev:/);
 });
 
-test('risk 5: a result is of this run, and --again runs only what failed, on the same commit', async (t) => {
-  const { did, how, main: run, result, kept } = rig(t, ['src/WayPoint.Core/Report/A.cs'], { fell: ['Quick3Tests', REPORT[0]] });
-  assert.equal(await run('--again'), 2);
+test('risk 5: the result is of this run, with what failed by name', async (t) => {
+  const { did, main: run, result, kept } = rig(t, ['docs/a.md'], { fell: ['Quick3Tests'] });
   assert.equal(await run(), 1);
-  assert.equal(did.net.length, 2, 'the second run of a few that failed');
-  const first = result();
-  assert.deepEqual(first.runs.net.fell.sort(), ['Quick3Tests', REPORT[0]].sort());
-  how.commit = 'other';
-  assert.equal(await run('--again'), 2);
-  how.commit = COMMIT;
-  how.fell = [];
-  assert.equal(await run('--again'), 0);
-  assert.deepEqual([did.net.length, did.net[2].sort(), did.page.length], [3, ['Quick3Tests', REPORT[0]].sort(), 1]);
-  assert.deepEqual([result().first, result().again.length, result().again[0].net.passed], [first.first, 1, LEAST_NET / FEW + 1]);
-
-  // The page's failed files by their names; as a whole where a name is of no test.
-  const file = did.page[0].find((name) => name.startsWith('src/'));
-  for (const [place, asked] of [[file, 1], ['src/testing/drawnPart.ts', did.page[0].length]]) {
-    Object.assign(how, { pageCode: 1, pageSays: `✖ failing tests:\n\ntest at ${place.replaceAll('/', '\\')}:4:1\n✖ fell (1ms)\n` });
-    assert.equal(await run('--no-build'), 1);
-    how.pageCode = 0;
-    assert.equal(await run('--again', '--no-build'), 0);
-    assert.equal(did.page.at(-1).length, asked, place);
-  }
-
-  assert.ok(existsSync(kept));
-  did.kept.length = 0;
+  assert.deepEqual([result().commit, result().runs.net.names, result().runs.net.failed], [COMMIT, ['WayPoint.Tests.Quick3Tests.Case'], 1]);
   await run();
-  assert.deepEqual(did.kept, [false], 'gone before the build');
+  assert.deepEqual(did.kept, [false, false], 'gone before the build');
   assert.equal(await run('--print'), 0);
   assert.ok(existsSync(kept));
 });
 
+test('risk 1: no base hides what is committed', async (t) => {
+  const { did, main: run } = rig(t, []);
+  for (const base of ['HEAD', 'feature/mine', 'origin/feature/mine', 'origin/Feature/Mine']) assert.equal(await run('--base', base), 2, base);
+  assert.deepEqual([did.builds, did.net, did.page], [0, [], []]);
+  assert.equal(await run('--print', '--base', 'origin/feature/mine-too'), 0);
+});
+
+test('risk 1: a file that is gone is read as it was', async (t) => {
+  const { did, main: run } = rig(t, ['tests/WayPoint.Tests/NoLongerThereTests.cs'], { was: source('NoLongerThereTests') });
+  assert.equal(await run(), 0);
+  assert.deepEqual(did.net[0].sort(), [...QUICK].sort());
+});
+
 test('risk 1: without an answer from git the command runs every slow test', async (t) => {
   const { did, main: run } = rig(t, [], { status: 128 });
-  await run('--base', 'nowhere');
+  await run('--base', 'origin/nowhere');
   assert.deepEqual(did.net[0].filter((name) => DEAR.net[name]).sort(), [...ORDER].sort());
 });

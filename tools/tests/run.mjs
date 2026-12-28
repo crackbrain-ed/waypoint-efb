@@ -123,6 +123,7 @@ export function whyRed({ code, result, least = 1, listed = 0 }) {
   const why = [];
   if (code !== 0) why.push(`The run ended with ${code}.`);
   if (!(result.failed === 0)) why.push(`${result.failed} failed.`);
+  if (result.broken) why.push('The run itself broke.');
   if (result.outcome !== 'Completed') why.push(`The result says ${result.outcome}.`);
   const ran = result.passed + result.failed;
   if (!(ran >= least)) why.push(`Only ${ran} ran, at least ${least} must.`);
@@ -159,7 +160,7 @@ export function build(standIn = true) {
 }
 
 /** The class of a case that is listed or has run, by its full name. */
-export const classOf = (name) => name.match(/^(WayPoint\.[\w.+]+)\.\w+/)?.[1];
+const classOf = (name) => name.match(/^(WayPoint\.[\w.+]+)\.\w+/)?.[1];
 
 const dotnet = (args, options) => spawnSync('dotnet', args, { cwd: ROOT, ...options });
 
@@ -239,7 +240,7 @@ export function partOf(word) {
 
 // Real paths: the folder may be reached through a junction.
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  const what = { build, net, page }[process.argv[2]], part = partOf(process.argv[3]);
+  const what = { build: () => build(), net, page }[process.argv[2]], part = partOf(process.argv[3]);
   if (!what || !part) console.error('node tools/tests/run.mjs build | net [2/4] | page [2/3]');
   process.exitCode = what && part ? await what(part) : 2;
 }
