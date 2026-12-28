@@ -1,15 +1,9 @@
 // The Logbook: the pilot.
-import { everyLanding } from '../../stage/insights/everyLanding.ts';
 import type { ValueRow } from '../rows.ts';
 
-const YOU = ['stage/insights/you.ts'], TREND = { says: 'A trend starts with your fifth flight and two landings that can be told.' };
+const YOU = ['stage/insights/you.ts'];
 
-/** Of the section "Every landing", and only while it is drawn. */
-export const landings = {
-  'you.rates': { shows: 'Every landing', reads: ['insights.logbook', 'insights.trend', 'insights.rate', 'insights.band', 'insights.goals'], shape: [...YOU, 'stage/insights/touch.ts'], missing: TREND, pace: 'open' },
-} as const satisfies Record<string, ValueRow>;
 export const logbookYou = {
-  ...(everyLanding ? landings : {} as typeof landings),
   'you.tiles': { shows: 'Flights, block hours and airports in a sentence; online, landing and rate, stable', reads: ['insights.flights', 'insights.since', 'insights.blockMinutes', 'insights.online', 'insights.form', 'insights.rate', 'insights.stable', 'insights.airportCount', 'insights.imported'], shape: [...YOU, 'insights.untold'], missing: { sign: 'Not recorded' }, pace: 'open' },
   'you.story': { shows: 'The months, the newest first, and the years with a page', reads: ['insights.chapters'], shape: ['stage/insights/year.ts'], missing: { says: 'Not worked out yet, over so many of the flights, or: air time not recorded' }, pace: 'open' },
   'you.marks': { shows: 'The longest, the most wind, the longest run', reads: ['insights.marks'], shape: ['stage/insights/year.ts'], missing: { sign: 'Not recorded' }, pace: 'open' },
