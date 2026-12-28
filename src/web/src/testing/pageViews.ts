@@ -16,6 +16,7 @@ import { debriefViews, drawnViews, unreadViews, type DebriefView } from './debri
 import { eventsGets, eventsViews, lists, type EventsCase } from './eventsViews.ts';
 import { atcCases } from './atcViews.ts';
 import { eveningCases, eveningsViews } from './eveningsViews.ts';
+import { faultView } from './faultViews.ts';
 import { flightViews, goneError, minutesFor, pageOf, type FlightCase } from './flightViews.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
@@ -275,6 +276,7 @@ export const pageViews: Record<string, Views> = {
     }),
   },
   'insights-go': each(goViews as Record<string, () => LogbookView['insights']>, (make) => book('Insights', onFly(make()), parts('go'))),
+  'insights-fault': { '': () => book('Insights', faultView(), { until: '[data-v="page.part"]', hides: '.wl-page-logbook__part > :not(.wl-page-logbook), .wl-page-logbook > :not(:has(#answers, [data-v="page.part"]))' }, { 'page/fault': {} }) },
   'insights-passport': each(passportViews, (make) => book('Evenings', flown(make()), parts('rhythm'))),
   'insights-approach': down(each(approachViews as Record<string, () => ReturnType<(typeof approachViews)['ten']>>, (make) => {
     const { insights, approaches, page, asked } = make(), given = answerPage(insights, 'stable', page);

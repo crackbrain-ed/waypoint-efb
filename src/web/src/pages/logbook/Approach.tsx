@@ -11,6 +11,7 @@ import { GateDots } from '../../ui/data/GateDots.tsx';
 import type { Asked, StablePage } from '../../state.ts';
 import type { TabProps } from './tab.ts';
 import { GoesWith, Habit } from './GoesWith.tsx';
+import { Safe } from '../Safe.tsx';
 import { Measured } from './Measured.tsx';
 import { useApproaches } from './useApproaches.ts';
 import { useKept, useReading } from './useKept.ts';
@@ -42,7 +43,7 @@ export default function Approach({ view, lost, approaches, page, answered, down,
           {flown && !depth && <Sentence>{noneSay(flown.leftOut)}</Sentence>}
           {flown && depth && (
             <div data-v="app.height"><div data-v="app.speed"><div data-v="app.config">
-              <ApproachLanes {...chart} label={depth.label} approaches={flown.approaches} band={depth.band} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: written.step }} say={written.say} signs={depth.signs} />
+              <Safe part="answer.lanes" on={flown}><ApproachLanes {...chart} label={depth.label} approaches={flown.approaches} band={depth.band} height={{ ...chart.height, ...depth.height }} speed={{ ...chart.speed, ...depth.speed }} config={{ ...depth.config, step: written.step }} say={written.say} signs={depth.signs} /></Safe>
             </div></div></div>
           )}
         </div>

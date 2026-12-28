@@ -2,6 +2,7 @@
 import { words, yearOf } from '../../stage/insights/year.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Bars } from '../../ui/data/Bars.tsx';
+import { Safe } from '../Safe.tsx';
 import { Facts } from './Facts.tsx';
 import { Measured } from './Measured.tsx';
 import type { TabProps } from './tab.ts';
@@ -24,7 +25,7 @@ export default function Year({ view, sub, up, down }: TabProps) {
       </section>
       <section className="wl-page-insights__section" aria-labelledby="year-months">
         <h2 className="wl-page-insights-you__title" id="year-months">{words.byMonth}</h2>
-        <div data-v="year.months"><Bars {...chart} pick={{ value: chart.columns.some((c) => c.id === picked) ? picked! : first, press: 'year.month', onPick: pick, way: (id) => <ShowWays ways={year.shown[id]} /> }} /></div>
+        <div data-v="year.months"><Safe part="year.months"><Bars {...chart} pick={{ value: chart.columns.some((c) => c.id === picked) ? picked! : first, press: 'year.month', onPick: pick, way: (id) => <ShowWays ways={year.shown[id]} /> }} /></Safe></div>
       </section>
       <ul className="wl-page-insights-you__lines wl-page-insights-you__year" id="year-lines" data-v="year.lines">
         <Facts facts={year.rows} onOpen={openFlight} />

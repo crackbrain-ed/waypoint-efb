@@ -14,6 +14,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { sleep, startEdge, tidy } from './edge.mjs';
+import { fallen } from './held.mjs';
 import { decode } from './pictures.mjs';
 
 const SIZES = [[1280, 800], [800, 1280], [390, 844], [360, 640]];
@@ -137,6 +138,7 @@ try {
       // What a change does is the same over every picture: over a white and a black one, and those that are named.
       if (accent === 'theme' && (/^(white|black)$/.test(picture) || only.includes(picture))) for (const what of await page.evaluate('window.behind.changes()')) fail(`${where}: ${what}`);
       for (const what of await page.evaluate('window.behind.turned()')) fail(`${where}: ${what}`);
+      for (const what of await fallen(page)) fail(`${where}: ${what}`);
       if (await page.evaluate('window.behind.moves()')) fail(`${where}: the ground moves`);
       const [most, limit] = await page.evaluate('window.behind.step()');
       step = Math.max(step, most);

@@ -34,13 +34,17 @@ test('risk 1: 16 winds on 4 runways: the runway, the winds from above, the round
 });
 
 test('each landing stands at its true wind, up to both ends of the scale, and one beyond it stands on the widest circle with its wind in words', () => {
-  for (const [most, winds] of [[20, [[0, 0], [-5, 0], [0, 10], [12, -16], [-20, 0]]], [40, [[0, 0], [-10, 0], [0, 20], [-24, 32], [0, -40]]]] as const) {
-    const place = show([...winds.map(([along, across], i) => rose(i, along, across)), rose(9, -39, -52)]), rings = circles(place).sort((a, b) => a.r - b.r), wide = rings.at(-1)!;
+  for (const [most, winds, far] of [[20, [[0, 0], [-5, 0], [0, 10], [12, -16], [-20, 0]], false], [40, [[0, 0], [-10, 0], [0, 20], [-24, 32], [0, -40]], true], [40, [[-3, 4]], true]] as const) {
+    const place = show([...winds.map(([along, across], i) => rose(i, along, across)), ...(far ? [rose(9, -27, -36)] : [])]), rings = circles(place).sort((a, b) => a.r - b.r), wide = rings.at(-1)!;
     assert.deepEqual([rings.map((r) => Math.round((r.r / wide.r) * most * 100) / 100), all(place, 'text').map((t) => parseInt(t.textContent!, 10)).sort((a, b) => a - b)], [[most / 4, most / 2, most], [most / 4, most / 2, most]]);
     for (const [i, { x, y }] of dots(place).entries()) assert.ok(Math.abs((wide.x - x) / wide.r * most - winds[i][1]) < 0.01 && Math.abs((y - wide.y) / wide.r * most - winds[i][0]) < 0.01, `${winds[i]}`);
-    const [tip] = all(place, '[data-beyond] path').map((p) => numbers(p.getAttribute('d')!)), far = Math.hypot(tip[0] - wide.x, tip[1] - wide.y);
-    assert.ok(Math.abs(far - wide.r - 7) < 0.2, 'its sign points out');
-    assert.equal(place.querySelector('div[data-beyond]')!.textContent, 'Beyond the drawing: 10 Dec, XEXB to XEXA, runway 24, 39 kt ahead, 52 kt from the right.');
+    // Each line runs from its landing towards the aircraft.
+    for (const [x, y, dx, dy] of (all(place, '.wl-runway-view__across')[0].getAttribute('d')!.match(/M[^M]+/g) ?? []).map(numbers)) assert.ok(near((Math.atan2(dy, dx) * 180) / Math.PI, (Math.atan2(wide.y - y, wide.x - x) * 180) / Math.PI, 2), `${x} ${y}`);
+    assert.equal(all(place, '[data-beyond]').length, far ? 1 : 0);
+    if (!far) continue;
+    const [tip] = all(place, '[data-beyond] path').map((p) => numbers(p.getAttribute('d')!)), out = Math.hypot(tip[0] - wide.x, tip[1] - wide.y);
+    assert.ok(Math.abs(out - wide.r - 7) < 0.2, 'its sign points out');
+    assert.equal(place.querySelector('div[data-beyond]')!.textContent, 'Beyond the drawing: 10 Dec, XEXB to XEXA, runway 24, 27 kt ahead, 36 kt from the right.');
   }
 });
 

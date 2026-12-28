@@ -111,7 +111,7 @@
   "A chart starts with two flights whose block time can be told.",
   "{} in your logbook {} no block time that can be told.",
   "Block hours per month, off blocks to on blocks, split by aircraft type.",
-  "Firsts, streaks and round numbers, from your own logbook.{}",
+  "Firsts, runs and round numbers, from your own logbook.{}",
   "Until {}",
   "For good",
   "{} are on again.",
@@ -133,6 +133,6 @@
   "All landings",
   "All approaches",
   "{} to go",
-  "Firsts, streaks and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. {}",
+  "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. {}",
   "from {}:00"
 ]

@@ -11,6 +11,7 @@ import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { TrendLine } from '../../ui/data/TrendLine.tsx';
 import { LineOrBox } from '../../ui/form/SelectBox.tsx';
+import { Safe } from '../Safe.tsx';
 import { Listed } from './Listed.tsx';
 import { SetPickers } from './SetPickers.tsx';
 import type { TabProps } from './tab.ts';
@@ -91,8 +92,8 @@ export default function FlightSet({ view, sub, lost, asked, up, from, down, besi
         {answer && leftSay(answer).map((n) => <p className="wl-page-insights__sub" data-v="fs.left" key={n}>{n}</p>)}
       </div>
       {(answer?.count === 0 || !hasPickers(view)) && all}
-      {rows.length > 1 && <Drawn rows={rows} view={view} measure={measure} onMeasure={setMeasure} onOpen={open} />}
-      {rows.length > 0 && <Listed view={view} flights={rows} title={rows.length > 1 ? words.title : words.one} down={down} key={shown!.of} />}
+      {rows.length > 1 && <Safe part="set.drawing" on={rows}><Drawn rows={rows} view={view} measure={measure} onMeasure={setMeasure} onOpen={open} /></Safe>}
+      {rows.length > 0 && <Safe part="set.list" on={rows} key={shown!.of}><Listed view={view} flights={rows} title={rows.length > 1 ? words.title : words.one} down={down} /></Safe>}
     </>
   ));
 }

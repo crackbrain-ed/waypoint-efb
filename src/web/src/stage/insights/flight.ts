@@ -86,8 +86,10 @@ const NO_TOTAL = 'A score starts with your fourth flight on a type.';
 const noneText = ({ state, of, parts }: Score) => (state === 'partsOnly' ? NO_TOTAL : parts.some((p) => p.points === null && p.reason === null) ? LATER : `None of the ${of} parts could be measured.`);
 export function scoreOf({ landing, score }: FlightPage, d: Debrief | null): ScoreTold {
   const lost = (p: Part) => p.max - (p.points ?? p.max);
+  // A recording that judges the part otherwise is of another flight, or was read before this page was worked out: it has no reason for these points.
+  const same = (p: Part) => d?.landing?.parts.some((q) => q.id === p.id && q.points === p.points);
   const parts = landing.parts.map((p) => {
-    const why = p.points === null ? whyOf(p.reason) : d ? partWhy(d, p, true) : '';
+    const why = p.points === null ? whyOf(p.reason) : d && same(p) ? partWhy(d, p, true) : '';
     return { id: p.id, name: PARTS[p.id] ?? p.id, got: p.points, max: p.max, points: p.points === null ? null : pointsText({ points: p.points, max: p.max }), of: `of ${p.max}`, ...(why && { why }) };
   });
   const told = landing.parts.filter((p) => p.points !== null), scored = score.state === 'scored';

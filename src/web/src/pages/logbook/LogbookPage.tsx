@@ -12,6 +12,7 @@ import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { missing } from '../around/NoPage.tsx';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
+import { Safe } from '../Safe.tsx';
 import { isDown, markedFor, partFor, placeIn, type TabEntry, type TabProps } from './tab.ts';
 import { usePart } from './usePart.ts';
 import { useView } from './useView.ts';
@@ -115,7 +116,7 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
           {unread}
           {/* Until the flights are read every part says the same. */}
           {waiting && <div className="wl-page-logbook__group" data-v="log.waiting"><Sentence tone={waiting.rests ? 'plain' : 'working'} icon="logbook" work={!lost}>{waiting.says}</Sentence><p className="wl-page-logbook__quiet">{waiting.left}</p></div>}
-          {view ? Part ? <WayContext.Provider value={openSet}><Part {...props} key={id} /></WayContext.Provider> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div> : !failed && <Waiting lost={lost} />}
+          {view ? Part ? <WayContext.Provider value={openSet}><Safe part={`logbook.${entry.id}`} on={view} key={id}><Part {...props} /></Safe></WayContext.Provider> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div> : !failed && <Waiting lost={lost} />}
         </div>
       </AppShell>
     </div>

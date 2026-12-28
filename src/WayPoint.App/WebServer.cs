@@ -431,6 +431,7 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
         app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id))).WithMetadata(new OpensWindow());
         InsightsRoutes(app, worker);
+        PageFaults.Map(app, parts.Log);
         app.MapPost("/api/sessions/check", async () => Answer(await worker.CheckSessionsAsync()));
         // By the key of a declared site: the address is never the caller's.
         app.MapPost("/api/sessions/{site}/sign-in", async (string site) =>

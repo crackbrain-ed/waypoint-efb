@@ -41,9 +41,9 @@ const edges = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
 const height = (width: number) => 2 * (radiusOf(width) + PAD);
 const table = ({ landings, head }: Data) => ({ head, rows: landings.map((l) => ({ id: l.id, cells: [l.name, l.text, l.more] })) });
 
-/** Where a wind stands. The widest circle is 20 kt, or 40 where one is stronger; beyond that it stands on the circle. Everything in the drawing asks here. */
+/** Where a wind stands. The widest circle is 20 kt, or 40 where one is stronger; beyond 40 it stands on the circle. Everything in the drawing asks here. */
 function placesIn({ landings }: Data, box: Box) {
-  const r = radiusOf(box.width), middle = r + PAD, most = landings.some((l) => { const kt = strength(l.wind); return kt > 20 && kt <= 40; }) ? 40 : 20;
+  const r = radiusOf(box.width), middle = r + PAD, most = landings.some((l) => strength(l.wind) > 20) ? 40 : 20;
   const spot = ({ wind }: RoseLanding) => { const kt = strength(wind), far = (Math.min(kt, most) / most) * r, way = kt ? { x: -wind.across / kt, y: wind.along / kt } : { x: 0, y: 0 }; return { way, far, beyond: kt > most, x: middle + way.x * far, y: middle + way.y * far }; };
   return { r, middle, most, spot };
 }

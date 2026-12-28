@@ -2,6 +2,7 @@ import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, F
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
+import type { PageFault } from './fault.ts';
 import type { ReportFact } from './report.ts';
 import { mayOpen, NOT_NOW, opensWindow } from './onThePc.ts';
 import { PROFILES } from './oldNames.ts';
@@ -138,6 +139,9 @@ export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/a
 export const postStopVPilot = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stop`, { round });
 /** The same, by the role of the program that connects: the pages name no product. */
 export const postStopClient = postStopVPilot;
+
+/** For wayPoint's own log. */
+export const postPageFault = (fault: PageFault) => post<void>('/api/page/fault', fault);
 
 export const getInsights = () => request<Insights>('/api/insights');
 /** Without a type of all of them, without a count the last ten. With a range the band of its approaches comes too. */

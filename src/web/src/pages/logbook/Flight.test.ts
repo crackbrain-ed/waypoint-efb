@@ -58,6 +58,11 @@ test("risk 4: the figure, its line and its mark are of one value, and the place 
   assert.match(text(page, 'fl.runway'), /About 2,100 ft past the threshold, about 10 ft right of the centreline\./);
   assert.match(text(page, 'fl.usual'), /about 2,100 ft/);
   end(); await settle();
+  // A wind that is not known keeps its reason.
+  const calm = flightViews.last();
+  if (typeof calm.page === 'object' && 'place' in calm.page) Object.assign(calm.page.place, { across: null, ahead: null, acrossReason: 'noWind' });
+  assert.match(text(await open(calm), 'fl.runway'), /The wind at touchdown is not known\. Too little wind was recorded\./);
+  end(); await settle();
   // A plan that has no runway says so.
   const last = flightViews.last();
   if (typeof last.page === 'object' && 'place' in last.page) last.page.place.planned = null;
@@ -74,6 +79,14 @@ test('one part of the score is open, the one that lost most, and a press opens a
   await press(page, 'fl.score.part', 'touchdown');
   assert.deepEqual(opened(), []);
   assert.equal(text(page, 'fl.gaps').split('Before 1.0.14 only the last time away was kept.').length, 2);
+  end();
+  // A recording that was worked out otherwise: the points stand, and no reason is made up for them.
+  const other = flightViews.older(), d = other.debrief!;
+  d.gates = d.gates.map((gate) => ({ ...gate, stable: null }));
+  d.landing = { ...d.landing!, parts: d.landing!.parts.map((p) => ({ ...p, points: null })) };
+  const odd = await open(other);
+  assert.match(text(odd, 'fl.score'), /Stable18 of 35/);
+  assert.doesNotMatch(text(odd, 'fl.score'), /full marks/);
 });
 
 test('a flight that can not be read says so and is read again by its press', async () => {

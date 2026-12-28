@@ -206,6 +206,16 @@ test('the wind of the picked landing blows over the whole runway and nowhere bes
   assert.deepEqual([streaks().length, said()], [0, 'The wind at touchdown is not known.']);
 });
 
+test('risk 3: without a choice the wind of the newest landing blows, with 45 streaks at most however wide the runway is', () => {
+  const before = Object.getOwnPropertyDescriptor(window.Element.prototype, 'clientWidth')!;
+  try {
+    Object.defineProperty(window.Element.prototype, 'clientWidth', { configurable: true, get: () => 2400 });
+    const { place } = show([inWind(landing(0, 1500, 0, 1.2), 0, 30), inWind(landing(1, 2100, 10, 1.2), -8, -9)]), count = all(place, '.wl-wind-stream__streak').length;
+    assert.ok(count > 20 && count <= 45, `${count} streaks`);
+    assert.equal(signs(place)[0], 'the wind at touchdown: 8 kt ahead, 9 kt from the right');
+  } finally { Object.defineProperty(window.Element.prototype, 'clientWidth', before); }
+});
+
 test('one landing alone, or one beside those without a place, is not picked and keeps its line', () => {
   const { place, ring } = picking([landing(0, null, null, 1.2), landing(1, 1500, 0, 1.2)], 'f1');
   assert.ok(ring().x > 0);

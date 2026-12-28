@@ -10,6 +10,7 @@ import type { Answer as Told, AnswerAsk, AnswerPageOf, AnswerPages, Asked } from
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { missing } from '../around/NoPage.tsx';
+import { Safe } from '../Safe.tsx';
 import { answerParts, type AnyAnswer } from './answerPart.ts';
 import { AnswerSplit, Choices, Failed, type Now } from './AnswerChoices.tsx';
 import { Measured } from './Measured.tsx';
@@ -24,7 +25,7 @@ interface Read { ask: AnswerAsk; got: AnswerPageOf<Question> | null }
 
 function Content({ entry, page, answered, choice, props }: { entry: AnyAnswer; page: AnswerPages[Question]; answered: boolean; choice: Asked | null; props: TabProps }) {
   const { Part, why } = usePart(entry), without = why && missing(why);
-  return Part ? <Part {...props} page={page} answered={answered} choice={choice} /> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div>;
+  return Part ? <Safe part={`answer.${entry.id}`} on={page}><Part {...props} page={page} answered={answered} choice={choice} /></Safe> : without && <div className="wl-page-logbook__group">{without.sentence}<div>{without.press}</div></div>;
 }
 
 export default function Answer(props: TabProps) {
@@ -84,7 +85,7 @@ export default function Answer(props: TabProps) {
       )}
       {!got && !failed && <Sentence tone="working" icon="logbook" work={!lost}>{readingWords('logbook')}</Sentence>}
       {got && entry && (got.page || entry.always) && <Content entry={entry} page={got.page as AnswerPages[Question]} answered={got.answer.state === 'answered'} choice={asked} props={{ ...props, view: own }} key={got.answer.type} />}
-      {got && asked && <AnswerSplit id={id} view={own} sub={sub} asked={asked} now={now} failed={sameFlights && now !== 'told' ? failed : null} lost={lost} again={again} onPick={pick} />}
+      {got && asked && <Safe part="answer.groups" on={asked}><AnswerSplit id={id} view={own} sub={sub} asked={asked} now={now} failed={sameFlights && now !== 'told' ? failed : null} lost={lost} again={again} onPick={pick} /></Safe>}
       <div data-v="ins.answer.how"><Measured {...how} link={words.how} /></div>
     </>
   );
