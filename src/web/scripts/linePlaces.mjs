@@ -34,10 +34,15 @@ const own = { lock: { '': locked({}), waits: locked({ waitSeconds: 40, messagesW
 const pressPlace = (name) => `(() => { const b = [...document.querySelectorAll('.wl-nav-rail__place')].find((e) => e.textContent.trim() === ${JSON.stringify(name)}); b?.click(); return !!b; })()`;
 const SECTIONS = { Fly: '.wl-line', Flows: '.wl-step-list__step', Logbook: '[role="tabpanel"] > :not(:empty)', Settings: '[data-press^="plg."]' };
 
+/** The four places once more as the program feeds them when its flight has landed. */
+export const LANDED = /^landed\//;
+/** Why a place is not in the tablet, for a run that leaves it out. */
+export const notInTablet = (name) => PC_ONLY[name]?.[1];
+
 /** The places by their names, "scene/view": all of them, or those whose name is one of `only` or begins with it and "/". */
 export function namesOf(only, tablet = false) {
   const all = [...Object.entries(pageViews).filter(([scene]) => !TWICE.includes(scene)), ...Object.entries(own)].flatMap(([scene, views]) => Object.entries(views).map(([view, make]) => [view ? `${scene}/${view}` : scene, make]));
-  const live = Object.keys(SECTIONS).map((name) => [`live/${name.toLowerCase()}`, name]);
+  const live = ['live', 'landed'].flatMap((when) => Object.keys(SECTIONS).map((name) => [`${when}/${name.toLowerCase()}`, name]));
   const found = [...all, ...live].filter(([name]) => (!only || only.some((o) => name === o || name.startsWith(`${o}/`))) && !(tablet && name in PC_ONLY));
   const strange = only?.filter((o) => ![...all, ...live].some(([name]) => name === o || name.startsWith(`${o}/`))) ?? [];
   if (strange.length) throw new Error(`no place ${strange.join(', ')}`);
@@ -77,18 +82,22 @@ export async function linePlaces(page, program, { only, tablet = false, leaves =
     await hasRead(page, now);
     await look();
   };
-  const reachLive = (name) => async () => {
+  const reachLive = (name, landed) => async () => {
     Object.assign(now, { through: true, held: null, asking: new Map() });
     await page.go(page.url.includes('/tablet/') ? `${program.url}tablet/` : program.url);
     await page.until(`!!document.querySelector('.wl-nav-rail__place:enabled')`, 'the places');
+    if (landed) {
+      await page.until(pressPlace('Fly'), 'Fly');
+      await page.until(`document.querySelector('main h1')?.textContent === 'Debrief'`, 'the debrief', 90000);
+    }
     await page.until(pressPlace(name), name);
     await page.until(`!!document.querySelector(${JSON.stringify(SECTIONS[name])})`, name);
     await sleep(500);
     await look();
   };
-  const reachOf = (how) => (typeof how === 'string' ? reachLive(how) : reachHeld(how)), places = namesOf(only, tablet).map(([name, how]) => [name, reachOf(how)]);
+  const reachOf = ([name, how]) => (typeof how === 'string' ? reachLive(how, LANDED.test(name)) : reachHeld(how)), places = namesOf(only, tablet).map((place) => [place[0], reachOf(place)]);
   /** One place by its name, whether it is among the asked ones or not. */
-  const one = (name) => reachOf(namesOf([name]).find(([n]) => n === name)[1]);
+  const one = (name) => reachOf(namesOf([name]).find(([n]) => n === name));
   /** Again after the window has another size: a list that a size has closed is opened, and the page scrolled to where the place is. */
   const again = async () => {
     if (!now.held) return;

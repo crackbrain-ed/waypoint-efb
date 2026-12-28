@@ -70,12 +70,15 @@ export async function startEdge({ cookies = true, args = [], started } = {}) {
 export function tidy(...first) {
   const list = join(mkdtempSync(join(tmpdir(), 'wp-tidy-')), 'started');
   writeFileSync(list, '');
-  const waits = `const { existsSync, readFileSync, rmSync } = require('node:fs'), { dirname } = require('node:path'), [run, list] = process.argv.slice(1);
+  const waits = `const { spawnSync } = require('node:child_process'), { existsSync, readFileSync, rmSync } = require('node:fs'), { basename, dirname } = require('node:path'), [run, list] = process.argv.slice(1);
     const lives = setInterval(() => {
       try { process.kill(Number(run), 0); return; } catch { clearInterval(lives); }
       // A folder that is gone: that program has ended as it should.
       const left = readFileSync(list, 'utf8').split('\\n').filter(Boolean).map((line) => JSON.parse(line)).filter((one) => existsSync(one.profile));
-      for (const { pid } of left) try { process.kill(pid); } catch {}
+      // Windows gives the number of one that has ended to another program: only one that was started with its folder is ended.
+      const asks = "Get-CimInstance Win32_Process -Filter '" + left.map((one) => 'ProcessId=' + one.pid).join(' or ') + "' | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }";
+      const runs = left.length ? (spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', asks], { encoding: 'utf8', windowsHide: true }).stdout || '').split('\\n') : [];
+      for (const { pid, profile } of left) if (runs.some((line) => line.startsWith(pid + ' ') && line.includes(basename(profile)))) try { process.kill(pid); } catch {}
       for (const folder of [dirname(list), ...left.map((one) => one.profile)]) {
         let more = 20;
         const again = () => { try { rmSync(folder, { recursive: true, force: true }); } catch { if (more--) setTimeout(again, 500); } };

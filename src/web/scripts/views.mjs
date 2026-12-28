@@ -23,6 +23,8 @@ async function freePort() {
 
 /** The example flight in its cruise, where nothing changes for 40 minutes: a page that is read early shows what one read late shows. */
 export const STANDING = { from: 1240, speed: 0.1 };
+/** Shortly before its landing: the debrief is there within half a minute, and stays. */
+export const LANDING = { from: 2400, speed: 20 };
 
 const DRAWN = ['skylines.js', 'app-icons', 'wallpapers', 'line'].map((f) => `design-system/${f}`);
 /** The newest of the files a build is made of. The scripts of this folder, the tests and the kept pictures are none of them. */

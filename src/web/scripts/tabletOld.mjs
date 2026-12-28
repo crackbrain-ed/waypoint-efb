@@ -12,7 +12,7 @@
 import { sleep } from './edge.mjs';
 import { pageViews } from '../src/testing/pageViews.ts';
 import { inLanes, tally } from './lanes.mjs';
-import { APART, linePlaces, namesOf, onlyOf } from './linePlaces.mjs';
+import { APART, LANDED, linePlaces, namesOf, notInTablet, onlyOf } from './linePlaces.mjs';
 import { answerOf, cases, inPage, makeOld } from '../tablet/old.mjs';
 
 const args = process.argv.slice(2);
@@ -143,6 +143,7 @@ async function lane(own) {
   };
 }
 
-await inLanes({ names: namesOf(only, true).map(([name]) => name), asked: opt('lanes'), exe: opt('exe'), lane, apart, say });
-console.log(result.failed ? `${result.failed} failed` : 'the tablet\'s version works in the stand-in');
+const out = (name) => notInTablet(name) ?? (LANDED.test(name) ? 'the recorded debrief is held beside the PC\'s' : undefined);
+const early = await inLanes({ names: namesOf(only, true).map(([name]) => name).filter((name) => !out(name)), only, out, asked: opt('lanes'), exe: opt('exe'), lane, apart, say });
+console.log((result.failed ? `${result.failed} failed` : 'the tablet\'s version works in the stand-in') + early);
 process.exit(result.failed ? 1 : 0);

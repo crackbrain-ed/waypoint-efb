@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { behaviour, kinds, noFlexGap } from '../tablet/kinds.mjs';
 import { sleep } from './edge.mjs';
 import { inLanes, tally } from './lanes.mjs';
-import { APART, linePlaces, namesOf, onlyOf } from './linePlaces.mjs';
+import { APART, LANDED, linePlaces, namesOf, notInTablet, onlyOf } from './linePlaces.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -41,7 +41,7 @@ const boxes = `(() => {
   });
 })()`;
 
-// Five passes on the page as it stands, the middle one; and the longest there was, which also paid for the drawing of a new page.
+// Five passes on the page as it stands, the shortest one: a busy PC makes a pass long, a slow helper every one. And the longest there was, which also paid for the drawing of a new page.
 const timed = `(async () => {
   const longest = tabletHelper.longest, h1 = document.querySelector('main h1') || document.querySelector('main') || document.body, times = [];
   for (let i = 0; i < 6; i++) {
@@ -49,7 +49,7 @@ const timed = `(async () => {
     await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
     if (i) times.push(tabletHelper.last);
   }
-  return { pass: times.sort((a, b) => a - b)[2], longest, nodes: document.getElementsByTagName('*').length };
+  return { pass: Math.min(...times), longest, nodes: document.getElementsByTagName('*').length };
 })()`;
 
 const result = tally(), { say } = result;
@@ -149,11 +149,12 @@ async function apart(own) {
   }
 }
 
-await inLanes({ names: namesOf(only, true).map(([name]) => name), asked: opt('lanes'), exe: opt('exe'), lane, apart, say });
+const out = (name) => notInTablet(name) ?? (LANDED.test(name) ? 'the recorded debrief is held beside the PC\'s' : undefined);
+const early = await inLanes({ names: namesOf(only, true).map(([name]) => name).filter((name) => !out(name)), only, out, asked: opt('lanes'), exe: opt('exe'), lane, apart, say });
 const largest = worst.filter(([by]) => by > 0.5).sort((a, b) => b[0] - a[0]);
 console.log(`${worst.length} named boxes; the largest differences:`);
 for (const [by, what, label] of largest.slice(0, 8)) console.log(`  ${by.toFixed(2)} px ${what} in ${label}`);
 console.log(`the longest pass, with the drawing of a new page in it: ${first.longest.toFixed(1)} ms, ${first.nodes} elements, ${first.label}`);
 say(slowest.pass <= 20, `one pass of the helper on the slowest screen: ${slowest.pass.toFixed(1)} ms, ${slowest.nodes} elements, ${slowest.label}`);
-console.log(result.failed ? `${result.failed} failed` : 'the tablet\'s version looks like the PC\'s');
+console.log((result.failed ? `${result.failed} failed` : 'the tablet\'s version looks like the PC\'s') + early);
 process.exit(result.failed ? 1 : 0);

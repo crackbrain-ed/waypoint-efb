@@ -103,6 +103,6 @@ async function closingPart({ page, program }) {
   }
 }
 
-await inLanes({ names: namesOf(only).map(([name]) => name), asked: opt('lanes'), exe: opt('exe'), url: given, lane, apart: closingPart, say: result.say });
-console.log(result.failed ? `${result.failed} failed` : 'all screens fit');
+const early = await inLanes({ names: namesOf(only).map(([name]) => name), only, asked: opt('lanes'), exe: opt('exe'), url: given, lane, apart: closingPart, say: result.say });
+console.log((result.failed ? `${result.failed} failed` : 'all screens fit') + early);
 process.exit(result.failed ? 1 : 0);

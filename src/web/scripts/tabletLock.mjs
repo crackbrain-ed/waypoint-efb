@@ -13,7 +13,7 @@ import { createServer } from 'node:http';
 import { sleep } from './edge.mjs';
 import { FRAMED, framed } from './frame.mjs';
 import { inLanes, tally } from './lanes.mjs';
-import { linePlaces, namesOf, onlyOf } from './linePlaces.mjs';
+import { linePlaces, namesOf, notInTablet, onlyOf } from './linePlaces.mjs';
 import { presses } from '../src/wire/presses/index.ts';
 import { change } from '../src/testing/flowsViews.ts';
 import { pageViews } from '../src/testing/pageViews.ts';
@@ -261,11 +261,11 @@ async function lockPart(one) {
   } catch (e) { say(false, 'what is kept behind', [e.message]); } finally { await last.stop(); }
 }
 
-await inLanes({ names: [...tabletNames, ...pcNames.keys()], asked: opt('lanes'), exe: opt('exe'), lane, apart: lockPart, say });
-if (heard.told) say(!heard.holding.size, `no answer the tablet's page read holds the Flightradar24 key: ${heard.told} answers, ${heard.unread} that Edge no longer had`, [...heard.holding]);
+const early = await inLanes({ names: [...tabletNames, ...pcNames.keys()], only: nowhere ? [] : only, out: notInTablet, asked: opt('lanes'), exe: opt('exe'), lane, apart: lockPart, say });
+if (tabletNames.length) say(heard.told > 0 && !heard.holding.size, `no answer the tablet's page read holds the Flightradar24 key: ${heard.told} answers, ${heard.unread} that Edge no longer had`, [...heard.holding]);
 const missing = PC.map(([n]) => n).filter((n) => !heard.onPc.has(n));
 if (!only) say(!missing.length, `the same look finds all ${PC.length} in the PC's version`, missing.map((n) => `not found: ${n}`));
 else console.log(`the PC's version has there: ${[...heard.onPc].join(', ') || 'none'}`);
 console.log(`of the other ${REST.length} presses of the PC, not drawn in any place looked at: ${REST.filter((id) => !heard.onPc.has(id)).join(', ') || 'none'}`);
-console.log(`${result.passed} passed, ${result.failed} failed`);
+console.log(`${result.passed} passed, ${result.failed} failed${early}`);
 process.exit(result.failed ? 1 : 0);

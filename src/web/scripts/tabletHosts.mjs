@@ -14,7 +14,7 @@
 import { createServer } from 'node:http';
 import { sleep } from './edge.mjs';
 import { inLanes, tally } from './lanes.mjs';
-import { linePlaces, namesOf, onlyOf } from './linePlaces.mjs';
+import { linePlaces, namesOf, notInTablet, onlyOf } from './linePlaces.mjs';
 import { scriptText } from './scriptText.mjs';
 import { presses } from '../src/wire/presses/index.ts';
 import { pageViews } from '../src/testing/pageViews.ts';
@@ -193,7 +193,7 @@ async function apart(own) {
   } finally { other.close(); }
 }
 
-await inLanes({ names: namesOf(only, true).map(([name]) => name), asked: opt('lanes'), exe: opt('exe'), lane, apart, say });
+const early = await inLanes({ names: namesOf(only, true).map(([name]) => name), only, out: notInTablet, asked: opt('lanes'), exe: opt('exe'), lane, apart, say });
 say(sum.sockets > 0, `${sum.asked} requests in all, ${sum.sockets} live connections, ${sum.drawnHere} pictures the page drew itself, ${sum.pressed} links pressed, ${sum.agreed} opened on the PC`);
-console.log(result.failed ? `${result.failed} failed` : 'the tablet\'s version asks wayPoint only');
+console.log((result.failed ? `${result.failed} failed` : 'the tablet\'s version asks wayPoint only') + early);
 process.exit(result.failed ? 1 : 0);
