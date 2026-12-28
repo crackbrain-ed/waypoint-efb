@@ -10612,15 +10612,14 @@
    {
     "kind": "filled",
     "icon": "check",
-    "label": "I've booked it",
-    "press": "dis.read",
+    "label": "Use this plan",
+    "press": "dis.usePlan",
     "disabled": false
    },
    {
     "kind": "quiet",
-    "icon": "check",
-    "label": "Use this plan",
-    "press": "dis.usePlan",
+    "label": "I've booked it",
+    "press": "dis.read",
     "disabled": false
    },
    {

@@ -73,19 +73,21 @@ const saidBooked = (ask: PlanAsk): boolean =>
 /** The core's own word for the one button that makes wayPoint book. */
 const BOOK = 'Book it for me';
 const makePlan = (c: AskCase): AskPresses => {
-  const { s, ask } = c, airline = isAirline(scenario(s)), second = airline && !!(ask.open || ask.canRetry), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
+  const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
+  // Where the sentence asks for the plan that is there, it is the main button; else it stands with the other ways.
+  const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bpress Use this plan\b/i.test(ask.line);
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
     // Beside another button it has no icon: on a phone the names of both need the room.
-    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", second ? null : 'check');
+    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", told || (airline && (ask.open || ask.canRetry)) ? null : 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
-  const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = ask.open ? open : retry ?? read;
-  const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
+  const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
+  const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
-    filled, beside: use ?? none ?? (airline && !again && read !== filled ? read : null), copies: airline ? bookingCopies(s, ask) : [],
+    filled, beside: told ? read : none ?? (airline && !again && read !== filled ? read : null), copies: airline ? bookingCopies(s, ask) : [],
     ways: [
-      use, none, ...[open, retry, again ? readPress(c) : read].filter((p) => p !== filled),
+      none, ...[use, open, retry, again ? readPress(c) : read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
     ],
   };

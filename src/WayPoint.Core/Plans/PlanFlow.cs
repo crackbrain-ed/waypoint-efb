@@ -868,6 +868,10 @@ public sealed partial class PlanFlow
     /// <summary>What follows once the pilot has booked.</summary>
     private string BackWords => PlannerOff ? $"Come back and press I've booked it to go on. {NoPlanRead}" : "Come back and press I've booked it: wayPoint then reads the plan.";
 
+    // The planner's page of a stopped Dispatch may stay open: a plan made there after the stop has none that came after it.
+    private DateTimeOffset? StoppedAfter(PlanSummary plan) =>
+        _cancelled.Where(c => c.At >= plan.MadeAt && TonightsPlan.OfCancelled(plan, _airline, [c])).Max(c => (DateTimeOffset?)c.At);
+
     /// <summary>What the last press found instead of the new plan, and that the press may be made again.</summary>
     private (string Title, string Line) NotThereWords()
     {
@@ -882,7 +886,7 @@ public sealed partial class PlanFlow
                 Verdict.NoAirlineTag => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan was not made by {_site.Name}. {again}"),
                 Verdict.Unsure => ("wayPoint can't tell which plan is yours", $"wayPoint doesn't know how this airline marks its plans, so it can't tell whether {_planner.Planner}'s latest plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, is your booking's. "
                     + (Offered is null ? "It does not fit this flight. " + again : "If it is, press Use this plan.")),
-                Verdict.Cancelled when Offered is not null => Older($"stopped Dispatch at {_cancelled.Where(c => TonightsPlan.OfCancelled(_latest, _airline, [c])).Max(c => c.At).UtcDateTime:HH:mm}Z"),
+                Verdict.Cancelled when Offered is not null => Older(StoppedAfter(_latest) is { } at ? $"stopped Dispatch at {at.UtcDateTime:HH:mm}Z" : "pressed Dispatch"),
                 Verdict.Cancelled => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan belongs to a flight you cancelled. {again}"),
                 _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more",
                     $"Open {_planner.Planner} and generate a new one, then press I've generated it."),

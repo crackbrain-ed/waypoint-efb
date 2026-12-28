@@ -97,7 +97,7 @@ test('"I\'ve booked it" and "Use this plan" stand in the open, send one request 
   for (const [name, press, url, body] of [['bookYours', 'dis.read', 'plan/read', undefined], ['planOffered', 'dis.usePlan', 'plan/use', { requestId: 'example-2' }]] as const) for (const phone of [false, true]) {
     media.phone = phone;
     const s = dispatchViews[name]()[0], { page, sent, end } = await openLine(s), row = document.querySelector('.wl-app-shell__side')!, b = row.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!;
-    assert.deepEqual([...row.querySelectorAll('button:not(.wl-button--link)')].map((x) => (x as HTMLElement).dataset.press).filter((id) => id !== 'dis.values' && id !== 'dis.ways'), [name === 'bookYours' ? 'dis.open' : 'dis.read', press], name);
+    assert.deepEqual([...row.querySelectorAll('button:not(.wl-button--link)')].map((x) => (x as HTMLElement).dataset.press).filter((id) => id !== 'dis.values' && id !== 'dis.ways'), name === 'bookYours' ? ['dis.open', press] : [press, 'dis.read'], name);
     page.click(b);
     page.click(b);
     await tick();
