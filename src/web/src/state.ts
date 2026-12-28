@@ -284,7 +284,7 @@ export interface PlanRead {
   at: string | null;
   /** What is known about the plan the aircraft gets. Left out while there is nothing to say. */
   status?: { state: 'current' | 'otherFlight' | 'any2GsxOther' | 'cantTell'; line: string };
-  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cantTell' | 'cancelled' } | null;
+  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cantTell' | 'cancelled' | 'another' } | null;
 }
 
 export type SessionState = 'checking' | 'signedIn' | 'signedOut' | 'cantTell';

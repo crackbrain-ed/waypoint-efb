@@ -139,7 +139,8 @@ internal sealed class Evening(Truth truth, IReadOnlyList<Entry> ledger, IReadOnl
     {
         if (FlightOf(e) is not { } flight) return Before(e).LastOrDefault(Begins);
         var act = ledger.FirstOrDefault(a => a.Flight == flight && !Begins(a));
-        var told = moments.FirstOrDefault(m => m.State?.Flight?.Id == flight);
+        // One that was only seen in the sim began with the Dispatch that took it.
+        var told = moments.FirstOrDefault(m => m.State?.Flight is { Start: not null } its && its.Id == flight);
         var first = act is not null && !(told?.At < act.At) ? Before(act).LastOrDefault(Begins) : ledger.LastOrDefault(w => w.At <= told?.At && Begins(w));
         return Before(e).LastOrDefault(w => Says(w, Words.FlyAgain) && w.Flight == flight) ?? first;
     }

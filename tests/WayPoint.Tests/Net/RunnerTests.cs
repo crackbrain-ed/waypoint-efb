@@ -85,7 +85,7 @@ public sealed class RunnerTests
     {
         var run = await EveningRun.Play(Script.Read("""
             run     two-of-them
-            start   scenario=airlineOnline airline=out
+            start   scenario=ownRoute planner=out
             flight  none
             pilot   script
             limit   100
@@ -109,6 +109,70 @@ public sealed class RunnerTests
         Assert.Empty(run.Wrong);
         Assert.Contains(run.Breaks, b => b is { Rule: "9c", At: "pegasus Delete" });
         Assert.True(run.Red);
+    }
+
+    /// <summary>A press is made, the pilot stops the Dispatch 2 s later and dispatches the same flight again: the airline has one booking and the network one filing.</summary>
+    [Theory]
+    [InlineData("book", false)]
+    [InlineData("book", true)]
+    [InlineData("file", false)]
+    [InlineData("file", true)]
+    public async Task A_press_outlives_the_Stop_of_its_flight(string pressed, bool restarted)
+    {
+        var at = pressed == "book" ? 32 : 62;
+        var run = await EveningRun.Play(Script.Read($"""
+            run     pressed-stopped-again
+            start   scenario=airlineOnline
+            flight  none
+            pilot   willing
+            limit   400
+            at 5    pilot press Dispatch from=XEXA to=XEXB
+            at {at}   pilot press "Stop Dispatch"
+            {(restarted ? $"at {at}   core restart" : "")}
+            at {at + 1}   pilot press Dispatch from=XEXA to=XEXB
+            when    found={(pressed == "book" ? "planUnread" : "planProven")}
+            at +1   pilot press "Fly this booking"
+            {(pressed == "book" ? "at 80   pilot press \"I've made it\"" : "")}
+            at {(pressed == "book" ? 105 : 88)}  pilot press "Stop Dispatch"
+            at +8   world msfs=closed
+            end     skipped by 380
+            """, "pressed-stopped-again"));
+        var acts = run.World.Ledger.All.ToList();
+        Entry Press(string what) => Assert.Single(acts, e => e.Act == Act.Press && e.What == what);
+        Assert.True(run.Wrong.Count == 0, RunReport.Of(run));
+        Assert.Equal(2, (acts.First(e => Evening.Says(e, "Stop Dispatch")).At - Press(pressed).At).TotalSeconds);
+        Assert.Equal((1, 1), (run.World.Truth.Bookings.Count, run.World.Truth.Filings.Count));
+        Press("book");
+        Press("file");
+        Assert.DoesNotContain(run.Breaks, b => b.Rule[0] == '1' && !char.IsDigit(b.Rule[1]));
+    }
+
+    /// <summary>The airline does not show the booking of the press yet: the same Dispatch finds none, and wayPoint asks instead of booking a second one.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_booking_that_does_not_show_yet_after_a_Stop_is_not_made_twice(bool restarted)
+    {
+        var run = await EveningRun.Play(Script.Read($"""
+            run     pressed-not-shown
+            start   scenario=airlineOnline
+            flight  none
+            pilot   script
+            limit   400
+            at 5    pilot press Dispatch from=XEXA to=XEXB
+            at 32   pilot press "Stop Dispatch"
+            {(restarted ? "at 32   core restart" : "")}
+            at 33   pilot press Dispatch from=XEXA to=XEXB
+            at 200  pilot press "Stop Dispatch"
+            end     skipped by 380
+            """, "pressed-not-shown"), (run, _) =>
+            {
+                run.World.Airline.ShowsAfter = TimeSpan.FromMinutes(5);
+                return Task.CompletedTask;
+            });
+        Assert.True(run.Wrong.Count == 0, RunReport.Of(run));
+        Assert.Single(run.World.Truth.Bookings);
+        Assert.Contains(run.Moments, m => m.Step is > 33 and < 200 && m.State?.Flight?.Asks.Any(a => a is { Id: "makePlan", Window: "stopped", MayBeBooked: true }) == true);
     }
 
     private const string Short = """

@@ -135,6 +135,28 @@ public sealed class FoundTests : IDisposable
         AssertNothingBooks(13);
     }
 
+    /// <summary>A flight was stopped after the press that books, and no answer came. Shown now, the booking is the one of that press; not shown, it is only looked for.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_press_of_a_stopped_flight_is_looked_for_and_not_made_again(bool shows)
+    {
+        Assert.True(new BookingPressFile(_folder.Path, _log.Add).Add(new("vamsys", "airline.example", "XEXA", "XEXB", At(-5))));
+        Reopen();
+        List(shows ? Route : null);
+        var next = Dispatch(Plan("vamsys-" + Number));
+        if (shows)
+        {
+            Assert.Null(next);
+            Fly(Plan("vamsys-" + Number), 3);
+            AssertNothingBooks(4);
+            return;
+        }
+        Assert.Equal(CommandResult.Ok, _session.Start(Assert.IsType<LookNext.Start>(next).Asked, At(3)));
+        Assert.Equal((At(-5), true), (_session.OpenPress, Job()!.LookOnly));
+        Assert.False(MayPress(4));
+    }
+
     [Fact]
     public void Without_a_booking_the_Dispatch_goes_on_by_itself()
     {

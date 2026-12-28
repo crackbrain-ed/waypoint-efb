@@ -31,9 +31,12 @@ internal sealed class AirlineStand(World world)
 
     private Truth Truth => world.Truth;
     public IReadOnlyList<Booking> Open => [.. Truth.Bookings.Where(b => !b.Gone)];
+    /// <summary>How long its pages do not show a booking that was made.</summary>
+    public TimeSpan ShowsAfter { get; set; }
+    private IReadOnlyList<Booking> Shown => [.. Open.Where(b => !(world.Now - b.At < ShowsAfter))];
     /// <summary>The address of the bookings leads to the one that is open, by its number.</summary>
-    public Uri Leads(Uri to) => to.AbsolutePath == Held && Open is [var one] ? new(to, $"{Held}/{one.Number}") : to;
-    public AirlineForm Page() => new(Open, Truth.PilotAt);
+    public Uri Leads(Uri to) => to.AbsolutePath == Held && Shown is [var one] ? new(to, $"{Held}/{one.Number}") : to;
+    public AirlineForm Page() => new(Shown, Truth.PilotAt);
     private string Today => world.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     public void Set(string part, string id)
