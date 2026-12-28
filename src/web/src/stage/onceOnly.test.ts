@@ -183,6 +183,7 @@ test('a plan that differs is joined with the ask that opens it too, and with non
   assert.match(said[1].said, /You pressed I've booked it\. Press Look at vAMSYS: /);
   assert.ok(said[1].presses.includes('Look at vAMSYS') && !said.flatMap((q) => q.presses).includes('Open vAMSYS'));
   assert.equal(seen('planDiffers', (ask) => Object.assign(ask, { stalled: true, title: "The new plan isn't there yet" })).length, 2, 'a plan that is not there says so');
+  assert.deepEqual(seen('bookDiffers', (ask) => Object.assign(ask, { open: 'Open vAMSYS', line: 'Press Open vAMSYS.' })), [], 'joined, and the read stands once');
   // Beside the press that books, what both have stands with the ask only, and the way to the site stays with the difference.
   const [differs, books] = seen('bookDiffers');
   assert.ok(differs.presses.includes("Use the plan's airport") && differs.presses.includes('Open vAMSYS') && !differs.presses.includes('Read plan again'), differs.presses.join(', '));

@@ -241,7 +241,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         var ticket = Generated(id);
         Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Ask().Title, Ask().Line));
         _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(5));
-        Assert.Equal(("The new plan isn't there yet", "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made."), (Ask().Title, Ask().Line));
+        Assert.Equal(("SimBrief has an older plan", "This plan, XEXA to XEXB, was made 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan."), (Ask().Title, Ask().Line));
         // No answer at all, on the next press.
         _session.PlanArrived(Generated(id), new PlanAnswer.NotFound(), At(9));
         Assert.Equal("wayPoint couldn't read the plan", Ask().Title);
@@ -268,7 +268,7 @@ public sealed class PlanMakingSessionTests : IDisposable
             flow.Checking();
             Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Made().Title, Made().Line));
             flow.Read(answer, At(5));
-            Assert.EndsWith($"Press I've generated it again once it is made. {press}", Made().Line);
+            Assert.EndsWith($"{(answer is PlanAnswer.Got ? "press Use this plan." : "Press I've generated it again once it is made.")} {press}", Made().Line);
             Assert.DoesNotContain("Press Generate", Made().Line);
             Assert.Null(Made().Open);
         }

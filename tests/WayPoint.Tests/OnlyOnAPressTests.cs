@@ -229,7 +229,7 @@ public sealed class OnlyOnAPressTests
         Assert.False(start.TryGetProperty("to", out var to) && to.ValueKind == JsonValueKind.String && to.GetString() != "");
         await e.Pressed();
         var ask = await e.Ask();
-        Assert.Equal(("The new plan isn't there yet", true), (ask.GetProperty("title").GetString(), ask.GetProperty("stalled").GetBoolean()));
+        Assert.Equal(("SimBrief has an older plan", true), (ask.GetProperty("title").GetString(), ask.GetProperty("stalled").GetBoolean()));
         Assert.Equal("XEXA", ask.GetProperty("offers").GetProperty("from").GetString());
         Assert.Equal(JsonValueKind.Null, (await e.Flight()).GetProperty("plan").ValueKind);
         Assert.Empty(e.Starter.Asked);
@@ -256,10 +256,12 @@ public sealed class OnlyOnAPressTests
         await e.Pressed();
         if ((await e.Flight()).Ask("makePlan") == "seen") return;
         var offered = (await e.Ask()).GetProperty("offers").GetProperty("requestId").GetString();
-        var before = e.Requests;
+        var before = (e.Requests, AtTheAirline());
         var flight = (await e.Host.Ok($"/api/flights/{e.Id}/plan/use", new { requestId = offered })).GetProperty("flight");
         Assert.True(flight.Ask("makePlan") == "seen", flight.ToString());
-        Assert.Equal(before, e.Requests);
+        Assert.Equal(before, (e.Requests, AtTheAirline()));
+
+        int AtTheAirline() => e.Host.Opener.Opened.Count + e.AirlinePages.Sum(w => 1 + w.Fronts + w.Agains + w.Goes + w.Commands.Count(c => c.EndsWith('!')));
     }
 
     [Theory]

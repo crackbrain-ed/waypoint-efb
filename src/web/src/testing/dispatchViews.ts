@@ -46,6 +46,10 @@ export const dispatchViews = {
   planNotThereOwn: () => [rests('plan-window-working', 'inBrowser', NOT_THERE, { title: "The new plan isn't there yet", stalled: true, window: undefined }), false],
   // The same of a booking the pilot made in the browser: nothing tells how to book.
   bookedNotThere: () => [rests('vamsys-window-working', 'noRuntime', "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment.", { title: "The new plan isn't there yet", stalled: true, mayBeBooked: true }), false],
+  // The pilot books there, or has booked already. And a plan that is there from before a stopped Dispatch.
+  bookYours: () => [rests('vamsys-window-working', 'yours', "Press Book it in vAMSYS. Pick your flight, set network VATSIM and SimBrief on, then press Create Booking there. wayPoint reads the plan after that. Booked already? Then press I've booked it.", { title: 'Book your flight in vAMSYS', open: 'Book it in vAMSYS' }), false],
+  planOffered: () => [rests('vamsys-window-working', 'yours', "This plan, XEXA to XEXB, was made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.", {
+    title: 'SimBrief has an older plan', stalled: true, mayBeBooked: true, offers: { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' } }), false],
   // After "I've booked it" wayPoint only looks: before that look, as after a restart, and once it found no booking.
   bookedSaid: () => [rests('vamsys-window-working', 'closed', "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Look at vAMSYS' }), false],
   bookedNone: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.', { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Book it for me' }), false],

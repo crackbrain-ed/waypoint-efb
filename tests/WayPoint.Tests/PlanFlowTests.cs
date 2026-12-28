@@ -52,6 +52,18 @@ public sealed partial class PlanFlowTests
         Assert.IsType<Verdict.Tonights>(TonightsPlan.Judge(plan with { StaticId = "other" }, Typed, Static, [gone]));
     }
 
+    [Theory]
+    [InlineData("stopped Dispatch at 10:01Z", 60)]
+    [InlineData("stopped Dispatch at 10:08Z", 480, 300, 10)]
+    [InlineData("pressed Dispatch", 10)]
+    [InlineData("pressed Dispatch", 20, 10)]
+    public void An_older_plan_names_only_a_stop_that_came_after_it(string says, params int[] stops)
+    {
+        var flow = new PlanFlow(Id, Typed with { At = At(600) }, All, cancelled: stops.Select(at => new CancelledFlight(At(at), "wp-gone", false, [])).ToList(), plugins: BuiltIns());
+        flow.Read(Plans.Read("matching.json", "wp-gone"), At(610));
+        Assert.Equal($"This plan, XEXA to XEXB, was made 10:00Z, before you {says}. If it is this flight's, press Use this plan.", Ask(flow, "makePlan").Line);
+    }
+
     [Fact]
     public void An_older_plan_is_not_tonights_even_with_other_airports()
     {
