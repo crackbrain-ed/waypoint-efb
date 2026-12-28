@@ -189,6 +189,8 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     private bool _signedOut, _chose, _sized, _opened, _dispatched;
     private string? _turnedFrom;
     private DateTimeOffset _turnedAt;
+    private bool _again;
+    private int _listDocument;
 
     private readonly List<AirlineRow> _rows = [];
     private readonly HashSet<string> _seenRows = [];
@@ -208,6 +210,9 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     private bool _choiceAsked;
     private int? _changedDocument;
     public bool Listed => _bookingSince is not null || _choiceSince is not null;
+
+    // The pilot's button may open the list again: what was asked for in the document before is then asked for once more.
+    public void Again() => _again = true;
 
     public ListNext Look(AirlineLook? look, Uri? address, int document, DateTimeOffset now)
     {
@@ -257,6 +262,8 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         {
             (_signedOut, _chose) = (false, false);
             At = ListsAt.Reading;
+            if (_again && document != _listDocument) (_sized, _opened, _dispatched, _turnedFrom) = (false, false, false, null);
+            (_again, _listDocument) = (false, document);
             if (!look.ListRead)
             {
                 if (still >= limits.Trouble) At = ListsAt.Unreadable;
@@ -392,7 +399,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
 
     private ListNext Form(AirlineLook look, int document, DateTimeOffset now, TimeSpan still)
     {
-        At = ListsAt.Reading;
+        (At, _again) = (ListsAt.Reading, false);
         if (!_opened)
         {
             if (still < limits.Settled) return Wait;

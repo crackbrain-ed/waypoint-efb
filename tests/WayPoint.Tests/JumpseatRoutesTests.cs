@@ -567,7 +567,8 @@ public sealed class JumpseatRoutesTests
         await a.Host.Ok("/api/sessions/vamsys/sign-in");
         Assert.Equal(2, window.Fronts);
         Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/show", new { })).Item1);
-        Assert.Equal(3, window.Fronts);
+        // Shown by itself first, then by the pilot's two presses.
+        Assert.Equal((3, 2), (window.Fronts, window.Agains));
         a.SignedOut = false;
         await a.Until("openedAnew");
         Assert.Equal((true, 0), (window.Closed, a.Submits));

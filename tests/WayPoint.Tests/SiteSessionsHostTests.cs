@@ -99,7 +99,7 @@ public sealed class SiteSessionsHostTests
         Assert.StartsWith("SimBrief is filled in.", MakeAsk(state).GetProperty("line").GetString());
         // Open SimBrief again: the same window comes forward.
         await host.Ok($"/api/flights/{state.GetProperty("flight").GetProperty("id").GetString()}/plan/open");
-        Assert.Equal((1, 2), (pages.Windows.Count, pages.Window.Fronts));
+        Assert.Equal((1, 2, 1), (pages.Windows.Count, pages.Window.Fronts, pages.Window.Agains));
         Assert.Empty(host.Opener.Opened);
     }
 
