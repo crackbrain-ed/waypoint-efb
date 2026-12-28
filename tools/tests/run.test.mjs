@@ -177,7 +177,7 @@ test('R3, R4: a .NET run is green only when all that was listed ran and passed',
 });
 
 test('R3: a few that failed get one second run, and what passed only there is said', (t) => {
-  const folder = quiet(t), out = join(folder, 'net'), fell = ['WayPoint.Tests.Example1.Case(at: "a.b(1)")', 'WayPoint.Tests.Example1+Inner.Case'];
+  const folder = quiet(t), out = join(folder, 'net'), fell = ['WayPoint.Tests.Example1.Case(at: "a.b(1)")', 'WayPoint.Tests.Example1+Inner.Case(at: "5%\n::error::")'];
   const first = { passed: LEAST_NET - 2, failed: 2, fell, outcome: 'Failed' }, good = { passed: 9, stood: [...fell, 'WayPoint.Tests.Example1.Case(at: "a.b(11)")'] };
   const run = (result, how) => {
     const asked = [];
@@ -190,7 +190,7 @@ test('R3: a few that failed get one second run, and what passed only there is sa
   assert.deepEqual(passed.asked, [['WayPoint.Tests.Example1', 'WayPoint.Tests.Example1+Inner']]);
   assert.match(passed.summary, new RegExp(`\\| ${LEAST_NET} \\| 0 \\| 0 \\|`));
   assert.ok(passed.summary.includes(`Passed only on its second run:\n\n~~~\n${fell.join('\n')}\n~~~`));
-  assert.deepEqual(passed.warned, [`::warning::Passed only on its second run: ${fell.join(', ')}`]);
+  assert.deepEqual(passed.warned, [`::warning::Passed only on its second run: ${fell.join(', ').replace('5%\n', '5%25%0A')}`]);
 
   for (const [what, status, result] of [
     ['fails again', 1, { passed: 8, failed: 1, fell: [fell[0]], stood: [fell[1]], outcome: 'Failed' }],
@@ -208,6 +208,7 @@ test('R3: a few that failed get one second run, and what passed only there is sa
   const six = Array.from({ length: 6 }, (_, i) => `WayPoint.Tests.Example${i}.Case(at: "a.b(${i})")`);
   for (const [what, result, how] of [
     ['more than five', { passed: LEAST_NET - 6, failed: 6, fell: six, outcome: 'Failed' }],
+    ['red without a failed case', { passed: LEAST_NET, outcome: 'Failed' }],
     ['a crash without a result', null],
     ['a crash after the last case', { ...first, error: 'The active Test Run was aborted because the host process exited unexpectedly.' }],
     ['ended before its end', { ...first, outcome: 'Aborted' }],
