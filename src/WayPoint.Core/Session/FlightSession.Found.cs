@@ -231,6 +231,9 @@ public sealed partial class FlightSession
     private DateTimeOffset? FlownBooking()
     {
         if (_airlineSeen?.Mark?.Number is not { } number) return null;
+        // The flight on screen: its report may have gone out a moment ago.
+        if (_flight is { Status: FlightStatus.Completed } ended && ended.State.Booking?.Number == number && !_rowsUnread && Plan?.StateOf(AskId.TrackerComplete) is "seen" or "done")
+            return ended.EndedAt ?? ended.StartedAt;
         if (_flownBooking is { } held && held.Number == number) return held.At;
         DateTimeOffset? at = null;
         try

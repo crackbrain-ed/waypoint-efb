@@ -187,23 +187,51 @@ public sealed class RunnerTests
             start   auto=on airline=in
             flight  none
             pilot   script
-            limit   120
+            limit   150
             at 5    pilot press Dispatch from=XEXA to=XEXB
-            when    act=open:airline
+            when    offers="Stop Dispatch"
             at +2   world airline=expired
             when    offers="Sign in"
             pilot   press "Sign in"
             at +2   world airline=in
             when    act=open:airline
-            pilot   press "Stop Dispatch"
-            end     skipped by 110
+            at +3   pilot press "Stop Dispatch"
+            end     skipped by 140
             """, "signs-in"), (evening, step) =>
         {
-            if (step == 40) evening.World.Ledger.Add("core", Act.Go, "airline", "/");
+            if (step == 60) evening.World.Ledger.Add("core", Act.Go, "airline", "/");
             return Task.CompletedTask;
         });
         Assert.Empty(run.Wrong);
         Assert.Equal(["Dispatch", "Sign in", "Stop Dispatch"], run.World.Ledger.All.Where(e => e.Who == Ledger.Pilot).Select(e => e.What));
+    }
+
+    /// <summary>The list still shows the booking whose report went out after it was read.</summary>
+    [Fact]
+    public async Task A_booking_flown_a_moment_ago_is_not_offered_and_nothing_is_booked_beside_it()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     way-back
+            start   scenario=airlineOnline
+            flight  hop
+            pilot   willing
+            limit   1000
+            at 5    pilot press Dispatch from=XEXA to=XEXB
+            when    msfs=gate client=connected tracker=records
+            at +10  pilot flies
+            when    act=press:pegasus:Complete
+            at +1   pilot press Dispatch from=XEXB to=XEXA
+            when    act=press:pegasus:Submit
+            when    found=flown
+            at +5   pilot press "Go on"
+            when    offers="Stop Dispatch"
+            at +5   pilot press "Stop Dispatch"
+            at +5   world msfs=closed
+            end     skipped by 940
+            """, "way-back"));
+        Assert.Empty(run.Wrong);
+        Assert.Equal((1, 1), (run.World.Truth.Reports.Count, run.World.Truth.Bookings.Count));
+        Assert.Contains(run.World.Ledger.All, e => e.Who == Ledger.Pilot && e.What == Words.StopDispatch);
     }
 
     /// <summary>What was right for a while counts at its end again.</summary>

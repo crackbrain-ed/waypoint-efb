@@ -39,6 +39,7 @@ internal static class PilotHand
                 _ => new(word, "/api/found/go-on"),
             };
         if (word == Words.KeepOpen) return state.Closing is { State: "countdown", Round: var closing } ? new(word, "/api/closing/keep", new { round = closing }) : null;
+        if (word == Words.SignIn && Of("site") is null && state.Found?.Rows.Any(r => r.Main == FoundPress.SignIn || r.Links.Contains(FoundPress.SignIn)) == true) return new(word, "/api/found/sign-in");
         if (word == Words.SignIn && Of("site") is null) return SignIn(state);
         if (word == Words.SignIn) return Of("site") is { } site && state.Sessions?.ContainsKey(site) == true ? new(word, $"/api/sessions/{site}/sign-in") : null;
         if (state.Flight is not { } flight) return null;
