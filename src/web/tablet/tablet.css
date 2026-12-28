@@ -16,3 +16,12 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 /* A gap between bare text and what a style puts before or after it: the helper can give a margin to neither. */
 [data-gap-before]::before { margin-inline-end: var(--gap-text); }
 [data-gap-after]::after { margin-inline-start: var(--gap-text); }
+
+/* What stands in a button (buttons.mjs) is laid out as the button asks for its own content. */
+wl-in {
+  display: inherit; flex: 1 1 auto; grid-column: 1 / -1; justify-self: stretch; width: 100%; min-width: 0;
+  flex-direction: inherit; flex-wrap: inherit; align-items: inherit; align-content: inherit; justify-items: inherit; justify-content: inherit; gap: inherit;
+  grid-template-columns: inherit; grid-template-rows: inherit; grid-template-areas: inherit; grid-auto-columns: inherit; grid-auto-rows: inherit; grid-auto-flow: inherit;
+}
+/* A press on a button that is off stays the button's own, and reaches nothing around it. */
+button:disabled wl-in { pointer-events: none; }
