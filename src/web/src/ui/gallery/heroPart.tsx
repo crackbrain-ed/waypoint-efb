@@ -18,7 +18,7 @@ export interface HeroData {
   chosen?: { last: (Pick<TrendLineProps, 'head' | 'points' | 'scale' | 'side' | 'goal' | 'signs'> & { title: string; label: string }) | null; open: string; ask: string | null; back: string };
   slip: (Omit<EveningSlipProps, 'value' | 'press' | 'onPick'> & { notes: string[] }) | null;
   part?: NonNullable<EveningSlipProps['value']>;
-  now?: { values: SlipNow['values']; ground: boolean; says: string[]; moves?: { from: number; to: number; now: number; name: string; words: string }; state?: { reading: string } | { unread: string; second: string; again: string } };
+  now?: { wind: SlipNow['wind']; values: SlipNow['values']; ground: boolean; says: string[]; moves?: { from: number; to: number; now: number; name: string; words: string }; state?: { reading: string } | { unread: string; second: string; again: string } };
   inside?: { steps: EveningStepsProps | null; rows: { id: string; name: string; text: string; under?: string; ways?: Way[] }[]; notes: string[] };
   notes: { kind: string; name: string; text: string }[];
 }
@@ -69,7 +69,7 @@ export function HeroPart({ last, head, wire, headId, own, children }: { last?: H
         <div className="wl-page-insights__wide" data-v={`${wire}.profile`}>
           {slip ? (
             <EveningSlip {...slip} value={last.part ?? null} press={`${wire}.part`} onPick={nothing} aircraft={last.stands} moves={at && { at, now: moves.now, name: moves.name, words: moves.words, press: `${wire}.move`, onPick: nothing }}
-              now={now && { wire: `${wire}.now`, values: now.values, ground: now.ground, children: (
+              now={now && { wire: `${wire}.now`, wind: now.wind, values: now.values, ground: now.ground, children: (
                 <>
                   {now.says.map((text) => <p className="wl-page-logbook__quiet" key={text}>{text}</p>)}
                   {now.state && 'reading' in now.state && <Sentence tone="working" icon="logbook">{now.state.reading}</Sentence>}

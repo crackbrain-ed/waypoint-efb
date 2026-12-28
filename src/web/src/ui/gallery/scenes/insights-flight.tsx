@@ -36,7 +36,7 @@ const PROFILE = '[data-v="fl.profile"]';
 const LOWER: Record<string, [view: string, at: string | null]> = { below: ['last', 'flight-told'], foot: ['last', null], 'older below': ['older', 'flight-told'], ...Object.fromEntries(Object.keys(drawn).filter((view) => drawn[view].lower).map((view) => [`${view} below`, [view, PROFILE]])) };
 export const views = [...Object.keys(drawn), ...Object.keys(LOWER)];
 const lowerOf = (view: string) => LOWER[view] ?? (drawn[view].atBeside ? [view, 'beside'] as const : undefined);
-/** Only the ring moves, and it keeps its still picture itself. */
+/** Only the ring and the wind along the way move, and they keep their still pictures themselves. */
 export const stillElsewhere = true;
 /** Every view is measured at every size. The pictures of the main one are kept at all, of the others wide and on a phone. */
 export const kept = Object.fromEntries(views.filter((v) => v !== 'last').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));

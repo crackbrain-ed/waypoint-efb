@@ -93,7 +93,30 @@ test('the aircraft is one control with a name: arrows, Home and End move it, and
   assert.deepEqual([key('ArrowRight'), key('ArrowLeft'), key('ArrowLeft'), key('Home'), key('End')], [`${from + 1}`, `${from}`, `${from - 1}`, '0', '185']);
   assert.match(says(), /^Time 09:05Z\. Stage .+\. Height on the ground\. Over the ground standing\./);
   page.click(page.find('[data-press="fl.value"][value="airTime"]'));
-  assert.match(says(), /Height about 36,500 ft, above sea level\. Over the ground \d+ kt\. Wind 16 kt ahead, 7 kt from the left, told 18 kt ahead\. ATC where you were Example Centre$/);
+  assert.match(says(), /Height about 36,500 ft, above sea level\. Over the ground \d+ kt\. Wind 10 kt ahead, 7 kt from the left, told 18 kt ahead\. ATC where you were Example Centre$/);
+});
+
+test('risk 1: at every minute the band, the round picture and the words say the same wind', async () => {
+  const one = flightViews.last(), { page, end: close } = await openFlight(one);
+  end = close;
+  const numbers = (text: string | null) => (text ?? '').match(/-?[\d.]+/g)!.map(Number), control = page.find('[data-press="fl.move"]');
+  act(() => control.focus());
+  const edges = page.find('.wl-wind-stream__band').getAttribute('d')!.slice(1, -1).split('L').map(numbers), half = edges.length / 2, pairs = edges.slice(0, half).map((a, i) => [a, edges[edges.length - 1 - i]]);
+  page.key('Home');
+  const seen = new Set<string>();
+  for (let i = 1; i <= 185; i++) {
+    page.key('ArrowRight');
+    const says = /Wind (.+?)(, told|, at the touchdown|\. ATC)/.exec(control.getAttribute('aria-valuetext')!)![1], blows = page.all('[data-blows]')[0];
+    if (says === 'on the ground') { assert.ok(!blows, `${i}`); continue; }
+    const along = /(\d+) kt (ahead|behind)/.exec(says), across = /(\d+) kt from the (left|right)/.exec(says), a = along ? Number(along[1]) * (along[2] === 'behind' ? 1 : -1) : 0, c = across ? Number(across[1]) * (across[2] === 'left' ? 1 : -1) : 0;
+    const turn = (numbers(blows.getAttribute('transform'))[0] * Math.PI) / 180, long = parseFloat((blows.querySelector('.wl-wind-stream__layer') as unknown as SVGElement).style.getPropertyValue('--wl-wind-stream-x')), kt = Math.hypot(a, c);
+    assert.ok(Math.abs(Math.cos(turn) * kt - c) < 0.1 && Math.abs(-Math.sin(turn) * kt - a) < 0.1 && Math.abs(long - (7 + Math.min(24, kt * 0.9))) < 0.06, `${i}: ${says}`);
+    // The band is measured across the way, where the aircraft stands on it.
+    const plane = page.all('.wl-evening-slip__aircraft')[0], [x, y] = numbers(plane.getAttribute('transform')), [p, q] = pairs.reduce((best, one) => { const far = ([m, n]: number[][]) => Math.hypot((m[0] + n[0]) / 2 - x, (m[1] + n[1]) / 2 - y); return far(one) < far(best) ? one : best; });
+    if (Math.max(p[1], q[1]) < 210) { assert.ok(Math.abs(Math.hypot(p[0] - q[0], p[1] - q[1]) / 2 - Math.abs(a) * 1.25) < 0.7, `${i}: ${says}, ${p} ${q}`); seen.add('band'); }
+    seen.add(/touchdown/.test(control.getAttribute('aria-valuetext')!) ? 'touchdown' : 'air');
+  }
+  assert.deepEqual([...seen].sort(), ['air', 'band', 'touchdown']);
 });
 
 test('a gap in the minutes is told, and no aircraft flies over it', async () => {
@@ -106,6 +129,12 @@ test('a gap in the minutes is told, and no aircraft flies over it', async () => 
   assert.equal(minute(page), '129');
   assert.equal(page.all('.wl-evening-slip__aircraft').length, 0);
   assert.match(page.text('[data-v="ins.last.now"]'), /Heightcan't tell.*Windcan't tell.*Nothing was recorded at this minute\./);
+  // Risk 4: the band is open there, as the line is.
+  const line = page.find('.wl-evening-slip__flown[data-rail]').getAttribute('d')!.match(/[\d.]+/g)!.map(Number), x = (m: number) => line[0] + (m / 185) * (line[2] - line[0]);
+  const piecesOf = (path: string) => page.find(path).getAttribute('d')!.split('M').slice(1).map((p) => { const xs = p.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 0); return [Math.min(...xs), Math.max(...xs)]; }), pieces = piecesOf('.wl-wind-stream__band'), way = piecesOf('.wl-evening-slip__flown:not([data-rail])').filter(([from, to]) => to - from > 1);
+  assert.equal(pieces.length, 2);
+  assert.ok(pieces[0][1] <= x(119.1) && pieces[1][0] >= x(139.9) && Math.abs(pieces[0][1] - way[0][1]) < 4 && Math.abs(pieces[1][0] - way.at(-1)![0]) < 4, `${pieces}, ${way}`);
+  assert.equal(page.all('.wl-wind-round [data-blows]').length, 0);
 });
 
 test('what is pressed stays where it is on the screen when something opens or closes above it', async () => {

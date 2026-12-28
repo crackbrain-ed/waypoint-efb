@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { stripWords, type LastFlight } from '../../stage/insights/last.ts';
 import { minuteWords, nowOf, placesOf, standing, timeAt } from '../../stage/insights/minutes.ts';
+import { streamOf } from '../../stage/insights/stream.ts';
 import { isDown, slipWords, spanOf, type PartId } from '../../stage/insights/slip.ts';
 import type { Account, FlightPage, MeasureId, UsualOfFlight } from '../../state.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -51,6 +52,7 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
   // The larger answer, asked for once there is a drawing for it.
   const drawn = !!slip, { told, failed, again } = useRead(useCallback(() => (drawn ? moments(id) : never()), [drawn, moments, id]), newest);
   const places = useMemo(() => (told && base !== undefined ? placesOf(told, { base, end }) : []), [told, base, end]);
+  const upAt = slip?.moments[2].flown, downAt = slip?.moments[3].flown, stream = useMemo(() => (told && slip ? streamOf(told, slip) : null), [told, base, end, upAt, downAt]);
   // Kept as the part that was pressed, or as a minute.
   const to = moved === null ? last?.stands ?? null : slip && moved in slip.parts ? moved as PartId | 'stand' : Number(moved);
   const { now: at, at: minute } = slip ? standing(slip.moments, places, to) : { now: -1, at: null }, here = places[at], now = told && here && nowOf(told, here, base!);
@@ -75,10 +77,10 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
       {last && (
         <div className="wl-page-insights__wide" data-v={`${wire}.profile`}>
           {slip ? (
-            <EveningSlip {...slipWords} {...slip} cities={{ from: drawing(last.ends.from), to: drawing(last.ends.to) }} value={part} press={`${wire}.part`}
+            <EveningSlip {...slipWords} {...slip} stream={stream ?? undefined} cities={{ from: drawing(last.ends.from), to: drawing(last.ends.to) }} value={part} press={`${wire}.part`}
               onPick={(one) => { const close = one === part; setPart(close ? null : one); if (!close && spanOf(slip.moments, one)) move(one); }}
               aircraft={minute} moves={now ? { at: places.map((p) => p.at), now: at, name: minuteWords.control, words: now.words, press: `${wire}.move`, onPick: (to) => move(`${to}`) } : undefined}
-              now={{ wire: `${wire}.now`, values: now ? now.values : minute === null ? [] : [timeAt(base!, minute)], ground: now ? now.ground : minute !== null && isDown(slip.moments, minute), children: (
+              now={{ wire: `${wire}.now`, wind: now?.wind ?? null, values: now ? now.values : minute === null ? [] : [timeAt(base!, minute)], ground: now ? now.ground : minute !== null && isDown(slip.moments, minute), children: (
                 <>
                   {now?.says.map((text) => <p className="wl-page-logbook__quiet" key={text}>{text}</p>)}
                   {!told && !failed && <Sentence tone="working" icon="logbook" work={!lost}>{minuteWords.reading}</Sentence>}
@@ -93,7 +95,7 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
               <Inside part={part} wire={wire} id={id} of={from!} page={page} newest={newest} flightPage={flightPage} lost={lost} key={id} />
             </EveningSlip>
           ) : <p>{last.noSlip}</p>}
-          {slip?.notes.map((n) => <p className="wl-page-logbook__quiet" key={n}>{n}</p>)}
+          {slip && [...slip.notes, ...stream?.notes ?? []].map((n) => <p className="wl-page-logbook__quiet" key={n}>{n}</p>)}
         </div>
       )}
       {last && last.notes.length > 0 && <div className="wl-page-insights__wide wl-page-insights__notes" data-v={`${wire}.notes`}>{last.notes.map((n) => <p key={n.kind}><b>{n.name}</b> {n.text}</p>)}</div>}
