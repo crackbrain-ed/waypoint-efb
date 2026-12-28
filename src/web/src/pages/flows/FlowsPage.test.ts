@@ -7,6 +7,7 @@ import type { SetupView, Snapshot } from '../../state.ts';
 import { close, document, shownSection, type Page } from '../../testing/dom.ts';
 import { twoWeathers } from '../../testing/covered/flows.ts';
 import { type } from '../../testing/flows.ts';
+import { until } from '../../testing/line.ts';
 import { dialog, openFlowsPage, row, step, tick } from '../../testing/flowsLine.ts';
 import { change, flowsSetup, flowsViews, plugOff, versions, type FlowsView } from '../../testing/flowsViews.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -359,7 +360,7 @@ test('risk 6: "Plugins" and the account lead to the row in Settings', async () =
   for (const [view, press, row] of [['off', '[data-step="file"] > [data-press="plg.toPlugins"]', 'plugin-live'], ['marks', '[data-step="plan"] > [data-press="plg.toAccount"]', 'account-plans']] as const) {
     const told = await openFlowsPage(flowsViews[view]()), { page } = told;
     await told.press(press);
-    for (let i = 0; i < 200 && document.activeElement?.id !== row; i++) await tick();
+    await until(() => document.activeElement?.id === row);
     assert.equal(document.activeElement!.id, row, page.all('.wl-page-settings .wl-row__name').map((n) => n.id).join());
     assert.equal(shownSection(page), row.startsWith('plugin') ? 'Plugins' : 'Accounts');
     told.end();

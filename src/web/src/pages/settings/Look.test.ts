@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { PluginCatalogue, SetupView } from '../../state.ts';
 import { act, close, document, source, window } from '../../testing/dom.ts';
-import { lit, measured, openLook, own, slide, slow, told, uuid, wait, type LookOptions } from '../../testing/look.ts';
-import { openLine } from '../../testing/line.ts';
+import { lit, measured, openLook, own, sceneMade, slide, slow, told, uuid, wait, type LookOptions } from '../../testing/look.ts';
+import { openLine, until } from '../../testing/line.ts';
 import { core, tick } from '../../testing/settings.ts';
 import { load } from '../../testing/snapshots.ts';
 
@@ -371,7 +371,8 @@ test('the page of a flight: over a picture no city is drawn, the booked aircraft
   const cruise = load('vatsim-cruise');
   const cities = async (look: Parameters<typeof told>[1]) => {
     const { page, end } = await openLine(told(cruise, look), { wallpaper: async () => new Blob(['x'], { type: 'image/jpeg' }) });
-    for (let i = 0; i < 20; i++) await tick();
+    await sceneMade('chart-lines', cruise);
+    await tick();
     const seen = [page.all('.wl-city-backdrop').length > 0, page.all('.wl-sky-ground__picture').map((i) => i.getAttribute('src')!.slice(0, 18))] as const;
     end();
     return seen;
@@ -386,7 +387,7 @@ test('the page of a flight: over a picture no city is drawn, the booked aircraft
 test('risk 1: another aircraft in the picture comes with its own light: how much shows never falls while it is measured', async () => {
   const flight = load('vatsim-cruise'), look = { picture: 'autumn-hills' }, { page, end } = await openLine(told(flight, look), {});
   const share = () => Math.round(100 * (1 - Number(page.find<HTMLElement>('.wl-sky-ground').style.getPropertyValue('--wl-sky-ground-veil')))), src = () => page.find('.wl-sky-ground__picture').getAttribute('src')!;
-  for (let i = 0; i < 20; i++) await tick();
+  await until(() => src().startsWith('data:'));
   const before = src(), steady = share(), seen: number[] = [];
   assert.ok(before.startsWith('data:') && steady > 6, `${steady} %`);
   Object.assign(slow, { of: 'data:', ms: 60 });

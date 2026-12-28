@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { act, close, window, type Page } from '../../testing/dom.ts';
 import { last20Views } from '../../testing/last20Views.ts';
-import { openLogbook, settle } from '../../testing/logbook.ts';
+import { until } from '../../testing/line.ts';
+import { openLogbook, partsThere, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
 
@@ -133,7 +134,7 @@ test('H2.3 and H2.4: a finger or the mouse chooses with its first press and open
 test('H2.5: "Approach in depth" opens the approaches, a page of Insights', async () => {
   const { page, end } = await open(last20Views.full(), { approaches: () => new Promise(() => {}) });
   page.click(page.button('Approach in depth'));
-  await settle();
+  await until(partsThere);
   assert.match(window.location.search, /tab=/);
   assert.equal(page.find('[role="tab"][aria-selected="true"]').textContent, 'Insights');
   assert.equal(page.all('#last-20').length, 0);

@@ -3,6 +3,7 @@ import type { AnyAnswer } from '../pages/logbook/answerPart.ts';
 import type { PlanPage, RoutePage, ToldPage, AnswerOf } from '../state.ts';
 import { openAnswer } from './answerPages.ts';
 import { source, window } from './dom.ts';
+import { until } from './line.ts';
 import { settle } from './logbook.ts';
 import { planCases, type PlanCase } from './planViews.ts';
 
@@ -21,7 +22,7 @@ export async function openPlan({ insights, id, given, flight = 'reading' }: Plan
   const flightPage = () => (flight === 'reading' ? new Promise<never>(() => {}) : 'refused' in flight ? Promise.reject(new Error(flight.refused)) : Promise.resolve(structuredClone(flight)));
   const line = await openAnswer({ insights, id, page: 'there' }, { answerPage: (async () => structuredClone(given)) as never, flightPage, ...options }, entries);
   // Its code comes when it is first shown.
-  for (const end = Date.now() + 20_000; Date.now() < end && !line.page.all(FIRST_SHOWN[id]).length;) await settle();
+  await until(() => line.page.all(FIRST_SHOWN[id]).length);
   await settle();
   return line;
 }

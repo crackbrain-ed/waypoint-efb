@@ -161,18 +161,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -1290,18 +1284,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -2413,18 +2401,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -3951,18 +3933,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -5230,18 +5206,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -6506,18 +6476,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -8663,18 +8627,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -9804,18 +9762,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -10938,18 +10890,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Starting",
@@ -12929,18 +12875,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "dis.step": {
     "title": "Filing",
@@ -13907,18 +13847,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "std.off": {
     "title": "On stand",

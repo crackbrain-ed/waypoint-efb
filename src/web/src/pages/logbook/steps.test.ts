@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { act, close, createElement, document, source, window, type Page } from '../../testing/dom.ts';
 import { airlineLists } from '../../testing/beforeViews.ts';
 import { goViews } from '../../testing/goViews.ts';
-import { openLine } from '../../testing/line.ts';
-import { openLogbook, settle } from '../../testing/logbook.ts';
+import { openLine, until } from '../../testing/line.ts';
+import { openLogbook, partsThere, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load, loadDebrief, loadInsights } from '../../testing/snapshots.ts';
 import type { TabEntry, TabProps } from './tab.ts';
@@ -29,8 +29,7 @@ const place = (page: Page) => page.find('[role="tab"][aria-selected="true"]').te
 const title = (page: Page) => page.text('#logbook-part h2'), main = (page: Page) => page.find('main'), search = () => window.location.search;
 const depth = () => (window.history.state as { waypointPlace?: { depth: number } } | null)?.waypointPlace?.depth ?? 0;
 /** The browser tells its step a little later, and the code of a part comes when it is first shown. */
-const waits = () => !!document.querySelector('.wl-page-logbook__wait, [role="tabpanel"]:empty, .wl-page-logbook > :empty');
-const long = async () => { for (let i = 0; i < 6; i++) await settle(); for (const by = Date.now() + 20_000; Date.now() < by && waits();) await settle(); };
+const long = async () => { for (let i = 0; i < 6; i++) await settle(); await until(partsThere); };
 const press = async (page: Page, name: string) => { const button = page.find(`[data-press="test.${name}"]`); button.focus(); page.click(button); await long(); };
 const tab = async (page: Page, name: string) => { page.click(page.all('[role="tab"]').find((t) => t.textContent === name)!); await long(); };
 const go = async (by: number) => { await act(async () => { window.history.go(by); }); await long(); };

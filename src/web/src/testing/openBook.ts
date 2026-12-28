@@ -7,6 +7,7 @@ import { openAnswer } from './answerPages.ts';
 import type { ApproachCase, DescentCase } from './approachViews.ts';
 import { act, document, source, window, type Page } from './dom.ts';
 import { flightCalls, type FlightCase } from './flightViews.ts';
+import { until } from './line.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
 import { unknownSet, type SetCase } from './setViews.ts';
@@ -20,9 +21,9 @@ const { airportNames } = await source('/src/airports.ts') as typeof import('../a
 export async function openAircraft({ insights, code }: AircraftView, options = {}) {
   const line = await openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, 'Aircraft', options), { page } = line;
   // A drawing is a file of its own.
-  const drawn = async () => { for (const end = Date.now() + 20_000; Date.now() < end && page.all('.wl-page-insights-aircraft__plane:empty').length;) await settle(); };
+  const drawn = async () => { await until(() => !page.all('.wl-page-insights-aircraft__plane:empty').length); };
   await drawn();
-  if (code !== undefined) { const row = page.all('[data-press="ac.open"]')[insights.types.findIndex((t) => t.key === code)] as HTMLElement; row.focus(); page.click(row); for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#one-type').length;) await settle(); await drawn(); }
+  if (code !== undefined) { const row = page.all('[data-press="ac.open"]')[insights.types.findIndex((t) => t.key === code)] as HTMLElement; row.focus(); page.click(row); await until(() => page.all('#one-type').length); await drawn(); }
   return line;
 }
 
@@ -34,7 +35,7 @@ export async function openAirports({ view, code }: AirportsCase, options: Parame
     if (page.all('[data-press="ap.all"]').length) page.click(page.find('[data-press="ap.all"]'));
     page.click(page.find(`[data-press="ap.open"][aria-label="Open ${code}"]`));
     for (let i = 0; i < 3; i++) await settle();
-    for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#one-airport').length;) await settle();
+    await until(() => page.all('#one-airport').length);
   }
   return line;
 }
@@ -53,7 +54,7 @@ export async function openApproaches(one: ApproachCase, options: Parameters<type
   const line = await openLogbook({ told: load('vatsim-cruise'), insights, history: historyAt() }, null, { approaches: answerOf(one), answerPage: pageWith(answer, one.page, one.asked), seen: async () => ({ id: 'stable', type: null, at: insights.now }), ...options }, !byPress), { page } = line;
   if (byPress) page.click(page.button('Approach in depth'));
   // Its code comes when it is first shown.
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#approach').length;) await settle();
+  await until(() => page.all('#approach').length);
   await settle();
   return line;
 }
@@ -62,7 +63,7 @@ export async function openApproaches(one: ApproachCase, options: Parameters<type
 export async function openDescent({ insights, page: given }: DescentCase, options: Parameters<typeof openLogbook>[2] = {}) {
   const line = await openAnswer({ insights, id: 'descent', page: 'there' }, { answerPage: pageWith(insights.answers.answers.find((a) => a.id === 'descent')!, given), ...options }, answerParts.filter((e) => e.id === 'descent')), { page } = line;
   // Its code comes when it is first shown.
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('[data-v="ans.goes"]').length;) await settle();
+  await until(() => page.all('[data-v="ans.goes"]').length);
   await settle();
   return line;
 }
@@ -79,7 +80,7 @@ export async function chooseBeside(page: Page, id: string) {
 export async function openFlight(one: FlightCase, options: Parameters<typeof openLogbook>[2] = {}) {
   window.history.replaceState(null, '', `/?p=logbook&tab=Flights&flight=${one.id}`);
   const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...flightCalls(one), ...options }, true), { page } = line;
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#flight').length;) await settle();
+  await until(() => page.all('#flight').length);
   await settle();
   if (one.atBeside && one.other && typeof one.page === 'object' && 'beside' in one.page && [...one.page.beside.sameRoute, ...one.page.beside.sameLanding][0].id !== one.other.id) await chooseBeside(page, one.other.id);
   await pressTop(page, 'fl', one.pressed);
@@ -94,7 +95,7 @@ export const setCalls = ({ view }: SetCase) => ({
 export async function openSet(one: SetCase, options: Parameters<typeof openLogbook>[2] = {}) {
   window.history.replaceState(null, '', `/?p=logbook&tab=Flights&set=${encodeURIComponent(one.set)}`);
   const line = await openLogbook({ told: load('vatsim-cruise'), insights: one.insights, history: historyAt() }, null, { ...setCalls(one), ...options }, true), { page } = line;
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#set').length;) await settle();
+  await until(() => page.all('#set').length);
   await settle();
   return line;
 }

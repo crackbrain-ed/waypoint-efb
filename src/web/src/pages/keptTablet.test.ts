@@ -7,10 +7,10 @@ import type { Snapshot } from '../state.ts';
 import { WINDOW_ROUTES } from '../onThePc.ts';
 
 process.env.WAYPOINT_PAGE = 'tablet';
-const line = await import('../testing/line.ts'), { load } = await import('../testing/snapshots.ts'), { act, close, document, source, window } = await import('../testing/dom.ts'), { lit } = await import('../testing/look.ts');
+const line = await import('../testing/line.ts'), { load } = await import('../testing/snapshots.ts'), { act, close, document, source, window } = await import('../testing/dom.ts'), { lit, sceneMade } = await import('../testing/look.ts');
 // The page's own module: what is imported by its path is another copy.
 const { post } = await source('/src/answer.ts') as typeof import('../answer.ts');
-const { tick } = line, ends: (() => void)[] = [];
+const { tick, until } = line, ends: (() => void)[] = [];
 after(close);
 afterEach(() => { ends.splice(0).forEach((end) => end()); });
 
@@ -102,11 +102,12 @@ test("risk 1: the tablet draws the PC's picture from the file of each scene, and
   act(() => two.page.update({ ...shown, wallpaper: { ...shown.wallpaper!, id: 'summer-coast' } }));
   for (let i = 0; i < 20; i++) await tick();
   waiting.get(other)!();
-  for (let i = 0; i < 20; i++) await tick();
+  await until(() => drawn().startsWith('data:'));
   const picked = drawn();
   assert.ok(picked.startsWith('data:'), 'the picked one, with the aircraft');
   waiting.get(src)!();
-  for (let i = 0; i < 20; i++) await tick();
+  await sceneMade('dusk-city', shown);
+  await tick();
   assert.ok(drawn() === picked, 'the file of the wallpaper before changes nothing');
   Object.assign(globalThis, { fetch: async (url: string) => { asked.push(url); return fileOf(url); } });
   for (const { id } of shippedWallpapers) for (const phase of [undefined, 'approach'] as const) {

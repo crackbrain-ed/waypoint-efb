@@ -6,7 +6,7 @@ import { click, createElement as h, draw, part } from '../../testing/ui.ts';
 const Header = await part('shell/Header');
 
 test('callsign, route, online state, airline, ways out and clock, in this order, each with its id', () => {
-  const { find } = draw(h(Header, { callsign: 'XAMPLE1', route: 'XEXA to XEXB', net: h('i', null, 'Online'), meta: 'Example Air, XTWN', clock: '09:50Z', more: h('u', null, 'More'), outs: [{ text: 'Charts', press: 'out.charts', onPress: () => {} }] }));
+  const { find } = draw(h(Header, { callsign: 'XAMPLE1', route: 'XEXA to XEXB', net: h('i', null, 'Online'), meta: 'Example Air, XTWN', clock: '09:50Z', more: h('u', null, 'More'), outs: [{ text: 'Charts', press: 'out.charts', outside: 'Opens it', onPress: () => {} }] }));
   assert.equal(find('header').textContent, 'XAMPLE1XEXA to XEXBOnlineExample Air, XTWNChartsMore09:50Z');
   assert.deepEqual([...find('header').querySelectorAll<HTMLElement>('[data-v]')].map((e) => e.dataset.v), ['head.callsign', 'head.route', 'head.meta', 'head.clock']);
 });
@@ -29,15 +29,18 @@ test('the clock is not read out at each minute', () => {
 
 test('a way out is a press, or a plain link to an address of the web and to nothing else', () => {
   let told = 0;
-  const { find, place, again } = draw(h(Header, { outs: [{ text: 'Radar', press: 'out.radar', onPress: () => { told++; } }] }));
+  const { find, place, again } = draw(h(Header, { outs: [{ text: 'Radar', press: 'out.radar', outside: 'Opens the radar', onPress: () => { told++; } }] }));
+  const word = (at: string) => find(`[data-press="${at}"] svg[role="img"]`).getAttribute('aria-label');
+  assert.equal(word('out.radar'), 'Opens the radar');
   click(find('[data-press="out.radar"]'));
   assert.equal(told, 1);
-  again(h(Header, { outs: [{ text: 'Charts', press: 'out.charts', href: 'https://example.test/route' }] }));
+  again(h(Header, { outs: [{ text: 'Charts', press: 'out.charts', outside: 'Opens the charts', href: 'https://example.test/route' }] }));
   const link = find<HTMLAnchorElement>('a[data-press="out.charts"]');
   assert.deepEqual([link.getAttribute('href'), link.target, link.rel, link.textContent], ['https://example.test/route', '_blank', 'noreferrer', 'Charts']);
   assert.ok(link.querySelector('use[href="#wl-i-external"]'));
+  assert.equal(word('out.charts'), 'Opens the charts');
   for (const href of ['javascript:alert(1)', 'data:text/html,x', '//example.test', '/api/x', 'http://example.test']) {
-    again(h(Header, { outs: [{ text: 'Charts', press: 'out.charts', href }] }));
+    again(h(Header, { outs: [{ text: 'Charts', press: 'out.charts', outside: 'Opens the charts', href }] }));
     assert.equal(place.querySelector('a'), null, href);
   }
 });

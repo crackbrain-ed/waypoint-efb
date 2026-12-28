@@ -8,7 +8,7 @@ import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 import { formViews } from '../../testing/formViews.ts';
 import { coached, counted, measured, named, since } from '../../testing/goals.ts';
 import { latest } from '../../testing/homeViews.ts';
-import { tick } from '../../testing/line.ts';
+import { tick, until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -22,7 +22,7 @@ const words = (page: Page) => page.all('[data-v="ins.focus"] :is(h3, p)').map((p
 const one = (id: string, n = 0) => document.querySelectorAll<HTMLButtonElement>(`[data-press="${id}"]`)[n];
 const press = (id: string, n = 0) => act(() => one(id, n).click());
 const sheet = () => document.querySelector('[data-v="ins.focus.form"]');
-const wait = async (there: () => boolean) => { for (const by = Date.now() + 20_000; Date.now() < by && !there();) await settle(); await settle(); };
+const wait = async (there: () => boolean) => { await until(there); await settle(); };
 const toGoals = async () => { one('ins.focus.change').focus(); press('ins.focus.change'); await wait(() => !!sheet()); };
 const back = () => wait(() => !sheet() && !!one('ins.focus.change'));
 const first = (id: string) => act(() => document.querySelector<HTMLElement>(`[data-press="ins.goals.first"][value="${id}"]`)!.click());

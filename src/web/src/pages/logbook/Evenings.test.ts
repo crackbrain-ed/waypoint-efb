@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { eveningCases, eveningsViews } from '../../testing/eveningsViews.ts';
+import { until } from '../../testing/line.ts';
 import { settle } from '../../testing/logbook.ts';
 import { openTwo } from '../../testing/eveningPages.ts';
 import { openEvenings } from '../../testing/openBook.ts';
@@ -57,7 +58,7 @@ test('a point says its evening, opens its flight, and is still chosen on the way
   await settle();
   assert.equal(new URLSearchParams(window.location.search).get('flight'), id);
   window.history.back();
-  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('[data-press="ev.dots.pick"]').length;) await settle();
+  await until(() => page.all('[data-press="ev.dots.pick"]').length);
   assert.equal(page.text('[data-v="ev.bars"] [role="status"]'), said);
   end();
 });

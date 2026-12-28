@@ -4,7 +4,7 @@ import type { HistoryState, SetupView } from '../state.ts';
 import { type } from './flows.ts';
 import { document, type Page } from './dom.ts';
 import { firstViews, QUESTION, ticked, type FirstView } from './firstViews.ts';
-import { openLine, tick, type Sent } from './line.ts';
+import { openLine, tick, until, type Sent } from './line.ts';
 
 type Body = Record<string, unknown>;
 export interface FirstCore {
@@ -28,7 +28,7 @@ export async function openFirst(told: FirstView = firstViews.apps(), { lock, los
   const core: FirstCore = { view: { ...told.view, version: 'v1' }, posts: [], refuses: {}, save: (more) => { core.view = { ...core.view, ...more, version: `v${++count}` }; }, imported, silent: false };
   const opened = await openLine(told.snapshot, { lock: { here: told.device ? 'device' : 'pc', pinSet: !!told.pinSet, ...lock }, lost, setup: () => core.view,
     gets: { '/api/setup': () => core.view, '/api/plugins?with=page': () => told.catalogue, '/api/insights/history': () => idle, '/api/insights': () => ({ imported: null, now: '2026-01-10T10:00:00Z' }), ...gets } }), { page, sent } = opened;
-  for (let i = 0; i < 300 && !page.all('.wl-page-first__question, .wl-page-first__problem').length; i++) await tick();
+  await until(() => page.all(lost ? '.wl-sentence' : '.wl-page-first__question, .wl-page-first__problem').length);
   await tick();
 
   const saves: Record<string, (b: Body) => Partial<SetupView>> = {

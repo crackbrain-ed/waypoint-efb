@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
 import { act, clipboard, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { pageFor } from '../../testing/answerViews.ts';
-import { openLine } from '../../testing/line.ts';
-import { settle } from '../../testing/logbook.ts';
+import { openLine, until } from '../../testing/line.ts';
+import { partsThere, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { answersFor, keptSets, setOf } from '../../testing/setPages.ts';
 import { load, loadInsights } from '../../testing/snapshots.ts';
@@ -24,8 +24,7 @@ after(close);
 afterEach(async () => { end(); end = () => {}; await settle(); window.history.replaceState(null, '', '/'); });
 
 const approaches = () => JSON.parse(readFileSync(new URL('../../../../../tests/fixtures/insights-pages/approaches.json', import.meta.url), 'utf8')) as ApproachesView;
-const waits = () => !!document.querySelector('.wl-page-logbook__wait, [role="tabpanel"]:empty, .wl-page-logbook > :empty');
-const long = async () => { for (let i = 0; i < 3; i++) await settle(); for (const by = Date.now() + 20_000; Date.now() < by && waits();) await settle(); };
+const long = async () => { for (let i = 0; i < 3; i++) await settle(); await until(partsThere); };
 const back = async (by = -1) => { await act(async () => { window.history.go(by); }); await long(); };
 async function openAt(at: string, view: Insights, flightSet: (set: string) => Promise<FlightSetView>) {
   end();

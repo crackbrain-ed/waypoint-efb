@@ -153,33 +153,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    },
    {
-    "text": "Step away",
-    "press": "away.leave",
-    "icon": "coffee"
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -1416,33 +1401,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    },
    {
-    "text": "Step away",
-    "press": "away.leave",
-    "icon": "coffee"
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -3773,33 +3743,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    },
    {
-    "text": "Step away",
-    "press": "away.leave",
-    "icon": "coffee"
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.level": {
     "title": "Cruise",

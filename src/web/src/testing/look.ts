@@ -1,11 +1,19 @@
 // Settings, Look, for its tests: pictures with a light of the test's own, own pictures that are read or not, and what the core answers.
 import type { SetupView, Snapshot } from '../state.ts';
-import { act, window } from './dom.ts';
+import { act, source, window } from './dom.ts';
 import { core, openSettings, tick, type Core } from './settings.ts';
 import { own, told, wall, type Look } from './lookViews.ts';
 import { load, loadSetup } from './snapshots.ts';
 
 export { own, told, type Look };
+
+const { compose } = await source('/src/wallpapers.ts') as typeof import('../wallpapers.ts'), { aircraftFor } = await source('/src/wallpaperAircraft.ts') as typeof import('../wallpaperAircraft.ts');
+const { pictureLight } = await source('/src/wire/pictureLight.ts') as typeof import('../wire/pictureLight.ts');
+/** The scene with the aircraft of this flight, made and measured. Whatever the page asked of it before has come by then, and is drawn. */
+export const sceneMade = (id: string, flight: Snapshot) => act(async () => {
+  const { code, phase } = aircraftFor({ id, own: false, strength: 45, tint: 'theme', showAircraft: true }, flight, false)!, made = await compose(id, code, phase);
+  await pictureLight(made!.key, made!.url);
+});
 
 /** One colour of a picture, or two: the left half and the right half. */
 export type Lights = Record<string, readonly (readonly [number, number, number])[] | 'refused'>;

@@ -6,6 +6,7 @@ import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
 import { drawnFocus, drawnGoal } from '../../testing/focusScene.ts';
 import { focusViews, goalViews, newer, REFUSED } from '../../testing/focusViews.ts';
+import { until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -27,7 +28,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
     const { sent, end } = await openLogbook({ told: load('vatsim-cruise'), insights: first, history: historyAt() }, 'Insights', { insights: async () => structuredClone(reads++ && one?.stale ? { ...first, coaching: newer(first) } : first) });
     if (one) {
       press('[data-press="ins.focus.change"]');
-      for (const until = Date.now() + 20_000; Date.now() < until && !document.querySelector('#goal');) await settle();
+      await until(() => document.querySelector('#goal'));
       if (one.first) press(`[data-press="ins.goals.first"][value="${one.first}"]`);
       if (one.stale) press('[data-press="ins.goals.save"]');
       if (one.stale) await sent.at(-1)!.answer({ error: { code: 'coaching-changed', message: REFUSED } }, 409);

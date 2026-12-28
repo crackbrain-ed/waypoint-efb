@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { HistoryState, Insights, PluginCatalogue, Snapshot } from '../../state.ts';
 import { act, close, document, pageTools, shownSection, source, window, type Page } from '../../testing/dom.ts';
-import { openLine, tick } from '../../testing/line.ts';
+import { openLine, tick, until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, logbookViews, previewOf, twenty, type LogbookView } from '../../testing/logbookViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
@@ -20,7 +20,6 @@ const rows = (page: Page, of = 'log.rows') => page.all(`[data-v="${of}"] li`);
 const place = (page: Page) => page.find('[role="tab"][aria-selected="true"]').textContent;
 const buttons = (page: Page, text: string) => page.all('button').filter((b) => b.textContent!.trim() === text);
 const opened = () => new URLSearchParams(window.location.search).get('flight');
-const until = async (there: () => boolean) => { for (const end = Date.now() + 20_000; Date.now() < end && !there();) await settle(); };
 /** So many flights, the newest first. */
 const many = (flights: number): Insights => { const view = twenty({ imported: null, unreadable: 0 }); return { ...view, flights, logbook: Array.from({ length: flights }, (_, i) => ({ ...view.logbook[i % 20], id: `m${i}` })) }; };
 const names = { home: 'Insights', logbook: 'Flights', you: 'You', aircraft: 'Aircraft', airports: 'Airports', evenings: 'Evenings' };
@@ -67,7 +66,7 @@ test('risk 3: sections of Insights whose code does not come say so once, and the
   for (const e of entries) e.load = () => Promise.reject(new Error('404'));
   const { page, end } = await openLogbook(at(loadInsights('full')));
   page.click(page.all('[role="tab"]').find((x) => x.textContent === 'Insights')!);
-  for (let i = 0; i < 40 && !page.all('.wl-page-logbook .wl-sentence[data-tone="failed"]').length; i++) await settle();
+  await until(() => page.all('.wl-page-logbook .wl-sentence[data-tone="failed"]').length);
   assert.deepEqual(page.all('.wl-page-logbook .wl-sentence[data-tone="failed"]').map((e) => e.textContent!.includes("This page can't be loaded.")), [true]);
   assert.equal(page.all('[role="tabpanel"] [data-press="page.again"]').length, 1);
   assert.equal(page.all('.wl-page-insights__last').length, 1);
