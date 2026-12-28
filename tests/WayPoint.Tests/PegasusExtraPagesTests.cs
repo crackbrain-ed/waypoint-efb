@@ -39,7 +39,7 @@ public sealed class PegasusExtraPagesTests
     private static TrackerFacts Stand => Prepare with
     {
         Unmoved = false, OnStand = true, AtOrigin = false, AtDestination = true, Log = Log with { Completed = true },
-        RefreshAsk = false, StartAsk = false, CompleteAsk = true,
+        RefreshAsk = false, StartAsk = false, CompleteAsk = true, EndedAsPlanned = true,
     };
 
     private sealed class Run(TrackerFacts facts)

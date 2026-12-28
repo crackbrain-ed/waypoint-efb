@@ -13,6 +13,7 @@ public sealed record PressAnswer(PressResult Result, string? Why = null);
 public sealed record TrackerLogFacts(bool Readable, bool Completed, int Tracked, int Sent, int StartsFailed);
 
 /// <summary>One look at the world. A fact that could not be read is null and is never taken as "no".</summary>
+/// <param name="AtDestination">Where the aircraft stands now; another may have been loaded since the flight ended.</param>
 /// <param name="LogAtLook">The log's facts as applied before this look began.</param>
 public sealed record TrackerFacts(
     bool Submits, bool Booked, bool? Running, bool? SimRunning, bool SimGone, bool Unmoved, bool OnStand,
@@ -23,6 +24,9 @@ public sealed record TrackerFacts(
     public bool RefreshAsk { get; init; }
     public bool StartAsk { get; init; }
     public bool CompleteAsk { get; init; }
+
+    /// <summary>The flight ended at its planned airport, by its own recording. Nothing of the report is pressed unless this is true.</summary>
+    public bool? EndedAsPlanned { get; init; }
 }
 
 /// <summary>What is said on the tracker's asks while the setting is on.</summary>
@@ -109,6 +113,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private const string Disabled = "button disabled";
     private const string Changed = "the window changed";
     private const string CantTellSim = "the sim's state can't be told or doesn't allow a press";
+    private const string EndedElsewhere = "the flight did not end at its planned airport";
+    private const string EndUnknown = "where the flight ended can't be told";
     private const string NoBrake = "parking brake not seen set";
     private const string NotCompleted = "the log doesn't say completed";
     private const string NotTold = "this flight's booking can't be told";
@@ -335,7 +341,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (PressedNote([TrackerStep.Complete, TrackerStep.Submit]) is { } at) return new(null, at) { Works = true };
         if (AwaitsSend && complete.Open)
             return f.Look is { Line: FlightMatch.Differs } ? new(null, OtherFlight) { LookFirst = true }
-                : new(null, ShowsThisFlight ? PressComplete : MayBeSent);
+                : new(null, ShowsThisFlight ? HeldFor(f) ?? PressComplete : MayBeSent);
+        if ((!complete.Made || complete.State == State.Done) && f.Look is not { Line: FlightMatch.Differs } && HeldFor(f) is { } held) return new(null, held);
         // The pilot opened the summary.
         if (complete is { State: State.Waiting or State.Held or State.Stopped, Made: false } && f.Look is { ReportOpen: true })
             return new(null, PressSubmit);
@@ -357,6 +364,14 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private readonly string MayBeSent = $"Your report may already be sent. Look in {name} before you press anything.";
     private readonly string PressComplete = $"{Needs}press Complete Flight, then Submit in {name}.";
     private readonly string PressSubmit = $"{Needs}press Submit in {name}.";
+    private readonly string LandedElsewhere = $"This flight did not end at its planned airport, so wayPoint sends no report. Finish it in {name} yourself.";
+    private readonly string EndNotTold = $"wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in {name} yourself.";
+
+    /// <summary>What the pilot is told where the end of the flight allows no report; null when it does.</summary>
+    private string? HeldFor(TrackerFacts f) => f.EndedAsPlanned switch { true => null, false => LandedElsewhere, null => EndNotTold };
+
+    /// <summary>Why "Send it" is not offered, where that is the end of the flight.</summary>
+    public string? ReportHeld(TrackerFacts now) => now.OnStand ? HeldFor(now) : null;
 
     /// <summary>The last look showed this flight's line in the tracker: its report is still there to be sent.</summary>
     private bool ShowsThisFlight => _facts?.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false };
@@ -371,7 +386,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// </summary>
     public bool MaySend(TrackerFacts now)
     {
-        if (now is not { OnStand: true, CompleteAsk: true, Submits: true }) return false;
+        if (now is not { OnStand: true, CompleteAsk: true, Submits: true, EndedAsPlanned: true }) return false;
         if (!known.Contains(TrackerStep.Complete) || !known.Contains(TrackerStep.Submit)) return false;
         var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
         if (!AwaitsSend)
@@ -747,6 +762,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>Why the sim and the aircraft don't allow a press on stand, whatever time passes; null when they do.</summary>
     private static string? Unfit(TrackerFacts f)
     {
+        if (f.EndedAsPlanned != true) return f.EndedAsPlanned == false ? EndedElsewhere : EndUnknown;
         if (f.SimGone || f.SimRunning is null || f is not { OnGround: true, StoodStill: true, EnginesOff: true }) return CantTellSim;
         if (f.AtDestination == false) return "not at the destination";
         return f.AtDestination is null ? CantTellSim : null;

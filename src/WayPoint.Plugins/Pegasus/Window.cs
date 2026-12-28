@@ -66,7 +66,7 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
     }
 
     [Flags]
-    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32, List = 64, News = 128 }
+    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32, List = 64, News = 128, Scroll = 256 }
 
     private Within Inside(WindowElement e, Within within)
     {
@@ -79,8 +79,12 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
         if (e.Class == names.PilotView) inside |= Within.Pilot;
         if (e.Class == names.BookingView) inside |= Within.Booking;
         if (e.Class == names.Header) inside |= Within.Header;
+        if (e.Class == names.ScrollBar) inside |= Within.Scroll;
         return inside;
     }
+
+    /// <summary>One letter of the private use area: an icon of a font, not a word.</summary>
+    private static bool IsIcon(string name) => name is [>= '\uE000' and <= '\uF8FF'];
 
     /// <summary>What the window holds, as counts, states and matches.</summary>
     public PegasusLook Read(WindowSeen window, TrackedFlight? flight)
@@ -88,6 +92,7 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
         if (window.Reach != WindowReach.Open) return new(window.Reach);
         var (other, unnamed, steps, cancels, fields, noFlight, noBookings, warns, loggedOut) = (0, 0, 0, 0, 0, false, false, false, false);
         var (buttons, mayEnd) = (0, false);
+        var (icons, airports, scrolls) = (0, 0, 0);
         var seen = Within.None;
         List<string> userTexts = [], bookingTexts = [], cardTexts = [];
         bool? empty = null;
@@ -112,6 +117,9 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
                     else if (names.StepBar.Contains(e.Name)) steps++;
                     else if (e.Name == names.Cancel) cancels++;
                     else if (e.Name.Length == 0) unnamed++;
+                    else if (within.HasFlag(Within.Header) && IsIcon(e.Name)) icons++;
+                    else if (within.HasFlag(Within.Booking) && e.Name == names.AirportInfo) airports++;
+                    else if (within.HasFlag(Within.Scroll) && names.ScrollButtons.Contains(e.Name)) scrolls++;
                     else other++;
                     continue;
                 case ElementKind.Field:
@@ -156,6 +164,7 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
             Question = (warns && view != PegasusView.Notice) || window.Asks, OtherButtons = other,
             UnnamedButtons = unnamed, Cancels = cancels, TextFields = fields, FieldEmpty = fields == 1 ? empty : null,
             View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line, MayEnd = mayEnd, Buttons = buttons,
+            HeaderIcons = icons, AirportButtons = airports, ScrollButtons = scrolls,
             BookingFields = seen.HasFlag(Within.Booking) ? FieldsMatch(bookingTexts, flight, line) : FlightMatch.Unknown,
             Listed = view == PegasusView.Select ? CardMatch(cardTexts, flight) : FlightMatch.Unknown,
         };

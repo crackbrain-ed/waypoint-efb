@@ -4,8 +4,8 @@ using WayPoint.Core.Plugins.Contracts;
 namespace WayPoint.Plugins.Pegasus;
 
 /// <summary>
-/// The pages of Pegasus's window that wayPoint knows, from what was recorded: one named "Complete Flight", one "Cancel"
-/// and seven unnamed buttons. A page that is not one of these is never pressed.
+/// The pages of Pegasus's window that wayPoint knows, from what was recorded. A page that is not one of these, or that shows
+/// another flight's line, is never pressed.
 /// </summary>
 public static class PegasusShapes
 {
@@ -13,8 +13,10 @@ public static class PegasusShapes
 
     private static bool Plain(PegasusLook look) => look is { Reach: WindowReach.Open, Question: false };
 
-    private static bool Known(PegasusLook look) => Plain(look) && look.OtherButtons == 0 && look.UnnamedButtons <= Unnamed
-        && look.Control(PegasusControl.Ok) == ControlState.Missing;
+    private static bool Known(PegasusLook look, bool airports = false) => Plain(look) && look.OtherButtons == 0 && look.UnnamedButtons <= Unnamed
+        && look.Control(PegasusControl.Ok) == ControlState.Missing && look.UserLine != FlightMatch.Differs
+        // An older Pegasus has none, 2.0.19 Beta 12 one at each airport.
+        && (look.AirportButtons == 0 || (airports && look.AirportButtons == 2));
 
     /// <summary>The unnamed buttons the end of a flight may hold: the header's icons and the flight view's own.</summary>
     private const int UnnamedAtEnd = 12;
@@ -27,7 +29,7 @@ public static class PegasusShapes
     /// user line, Cancel and Complete Flight and no other named button. Cancel is never pressed.
     /// </summary>
     public static bool EndPage(PegasusLook look) => Plain(look)
-        && look is { MayEnd: true, UserLine: FlightMatch.Same, Cancels: 1, OtherButtons: 0, StepButtons: <= 4, NoFlight: false, TextFields: 0 }
+        && look is { MayEnd: true, UserLine: FlightMatch.Same, Cancels: 1, OtherButtons: 0, AirportButtons: 0, StepButtons: <= 4, NoFlight: false, TextFields: 0 }
         && look.UnnamedButtons <= UnnamedAtEnd && look.Control(PegasusControl.CompleteFlight) == ControlState.Enabled
         && AllMissingBut(look, PegasusControl.CompleteFlight);
 
@@ -76,13 +78,14 @@ public static class PegasusShapes
     public static bool PilotPage(PegasusLook look) => Known(look) && look is { View: PegasusView.Pilot, Cancels: 1, StepButtons: <= 4 }
         && Enabled(look.Control(PegasusControl.Next)) && look.Control(PegasusControl.Start) == ControlState.Missing;
 
-    public static bool StartPage(PegasusLook look) => Known(look) && look is { View: PegasusView.Booking, Cancels: 1, StepButtons: <= 4 }
+    public static bool StartPage(PegasusLook look) => Known(look, airports: true) && look is { View: PegasusView.Booking, Cancels: 1, StepButtons: <= 4 }
         && Enabled(look.Control(PegasusControl.Start)) && look.Control(PegasusControl.Next) == ControlState.Missing;
 
     private static readonly string[] Keys =
     [
         "reach", "view", .. Enum.GetValues<PegasusControl>().Select(PegasusNames.Key), "noFlight", "noBookings", "question", "other", "unnamed",
         "cancels", "fields", "empty", "loggedOut", "steps", "line", "booking", "listed", "mayEnd", "buttons",
+        "icons", "airports", "scrolls",
     ];
 
     private static string Camel(Enum name) => name.ToString() is var s ? char.ToLowerInvariant(s[0]) + s[1..] : "";
@@ -105,6 +108,7 @@ public static class PegasusShapes
             Count(look.Cancels), Count(look.TextFields), look.FieldEmpty is { } empty ? YesNo(empty) : "none", YesNo(look.NotLoggedIn),
             Count(look.StepButtons), Camel(look.UserLine), Camel(look.BookingFields), Camel(look.Listed),
             YesNo(look.MayEnd), Count(look.Buttons),
+            Count(look.HeaderIcons), Count(look.AirportButtons), Count(look.ScrollButtons),
         ]);
         return string.Join(' ', Keys.Zip(values, (k, v) => $"{k}={v}"));
     }

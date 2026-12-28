@@ -103,7 +103,7 @@ public sealed class PegasusHandlingTests
     private static TrackerFacts Stand => Prepare with
     {
         Unmoved = false, OnStand = true, AtOrigin = false, AtDestination = true, Log = Log with { Completed = true },
-        RefreshAsk = false, StartAsk = false, CompleteAsk = true,
+        RefreshAsk = false, StartAsk = false, CompleteAsk = true, EndedAsPlanned = true,
     };
 
     // The reasons for the log.
@@ -113,6 +113,8 @@ public sealed class PegasusHandlingTests
     private const string Brake = "parking brake not seen set";
     private const string Sim = "the sim's state can't be told or doesn't allow a press";
     private const string NotCompleted = "the log doesn't say completed";
+    private const string EndedElsewhere = "the flight did not end at its planned airport";
+    private const string EndUnknown = "where the flight ended can't be told";
 
     // What the pilot reads.
     private const string PressContinue = "wayPoint needs you: press Continue in Pegasus.";
@@ -122,6 +124,8 @@ public sealed class PegasusHandlingTests
     private const string Click = "wayPoint needs you: click this flight's booking in Pegasus.";
     private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
     private const string PressSubmit = "wayPoint needs you: press Submit in Pegasus.";
+    private const string LandedElsewhere = "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.";
+    private const string EndNotTold = "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
     private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
     private const string MayBeStarted = "wayPoint may have pressed Start Flight. Look in Pegasus first.";
     private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
@@ -882,7 +886,7 @@ public sealed class PegasusHandlingTests
 
     public static TheoryData<string> Guards => new(
         "simPaused", "simUnknown", "simGone", "moving", "movingUnknown", "airborne", "groundUnknown", "engine", "engineUnknown",
-        "elsewhere", "whereUnknown", "brake", "logUnreadable", "notCompleted", "disabled", "missing", "two", "question",
+        "elsewhere", "whereUnknown", "endedElsewhere", "endUnknown", "brake", "logUnreadable", "notCompleted", "disabled", "missing", "two", "question",
         "unknownButton", "tray", "cantRead", "elevated", "otherPlace");
 
     private static (TrackerFacts, PegasusLook, string) Fault(string name) => name switch
@@ -898,6 +902,9 @@ public sealed class PegasusHandlingTests
         "engineUnknown" => (Stand with { EnginesOff = null }, Completed, Sim),
         "elsewhere" => (Stand with { AtDestination = false }, Completed, "not at the destination"),
         "whereUnknown" => (Stand with { AtDestination = null }, Completed, Sim),
+        // The aircraft may stand at the destination all the same: loaded there since.
+        "endedElsewhere" => (Stand with { EndedAsPlanned = false }, Completed, EndedElsewhere),
+        "endUnknown" => (Stand with { EndedAsPlanned = null }, Completed, EndUnknown),
         "brake" => (Stand with { BrakeSet = null }, Completed, Brake),
         "logUnreadable" => (Stand with { Log = Stand.Log with { Readable = false } }, Completed, NotCompleted),
         "notCompleted" => (Stand with { Log = Stand.Log with { Completed = false } }, Completed, NotCompleted),
@@ -912,6 +919,9 @@ public sealed class PegasusHandlingTests
         _ => (Stand, new(WindowReach.OtherPlace), "Pegasus runs from another folder"),
     };
 
+    /// <summary>What the page says where a guard holds wayPoint back, at Complete Flight and, <paramref name="else"/>, at the summary.</summary>
+    private static string Held(string name, string @else) => name switch { "endedElsewhere" => LandedElsewhere, "endUnknown" => EndNotTold, _ => @else };
+
     [Theory]
     [MemberData(nameof(Guards))]
     public void A_guard_that_fails_before_the_countdown_presses_nothing(string name)
@@ -920,7 +930,7 @@ public sealed class PegasusHandlingTests
         var run = new Run(facts);
         run.Turns(look, 75);
         Assert.Empty(run.Presses);
-        Assert.Equal((PressComplete, note), (run.Line, run.Why));
+        Assert.Equal((Held(name, PressComplete), note), (run.Line, run.Why));
         // Final: all being well later does not start it again.
         run.Facts = Stand;
         run.Turns(Completed, 20);
@@ -936,7 +946,7 @@ public sealed class PegasusHandlingTests
         run.Turns(Completed, 5);
         (run.Facts, _) = (facts, 0);
         run.Turn(look);
-        Assert.Equal((PressComplete, note), (run.Line, run.Why));
+        Assert.Equal((Held(name, PressComplete), note), (run.Line, run.Why));
         run.Facts = Stand;
         run.Turns(Completed, 20);
         Assert.Empty(run.Presses);
@@ -989,6 +999,24 @@ public sealed class PegasusHandlingTests
         Assert.Equal([TrackerStep.Complete], run.Presses);
         Assert.Equal(new TrackerOwnWords(null, PressSubmit), run.Handling.Words.Complete);
         Assert.False(run.Handling.Words.HoldsReport);
+    }
+
+    /// <summary>The pilot ends the flight in Pegasus himself, or its log says that it ended: wayPoint sends nothing after it, and says why.</summary>
+    [Theory]
+    [InlineData(false, LandedElsewhere)]
+    [InlineData(null, EndNotTold)]
+    public void Risk_4_the_pilots_own_Complete_brings_no_Submit_of_wayPoints(bool? ended, string said)
+    {
+        var run = new Run(Stand with { Submits = true, EndedAsPlanned = ended, Log = Log });
+        run.Turns(Completed, 5);
+        run.Facts = run.Facts with { Log = Stand.Log };
+        run.Turns(Completed, 40);
+        run.Turns(Summary, 40);
+        Assert.Empty(run.Presses);
+        Assert.Equal(said, run.Line);
+        Assert.False(run.Handling.MaySend(run.Seen));
+        Assert.False(run.Handling.Send(run.Seen));
+        Assert.Equal(said, run.Handling.ReportHeld(run.Seen));
     }
 
     private static Run Submitted(int sentBefore = 0)
@@ -1077,7 +1105,7 @@ public sealed class PegasusHandlingTests
     private const string TakenBack = "press taken back";
 
     public static TheoryData<string> SubmitGuards => new(
-        "simPaused", "simUnknown", "simGone", "moving", "airborne", "engine", "elsewhere", "disabled", "missing", "two", "tray");
+        "simPaused", "simUnknown", "simGone", "moving", "airborne", "engine", "elsewhere", "endedElsewhere", "endUnknown", "disabled", "missing", "two", "tray");
 
     private static (TrackerFacts, PegasusLook, string) SubmitFault(string name)
     {
@@ -1105,7 +1133,7 @@ public sealed class PegasusHandlingTests
             run.Facts = facts;
             run.Turns(look, 40);
             // "Press Submit" only if the look that stopped it showed the summary.
-            Assert.Equal(name is "tray" or "missing" ? MayBeCompleted : PressSubmit, run.Line);
+            Assert.Equal(Held(name, name is "tray" or "missing" ? MayBeCompleted : PressSubmit), run.Line);
             run.Facts = Stand with { Submits = true };
             run.Turns(Summary, 20);
             Assert.Equal([TrackerStep.Complete], run.Presses);
@@ -1611,7 +1639,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     private readonly TempFolder _folder = new();
     private readonly FlightStore _store;
-    private readonly FlightSession _session;
+    private FlightSession _session;
     private readonly SetupSettings _setup = Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), HandleTracker = true,
@@ -1620,8 +1648,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     public PegasusHandlingFactsTests()
     {
         _store = QuickStore.Open(_folder.Db);
-        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.QuietWithTracker);
+        _session = Open();
     }
+
+    private FlightSession Open(Core.Airports.AirportDirectory? directory = null) =>
+        new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.QuietWithTracker) { Directory = directory };
 
     public void Dispose()
     {
@@ -1633,7 +1664,9 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     private int _turns;
 
     /// <summary>Booked and flown to the stand, with Pegasus's "Completed" read. Gives the last sample.</summary>
-    private SimSampled Stand(double destinationMovedDeg)
+    private SimSampled Stand(double destinationMovedDeg) => Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + destinationMovedDeg } });
+
+    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan)
     {
         var example = Support.Example();
         var signals = example.Signals().TakeWhile(s => s.At <= example.StartUtc.AddSeconds(2880)).ToList();
@@ -1652,11 +1685,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
                 var id = _session.FlightId!;
                 var ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
                 var got = Plans.Read("vamsys.json", SimBriefAddress.StaticId(id));
-                var destination = got.Plan.Destination;
-                _session.PlanArrived(ticket, got with
-                {
-                    Plan = got.Plan with { Destination = destination with { Lon = destination.Lon + destinationMovedDeg } },
-                }, signal.At);
+                _session.PlanArrived(ticket, got with { Plan = plan(got.Plan) }, signal.At);
+                _session.SkipAsk(id, AskId.LoadAtOrigin, signal.At);
             }
             _session.Handle(signal);
             _session.Tick(signal.At);
@@ -1690,7 +1720,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     [Theory]
     [InlineData("good", null)]
-    [InlineData("farAway", "not at the destination")]
+    [InlineData("farAway", "the flight did not end at its planned airport")]
     [InlineData("oneEngineUnread", Cant)]
     [InlineData("rolling", Cant)]
     [InlineData("paused", null)]
@@ -1710,6 +1740,44 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal(what == "good", Turns(15));
         if (what != "good") Assert.Null(_session.Snapshot(_now).Tracker);
         if (why is not null) Assert.Equal(why, _why);
+    }
+
+    /// <summary>
+    /// The flight ends 0 to 4 nm from its plan's destination. That alone does not tell where it is: another airport may be as near.
+    /// </summary>
+    [Theory]
+    [InlineData("a far stand", null)]
+    [InlineData("back at a departure airport beside the destination", "the flight did not end at its planned airport")]
+    [InlineData("as near to both", "where the flight ended can't be told")]
+    [InlineData("a departure airport nobody can place", "where the flight ended can't be told")]
+    [InlineData("a destination nobody can place", "where the flight ended can't be told")]
+    [InlineData("at a neighbour of the destination", "the flight did not end at its planned airport")]
+    public void Risk_4_only_a_flight_known_to_have_ended_at_its_destination_is_completed(string ends, string? why)
+    {
+        const double fourNm = 0.08;
+        if (ends == "at a neighbour of the destination")
+        {
+            _session.Shutdown(Support.At(0));
+            _session = Open(AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXC\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"));
+        }
+        var last = Stand(p =>
+        {
+            var there = p.Destination.Lon;
+            PlanSummary With(double? from, double? to) => p with { Origin = p.Origin with { Lon = from }, Destination = p.Destination with { Lon = to } };
+            return ends switch
+            {
+                "a far stand" => With(p.Origin.Lon, there + 0.06),
+                "back at a departure airport beside the destination" => With(there, there + fourNm),
+                "as near to both" => With(there - fourNm, there + fourNm),
+                "a departure airport nobody can place" => With(null, there),
+                "a destination nobody can place" => With(p.Origin.Lon, null),
+                _ => With(p.Origin.Lon, there + fourNm),
+            };
+        });
+        Feed(last, s => s);
+        Assert.Equal(why is null, Turns(15));
+        if (why is not null) Assert.Equal(why, _why);
+        Assert.Equal(why is not null, _session.Snapshot(_now).Flight!.Report!.Held is not null);
     }
 
     /// <summary>K28.4: the pilot's own file says the brake is set, and the sim does not: Complete is not pressed, as without the file.</summary>
