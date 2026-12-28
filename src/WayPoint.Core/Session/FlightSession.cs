@@ -636,7 +636,7 @@ public sealed partial class FlightSession
         if (unfinished is not { } flight) return;
         var saved = flight.LastSavedAt ?? flight.StartedAt;
         _recorder.Begin(flight, saved, stored: true);
-        (_flight, _takenUp) = (flight, flight.Id);
+        (_flight, _takenUp, _leftBefore) = (flight, flight.Id, flight.Id);
         // The last sample, not the last save: that one can be of a time without the sim. Under a question nothing was looked at since.
         (_servicesAsOf, _servicesUnjudged) = (flight.State.Detector.LastAt, flight.Id);
         var services = ServiceWatch.Ended(flight.Services);

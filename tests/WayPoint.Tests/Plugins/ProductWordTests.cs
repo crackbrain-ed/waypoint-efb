@@ -200,6 +200,7 @@ public sealed class ProductWordTests
     [Theory]
     [InlineData("a comment of the core", "src/WayPoint.Core/Example.cs", "// as Active Sky does", ":1: Active Sky")]
     [InlineData("a file name", "src/WayPoint.App/PegasusFile.cs", "", "the name of the file")]
+    [InlineData("a case of the sequences", "src/WayPoint.Core/Session/Sequences.cs", "PegasusGoneAtGate,", ": Pegasus")]
     [InlineData("a page beside the core", "src/WayPoint.Core/testing/example.test.html", "<p>GSX</p>", ":1: GSX")]
     [InlineData("a name in the project file", Project, "<!-- vPilot -->", ": vPilot")]
     [InlineData("a new name in the file of the program's names", Program, "const string A = \"fr24-new\";", ": fr24")]

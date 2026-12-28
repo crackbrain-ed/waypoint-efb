@@ -323,7 +323,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _ = all.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         using (var moment = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token))
         {
-            await Task.WhenAny(all, Task.Delay(ClosingRules.GuardWait, moment.Token));
+            await Task.WhenAny(all, Task.Delay(ClosingRules.GuardWait, parts.Clock, moment.Token));
             await moment.CancelAsync();
         }
         _stop.Token.ThrowIfCancellationRequested();

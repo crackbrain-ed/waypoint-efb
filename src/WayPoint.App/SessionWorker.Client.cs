@@ -78,7 +78,7 @@ public sealed partial class SessionWorker
     {
         try
         {
-            try { await over.WaitAsync(ClientHandling.AnswerLimit); }
+            try { await over.WaitAsync(ClientHandling.AnswerLimit, _plans?.Client?.Clock ?? TimeProvider.System); }
             catch (TimeoutException) { }
             var now = answer;
             answer = await Command((s, at) => later(s, at, now));
@@ -158,8 +158,8 @@ public sealed partial class SessionWorker
         })) return;
         var name = command.Connect ? "connect" : "disconnect";
         _log?.Invoke($"Asking {parts.Name} to {name}.");
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, sending.TakenBack.Token);
-        limit.CancelAfter(ClientHandling.AnswerLimit);
+        using var late = new CancellationTokenSource(ClientHandling.AnswerLimit, parts.Clock);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, sending.TakenBack.Token, late.Token);
         ClientAnswer answer;
         try { answer = await parts.Link.SendAsync(command, flight, sending.GoesOut, limit.Token); }
         // Whatever of it still runs sends nothing from here on.
