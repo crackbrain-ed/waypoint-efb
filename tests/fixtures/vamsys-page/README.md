@@ -12,7 +12,8 @@ and they load nothing from anywhere. `--book-page` picks the case: `ok`, `signed
 
 For reading the airline's lists: `two-pages` (a page size and a next page), `no-flights`, `list-changed` (another
 list from the second read on), `very-long` (more flights than are kept), `no-from`, `no-list-zone`, `fleet-booked` and `no-times` (flights without a
-time, one with the callsign of another that has one).
+time, one with the callsign of another that has one). For an open booking `booking-open.html`: its link to the plan is invented,
+the host and the number; that the page links its plan by `/options/` and the plan's id is as seen on the real one.
 
 For the jumpseat (`jumpseat.html`, the box as seen on 20 December 2026, its list as seen on 27 December 2026): `elsewhere` goes the whole way; `jumpseat-none`,
 `jumpseat-two`, `jumpseat-slow`, `jumpseat-loading`, `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits`, `jumpseat-booked`, `jumpseat-no-button`,

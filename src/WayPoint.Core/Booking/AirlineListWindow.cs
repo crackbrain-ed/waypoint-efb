@@ -71,6 +71,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private string? _cardsWhy;
 
     private OpenBooking? _open;
+    private BookingMark? _mark;
 
     /// <summary>For the code of an airport the list gives by name only.</summary>
     public Airports.AirportDirectory Airports { get; set; } = Core.Airports.AirportDirectory.Empty;
@@ -122,6 +123,18 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         get { lock (_gate) return _pilot; }
     }
 
+    /// <summary>Of the open booking <see cref="View"/> holds; null without one. In memory only, as <see cref="Pilot"/>.</summary>
+    public BookingMark? Mark
+    {
+        get { lock (_gate) return _mark; }
+    }
+
+    /// <summary>When, by the PC's clock, the flights <see cref="View"/> holds were read.</summary>
+    public DateTimeOffset? ReadAt
+    {
+        get { lock (_gate) return _readAt; }
+    }
+
     public AirlineListsView View
     {
         get
@@ -134,6 +147,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             }
         }
     }
+
+    /// <summary>The airline has a page of its own for an open booking.</summary>
+    public bool ShowsBookings(BookingSite airline) => source(airline)?.Place?.Booking is not null;
 
     /// <summary>With Limited: why the flights could not be read.</summary>
     public OutsideHold? Held { get { lock (_gate) return _at == ListsAt.Limited ? _limit : null; } }
@@ -414,7 +430,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             (_running, _ended) = (null, ListsAt.None);
             (_at, _readBegan, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, null, false, [], null);
             _fleets.Clear();
-            (_airline, _pilot, _open, _cards, _cardsWhy) = (AirlineIdentity.Unknown, null, null, null, null);
+            (_airline, _pilot, _open, _mark, _cards, _cardsWhy) = (AirlineIdentity.Unknown, null, null, null, null, null);
             Bump();
         }
         Changed();
@@ -651,7 +667,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             _airline = _airline with { Switch = new(at, running.Switching!.Name) };
             if (at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed)
             {
-                (_flights, _fleet, _open, _from, _cut, _readAt, _pilot) = ([], null, null, null, false, null, null);
+                (_flights, _fleet, _open, _mark, _from, _cut, _readAt, _pilot) = ([], null, null, null, null, false, null, null);
                 _fleets.Clear();
                 _airline = _airline with { List = _airline.List?.Select(c => c with { Current = false }).ToList() };
             }
@@ -712,6 +728,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             {
                 _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
                 _open = steps.BookingOpen ? OpenBooking.Of(steps.BookedFrom, steps.BookedTo, steps.ListName, Airports) : null;
+                _mark = steps.BookingOpen ? new(steps.BookedAt is { } page ? running.To.Paths.Number(page) : null, steps.BookedPlan) : null;
                 _pilot = running.Pilots.Count == 1 ? running.Pilots.Single() : null;
                 // The choice page looked at in this reading replaces what was held, whole or not at all.
                 if (steps.Cards is not null || steps.CardsWhy is not null) (_cards, _cardsWhy) = (steps.Cards, steps.CardsWhy);
@@ -754,7 +771,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running != running) return;
             (_running, _ended, _limit) = (null, at, held ?? _limit);
             if (flights is not null)
-                (_flights, _open, _airline, _readBegan, _readAt, _readShown, _from, _cut, _fleet) = (flights.Rows, null, AirlineIdentity.Unknown, running.Began, clock.GetUtcNow(), day,
+                (_flights, _open, _mark, _airline, _readBegan, _readAt, _readShown, _from, _cut, _fleet) = (flights.Rows, null, null, AirlineIdentity.Unknown, running.Began, clock.GetUtcNow(), day,
                     flights.From, flights.Cut, _fleet is { } old ? new FleetView(old.Flight, ListsAt.None, null, null, [], null) : null);
             End(running);
             Settle(running, at);
