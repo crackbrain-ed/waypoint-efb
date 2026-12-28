@@ -352,10 +352,11 @@ public sealed class FilingWindowHostTests
         Assert.DoesNotContain(run.Host.Log, l => l.Contains("XMARKER99"));
     }
 
-    private sealed class NotTold : IFilingJobTold
+    private sealed class NotTold(bool may = false) : IFilingJobTold
     {
-        public void Step(FilingStep step) { }
-        public Task<bool> MayPressAsync() => Task.FromResult(false);
+        public FilingAt? At;
+        public void Step(FilingStep step) => At = step.At;
+        public Task<bool> MayPressAsync() => Task.FromResult(may);
         public bool SwitchedOn => true;
         public void NoWindow() { }
     }
@@ -376,6 +377,51 @@ public sealed class FilingWindowHostTests
         await window.LookAsync();
         window.File(Job(look: true));
         Assert.Equal((1, 1, again), (pages.Windows.Count, pages.Window.Fronts, pages.Window.Agains));
+        window.Stop();
+    }
+
+    /// <summary>The page after the press may be an error, on which the window that pressed opens nothing again.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task After_the_press_the_button_opens_a_window_that_can_not_press_and_has_none_of_the_plans_values(bool sameAddress)
+    {
+        var (pages, clock, told) = (new ScriptedPages(), new ManualClock(), new NotTold(may: true));
+        var address = new Uri("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString("(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
+        var place = new WayPoint.Core.Plugins.PluginPages(null, () => VatsimForm.Plugins);
+        var window = new FilingWindow(pages, clock, job => place.Filing(VatsimForm.On, job.Address));
+        var look = new FilingJob("f", "p", sameAddress ? address : new UriBuilder(address) { Query = "" }.Uri, null, true, new NotTold()) { On = VatsimForm.On };
+        window.File(new("f", "p", address, VatsimForm.Text(address), false, told) { On = VatsimForm.On });
+        var first = pages.Window;
+        async Task Looks(TimeSpan time)
+        {
+            for (var t = TimeSpan.Zero; t < time; t += FilingWindow.Every)
+            {
+                clock.Advance(FilingWindow.Every);
+                await window.LookAsync();
+            }
+        }
+        await Looks(new FilingLimits().Settled + TimeSpan.FromSeconds(1));
+        Assert.Equal((1, FilingAt.Pressed), (first.Clicks, told.At));
+        // The press may still be on its way: its window stays.
+        window.File(look);
+        Assert.Equal((1, false, 0), (pages.Windows.Count, first.Closed, first.Fronts));
+        await Looks(new FilingLimits().Confirm);
+        Assert.Equal(FilingAt.CantTell, told.At);
+        // With no turn at the site the window there is stays.
+        pages.Limit = new(OutsideWhy.Count, clock.GetUtcNow().AddMinutes(5), TimeSpan.FromMinutes(5), "Invented limit.");
+        window.File(look);
+        Assert.Equal((1, false, 1), (pages.Windows.Count, first.Closed, first.Fronts));
+        pages.Limit = null;
+        window.File(look);
+        var second = pages.Window;
+        Assert.Equal((2, true, 1, ""), (pages.Windows.Count, first.Closed, second.Fronts, second.Request.Start.Query));
+        Assert.Equal("function () { return null; }", second.Request.Script);
+        await Looks(new FilingLimits().Settled + TimeSpan.FromSeconds(1));
+        Assert.Empty(second.Commands);
+        // From then on it is a window as any other.
+        window.File(look);
+        Assert.Equal((2, 2), (pages.Windows.Count, second.Fronts));
         window.Stop();
     }
 

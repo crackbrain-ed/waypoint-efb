@@ -364,6 +364,10 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Equal((false, counted + 1), (turn.IsCompleted, calls.Today()[OutsideSite.SimBriefPage]));
         _clock.Advance(TimeSpan.FromSeconds(2));
         Assert.True(await turn.WaitAsync(TimeSpan.FromSeconds(10)));
+        // Switched off meanwhile, the site's plugin opens nothing.
+        calls.MayUse = _ => false;
+        Assert.False(await pages.Window.Request.Turn!().WaitAsync(TimeSpan.FromSeconds(10)));
+        calls.MayUse = _ => true;
         pages.Window.Request.Answered!(429);
         Assert.False(await pages.Window.Request.Turn!());
         Assert.Equal(counted + 1, calls.Today()[OutsideSite.SimBriefPage]);

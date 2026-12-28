@@ -36,6 +36,7 @@ public sealed class AirlineListStepsTests
         private int _document = 1;
         public Uri Address = start;
         public string Title = "";
+        public bool OnlyTurnsPages;
         public bool SignIn, Robot, ListRead = true, Closed;
         /// <summary>The choice page's own look says "sign-in", as the real one may (its search box).</summary>
         public bool ChoiceLooksSignIn;
@@ -89,7 +90,7 @@ public sealed class AirlineListStepsTests
 
         public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
         {
-            var window = new Window(request.Start) { Title = request.Title };
+            var window = new Window(request.Start) { Title = request.Title, OnlyTurnsPages = request.OnlyTurnsPages };
             Opened.Add(window);
             return window;
         }
@@ -267,7 +268,7 @@ public sealed class AirlineListStepsTests
         reading.Lists.Read(reading.Site, again: false);
         Assert.Single(reading.Pages.Opened);
         Assert.True(reading.Lists.Show());
-        Assert.Equal(1, reading.Window.Fronts);
+        Assert.Equal((1, true), (reading.Window.Fronts, reading.Window.OnlyTurnsPages));
         reading.Window.SignIn = false;
         await reading.Look();
         Assert.Equal(ListsAt.Ready, reading.At);

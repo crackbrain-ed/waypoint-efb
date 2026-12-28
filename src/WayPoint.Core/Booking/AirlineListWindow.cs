@@ -355,7 +355,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         var window = host.Open(new(choose ? PageTitles.ChooseAirline : to.Title, choose ? to.Choice! : to.Flights, to.Rules, to.Script, () =>
         {
             lock (_gate) running.Shown = false;
-        }) { Plugin = running.Source.Plugin, Account = to.Account }, end => WindowEnded(running, end));
+        }) { Plugin = running.Source.Plugin, Account = to.Account, OnlyTurnsPages = true }, end => WindowEnded(running, end));
         lock (_gate)
         {
             if (_running != running)
