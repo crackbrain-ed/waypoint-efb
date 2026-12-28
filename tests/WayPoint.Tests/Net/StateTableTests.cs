@@ -96,6 +96,12 @@ public sealed class StateTableTests
         if (value is null) gone.Remove(field); else gone[field] = JsonNode.Parse(value);
     });
 
+    [Fact]
+    public void Every_case_stands_somewhere()
+    {
+        if (KnownFaults.Folder is { } folder) None(CaseList.Read(File.ReadAllText(Path.Combine(folder, CaseList.File))).Wrong(Table));
+    }
+
     [Theory]
     [InlineData("\"a\"", "\"a\"", "")]
     [InlineData("\"every\": [\"a\", \"b\"]", "\"every\": []", "it lists no case, a is no case, b is no case")]
