@@ -36,6 +36,8 @@ public static class MetricKeys
     public const string LandingExact = "landing.exact";
     /// <summary>The sun over the horizon at the landing in degrees, from the sim's own time.</summary>
     public const string LandingSunHeight = "landing.sunHeight";
+    /// <summary>The altimeter setting in hPa at 1,000 ft over the field, only where the aircraft was seen to pass it on.</summary>
+    public const string GateAltimeter = "gate1000.altimeter";
     /// <summary>The indicated speed at the wheel contact, in knots.</summary>
     public const string LandingSpeed = "landing.speed";
     /// <summary>Minutes flown level on the way down: <see cref="LevelInDescent"/>.</summary>
