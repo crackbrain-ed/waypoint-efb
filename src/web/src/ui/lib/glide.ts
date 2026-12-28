@@ -183,9 +183,18 @@ export function useGlides(place: RefObject<HTMLElement | null>): void {
     const move = (e: PointerEvent) => { if (e.buttons) dragging = true; };
     const key = (e: KeyboardEvent) => { dragging = false; if (e.key !== 'Enter' && e.key !== ' ') rest(); };
     const scrolled = () => { seen = at(); };
-    const heard: [EventTarget, string, (e: never) => void][] = [[page, 'click', begin], [page, 'pointerdown', down], [window, 'pointerup', up], [window, 'pointercancel', up], [page, 'pointermove', move], [page, 'keydown', key], [window, 'resize', rest], ...(main ? [[main, 'scroll', scrolled] as [EventTarget, string, () => void]] : [])];
-    for (const [on, name, what] of heard) on.addEventListener(name, what as EventListener, { capture: true, passive: true });
-    return () => { for (const [on, name, what] of heard) on.removeEventListener(name, what as EventListener, true); window.clearTimeout(timer); rest(); };
+    const early = { capture: true, passive: true };
+    const heard: [EventTarget, string, (e: never) => void][] = [[page, 'click', begin], [page, 'pointerdown', down], [page, 'pointermove', move], [page, 'keydown', key], ...(main ? [[main, 'scroll', scrolled] as [EventTarget, string, () => void]] : [])];
+    for (const [on, name, what] of heard) on.addEventListener(name, what as EventListener, early);
+    for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, up, early);
+    window.addEventListener('resize', rest, early);
+    return () => {
+      for (const [on, name, what] of heard) on.removeEventListener(name, what as EventListener, true);
+      for (const name of ['pointerup', 'pointercancel']) window.removeEventListener(name, up, true);
+      window.removeEventListener('resize', rest, true);
+      window.clearTimeout(timer);
+      rest();
+    };
   }, [place]);
 }
 
