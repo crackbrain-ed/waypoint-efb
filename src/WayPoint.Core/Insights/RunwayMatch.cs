@@ -173,14 +173,15 @@ public static partial class RunwayMatch
     }
 
     /// <summary>
-    /// The place the sim holds for this contact. Until then the one of an earlier contact stands there, so it counts only when it is another
-    /// than in the last sample in the air. Of two within the time the rate is taken from, the later one counts, as for the rate.
+    /// The place the sim holds for this contact. Until then the one of an earlier contact stands there, so it counts only when none of the
+    /// samples of the last seconds before it has it: one of them alone can be a wrong reading. Of two within the time the rate is taken from, the later one counts, as for the rate.
     /// </summary>
     private static (double Lat, double Lon)? Held(IReadOnlyList<TrackRow> rows, int before, int at)
     {
         static (double Lat, double Lon)? Of(TrackRow row) => row.Sample is { TouchdownLatitude: { } lat, TouchdownLongitude: { } lon } ? (lat, lon) : null;
-        if (Of(rows[before]) is not { } old) return null;
-        var now = rows.Skip(at).TakeWhile(r => (r.At - rows[at].At).TotalSeconds <= FlightFigures.TouchdownSeconds).LastOrDefault(r => !r.Paused && Of(r) is { } place && place != old);
+        if (Of(rows[before]) is null) return null;
+        var old = rows.Take(at).Reverse().TakeWhile(r => (rows[before].At - r.At).TotalSeconds <= FlightFigures.TouchdownSeconds).Select(Of).ToList();
+        var now = rows.Skip(at).TakeWhile(r => (r.At - rows[at].At).TotalSeconds <= FlightFigures.TouchdownSeconds).LastOrDefault(r => !r.Paused && Of(r) is { } place && !old.Contains(place));
         if (now is null || Of(now) is not { } held) return null;
         var (a, b) = (rows[before].Sample, now.Sample);
         if (b is not { Latitude: { } lat, Longitude: { } lon }) return null;

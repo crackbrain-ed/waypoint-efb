@@ -167,9 +167,18 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
         Place(1, 1700, 20, Land(West, 1640, 12, change: Holds(Earlier, (0, 1660, 17))));
         // A second later is still this contact, three are not, and what was there in the last second of the air is an earlier one's.
         Place(1, 1700, 20, Land(West, 1640, 12, change: Holds(Earlier, (1, 1660, 17))));
+        Place(1, 1700, 20, Land(West, 1640, 12, change: Holds(Earlier, (2, 1660, 17))));
         About(Earlier, (3, 1660, 17));
         About(Earlier, (-1, 1660, 17));
-        About(Earlier, (0, 5000, 17));
+        // One wrong reading in the air does not make the earlier place a new one.
+        About(Earlier, (-1, 0, 0), (0, 1000, -30));
+        // Beside the runway, and too far from the way flown until 2 s after the contact, which ends about 2,200 ft along.
+        About(Earlier, (0, 1660, 400));
+        Place(1, 3600, 20, Land(West, 1640, 12, change: Holds(Earlier, (0, 3600, 17))));
+        About(Earlier, (0, 3800, 17));
+        // Read in a pause only.
+        var paused = Land(West, 1640, 12, change: Holds(Earlier, (1, 1660, 17), (2, 1000, -30)));
+        Place(0, about["landing.point"].Value, about["landing.centreline"].Value, paused with { Rows = paused.Rows.Select(r => r.Seq == 101 ? r with { Paused = true } : r).ToList() });
         // Not read in the air: nothing says that it changed.
         Place(0, about["landing.point"].Value, about["landing.centreline"].Value, Land(West, 1640, 12, change: (i, s) => i < 0 ? s : Holds((0, 1660, 17))(i, s)));
         // Over a step too long for a point from the track the sim still has one.
