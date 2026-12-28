@@ -93,6 +93,7 @@
   "on {},",
   "with",
   "The wind at your last landings at {}, seen in the landing direction",
-  "your last {} here, each in its own landing direction.",
+  "your last {} here.",
+  "The wind of {}{}",
   "The runway or the wind of {} is not known."
 ]

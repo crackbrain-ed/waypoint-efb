@@ -2116,7 +2116,7 @@
        "none": "centreline not known"
       }
      },
-     "sub": "Your last 8 landings here, each in its own landing direction."
+     "sub": "The wind of your last 8 landings here."
     },
     "landings": [
      {
@@ -2730,7 +2730,7 @@
        "none": "centreline not known"
       }
      },
-     "sub": "Your last 5 landings here, each in its own landing direction."
+     "sub": "The wind of your last 5 landings here."
     },
     "landings": [
      {
@@ -3264,7 +3264,7 @@
        "none": "centreline not known"
       }
      },
-     "sub": "Your last 3 landings here, each in its own landing direction."
+     "sub": "The wind of your last 3 landings here."
     },
     "landings": [
      {

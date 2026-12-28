@@ -21,6 +21,8 @@
   .wl-flight-list[data-columns="wide"] .wl-flight-list__stood, .wl-flight-list__cell[data-look="quiet"] { color: var(--wl-color-muted); }
   .wl-flight-list__cell, .wl-flight-list__head > :nth-child(n + 3) { text-align: right; }
   .wl-flight-list[data-columns="narrow"] .wl-flight-list__row { grid-template-columns: repeat(2, minmax(0, 1fr)) var(--wl-size-icon-s); align-items: start; }
-  .wl-flight-list[data-columns="narrow"] .wl-flight-list__stood { grid-column: 1 / 3; grid-row: 2; font: var(--wl-type-label); }
+  .wl-flight-list[data-columns="narrow"] .wl-flight-list__route { grid-column: 1 / 3; }
+  .wl-flight-list[data-columns="narrow"] .wl-flight-list__day { grid-column: 1; }
+  .wl-flight-list[data-columns="narrow"] .wl-flight-list__stood { grid-column: 1 / 3; grid-row: 3; font: var(--wl-type-label); }
   .wl-flight-list[data-columns="narrow"] .wl-flight-list__go { grid-column: 3; grid-row: 1; }
 }

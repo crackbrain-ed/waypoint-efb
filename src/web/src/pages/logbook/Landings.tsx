@@ -7,7 +7,7 @@ import { runwayDrawn } from '../../stage/insights/runway.ts';
 import { windDrawn } from '../../stage/insights/wind.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
-import type { Picked } from '../../ui/data/Chart.tsx';
+import { chosenAt, type Picked } from '../../ui/data/Chart.tsx';
 import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import { PointField } from '../../ui/data/PointField.tsx';
 import { RunwayView } from '../../ui/data/RunwayView.tsx';
@@ -27,7 +27,7 @@ function Drawing({ kind, line, pick }: LandingChart & { pick: Picked & { onOpen:
 
 function Landings({ drawn: { figures, changed, says, rose, title, sub, chart, empty, only, notes, groups }, down }: { drawn: LandingDrawn } & Pick<TabProps, 'down'>) {
   // The drawing chooses the newest first.
-  const [picked, pick] = useKept('answer.landing', ''), [blown, blow] = useKept('answer.wind', ''), opens = (flight: string) => down({ tab: 'logbook', flight });
+  const [picked, pick] = useKept('answer.landing', ''), [blown, blow] = useKept('answer.wind', ''), opens = (flight: string) => down({ tab: 'logbook', flight }), above = rose?.line.landings;
   return (
     <div className="wl-page-insights__landings">
       {(figures.length > 0 || says.length > 0) && (
@@ -48,7 +48,7 @@ function Landings({ drawn: { figures, changed, says, rose, title, sub, chart, em
         {title && <h2 className="wl-page-logbook__title" id="landings">{title}</h2>}
         {sub && <p className="wl-page-insights__sub">{sub}</p>}
         <div data-v="ins.landing.drawing">
-          {chart ? <Drawing {...chart} pick={{ value: picked, press: 'ins.landing.pick', onPick: pick, onOpen: opens, open: { text: landingWords.open, press: 'ins.landing.open' } }} /> : empty && <p className="wl-page-insights__empty">{empty}</p>}
+          {chart ? <Drawing {...chart} pick={{ value: picked, press: 'ins.landing.pick', onPick: pick, onOpen: opens, elsewhere: above?.[chosenAt(above, blown)]?.id, open: { text: landingWords.open, press: 'ins.landing.open' } }} /> : empty && <p className="wl-page-insights__empty">{empty}</p>}
           {only && <><p>{only.said}</p><div><Button kind="link" start press="ins.landing.open" onPress={() => opens(only.id)}>{landingWords.open}</Button></div></>}
         </div>
         {notes.map((text) => <p className="wl-page-insights__sub" key={text}>{text}</p>)}

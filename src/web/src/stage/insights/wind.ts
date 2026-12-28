@@ -31,7 +31,7 @@ export function windDrawn({ landings, touchdown }: WindPage, view: Insights): La
     notes: beside ? [beside] : [],
     groups: {
       title: 'All your landings on this type', note: TOGETHER,
-      table: { head: groupHead('Wind across'), least: 340, rows: groupRows([{ name: '10 kt and more', off: centreline.first, touch: touchdown.first, ways: groupWays('first', centreline, touchdown) }, { name: 'Under 5 kt', off: centreline.second, touch: touchdown.second, ways: groupWays('second', centreline, touchdown) }], (v) => capital(aboutFeet(v))) },
+      table: { head: groupHead('Wind across'), least: 420, rows: groupRows([{ name: '10 kt and more', off: centreline.first, touch: touchdown.first, ways: groupWays('first', centreline, touchdown) }, { name: 'Under 5 kt', off: centreline.second, touch: touchdown.second, ways: groupWays('second', centreline, touchdown) }], (v) => capital(aboutFeet(v))) },
     },
   };
 }

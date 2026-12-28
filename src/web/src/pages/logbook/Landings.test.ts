@@ -43,7 +43,7 @@ test('risk 1: "about" stands in every sentence with a place that was worked out,
 const chartOf = (page: Page): HTMLElement => page.find('[data-press="ins.landing.pick"]'), said = (page: Page) => page.text('.wl-chart__say').replace(/\s+/g, ' ');
 const until = async (there: () => boolean) => { for (const end = Date.now() + 20_000; Date.now() < end && !there();) await settle(); for (let i = 0; i < 4; i++) await settle(); };
 const openFlight = () => new URLSearchParams(window.location.search).get('flight');
-const key = (page: Page, name: string) => act(() => { chartOf(page).dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
+const key = (page: Page, name: string, on = chartOf(page)) => act(() => { on.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
 test('risk 2: of 300 landings the newest is named first, and each is reached by the arrow keys', async () => {
   const view = bookOf(300), base = landingCases.touchdown(), one: LandingCase = { ...base, insights: { ...base.insights, logbook: view.logbook }, given: { ...base.given, page: landingPage(view) } as LandingCase['given'] };
   const { page, end } = await openLanding(one, flightCalls(flightViews.last())), rows = [...view.logbook], seen = new Set<string>();
@@ -104,6 +104,21 @@ test('few landings stand alone: no range and no counts under five, the first ten
   await until(() => page.all('#flight').length === 1);
   assert.equal(openFlight(), landingCases['runway one']().insights.logbook[0].id);
   end();
+});
+
+test('two drawings of the same landings have one way on to one flight, and each its own where two are chosen', async () => {
+  const one = landingCases.wind(), { page, end } = await openLanding(one, flightCalls(flightViews.last())), ways = () => page.all('[data-press="ins.landing.open"]').map((e) => e.closest('[data-v]')!.getAttribute('data-v'));
+  assert.deepEqual(ways(), ['ins.landing.winds']);
+  key(page, 'ArrowLeft');
+  assert.deepEqual(ways(), ['ins.landing.winds', 'ins.landing.drawing']);
+  page.click(page.find('[data-v="ins.landing.drawing"] [data-press="ins.landing.open"]'));
+  await until(() => page.all('#flight').length === 1);
+  assert.equal(openFlight(), one.insights.logbook[1].id);
+  end();
+  const again = await openLanding(landingCases.wind()), left = () => again.page.all('[data-press="ins.landing.open"]').map((e) => e.closest('[data-v]')!.getAttribute('data-v'));
+  key(again.page, 'ArrowLeft', again.page.find('[data-press="ins.landing.wind"]'));
+  assert.deepEqual(left(), ['ins.landing.winds', 'ins.landing.drawing']);
+  again.end();
 });
 
 test("where the scenery doesn't fit, the landings leave the centreline out and the page says it once", () => {
