@@ -47,11 +47,12 @@ function Columns({ rows, columns, press, onOpen }: Extract<FlightListProps, { co
       {!narrow && <div className="wl-flight-list__row wl-flight-list__head" aria-hidden="true">{[columns.flight, columns.stood, columns.block, columns.landing, columns.score].map((text) => <span key={text}>{text}</span>)}</div>}
       <ul>
         {rows.map((f) => {
-          const look = (told: boolean) => (told ? undefined : 'quiet'), named = (name: string, text: string) => <>{narrow ? `${name}: ` : said(name)}{text}</>, block = named(columns.block, f.block), score = named(columns.score, f.score);
+          const look = (told: boolean) => (told ? undefined : 'quiet'), named = (name: string, text: string) => <>{narrow ? `${name}: ` : said(name)}{text}</>, block = named(columns.block, f.block), score = named(columns.score, f.score), day = <><Under text={f.date} /><Under text={f.aircraft} /></>;
           return (
             <li key={f.id}>
               <button type="button" className="wl-flight-list__row wl-flight-list__row--opens" data-press={press} onClick={() => onOpen(f.id)}>
-                <span className="wl-flight-list__route">{f.route}<Under text={f.mark} /><Under text={f.names} /><Under text={f.date} /><Under text={f.aircraft} /></span>
+                <span className="wl-flight-list__route">{f.route}<Under text={f.mark} /><Under text={f.names} />{!narrow && day}</span>
+                {narrow && <span className="wl-flight-list__day">{day}</span>}
                 <span className="wl-flight-list__stood">{said(columns.stood)}{f.stood}</span>
                 {!narrow && <span className="wl-flight-list__cell">{block}</span>}
                 <span className="wl-flight-list__cell" data-look={look(f.recorded)}>{said(columns.landing)}<span className={f.recorded ? 'wl-flight-list__figure' : undefined}>{f.figure}</span><Under text={f.rate} />{narrow && <><span className="wl-flight-list__under">{block}</span><span className="wl-flight-list__under">{score}</span></>}</span>
