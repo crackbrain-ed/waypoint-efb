@@ -483,12 +483,9 @@ public sealed class PegasusTakenBackHostTests
     [InlineData("leave")]
     [InlineData("off")]
     [InlineData("done")]
-    [InlineData("skip")]
-    [InlineData("unwatched")]
-    [InlineData("brake")]
-    [InlineData("engine")]
-    [InlineData("silent")]
-    public async Task Taken_back_between_record_and_press_presses_nothing(string how)
+    public Task Taken_back_between_record_and_press_presses_nothing(string how) => Between(how);
+
+    internal static async Task Between(string how)
     {
         // The press is written down before it is made: with the file as the program opens it.
         await using var run = await HandledRun.Start(store: f => FlightStore.Open(f.Db));
@@ -537,6 +534,25 @@ public sealed class PegasusTakenBackHostTests
         await run.Host.Post($"/api/flights/{id}/plan/read", new { reason = "made" });
         await run.Host.Until(Calls.ReadIdle);
     }
+}
+
+/// <summary>A press taken back by the pilot's Skip, a closed page or the brake.</summary>
+public sealed class PegasusTakenBackLaterHostTests
+{
+    [Theory]
+    [InlineData("skip")]
+    [InlineData("unwatched")]
+    [InlineData("brake")]
+    public Task Taken_back_between_record_and_press_presses_nothing(string how) => Between(how);
+}
+
+/// <summary>A press taken back by an engine or a silent sim, and what is said of one that was made.</summary>
+public sealed class PegasusTakenBackLastHostTests
+{
+    [Theory]
+    [InlineData("engine")]
+    [InlineData("silent")]
+    public Task Taken_back_between_record_and_press_presses_nothing(string how) => Between(how);
 
     [Theory]
     [InlineData(1, MayBeCompleted)]
