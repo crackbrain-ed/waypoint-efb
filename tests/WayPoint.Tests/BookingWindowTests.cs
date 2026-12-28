@@ -14,7 +14,7 @@ public sealed class BookingWindowTests
         public PageRequest Request => request;
         public BookingLook Look = new(true, 1, "", false, false, false, [], 0, false, null, null, null, 0, null, null, null, [], null, false, false, 0, []);
         public Uri Address = request.Start;
-        public int Fronts, Hides, Clicks, Acts, Goes;
+        public int Fronts, Agains, Hides, Clicks, Acts, Goes;
         public readonly List<string> Commands = [];
         public bool Closed;
 
@@ -39,6 +39,11 @@ public sealed class BookingWindowTests
 
         public void Go(Uri address) { Goes++; Address = address; }
         public void Front() => Fronts++;
+        public void Again()
+        {
+            Agains++;
+            Front();
+        }
         public void Hide() => Hides++;
         public void Close() => Closed = true;
     }
@@ -265,10 +270,12 @@ public sealed class BookingWindowTests
         // Said in the ask; its button shows the window.
         Assert.Equal((BookingAt.SignedOut, 0), (_told.Steps[^1], _pages.Last.Fronts));
         _window.Book(Job());
-        Assert.Equal((1, 0), (_pages.Last.Fronts, _pages.Last.Hides));
+        Assert.Equal((1, 1, 0), (_pages.Last.Fronts, _pages.Last.Agains, _pages.Last.Hides));
+        Assert.True(_window.Front(Job().FlightId));
+        Assert.Equal((2, 2), (_pages.Last.Fronts, _pages.Last.Agains));
         Routes(_pages.Last.Look with { Matches = 1 });
         await Look(14);
-        Assert.Equal((1, 1), (_pages.Last.Fronts, _pages.Last.Hides));
+        Assert.Equal((2, 1), (_pages.Last.Fronts, _pages.Last.Hides));
     }
 
     [Fact]

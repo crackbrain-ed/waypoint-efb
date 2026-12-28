@@ -82,7 +82,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
                 if (!open.Steps.Step.Works)
                 {
                     open.Shown = true;
-                    open.Window?.Front();
+                    open.Window?.Again();
                 }
                 return;
             }
