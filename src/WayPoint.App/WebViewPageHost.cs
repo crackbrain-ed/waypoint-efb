@@ -62,7 +62,7 @@ internal static class WebViewStart
 public sealed class WebViewPageHost : IPageWindowHost
 {
     public const string ProfileName = "window-profile";
-    /// <summary>A site's answer to a form whose token has expired.</summary>
+    // A form whose token has expired.
     private const int FormExpired = 419;
     // Whatever counts as the pilot's press, a site can't have its start opened for ever.
     internal const int MostReopens = 3;
@@ -148,9 +148,10 @@ public sealed class WebViewPageHost : IPageWindowHost
     // The mouse buttons, Enter, Space and F5.
     private static readonly int[] PressKeys = [0x01, 0x02, 0x0D, 0x20, 0x74];
 
-    /// <summary>Whether one of them went down since this was asked last: input alone may be a mouse that only moves.</summary>
-    private static bool PressedSinceAsked()
+    // Since this was asked last. Input alone may be a mouse that only moves.
+    private bool PressedSinceAsked()
     {
+        if (Pressed is { } said) return said();
         var pressed = false;
         foreach (var key in PressKeys) pressed |= GetAsyncKeyState(key) != 0;
         return pressed;
@@ -187,7 +188,7 @@ public sealed class WebViewPageHost : IPageWindowHost
         private bool _failed;
         // Never reset: a second filing or booking could follow from a page opened again after wayPoint's press.
         private bool _everActed;
-        // Opened again by itself, with no press of the pilot's since; how often in all; and while a turn is waited for.
+        // By itself; a press of the pilot's allows one more.
         private bool _reopened;
         private int _reopens;
         private bool _reopening;
@@ -288,7 +289,7 @@ public sealed class WebViewPageHost : IPageWindowHost
                 {
                     _navigating = false;
                     // From here on a press is one on this page.
-                    PressedSinceAsked();
+                    _host.PressedSinceAsked();
                     // Cancelled, or an answer with no page such as a download: the page before it still stands.
                     if (e.NavigationId == _came)
                     {
@@ -384,7 +385,7 @@ public sealed class WebViewPageHost : IPageWindowHost
             }
             var inFront = _form is { Visible: true } form && GetForegroundWindow() == form.Handle;
             var there = _host.AtTheWindow?.Invoke() ?? (inFront && RecentInput());
-            var pressed = _host.Pressed?.Invoke() ?? PressedSinceAsked();
+            var pressed = _host.PressedSinceAsked();
             var clicked = PageRules.ByThePilot(e.IsUserInitiated, e.IsRedirected, own, there, there, _acted);
             var verdict = _document == 0 && address.AbsoluteUri == "about:blank" ? PageVerdict.Load : _request.Rules.Page(address, clicked);
             if (verdict == PageVerdict.Load)

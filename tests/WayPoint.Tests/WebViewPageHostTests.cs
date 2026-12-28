@@ -353,7 +353,11 @@ public sealed class WebViewPageHostTests : IDisposable
         w.Window.Again();
         await w.Started(3);
         Assert.Equal(2, w.Turns);
-        Assert.Equal(["The window opens its start again: the page answered 419.", "The window opens its start again: the page answered 419."], w.Log);
+        // The button gives back the one reopen that needs no press.
+        await w.Send("/419");
+        await w.Started(4);
+        Assert.Equal(3, w.Turns);
+        Assert.Equal(Enumerable.Repeat("The window opens its start again: the page answered 419.", 3), w.Log);
     }
 
     [RuntimeFact]
@@ -367,6 +371,23 @@ public sealed class WebViewPageHostTests : IDisposable
         await w.Send("/419");
         await w.Started(3);
         Assert.Equal(2, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task A_press_made_while_the_page_was_loading_is_none_on_that_page()
+    {
+        var pressed = 0;
+        await using var w = await SigningIn.Open(this, form: _ =>
+        {
+            Interlocked.Exchange(ref pressed, 1);
+            return "<!doctype html><p>form</p>";
+        });
+        (w.Host.AtTheWindow, w.Host.Pressed) = (() => true, () => Interlocked.Exchange(ref pressed, 0) == 1);
+        await w.Started(1);
+        await w.Send("/419");
+        await w.Started(2);
+        await w.Go("/419");
+        Assert.Equal(1, w.Turns);
     }
 
     /// <summary>The start moves on to an expired page by itself, for ever.</summary>

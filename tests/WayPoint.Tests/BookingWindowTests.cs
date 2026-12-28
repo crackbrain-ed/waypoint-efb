@@ -279,6 +279,15 @@ public sealed class BookingWindowTests
     }
 
     [Fact]
+    public void The_window_without_a_flight_comes_to_the_front_and_off_an_error()
+    {
+        Assert.False(_window.FrontByHand());
+        _window.Book(Job("") with { ByHand = true });
+        Assert.True(_window.FrontByHand());
+        Assert.Equal((1, 2, 1), (_pages.Opened.Count, _pages.Last.Fronts, _pages.Last.Agains));
+    }
+
+    [Fact]
     public void The_window_is_in_front_from_the_start_when_the_pilot_books()
     {
         _window.Book(Job() with { ByHand = true });

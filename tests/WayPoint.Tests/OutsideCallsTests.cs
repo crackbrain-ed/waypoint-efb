@@ -373,6 +373,19 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Equal(counted + 1, calls.Today()[OutsideSite.SimBriefPage]);
     }
 
+    [Fact]
+    public async Task A_press_while_the_window_waits_for_its_turn_brings_it_to_the_front_when_it_comes()
+    {
+        var pages = new ScriptedPages();
+        using var gate = new OutsidePages(pages, Calls(), _clock);
+        IPageWindow Open() => gate.Open(new("A page", new("https://dispatch.simbrief.com/options/custom"), new PageRules(SimBriefAddress.Origins), ""), _ => { });
+        Open();
+        Open().Again();
+        Assert.Single(pages.Windows);
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await VPilotHostTests.Until(() => Task.FromResult(pages.Windows.Count == 2 && pages.Window.Fronts == 1));
+    }
+
     private sealed class Told : IBookingJobTold
     {
         public readonly List<BookingStep> Steps = [];

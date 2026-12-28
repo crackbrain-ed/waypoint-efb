@@ -684,6 +684,26 @@ public sealed class AirlineListStepsTests
         Assert.True(steps.ChangedElsewhere);
     }
 
+    /// <summary>The flight's page was an error, and the pilot's button opened the list again long after.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_flight_is_opened_once_more_on_a_list_the_pilots_button_opened_again(bool button)
+    {
+        var steps = new AirlineListSteps(new BookingLimits(), new("XEXB", "XAMPLEB", "10:05"));
+        var routes = new Uri(Base + "routes");
+        var now = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
+        int Opened(int document) => Enumerable.Range(0, 10).Count(_ =>
+            steps.Look(Routes(document, "a", false, "XEXB"), routes, document, now += TimeSpan.FromSeconds(1)) is ListNext.Act);
+        Assert.Equal(1, Opened(1));
+        now += TimeSpan.FromMinutes(5);
+        if (button) steps.Again();
+        // The same list still there opens nothing twice.
+        Assert.Equal(0, Opened(1));
+        Assert.Equal(button ? 1 : 0, Opened(2));
+        Assert.Equal(button ? ListsAt.Reading : ListsAt.NoAnswer, steps.At);
+    }
+
     private static string ListAnswer(string airlines) => $$"""
         {"ready":true,"origin":1,"path":"/select","signIn":false,"robot":false,"listRead":false,"more":false,"pageSize":false,
          "mark":"","rows":[],"from":null,"passengers":null,"level":null,"alternate":null,"aircraft":[],"airlines":{{airlines}}}
