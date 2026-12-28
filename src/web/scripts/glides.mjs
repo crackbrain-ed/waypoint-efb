@@ -9,8 +9,12 @@ import { startProgram } from './views.mjs';
 
 const value = (v) => `[data-press="fl.value"][value="${v}"]`, part = (v) => `[data-press="fl.part"][value="${v}"]`, LINE = '[data-press="fl.move"]';
 const PRESSES = [value('touchdown'), value('point'), value('descent'), part('out'), value('pushback'), part('air'), part('in'), part('in'), value('airTime'), part('before')];
-/** In the page before anything of it runs: frames that are asked for are counted, but for those of the tablet's own measuring (tablet/helper.js), and the minutes of the flight can be kept back. */
-const counts = `(() => { const ask = requestAnimationFrame.bind(window), read = fetch.bind(window); window.asked = 0; window.requestAnimationFrame = (f) => { if (!/helper-/.test(new Error().stack)) window.asked++; return ask(f); };
+/** In the page before anything of it runs: frames that are asked for are counted, but for those of the tablet's own measuring (tablet/helper.js), and the minutes of the flight can be kept back.
+ * While `aims` is set no frame comes: a press then lands on what was aimed at, also where that is on its way. */
+const counts = `(() => { const ask = requestAnimationFrame.bind(window), drop = cancelAnimationFrame.bind(window), read = fetch.bind(window), later = new Map(); window.asked = 0;
+  window.requestAnimationFrame = (f) => { const { stack } = new Error(); if (!/helper-/.test(stack)) { window.asked++; window.asker = stack; } const id = ask(function go(t) { if (window.aims) later.set(id, ask(go)); else { later.delete(id); f(t); } }); return id; };
+  window.cancelAnimationFrame = (id) => { drop(later.get(id) ?? id); later.delete(id); };
+  addEventListener('pointerdown', () => { window.aims = false; }, true);
   window.fetch = async (...all) => { const answer = await read(...all); if (window.name === 'late' && String(all[0]).includes('/moments')) await new Promise((ok) => { window.tellMinutes = ok; }); return answer; }; })()`;
 const failures = [], say = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what); };
 
@@ -35,8 +39,12 @@ try {
   const near = (one) => page.evaluate(`(() => { const main = document.querySelector('main'), box = document.querySelector(${JSON.stringify(one)}).getBoundingClientRect(); main.scrollTop += box.top - innerHeight / 2; })()`);
   const middle = (one) => page.evaluate(`(() => { const b = document.querySelector(${JSON.stringify(one)}).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.left, b.width]; })()`);
   const mouse = (type, x, y, buttons) => page.send('Input.dispatchMouseEvent', { type, x, y, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
-  const press = async (one) => { const [x, y] = await middle(one); await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y, 0); };
+  /** As soon as the middle of it is there to be pressed. */
+  const aim = (one) => page.until(`(() => { const one = document.querySelector(${JSON.stringify(one)}), b = one.getBoundingClientRect(); return window.aims = one.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); })()`, `${one} to be seen`, 5000, 10);
+  const press = async (one) => { await aim(one); const [x, y] = await middle(one); await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y, 0); };
   const rest = () => stands(page);
+  /** Until the page itself asks for no more frames after it has opened. */
+  const quiet = () => page.until(`(() => { const same = window.asked === window.askedAt; window.askedAt = window.asked; return same; })()`, 'the page to stand', 5000, 200);
   /** By how much the pressed thing leaves its place while `go` presses in it, and after it. */
   const leaves = async (one, go) => {
     await near(one);
@@ -128,6 +136,7 @@ try {
   for (const [name, change, reduced] of [['"Movement: Less"', less, false], ['reduced motion', undefined, true], ['the tablet', (held) => ({ ...held, tablet: true }), false]]) {
     await open(800, 1280, change, reduced);
     let moved = 0;
+    await quiet();
     const before = await page.evaluate('window.asked');
     for (const one of PRESSES) {
       await near(one);
@@ -135,7 +144,7 @@ try {
       moved += await page.evaluate(`document.querySelectorAll(${JSON.stringify(GLIDING)}).length`) + await animated();
     }
     const asked = await page.evaluate('window.asked') - before;
-    say(moved === 0 && asked === 0 && await page.evaluate(`document.documentElement.getAttribute('data-wl-motion')`) === 'still', `${name}: all is there at once: ${moved} moved, ${asked} frames asked for`);
+    say(moved === 0 && asked === 0 && await page.evaluate(`document.documentElement.getAttribute('data-wl-motion')`) === 'still', `${name}: all is there at once: ${moved} moved, ${asked} frames asked for${asked ? `, the last by ${await page.evaluate('window.asker')}` : ''}`);
   }
   wrongs.forEach((why) => say(false, why));
 } finally {

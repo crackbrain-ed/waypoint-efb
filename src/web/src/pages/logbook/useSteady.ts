@@ -12,7 +12,7 @@ export function useSteady(block: RefObject<HTMLElement | null>, waits = false): 
     if (was.at !== undefined) was.top += was.at - main.scrollTop;
     const first = own.firstElementChild as HTMLElement, left = () => was.button.getBoundingClientRect().top - was.top;
     // The room that an earlier press left empty is given back first.
-    first.style.minHeight = own.style.minHeight = '';
+    for (const one of [first, own]) { one.style.minHeight = ''; if (!one.getAttribute('style')) one.removeAttribute('style'); }
     if (waits) own.style.minHeight = `${was.high}px`;
     main.scrollTop += left();
     was.at = main.scrollTop;
