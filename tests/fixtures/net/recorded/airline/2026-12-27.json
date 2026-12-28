@@ -1,0 +1,6 @@
+{
+  "tool": "airline", "program": "vAMSYS", "version": "no version", "seen": "2026-12-27",
+  "entries": [
+    { "id": "picker", "what": "the box draws the first fifty airports; any other comes by its search alone", "shows": { "drawn": 50, "foundBefore": 0, "foundAfterSearch": 1 } }
+  ]
+}

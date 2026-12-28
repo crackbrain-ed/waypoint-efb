@@ -1,0 +1,7 @@
+{
+  "tool": "network", "program": "VATSIM", "version": "no version", "seen": "2026-12-28",
+  "entries": [
+    { "id": "signIn", "what": "a sign-in stands before the form", "shows": { "signIn": true } },
+    { "id": "signInTwice", "what": "a sign-in form that is sent twice ends on an expired page (419), although the pilot is signed in: the start, opened again, has the form", "shows": { "signIn": false, "form": false, "formOnceOpenedAgain": true } }
+  ]
+}

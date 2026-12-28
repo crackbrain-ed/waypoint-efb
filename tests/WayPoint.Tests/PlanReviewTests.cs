@@ -448,7 +448,7 @@ public sealed class PlanRaceTests : IDisposable
 
     private static async Task Until(Func<bool> done)
     {
-        var until = DateTime.UtcNow.AddSeconds(10);
+        var until = DateTime.UtcNow + Hung;
         while (!done())
         {
             Assert.True(DateTime.UtcNow < until, "timed out");

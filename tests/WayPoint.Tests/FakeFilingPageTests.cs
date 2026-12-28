@@ -64,7 +64,7 @@ public sealed class FakeFilingPageTests
         var window = new FilingWindow(real.Host, clock, job => real.Site(job.Address));
         window.File(new("f", "p", Link, Text, false, told) { On = VatsimForm.On });
         // Until the page has begun to load, the clock stays where it is: the load limit is not for a slow start.
-        await real.Page.Served.WaitAsync(TimeSpan.FromSeconds(30));
+        await real.Page.Served.WaitAsync(Support.Hung);
         var until = DateTime.UtcNow.AddSeconds(60);
         while (!told.Steps.Any(done))
         {
@@ -118,7 +118,7 @@ public sealed class FakeFilingPageTests
             }
         }
         File();
-        await real.Page.Served.WaitAsync(TimeSpan.FromSeconds(30));
+        await real.Page.Served.WaitAsync(Support.Hung);
         await Looks(() => told.Steps.Any(s => s.At == FilingAt.ButtonOff));
         real.Page.SendByHand();
         Assert.Equal("pilot", await real.Page.NextPress.WaitAsync(TimeSpan.FromSeconds(20)));
@@ -160,7 +160,7 @@ public sealed class FakeFilingPageTests
         var window = real.Host.Open(new("myVATSIM · wayPoint", real.Site(Link)!.Start, real.Site(Link)!.Rules, real.Site(Link)!.Script), _ => { });
         FilingLook? look = null;
         PageAnswer? answer = null;
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while (look is not { Ready: true } && DateTime.UtcNow < until)
         {
             answer = await window.AskAsync(FilingPageScript.Look(), acts: false);
@@ -204,7 +204,7 @@ public sealed class FakeFilingPageTests
             var window = real.Host.Open(new("Test", place.Start, place.Rules, both), _ => { });
             async Task<JsonNode> Ask(string command)
             {
-                var until = DateTime.UtcNow.AddSeconds(30);
+                var until = DateTime.UtcNow + Support.Hung;
                 while (true)
                 {
                     if (await window.AskAsync(command, acts: false) is { Json: { } json } && JsonNode.Parse(json) is { } said && said["own"]!["said"]!["ready"]?.GetValue<bool>() != false)

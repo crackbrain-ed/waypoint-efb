@@ -21,7 +21,7 @@ public sealed class FailedRouteLogTests
         await using var web = WebServer.Build(new AppOptions { Port = 0 }, parts);
         map(web);
         await web.StartAsync();
-        using var http = new HttpClient { BaseAddress = new(web.Urls.Single()), Timeout = TimeSpan.FromSeconds(10) };
+        using var http = new HttpClient { BaseAddress = new(web.Urls.Single()), Timeout = Support.Hung };
         var answers = new List<HttpStatusCode>();
         foreach (var request in requests)
         {
@@ -113,10 +113,10 @@ public sealed class FailedRouteLogTests
             using var http = new HttpClient { BaseAddress = new(web.Urls.Single()) };
             using var gone = new CancellationTokenSource();
             var asked = http.GetAsync($"/api/example/{Sent}", gone.Token);
-            await came.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await came.Task.WaitAsync(Support.Hung);
             await gone.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asked);
-            await over.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await over.Task.WaitAsync(Support.Hung);
         }
         Assert.Empty(log);
     }

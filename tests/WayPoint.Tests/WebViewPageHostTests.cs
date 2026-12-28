@@ -162,7 +162,7 @@ public sealed class WebViewPageHostTests : IDisposable
 
     private static async Task<PageAnswer> Js(IPageWindow window, string js, bool acts = false)
     {
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while (true)
         {
             var answer = await window.AskAsync(JsonSerializer.Serialize(new { js }), acts);
@@ -576,7 +576,7 @@ public sealed class WebViewPageHostTests : IDisposable
         await Js(window, "window.frames_ = 0; (function f() { frames_++; requestAnimationFrame(f); })(); 1");
         // Frames are counted until there are more than ten: a page throttled as hidden runs none at all, a busy PC only runs them later.
         var seen = "";
-        for (var until = DateTime.UtcNow.AddSeconds(30); !seen.Contains("true") && DateTime.UtcNow < until; await Task.Delay(100))
+        for (var until = DateTime.UtcNow + Support.Hung; !seen.Contains("true") && DateTime.UtcNow < until; await Task.Delay(100))
             seen = (await Js(window, "document.visibilityState + ' ' + (frames_ > 10)")).Json!;
         Assert.Contains("visible true", seen);
         Assert.False(_ui.Run(() => window.Visible));
@@ -612,7 +612,7 @@ public sealed class WebViewPageHostTests : IDisposable
 
     private static async Task Until(Func<bool> done)
     {
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while (!done())
         {
             Assert.True(DateTime.UtcNow < until, "timed out");

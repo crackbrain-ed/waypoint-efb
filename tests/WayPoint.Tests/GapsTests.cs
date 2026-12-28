@@ -8,7 +8,7 @@ using S = WayPoint.Core.Stages.FlightStage;
 
 namespace WayPoint.Tests;
 
-/// <summary>Pauses, times away and lost contact, each kept with its stage. The times away of a session are in <see cref="PlanSessionTests"/>.</summary>
+/// <summary>Pauses, times away and lost contact, each kept with its stage. The times away of a session are in <see cref="PlanSessionAwayTests"/>.</summary>
 public sealed class GapsTests : IDisposable
 {
     private readonly TempFolder _folder = new();

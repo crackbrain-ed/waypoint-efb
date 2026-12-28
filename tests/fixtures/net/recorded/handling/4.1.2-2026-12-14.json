@@ -1,0 +1,7 @@
+{
+  "tool": "handling", "program": "GSX", "version": "4.1.2", "seen": "2026-12-14",
+  "entries": [
+    { "id": "idle", "what": "each service can be called", "shows": { "boarding": 1, "refuel": 1, "pushback": 1 } },
+    { "id": "boarding", "what": "the states of the boarding in their order", "shows": { "boarding": [1, 4, 5, 6, 1] } }
+  ]
+}

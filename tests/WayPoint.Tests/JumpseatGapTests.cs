@@ -9,7 +9,7 @@ namespace WayPoint.Tests;
 /// <summary>1.0.15 A4: between the end of a jumpseat and the worker's turn on it, nothing else at the airline begins.</summary>
 public sealed class JumpseatGapTests
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan Limit = Support.Hung;
 
     /// <summary>The session's channel stands still until it is let go: what is told meanwhile waits in it.</summary>
     private sealed class Held : IDisposable
@@ -127,7 +127,7 @@ public sealed class JumpseatGapTests
         Assert.True(window.Busy);
         var closing = a.DisposeAsync().AsTask();
         // Freed by the closing itself: the channel stands for longer than is waited here.
-        for (var until = DateTime.UtcNow + Limit / 3; window.Busy && DateTime.UtcNow < until; ) await Task.Delay(10);
+        for (var until = DateTime.UtcNow.AddSeconds(10); window.Busy && DateTime.UtcNow < until; ) await Task.Delay(10);
         Assert.False(window.Busy);
         await held.Release();
         await closing.WaitAsync(Limit);

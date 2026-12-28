@@ -116,7 +116,7 @@ public sealed class TakenBackBeforeAnswerTests
             if (submit) await run.Host.Setup("pegasus/submit", new { on = true });
             run.Host.Page();
             var began = run.Window.Began.Task;
-            var flown = await VamsysRunTests.Fly(run.Host, run.Source, "vamsysVatsim", (_, seconds) => began.IsCompleted || seconds > 3000, async () =>
+            var flown = await VamsysRunTests.Fly(run.Host, run.Source, "vamsysVatsim", (_, seconds) => began.IsCompleted || seconds > 3000, cruiseStep: HandledRun.CruiseStep, each: async () =>
             {
                 if (began.IsCompleted) return;
                 run._turn = run.Host.PollPegasus();

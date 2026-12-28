@@ -47,7 +47,7 @@ internal sealed class DesktopRig : IDisposable
 
     public static async Task Until(Func<bool> done, string what)
     {
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while (!done())
         {
             Assert.True(DateTime.UtcNow < until, $"waited too long: {what}");
@@ -58,7 +58,7 @@ internal sealed class DesktopRig : IDisposable
     /// <summary>Waits until the page answers this with true.</summary>
     public static async Task Page(DesktopWindow window, string js)
     {
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while (await window.ScriptAsync(js) != "true")
         {
             Assert.True(DateTime.UtcNow < until, $"the page never said: {js}");

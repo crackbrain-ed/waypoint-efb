@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.PinnedFlightTests;
+using static WayPoint.Tests.PinnedUnsentReportTests;
 
 namespace WayPoint.Tests;
 
@@ -31,7 +32,11 @@ public sealed class PinnedHandledTests
             ["debrief"] = debrief,
         });
     }
+}
 
+/// <summary>K1.1, for what did not go through: the report that may not be sent and the backup without room.</summary>
+public sealed class PinnedUnsentReportTests
+{
     /// <summary>A report whose Submit was not seen to go through and a backup without room, up to "It's sent" and "Leave it".</summary>
     [Fact]
     public async Task What_is_said_of_a_report_and_a_backup_that_did_not_go_through()
@@ -61,13 +66,13 @@ public sealed class PinnedHandledTests
 
     private const int OnStand = 2800;
 
-    private static SetupSettings ByItself => PinnedRun.Everything with
+    internal static SetupSettings ByItself => PinnedRun.Everything with
     {
         HandleTracker = true, SubmitReport = true, FileForMe = true, ConnectForMe = true, BackUp = true,
     };
 
     /// <summary>The whole flight: what the page was told of the asks, the report and the backup, each time it changed, and what was asked of whom.</summary>
-    private static async Task<(JsonArray Told, JsonArray Asked)> Handled(PinnedRun run, PinnedHands hands, int until)
+    internal static async Task<(JsonArray Told, JsonArray Asked)> Handled(PinnedRun run, PinnedHands hands, int until)
     {
         var (told, asked) = (new JsonArray(), new JsonArray());
         JsonNode? before = null;
@@ -104,5 +109,5 @@ public sealed class PinnedHandledTests
         return told;
     }
 
-    private static JsonNode Masked(JsonNode said, string id) => JsonNode.Parse(said.ToJsonString().Replace(id, "{flight}"))!;
+    internal static JsonNode Masked(JsonNode said, string id) => JsonNode.Parse(said.ToJsonString().Replace(id, "{flight}"))!;
 }

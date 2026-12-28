@@ -376,7 +376,7 @@ public sealed class AirlinePagesTests
         }));
         run.Lists.Read(Site, again: true);
         var look = Task.Run(() => run.Look());
-        Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+        Assert.True(asked.Wait(Support.Hung));
         // What the session does meanwhile: it looks at the view, and takes the reading back.
         var session = Task.Run(() =>
         {
@@ -388,7 +388,7 @@ public sealed class AirlinePagesTests
         Assert.Equal((ListsAt.Reading, true), await session.WaitAsync(TimeSpan.FromSeconds(5)));
         Assert.False(look.IsCompleted);
         never.Set();
-        await look.WaitAsync(TimeSpan.FromSeconds(30));
+        await look.WaitAsync(Support.Hung);
         Assert.Equal((ListsAt.None, (DateTimeOffset?)null), (run.Lists.View.At, run.Lists.View.ReadAt));
         Assert.True(run.Pages.Opened.Single().Closed);
         Assert.Empty(run.Sessions);

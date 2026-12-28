@@ -87,7 +87,7 @@ public sealed class LatestFileTests : IDisposable
         });
         using var http = LatestFile.Client(new OutsideCalls(null, _clock, _ => { }, OutsideLimits.Sites));
         for (var i = 0; i < 2; i++) (await http.GetAsync($"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/")).Dispose();
-        await server.WaitAsync(TimeSpan.FromSeconds(10));
+        await server.WaitAsync(Support.Hung);
         Assert.All(asked, a => Assert.DoesNotContain("cookie", a, StringComparison.OrdinalIgnoreCase));
     }
 

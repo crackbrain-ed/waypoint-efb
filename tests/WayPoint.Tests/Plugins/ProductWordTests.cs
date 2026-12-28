@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
 namespace WayPoint.Tests.Plugins;
@@ -75,37 +76,48 @@ public sealed class ProductWordTests
         .. Under("src/WayPoint.Plugins", Kinds, Built).Where(f => f.Path == Program)];
     private static List<(string Path, string Text)> PageFiles() => [.. Under("src/web/src", [".ts", ".tsx"], Tests), .. Under("src/web/tablet", [".ts", ".tsx"], Tests)];
 
+    private delegate List<string> Check(string path, string text, IReadOnlyList<(string Name, string File, string Why)> kept);
+
+    /// <summary>What a check said of a file. The whole text is in the key, so a file that was changed is read anew.</summary>
+    private static readonly ConcurrentDictionary<(Check Check, string Path, string Text, string Kept), IReadOnlyList<string>> Answers = new();
+
     /// <summary>What is wrong in these files: a product's word, a kept name that is gone, one that is named twice.</summary>
     private static List<string> Wrong(IEnumerable<(string Path, string Text)> core, IEnumerable<(string Path, string Text)> page, IReadOnlyList<(string Name, string File, string Why)> kept)
     {
-        var wrong = new List<string>();
-        var inPage = page.ToList();
-        foreach (var (path, text) in core.Concat(inPage.Where(f => f.Path == Page)))
+        IReadOnlyList<string> Answer(Check check, (string Path, string Text) file)
         {
-            if (Words.IsMatch(path)) wrong.Add($"{path}: the name of the file");
-            var rest = text;
-            foreach (var (name, _, why) in kept.Where(k => k.File == path))
-            {
-                var times = Regex.Matches(rest, $"(?<quote>[\"']){Regex.Escape(name)}\\k<quote>");
-                if (times.Count != 1)
-                {
-                    wrong.Add($"{path}: \"{name}\" ({why}) stands there {times.Count} times, not once");
-                    if (times.Count > 1) rest = rest.Replace(times[0].Value, "");
-                }
-                else if (!InComment(rest, times[0].Index)) rest = rest.Remove(times[0].Index, times[0].Length);
-            }
-            wrong.AddRange(rest.Split('\n').SelectMany((line, i) => Words.Matches(line).Select(m => $"{path}:{i + 1}: {m.Value}")));
+            // Of the kept names only those of the file itself change its answer.
+            var own = kept.Where(k => k.File == file.Path).ToList();
+            return Answers.GetOrAdd((check, file.Path, file.Text, string.Join('\n', own.Select(k => $"{k.Name}\t{k.Why}"))), _ => check(file.Path, file.Text, own));
         }
-        foreach (var (path, text) in inPage)
-            foreach (var (name, line, table) in Named(text))
-            {
-                var listed = kept.Count(k => k.File == path && k.Name == name);
-                if (listed == 0) wrong.Add($"{path}:{line}: {name}, in the table {table}");
-            }
+        var inPage = page.ToList();
+        List<string> wrong = [.. core.Concat(inPage.Where(f => f.Path == Page)).SelectMany(f => Answer(WrongWords, f)), .. inPage.SelectMany(f => Answer(WrongTables, f))];
         foreach (var (name, file, why) in kept.Where(k => k.File != Page && inPage.Any(f => f.Path == k.File)))
             if (Named(inPage.Single(f => f.Path == file).Text).Count(n => n.Name == name) != 1) wrong.Add($"{file}: \"{name}\" ({why}) is not there once");
         return wrong;
     }
+
+    private static List<string> WrongWords(string path, string text, IReadOnlyList<(string Name, string File, string Why)> kept)
+    {
+        var wrong = new List<string>();
+        if (Words.IsMatch(path)) wrong.Add($"{path}: the name of the file");
+        var rest = text;
+        foreach (var (name, _, why) in kept)
+        {
+            var times = Regex.Matches(rest, $"(?<quote>[\"']){Regex.Escape(name)}\\k<quote>");
+            if (times.Count != 1)
+            {
+                wrong.Add($"{path}: \"{name}\" ({why}) stands there {times.Count} times, not once");
+                if (times.Count > 1) rest = rest.Replace(times[0].Value, "");
+            }
+            else if (!InComment(rest, times[0].Index)) rest = rest.Remove(times[0].Index, times[0].Length);
+        }
+        wrong.AddRange(rest.Split('\n').SelectMany((line, i) => Words.Matches(line).Select(m => $"{path}:{i + 1}: {m.Value}")));
+        return wrong;
+    }
+
+    private static List<string> WrongTables(string path, string text, IReadOnlyList<(string Name, string File, string Why)> kept) =>
+        [.. Named(text).Where(n => kept.All(k => k.Name != n.Name)).Select(n => $"{path}:{n.Line}: {n.Name}, in the table {n.Table}")];
 
     private static bool InComment(string text, int at)
     {

@@ -1,0 +1,7 @@
+{
+  "tool": "panel", "program": "MSFS 2024's own browser", "version": "1.9.37", "seen": "2026-12-28",
+  "entries": [
+    { "id": "mediaLists", "what": "its media lists know addListener alone, and the window does not name their kind", "shows": { "missing": ["window.MediaQueryList", "MediaQueryList.prototype.addEventListener"] } },
+    { "id": "buttonLayout", "what": "a button is not laid out as a grid", "shows": { "buttonAsGrid": false } }
+  ]
+}

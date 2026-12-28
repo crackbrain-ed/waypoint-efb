@@ -1,0 +1,7 @@
+{
+  "tool": "airline", "program": "vAMSYS", "version": "no version", "seen": "2026-12-21",
+  "entries": [
+    { "id": "head", "what": "the pilot's username in the head of a page", "shows": { "pilot": "upper case" } },
+    { "id": "card", "what": "the same username and the airline's prefix on the card of the choice", "shows": { "pilot": "lower case", "prefix": "lower case" } }
+  ]
+}

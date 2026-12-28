@@ -1,0 +1,6 @@
+{
+  "tool": "airline", "program": "vAMSYS", "version": "no version", "seen": "2026-12-28",
+  "entries": [
+    { "id": "planTag", "what": "the plan's static id is the airline's tag and the booking's number", "shows": { "staticId": "vamsys-{booking}" } }
+  ]
+}

@@ -171,7 +171,8 @@ public sealed class ForgetAppTests
         using var reached = new SemaphoreSlim(0);
         using var go = new ManualResetEventSlim(!startUnderWay);
         // The start stands between its look at the settings and the start itself.
-        pc.Pc.BeforeOpen = () => { reached.Release(); go.Wait(TimeSpan.FromSeconds(20)); };
+        // Longer than a request waits: a Forget held up by the start is seen.
+        pc.Pc.BeforeOpen = () => { reached.Release(); go.Wait(2 * Hung); };
         await host.Ok("/api/flights", Calls.Free);
         for (var i = 0; i < 3; i++)
         {

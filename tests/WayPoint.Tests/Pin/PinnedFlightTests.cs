@@ -19,8 +19,13 @@ public sealed class PinnedFlightTests
 
     public static TheoryData<string> Scenarios => [.. Tools.Scenarios];
 
+    private static readonly string[][] Named = [[Tools.VamsysVatsim], [Tools.VamsysOffline, Tools.JustFly]];
+
+    /// <summary>The whole flights take long, so three classes share them. The last has every scenario not named, so a new one is flown too.</summary>
+    public static TheoryData<string> Lane(int lane) => [.. lane < Named.Length ? Named[lane] : Tools.Scenarios.Except(Named.SelectMany(n => n))];
+
     [Theory]
-    [MemberData(nameof(Scenarios))]
+    [MemberData(nameof(Lane), 0)]
     public async Task The_example_flight_says_what_it_said(string scenario)
     {
         await using var run = await PinnedRun.Start(PinnedRun.Everything);

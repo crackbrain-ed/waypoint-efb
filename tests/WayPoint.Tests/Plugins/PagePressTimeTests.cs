@@ -61,7 +61,7 @@ public sealed class PagePressTimeTests
         await Task.Delay(50);
         Assert.False(call.IsCompleted);
         page.SetResult();
-        await call.WaitAsync(TimeSpan.FromSeconds(30));
+        await call.WaitAsync(Support.Hung);
         Assert.Empty(log);
     }
 
@@ -73,7 +73,7 @@ public sealed class PagePressTimeTests
         var (call, log) = Press(which, new TaskCompletionSource().Task, clock);
         for (var i = 0; i < 2000 && clock.TimersCreated == 0; i++) await Task.Delay(1);
         clock.Advance(TimeSpan.FromSeconds(10) + PluginOutside.Limit);
-        await call.WaitAsync(TimeSpan.FromSeconds(30));
+        await call.WaitAsync(Support.Hung);
         Assert.Contains("no answer in time", Assert.Single(log));
     }
 }

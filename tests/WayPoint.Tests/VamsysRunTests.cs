@@ -130,8 +130,8 @@ public sealed class VamsysRunTests
     /// <summary>Without a window for the booking the browser opens by a command queued behind Start: the answer to Start may come before it.</summary>
     private static async Task PageOpened(Host host)
     {
-        for (var until = DateTime.UtcNow.AddSeconds(30); host.Opener.Opened.Count == 0; await Task.Delay(10))
-            if (DateTime.UtcNow > until) throw new TimeoutException("The airline's page was not opened within 30 s of Start.");
+        for (var until = DateTime.UtcNow + Hung; host.Opener.Opened.Count == 0; await Task.Delay(10))
+            if (DateTime.UtcNow > until) throw new TimeoutException($"The airline's page was not opened within {Hung.TotalSeconds:0} s of Start.");
     }
 
     internal sealed record Flown(string Id, JsonElement Flight, HashSet<string> Seen);
@@ -140,8 +140,9 @@ public sealed class VamsysRunTests
     /// The example flight fed one sample at a time, with Start after two seconds and "I've booked" right after it, until
     /// <paramref name="stop"/> says so from the asks seen ("id state") and the moment. "Refresh Pegasus" is closed by Done, unless wayPoint is at it.
     /// </summary>
+    /// <param name="cruiseStep">From 300 to 2,700 s only every such sample is waited for, looked at and asked about; those between come in with it.</param>
     internal static async Task<Flown> Fly(Host host, PumpedSource source, string scenario, Func<HashSet<string>, double, bool> stop,
-        Func<Task>? each = null)
+        Func<Task>? each = null, int cruiseStep = 1)
     {
         var fixture = Example();
         var sink = await source.Sink;
@@ -156,14 +157,21 @@ public sealed class VamsysRunTests
         var seconds = 0;
         var doneRefresh = false;
         string? asked = null;
+        var kept = new List<SimSignal>();
         foreach (var signal in signals)
         {
+            var at = (signal.At - fixture.StartUtc).TotalSeconds;
+            if (signal is SimSampled) seconds++;
+            kept.Add(signal);
+            if (cruiseStep > 1 && id is not null && at is > 300 and <= 2700 && (signal is not SimSampled || seconds % cruiseStep != 0)) continue;
+
+            // The clock goes first: every sample of a step is then taken up at the same time, however busy the PC is.
             var ahead = signal.At - source.Hand.GetUtcNow();
             if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
-            sink.TryWrite(signal);
+            foreach (var one in kept) sink.TryWrite(one);
+            kept.Clear();
             if (signal is not SimSampled) continue;
             await host.SampleIn(signal.At);
-            seconds++;
 
             if (id is null)
             {
@@ -187,7 +195,7 @@ public sealed class VamsysRunTests
             var asks = string.Join(' ', host.Latest.Flight!.Asks!.Select(a => $"{a.Id} {a.State} {a.Window}"));
             if (asks == asked && seconds % 30 != 0)
             {
-                if (stop(seen, (signal.At - fixture.StartUtc).TotalSeconds)) break;
+                if (stop(seen, at)) break;
                 continue;
             }
             asked = asks;
@@ -201,7 +209,7 @@ public sealed class VamsysRunTests
                 await host.Ok($"/api/flights/{id}/asks/refreshPegasus/done");
                 doneRefresh = true;
             }
-            if (stop(seen, (signal.At - fixture.StartUtc).TotalSeconds)) break;
+            if (stop(seen, at)) break;
         }
         return new(id!, (await host.State()).GetProperty("flight"), seen);
     }

@@ -1,0 +1,8 @@
+{
+  "tool": "airline", "program": "vAMSYS", "version": "no version", "seen": "2026-12-14",
+  "entries": [
+    { "id": "location", "what": "flights are offered from the airport the pilot is at, and from no other", "shows": { "flightsFrom": "the pilot's airport" } },
+    { "id": "ownPlan", "what": "the plan of a new booking comes by itself", "shows": { "afterSeconds": 15 } },
+    { "id": "planLink", "what": "the booking's page links the options of its plan", "shows": { "link": "the plan's request id" } }
+  ]
+}

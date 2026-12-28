@@ -9,15 +9,16 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-public sealed partial class PlanSessionTests : IDisposable
+/// <summary>A session on a file of its own, and what flies it. Each file adds what its tests need.</summary>
+public abstract partial class PlanSessionSetUp : IDisposable
 {
-    private readonly TempFolder _folder = new();
-    private FlightStore _store;
-    private FlightSession _session;
-    private SetupSettings _setup = Plans.Setup;
-    private static readonly StartRequest Offline = Plans.Start(Tools.SimBriefOffline);
+    private protected readonly TempFolder _folder = new();
+    protected FlightStore _store;
+    protected FlightSession _session;
+    protected SetupSettings _setup = Plans.Setup;
+    protected static readonly StartRequest Offline = Plans.Start(Tools.SimBriefOffline);
 
-    public PlanSessionTests()
+    protected PlanSessionSetUp()
     {
         _store = QuickStore.Open(_folder.Db);
         _session = New(_store);
@@ -26,7 +27,7 @@ public sealed partial class PlanSessionTests : IDisposable
     private bool _asTheProgram;
 
     /// <summary>First in every test that opens the file again: what is found then has to be written as the program writes it.</summary>
-    private void OnTheProgramsFile()
+    protected void OnTheProgramsFile()
     {
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
@@ -35,7 +36,7 @@ public sealed partial class PlanSessionTests : IDisposable
     }
 
     /// <summary>The file is opened again; the session stays as it is.</summary>
-    private void ReopenFile()
+    protected void ReopenFile()
     {
         Assert.True(_asTheProgram, $"A test that opens the file again starts with {nameof(OnTheProgramsFile)}.");
         _store.Dispose();
@@ -48,29 +49,31 @@ public sealed partial class PlanSessionTests : IDisposable
         _folder.Dispose();
     }
 
-    private static readonly WayPoint.Core.Plugins.PluginRegistry BuiltIn = BuiltIns();
+    // A plugin takes only so many calls at once, so classes that run side by side share none.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, WayPoint.Core.Plugins.PluginRegistry> ByClass = new();
+    private WayPoint.Core.Plugins.PluginRegistry BuiltIn => ByClass.GetOrAdd(GetType(), _ => BuiltIns());
 
-    private WayPoint.Core.Airports.AirportDirectory? _directory;
+    protected WayPoint.Core.Airports.AirportDirectory? _directory;
 
-    private FlightSession New(IFlightStore store, Action<string>? log = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null) =>
+    protected FlightSession New(IFlightStore store, Action<string>? log = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null) =>
         new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log, plugins: plugins ?? BuiltIn) { Directory = _directory };
 
-    private void Reopen()
+    protected void Reopen()
     {
         ReopenFile();
         _session = New(_store);
     }
 
-    private Snapshot At_(int t) => _session.Snapshot(At(t));
-    private FlightView Flight(int t = 100) => At_(t).Flight!;
+    protected Snapshot At_(int t) => _session.Snapshot(At(t));
+    protected FlightView Flight(int t = 100) => At_(t).Flight!;
 
-    private void Connect(int t)
+    protected void Connect(int t)
     {
         _session.Handle(new SimConnected(At(t), "MSFS 2024"));
         _session.Handle(new SimRunning(At(t), true));
     }
 
-    private void Run(int from, int seconds, Func<int, SimSample> sample)
+    protected void Run(int from, int seconds, Func<int, SimSample> sample)
     {
         for (var t = from; t < from + seconds; t++)
         {
@@ -80,14 +83,17 @@ public sealed partial class PlanSessionTests : IDisposable
     }
 
     /// <summary>Start, then the read that picks tonight's plan up.</summary>
-    private string Picked(int t = 0)
+    protected string Picked(int t = 0)
     {
         Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(t)));
         var ticket = _session.PressedTicket();
         _session.PlanArrived(ticket, Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId)), At(t + 1));
         return ticket.FlightId;
     }
+}
 
+public sealed partial class PlanSessionTests : PlanSessionSetUp
+{
     /// <summary>The page has no value to draw either way, as in 1.0.12.</summary>
     [Theory]
     [InlineData("")]
@@ -252,14 +258,20 @@ public sealed partial class PlanSessionTests : IDisposable
         Assert.Equal(CommandResult.NotPlanFlight, _session.OpenPlanPage(id).Result);
         Assert.Equal(CommandResult.NoAsk, _session.SkipAsk(id, AskId.MakePlan, At(1)));
     }
+}
 
-    private ReadTicket Pressed(string id, ReadReason reason = ReadReason.MadeThePlan)
+public abstract partial class PlanSessionSetUp
+{
+    protected ReadTicket Pressed(string id, ReadReason reason = ReadReason.MadeThePlan)
     {
         var (result, ticket) = _session.PlanRead(id, reason);
         Assert.Equal(CommandResult.Ok, result);
         return ticket!;
     }
+}
 
+public sealed partial class PlanSessionTests
+{
     private static readonly ReadReason[] FlightReasons =
         [ReadReason.Start, ReadReason.MadeThePlan];
 

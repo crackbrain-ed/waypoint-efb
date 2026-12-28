@@ -51,7 +51,7 @@ internal sealed class HeadlessEdge : IAsyncDisposable
 
     public static async Task Until(Func<Task<bool>> done, string what)
     {
-        for (var until = DateTime.UtcNow.AddSeconds(30); DateTime.UtcNow < until; await Task.Delay(100))
+        for (var until = DateTime.UtcNow + Support.Hung; DateTime.UtcNow < until; await Task.Delay(100))
             if (await done()) return;
         throw new TimeoutException($"Waited for {what}.");
     }

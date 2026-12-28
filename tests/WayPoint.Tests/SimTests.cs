@@ -510,7 +510,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
     /// <summary>Waits until the worker holds a sample, asked of the worker itself rather than waited for.</summary>
     private static async Task SampleIn(SessionWorker worker)
     {
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while (await worker.Command((s, now) => s.Snapshot(now).Sim.LastSampleAt) is null)
         {
             Assert.True(DateTime.UtcNow < until, "no sample arrived");

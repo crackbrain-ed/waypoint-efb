@@ -1,0 +1,6 @@
+{
+  "tool": "client", "program": "vPilot", "version": "3.12.1", "seen": "2026-12-14",
+  "entries": [
+    { "id": "program", "what": "its process", "shows": { "process": "vPilot" } }
+  ]
+}

@@ -243,10 +243,10 @@ public sealed class PluginVariableTests
         var log = new ConcurrentQueue<string>();
         var run = new SimLinkSource(new Factory(v => new Link(answer, v, rounds, refused)), Reads, new ManualClock(), new SimLinkTiming(), log.Enqueue).RunAsync(signals.Writer, stop.Token);
         List<SimSample> samples = [];
-        while (await signals.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30)) is var signal and not SimClosed)
+        while (await signals.Reader.ReadAsync().AsTask().WaitAsync(Support.Hung) is var signal and not SimClosed)
             if (signal is SimSampled { Sample: var sample }) samples.Add(sample);
         stop.Cancel();
-        await run.WaitAsync(TimeSpan.FromSeconds(30));
+        await run.WaitAsync(Support.Hung);
         return (samples, [.. log]);
     }
 

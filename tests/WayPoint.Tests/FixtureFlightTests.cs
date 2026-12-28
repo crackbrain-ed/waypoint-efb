@@ -162,7 +162,7 @@ public class FixtureFlightTests
         var fixture = Parse([.. Start, """{"t":0,"type":"state","altitudeFt":100}""",
             .. closes ? ["""{"t":1,"type":"closed"}"""] : Array.Empty<string>()]);
         var signals = System.Threading.Channels.Channel.CreateUnbounded<SimSignal>();
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var stop = new CancellationTokenSource(Hung);
         var run = new ReplaySimSource(fixture, 1000, TimeSpan.Zero).RunAsync(signals.Writer, stop.Token);
         async Task<SimSignal> Next() => await signals.Reader.ReadAsync(stop.Token);
 
