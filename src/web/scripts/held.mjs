@@ -94,7 +94,7 @@ function act(what) {
     one.files = files.files;
     one.dispatchEvent(new Event('change', { bubbles: true }));
   } else {
-    one.focus?.();
+    one.focus?.({ preventScroll: true });
     // A line of the drawing has no click of its own.
     if (one.click) one.click(); else one.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   }
