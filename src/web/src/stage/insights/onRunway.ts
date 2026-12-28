@@ -3,7 +3,6 @@
 import { dayText, plural } from '../../insights.ts';
 import type { AirportStats, Insights, LandingWord, LogRow, PageFlight } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
-import { capital } from './answers/words.ts';
 import { touchOf } from './touch.ts';
 
 const NONE = 'not known', RATED = 'or in your band';

@@ -13,7 +13,6 @@ import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
 import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
-import type { StageButton } from './buttons.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
@@ -254,5 +253,3 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
 
 /** The step's word, large. */
 export const words: Record<StopId, string> = { book: 'Booking', plan: 'Planning', file: 'Filing', start: 'Starting', connect: 'Connecting' };
-/** For the press map: every press of a step, once. */
-export const pressesOf = (step: StageStep | null): StageButton[] => (step ? [step, ...(step.also ?? [])].flatMap((x) => [x.filled, x.quiet, ...x.ways]).filter((p) => p !== null) : []);

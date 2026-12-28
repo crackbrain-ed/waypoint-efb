@@ -27,14 +27,6 @@ function parts(iso: string, timeZone: string): { day: number; month: number; wee
   return { day, month, weekday: new Date(Date.UTC(year, month, day)).getUTCDay(), time: `${found.hour}:${found.minute}` };
 }
 
-/** "Monday 14 Dec", in the zone given. */
-export function headerDate(iso: string, timeZone: string): string {
-  const d = parts(iso, timeZone);
-  return `${weekdays[d.weekday]} ${d.day} ${months[d.month]}`;
-}
-
-export const localTime = (iso: string, timeZone: string) => `${parts(iso, timeZone).time} local`;
-
 /** "Monday 14 December", in UTC. */
 export function longDate(iso: string): string {
   const d = parts(iso, 'UTC');
