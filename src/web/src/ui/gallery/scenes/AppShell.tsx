@@ -132,7 +132,7 @@ export default function Scene({ view = 'ready' }: { view?: string }) {
     nav: <NavRail places={places} value={view === 'page' ? 'settings' : 'fly'} onPick={() => {}} press="example" label="Places" mark="wayPoint" more={{ text: 'More', ...press }} />,
     header: (
       <Header callsign={bare ? undefined : 'XAMPLE1'} route={bare ? undefined : <><b>XEXA</b> to <b>XEXB</b></>} meta={bare ? undefined : 'Example Air, XTWN'} clock={flying ? '10:20Z' : '09:50Z'}
-        net={flying ? net('online', 'Online') : net('notYet', 'Not online yet', 'Not online')} outs={flying ? [{ text: 'Charts', ...press }, { text: 'Radar', press: 'radar', onPress: () => {} }] : []} />
+        net={flying ? net('online', 'Online') : net('notYet', 'Not online yet', 'Not online')} outs={flying ? [{ text: 'Charts', outside: 'opens another window', ...press }, { text: 'Radar', outside: 'opens another window', press: 'radar', onPress: () => {} }] : []} />
     ),
   };
   if (view !== 'page') return <AppShell {...frame} stage={stages[view]()} />;

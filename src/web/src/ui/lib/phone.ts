@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 const NARROW = '(max-width: 700px)';
 /** The height at which a row more puts the last press of a phone out of sight. */
 const LOW = '(max-height: 700px)';
+/** The width at which the head has no room for the ways out. */
+const HEAD = '(max-width: 1000px)';
 const use = (media: string) => {
   const query = () => window.matchMedia?.(media);
   const subscribe = (told: () => void) => {
@@ -16,6 +18,8 @@ const use = (media: string) => {
 
 /** Whether the window is as narrow as a phone; again when it is turned. */
 export const usePhone = use(NARROW);
+/** Whether the ways out stand in the menu of the online state and not in the head. Both places ask here, so that they are always in one of the two. */
+export const useOutsInMenu = use(HEAD);
 const useLow = use(LOW);
 /** Whether that phone is low as well. */
 export const useLowPhone = () => { const phone = usePhone(), low = useLow(); return phone && low; };
