@@ -69,6 +69,7 @@ test('risk 1: every row Settings had is in its section and nowhere else, in its 
 /** Every way into Settings, by its file and its words in the code; with it what it opens and where. A new one is added here. */
 const WAYS: Record<string, [opens: OpenOnArrival, section: string][]> = {
   "App.tsx: go('settings', { plugin: withRole('network') })": [[{ plugin: 'live' }, 'accounts']],
+  "App.tsx: hop('settings', open.plugin)": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'gone' }, 'plugins']],
   "useFly.ts: go('settings', { plugin: 'vamsys' })": [[{ plugin: 'site' }, 'accounts']],
   "pages/flows/useApps.tsx: go('settings', plugin ? { plugin, switched } : undefined)": [[{ plugin: 'plans', switched: false }, 'accounts'], [{ plugin: 'live', switched: true }, 'plugins']],
   "pages/fly/Dispatch.tsx: go('settings', { plugin: b.args.plugin as string })": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'load' }, 'plugins']],
