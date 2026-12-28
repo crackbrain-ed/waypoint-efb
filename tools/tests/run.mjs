@@ -2,12 +2,14 @@
 //   node tools/tests/run.mjs build   the .NET tests, against the stand-in for SimConnect
 //   node tools/tests/run.mjs net     those tests, without the classes that need a desktop
 //   node tools/tests/run.mjs page    the tests of the page and of the tools, after npm ci in src/web
+// With 2/4 behind net or page: the second of four parts. Together the parts are the whole.
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const WEB = join(ROOT, 'src/web');
 export const TESTS = join(ROOT, 'tests/WayPoint.Tests');
 const DLL = join(TESTS, 'bin/x64/Release/net10.0-windows/win-x64/WayPoint.Tests.dll');
 
@@ -16,7 +18,13 @@ export const NEEDS_DESKTOP = {
   'WayPoint.Tests.CrashLineTests': "Windows' crash dialog opens, in a child process.",
 };
 
-/** The fewest cases that make a green run, a little under what there is: a filter or a list that drops too much is red. Lower one only with tests that were removed. */
+/** What takes longest, the longest first: the parts share it out before the rest. A new one is not missed, only its part takes longer. */
+export const LONG_NET = ['PegasusTakenBackHostTests', 'PegasusOnePressHostTests', 'PinnedFlightTests', 'PegasusHandlingHostTests', 'PlanSessionTests', 'Plugins.SwitchedOffTests',
+  'Plugins.PluginOffFlightTests', 'PinnedHandledTests', 'ReportKeptTests', 'PegasusPagesHostTests', 'StageBriefTests', 'Plugins.PluginSwitchHostTests', 'VPilotHostTests'].map((name) => `WayPoint.Tests.${name}`);
+export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrief/debriefScene', 'pages/fly/beforeCases', 'pages/onDevice', 'pages/logbook/FlightSet', 'pages/fly/beforeOnce', 'lineRules',
+  'pages/logbook/steps', 'stage/behind', 'pages/debrief/debrief', 'pages/settings/Plugins'].map((name) => `src/${name}.test.ts`);
+
+/** The fewest cases that make a green run of the whole, a little under what there is: a filter or a list that drops too much is red. Lower one only with tests that were removed. */
 export const LEAST_NET = 9200, LEAST_PAGE = 2500;
 
 /** The classes of one source file by their full names, a nested one as Outer+Inner, and whether a mark puts it on the desktop. */
@@ -41,8 +49,19 @@ export const sources = () => readdirSync(TESTS, { recursive: true }).map((file) 
 
 export const leftOut = (texts) => [...new Set([...texts.flatMap(classesIn).filter((c) => c.desktop).map((c) => c.name), ...Object.keys(NEEDS_DESKTOP)])].sort();
 
-/** In a file: so many names don't fit on a command line. The dot keeps a class whose name only starts the same, and the nested ones. */
-export const settings = (classes) => `<RunSettings><RunConfiguration><TestCaseFilter>${classes.map((c) => `FullyQualifiedName!~${c}.`).join('&amp;')}</TestCaseFilter></RunConfiguration></RunSettings>`;
+/** In a file: so many names don't fit on a command line. The dot keeps out a class whose name only starts the same, and the nested ones. */
+export const settings = (classes) => `<RunSettings><RunConfiguration><TestCaseFilter>${classes.map((c) => `FullyQualifiedName~${c}.`).join('|')}</TestCaseFilter></RunConfiguration></RunSettings>`;
+
+/** Shares names with their sizes out over parts: the long ones in turn, then each of the rest, the biggest first, where there is least. */
+export function share(sizes, long, of) {
+  const parts = Array.from({ length: of }, () => ({ names: [], size: 0 }));
+  const put = (part, name) => { part.names.push(name); part.size += sizes.get(name); };
+  const first = long.filter((name) => sizes.has(name));
+  first.forEach((name, i) => put(parts[i % of], name));
+  const rest = [...sizes.keys()].filter((name) => !first.includes(name)).sort((a, b) => sizes.get(b) - sizes.get(a) || (a < b ? -1 : 1));
+  for (const name of rest) put(parts.reduce((least, part) => (part.size < least.size ? part : least)), name);
+  return parts;
+}
 
 const plain = (text) => text.replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
   .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
@@ -79,6 +98,9 @@ export function whyRed({ code, result, least = 1, listed = 0 }) {
   return why;
 }
 
+const WHOLE = { at: 1, of: 1 };
+const named = (title, { at, of }) => (of > 1 ? `${title} ${at} of ${of}` : title);
+
 function report(title, { result, why, out = null, classes = [] }) {
   const commit = process.env.COMMIT ?? spawnSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
   const merged = process.env.GITHUB_EVENT_NAME === 'pull_request' ? ', merged into dev' : '';
@@ -101,36 +123,58 @@ function build() {
 
 const dotnet = (args, options) => spawnSync('dotnet', args, { cwd: ROOT, ...options });
 
-export function net(start = dotnet, out = join(ROOT, 'TestResults/net')) {
-  const file = join(out, 'net.runsettings'), trx = join(out, 'net.trx');
+export function net(part = WHOLE, start = dotnet, out = join(ROOT, 'TestResults/net')) {
+  const file = join(out, 'net.runsettings'), trx = join(out, 'net.trx'), title = named('.NET tests', part);
   // A result of an earlier run must never stand for this one.
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const classes = leftOut(sources());
-  writeFileSync(file, settings(classes));
   const list = start(['test', DLL, '--list-tests'], { encoding: 'utf8', maxBuffer: 1e8 });
-  const cases = [...(list.stdout ?? '').matchAll(/^ {4}(WayPoint\..*)$/gm)].map((m) => m[1]);
-  const away = cases.filter((name) => classes.some((c) => name.startsWith(`${c}.`))).length;
+  const classes = leftOut(sources()), sizes = new Map();
+  let kept = 0, away = 0;
+  for (const [, name] of (list.stdout ?? '').matchAll(/^ {4}(WayPoint\.[\w.+]+)\.\w+/gm)) {
+    if (classes.includes(name)) away++;
+    else { kept++; sizes.set(name, (sizes.get(name) ?? 0) + 1); }
+  }
+  // Without the whole list nobody knows what to leave out, so nothing is started.
+  if (list.status !== 0 || kept < LEAST_NET) {
+    return report(title, { result: null, why: [`The list of the tests ended with ${list.status} and holds ${kept}, at least ${LEAST_NET} must be there.`], out: away, classes });
+  }
+  const mine = share(sizes, LONG_NET, part.of)[part.at - 1];
+  writeFileSync(file, settings(mine.names));
   const { status } = start(['test', DLL, '--settings', file, '--logger', 'trx;LogFileName=net.trx', '--results-directory', out,
     '--blame-hang', '--blame-hang-timeout', '5m', '--blame-hang-dump-type', 'none'], { stdio: 'inherit' });
   const result = existsSync(trx) ? readTrx(readFileSync(trx, 'utf8')) : null;
-  const why = whyRed({ code: status, result, least: LEAST_NET, listed: cases.length - away });
-  if (list.status !== 0 || !cases.length) why.push(`The tests could not be listed: ${list.status}, ${cases.length} found.`);
-  return report('.NET tests', { result, why, out: away, classes });
+  return report(title, { result, why: whyRed({ code: status, result, least: Math.floor(LEAST_NET / part.of), listed: mine.size }), out: away, classes });
 }
 
-export async function page(command = 'npm test', echo = (part) => process.stdout.write(part)) {
+/** The files npm test names, each with the number of tests one can see in it. */
+export function pageFiles() {
+  const { test } = JSON.parse(readFileSync(join(WEB, 'package.json'), 'utf8')).scripts;
+  const files = [...test.matchAll(/"([^"]+)"/g)].flatMap(([, pattern]) => globSync(pattern, { cwd: WEB })).map((file) => file.replaceAll('\\', '/'));
+  return new Map(files.map((file) => [file, readFileSync(join(WEB, file), 'utf8').match(/^\s*(await )?(t\.)?(test|it)\(/gm)?.length ?? 1]));
+}
+
+const node = (files) => spawn(process.execPath, ['--test', ...files], { cwd: WEB, stdio: ['ignore', 'pipe', 'inherit'] });
+
+export async function page(part = WHOLE, start = node, echo = (text) => process.stdout.write(text)) {
   let text = '';
-  const run = spawn(command, { cwd: join(ROOT, 'src/web'), shell: true, stdio: ['ignore', 'pipe', 'inherit'] });
-  run.stdout.setEncoding('utf8').on('data', (part) => { text += part; echo(part); });
+  const run = start(share(pageFiles(), LONG_PAGE, part.of)[part.at - 1].names);
+  run.stdout.setEncoding('utf8').on('data', (more) => { text += more; echo(more); });
   const code = await new Promise((done) => run.on('close', done).on('error', () => done(-1)));
   const result = readNode(text);
-  return report('Page tests', { result, why: whyRed({ code, result, least: LEAST_PAGE }) });
+  return report(named('Page tests', part), { result, why: whyRed({ code, result, least: Math.floor(LEAST_PAGE / part.of) }) });
+}
+
+/** "2/4" as { at: 2, of: 4 }, the whole without a word, null for anything else. */
+export function partOf(word) {
+  if (word === undefined) return WHOLE;
+  const [, at, of] = word.match(/^([1-9])\/([1-9])$/)?.map(Number) ?? [];
+  return at <= of ? { at, of } : null;
 }
 
 // Real paths: the folder may be reached through a junction.
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  const what = { build, net, page }[process.argv[2]];
-  if (!what) console.error('node tools/tests/run.mjs build | net | page');
-  process.exitCode = what ? await what() : 2;
+  const what = { build, net, page }[process.argv[2]], part = partOf(process.argv[3]);
+  if (!what || !part) console.error('node tools/tests/run.mjs build | net [2/4] | page [2/3]');
+  process.exitCode = what && part ? await what(part) : 2;
 }

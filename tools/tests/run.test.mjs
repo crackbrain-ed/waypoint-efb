@@ -1,12 +1,12 @@
 // What .github/workflows/tests.yml may do, what tools/tests/run.mjs leaves out, and when a run is red.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { LEAST_NET, LEAST_PAGE, NEEDS_DESKTOP, classesIn, leftOut, net, page, readNode, readTrx, settings, sources } from './run.mjs';
+import { LEAST_NET, LEAST_PAGE, LONG_NET, LONG_PAGE, NEEDS_DESKTOP, classesIn, leftOut, net, page, pageFiles, partOf, readNode, readTrx, settings, share, sources } from './run.mjs';
 
 const FLOW = readFileSync(new URL('../../.github/workflows/tests.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const all = (text, what) => [...text.matchAll(what)].map((m) => m[1] ?? m[0]);
@@ -36,7 +36,7 @@ function rights(text) {
   for (const step of steps(text)) if (step.uses?.includes('/checkout@')) assert.equal(step.with, '\npersist-credentials: false');
   // Every expression there is; none of them holds words that a pull request can choose.
   assert.deepEqual(new Set(all(code, /\$\{\{ *(.*?) *\}\}/g)), new Set(['github.event.pull_request.number || github.run_id', "github.event_name == 'pull_request'",
-    'github.event.pull_request.head.sha || github.sha', '!cancelled()']));
+    'github.event.pull_request.head.sha || github.sha', '!cancelled()', 'matrix.part']));
 }
 
 function pinned(text) {
@@ -48,14 +48,20 @@ function pinned(text) {
 function honest(text) {
   const code = bare(text);
   assert.match(code, /^defaults:\n {2}run:\n {4}shell: bash\n\S/m);
-  for (const key of all(code.slice(code.indexOf('\njobs:')), /^ {4}([\w-]+):/gm)) assert.ok(['name', 'runs-on', 'timeout-minutes', 'permissions', 'steps'].includes(key), key);
+  for (const key of all(code.slice(code.indexOf('\njobs:')), /^ {4}([\w-]+):/gm)) assert.ok(['name', 'runs-on', 'timeout-minutes', 'permissions', 'strategy', 'steps'].includes(key), key);
   const every = steps(text);
   for (const { name, uses, run, with: _, 'working-directory': __, ...more } of every) {
     // One plain command to a step, so its own exit code is the step's.
-    if (run !== undefined) assert.doesNotMatch(run, /[\n|&;<>$]/);
+    if (run !== undefined) assert.doesNotMatch(run.replace('${{ matrix.part }}', ''), /[\n|&;<>$]/);
     assert.deepEqual(more, uses?.startsWith('actions/upload-artifact@') ? { if: '${{ !cancelled() }}' } : {});
   }
-  for (const what of ['build', 'net', 'page']) assert.equal(every.filter((s) => s.run === `node tools/tests/run.mjs ${what}`).length, 1, what);
+  assert.equal(every.filter((s) => s.run === 'node tools/tests/run.mjs build').length, 1);
+  // Every part runs, under its name, and one that fails does not end the others.
+  for (const [what, title, of] of [['net', '.NET tests', 4], ['page', 'Page tests', 3]]) {
+    const parts = Array.from({ length: of }, (_, i) => i + 1).join(', ');
+    assert.ok(code.includes(`  ${what}:\n    name: ${title} \${{ matrix.part }} of ${of}\n    strategy:\n      fail-fast: false\n      matrix:\n        part: [${parts}]\n    runs-on:`), what);
+    assert.equal(every.filter((s) => s.run === `node tools/tests/run.mjs ${what} \${{ matrix.part }}/${of}`).length, 1, what);
+  }
 }
 
 function limited(text) {
@@ -78,7 +84,7 @@ test('R1: the workflow can only read, and no secret reaches a pull request', () 
   ['          persist-credentials: false\n', ''],
   ['  DOTNET_NOLOGO: 1', '  KEY: ${{ secrets.KEY }}'],
   ['  DOTNET_NOLOGO: 1', '  KEY: ${{ toJSON(github) }}'],
-  ['run.mjs net', 'run.mjs ${{ github.event.pull_request.title }}']));
+  ['run.mjs net ${{ matrix.part }}/4', 'run.mjs ${{ github.event.pull_request.title }}']));
 
 test('R2: every action is GitHub\'s own and pinned to one commit', () => refused(pinned,
   ['@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1', '@v7'],
@@ -86,18 +92,21 @@ test('R2: every action is GitHub\'s own and pinned to one commit', () => refused
   ['actions/upload-artifact@', 'someone/upload-artifact@']));
 
 test('R3: no step hides a failure or is passed over', () => refused(honest,
-  ['run.mjs net', 'run.mjs net | tee net.txt'],
-  ['run.mjs net\n', 'run.mjs net\n          || true\n'],
-  ['run.mjs net\n', 'run.mjs net\n\n          || true\n'],
-  ['run: node tools/tests/run.mjs page', 'run: |\n          node tools/tests/run.mjs page\n          echo done'],
+  ['run.mjs net ${{ matrix.part }}/4', 'run.mjs net ${{ matrix.part }}/4 | tee net.txt'],
+  ['run.mjs net ${{ matrix.part }}/4\n', 'run.mjs net ${{ matrix.part }}/4\n          || true\n'],
+  ['run.mjs net ${{ matrix.part }}/4\n', 'run.mjs net ${{ matrix.part }}/4\n\n          || true\n'],
+  ['run: node tools/tests/run.mjs page ${{ matrix.part }}/3', 'run: |\n          node tools/tests/run.mjs page ${{ matrix.part }}/3\n          echo done'],
+  ['part: [1, 2, 3, 4]', 'part: [1, 2, 3]'],
+  ['matrix.part }}/4', 'matrix.part }}/5'],
+  ['fail-fast: false', 'fail-fast: true'],
   ['      - name: Test\n', '      - name: Test\n        continue-on-error: true\n'],
   ['      - name: Test\n', '      - name: Test\n        if: false\n'],
   ['      - name: Test\n', '      - if: false\n        name: Test\n'],
   ['      - name: Test\n', '      - name: Test\n        shell: bash {0} || true\n'],
-  ['    timeout-minutes: 30\n', '    timeout-minutes: 30\n    continue-on-error: true\n'],
+  ['    timeout-minutes: 20\n', '    timeout-minutes: 20\n    continue-on-error: true\n'],
   ['    shell: bash\n', '    shell: bash +e {0}\n']));
 
-test('R4: every job has a time limit', () => refused(limited, ['    timeout-minutes: 30\n', '']));
+test('R4: every job has a time limit', () => refused(limited, ['    timeout-minutes: 20\n', '']));
 
 /** A folder for results; what the runs say goes there and not into the summary of a real run. */
 function quiet(t) {
@@ -114,55 +123,79 @@ function quiet(t) {
 const trx = ({ passed = LEAST_NET, failed = 0, skipped = 0, outcome = 'Completed' }) => `${'<UnitTestResult testName="A.Fell(text: &quot;&lt;&quot;)" outcome="Failed">'.repeat(failed)}
   <UnitTestResult testName="A.Waits" outcome="NotExecuted" /><ResultSummary outcome="${outcome}"><Counters total="${passed + failed + skipped}" executed="${passed + failed}" passed="${passed}" />`;
 
+const AWAY = leftOut(sources());
+
+/** What dotnet lists: `count` cases in ten classes, a class that needs a desktop, and one whose name only starts the same. */
+const listOf = (count) => [...Array.from({ length: count - 1 }, (_, i) => `    WayPoint.Tests.Example${i % 10}.Case(at: "a.b(${i})")`),
+  '    WayPoint.Tests.Example1+Inner.Case', `    ${AWAY[0]}.Case`].join('\r\n');
+
+/** A .NET run with a stand-in for dotnet: it lists the cases, looks at how the run is asked for, and leaves a result unless that is null. */
+function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus = 0, part, asked = [] } = {}) {
+  return net(part, (args) => {
+    if (args.includes('--list-tests')) return { status: listStatus, stdout: list };
+    const after = (name) => args[args.indexOf(name) + 1];
+    asked.push(all(readFileSync(after('--settings'), 'utf8'), /FullyQualifiedName~([\w.+]+)\.(?=[|<])/g));
+    assert.ok(args.includes('--blame-hang'));
+    assert.equal(after('--blame-hang-timeout'), '5m');
+    if (result) writeFileSync(join(after('--results-directory'), after('--logger').split('LogFileName=')[1]), trx(result));
+    return { status };
+  }, out);
+}
+
 test('R3, R4: a .NET run is green only when all that was listed ran and passed', (t) => {
-  const folder = quiet(t), out = join(folder, 'net'), [away] = leftOut(sources());
-  const names = (count) => [...Array.from({ length: count }, (_, i) => `    WayPoint.Tests.Example.Case(at: ${i})`), `    ${away}.Case`].join('\r\n');
-  /** Stands in for dotnet: lists the cases, checks how the run is asked for, and leaves a result unless it is null. */
-  const run = (result, { status = 0, list = names(LEAST_NET), listStatus = 0 } = {}) => {
-    const asked = [];
-    const code = net((args) => {
-      asked.push(args);
-      if (args.includes('--list-tests')) return { status: listStatus, stdout: list };
-      const after = (name) => args[args.indexOf(name) + 1];
-      assert.equal(readFileSync(after('--settings'), 'utf8'), settings(leftOut(sources())));
-      assert.ok(args.includes('--blame-hang'));
-      assert.equal(after('--blame-hang-timeout'), '5m');
-      if (result) writeFileSync(join(after('--results-directory'), after('--logger').split('LogFileName=')[1]), trx(result));
-      return { status };
-    }, out);
-    assert.equal(asked.length, 2);
-    return code;
-  };
+  const folder = quiet(t), out = join(folder, 'net'), run = (result, how) => netRun(out, result, how);
   assert.equal(run({}), 0);
   assert.match(readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8'), new RegExp(`\\| ${LEAST_NET} \\| 0 \\| 0 \\| 1 in \\d+ classes \\|`));
   assert.ok(existsSync(join(out, 'net.trx')));
   // The green result above is still there.
-  assert.equal(run(null, { status: 1 }), 1, 'a crash');
-  run({});
   assert.equal(run(null), 1, 'no result');
+  assert.equal(run(null, { status: 1 }), 1, 'a crash');
   assert.equal(run({}, { status: 1 }), 1, 'the exit code');
   assert.equal(run({}, { status: null }), 1, 'ended from outside');
   assert.equal(run({ failed: 1 }), 1, 'one failed');
   assert.equal(run({ outcome: 'Aborted' }), 1, 'aborted');
-  assert.equal(run({ passed: LEAST_NET - 1 }, { list: names(5) }), 1, 'too few');
   assert.equal(run({ passed: 0, skipped: LEAST_NET }), 1, 'all skipped');
-  assert.equal(run({}, { list: names(LEAST_NET + 1) }), 1, 'fewer than listed');
-  assert.equal(run({}, { list: '' }), 1, 'nothing listed');
-  assert.equal(run({}, { listStatus: 1 }), 1, 'no list');
+  assert.equal(run({}, { list: listOf(LEAST_NET + 1) }), 1, 'fewer than listed');
+  assert.equal(run({ passed: Math.floor(LEAST_NET / 4) - 1 }, { part: { at: 1, of: 4 } }), 1, 'a part too small');
+  // Without the whole list nothing is started, as a window class could be among it.
+  const asked = [];
+  for (const how of [{ list: listOf(LEAST_NET - 1) }, { list: '' }, { listStatus: 1 }]) assert.equal(run({}, { ...how, asked }), 1, 'the list');
+  assert.deepEqual(asked, []);
+});
+
+test('R3: the parts together are the whole, and nothing is in two', async (t) => {
+  const out = join(quiet(t), 'net'), whole = [], parts = [], files = [];
+  netRun(out, {}, { asked: whole });
+  assert.deepEqual(whole[0].sort(), [...Array.from({ length: 10 }, (_, i) => `WayPoint.Tests.Example${i}`), 'WayPoint.Tests.Example1+Inner'].sort());
+  for (let at = 1; at <= 4; at++) netRun(out, {}, { part: { at, of: 4 }, asked: parts });
+  assert.deepEqual(parts.flat().sort(), whole[0]);
+  for (let at = 1; at <= 3; at++) await page({ at, of: 3 }, (names) => { files.push(names); return spawn(process.execPath, ['-e', '0']); }, () => {});
+  assert.deepEqual(files.flat().sort(), [...pageFiles().keys()].sort());
+  assert.ok(files.flat().includes('../../tools/tests/run.test.mjs') && files.flat().includes('tablet/built.test.ts'));
+
+  // What takes longest does not meet, and the rest evens the sizes out.
+  const sizes = new Map([...'abcdefgh'].map((name, i) => [name, i + 1]));
+  assert.deepEqual(share(sizes, ['a', 'gone', 'b'], 2), [{ names: ['a', 'h', 'f', 'c'], size: 18 }, { names: ['b', 'g', 'e', 'd'], size: 18 }]);
+  const classes = new Set(sources().flatMap(classesIn).map((c) => c.name));
+  for (const name of LONG_NET) assert.ok(classes.has(name), name);
+  for (const name of LONG_PAGE) assert.ok(pageFiles().has(name), name);
+  assert.deepEqual([undefined, '2/4', '4/4', '5/4', '0/4', '2', ''].map(partOf), [{ at: 1, of: 1 }, { at: 2, of: 4 }, { at: 4, of: 4 }, null, null, null, null]);
 });
 
 const said = ({ passed = LEAST_PAGE, failed = 0, end = 'ℹ skipped 1\nℹ todo 0\n' } = {}) => `ℹ tests 9\nℹ pass ${passed}\nℹ fail ${failed}\nℹ cancelled 0\n${end}`;
 
 test('R3: a run of the page tests is green only when enough ran and all passed', async (t) => {
   const folder = quiet(t), script = join(folder, 'say.mjs');
-  const run = (text, status = 0) => {
+  const run = (text, status = 0, part = undefined) => {
     writeFileSync(script, `process.stdout.write(${JSON.stringify(text)}); process.exitCode = ${status};`);
-    return page(`node "${script}"`, () => {});
+    return page(part, () => spawn(process.execPath, [script]), () => {});
   };
   assert.equal(await run(said()), 0);
   assert.equal(await run(said(), 1), 1);
   assert.equal(await run(said({ failed: 1 })), 1);
   assert.equal(await run(said({ passed: LEAST_PAGE - 1 })), 1);
+  assert.equal(await run(said({ passed: Math.floor(LEAST_PAGE / 3) }), 0, { at: 1, of: 3 }), 0);
+  assert.equal(await run(said({ passed: Math.floor(LEAST_PAGE / 3) - 1 }), 0, { at: 1, of: 3 }), 1);
   assert.equal(await run(said({ end: '' })), 1);
 });
 
@@ -202,7 +235,7 @@ public class ShownToo
 `;
   assert.deepEqual(classesIn(source).map((c) => [c.name, c.desktop]),
     [['A.B.Shown', true], ['A.B.Shown+Rig', false], ['A.B.Shown+WithoutBrowser', false], ['A.B.ShownToo', false], ['A.B.ShownToo+Inner', true]]);
-  assert.match(settings(['A.B.Shown', 'A.C']), /<TestCaseFilter>FullyQualifiedName!~A\.B\.Shown\.&amp;FullyQualifiedName!~A\.C\.<\/TestCaseFilter>/);
+  assert.match(settings(['A.B.Shown', 'A.C']), /<TestCaseFilter>FullyQualifiedName~A\.B\.Shown\.\|FullyQualifiedName~A\.C\.<\/TestCaseFilter>/);
 });
 
 test('R3, R4: the list of what needs a desktop fits the sources', () => {

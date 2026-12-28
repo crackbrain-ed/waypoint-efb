@@ -1,5 +1,5 @@
 # The tests that need no desktop, for each pull request into dev and each push to it. It only reports: no merge waits for it.
-# tools/tests/run.mjs runs them, here and by hand, and says what is left out; tools/tests/run.test.mjs pins what this file may do.
+# tools/tests/run.mjs runs them, here in parts and by hand whole, and says what is left out; tools/tests/run.test.mjs pins what this file may do.
 name: Tests
 
 on:
@@ -27,9 +27,13 @@ env:
 
 jobs:
   net:
-    name: .NET tests
+    name: .NET tests ${{ matrix.part }} of 4
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -49,19 +53,23 @@ jobs:
       - name: Build
         run: node tools/tests/run.mjs build
       - name: Test
-        run: node tools/tests/run.mjs net
+        run: node tools/tests/run.mjs net ${{ matrix.part }}/4
       - name: Keep the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: net-results
+          name: net-results-${{ matrix.part }}
           path: TestResults/net
           if-no-files-found: ignore
           retention-days: 7
 
   # On Windows too: some of these tests run PowerShell. The .NET build does the type check and builds the page.
   page:
-    name: Page tests
+    name: Page tests ${{ matrix.part }} of 3
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     runs-on: windows-2025
     timeout-minutes: 20
     permissions:
@@ -80,4 +88,4 @@ jobs:
         working-directory: src/web
         run: npm ci --no-audit --no-fund
       - name: Test
-        run: node tools/tests/run.mjs page
+        run: node tools/tests/run.mjs page ${{ matrix.part }}/3
