@@ -11,7 +11,7 @@ import { convert } from './convert.mjs';
 function withoutFlexGaps(css) {
   return css.replace(/(?<=[{;\s])grid-(row|column)-gap:/g, '--without-$1:')
     .replace(/(?<=[{;\s])display:([^;}]+)/g, (all, value) => `${all};--without-flex:${/inherit/.test(value) ? 'inherit' : /flex/.test(value) ? 0 : 1}${/!important/.test(value) ? '!important' : ''};--asked:${value};--button:${value.replace('grid', 'block')}`)
-    + '\nbutton{display:var(--button)!important}wl-in{display:var(--asked)!important}*{grid-row-gap:calc(var(--without-row)*var(--without-flex))!important;grid-column-gap:calc(var(--without-column)*var(--without-flex))!important}';
+    + '\nbutton{display:var(--button)!important}button>*{justify-self:start!important}wl-in{display:var(--asked)!important}*{grid-row-gap:calc(var(--without-row)*var(--without-flex))!important;grid-column-gap:calc(var(--without-column)*var(--without-flex))!important}';
 }
 /** In the page before its scripts: its style files are read through withoutFlexGaps. */
 export const noFlexGap = `(() => {
