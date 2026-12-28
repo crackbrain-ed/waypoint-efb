@@ -125,7 +125,7 @@ test('risk 2: after an unclear answer wayPoint only looks, and nothing on the pa
     inOwnBrowser: 'Look at vAMSYS', locked: 'Try again', unread: 'Look at vAMSYS' } as const;
   for (const [view, button] of Object.entries(views) as [keyof typeof views, string][]) {
     const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
-    const [first, ...more] = page.all<HTMLButtonElement>('.wl-app-shell__side button'), labels = [first, ...more].map((e) => e.textContent!.trim());
+    const [first, ...more] = [...page.all<HTMLButtonElement>('.wl-app-shell__side button'), ...page.all<HTMLButtonElement>('.wl-step-note__outs button')], labels = [first, ...more].map((e) => e.textContent!.trim());
     assert.equal(labels[0], button, view);
     assert.equal(new Set(labels).size, labels.length, `${view}: a button twice: ${labels}`);
     // The word that ends the press is there where a look has ended or none can be made, and is never the filled button.

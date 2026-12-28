@@ -63,9 +63,9 @@ export const samples = {
   'gaps beside bare text and what a style puts in': [`${flex} .row { gap: 13px } .row::before, .row::after { content: "x" } .bare::before, .bare::after { content: none } .d { margin: 0 4px 0 2px } .d:last-child { margin-right: 0 } .wrap { flex-wrap: wrap } .thin { width: 50px; row-gap: 0 }`,
     '<div class="row"><i>1</i><i>2</i></div><div class="row bare">text <i>1</i> more <!-- --> text <i>2</i></div><div class="row">only text</div><div class="row bare wrap">1<i class="d">h</i>05<i class="d">min</i></div><div class="row bare wrap thin">12345<i class="d">ft</i></div><div class="row bare wrap thin">1<i class="d">h</i>05<i class="d">min</i></div><button class="row bare"><i>1</i>Text</button>'],
   'what stands in a button': [`button { position: relative; width: 300px; height: 130px; padding: 4px 9px; font: 14px serif } .g { display: grid; grid-template-columns: 30px 1fr auto; grid-template-rows: auto 1fr auto; gap: 3px 7px; align-items: center; justify-items: end }
-    .g::before { content: ""; grid-column: 1 / -1; justify-self: stretch; height: 9px } .g::after { content: ""; grid-column: 2; height: 5px } .g > b { align-self: start } .g > .wide { grid-column: 2 / -1 } .c { display: grid; grid-auto-flow: column; align-content: end; justify-content: space-between }
-    .f { display: flex; flex-direction: column-reverse; align-items: flex-end; justify-content: space-between; gap: 6px } .f::before { content: "x" } .w { display: inline-flex; flex-wrap: wrap; align-content: space-between; column-gap: 12px } .w i { width: 120px }`,
-    `${['g', 'c', 'f', 'w', 'bare'].map((c) => `<button class="${c}"><b>1</b><i>two</i><i>three words here</i><i class="wide">4</i></button>`).join('')}<button class="g"></button>`],
+    .g::before { content: ""; grid-column: 1 / -1; justify-self: stretch; height: 9px } .g::after { content: ""; grid-column: 2; height: 5px } .g > b { align-self: start } .g > .wide { grid-column: 2 / -1 } .c { display: grid; grid-auto-flow: column; align-content: end; justify-content: start }
+    .f { display: flex; flex-direction: column-reverse; align-items: flex-end; justify-content: space-between; gap: 6px } .f::before { content: "x" } .w { display: inline-flex; flex-wrap: wrap; align-content: space-between; column-gap: 12px } .w i { width: 120px } .slim { width: min-content } .low { height: auto; min-height: 44px }`,
+    `${['g', 'g low', 'c', 'c slim', 'f', 'w', 'bare'].map((c) => `<button class="${c}"><b>1</b><i>two</i><i>three words here</i><i class="wide">4</i></button>`).join('')}<button class="g"></button>`],
   'a margin that is auto stays so': [`${flex} .row { gap: 13px } .b { margin-left: auto } .set .b { margin: 0 2px } .end .b { margin-inline: 0 auto } .up { flex-direction: column; height: 200px } .up .b { margin: auto 0 0 } .mid .b { margin: 0 auto }`,
     `${row(3)}${row(3).replace('row', 'row set')}${row(3).replace('row', 'row end')}${row(3).replace('row', 'row up')}${row(3).replace('row', 'row mid')}`],
   'gaps over several lines': [`${flex} .row { flex-wrap: wrap; gap: 5px 13px; padding: 4px; border: 2px solid } .n { width: 200px } .m { width: 131px } .mid { justify-content: center } .k .a { width: 187px } .k .b { width: 187px } .k .c { width: 187px } .grow i { flex: 1 1 150px } .in { flex: 1; display: flex; flex-wrap: wrap; gap: 9px }`,
@@ -83,17 +83,17 @@ const blank = 'data:text/html,<!doctype html><body></body>';
 const show = (css, html) => `(() => { document.head.appendChild(document.createElement('style')).textContent = ${scriptText(css)}; document.body.innerHTML = ${scriptText(html)}; })()`;
 const frames = (n) => `new Promise((ok) => { let n = ${n}; (function next() { if (n--) requestAnimationFrame(next); else ok(); }()); })`;
 
-/** The page with the converted styles and the helper, without Edge's gaps in flex boxes and its grids in buttons. */
-async function converted(page, css, html, own) {
+/** The page with the converted styles and the helper, without Edge's gaps in flex boxes and its grids in buttons; `asItIs`: with them. */
+async function converted(page, css, html, own, asItIs = false) {
   const made = convert(css, own);
   await page.go(blank);
-  await page.evaluate(noFlexGap);
-  await page.evaluate(show(withoutFlexGaps(made.css), html));
+  if (!asItIs) await page.evaluate(noFlexGap);
+  await page.evaluate(show(asItIs ? made.css : withoutFlexGaps(made.css), html));
   await page.evaluate(helperOf(made.page));
   await page.evaluate(frames(3));
 }
 
-/** Each sample: the same boxes and colours before and after, at three sizes of the page. */
+/** Each sample: the same boxes and colours before and after, at three sizes of the page, in both kinds of browser. */
 export async function* kinds(page) {
   for (const [name, [css, html, own, plain]] of Object.entries(samples)) {
     const problems = [];
@@ -102,9 +102,11 @@ export async function* kinds(page) {
       await page.go(blank);
       await page.evaluate(show(plain ?? css, html));
       const today = await page.evaluate(seen);
-      await converted(page, css, inButtons(html), (own ?? '') + BUTTONS);
-      const there = await page.evaluate(seen);
-      today.forEach((t, i) => { if (t !== there[i]) problems.push(`${width}x${height} today:  ${t}`, `${' '.repeat(`${width}x${height}`.length)} tablet: ${there[i]}`); });
+      for (const [browser, asItIs] of [['tablet', false], ['Edge as it is', true]]) {
+        await converted(page, css, inButtons(html), (own ?? '') + BUTTONS, asItIs);
+        const there = await page.evaluate(seen), size = `${width}x${height}`;
+        today.forEach((t, i) => { if (t !== there[i]) problems.push(`${size} today:  ${t}`, `${' '.repeat(size.length)} ${browser}: ${there[i]}`); });
+      }
     }
     yield [!problems.length, `converted: ${name}`, problems.slice(0, 8)];
   }
@@ -135,6 +137,14 @@ export async function* behaviour(page) {
   await page.evaluate(`document.fonts.add(new FontFace('Late', 'url(data:font/ttf;base64,${font})'))`);
   const late = await after(`document.querySelector('.wide').style.fontFamily = 'Late'; document.fonts.load('16px Late').then(() => 0)`);
   yield [late === 1, `a font that comes late: ${late} pass`];
+
+  const old = await passes();
+  await page.evaluate(`addEventListener('resize', () => { window.heard = tabletHelper.passes; }, { once: true })`);
+  await page.size(800, 814, false);
+  await page.evaluate(frames(3));
+  yield [await page.evaluate('window.heard') === old + 1, 'a new size is worked in before the page hears of it'];
+  await page.size(1392, 814, false);
+  await page.evaluate(frames(3));
 
   await page.evaluate(`window.pressed = 0; addEventListener('click', (e) => { if (e.target.localName === 'button') pressed++; })`);
   const drag = async (selector, x, y) => {

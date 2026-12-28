@@ -5,6 +5,7 @@
 //   npm run test:tablet-finger -- --only stages,flows   these places (the names of scripts/linePlaces.mjs)
 //   npm run test:tablet-finger -- --shots <folder>      with a picture of each
 //   npm run test:tablet-finger -- --only stages --planted   and the planted faults, which --only leaves out while the check is that of dev
+//   npm run test:tablet-finger -- --lanes 1             one place after the other; without it 6 lanes side by side, fewer when little memory is free
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -12,16 +13,16 @@ import { join } from 'node:path';
 import { closing } from './closing.mjs';
 import { crowded } from './crowded.mjs';
 import { sleep, startEdge } from './edge.mjs';
-import { linePlaces, namesOf, PC_ONLY } from './linePlaces.mjs';
+import { inLanes, tally } from './lanes.mjs';
+import { linePlaces, namesOf, notInTablet, onlyOf } from './linePlaces.mjs';
 import { measured, NAMES } from './measure.mjs';
 import { tryPlanted } from './planted.mjs';
 import { scriptText } from './scriptText.mjs';
 import { settled } from './settled.mjs';
-import { startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
-const only = opt('only')?.split(',');
+const only = onlyOf(opt('only'));
 const shots = opt('shots');
 if (shots) mkdirSync(shots, { recursive: true });
 const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
@@ -29,9 +30,9 @@ const OWN = [1392, 814], OTHERS = [[700, 450], [1000, 600], [1824, 1090]];
 const NARROW = [390, 844], LOOKS = [OWN, ...OTHERS, NARROW].length;
 /** A recorded stage of these scenes stands still: whatever moves there moves without end. One place of each is watched so long. */
 const STILL = ['stages', 'stages-list', 'carried', 'carried-list', 'cruise', 'dispatch', 'starting', 'light'], WATCH = 10000;
-const names = namesOf(only, true).map(([name]) => name), onThePc = only?.filter((one) => one in PC_ONLY).map((one) => `${one} is not in the tablet: ${PC_ONLY[one][1]}`) ?? [];
-for (const line of onThePc) console.log(line);
+const names = namesOf(only, true).map(([name]) => name);
 if (!names.length) {
+  for (const one of only) console.log(`${one} is not in the tablet: ${notInTablet(one)}`);
   console.log('FAIL no place of these is drawn here\n0 passed, 1 failed');
   process.exit(1);
 }
@@ -122,96 +123,90 @@ function visible() {
 }
 const endless = `document.getAnimations().filter((a) => a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName + ' on ' + a.effect.target.className)`;
 
-const program = await startProgram({ exe: opt('exe') });
-const { page, stop } = await startEdge();
-const tablet = `${program.url}tablet/`;
-let passed = 0, failed = 0, count = 0, crowds = 0, looks = 0, watches = 0;
-const say = (ok, name, problems = []) => {
-  if (ok) passed++; else failed++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
-  for (const p of problems.slice(0, 12)) console.log(`  ${p}`);
-  if (problems.length > 12) console.log(`  … ${problems.length - 12} more`);
-};
+const result = tally({ most: 12 }), { say } = result;
 const drawn = `!!document.querySelector('.wl-nav-rail__place:enabled')`;
-const open = async (reach) => {
-  page.url = tablet;
-  await reach(page);
-  await sleep(300);
-};
-const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, ...(type !== 'mouseMoved' && { button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }) });
-/** The middle of the first one, brought into sight; read once the page stands still. */
-const middle = async (selector) => {
-  const el = `document.querySelector(${scriptText(selector)})`;
-  await page.evaluate(`${el}.scrollIntoView({ block: 'center', inline: 'center' })`);
-  await sleep(200);
-  return page.evaluate(`(() => { const r = ${el}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-};
+/** What the looks of a run add up to, over all lanes; a planted fault has sums of its own. */
+const sums = () => ({ looks: 0, controls: 0, crowds: 0, watches: 0, hovered: new Map() }), run = sums();
+const watched = new Set(STILL.map((scene) => names.find((name) => name.split('/')[0] === scene)).filter(Boolean));
 
-/** What the mouse alone brings into sight, over each kind of control that no place before had: a finger, which never lies over a
- *  thing, must bring the same words, and a press that is not there without the mouse is always a fault. */
-async function hover(seen, anew, live = false) {
-  // The example flight goes on in a live place: a figure that has moved on is no other word.
-  const shown = async () => (await page.evaluate(`(${visible})()`)).map((one) => (live ? one.replace(/[\d.,:]+/g, '0') : one));
-  const { problems, kinds } = await page.evaluate(`(${hoverable})()`);
-  for (const kind of kinds.filter((k) => !seen.has(k))) {
-    const [x, y] = await middle(`[data-kind="${kind}"]`);
-    await mouse('mouseMoved', 1, 1);
-    const before = await shown();
-    await mouse('mouseMoved', x, y);
-    await sleep(120);
-    const more = async () => { const now = await shown(); for (const one of before) { const at = now.indexOf(one); if (at >= 0) now.splice(at, 1); } return now; };
-    let only = await more();
-    if (only.length) {
-      await anew();
-      await page.evaluate(`(${hoverable})()`);
-      const [left, top] = await middle(`[data-kind="${kind}"]`);
-      await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: left, y: top }] });
-      await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      await sleep(200);
-      const pressed = await more();
-      only = only.filter((one) => one.startsWith('the press ') || !pressed.includes(one));
-      told.set(kind, 'a finger brings the same');
-      await anew();
-      await page.evaluate(`(${hoverable})()`);
+/** What looks at the places of one lane. */
+async function looker({ page, program }, sum) {
+  const tablet = `${program.url}tablet/`;
+  const open = async (reach) => {
+    page.url = tablet;
+    await reach(page);
+    await sleep(300);
+  };
+  const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, ...(type !== 'mouseMoved' && { button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }) });
+  /** The middle of the first one, brought into sight; read once the page stands still. */
+  const middle = async (selector) => {
+    const el = `document.querySelector(${scriptText(selector)})`;
+    await page.evaluate(`${el}.scrollIntoView({ block: 'center', inline: 'center' })`);
+    await sleep(200);
+    return page.evaluate(`(() => { const r = ${el}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  };
+
+  /** What the mouse alone brings into sight, over each kind of control: a finger, which never lies over a thing, must bring the same words, and a press
+   *  that is not there without the mouse is always a fault. Of all places with a kind the first of the list decides, whichever lane comes first. */
+  async function hover(seen, at, anew, live = false) {
+    // The example flight goes on in a live place: a figure that has moved on is no other word.
+    const shown = async () => (await page.evaluate(`(${visible})()`)).map((one) => (live ? one.replace(/[\d.,:]+/g, '0') : one));
+    const { problems, kinds } = await page.evaluate(`(${hoverable})()`);
+    for (const kind of kinds.filter((k) => !(seen.get(k)?.at <= at))) {
+      const [x, y] = await middle(`[data-kind="${kind}"]`);
+      await mouse('mouseMoved', 1, 1);
+      const before = await shown();
+      await mouse('mouseMoved', x, y);
+      await sleep(120);
+      const more = async () => { const now = await shown(); for (const one of before) { const at = now.indexOf(one); if (at >= 0) now.splice(at, 1); } return now; };
+      let only = await more();
+      const brings = only.length > 0;
+      if (only.length) {
+        await anew();
+        await page.evaluate(`(${hoverable})()`);
+        const [left, top] = await middle(`[data-kind="${kind}"]`);
+        await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: left, y: top }] });
+        await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await sleep(200);
+        const pressed = await more();
+        only = only.filter((one) => one.startsWith('the press ') || !pressed.includes(one));
+        await anew();
+        await page.evaluate(`(${hoverable})()`);
+      }
+      if (!(seen.get(kind)?.at < at)) seen.set(kind, { at, brings, says: only.length ? `${kind} shows only under a mouse: ${only.join(' | ').slice(0, 120)}` : null });
     }
-    if (only.length) problems.push(`${kind} shows only under a mouse: ${only.join(' | ').slice(0, 120)}`);
-    seen.add(kind);
+    await mouse('mouseMoved', 1, 1);
+    return problems;
   }
-  await mouse('mouseMoved', 1, 1);
-  return problems;
-}
 
-const stops = async (problems, w, h) => {
-  const { count: n, problems: all } = await crowded(page, async () => (await page.evaluate(`(${controls})()`)).small);
-  crowds += n;
-  problems.push(...all.map((p) => `${w} x ${h}: ${p}`));
-};
-const told = new Map();
-/** What moves without end: seen now, or as soon as it begins within `ms`. */
-const unending = async (ms = 0) => {
-  for (const from = Date.now(); ;) {
-    const moving = await page.evaluate(endless);
-    if (moving.length || Date.now() - from >= ms) return moving.map((m) => `moves without end: ${m}`);
-    await sleep(500);
-  }
-};
-try {
+  const stops = async (problems, w, h) => {
+    const { count: n, problems: all } = await crowded(page, async () => (await page.evaluate(`(${controls})()`)).small);
+    sum.crowds += n;
+    problems.push(...all.map((p) => `${w} x ${h}: ${p}`));
+  };
+  /** What moves without end: seen now, or as soon as it begins within `ms`. */
+  const unending = async (ms = 0) => {
+    for (const from = Date.now(); ;) {
+      const moving = await page.evaluate(endless);
+      if (moving.length || Date.now() - from >= ms) return moving.map((m) => `moves without end: ${m}`);
+      await sleep(500);
+    }
+  };
   await page.size(...OWN, false);
-  const { places, wrongs = [], again: reopen = async () => {}, one } = await linePlaces(page, program, { only, tablet: true }), hovered = new Set();
-  const watched = new Set(STILL.map((scene) => names.find((name) => name.split('/')[0] === scene)).filter(Boolean));
+  const { places, wrongs, again: reopen, one } = await linePlaces(page, program, { only, tablet: true });
   const resized = async (size) => {
     await page.size(...size, false);
     await settled(page, ...size);
     await reopen();
   };
   /** One place: as it opens, at every size, and again after them. */
-  const lookAt = async (name, reach, kinds, watch) => {
+  const lookAt = async (name, reach, watch) => {
     const problems = [];
     let controlsThere = 0;
     try {
       await open(reach);
       problems.push(...await unending(watch ? WATCH : 0));
-      if (watch) watches++;
+      if (watch) sum.watches++;
       const sizes = await page.evaluate(`(${controls})()`);
       controlsThere = sizes.count;
       problems.push(...sizes.small);
@@ -221,15 +216,15 @@ try {
         const found = await measured(page, 600, HERE.main);
         for (const p of [...found, ...await page.evaluate(`(${lost})(${scriptText(HERE)})`)]) problems.push(`${w} x ${h}: ${p}`);
         await stops(problems, w, h);
-        looks++;
+        sum.looks++;
         if (shots && w === 700) writeFileSync(join(shots, `${name.replaceAll('/', '-')}-700.png`), await page.shot());
       }
       await resized(NARROW);
       await stops(problems, ...NARROW);
-      looks++;
+      sum.looks++;
       await resized(OWN);
       problems.push(...await unending());
-      problems.push(...await hover(kinds, () => open(reach), name.startsWith('live/')), ...wrongs.splice(0));
+      problems.push(...await hover(sum.hovered, Math.max(0, names.indexOf(name)), () => open(reach), /^(live|landed)\//.test(name)), ...wrongs.splice(0));
     } catch (e) {
       // First, so that a long list does not cut it off.
       problems.unshift(e.message);
@@ -238,22 +233,29 @@ try {
     }
     return { controlsThere, problems: [...new Set(problems)] };
   };
-  for (const [name, reach] of places) {
-    const { controlsThere, problems } = await lookAt(name, reach, hovered, watched.has(name));
-    count += controlsThere;
+  return { places: new Map(places), lookAt, open, one, unending, hover };
+}
+
+/** One place after the other in one lane. */
+async function lane(own) {
+  const { places, lookAt } = await looker(own, run);
+  return async (name, say) => {
+    const { controlsThere, problems } = await lookAt(name, places.get(name), watched.has(name));
+    run.controls += controlsThere;
     say(!problems.length, `${name}, ${controlsThere} controls${watched.has(name) ? `, watched for ${WATCH / 1000} s` : ''}`, problems);
-  }
-  say(looks === names.length * LOOKS, `${names.length} places, ${looks} looks: each at ${LOOKS} sizes`);
-  console.log(`${count} controls, ${hovered.size} kinds of them with the mouse held over, ${crowds} times stops closer than a finger is wide`);
-  for (const [kind, how] of told) console.log(`  ${kind}: ${how}`);
-  if (!only || watched.size) say(watches === (only ? watched.size : STILL.length), `${watches} scenes that stand still, one place of each watched`, only ? [] : STILL.filter((scene) => ![...watched].some((name) => name.split('/')[0] === scene)));
-  if (!only) say(crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
+  };
+}
+
+/** The planted faults, and what the program answers by itself: put away, and in a frame. */
+async function closingPart(own) {
+  const { page, program } = own, tablet = `${program.url}tablet/`, { lookAt, open, one, unending, hover } = await looker(own, sums());
+  const mouseOver = async () => { const seen = new Map(), problems = await hover(seen, 0, async () => {}); return [...problems, ...[...seen.values()].map(({ says }) => says).filter(Boolean)]; };
   const reach = one('before/ready'), all = async () => [
     ...await unending(), ...(await page.evaluate(`(${controls})()`)).small,
-    ...await measured(page, 600, HERE.main), ...await page.evaluate(`(${lost})(${scriptText(HERE)})`), ...await hover(new Set(), async () => {}),
+    ...await measured(page, 600, HERE.main), ...await page.evaluate(`(${lost})(${scriptText(HERE)})`), ...await mouseOver(),
   ];
   if (planted.runs) {
-    const fresh = () => open(reach), known = new Set(), looked = async (watch) => (await lookAt('planted', async () => {}, known, watch)).problems;
+    const fresh = () => open(reach), looked = async (watch) => (await lookAt('planted', async () => {}, watch)).problems;
     await tryPlanted(page, ['small', 'sideways', 'words', 'covered', 'stops', 'steps', 'cut', 'hover', 'title', 'unseen', 'endless', 'reach', 'untouched'], fresh, all, say);
     await tryPlanted(page, ['late'], fresh, () => looked(true), say);
     // The first word alone: it comes before the small press the plant has as well.
@@ -337,9 +339,15 @@ try {
   await sleep(1500);
   const reloaded = await heard();
   say(/^nofield field nofield field (from elsewhere )?nofield$/.test(reloaded), 'a page that loads anew gives the keyboard back', [reloaded]);
-} finally {
-  await stop();
-  await program.stop();
 }
-console.log(`${passed} passed, ${failed} failed; ${planted.says}`);
-process.exit(failed ? 1 : 0);
+
+const early = await inLanes({ names, only, out: notInTablet, asked: opt('lanes'), exe: opt('exe'), lane, apart: closingPart, say });
+say(run.looks === names.length * LOOKS, `${names.length} places, ${run.looks} looks: each at ${LOOKS} sizes`);
+console.log(`${run.controls} controls, ${run.hovered.size} kinds of them with the mouse held over, ${run.crowds} times stops closer than a finger is wide`);
+for (const [kind, { brings, says }] of run.hovered) if (brings && !says) console.log(`  ${kind}: a finger brings the same`);
+const hidden = [...run.hovered.values()].filter(({ says }) => says);
+for (const at of new Set(hidden.map((one) => one.at).sort((a, b) => a - b))) say(false, `${names[at]}, with the mouse held over it`, hidden.filter((one) => one.at === at).map(({ says }) => says));
+if (!only || watched.size) say(run.watches === (only ? watched.size : STILL.length), `${run.watches} scenes that stand still, one place of each watched`, only ? [] : STILL.filter((scene) => ![...watched].some((name) => name.split('/')[0] === scene)));
+if (!only) say(run.crowds > 0, 'somewhere two stops of the line lie closer than a finger is wide, and both were opened');
+console.log(`${result.passed} passed, ${result.failed} failed; ${planted.says}${early}`);
+process.exit(result.failed ? 1 : 0);

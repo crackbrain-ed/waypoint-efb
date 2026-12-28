@@ -41,23 +41,15 @@ const offered = {
 /** The values to copy were there for the client alone, and not while it counts down. */
 const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['Stop the countdown'] : [...offered.asked[id] ?? ['Not this time']].sort(), copies: id === 'connect' && !client });
 
-/** What the line offers, by the question whose words stand beside it: with its menu open, whose title says which one it answers. */
-async function online(page: Awaited<ReturnType<typeof openLine>>['page']) {
+/** What the line offers, by the question whose words stand beside it. */
+function online() {
   const groups = all(document, '.wl-app-shell__ask'), seen: Record<string, { words: string; presses: string[]; copies: boolean }> = {};
-  const hosts: [string, HTMLElement, HTMLElement][] = groups.length
-    ? groups.map((g) => [g.dataset.ask!, g, g]) : [['one', document.querySelector<HTMLElement>('.wl-app-shell__said')!, document.querySelector<HTMLElement>('.wl-app-shell__side')!]];
+  const hosts: [string, HTMLElement, HTMLElement | null][] = groups.length
+    ? groups.map((g) => [g.dataset.ask!, g, g]) : [['one', document.querySelector<HTMLElement>('.wl-app-shell__said')!, document.querySelector<HTMLElement>('.wl-app-shell__side')]];
   for (const [key, said, host] of hosts) {
-    const words = plain(said.querySelector('.wl-sentence')!.textContent!), presses = all(host, 'button:not([data-press="dis.ways"], [data-press="dis.values"], [data-press^="more."])').filter((b) => groups.length > 0 || !b.dataset.press?.startsWith('atc.')).map(label);
-    for (const menu of all(host, '[data-press="dis.ways"]')) {
-      page.click(menu);
-      await tick();
-      const open = document.querySelector('.wl-popover, .wl-bottom-sheet')!;
-      if (groups.length) assert.ok(words.includes(plain(open.querySelector('h2')!.textContent!)), `${key}: the menu does not name its question`);
-      presses.push(...all(open, '[role="menuitem"]').map(label));
-      page.click(menu);
-      await tick();
-    }
-    seen[key] = { words, presses: sorted(presses), copies: !!host.querySelector('[data-press="dis.values"]') };
+    const sentence = said.querySelector('.wl-sentence')!, links = all(sentence, '.wl-step-note__outs'), words = plain(links.reduce((text, l) => text.replace(l.textContent!, ''), sentence.textContent!));
+    const presses = [...new Set([...(host ? all(host, 'button') : []), ...links.flatMap((l) => all(l, 'button'))])].filter((x) => !x.matches('[data-press="dis.values"], [data-press="report.open"], [data-press^="more."]') && (groups.length > 0 || !x.dataset.press?.startsWith('atc.'))).map(label);
+    seen[key] = { words, presses: sorted(presses), copies: [host, said].some((x) => x?.querySelector('[data-press="dis.values"]')) };
   }
   return seen;
 }
@@ -74,9 +66,9 @@ test('a step in every tone with a controller who wants to talk, and with a lost 
   for (const name of steps) for (const [with_, change, says] of [
     ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /connection lost\. ?Check vPilot and connect again/],
   ] as const) {
-    const of = `${name} with ${with_}`, alone = await openLine(dispatchViews[name]()[0]), before = (await online(alone.page)).one;
+    const of = `${name} with ${with_}`, alone = await openLine(dispatchViews[name]()[0]), before = online().one;
     alone.end();
-    const { page, sent, end } = await openLine(change(dispatchViews[name]()[0])), now = await online(page), keys = Object.keys(now), step = keys.find((k) => k !== 'stage')!;
+    const { page, sent, end } = await openLine(change(dispatchViews[name]()[0])), now = online(), keys = Object.keys(now), step = keys.find((k) => k !== 'stage')!;
     if (with_ === 'a lost connection' && connects.includes(name)) {
       assert.deepEqual([keys, now.one.words, now.one.presses], [['one'], before.words, before.presses], of);
       assert.match(document.querySelector('.wl-header')!.textContent!, name === 'conn' ? /Connecting/ : /VATSIM lost/, of);
@@ -103,7 +95,7 @@ test('every ask with every countdown and every difference: each has its words, i
     for (const count of Object.keys(countdowns) as (keyof typeof countdowns)[]) for (const differs of ['none', 'tonights', 'filing', 'atOrigin'] as const) {
       const place = places[walked++ % 3], of = `${id}, countdown ${count}, difference ${differs}, ${place}`, lock = { here: place === 'pc' ? 'pc' : 'tablet' } as const;
       media.phone = place === 'phone';
-      const { page, sent, end } = await openLine(at(id, count, differs), { lock }), now = await online(page);
+      const { page, sent, end } = await openLine(at(id, count, differs), { lock }), now = online();
       const client = count === 'client' || count === 'both', tracker = count === 'tracker' || count === 'both';
       // Every question that stands has its own sentence, and says what it asks.
       const own = Object.keys(now), askKey = client ? (id === 'disconnect' ? id : 'connect') : id;

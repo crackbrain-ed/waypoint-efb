@@ -155,7 +155,7 @@ test('a run is never left to the page of today, at the stand or in flight', () =
 
 test('held for a step it is that step\'s; for one that was skipped the pilot\'s word starts it', () => {
   const held = view('held');
-  assert.deepEqual([held.sentence!.text, held.sentence!.tag, held.buttons.filled!.press], ['You skipped the plan. Your apps have not started.', 'Your turn', 'dis.startAnyway']);
+  assert.deepEqual([held.sentence!.text, held.sentence!.second, held.sentence!.tag, held.buttons.filled!.press], ['You skipped the plan.', 'Your apps have not started.', 'Your turn', 'dis.startAnyway']);
   const waits = now(load('starting-held-filing'));
   assert.ok(!said(waits).includes('apps') && waits.stops.start.rows.length > 4);
 });
