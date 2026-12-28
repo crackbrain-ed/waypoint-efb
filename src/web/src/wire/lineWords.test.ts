@@ -38,10 +38,21 @@ test('the new pages keep the rules, and their sentences are those of the copy in
 });
 
 interface Source { in: string; at: string; value: string; says: string[] }
-const kept = JSON.parse(file('tests/fixtures/pin/insights-sentences.json')) as Source[], rows: Record<string, ValueRow> = { ...values, ...landings };
+const OF_INSIGHTS = /^(stage\/(insights\/|logbook\.ts|history\.ts)|app\/insights)/, SOURCES = 'tests/fixtures/pin/insights-sentences.json';
+// A new sentence is listed by a run without its value, and the test fails until one is named:
+//   UPDATE_SOURCES=1 node --test src/wire/lineWords.test.ts
+if (process.env.UPDATE_SOURCES) {
+  const was = JSON.parse(file(SOURCES)) as Source[];
+  const now = newSources().filter(([path]) => OF_INSIGHTS.test(path)).flatMap(([path, text]) => saidBy(path, text).flatMap(({ at, says }): Source[] => {
+    const own = was.filter((l) => l.in === path && l.at === at).map((l) => ({ ...l, says: l.says.filter((x) => says.includes(x)) })), more = says.filter((x) => !own.some((l) => l.says.includes(x)));
+    return [...own.filter((l) => l.says.length), ...(more.length ? [{ in: path, at, value: '', says: more }] : [])];
+  }));
+  writeFileSync(new URL(`../../../../${SOURCES}`, import.meta.url), `[\n${now.map((l) => `  ${JSON.stringify(l)}`).join(',\n')}\n]\n`);
+}
+const kept = JSON.parse(file(SOURCES)) as Source[], rows: Record<string, ValueRow> = { ...values, ...landings };
 /** What is wrong between the sentences of the insights and the list of the values they come from. */
 function sourceFaults(files: Files, list: Source[]): string[] {
-  const said = files.filter(([path]) => /^(stage\/(insights\/|logbook\.ts|history\.ts)|app\/insights)/.test(path)).flatMap(([path, text]) => saidBy(path, text).flatMap(({ at, says }) => says.map((s) => `${path} ${at}: ${s}`)));
+  const said = files.filter(([path]) => OF_INSIGHTS.test(path)).flatMap(([path, text]) => saidBy(path, text).flatMap(({ at, says }) => says.map((s) => `${path} ${at}: ${s}`)));
   const listed = list.flatMap((l) => l.says.map((s) => `${l.in} ${l.at}: ${s}`)), has = new Set(listed), now = new Set(said);
   return [
     ...said.filter((s) => !has.has(s)).map((s) => `no value: ${s}`), ...listed.filter((s) => !now.has(s)).map((s) => `not said any more: ${s}`),
