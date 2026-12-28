@@ -28,7 +28,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
     public static readonly IReadOnlyList<string> Pilots = ["script", "willing", "absent", "refusing"];
     /// <summary>Of the path as it is flown.</summary>
     public static readonly IReadOnlyDictionary<string, string> Marks = new Dictionary<string, string> { ["airborne"] = "flight", ["parked"] = "parked" };
-    private static readonly string[] Cores = ["restart", "crash", "gone", "update", "second"], Shows = ["ask", "stage", "flight", "tracker", "offers"];
+    private static readonly string[] Cores = ["restart", "crash", "gone", "update", "second", "copy"], Shows = ["ask", "stage", "flight", "tracker", "offers"];
 
     public static Script Read(string text, string file)
     {
