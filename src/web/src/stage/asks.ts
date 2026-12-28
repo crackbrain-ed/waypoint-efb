@@ -126,6 +126,9 @@ function connectSays({ s, ask }: AskCase) {
   return { text: say(callsign && type ? 'Paste the callsign and the type in {client}, then press Connect.' : callsign ? 'Paste the callsign in {client}, then press Connect.' : type ? 'Paste the type in {client} with your callsign, then press Connect.' : 'Press Connect in {client}.') };
 }
 
+/** It ends wayPoint's filing of this flight, and nothing brings that back: where wayPoint would still go on by itself it asks once more. */
+export const endsFiling = (p: AskPress): AskPress => (p.press === 'dis.filingOpen' && p.label === MYSELF ? { ...p, again: true } : p);
+
 /** The same press: it does the same, or it has the same words. */
 const same = (a: AskPress, b: AskPress): boolean => a.press === b.press && (a.label === b.label || JSON.stringify(a.args) === JSON.stringify(b.args));
 /** What the core takes at this moment of the ways out of a step. */
@@ -136,7 +139,7 @@ const takes = ({ s, ask }: AskCase) => (p: AskPress): boolean => {
     case 'dis.connectAnyway': return ask.anyway === true;
     case 'dis.done': return !!ask.canDone || unseen(ask);
     case 'dis.read': return live.planReadAt(s) !== 'checking';
-    case 'dis.filingRead': return !unseen(ask) && !!live.filing(s) && !live.filing(s)!.reading;
+    case 'dis.filingRead': return !unseen(ask) && !live.active(s) && !!live.filing(s) && !live.filing(s)!.reading;
     // Filed already, or perhaps: nothing opens a page to file it once more.
     case 'dis.filingOpen': return !!live.filing(s)?.canOpen && !ask.mayBeFiled;
     default: return true;

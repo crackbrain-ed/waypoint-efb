@@ -104,6 +104,18 @@ test('on a phone a press that can\'t be taken back asks once more, and Go back s
   end();
 });
 
+test('on a phone "File it myself" asks once more while wayPoint would go on after the security check', async () => {
+  media.phone = true;
+  const { page, sent, end } = await openLine(dispatchViews.file()[0]);
+  page.click(page.button('File it myself'));
+  await tick();
+  assert.equal(sent.length, 0);
+  page.click(document.querySelector('.wl-page-around__sure [data-press="dis.filingOpen"]')!);
+  await tick();
+  assert.equal(sent.length, 1);
+  end();
+});
+
 test('a value to copy is copied as its form wants it, and a clipboard that refuses says nothing', async () => {
   const { page, end } = await openLine(load('vatsim-connect')), copy = async () => { page.click(there('dis.values')); page.click(document.querySelector('.wl-menu [data-press="dis.copy"]')!); await tick(); };
   clipboard.text = null;

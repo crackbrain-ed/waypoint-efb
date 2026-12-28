@@ -10,6 +10,7 @@ import { activities } from '../wire/activities.ts';
 import { formatTime } from '../wire/format.ts';
 import { presses } from '../wire/presses/index.ts';
 import type { Activities } from './activity.ts';
+import type { AskPress } from './asks.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { inOrder, kindOf, noteOf, noteOuts, outPress, stepOfAsk, TURN, type OutCase } from './stepNote.ts';
 
@@ -74,7 +75,7 @@ const inState = (r: TableRow, takes: boolean) => {
   if (filing) Object.assign(filing, { canOpen: takes, reading: false });
   s.steps = [{ ...stepIn(r, since) }];
   const m = drawn(s), presses = [m.buttons.filled, m.buttons.quiet, ...(m.step?.ways ?? [])].filter((p) => !!p);
-  return { s, m, presses };
+  return { s, m, presses: presses as AskPress[] };
 };
 
 test('a step has the ways out its table gives it, each once, and none the core refuses now', () => {
@@ -108,6 +109,18 @@ test('a sign-in that is tried again has every way on beside it, and asks nothing
   assert.deepEqual([m.buttons.filled, m.step!.ways.map((w) => w.label)], [null, ['Sign in to VATSIM', 'File it myself', 'Skip filing']]);
   delete s.flight!.asks!.find((a) => a.state === 'current')!.window;
   assert.equal(drawn(s).buttons.filled, null);
+});
+
+test('once the aircraft moves the filing is not looked at again: the core takes no such press then', () => {
+  const { s, presses } = inState(rowIn('file', 'pageChanged'), true);
+  assert.ok(presses.some((p) => p.press === 'dis.filingRead'));
+  s.flight!.active = true;
+  assert.ok(!JSON.stringify(drawn(s)).includes('dis.filingRead'));
+});
+
+test('"File it myself" asks once more only where wayPoint would still file by itself', () => {
+  const myself = (word: string) => { const { presses } = inState(rowIn('file', word), true); return !!presses.find((p) => p.label === 'File it myself')!.again; };
+  assert.deepEqual(['signedOut', 'robotCheck', 'unread', 'signInExpired', 'pageChanged', 'closed'].map(myself), [true, true, true, true, false, false]);
 });
 
 test('of two steps under one ask the one that is not left out speaks', () => {

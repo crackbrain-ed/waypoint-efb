@@ -13,7 +13,7 @@ import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
 import { kindOf, kinds, noteOf as noteOfStep, readAtText, stepOfAsk, twoLines, waitText } from './stepNote.ts';
-import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, waysOut, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
+import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, waysOut, endsFiling, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
@@ -121,7 +121,7 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   return {
     key: ask.id, stop: row.stop, act, look: turn && stands === 'stopped' ? 'turn' : stands, sentence, activity: activity ?? (act ? { state: works ? 'work' : stands as 'turn' | 'failed' | 'stopped', steps: [], moves: 'nothing' } : null),
     steps: works ? all : [],
-    filled, quiet, ways: [...(holds && main ? [main] : []), ...rest, ...offPress(s, row.stop, page.lost)], copies, ...((stands === 'failed' || stands === 'stopped') && !waits && { wrong: true as const }), ...(stand && { stand }),
+    filled, quiet, ways: [...(holds && main ? [main] : []), ...rest, ...offPress(s, row.stop, page.lost)].map((w) => (soon || st?.state === 'waiting' || again ? endsFiling(w) : w)), copies, ...((stands === 'failed' || stands === 'stopped') && !waits && { wrong: true as const }), ...(stand && { stand }),
   };
 }
 
