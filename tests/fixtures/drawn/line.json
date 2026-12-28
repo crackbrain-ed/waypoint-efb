@@ -144,7 +144,6 @@
   "more.stop",
   "more.value",
   "nav.place",
-  "net.menu",
   "net.track",
   "out.charts",
   "out.ofp",
@@ -166,8 +165,8 @@
   "": []
  },
  "scenes": {
-  "pc": 276,
-  "device": 261,
+  "pc": 264,
+  "device": 249,
   "book": 0
  }
 }

@@ -145,14 +145,14 @@ test('risk 4: a lost connection is the amber sentence with its way back, and the
 
 test('risk 9: a way out is there only where it works, and the model opens nothing', () => {
   const of = (change: (s: Snapshot) => void, page = here) => { const { outs, menu } = cruise(change, page).ways; return [outs.map((w) => w.text), menu.map((w) => w.text)]; };
-  assert.deepEqual(of(() => {}), [['Charts', 'Radar'], ['Track on VATSIM Radar', 'Route in Navigraph Charts', 'Step away']]);
+  assert.deepEqual(of(() => {}), [['Charts', 'Radar'], []]);
   assert.deepEqual(of((s) => { s.flight!.plan!.charts = null as never; })[0], ['Radar']);
-  assert.deepEqual(of((s) => { s.setup!.chartsButton = false; }), [['Radar'], ['Track on VATSIM Radar', 'Step away']]);
+  assert.deepEqual(of((s) => { s.setup!.chartsButton = false; }), [['Radar'], []]);
   assert.deepEqual(of((s) => { s.flight!.network!.state = 'notConnected'; })[0], ['Charts']);
   assert.deepEqual(of((s) => { s.flight!.network!.canTrack = undefined; })[0], ['Charts']);
   assert.deepEqual(of(() => {}, { lost: true }), [[], []]);
   assert.deepEqual(drawn(stageViews.atc.offline()[0]).ways.outs.some((w) => w.press === 'net.track'), false);
-  for (const w of cruise().ways.menu) if (w.opens) assert.match(w.opens, /^Opens (in Navigraph Charts|VATSIM Radar)$/);
+  assert.deepEqual(cruise().ways.outs.map((w) => w.opens), ['Opens in Navigraph Charts', 'Opens VATSIM Radar']);
   assert.doesNotMatch(withoutComments(file('src/web/src/stage/ways.ts')), /window|\bopen\(|fetch/);
 });
 
@@ -174,7 +174,7 @@ test('risk 12: with another network, client and charts, their names are said and
       // The core's own reason names what it likes.
       for (const x of [s.flight!.network, s.flight!.atc]) if (x) x.why = null as never;
       const d = drawn(s);
-      assert.doesNotMatch(JSON.stringify([d.net, d.sentence, d.atc, d.ways.menu.map((w) => [w.text, w.opens]), d.buttons]), /VATSIM|vPilot|Navigraph/);
+      assert.doesNotMatch(JSON.stringify([d.net, d.sentence, d.atc, [...d.ways.outs, ...d.ways.menu].map((w) => [w.text, w.opens]), d.buttons]), /VATSIM|vPilot|Navigraph/);
     }
   } finally { learn(wholeCatalogue()); }
 });
