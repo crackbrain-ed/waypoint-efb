@@ -200,7 +200,7 @@ public sealed record StageView(FlightStage? Id, DateTimeOffset? Since, string? R
 /// <param name="CanSend">wayPoint presses it, or would on "Send it".</param>
 /// <param name="MayBeSent">Whether it went through can't be seen.</param>
 /// <param name="AfterRestart">The flight was finished before wayPoint started: nothing is pressed before "Send it".</param>
-/// <param name="Held">Why wayPoint sends nothing of a flight that did not end as planned, for the pilot; null otherwise.</param>
+/// <param name="Held">The sentence for the pilot where the end of the flight allows no report; null otherwise.</param>
 public sealed record ReportView(bool CanSend, bool MayBeSent, bool AfterRestart,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Held = null);
 

@@ -2,6 +2,23 @@
 # by the indent. Only names that wayPoint declares are real. The flight, the news and the event lines are made up.
 # A name of the header's font is written as U+ and its code. "~" is a button without a name.
 
+== select
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | No Flight
+other BookingSelectView
+  button U+F2F1
+  other ScrollViewer
+    list ItemsControl
+      text TextBlock | XEXA
+      text TextBlock | Example Airport
+      text TextBlock | EXA001
+      text TextBlock | XEXB
+      text TextBlock | Another Example Airport
+
 == pilot
 other HeaderControl
   button U+F6A8
@@ -44,23 +61,49 @@ other FlightView
 
 == flight
 other HeaderControl
-  button U+F6A8
+  button U+F04C
+  button U+F2E2
   button U+F0EB
   button U+F013
 other UserInfoControl
-  text TextBlock | EXA001 — XEXA-XEXB
+  text TextBlock | EXA001  —  XEXA-XEXB
 other FlightView
   button ~
+  text TextBlock | U+F30B
   button ~
+  text TextBlock | U+F30B
   button ~
-  button ~
+  text TextBlock | U+F30B
+  button ~ | disabled
   other FlightActiveFlightView
+    text TextBlock | XEXA
+    text TextBlock | XEXB
+    text TextBlock | Example phase
+    text TextBlock | Example Twin
+    text TextBlock | Example aircraft line
+    text TextBlock | 100 ft
+    text TextBlock | 0 kts
+    text TextBlock | 090
+    text TextBlock | Example engines line
+    text TextBlock | Example flaps line
+    text TextBlock | Example gear line
     other DataGrid
-      text TextBlock | Example event line
+      other DataGridRow
+        other DataGridCell
+          text TextBlock | 10:00
+        other DataGridCell
+          text TextBlock | Example event line
       other ScrollBar
         button Line up
         button Page up
+        other Thumb
         button Page down
         button Line down
     button Cancel
     button Complete Flight | disabled
+
+== question
+other MsBoxStandardView
+  field TextBox
+  button Yes
+  button No

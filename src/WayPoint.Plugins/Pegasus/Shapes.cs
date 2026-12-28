@@ -15,7 +15,7 @@ public static class PegasusShapes
 
     private static bool Known(PegasusLook look, bool airports = false) => Plain(look) && look.OtherButtons == 0 && look.UnnamedButtons <= Unnamed
         && look.Control(PegasusControl.Ok) == ControlState.Missing && look.UserLine != FlightMatch.Differs
-        // An older Pegasus has none, 2.0.19 Beta 12 one at each airport.
+        // Pegasus before 2.0.19 Beta 12 has none.
         && (look.AirportButtons == 0 || (airports && look.AirportButtons == 2));
 
     /// <summary>The unnamed buttons the end of a flight may hold: the header's icons and the flight view's own.</summary>
@@ -158,7 +158,7 @@ public static class PegasusShapes
             Step = PageOf(look),
             Buttons = Steps.Where(s => ControlOf(s, look) is not null).ToImmutableDictionary(s => s, s => look.Control(ControlOf(s, look)!.Value)),
             Forward = ForwardOf(look) is { } forward ? PegasusNames.Key(forward) : null,
-            Question = look.Question, SignedOut = look.NotLoggedIn, NoFlight = look.NoFlight, NoneListed = look.NoBookings,
+            Question = look.Question, AsksPilot = look.Box, SignedOut = look.NotLoggedIn, NoFlight = look.NoFlight, NoneListed = look.NoBookings,
             Line = look.UserLine, Booking = look.BookingFields,
             // The page recorded first, or Pegasus's flight view at its end with this flight's line.
             Completes = CompletePage(enabled) || EndPage(enabled),

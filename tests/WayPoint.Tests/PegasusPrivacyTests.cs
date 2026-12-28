@@ -13,15 +13,15 @@ namespace WayPoint.Tests;
 /// <summary>Nothing of what Pegasus writes leaves the reader: only the kind of each line.</summary>
 public sealed class PegasusPrivacyTests
 {
-    /// <summary>What wayPoint is told of a real page is all it could write down: no name of a button and no text of the window is in it.</summary>
     [Theory]
+    [InlineData("select")]
     [InlineData("pilot")]
     [InlineData("booking")]
     [InlineData("flight")]
     [InlineData("end")]
     public void Nothing_of_a_real_page_leaves_the_window(string page)
     {
-        var elements = RealPages.Page(page).With("Marker Button", "HeaderControl").With("\uF123", "FlightView").Saying("EXA001", "MARKER1");
+        var elements = RealPages.Page(page).With("Marker Button", "HeaderControl").With("\uF123", "UserInfoControl").Saying("EXA001", "MARKER1");
         // A flight of wayPoint's own, so that the page's is another's.
         foreach (var flight in new[] { RealPages.Flight, new("MARKER1", "XEXA", "XEXB") })
         {
