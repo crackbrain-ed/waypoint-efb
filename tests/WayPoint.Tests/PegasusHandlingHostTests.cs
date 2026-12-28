@@ -774,7 +774,7 @@ public sealed class PegasusOnePressRestartHostTests
     }
 }
 
-/// <summary>What the window shows or fails to show, page by page.</summary>
+/// <summary>A window that throws, hangs or shows what no longer holds.</summary>
 public sealed class PegasusPagesHostTests
 {
     [Fact]
@@ -922,7 +922,11 @@ public sealed class PegasusPagesHostTests
         await run.Host.StopWorker().WaitAsync(TimeSpan.FromSeconds(10));
         await turn.WaitAsync(TimeSpan.FromSeconds(10));
     }
+}
 
+/// <summary>The pages one after another, from the notice to the report.</summary>
+public sealed class PegasusPagesStepsHostTests
+{
     /// <summary>"beta" shows its notice with more buttons, and loading pages between the known ones.</summary>
     [Theory]
     [InlineData("handled")]
