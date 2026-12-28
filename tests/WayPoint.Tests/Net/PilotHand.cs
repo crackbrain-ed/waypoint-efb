@@ -39,6 +39,7 @@ internal static class PilotHand
                 _ => new(word, "/api/found/go-on"),
             };
         if (word == Words.KeepOpen) return state.Closing is { State: "countdown", Round: var closing } ? new(word, "/api/closing/keep", new { round = closing }) : null;
+        if (word == Words.SignIn && Of("site") is null) return SignIn(state);
         if (word == Words.SignIn) return Of("site") is { } site && state.Sessions?.ContainsKey(site) == true ? new(word, $"/api/sessions/{site}/sign-in") : null;
         if (state.Flight is not { } flight) return null;
         var at = $"/api/flights/{flight.Id}";
@@ -68,6 +69,15 @@ internal static class PilotHand
             Words.StopDisconnect when Ask(AskId.Disconnect)?.Countdown is { Round: var round } => new(word, $"{at}/vpilot/stop", new { round }),
             _ => null,
         };
+    }
+
+    /// <summary>Where the page asks for it by itself: at a step that found the pilot signed out, or at a site.</summary>
+    private static Offer? SignIn(Snapshot state)
+    {
+        var step = state.Flight is { } flight ? Waits.Open(flight).FirstOrDefault(a => a.Activity?.At == "signedOut") : null;
+        if (step?.Id == AskIds.Shown(AskId.SubmitFiling)) return new(Words.SignIn, $"/api/flights/{state.Flight!.Id}/filing/open", new { site = false });
+        if (step?.Id == AskIds.Shown(AskId.MakePlan)) return new(Words.SignIn, $"/api/flights/{state.Flight!.Id}/plan/open", new { book = false });
+        return state.Sessions?.FirstOrDefault(s => s.Value == "signedOut").Key is { } site ? new(Words.SignIn, $"/api/sessions/{site}/sign-in") : null;
     }
 
     /// <summary>What a pilot makes of the world who does what is asked.</summary>

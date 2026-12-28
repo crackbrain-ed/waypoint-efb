@@ -23,6 +23,8 @@ internal sealed class Copy(string name, TempFolder folder, Version version)
     public LiveCore? Core { get; set; }
     public StoreEye Eye { get; set; } = new(folder.Path);
     public int Run { get; set; }
+    /// <summary>It ended and never comes back.</summary>
+    public bool Gone { get; set; }
     /// <summary>The step it is started again.</summary>
     public int? Back { get; set; }
 }
@@ -43,11 +45,17 @@ internal sealed partial class EveningRun : IAsyncDisposable
     private readonly Dictionary<Scene, int> _played = [], _ready = [];
     private string? _pressedOn, _question;
     private int _step, _since;
+    /// <summary>What a person read from the record of each path, from the moment it was flown.</summary>
+    private readonly List<(DateTimeOffset From, PathTruth? Head)> _paths = [];
+    /// <summary>How many acts there were when the line before was played.</summary>
+    private int _acts;
 
     public World World { get; }
     /// <summary>The PC's own time for one step. It ends a run that hangs, and never lets one pass.</summary>
     public TimeSpan Guard { get; set; }
     public IReadOnlyList<Copy> Copies => _copies;
+    /// <summary>The one whose page the pilot has open: the first, until it is gone for good.</summary>
+    private Copy First => _copies.FirstOrDefault(c => !c.Gone) ?? _copies[0];
 
     private EveningRun(Script script, World world, TimeSpan guard)
     {
@@ -88,9 +96,10 @@ internal sealed partial class EveningRun : IAsyncDisposable
         if (hung is null)
         {
             // The last look is at everything that is kept.
-            foreach (var copy in _copies) await Note(copy, track: true);
-            breaks.AddRange(new Evening(World.Truth, World.Ledger.All, _moments) { Unwritten = _watch.Unwritten, Head = _script.Flight == "none" ? null : Head(_script.Flight) }.Breaks(over));
+            foreach (var copy in _copies.Where(c => !c.Gone)) await Note(copy, track: true);
+            breaks.AddRange(new Evening(World.Truth, World.Ledger.All, _moments) { Unwritten = _watch.Unwritten, Paths = _paths }.Breaks(over));
             if (!over && _wrong.Count == 0) breaks.Add(new("5b", _step, "end", Late()));
+            _wrong.AddRange(_script.Lasts.Where(w => !Holds(w)).Select(w => $"at its end it was not so: {string.Join(' ', w)}"));
             _wrong.AddRange(_script.Expects.Where((_, i) => !_held.Contains(i)).Where(e => over || e.By <= _step).Select(e => $"by step {e.By} it was not so: {string.Join(' ', e.Words)}"));
             if (over && _step - (_script.End.Kind == "question" ? Unchanged : Stands) > _script.End.By) _wrong.Add($"its end was to come by step {_script.End.By}");
         }
@@ -121,9 +130,18 @@ internal sealed partial class EveningRun : IAsyncDisposable
 
     private static PathTruth? Head(string flight) => File.Exists(Path.Combine(AppContext.BaseDirectory, "fixtures", flight + ".head.json")) ? PathTruth.Read(flight) : null;
 
-    private string Late() => _script.Scenes.FirstOrDefault(s => !_played.ContainsKey(s)) is { } next
+    /// <summary>It says where the evening stands: one that stops elsewhere is another break.</summary>
+    private string Late() => (_script.Scenes.FirstOrDefault(s => !_played.ContainsKey(s)) is { } next
         ? $"the evening is not at its end by its limit: line {next.Line} was never played{(next.Due.When is { } when ? $", as no state showed {string.Join(' ', when)}" : "")}"
-        : $"the evening is not at its end by its limit: it was to be {_script.End.Kind}{(_script.End.Question is { } q ? " " + q : "")}";
+        : $"the evening is not at its end by its limit: it was to be {_script.End.Kind}{(_script.End.Question is { } q ? " " + q : "")}") + $"; {Where()}";
+
+    private string Where()
+    {
+        if (First.Core?.State is not { } state) return "no core runs";
+        string Word(string at) => state.Flight?.Asks.FirstOrDefault(a => $"ask {a.Id}" == at)?.Activity?.At is { } word ? $"{at} {word}" : at;
+        string All(IEnumerable<string> ats) => string.Join(", ", ats.Distinct().Select(Word)) is { Length: > 0 } all ? all : "nothing";
+        return $"msfs {World.At("msfs")}, flight {state.Flight?.Status.ToString() ?? "none"}, asked: {All(Waits.Questions(state).Select(q => q.At))}, waits: {All(Waits.All(state).Select(w => w.At))}";
+    }
 
     private async Task Begin()
     {
@@ -158,17 +176,24 @@ internal sealed partial class EveningRun : IAsyncDisposable
     private async Task Crash(Copy copy)
     {
         var next = new TempFolder();
-        foreach (var file in Directory.GetFiles(copy.Folder.Path, "*", SearchOption.AllDirectories))
-        {
-            var to = Path.Combine(next.Path, Path.GetRelativePath(copy.Folder.Path, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-            File.Copy(file, to, true);
-        }
+        Take(Directory.GetFiles(copy.Folder.Path, "*", SearchOption.AllDirectories), copy.Folder.Path, next.Path);
         await Down(copy);
         _left.Add(copy == _copies[0] ? World.Pc.Moves(next) : copy.Folder);
         copy.Folder = next;
         copy.Eye.Dispose();
         copy.Eye = new(next.Path);
+    }
+
+    /// <summary>The core still runs: a file of its store that goes meanwhile is one the disk no longer has.</summary>
+    internal static void Take(IEnumerable<string> files, string from, string to)
+    {
+        foreach (var file in files)
+        {
+            var at = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(at)!);
+            try { File.Copy(file, at, true); }
+            catch (FileNotFoundException) { }
+        }
     }
 
     private async Task Second()
@@ -181,13 +206,13 @@ internal sealed partial class EveningRun : IAsyncDisposable
         {
             if (!_played.ContainsKey(scene) && IsDue(scene, before))
             {
-                _played[scene] = _step;
+                (_played[scene], _acts) = (_step, World.Ledger.All.Count);
                 await Do(scene);
                 if (_wrong.Count > 0) return;
             }
             before = scene;
         }
-        if (_script.Pilot is "willing" or "refusing" && _copies[0].Core is { } first && PilotHand.Answers(World, first.State, _script.Pilot == "willing") is var (word, values, does))
+        if (_script.Pilot is "willing" or "refusing" && First.Core is { } first && PilotHand.Answers(World, first.State, _script.Pilot == "willing") is var (word, values, does))
         {
             if (does is not null) World.Set(does); else await Press(first, word, values, "the pilot");
         }
@@ -215,13 +240,15 @@ internal sealed partial class EveningRun : IAsyncDisposable
     private bool Shows(string word)
     {
         var (what, value) = (word.Split('=')[0], word[(word.IndexOf('=') + 1)..]);
-        if (_copies[0].Core?.State is not { } state) return false;
+        if (Script.Done(word) is var (act, on, did)) return World.Ledger.All.Skip(_acts).Any(e => e.Who != Ledger.Pilot && (e.Act == act || (act, e.Act) == (Act.Open, Act.Go)) && e.On == on && (did is null || e.What == did));
+        if (First.Core?.State is not { } state) return false;
         return what switch
         {
             "ask" => state.Flight is { } asked && Waits.Open(asked).Any(a => a.Id == value) || Waits.Questions(state).Any(q => q.At == $"ask {value}"),
             "stage" => state.Flight?.Stages.LastOrDefault()?.Id is { } stage && stage.ToString().Equals(value, StringComparison.OrdinalIgnoreCase),
             "flight" => value == "none" ? state.Flight is null : state.Flight?.Status.ToString().Equals(value, StringComparison.OrdinalIgnoreCase) == true,
             "found" => state.Found?.Rows.Any(r => r.Case.ToString().Equals(value, StringComparison.OrdinalIgnoreCase)) == true,
+            "offers" => PilotHand.Find(World, state, value, new Dictionary<string, string>()) is not null,
             "tracker" => World.Tracker.Open is not null == (value == "records"),
             _ => World.At(what) == value,
         };
@@ -232,20 +259,27 @@ internal sealed partial class EveningRun : IAsyncDisposable
         var copy = _copies.FirstOrDefault(c => c.Name == scene.Values.GetValueOrDefault("on", "core"));
         switch (scene.Deed)
         {
-            case Deed.Fly: World.Sim.Fly(_script.Flight, Whole(scene, "from") ?? 0); break;
+            case Deed.Fly:
+                var path = scene.Values.GetValueOrDefault("with", _script.Flight);
+                World.Sim.Fly(path, Whole(scene, "from") ?? 0);
+                _paths.Add((World.Now, Head(path)));
+                break;
             case Deed.World:
                 if (scene.Values.GetValueOrDefault("for") is { } time) World.Pc.Sleeps = TimeSpan.FromMinutes(double.Parse(time.TrimEnd('m'), System.Globalization.CultureInfo.InvariantCulture));
                 var settings = World.Pc.Settings;
                 World.Set(scene.What);
-                if (settings != World.Pc.Settings && _copies[0].Core is { } first) await first.Saved(World.Pc.Settings);
+                if (scene.Values.GetValueOrDefault("page") is { } page) World.Tracker.Show(page);
+                if (Whole(scene, "late") is { } late) World.Network.Late = TimeSpan.FromSeconds(late);
+                if (settings != World.Pc.Settings && First.Core is { } first) await first.Saved(World.Pc.Settings);
                 break;
             case Deed.Core when scene.What == "second": await Add("second", new()); break;
             case Deed.Core:
                 if (copy?.Core is null) { _wrong.Add($"line {scene.Line}: no such core runs"); break; }
-                if (scene.What == "crash") await Crash(copy); else await Down(copy);
+                if (scene.What is "crash" or "gone") await Crash(copy); else await Down(copy);
                 if (scene.What == "update") copy.Version = new(copy.Version.Major, copy.Version.Minor + 1, 0);
                 await Note(copy, track: true);
-                if (Whole(scene, "for") is { } steps) copy.Back = _step + steps; else await Up(copy);
+                if (scene.What == "gone") copy.Gone = true;
+                else if (Whole(scene, "for") is { } steps) copy.Back = _step + steps; else await Up(copy);
                 break;
             case Deed.Press:
                 if (copy?.Core is not { } core) _wrong.Add($"line {scene.Line}: no such core runs"); else await Press(core, scene.What, scene.Values, $"line {scene.Line}");
@@ -272,7 +306,8 @@ internal sealed partial class EveningRun : IAsyncDisposable
     /// <summary>One moment for each core.</summary>
     private async Task Look()
     {
-        foreach (var copy in _copies) await Note(copy, track: false);
+        // Of one that is gone for good the look when it ended is the last.
+        foreach (var copy in _copies.Where(c => !c.Gone)) await Note(copy, track: false);
         for (var i = 0; i < _script.Expects.Count; i++)
             if (_step <= _script.Expects[i].By && Holds(_script.Expects[i].Words)) _held.Add(i);
     }
@@ -291,7 +326,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
     {
         var truth = World.Truth;
         if (words is ["found", "booking", var from, var to])
-            return _copies[0].Core?.State.Found?.Rows.Any(r => (r.From, r.To) == (from, to)) == true || truth.Bookings.Any(b => !b.Gone && (b.From, b.To) == (from, to) && _copies[0].Core?.State.Flight is { } flight
+            return First.Core?.State.Found?.Rows.Any(r => (r.From, r.To) == (from, to)) == true || truth.Bookings.Any(b => !b.Gone && (b.From, b.To) == (from, to) && _copies[0].Core?.State.Flight is { } flight
                 && (JsonSerializer.Serialize(flight.Asks, Snapshot.Json).Contains(b.Number, StringComparison.Ordinal) || flight.Plan is { } plan && truth.Plans.Any(p => p.RequestId == plan.RequestId && p.StaticId.EndsWith($"-{b.Number}", StringComparison.Ordinal))));
         if (words is [var count, var what] && int.TryParse(count, out var n))
             return n == what switch
@@ -304,7 +339,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
 
     private bool Ended()
     {
-        if (_script.Scenes.Any(s => !_played.ContainsKey(s)) || _copies[0].Core?.State is not { } state) return Not();
+        if (_script.Scenes.Any(s => !_played.ContainsKey(s)) || First.Core?.State is not { } state) return Not();
         var (questions, waits) = (Waits.Questions(state), Waits.All(state));
         if (_script.End is { Kind: "question", Question: var asked })
         {
@@ -313,7 +348,11 @@ internal sealed partial class EveningRun : IAsyncDisposable
             if (now != _question) (_question, _since) = (now, _step);
             return _step - _since >= Unchanged;
         }
-        if (state.Flight is { Status: FlightStatus.Open or FlightStatus.Interrupted } || questions.Count + waits.Count > 0 || _script.Flight != "none" && World.Sim.Up || Stopped() != (_script.End.Kind == "skipped")) return Not();
+        if (_script.End.Kind == "gate")
+        {
+            if (state.Flight is not { Status: FlightStatus.Open, Start: not null } || !World.Is("msfs", "gate") || questions.Count + waits.Count > 0) return Not();
+        }
+        else if (state.Flight is { Status: FlightStatus.Open or FlightStatus.Interrupted } || questions.Count + waits.Count > 0 || _script.Flight != "none" && World.Sim.Up || Stopped() != (_script.End.Kind == "skipped")) return Not();
         if (_question is null) (_question, _since) = ("", _step);
         return _step - _since >= Stands;
 

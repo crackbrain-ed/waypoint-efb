@@ -5,7 +5,7 @@ import { jumpseatSays } from '../../jumpseat.ts';
 import type { AirlineLists, AirlineSwitchAt, JumpseatAt, ListsAt, Snapshot } from '../../state.ts';
 import { airlineLists, away, before, beforeViews, caseViews, events, foundViews, jumpsTo, recent, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore } from '../../testing/openBefore.ts';
-import { act, close, document, pageTools } from '../../testing/dom.ts';
+import { act, close, document, media, pageTools } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { activities } from '../../wire/activities.ts';
@@ -489,4 +489,19 @@ test('risk 2: the wrong airport and an unsent report, then Dispatch: the jumpsea
   await tick();
   assert.deepEqual(posts(b).map(([url]) => url), ['/api/flights']);
   b.end();
+});
+
+test('a phone has every button of the wide page, the way to the tracker before Dispatch, and Dispatch stays the same button when it is pressed', async () => {
+  const jumps = Object.fromEntries((['several', 'notPressed', 'noWindow'] as const).map((at) => [at, () => ({ ...jumpsTo(at), where: 'XEXC' })]));
+  const shown = async (view: BeforeView, phone: boolean) => {
+    media.phone = phone;
+    const b = await openBefore(view);
+    try { return labels(b); } finally { b.end(); media.phone = false; }
+  };
+  for (const [name, view] of Object.entries({ ...caseViews, ...jumps }) as [string, () => BeforeView][]) assert.deepEqual((await shown(view(), true)).sort(), (await shown(view(), false)).sort(), name);
+  for (const view of Object.values(jumps)) assert.ok((await shown(view(), true)).includes('Dispatch'));
+  assert.deepEqual((await shown(caseViews.unsentOwn(), true)).slice(0, 2), ['Open Pegasus', 'Dispatch']);
+  media.phone = true;
+  const b = await openBefore(caseViews.unsentOwn()), button = dispatch(b);
+  try { await press(b, 'Dispatch'); assert.ok(button.isConnected); } finally { b.end(); media.phone = false; }
 });

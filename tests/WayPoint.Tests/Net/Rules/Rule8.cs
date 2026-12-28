@@ -119,11 +119,11 @@ internal static class Rule8
         {
             var to = truth.Trackings.LastOrDefault(t => t.At <= m.At && !(t.At < begun)) is { } tracking && truth.Bookings.FirstOrDefault(b => b.Number == tracking.Booking) is { } booking ? booking.To : flight.Start?.To ?? flight.Plan?.To;
             if (!Rule2.Ended(evening, begun, m.At)) yield return Not("status", "it is said to be completed, and the aircraft has not flown and parked");
-            else if (evening.Head is { } head && to is not null && head.Parked != to) yield return Not("status", "it is said to be completed, and the aircraft is parked elsewhere");
-            else if (evening.Head is null && to is not null && Rule2.Near(evening, path[^1].Sample, to) != true) yield return Not("status", "it is said to be completed, and the aircraft is parked elsewhere");
+            else if (evening.Head(m.At) is { } head && to is not null && head.Parked != to) yield return Not("status", "it is said to be completed, and the aircraft is parked elsewhere");
+            else if (evening.Head(m.At) is null && to is not null && Rule2.Near(evening, path[^1].Sample, to) != true) yield return Not("status", "it is said to be completed, and the aircraft is parked elsewhere");
         }
         foreach (var stage in stages)
-            if (evening.Head?.Stages.Contains(Word(stage)) == false || !Had(path, stage)) yield return Not($"stage {Word(stage)}", "the flight never had it");
+            if (evening.Head(m.At)?.Stages.Contains(Word(stage)) == false || !Had(path, stage)) yield return Not($"stage {Word(stage)}", "the flight never had it");
 
         // No way along the route is shorter than the straight one.
         if (flight.Place is RoutePlace place && flight.Plan is { } plan && truth.Airports.TryGetValue(plan.To, out var there) && evening.Reading(m.At)?.Sample is { Latitude: { } lat, Longitude: { } lon }
@@ -140,7 +140,7 @@ internal static class Rule8
         return up < path.Count;
     }
 
-    private static string Word(FlightStage stage) => char.ToLowerInvariant(stage.ToString()[0]) + stage.ToString()[1..];
+    internal static string Word(FlightStage stage) => char.ToLowerInvariant(stage.ToString()[0]) + stage.ToString()[1..];
 
     private static IEnumerable<Break> Ahead(Evening evening, Moment m)
     {

@@ -679,6 +679,7 @@ public sealed partial class PlanFlow
         if (NoPlanComes) WithoutPlan();
         if (_asks.TryGetValue(AskId.Connect, out var connect)) _connectDue = connect.RaisedAt;
         else if (connectUnraised) _connectDue = _start.At;
+        _looksAgain = _asks.TryGetValue(AskId.TrackerStart, out var started) ? started.Close != "skipped" : TrackerPressed(TrackerStep.Start);
         // An ask raised and still open left no event of its own.
         Advance(Record?.PickedAt ?? _start.At, []);
     }
@@ -706,6 +707,8 @@ public sealed partial class PlanFlow
     {
         var ask = _asks[id];
         (ask.Done, ask.Close, ask.ClosedAt, ask.Fact) = (true, how, now, fact);
+        // The pilot's word ends the look at a start of before the restart.
+        if (id == AskId.TrackerStart && how != "seen") _looksAgain = _otherTracked = false;
         var kind = how == "skipped" ? EventKind.AskSkipped : how == "done" ? EventKind.AskDone : EventKind.AskSeen;
         Add(events, now, kind, new { ask = AskIds.Shown(id), fact, at = now });
         // Without a plan to come there is nothing to load for.
@@ -762,7 +765,7 @@ public sealed partial class PlanFlow
         if (_asks.TryGetValue(AskId.TrackerStart, out var start) && start.Open)
         {
             start.Kind = _readable ? "seen" : "done";
-            if (_tracking) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
+            if (LogTracks || RestsInFlight) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
         }
         if (_onStand && StateOf(AskId.TrackerStart) is not (null or "skipped") && !_asks.ContainsKey(AskId.TrackerComplete))
             _asks[AskId.TrackerComplete] = new() { RaisedAt = now };
