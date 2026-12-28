@@ -1,11 +1,12 @@
 // The list of each stop of the line: the plan, what was seen or is expected, how far apart they are, and how far it still is.
 import { gateRows, type GateId } from '../flightBand.ts';
 import { screenStage } from '../flightScreen.ts';
+import { endsOf } from '../flightPage.ts';
 import type { Snapshot } from '../state.ts';
 import { durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { gatesOf, type LineNode } from './linePlace.ts';
-import { row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import { planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
 import type { Page } from './values.ts';
 
 const WIRE = 'line.stop.more';
@@ -30,11 +31,18 @@ function taxi(s: Snapshot, page: Page, node: LineNode): StageRow[] {
   ];
 }
 
+const stands: Partial<Record<LineNode['state'], string>> = { at: 'here', done: 'done', ahead: 'to come' };
+/** The airport is the plan's: which gate it is, or that it is this airport, nobody has read. */
+function end(s: Snapshot, node: LineNode): StageRow[] {
+  const { from, to } = endsOf(s);
+  return [row(WIRE, 'Now', stands[node.state]!), ...planRow(WIRE, 'Airport', node.id === 'gateOut' ? from : to)];
+}
+
 export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[], here: number): Record<string, StageList> {
   const gates = gatesOf(s, page.lost, here);
   return Object.fromEntries(nodes.map((n) => {
     const g = gates.find((x) => x.id === n.id);
-    const rows = !g ? taxi(s, page, n) : [
+    const rows = n.id === 'gateOut' || n.id === 'gateIn' ? end(s, n) : !g ? taxi(s, page, n) : [
       ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
       ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state === 'done' ? [] : distance(s, page, g.id)),
     ];

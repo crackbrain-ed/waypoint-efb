@@ -39,14 +39,14 @@ function sectorSaid(nodes: LineNode[], { at, label, frequency, likely }: LineMar
 export interface StagePicture { model: Omit<LineModel, 'nodes'> & { words: typeof lineWords; nodes: (Omit<LineNode, 'time'> & { time: string | null })[] }; label: string; list: string[] }
 
 export function pictureOf(line: LineModel, head: StageHead, toGoNm: number | null): StagePicture {
-  const { aircraft, nodes, stretches, marks, winds, away } = line, between = beside(nodes, aircraft.at);
+  const { aircraft, nodes, stretches, marks, winds, away } = line, between = beside(nodes, aircraft.at), here = nodes.find((n) => n.state === 'at');
   const way = head.from && head.to ? `The flight from ${head.from} to ${head.to} as one line` : 'The flight as one line';
   return {
     model: { ...line, words: lineWords, nodes: nodes.map((n) => ({ ...n, time: n.time && formatTime(n.time.at) })) },
     label: aircraft.placed && toGoNm !== null ? `${way}, ${formatNumber(toGoNm)} NM to go` : way,
     // What reads the same is said once.
     list: [...new Set([
-      ...(!aircraft.placed ? ["The aircraft can't be placed on the line now"] : between ? [`The aircraft is between ${between[0]} and ${between[1]}`] : []),
+      ...(!aircraft.placed ? ["The aircraft can't be placed on the line now"] : here ? [`The aircraft is here: ${here.label}`] : between ? [`The aircraft is between ${between[0]} and ${between[1]}`] : []),
       ...stretches.flatMap((s) => stretchSaid(nodes, s)), ...awaySaid(nodes, away),
       ...marks.filter((m) => m.kind === 'sector').map((m) => sectorSaid(nodes, m)),
       ...marks.filter((m) => m.kind === 'point' && m.label).map((m) => `Next waypoint ${m.label}`), ...winds.map((w) => w.label),

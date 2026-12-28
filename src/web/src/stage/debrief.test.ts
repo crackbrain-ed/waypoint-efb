@@ -193,7 +193,7 @@ test('risk 6: a stored flight has no press that sends, ends or disconnects, what
 
 test('the whole line is flown; a part off the network and a part that was not recorded lie on it', () => {
   const off: LineStretch = { from: 5, to: 6, kind: 'flownOffline', label: null }, t = top(debriefViews.done().told, {}, whole(), true, [off]);
-  assert.deepEqual(t.line.stretches, [{ from: 0, to: 12.6, kind: 'flown', label: null }, off]);
+  assert.deepEqual(t.line.stretches, [{ from: -0.7, to: 13.9, kind: 'flown', label: null }, off]);
   const { told, debrief } = debriefViews.stored(), missed = top(told, {}, debrief, false).line.stretches.find((x) => x.kind !== 'flown')!;
   assert.ok(missed.kind === 'aheadUnknown' && missed.from > 4.4 && missed.to < 8.2 && missed.label === 'not recorded 10:21Z to 10:26Z', JSON.stringify(missed));
 });
@@ -237,4 +237,21 @@ test('the touchdown point says about until the sim gave the place, and why where
   assert.equal(point(-100, 0).text, 'about 100 ft before the threshold');
   assert.deepEqual([point(null, 0, 'noRunwayMatch').missing, point(null, 0, 'noRunwayMatch').note], [true, "wayPoint can't tell the runway of this landing."]);
   assert.equal(point(null, 0, 'noRunwayData').note, 'wayPoint has no runway data.');
+});
+
+test('a flight that parked ends at the gate, and one that nobody saw on blocks ends at On blocks', () => {
+  const s = debriefViews.done().told, d = whole(), end = (t: ReturnType<typeof top>) => [t.line.aircraft.at, t.line.nodes.at(-1)!.id, t.line.nodes.at(-1)!.state];
+  assert.deepEqual(end(top(s)), [13.9, 'gateIn', 'at']);
+  d.figures.onBlocksAt = null;
+  assert.deepEqual(end(top(s, {}, d)).slice(0, 2), [12.6, 'on']);
+});
+
+test('at the end it says where it is parked, and only where the readings have it at the destination', () => {
+  const said = (change: (s: Snapshot) => void = () => {}, own = true) => { const s = debriefViews.done().told; change(s); return top(s, {}, whole((d) => { d.notes = []; }), own).sentence?.text; };
+  const toGo = (nm: number) => (s: Snapshot) => { (s.flight!.place as { toGoNm: number }).toGoNm = nm; };
+  assert.equal(said(), 'Parked at XEXB.');
+  assert.equal(said(toGo(190)), 'The flight is saved.', 'back where it left');
+  assert.equal(said((s) => { s.flight!.place = null; }), 'The flight is saved.');
+  assert.equal(said((s) => { s.flight!.report = { canSend: false, mayBeSent: false, afterRestart: false, held: 'Example.' }; }), 'The flight is saved.', 'the core holds the report for another end');
+  assert.equal(said(() => {}, false), undefined);
 });

@@ -1,5 +1,5 @@
 // The flight as one line, and what stands where on it: the gates with their times, the aircraft, the stretches, the height. A place on the
-// line is a figure of its own, the same for every flight: off blocks 0, take-off 1, on blocks 12.6. The words of a time are the page's.
+// line is a figure of its own, the same for every flight: off blocks 0, take-off 1, on blocks 12.6, a gate outside of each end. The words of a time are the page's.
 import { flightBand, type Gate, type GateId } from '../flightBand.ts';
 import { level as levelOf } from '../openLeg.ts';
 import { delayText } from '../plan.ts';
@@ -32,12 +32,12 @@ const TAXI_OUT = 0.5, TAXI_IN = 12.05;
 /** The steps before the flight, as stops of the same line. */
 export type StopId = 'book' | 'plan' | 'file' | 'start' | 'connect';
 export interface LineNode {
-  id: GateId | 'taxiOut' | 'taxiIn' | StopId; at: number; icon: string; label: string;
+  id: GateId | 'gateOut' | 'gateIn' | 'taxiOut' | 'taxiIn' | StopId; at: number; icon: string; label: string;
   /** Under the label where there is no time: where a taxi leads, or that the gate was passed or not seen. */
   note: string | null;
   /** When, and whether that was seen, is an estimate or is the plan's. */
   time: { at: string; kind: 'seen' | 'estimate' | 'plan' } | null;
-  state: 'done' | 'ahead' | 'working' | 'turn' | 'failed' | 'skipped';
+  state: 'done' | 'ahead' | 'at' | 'working' | 'turn' | 'failed' | 'skipped';
   /** Its plugin is off: the step is the pilot's. */
   yours?: true;
   /** Its words stand above the line. */
@@ -45,6 +45,8 @@ export interface LineNode {
 }
 /** Where the aircraft stands before it moves: a whole aircraft before the first gate. The line comes from the stops of the evening before it. */
 export const AT_STAND = -0.7, BEFORE = -2;
+/** The gate it is parked at after the flight: the end of the line, so far on that the aircraft leaves On blocks its words. */
+export const PARKED = 13.9;
 export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms' | 'untold';
 /** A later one is drawn over an earlier one. */
 export interface LineStretch { from: number; to: number; kind: StretchKind; label: string | null }
@@ -75,7 +77,7 @@ export interface LineModel {
 const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {
   off: { icon: 'off-blocks', label: 'Off blocks', above: false }, to: { icon: 'takeoff', label: 'Take-off', above: false },
   toc: { icon: 'stage-cruise', label: 'Top of climb', above: true }, tod: { icon: 'stage-descent', label: 'Top of descent', above: true },
-  ld: { icon: 'landing', label: 'Landing', above: false }, on: { icon: 'stand', label: 'On blocks', above: false },
+  ld: { icon: 'landing', label: 'Landing', above: false }, on: { icon: 'on-blocks', label: 'On blocks', above: false },
 };
 
 /** When the descent was first seen to begin: after a go-around the flight climbs again, and that gate stays behind it. */
@@ -89,8 +91,8 @@ export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
   });
 }
 
-/** The gates and the two taxis; a taxi is done where the aircraft is past it. Without a plan nothing is ahead: only what is behind stands there. */
-export function nodesOf(s: Snapshot, lost: boolean, here: number): LineNode[] {
+/** The two ends, the gates and the two taxis; a taxi is done where the aircraft is past it. `placed`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */
+export function nodesOf(s: Snapshot, lost: boolean, here: number, placed = true): LineNode[] {
   const gates = gatesOf(s, lost, here), planned = !!live.plan(s);
   const nodes = gates.map((g): LineNode => {
     // Past the top of descent in cruise the gate is still the next one of the band, and behind the aircraft.
@@ -101,11 +103,13 @@ export function nodesOf(s: Snapshot, lost: boolean, here: number): LineNode[] {
     };
   });
   const taxi = (at: number, until: GateId): LineNode['state'] => (here >= at ? 'done' : nodes.find((n) => n.id === until)!.state), { runway } = inUse(s, 'from');
+  const end = (at: number): LineNode['state'] => (here === at && placed ? 'at' : here >= at ? 'done' : 'ahead'), stand = { icon: 'stand', label: 'At the gate', above: false, note: null, time: null };
   nodes.push(
+    { id: 'gateOut', at: AT_STAND, ...stand, state: end(AT_STAND) }, { id: 'gateIn', at: PARKED, ...stand, state: end(PARKED) },
     { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: runway ? `to runway ${runway}` : null, time: null, state: taxi(TAXI_OUT, 'to') },
     { id: 'taxiIn', at: TAXI_IN, icon: 'stage-taxi-in', label: 'Taxi in', above: false, note: 'to the stand', time: null, state: taxi(TAXI_IN, 'on') },
   );
-  return nodes.filter((n) => planned || n.state === 'done').sort((a, b) => a.at - b.at);
+  return nodes.filter((n) => planned || n.state === 'done' || n.state === 'at').sort((a, b) => a.at - b.at);
 }
 
 export interface Place { at: number; placed: boolean }

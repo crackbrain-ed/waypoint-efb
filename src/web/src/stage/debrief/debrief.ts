@@ -112,6 +112,14 @@ function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
   return { state: 'notYet', text: was ? say('Was on {network}') : 'Not online', ...(was && { short: 'Not online' }), stale: lost };
 }
 
+/** Closer than this to the end of the route the aircraft is at the plan's destination, as the core counts it. */
+const AT_NM = 5;
+/** Where it is parked, once the readings have it at the destination and no report is held for another end. Null: it can't be told. */
+function parked(s: Snapshot): StageSentence | null {
+  const nm = live.toGo(s), { to } = headOf(s);
+  return nm == null || nm > AT_NM || !to || live.report(s)?.held ? null : { tone: 'plain', icon: 'stand', text: `Parked at ${to}.` };
+}
+
 export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost, asked, sent, unread, maps }: Asked, offline: readonly LineStretch[] = []): DebriefTop | null {
   if (!own && !d) return null;
   const told = own ? s : storedFlight(s, d!), page = { lost }, flight = live.flightId(told)!, f = live.figures(told), plan = live.plan(told)?.times, line = pathOf(told, d, lost, offline);
@@ -134,7 +142,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say('Your report may already be sent. Look in {tracker} before you press anything.') : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.'), ...(may.held && { second: may.held }) } : null;
   const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('wayPoint is sending the report in {tracker}. Press Done once it is sent.') } : null;
   const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief can't be read.", second: unread } : null;
-  const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
+  const found = finding(d, recorded), rest = found ?? (own ? parked(s) ?? { tone: 'plain' as const, icon: null, text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
   const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
   const second = off && !asking ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;
@@ -175,7 +183,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
     values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
     net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
     act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,
-    moves: !lost && first?.state === 'work' ? { ...(first.act === 'act.report' ? { kind: 'run', from: gateAt.ld, to: gateAt.on } : { kind: 'ask', from: gateAt.ld, to: gateAt.ld }), work: true, doneAt: null } : null,
+    moves: !lost && first?.state === 'work' ? { ...(first.act === 'act.report' ? { kind: 'run', from: gateAt.ld, to: line.aircraft.at } : { kind: 'ask', from: gateAt.ld, to: gateAt.ld }), work: true, doneAt: null } : null,
     open: left.flatMap((x) => (x.ask && !x.stop && x.state !== 'work' ? [x.ask] : [])),
   };
 }

@@ -6,7 +6,8 @@ import type { PluginCatalogue, Snapshot, Value } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { around, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
-import { drawnOf, layoutOf, viewOf } from '../ui/line/geometry.ts';
+import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
+import { gateAt } from './linePlace.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { pictureOf } from './picture.ts';
 import { runwayAside } from './runway.ts';
@@ -149,7 +150,7 @@ test('after a go-around the aircraft climbs near the end of the line, and what i
   const down = at('approach').line, { line, stops } = at('approach', around);
   assert.ok(Math.abs(line.aircraft.at - down.aircraft.at) < 0.1, `${line.aircraft.at} and ${down.aircraft.at}`);
   assert.ok(line.aircraft.placed && line.camera.from < line.aircraft.at && line.camera.to > line.aircraft.at);
-  assert.deepEqual(line.nodes.filter((n) => n.state === 'ahead').map((n) => n.id), ['ld', 'taxiIn', 'on']);
+  assert.deepEqual(line.nodes.filter((n) => n.state === 'ahead').map((n) => n.id), ['ld', 'taxiIn', 'on', 'gateIn']);
   assert.equal(line.nodes.find((n) => n.id === 'tod')!.time!.kind, 'seen');
   assert.ok(stops.tod.rows.some((r) => r.label === 'Actual'));
   // Not placed any more it is held there, and does not go back to the top of climb.
@@ -177,4 +178,40 @@ test('each stage has its own stop with its words in every width, beside the airc
 test('the fuel of the taxi in says that its weights were converted, where they were', () => {
   const read = (from: boolean) => at('taxiIn', (s) => { s.flight!.plan!.converted = from; }).values.find((v) => v.wire === 'txi.fuel')!.more.rows.some((r) => /Weights converted from pounds\./.test(r.text ?? ''));
   assert.deepEqual([read(true), read(false)], [true, false]);
+});
+
+test('the line has a gate at both ends, without a time, and every timed gate keeps its place', () => {
+  const places = { off: 0, to: 1, toc: 4.4, tod: 8.2, ld: 11.5, on: 12.6 };
+  assert.deepEqual(gateAt, places);
+  for (const view of all) {
+    const { line, stops } = at(view), { nodes, heights } = line, ends = nodes.filter((n) => n.label === 'At the gate');
+    assert.deepEqual(nodes.filter((n) => n.id in places).map((n) => [n.id, n.at]), Object.entries(places), view);
+    assert.deepEqual([heights[0][0], heights.at(-1)![0]], [0, 12.6], view);
+    assert.deepEqual(ends.map((n) => [n.id, n.icon, n.time, n.note]), [['gateOut', 'stand', null, null], ['gateIn', 'stand', null, null]], view);
+    assert.ok(ends[0].at < 0 && ends[1].at > 12.6 && nodes.at(-1) === ends[1], view);
+    assert.deepEqual(['off', 'on'].map((id) => nodes.find((n) => n.id === id)!.icon), ['off-blocks', 'on-blocks'], view);
+    // No stand is named, and the airport is the plan's.
+    assert.deepEqual(ends.map((n) => stops[n.id].rows.filter((r) => r.label === 'Airport').map((r) => [r.text, r.tag])), [[['XEXA', 'plan']], [['XEXB', 'plan']]], view);
+  }
+});
+
+test('the aircraft at the stand is at the gate, and one that is only held there is not said to be', () => {
+  const { line, picture } = at('stand'), gate = line.nodes.find((n) => n.id === 'gateOut')!;
+  assert.ok(gate.state === 'at' && gate.at === line.aircraft.at && line.own === 'gateOut');
+  assert.ok(picture.list.includes('The aircraft is here: At the gate'));
+  assert.ok(at('taxiOut').line.nodes.find((n) => n.id === 'gateOut')!.state === 'done');
+  const held = at('stand', (s) => { s.flight!.active = true; s.stage = { ...s.stage, id: null }; });
+  assert.ok(!held.line.aircraft.placed && held.line.nodes.every((n) => n.state !== 'at'));
+});
+
+test('on the narrowest phone the gate has its words and its sign, and stops too close for a finger open as one', () => {
+  for (const [view, width] of (['stand', 'taxiOut', 'taxiIn'] as const).flatMap((v) => [320, 360, 390].map((w) => [v, w] as const))) {
+    const { model } = at(view).picture, size = { width, height: 160, edge: 18 }, now = drawnOf(model), v = viewOf(model, now, size), { stops } = layoutOf(model, now, v), up = lifted(stops);
+    const crowd = crowds(stops.map(({ x, y }, i) => ({ x, y: up[i] ? y - HIT / 2 : y })));
+    stops.forEach((a, i) => stops.slice(i + 1).forEach((b) => { if (b.x - a.x < HIT && up[i] === up[stops.indexOf(b)]) assert.ok(crowd[i].includes(stops.indexOf(b)), `${a.stop.id} and ${b.stop.id}, ${view} at ${width}`); }));
+    if (view !== 'stand') continue;
+    const gate = stops.find((s) => s.stop.id === 'gateOut')!, off = stops.find((s) => s.stop.id === 'off')!;
+    assert.ok(gate.look === 'words' && gate.signX! >= 0 && gate.signX! < gate.wordsX, `${width}`);
+    assert.ok(off.x - gate.x >= HIT, `${off.x - gate.x} px at ${width}`);
+  }
 });

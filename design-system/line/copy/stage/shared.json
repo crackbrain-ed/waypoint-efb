@@ -160,6 +160,8 @@
   "{line}, {distance} NM to go",
   "The aircraft can't be placed on the line now",
   "The aircraft is between {stop} and {next}",
+  "The aircraft is here: {stop}",
+  "At the gate",
   "Runway, not known",
   "plan",
   "ft/min",

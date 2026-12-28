@@ -33,11 +33,11 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual([d.net, d.activity], [{ state: 'online', text: 'On VATSIM', stale: false }, null]);
   const { line } = d;
   assert.deepEqual(line.nodes.map((n) => `${n.label} ${n.time ? n.time.at.slice(11, 16) : n.note} ${n.state}`), [
-    'Off blocks 10:03 done', 'Taxi out to runway 16 done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing 10:39 ahead', 'Taxi in to the stand ahead', 'On blocks 10:43 ahead',
+    'At the gate null done', 'Off blocks 10:03 done', 'Taxi out to runway 16 done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing 10:39 ahead', 'Taxi in to the stand ahead', 'On blocks 10:43 ahead', 'At the gate null ahead',
   ]);
   const { at } = line.aircraft;
   assert.ok(at > 6.2 && at < 6.4, `${at}`);
-  assert.deepEqual([line.aircraft.pitch, line.aircraft.type, line.start], [2.5, 'XTWN', 0]);
+  assert.deepEqual([line.aircraft.pitch, line.aircraft.type, line.start], [2.5, 'XTWN', -0.7]);
   assert.deepEqual(line.stretches.map((s) => [s.kind, s.label]), [['flown', null], ['aheadAtc', null], ['aheadUnknown', null], ['turbulence', 'turbulence']]);
   const [flown, ahead, , rough] = line.stretches;
   assert.ok(flown.to === at && ahead.from === at && rough.from > at && rough.to > rough.from && rough.to < 8.2);
