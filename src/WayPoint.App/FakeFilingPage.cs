@@ -46,7 +46,6 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
     private int _signIns;
     private readonly TaskCompletionSource _firstSent = new(TaskCreationOptions.RunContinuationsAsynchronously), _secondSent = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    /// <summary>How often the sign-in form was sent.</summary>
     public int SignIns => Volatile.Read(ref _signIns);
 
     /// <summary>Null until the first use.</summary>
