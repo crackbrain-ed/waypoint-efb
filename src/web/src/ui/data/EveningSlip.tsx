@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { freeRoom, linePath, NARROW, runs, wordWidth, type Box, type Point } from '../lib/chart.ts';
 import { Chart, ChartKey, Dot, sideOf, type Signs, type Table } from './Chart.tsx';
+import { useGliding } from '../lib/glide.ts';
 import { FROM_ABOVE } from '../lib/plane.ts';
 import { halfOf, lay, WindSign, WindStream, type StreamPoint } from '../weather/WindStream.tsx';
 import { WindRound, type WindRoundProps } from '../weather/WindRound.tsx';
@@ -205,9 +206,9 @@ function mostOf(data: Drawn, x: (minute: number) => number, y: (height: number) 
   const place = [...(steep ? [inside] : []), middle(low), middle(at.y - half - 12), inside, middle(low + 18), middle(low + 36)].find((p) => !crossed(p, text) && free(p, text));
   return place && <text className="wl-chart__word wl-evening-slip__over" data-most="" x={place.x} y={place.y} textAnchor={place.anchor}>{text}</text>;
 }
-/** The aircraft at its minute: on the flown line where that is known, and on the pilot's rail always. */
-const aircraftAt = (minute: number) => (data: Drawn, box: Box): ReactNode => {
-  const { at, x, y } = placesIn(data, box), left = x(minute), way = wayAt(data, minute), high = way && y(way.height);
+/** The aircraft at its minute: on the flown line where that is known, and on the pilot's rail always. It flies there along the line. */
+function Aircraft({ data, box, minute }: { data: Drawn; box: Box; minute: number }) {
+  const { at, x, y } = placesIn(data, box), here = useGliding(minute), left = x(here), way = wayAt(data, here), high = way && y(way.height);
   const turn = way && way.to.at > way.from.at ? (Math.atan2(y(way.to.height!) - y(way.from.height!), x(way.to.at) - x(way.from.at)) * 180) / Math.PI : 0;
   return (
     <g data-aircraft={minute}>
@@ -216,7 +217,7 @@ const aircraftAt = (minute: number) => (data: Drawn, box: Box): ReactNode => {
       {high !== null && <path className="wl-evening-slip__aircraft" d={FROM_ABOVE} transform={`translate(${left} ${high}) rotate(${+(turn + 90).toFixed(1)}) scale(${box.width < NARROW ? 0.95 : 1.15})`} />}
     </g>
   );
-};
+}
 /** Which of the minutes is nearest to a place along the drawing. */
 const nearestTo = (all: readonly number[]) => (data: Drawn, box: Box, left: number): number => {
   const { x } = placesIn(data, box);
@@ -276,7 +277,7 @@ export function EveningSlip({ label, parts, partsLabel, farthest, value, press, 
   const nothing = moments.every((m) => m.plan === null && m.flown === null), minute = moves ? moves.at[moves.now] : aircraft, named = [label, mark && mark.kind !== 'part' && mark.said, stream?.said].filter(Boolean).join(' ');
   return (
     <div>
-      <Chart label={named} data={{ ...data, filled }} draw={draw} over={minute === null ? undefined : aircraftAt(minute)} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined}
+      <Chart label={named} data={{ ...data, filled }} draw={draw} over={minute === null ? undefined : (all, box) => <Aircraft data={all} box={box} minute={minute} />} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined}
         pick={moves && { of: () => moves.at.map((at, i) => ({ id: `${at}`, name: i === moves.now ? moves.words : '', said: null })), value: `${minute}`, name: moves.name, nearest: nearestTo(moves.at), press: moves.press, onPick: (id) => moves.onPick(Number(id)), pressed: true, drag: true }} />
       {now && !nothing && (
         <div className="wl-evening-slip__now" data-ground={now.ground || undefined} data-v={now.wire}>

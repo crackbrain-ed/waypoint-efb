@@ -56,14 +56,14 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
   // Kept as the part that was pressed, or as a minute.
   const to = moved === null ? last?.stands ?? null : slip && moved in slip.parts ? moved as PartId | 'stand' : Number(moved);
   const { now: at, at: minute } = slip ? standing(slip.moments, places, to) : { now: -1, at: null }, here = places[at], now = told && here && nowOf(told, here, base!);
-  const explored = last?.chosen?.last && <Explored chosen={last.chosen} wire={wire} id={id} down={down} key={last.chosen.id} />;
+  const explored = last?.chosen?.last && <Explored chosen={last.chosen} wire={wire} id={id} down={down} />;
   // Its own press is gone then: the keyboard goes on at the row that was chosen.
   const back = () => { setValue(null); move(null); place.current?.querySelector<HTMLElement>('.wl-usual-strip[aria-pressed="true"]')?.focus(); };
   return (
-    <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby={headId} ref={place} onClickCapture={hold}>
+    <section className="wl-page-logbook__all wl-page-insights__last" aria-labelledby={headId} ref={place} onClick={hold}>
       <div className="wl-page-insights__landing">
         <h2 className="wl-page-logbook__quiet" id={headId} tabIndex={own && -1} data-v={`${wire}.head`}>{head}</h2>
-        {last && <LeadValue wraps wire={last.lead.landing ? 'ins.g' : `${wire}.lead`} figure={last.lead.figure} unit={last.lead.unit} sign={last.lead.sign} state={last.lead.sign ? 'sign' : 'ok'} />}
+        {last && <LeadValue key={last.chosen?.id} wraps wire={last.lead.landing ? 'ins.g' : `${wire}.lead`} figure={last.lead.figure} unit={last.lead.unit} sign={last.lead.sign} state={last.lead.sign ? 'sign' : 'ok'} />}
         {last?.say && <div data-v={`${wire}.say`}><Sentence>{last.say}</Sentence></div>}
         {!phone && explored}
         {children}

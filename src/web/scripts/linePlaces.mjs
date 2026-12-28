@@ -1,7 +1,7 @@
 // Every place of the pages for the runs of the tablet and the phone: each view of src/testing/pageViews.ts, whole,
 // with what lies over it. And beside them the locked page, and the four places as the example flight of the program feeds them.
 import { pageViews } from '../src/testing/pageViews.ts';
-import { doAll, fallen, guard, hasRead, openHeld } from './held.mjs';
+import { asksFall, doAll, fallen, guard, hasRead, openHeld } from './held.mjs';
 import { sleep } from './edge.mjs';
 
 /** What lies over a page. */
@@ -84,7 +84,7 @@ export async function linePlaces(page, program, { only, tablet = false, leaves =
     await toPlace(page, now.held, false);
     await look();
   };
-  return { places, wrongs, again, one, held: reachHeld };
+  return { places, wrongs, again, one, held: reachHeld, asksFall: () => asksFall(now.held) };
 }
 
 async function toPlace(page, held, first) {
