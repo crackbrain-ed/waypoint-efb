@@ -57,7 +57,7 @@ function honest(text) {
   }
   assert.equal(every.filter((s) => s.run === 'node tools/tests/run.mjs build').length, 1);
   // Every part runs, under its name, and one that fails does not end the others.
-  for (const [what, title, of] of [['net', '.NET tests', 4], ['page', 'Page tests', 3]]) {
+  for (const [what, title, of] of [['net', '.NET tests', 6], ['page', 'Page tests', 3]]) {
     const parts = Array.from({ length: of }, (_, i) => i + 1).join(', ');
     assert.ok(code.includes(`  ${what}:\n    name: ${title} \${{ matrix.part }} of ${of}\n    strategy:\n      fail-fast: false\n      matrix:\n        part: [${parts}]\n    runs-on:`), what);
     assert.equal(every.filter((s) => s.run === `node tools/tests/run.mjs ${what} \${{ matrix.part }}/${of}`).length, 1, what);
@@ -84,7 +84,7 @@ test('R1: the workflow can only read, and no secret reaches a pull request', () 
   ['          persist-credentials: false\n', ''],
   ['  DOTNET_NOLOGO: 1', '  KEY: ${{ secrets.KEY }}'],
   ['  DOTNET_NOLOGO: 1', '  KEY: ${{ toJSON(github) }}'],
-  ['run.mjs net ${{ matrix.part }}/4', 'run.mjs ${{ github.event.pull_request.title }}']));
+  ['run.mjs net ${{ matrix.part }}/6', 'run.mjs ${{ github.event.pull_request.title }}']));
 
 test('R2: every action is GitHub\'s own and pinned to one commit', () => refused(pinned,
   ['@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1', '@v7'],
@@ -92,12 +92,12 @@ test('R2: every action is GitHub\'s own and pinned to one commit', () => refused
   ['actions/upload-artifact@', 'someone/upload-artifact@']));
 
 test('R3: no step hides a failure or is passed over', () => refused(honest,
-  ['run.mjs net ${{ matrix.part }}/4', 'run.mjs net ${{ matrix.part }}/4 | tee net.txt'],
-  ['run.mjs net ${{ matrix.part }}/4\n', 'run.mjs net ${{ matrix.part }}/4\n          || true\n'],
-  ['run.mjs net ${{ matrix.part }}/4\n', 'run.mjs net ${{ matrix.part }}/4\n\n          || true\n'],
+  ['run.mjs net ${{ matrix.part }}/6', 'run.mjs net ${{ matrix.part }}/6 | tee net.txt'],
+  ['run.mjs net ${{ matrix.part }}/6\n', 'run.mjs net ${{ matrix.part }}/6\n          || true\n'],
+  ['run.mjs net ${{ matrix.part }}/6\n', 'run.mjs net ${{ matrix.part }}/6\n\n          || true\n'],
   ['run: node tools/tests/run.mjs page ${{ matrix.part }}/3', 'run: |\n          node tools/tests/run.mjs page ${{ matrix.part }}/3\n          echo done'],
-  ['part: [1, 2, 3, 4]', 'part: [1, 2, 3]'],
-  ['matrix.part }}/4', 'matrix.part }}/5'],
+  ['part: [1, 2, 3, 4, 5, 6]', 'part: [1, 2, 3, 4, 5]'],
+  ['matrix.part }}/6', 'matrix.part }}/7'],
   ['fail-fast: false', 'fail-fast: true'],
   ['      - name: Test\n', '      - name: Test\n        continue-on-error: true\n'],
   ['      - name: Test\n', '      - name: Test\n        if: false\n'],

@@ -27,11 +27,11 @@ env:
 
 jobs:
   net:
-    name: .NET tests ${{ matrix.part }} of 4
+    name: .NET tests ${{ matrix.part }} of 6
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6]
     runs-on: windows-2025
     timeout-minutes: 20
     permissions:
@@ -53,7 +53,7 @@ jobs:
       - name: Build
         run: node tools/tests/run.mjs build
       - name: Test
-        run: node tools/tests/run.mjs net ${{ matrix.part }}/4
+        run: node tools/tests/run.mjs net ${{ matrix.part }}/6
       - name: Keep the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
