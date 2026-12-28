@@ -10,15 +10,16 @@ const Drawn = ({ ways, high = 80, ground = 80 }: { ways: Parameters<typeof WindS
 /** An evening in its wind, with the aircraft at a minute of it. */
 const evening = (now: number, stream: SlipStream, wind: { along: number; across: number } | null, more: Partial<EveningSlipProps> = {}): Omit<EveningSlipProps, 'value' | 'press' | 'onPick'> => ({
   ...slip(EVENING_1), ...more, stream, moves: { at: Array.from({ length: 186 }, (_, i) => i), now, name: 'The minutes of this flight', words: 'Example', press: 'example.move', onPick: () => {} },
-  now: { wire: 'example', ground: false, wind, values: [['Time', '08:10Z'], ['Stage', 'Cruise'], ['Wind', wind ? '16 kt ahead, 7 kt from the left' : "can't tell", 'told 18 kt ahead'], ['ATC where you were', wind ? 'Example Centre' : 'none seen']].map(([name, text, under]) => ({ id: name, name, text, under })) },
+  now: { wire: 'example', ground: false, wind, values: [['Time', '08:10Z'], ['Stage', 'Cruise'], ['Wind', wind ? `${Math.abs(wind.along)} kt ${wind.along < 0 ? 'ahead' : 'behind'}, ${Math.abs(wind.across)} kt from the ${wind.across < 0 ? 'right' : 'left'}` : "can't tell", wind && wind.along > 0 ? 'told 64 kt behind' : 'told 18 kt ahead'], ['ATC where you were', wind ? 'Example Centre' : 'none seen']].map(([name, text, under]) => ({ id: name, name, text, under })) },
 });
 const EVENINGS: Record<string, [string, ReturnType<typeof evening>]> = {
   way: ['from ahead, with rough air', evening(103, AHEAD, { along: -16, across: 7 }, { mark: LATE_DOWN })],
+  strong: ['70 kt from behind', evening(130, { ...AHEAD, wind: AHEAD.wind.map(({ at, kt }) => ({ at, kt: Math.round(kt! * -4.4) })), most: { at: 98.2, text: '70 kt behind at most', short: '70 kt behind' }, said: 'The wind along the way was 70 kt behind at most. Rough air was told and came.' }, { along: 70, across: -20 })],
   open: ['from behind, and not known everywhere', evening(130, HOLE, null)],
 };
 export const views = ['alone', ...Object.keys(EVENINGS)];
 const BOTH: [number, number][] = [[1280, 800], [390, 844]];
-export const kept = { alone: BOTH, way: [...BOTH, [800, 1280]], open: BOTH };
+export const kept = { alone: BOTH, way: [...BOTH, [800, 1280]], strong: BOTH, open: BOTH };
 
 /** By strength, by direction, on a climb, with a piece that is not known, and around the line of a flight. */
 export default function Scene({ view = 'alone' }: { view?: string }) {

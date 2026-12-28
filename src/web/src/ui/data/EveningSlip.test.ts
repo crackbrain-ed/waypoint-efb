@@ -176,8 +176,8 @@ function at<T>(width: number, what: () => T): T {
 }
 test('no dot of rough air that was told runs through a word, and the words of rough air stand all or not at all', () => {
   let most = 0, words = 0;
-  for (const width of [280, 390, 656, 800, 1112]) for (let minute = 80; minute < 178; minute += 7) for (const from of [84, 100, 118, 140, 160]) {
-    const place = at(width, () => show({ ...along(130), mark: LATE_DOWN, stream: { ...AHEAD, told: { ...AHEAD.told!, from, to: from + 14 }, met: [{ from: 104, to: 110, text: 'rough air came, not told' }], most: { ...AHEAD.most!, at: minute } } }).place), of = `${width}, ${minute}, ${from}`;
+  for (const width of [280, 390, 656, 800, 1112]) for (let minute = 80; minute < 178; minute += 14) for (const [from, to] of [[84, 98], [100, 114], [118, 132], [116, 170], [140, 154], [160, 174], [100, 145]]) for (const met of [[104, 110], [150, 156]]) {
+    const place = at(width, () => show({ ...along(130), mark: met[0] < 150 ? LATE_DOWN : undefined, stream: { ...AHEAD, told: { ...AHEAD.told!, from, to }, met: [{ from: met[0], to: met[1], text: 'rough air came, not told' }], most: { ...AHEAD.most!, at: minute } } }).place), of = `${width}, ${minute}, ${from}, ${met}`;
     const dots = place.querySelector('[data-told]')!.getAttribute('d')!.split('M').slice(1).map((d) => d.match(/-?[\d.]+/g)!.map(Number)), said = [...all(place, '[data-most]'), ...all(place, '[data-rough]')];
     for (const word of said) {
       const x = Number(word.getAttribute('x')), y = Number(word.getAttribute('y')), long = word.textContent!.length * 7, anchor = word.getAttribute('text-anchor'), left = anchor === 'end' ? x - long : anchor === 'middle' ? x - long / 2 : x;

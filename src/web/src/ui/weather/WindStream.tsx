@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useMoves } from '../lib/moves.ts';
 import type { Point } from '../lib/chart.ts';
 
@@ -13,8 +13,8 @@ export const MOST = 160, ROUND = 15;
 const APART = 8, NEAR = 9;
 /** The widest half of a band; a phone's is a fifth narrower. */
 const WIDEST = 32, SMALLER = 0.8;
-/** Only layers move, so that nothing is painted again: with more than these on one way the stream stands. */
-const LAYERS = 15;
+/** Only layers move, so that nothing is painted again; so many on one way where that is near enough to every value, and with more than the second the stream stands. */
+const LAYERS = 24, MOVED = 32;
 /** What differs from streak to streak, 0 to 1: always the same for the same one, and of no value. */
 const chance = (i: number, of: number) => { const n = Math.sin(i * 12.9898 + of * 78.233) * 43758.5453; return n - Math.floor(n); };
 
@@ -27,15 +27,21 @@ export const streak = (long: number) => `M0 0Q-1.5-1.8-5-1.5L${-+long.toFixed(1)
 
 export interface Streak extends Point { /** Where it goes, in degrees; 0 is right and 90 down. */ turn: number; kt: number }
 interface Layer { turn: number; way: number; phase: number; all: (Streak & { nth: number })[] }
-/** The streaks that go nearly the same way at nearly the same speed, in three moments each, so that never all of them fade at once. The moments are those of every layer: a layer at another one wakes the page by itself. Where there are too many the likeness is wider. */
+/** In order, cut where one is more than `wide` over the first of its piece. */
+function pieces<T>(all: readonly T[], of: (one: T) => number, wide: number): T[][] {
+  return [...all].sort((a, b) => of(a) - of(b)).reduce<T[][]>((out, one) => { const last = out.at(-1); if (last && of(one) - of(last[0]) <= wide) last.push(one); else out.push([one]); return out; }, []);
+}
+const between = (all: readonly number[]) => (Math.min(...all) + Math.max(...all)) / 2;
+/** The streaks that go nearly the same way at nearly the same speed, in two or three moments, so that never all of them fade at once. Every layer has one of these: at another moment it wakes the page by itself. A streak goes within 20 degrees and 20 % of its own value. */
 export function layersOf(all: readonly Streak[], most: number): Layer[] {
+  const nths = all.map((s, nth) => ({ ...s, nth }));
   let layers: Layer[] = [];
-  for (const [turn, way, moments] of [[12, 2, 3], [18, 4, 3], [24, 8, 3], [32, 16, 3], [45, 16, 3], [45, 16, 2], [45, 16, 1]]) {
-    const alike = new Map<string, Layer['all']>();
-    all.forEach((s, nth) => { const key = `${Math.round(s.turn / turn)} ${Math.round(longOf(s.kt) / way)}`; alike.set(key, [...alike.get(key) ?? [], { ...s, nth }]); });
-    layers = [...alike.values()].flatMap((group) => [0, 1, 2].map((nth) => group.filter((_, i) => i % moments === nth)).filter((some) => some.length).map((some, i) => ({
-      turn: some.reduce((sum, s) => sum + s.turn, 0) / some.length, way: some.reduce((sum, s) => sum + longOf(s.kt), 0) / some.length, phase: i / moments, all: some,
-    })));
+  for (const [turn, times, moments] of [[16, 1.2, 3], [28, 1.3, 3], [38, 1.38, 3], [38, 1.38, 2]]) {
+    const alike = pieces(nths, (s) => s.turn, turn).flatMap((some) => pieces(some, (s) => Math.log(longOf(s.kt)), Math.log(times)));
+    layers = alike.flatMap((group, g) => {
+      const along = group.sort((a, b) => a.nth - b.nth), way = { turn: between(along.map((s) => s.turn)), way: between(along.map((s) => longOf(s.kt))) };
+      return Array.from({ length: moments }, (_, m) => ({ ...way, phase: m / moments, all: along.filter((_, i) => (i + g) % moments === m) }));
+    }).filter((l) => l.all.length);
     if (layers.length <= most) break;
   }
   return layers;
@@ -70,7 +76,6 @@ export function lay(points: readonly StreamPoint[]) {
   const stops = (every: number) => [...new Set([...ends, ...Array.from({ length: Math.floor(long / every) }, (_, i) => (i + 1) * every)])].sort((a, b) => a - b);
   return { long, at, turn, beside, stops };
 }
-type Way = ReturnType<typeof lay>;
 
 export interface WindStreamProps {
   /** The pieces of the way on which the wind is known. Between two of them it is open. */
@@ -83,24 +88,23 @@ export interface WindStreamProps {
 export function WindStream({ ways, ground, narrow }: WindStreamProps): ReactNode {
   const laid = ways.filter((w) => w.length > 1).map(lay).filter((w) => w.long > 0), whole = laid.reduce((sum, w) => sum + w.long, 0);
   if (!laid.length) return null;
-  const to = ({ x, y }: Point) => `${x.toFixed(1)} ${Math.min(ground, y).toFixed(1)}`;
-  const shape = (w: Way) => { const stops = w.stops(6), side = (by: number) => stops.map((s) => to(w.beside(s, by * halfOf(w.at(s).kt, narrow)))); return `M${[...side(1), ...side(-1).reverse()].join('L')}Z`; };
-  const apart = Math.max(narrow ? NEAR : APART, whole / MOST), all: Streak[][] = laid.map(() => []);
+  const id = useId(), to = ({ x, y }: Point) => `${x.toFixed(1)} ${Math.min(ground, y).toFixed(1)}`;
+  const band = laid.map((w) => { const stops = w.stops(6), side = (by: number) => stops.map((s) => to(w.beside(s, by * halfOf(w.at(s).kt, narrow)))); return `M${[...side(1), ...side(-1).reverse()].join('L')}Z`; }).join('');
+  const apart = Math.max(narrow ? NEAR : APART, whole / MOST), all: Streak[] = [];
   for (let i = 0; (i + 1) * apart <= whole; i++) {
     let s = (i + 0.15 + chance(i, 3) * 0.7) * apart, w = 0;
     while (w < laid.length - 1 && s > laid[w].long) s -= laid[w++].long;
-    const { kt } = laid[w].at(s), side = ((i * 0.618 + chance(i, 4) * 0.3) % 1) * 2 - 1;
+    const { kt } = laid[w].at(s), half = halfOf(kt, narrow) - 1.5, near = Math.min(2.5, half), side = ((i * 0.618 + chance(i, 4) * 0.3) % 1) * 2 - 1;
     // Beside the line itself, and inside of the band.
-    if (Math.abs(kt) >= LEAST) all[w].push({ ...laid[w].beside(s, Math.sign(side || 1) * (2.5 + Math.abs(side) * Math.max(1, halfOf(kt, narrow) - 4))), turn: (laid[w].turn(s) * 180) / Math.PI + (kt < 0 ? 180 : 0), kt });
+    if (Math.abs(kt) >= LEAST) all.push({ ...laid[w].beside(s, Math.sign(side || 1) * (near + Math.abs(side) * (half - near))), turn: (laid[w].turn(s) * 180) / Math.PI + (kt < 0 ? 180 : 0), kt });
   }
-  const layers = all.map((some) => layersOf(some, Math.max(3, Math.floor(LAYERS / laid.length))));
+  const layers = layersOf(all, LAYERS);
   return (
     <>
-      <path className="wl-wind-stream__band" d={laid.map(shape).join('')} />
-      {/* What runs is cut where its piece ends: nothing blows where the wind is not known. */}
-      <Stream stands={layers.flat().length > LAYERS}>
-        {laid.map((w, i) => { const xs = w.stops(6).map((s) => w.at(s).x), from = Math.min(...xs), wide = Math.max(...xs) - from; return layers[i].length > 0 && wide > 0 && <svg x={from} y="0" width={wide} height={ground} viewBox={`${from} 0 ${wide} ${ground}`} key={i}><Streaks layers={layers[i]} /></svg>; })}
-      </Stream>
+      <path className="wl-wind-stream__band" d={band} />
+      {/* What runs is cut by the band's own shape: nothing blows beside it, and nothing where the wind is not known. */}
+      <clipPath id={id}><path d={band} /></clipPath>
+      <g clipPath={`url(#${id})`}><Stream stands={layers.length > MOVED}><Streaks layers={layers} /></Stream></g>
     </>
   );
 }

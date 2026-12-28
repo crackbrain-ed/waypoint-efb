@@ -59,6 +59,8 @@ test('risk 2: rough air says in words what was told and what came, and nothing i
 
 test('without the take-off or the landing no wind is drawn, and one sentence says why', () => {
   const moments = momentsOf(latest().home.latest!), without = (...lost: number[]) => streamOf(moments, { ...slip, moments: slip.moments.map((m, i) => (lost.includes(i) ? { ...m, flown: null } : m)) as unknown as typeof slip.moments });
+  const calm = { ...moments, rows: moments.rows.map((r) => ({ ...r, along: null })) };
+  assert.deepEqual(streamOf(calm, { ...slip, moments: slip.moments.map((m, i) => (i === 2 ? { ...m, flown: null } : m)) as unknown as typeof slip.moments }).notes, [], 'no wind was read, so none is missed');
   for (const [lost, what] of [[[2], 'take-off'], [[3], 'landing'], [[2, 3], 'take-off and the landing']] as const) {
     const { wind, most, signs, notes } = without(...lost);
     assert.deepEqual([wind, most, signs.wind, notes], [[], null, undefined, [`The ${what} can't be told, so the wind along the way is not drawn.`]]);
