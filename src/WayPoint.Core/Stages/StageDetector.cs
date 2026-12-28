@@ -95,7 +95,8 @@ public sealed class StageDetector
         return false;
     }
 
-    public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused)
+    /// <param name="flewHere">The aircraft is where only a flight can have brought it, so a landing nobody saw may be concluded.</param>
+    public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused, bool flewHere = false)
     {
         var changes = new List<StageChange>();
         var gapStarted = _s.LastAt is { } last && ((at - last).TotalSeconds > _rules.GapSeconds || _s.Restarted);
@@ -124,7 +125,7 @@ public sealed class StageDetector
         TrackGround(at, ground, dt, first, changes);
         var altitude = TrackAltitude(at, sample, first);
 
-        if (ground == true && _s.Grounded == true) GroundRules(at, sample, engines, dt, first, changes);
+        if (ground == true && _s.Grounded == true) GroundRules(at, sample, engines, flewHere, dt, first, changes);
         else if (ground == false && _s.Grounded == false) AirRules(at, sample, altitude, dt, first, changes);
 
         if (_s.Stage is null) UseHint(ground, changes);
@@ -251,7 +252,7 @@ public sealed class StageDetector
         return span < _rules.TrendSeconds ? null : (_s.Trend[^1].Feet - _s.Trend[0].Feet) / span * 60;
     }
 
-    private void GroundRules(DateTimeOffset at, SimSample sample, bool? engines, double dt, bool first, List<StageChange> changes)
+    private void GroundRules(DateTimeOffset at, SimSample sample, bool? engines, bool flewHere, double dt, bool first, List<StageChange> changes)
     {
         var speed = sample.GroundSpeedKt;
         bool? still = speed is { } v ? v < _rules.ParkedMaxKt : null;
@@ -260,8 +261,16 @@ public sealed class StageDetector
         switch (_s.Stage)
         {
             case null:
-                if (!_s.AirborneSeen && Confirmed("prepare", parked, _rules.PrepareConfirm, at, dt, first, out _))
-                    Enter(FlightStage.Prepare, null, StageBasis.Inferred, changes);
+                if (!_s.AirborneSeen)
+                {
+                    if (Confirmed("prepare", parked, _rules.PrepareConfirm, at, dt, first, out _)) Enter(FlightStage.Prepare, null, StageBasis.Inferred, changes);
+                    break;
+                }
+                var stands = Confirmed("stand", flewHere ? parked : false, _rules.OnStandConfirm, at, dt, first, out _);
+                var taxis = Confirmed("taxi", !flewHere ? false : speed is { } moving ? moving >= _rules.TaxiMinKt : null, _rules.TaxiOutConfirm, at, dt, first, out _);
+                if (stands || taxis) Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);
+                // Since when it has stood is known only where the engines were seen going off.
+                if (stands) Enter(FlightStage.OnStand, _s.EnginesOffSince, StageBasis.Inferred, changes);
                 break;
             case FlightStage.Prepare:
                 if (Confirmed("taxi", speed is { } s ? s >= _rules.TaxiMinKt : null, _rules.TaxiOutConfirm, at, dt, first, out var moved))

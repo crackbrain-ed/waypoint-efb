@@ -1700,10 +1700,10 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     /// <summary>Booked and flown to the stand, with Pegasus's "Completed" read. Gives the last sample.</summary>
     private SimSampled Stand(double destinationMovedDeg) => Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + destinationMovedDeg } });
 
-    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null)
+    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880)
     {
         var example = Support.Example();
-        var signals = example.Signals().TakeWhile(s => s.At <= example.StartUtc.AddSeconds(2880)).ToList();
+        var signals = example.Signals().TakeWhile(s => s.At <= example.StartUtc.AddSeconds(seconds)).ToList();
         var started = false;
         SimSampled? last = null;
         foreach (var signal in signals)
@@ -1726,8 +1726,43 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             _session.Tick(signal.At);
             (_now, last) = (signal.At, signal as SimSampled ?? last);
         }
-        _session.TrackerArrived(_session.TrackerWatch()!, new(true, [TrackerSign.TrackingStarted, TrackerSign.Completed]), _now);
+        _session.TrackerArrived(_session.TrackerWatch()!, new(true, seconds < 2880 ? [TrackerSign.TrackingStarted] : [TrackerSign.TrackingStarted, TrackerSign.Completed]), _now);
         return last!;
+    }
+
+    [Theory]
+    [InlineData("the destination", true)]
+    [InlineData("another airport", false)]
+    [InlineData("the departure", false)]
+    public void After_a_landing_nobody_saw_Complete_is_pressed_once_and_only_at_the_destination(string at, bool pressed)
+    {
+        var example = Support.Example();
+        var parked = example.Signals().OfType<SimSampled>().Last(s => s.At <= example.StartUtc.AddSeconds(2880));
+        var gate = example.Signals().OfType<SimSampled>().First().Sample;
+        Stand(p => p, seconds: 2600);
+        Assert.Equal(FlightStage.Approach, _session.Snapshot(_now).Stage.Id);
+        var id = _session.FlightId!;
+        _session.Shutdown(_now);
+        _session = Open();
+        var found = Support.Programs.All.ToDictionary(t => t, _ => true);
+        _session.ToolsFound(found);
+        _session.ToolsSeen(found.ToDictionary(t => t.Key, _ => (bool?)false));
+        _now = _now.AddSeconds(90);
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
+        _session.Handle(new SimConnected(_now, "Example sim"));
+        _session.Handle(new SimFlightLoaded(_now, false, true));
+        _session.Handle(new SimRunning(_now, true));
+        for (var i = 0; i < 10; i++)
+            Feed(parked, s => at switch
+            {
+                "the destination" => s,
+                "the departure" => s with { Latitude = gate.Latitude, Longitude = gate.Longitude },
+                _ => s with { Longitude = s.Longitude + 0.5 },
+            });
+        Assert.Equal(at == "the departure" ? FlightStatus.Open : FlightStatus.Completed, _session.Snapshot(_now).Flight!.Status);
+        if (_session.TrackerWatch() is { } watch) _session.TrackerArrived(watch, new(true, [TrackerSign.TrackingStarted, TrackerSign.Completed]), _now);
+        Assert.Equal(pressed, Turns(15));
+        Assert.False(Turns(30));
     }
 
     private void Feed(SimSampled last, Func<SimSample, SimSample> change)

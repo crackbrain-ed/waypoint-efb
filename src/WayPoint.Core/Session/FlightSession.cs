@@ -1044,7 +1044,7 @@ public sealed partial class FlightSession
             }
         }
 
-        var changes = _detector!.Process(at, sample, _pause != 0);
+        var changes = _detector!.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample));
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         foreach (var change in changes)
@@ -1086,6 +1086,20 @@ public sealed partial class FlightSession
         }
         // A fast replay runs far ahead of the tick, so the 5 s are also counted on the samples. A failed save waits for the tick.
         else if (!_recorder.Failed) _recorder.SaveIfDue(at);
+    }
+
+    /// <summary>
+    /// Away from the plan's departure and from where the recording began. False when neither is known: a flight set back
+    /// to its departure has not landed there.
+    /// </summary>
+    private bool AwayFromDeparture(SimSample sample)
+    {
+        if (!_presence.IsUsable(sample) || sample is not { Latitude: { } lat, Longitude: { } lon }) return false;
+        (double Lat, double Lon)? planned = Plan?.Picked?.Origin is { Lat: { } fromLat, Lon: { } fromLon } ? (fromLat, fromLon) : null;
+        var began = _figures?.BeganOnGroundAt;
+        return (planned ?? began) is not null && Away(planned) && Away(began);
+
+        bool Away((double Lat, double Lon)? from) => from is not { } p || Geo.DistanceNm(lat, lon, p.Lat, p.Lon) > Plans.PlanFlow.AtOriginNm;
     }
 
     /// <summary>Since when nothing is read: the last sample where a silence came before; else now, also where the sim was paused.</summary>
