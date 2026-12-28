@@ -476,7 +476,7 @@ test('R7: a question with links alone is reached by F6 too', async () => {
   assert.equal(page.all('.wl-app-shell__stage .wl-button--filled').length, 0);
   rail.focus();
   f6();
-  assert.equal((document.activeElement as HTMLElement).dataset.press, 'dis.skip');
+  assert.equal((document.activeElement as HTMLElement).dataset.press, 'dis.values', 'the first of them');
   f6();
   assert.ok(document.activeElement === rail);
   end();

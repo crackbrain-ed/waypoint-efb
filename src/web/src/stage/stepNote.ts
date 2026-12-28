@@ -64,6 +64,8 @@ const waitsOn: Record<StepOn, string> = {
   simGone: "wayPoint doesn't know if the sim is closed.", screen: 'Open wayPoint, or press it in {tracker} yourself.', tracker: 'Waiting for {tracker}.', trackerBooking: 'Waiting for your booking in {tracker}.',
   report: 'Waiting for the report.', flightEnd: 'wayPoint records the flight.',
 };
+/** What only the connection waits for in another way: the others speak of the apps and of the tracker. */
+const atConnect: Partial<Record<StepOn, string>> = { filing: 'Waiting for your plan to be filed.', screen: 'Open wayPoint, or connect in {client} yourself.' };
 
 const because: Record<StepWhy, string> = {
   notBegun: 'wayPoint does not do this one by itself.', yours: 'This one is yours.', youStopped: 'You stopped wayPoint here.', youLeftOut: 'You left it out.', stepLeftOut: 'You skipped the step before it.', switchedOff: 'It is switched off.',
@@ -109,7 +111,7 @@ export function noteOf(st: StepState, { now, lost, mine }: NoteCase): StageSente
   const [text, second] = ((): [string, string | undefined] => {
     if (kind === 'again') return [joined(why, againText(st))!, goes && `Then ${words.then}.`];
     if (kind === 'skipped') return [words.left, joined(st.why !== 'youLeftOut' && why, words.less)];
-    if (st.on) return st.on === 'signIn' || st.on === 'airlineChoice' || st.on === 'securityCheck' ? [waitsOn[st.on], goes] : [waitsOn[st.on], joined(why, kind === 'waits' && mine && st.on !== 'flightEnd' && `Then ${words.then}.`, kind === 'waits' && waitText(st))];
+    if (st.on) return st.on === 'signIn' || st.on === 'airlineChoice' || st.on === 'securityCheck' ? [waitsOn[st.on], goes] : [(st.step === 'connect' && atConnect[st.on]) || waitsOn[st.on], joined(why, kind === 'waits' && mine && st.on !== 'flightEnd' && `Then ${words.then}.`, kind === 'waits' && waitText(st))];
     if (kind === 'waits') return [words.now, undefined];
     if (st.why === 'signInExpired') return ['Sign in to {place} again.', joined(why, goes)];
     if (kind === 'failed') return [why!, st.why === 'pressUnknown' ? 'Look there first: wayPoint does not press again.' : words.todo];

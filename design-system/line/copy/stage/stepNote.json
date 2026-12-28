@@ -86,6 +86,8 @@
   "Your apps wait for the booking.",
   {"says":"Waiting for the plan from {planner}.","reads":"Waiting for the plan from SimBrief."},
   "Your apps wait for the filing.",
+  "Waiting for your plan to be filed.",
+  {"says":"Open wayPoint, or connect in {client} yourself.","reads":"Open wayPoint, or connect in vPilot yourself."},
   {"says":"Waiting for {network}'s data.","reads":"Waiting for VATSIM's data."},
   {"says":"Waiting for your last flight to leave {network}.","reads":"Waiting for your last flight to leave VATSIM."},
   "{It} waits for the app before it.",

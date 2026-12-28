@@ -48,7 +48,7 @@ const NO_PRESS: Record<string, string[]> = {
   didItMyself: ['file'],
   startWithout: ['appsHeld.booking', 'appsHeld.plan', 'appsHeld.filing'], notThisTime: ['appsHeld', 'program.waiting', 'program.withSim', 'program.waitsForSim'],
   startNow: ['program.waiting', 'program.withSim', 'program.waitsForSim'], startedIt: ['program.waiting', 'program.withSim', 'program.waitsForSim'],
-  connectNow: ['connect.notBegun', 'connect.stopped', 'connect.noAnswer', 'connect.noEvent', 'connect.noFeed', 'connect.notRecorded', 'connect.alreadyConnected', 'connect.connected', 'connect.simNotReady', 'connect.countdownCut', 'connect.disconnected'],
+  connectNow: ['connect.notBegun', 'connect.stopped', 'connect.noAnswer', 'connect.noEvent', 'connect.noFeed', 'connect.notRecorded', 'connect.alreadyConnected', 'connect.connected', 'connect.simNotReady', 'connect.cutBySim', 'connect.cutByFiling', 'connect.cutByScreen', 'connect.disconnected'],
   leaveIt: ['closePrograms.leftOpen', 'closePrograms.left', 'closePrograms.flightCantTell'],
 };
 
@@ -149,6 +149,8 @@ test('what waits says since when; what wayPoint does after the pilot is said onl
   assert.match(noteOf(waits, { now, lost: false, mine: false })!.second!, /Since 10:02Z\. wayPoint waits until /);
   assert.match(noteOf(signIn, { now, lost: false, mine: true })!.second!, /After it, wayPoint files the plan by itself\.$/);
   assert.doesNotMatch(noteOf(signIn, { now, lost: false, mine: false })!.second!, /wayPoint/);
+  const cut = (word: string) => noteOf(its(rowIn('connect', word)), { now, lost: false, mine: true })!.text;
+  assert.deepEqual([cut('cutByFiling'), cut('cutByScreen')], ['Waiting for your plan to be filed.', 'Open wayPoint, or connect in vPilot yourself.']);
 });
 
 test('a step wayPoint does by itself and has not begun yet is no question, and becomes one when it does not begin', () => {
