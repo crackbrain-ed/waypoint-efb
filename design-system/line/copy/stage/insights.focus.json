@@ -13,7 +13,7 @@
   "wayPoint is still at another change. Nothing was changed.",
   "Your last touchdown was just before the threshold.",
   "Your last touchdown was just past the threshold.",
-  "Your last touchdown was about {} ft {} the threshold.",
+  "Your last touchdown was {}{} ft {} the threshold.",
   "Counted once your flights are worked out",
   "Not worked out yet",
   "on the {}",

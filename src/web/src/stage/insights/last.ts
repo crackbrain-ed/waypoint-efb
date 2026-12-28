@@ -133,5 +133,5 @@ export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
   measure: measuredBy(view, `${USUAL_RULE} ${tensRule} For the landing over all types it is from 20 landings. ${changedRule} `
     + 'For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. '
-    + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways, so they are about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
+    + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

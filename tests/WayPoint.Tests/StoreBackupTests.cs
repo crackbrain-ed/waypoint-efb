@@ -844,21 +844,22 @@ public sealed class StoreBackupTests : IDisposable
         Assert.Equal(2, store.LoadCompleted("real").Count);
     }
 
-    [Fact]
-    public void B7_a_backup_of_an_older_format_is_brought_up_to_date_and_leaves_the_upgrade_copy_alone()
+    [Theory]
+    [MemberData(nameof(GapsTests.Older), MemberType = typeof(GapsTests))]
+    public void B7_a_backup_of_an_older_format_is_brought_up_to_date_and_leaves_the_upgrade_copy_alone(int version)
     {
         Fill("a");
-        Sql(_folder.Db, OldBooks.Back(9));
+        Sql(_folder.Db, OldBooks.Back(version));
         Assert.Equal(BackupResult.Made, Backup().Make(Go));
         var name = Backup().List().Single().Name;
-        Assert.EndsWith("-v9.sqlite", name);
-        var upgrade = FlightStore.CopyOf(_folder.Db, 9);
+        Assert.EndsWith($"-v{version}.sqlite", name);
+        var upgrade = FlightStore.CopyOf(_folder.Db, version);
         File.WriteAllText(upgrade, "the copy from the real upgrade");
         File.WriteAllText(_folder.Db, "damaged beyond reading");
         Assert.Equal(RestoreResult.Restored, Backup().Restore(name, out _));
         Assert.Equal(OldBooks.Newest, Content(_folder.Db)[0]);
         Assert.Equal("the copy from the real upgrade", File.ReadAllText(upgrade));
-        Assert.Equal("9", Content(Path.Combine(Backups, name))[0]);
+        Assert.Equal($"{version}", Content(Path.Combine(Backups, name))[0]);
     }
 
     [Fact]

@@ -130,9 +130,9 @@ export interface FocusSay {
 const ALL_TYPES = 'Counted over all your types.';
 
 /** Beside a goal of the touchdown, so that a soft landing far down the runway is not all that is seen. */
-function placeSay({ values: { point, before } }: PlaceNote): string {
+function placeSay({ values: { point, before, exact } }: PlaceNote): string {
   if (point === 0) return before ? 'Your last touchdown was just before the threshold.' : 'Your last touchdown was just past the threshold.';
-  return `Your last touchdown was about ${formatNumber(Math.abs(point))} ft ${before ? 'before' : 'past'} the threshold.`;
+  return `Your last touchdown was ${exact ? '' : 'about '}${formatNumber(Math.abs(point))} ft ${before ? 'before' : 'past'} the threshold.`;
 }
 
 /** "Missed on 12 of 20 flights on the XTWN, 8 of them late." The count says itself over which types it is. Which side a start of descent was missed on goes by the same flights. */
