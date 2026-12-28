@@ -39,7 +39,7 @@ public sealed class PegasusExtraPagesTests
     private static TrackerFacts Stand => Prepare with
     {
         Unmoved = false, OnStand = true, AtOrigin = false, AtDestination = true, Log = Log with { Completed = true },
-        RefreshAsk = false, StartAsk = false, CompleteAsk = true,
+        RefreshAsk = false, StartAsk = false, CompleteAsk = true, EndedAsPlanned = true,
     };
 
     private sealed class Run(TrackerFacts facts)
@@ -152,13 +152,74 @@ public sealed class PegasusExtraPagesTests
         Assert.False(PegasusShapes.CompletePage(End()));
         foreach (var twin in new[]
         {
-            End(FlightMatch.Differs), End(FlightMatch.Unknown), M(End() with { MayEnd = false }), M(End() with { OtherButtons = 1 }),
+            End(FlightMatch.Differs), End(FlightMatch.Unknown), M(End() with { MayEnd = false }), M(End() with { AirportButtons = 2 }), M(End() with { OtherButtons = 1 }),
             M(End() with { Cancels = 0 }), M(End() with { Cancels = 2 }), M(End() with { Question = true }), M(End() with { UnnamedButtons = 13 }),
             M(End() with { NoFlight = true }), M(End() with { TextFields = 1 }),
             M(End() with { Controls = new Dictionary<PegasusControl, ControlState>(End().Controls) { [PegasusControl.Submit] = ControlState.Enabled } }),
             M(End() with { Controls = new Dictionary<PegasusControl, ControlState>(End().Controls) { [PegasusControl.Ok] = ControlState.Enabled } }),
             M(End() with { Controls = new Dictionary<PegasusControl, ControlState>(End().Controls) { [PegasusControl.CompleteFlight] = ControlState.Several } }),
         }) Assert.False(PegasusShapes.EndPage(twin), twin.ToString());
+    }
+
+    [Fact]
+    public void On_the_real_flight_page_nothing_is_pressed_before_the_flight_may_be_ended()
+    {
+        var run = new Run(Stand);
+        run.Turns(RealPages.Of("flight").Look(), 60);
+        Assert.Empty(run.Presses);
+        run.Turns(RealPages.End.Look(), 15);
+        Assert.Equal([(TrackerStep.Complete, PegasusControl.CompleteFlight)], run.Presses);
+    }
+
+    [Fact]
+    public void Risk_6_wayPoint_answers_no_question_of_Pegasuss_and_goes_on_after_the_pilots_answer()
+    {
+        const string asks = "Pegasus asks you something. Answer it there: wayPoint presses nothing until then.";
+        var run = new Run(Stand);
+        run.Turns(RealPages.End.Look(), 5);
+        Assert.NotNull(run.Handling.View);
+        run.Turns(RealPages.End.Asking("Yes", "No").Look(), 90);
+        Assert.Equal((asks, null), (run.Handling.Words.Complete!.Line, run.Handling.View));
+        Assert.Empty(run.Presses);
+        // "No": the page is back, and the countdown runs again in full.
+        run.Turns(RealPages.End.Look(), 9);
+        Assert.Empty(run.Presses);
+        run.Turns(RealPages.End.Look(), 3);
+        Assert.Equal([(TrackerStep.Complete, PegasusControl.CompleteFlight)], run.Presses);
+        // The summary with a question over it is not sent either.
+        run.Turns(Summary, 5);
+        run.Turns(M(Summary with { Question = true, Box = true }), 90);
+        Assert.Single(run.Presses);
+        run.Turns(Summary, 12);
+        Assert.Equal(PegasusControl.Submit, run.Presses[^1].Control);
+
+        run = new Run(Prepare);
+        run.Turns(RealPages.Of("pilot").Look(), 5);
+        run.Turns(RealPages.Of("pilot").Asking("Yes", "No").Look(), 90);
+        Assert.Empty(run.Presses);
+        Assert.Equal(asks, (run.Handling.Words.Refresh ?? run.Handling.Words.Start)!.Line);
+        run.Turns(RealPages.Of("pilot").Look(), 12);
+        Assert.Equal(TrackerStep.Next, Assert.Single(run.Presses).Step);
+    }
+
+    // Tracked false: Pegasus's log says nothing, only the window showed the flight under way.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_flight_the_pilot_cancelled_in_Pegasus_is_not_started_again_by_itself(bool tracked)
+    {
+        var run = new Run(Prepare);
+        run.Turns(RealPages.Of("flight").Look(), 5);
+        if (tracked) run.Facts = run.Facts with { Log = Log with { Tracked = 1 } };
+        run.Turns(RealPages.Of("flight").Asking("Yes", "No").Look(), 5);
+        foreach (var page in new[] { "select", "pilot", "booking" })
+        {
+            run.Turns(RealPages.Of(page).Look(), 60);
+            // The pilot is not sent to a second start either.
+            if (!tracked) Assert.Equal((null, null), (run.Handling.Words.Refresh, run.Handling.Words.Start));
+        }
+        Assert.Empty(run.Presses);
+        Assert.False(run.Handling.Wants(run.Facts, TimeSpan.FromHours(1)));
     }
 
     [Fact]
