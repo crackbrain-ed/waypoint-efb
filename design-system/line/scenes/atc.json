@@ -44,6 +44,19 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "atc.clear",
+      "label": "Clear",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "atc.calls",
    "label": "Contact on",
@@ -124,14 +137,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Clear",
-    "press": "atc.clear",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": true,
@@ -1205,6 +1211,25 @@
    "words": "VATSIM connection lost.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "net.reconnect",
+    "label": "Connect again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay off",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -1286,21 +1311,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Connect again",
-    "press": "net.reconnect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay off",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -2394,6 +2405,13 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -3321,6 +3339,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -3402,15 +3433,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "",
@@ -4491,6 +4514,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -4572,15 +4608,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "",
@@ -5620,6 +5648,13 @@
    "words": "Push back when cleared. wayPoint follows from the aircraft.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "std.off",
    "label": "Off blocks in",
@@ -6223,7 +6258,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -6233,7 +6268,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -6253,7 +6288,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": "vPilot",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false

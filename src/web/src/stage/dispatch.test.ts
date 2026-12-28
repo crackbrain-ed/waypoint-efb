@@ -157,7 +157,7 @@ test('risk 8: every state of the making, the booking, the filing and the client 
   }
   const look = (name: keyof typeof dispatchViews) => { const [s] = dispatchViews[name](), step = stepOf(s, page)!; return [step.stop, step.look, step.sentence!.tone]; };
   assert.deepEqual(look('inBrowser'), ['plan', 'turn', 'turn']);
-  assert.deepEqual(look('changed'), ['plan', 'stopped', 'turn']);
+  assert.deepEqual(look('changed'), ['plan', 'turn', 'turn']);
   assert.deepEqual(look('notPressed'), ['book', 'failed', 'failed']);
   assert.deepEqual(look('alreadyConnected'), ['connect', 'failed', 'failed']);
   for (const name of ['inBrowser', 'changed', 'notPressed', 'alreadyConnected'] as const) assert.ok(view(name).buttons.filled, name);

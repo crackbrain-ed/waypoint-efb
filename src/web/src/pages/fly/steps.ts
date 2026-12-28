@@ -1,8 +1,12 @@
-// What stands under a stop and beside the presses of a step, in words: so many of the small steps as there is room for, and the two
-// buttons that open the other presses and the values to copy.
+// What stands under a stop and beside the presses of a step, in words: so many of the small steps as there is room for, and the
+// link that opens the values to copy.
 import { shortened } from '../../stage/activity.ts';
-import type { StageAsk } from '../../stage/dispatch.ts';
+import type { StageButton } from '../../stage/buttons.ts';
+import type { StageAsk, StageQuestion } from '../../stage/dispatch.ts';
+import type { StageDrawing } from '../../stage/model.ts';
+import type { StageSentence } from '../../stage/sentence.ts';
 import type { SmallStep } from '../../stage/step.ts';
+import { inOrder } from '../../stage/stepNote.ts';
 import type { StepsWords } from '../../ui/line/StepsUnder.tsx';
 import type { PressId } from '../../wire/presses/index.ts';
 
@@ -28,9 +32,26 @@ export function underStop(step: Pick<StageAsk, 'under' | 'steps' | 'act' | 'work
   return { under: step.under, steps: phone ? shown.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : shown, work: step.work, ...(hidden.done > 0 && { before: apps ? `${hidden.done} more running` : `${hidden.done} ${wordsOf(step.act).states.done}` }), ...(after && { after }) };
 }
 
-export type Panel = 'values' | 'ways';
-export const panels: Record<Panel, { press: PressId; label: string; icon: string }> = {
-  values: { press: 'dis.values', label: 'Values to copy', icon: 'copy' }, ways: { press: 'dis.ways', label: 'Other ways', icon: 'more' },
+const button = (press: PressId, label: string, icon: string, disabled = false): StageButton => ({ press, label, icon, args: {}, disabled });
+/** The link that opens the values a form needs. */
+export const VALUES = button('dis.values', 'Values to copy', 'copy');
+const report = (lost: boolean) => button('report.open', 'Report a problem', 'external', lost);
+/** Today's "Stop": the same question as in More, which says what goes and what stays. */
+export const haltOf = (stop: StageDrawing['stop']): StageButton | null => (stop ? button(stop.kind === 'cancel' ? 'more.cancel' : 'more.end', 'Stop Dispatch', 'x') : null);
+
+export interface Asked { key: string; text: string; filled: StageButton | null; quiet: StageButton | null; ways: StageButton[]; copies: StageQuestion['copies']; wrong: boolean }
+export const ONE = 'one';
+/** What is asked, as one list: the questions that stand together, or the one sentence. `here`: whether a press may go out from this device. */
+export const askedOf = ({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, here: (b: StageButton) => boolean): Asked[] => {
+  const one: Omit<StageQuestion, 'sentence'> & { sentence: StageSentence | null } = { key: ONE, sentence, ...buttons, ways: [...(buttons.link ? [buttons.link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }, may = (b?: StageButton | null) => (b && here(b) ? b : null);
+  return (step?.questions ?? [one]).map(({ sentence: said, key, filled, quiet, ways, copies, wrong }) => ({ key, text: said?.text ?? '', filled: may(filled), quiet: may(quiet), ways: ways.filter(here), copies, wrong: !!wrong }));
 };
-/** Which of the two stand there. A report can be written where it went wrong. */
-export const panelsOf = (step: { ways: readonly unknown[]; copies: readonly unknown[]; wrong: boolean } | null | undefined): Panel[] => [...(step?.copies.length ? ['values' as const] : []), ...(step && (step.ways.length || step.wrong) ? ['ways' as const] : [])];
+export interface Note<B> { filled: B | null; quiet: B | null; outs: Record<'on' | 'without' | 'stop', B[]> }
+/** The presses of each of them. One button on the page is filled, that of the first. */
+export function notesOf(asked: Asked[], lost: boolean): Note<StageButton>[] {
+  const first = asked.findIndex((q) => q.filled);
+  return asked.map((q, i) => {
+    const { on, without, stop } = inOrder(q.ways), own = q.filled && i !== first ? [q.filled] : [];
+    return { filled: own.length ? null : q.filled, quiet: q.quiet, outs: { on: [...own, ...on, ...(q.copies.length ? [VALUES] : []), ...(q.wrong ? [report(lost)] : [])], without, stop } };
+  });
+}

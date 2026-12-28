@@ -22,8 +22,7 @@ export interface AskPress extends StageButton { again?: true }
 export interface Copy { name: string; shown: string; copied: string | null }
 /** How a step stands. `next`: nothing goes on there yet. */
 export type Look = 'work' | 'turn' | 'failed' | 'stopped' | 'next';
-/** `beside`: the one of the ways that stands beside the filled button and not in the menu. */
-export interface AskPresses { filled?: AskPress | null; beside?: AskPress | null; ways: (AskPress | false | null | undefined)[]; copies?: Copy[] }
+export interface AskPresses { filled?: AskPress | null; ways: (AskPress | false | null | undefined)[]; copies?: Copy[] }
 export interface AskCase { s: Snapshot; ask: PlanAsk; flight: string; lost: boolean; works: boolean }
 export interface AskRow {
   /** Its stop; null for one that is asked after the landing. */
@@ -78,14 +77,13 @@ const makePlan = (c: AskCase): AskPresses => {
   // Where the sentence asks for the plan that is there, it is the main button; else it stands with the other ways.
   const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bpress Use this plan\b/i.test(ask.line);
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
-    // Beside another button it has no icon: on a phone the names of both need the room.
-    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", told || (airline && (ask.open || ask.canRetry)) ? null : 'check');
+    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
   const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
-    filled, beside: told ? read : none ?? (airline && !again && read !== filled ? read : null), copies: airline ? bookingCopies(s, ask) : [],
+    filled, copies: airline ? bookingCopies(s, ask) : [],
     ways: [
       none, ...[use, open, retry, again ? readPress(c) : read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
@@ -165,7 +163,7 @@ export const askRows: Record<PlanAsk['id'], AskRow> = {
   disconnect: { stop: null, act: 'act.disconnect', icon: 'headset', presses: (c) => (c.ask.countdown ? connect(c) : own(c)) },
 };
 /** The page's own ask, while no sim runs. The core knows nothing of it, so only the page puts it away. */
-export const simAskRow = { stop: 'start', icon: 'power', second: 'wayPoint keeps listening for it.', later: 'Not this time' } as const;
+export const simAskRow = { stop: 'start', second: 'wayPoint keeps listening for it.', later: 'Not this time' } as const;
 
 /** An ask at the airline until it is booked, then of the plan. */
 export const rowOf = (s: Snapshot, ask: PlanAsk): AskRow =>
@@ -209,9 +207,9 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   const { ask, s } = c, own = row.says?.(c);
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
-  const line = unpressed(ask.line, label);
+  const line = unpressed(ask.line, label).replace(/^wayPoint needs you: (.)/, (_, c: string) => c.toUpperCase());
   if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
-  if (ask.amber) return { text: `Parking brake released. ${line}` };
+  if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (ask.window || ask.activity || ask.said) return { text: line };
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };

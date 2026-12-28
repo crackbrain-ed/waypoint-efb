@@ -1,0 +1,17 @@
+/* StepNote: What a step of the flight is at, in two lines, with its presses. */
+@layer wl-components {
+  .wl-step-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--wl-space-2) var(--wl-space-10); }
+  .wl-step-note__presses { display: grid; justify-items: end; gap: var(--wl-space-2); }
+  .wl-step-note__outs { display: block; }
+  .wl-step-note__out { display: inline-block; margin-right: var(--wl-space-4); }
+  .wl-step-note__row { display: grid; grid-template-columns: var(--wl-size-icon) calc(var(--wl-size-hit) * 2) auto 1fr; align-items: center; gap: 0 var(--wl-space-3); min-height: var(--wl-space-7); }
+  .wl-step-note__text { font: var(--wl-type-control-strong); }
+  .wl-step-note__small { color: var(--wl-color-muted); font: var(--wl-type-body); }
+  @media (max-width: 700px) {
+    .wl-step-note { grid-template-columns: minmax(0, 1fr); }
+    .wl-step-note__presses { justify-items: stretch; }
+    .wl-step-note__row { grid-template-columns: var(--wl-size-icon) auto 1fr; }
+    .wl-step-note__text { grid-column: 2 / -1; }
+    .wl-step-note__text + .wl-step-note__small { grid-column: 2; }
+  }
+}

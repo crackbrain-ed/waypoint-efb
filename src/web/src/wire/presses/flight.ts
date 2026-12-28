@@ -49,8 +49,7 @@ export const flight = {
   },
 
   'dis.later': { on: 'Link "Not this time" on the ask to start the sim', does: "put the page's own ask away", who: 'all' },
-  'dis.ways': { on: 'Button "Other ways" beside an ask', does: 'open the presses that have no button of their own', who: 'all' },
-  'dis.values': { on: 'Button "Values to copy"', does: 'open the values for the form', who: 'all' },
+  'dis.values': { on: 'Link "Values to copy"', does: 'open the values for the form', who: 'all' },
   'dis.copy': { on: 'A value in "Values to copy"', does: 'put it on the clipboard', who: 'all' },
   'dis.again': { on: 'Button "Go back" where a phone asks once more', does: 'leave the ask as it is', who: 'all' },
   'steps.all': { on: 'The steps under a stop', does: 'open all of them', who: 'all' },

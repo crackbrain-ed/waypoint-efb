@@ -18,7 +18,7 @@ const there = (press: string) => document.querySelector<HTMLButtonElement>(`[dat
 test('risk 3: drawing Dispatch, and opening its lists and menus, sends the core nothing', async () => {
   for (const [name, view] of Object.entries(dispatchViews)) {
     const [s, lost] = view(), { page, sent, end } = await openLine(s, { lost });
-    for (const press of ['more.stop', 'dis.values', 'dis.ways', 'steps.all']) for (const b of document.querySelectorAll<HTMLButtonElement>(`[data-press="${press}"]`)) if (!b.disabled) page.click(b);
+    for (const press of ['more.stop', 'dis.values', 'steps.all']) for (const b of document.querySelectorAll<HTMLButtonElement>(`[data-press="${press}"]`)) if (!b.disabled) page.click(b);
     await tick();
     assert.deepEqual(sent.map(({ url }) => url), [], name);
     end();
@@ -75,12 +75,13 @@ test('risk 2: failed, at work and the pilot\'s turn are told apart on the page',
   assert.deepEqual(seen, { fill: ['working', undefined], file: ['turn', 'Your turn'], failed: ['failed', undefined] });
 });
 
-test('on a phone "Done" shares a row with the way to the tracker only, and no row stands in another', async () => {
+test('on a phone the presses stand under the words one after another: the filled button, then the ways out, Stop Dispatch last', async () => {
   for (const [name, view] of Object.entries(dispatchViews)) {
     media.phone = true;
     const [s, lost] = view(), { end } = await openLine(s, { lost });
-    assert.equal(document.querySelectorAll('.wl-app-shell__pair .wl-app-shell__pair').length, 0, name);
-    if (['refresh', 'startThere', 'otherFlight'].includes(name)) assert.deepEqual([...document.querySelector('.wl-app-shell__pair')!.children].map((b) => b.textContent!.trim()), ['Open Pegasus', 'Done'], name);
+    const presses = [...document.querySelectorAll('.wl-app-shell__side .wl-button, .wl-app-shell__ask .wl-button')].map((b) => b.textContent!.trim()), stop = presses.indexOf('Stop Dispatch');
+    assert.ok(stop < 0 || stop === presses.length - 1, `${name}: ${presses}`);
+    if (['refresh', 'startThere', 'otherFlight'].includes(name)) assert.deepEqual(presses.slice(0, 2), ['Open Pegasus', 'Done'], name);
     end();
   }
 });
@@ -88,7 +89,7 @@ test('on a phone "Done" shares a row with the way to the tracker only, and no ro
 test('on a phone a press that can\'t be taken back asks once more, and Go back sends nothing', async () => {
   media.phone = true;
   const { page, sent, end } = await openLine(dispatchViews.failed()[0]);
-  const choose = () => { page.click(there('dis.ways')); page.click(document.querySelector('.wl-menu [data-press="dis.skip"]')!); };
+  const choose = () => { page.click(there('dis.skip')); };
   choose();
   await tick();
   assert.deepEqual(sent.map(({ url }) => url), []);

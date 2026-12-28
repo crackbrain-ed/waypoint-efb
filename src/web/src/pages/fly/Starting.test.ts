@@ -83,7 +83,8 @@ test('the signs stand under Start while something else is asked, and never besid
   for (const [name, signs] of [['asked', 1], ['start', 0], ['failed', 0]] as const) {
     const { end } = await openLine(view(name)[0]);
     assert.equal(all('.wl-app-strip').length, signs, name);
-    assert.equal(all('.wl-steps-under').length > 0, true, name);
+    // What is asked over the line is not said again under it.
+    assert.equal(all('.wl-steps-under').length > 0, name !== 'asked', name);
     end();
   }
 });
