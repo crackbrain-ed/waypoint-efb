@@ -42,6 +42,13 @@
    "words": "Sim not connected.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "sim.route",
@@ -794,6 +801,13 @@
    "words": "No data from MSFS for 2 min.",
    "second": "The flight is kept, and wayPoint keeps listening for the sim.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.togo",
@@ -1981,6 +1995,19 @@
    "words": "The aircraft doesn't say.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.level",
    "label": "Level",
@@ -2022,15 +2049,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -2893,7 +2912,13 @@
      "second": "Nothing is being saved.",
      "work": true
     },
-    "presses": []
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
+     }
+    }
    },
    {
     "key": "stage",
@@ -2903,15 +2928,19 @@
      "words": "You are away. wayPoint watches the flight and calls you.",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "filled",
-      "icon": "undo",
-      "label": "I'm back",
+    "note": {
+     "filled": {
       "press": "away.back",
+      "label": "I'm back",
+      "icon": "undo",
       "disabled": false
+     },
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    }
   ],
   "lead": {
@@ -4114,7 +4143,13 @@
      "second": "Nothing is being saved.",
      "work": true
     },
-    "presses": []
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
+     }
+    }
    },
    {
     "key": "call",
@@ -4126,14 +4161,19 @@
      "tag": "Your turn",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "link",
-      "label": "Clear",
-      "press": "atc.clear",
-      "disabled": false
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "atc.clear",
+        "label": "Clear",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    },
    {
     "key": "stage",
@@ -4144,14 +4184,19 @@
      "second": "wayPoint keeps looking.",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "link",
-      "label": "Carry on without it",
-      "press": "away.end",
-      "disabled": false
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "away.end",
+        "label": "Carry on without it",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    }
   ],
   "lead": {
@@ -5333,6 +5378,19 @@
    "second": "Nothing is being saved.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -5414,15 +5472,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -6566,6 +6616,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -6647,15 +6710,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",

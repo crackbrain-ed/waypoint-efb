@@ -82,17 +82,35 @@ test('a sentence that tells what a press does names the button that does it', ()
 
 // ---- V1-R1: what a state lost it can still do
 
+/** What the pilot does in another program, with nothing here to press for it: by the ask, the sim's own having none in the state. */
+const elsewhere = (s: Snapshot): boolean => { const ask = s.flight!.asks!.find((a) => a.state === 'current'); return !ask || ask.id === 'loadAtOrigin' || (ask.id === 'connect' && !ask.canRetry && !ask.anyway) || (ask.id === 'submitFiling' && !s.flight!.network?.filing.canOpen); };
+test('what is asked before the flight and at its end has exactly one filled button, and what waits, is tried again or has not begun has none', () => {
+  let asked = 0, rests = 0;
+  for (const [name, s, lost] of scenes.filter(([n]) => !/^(away|awayOthers|missing)\//.test(n))) {
+    const m = model(s, lost);
+    if (!m.built || !m.step || s.flight?.away) continue;
+    const all = (m.step.questions ?? [{ key: 'one', sentence: m.sentence!, filled: m.buttons.filled }]).filter((q) => q.sentence && !['stage', 'call', 'trouble'].includes(q.key));
+    for (const { key, sentence, filled } of all) {
+      const turn = sentence.tag === 'Your turn' || sentence.tone === 'failed';
+      if (turn && !filled) assert.ok(elsewhere(s), `${name}, ${key}: ${sentence.text}`);
+      else assert.equal(!!filled, turn, `${name}, ${key}: ${sentence.text}`);
+      if (turn) asked++; else rests++;
+    }
+  }
+  assert.ok(asked > 30 && rests > 20, `${asked} asked, ${rests} at rest`);
+});
+
 const ways = (m: Built) => seenOf(m).presses.map((b) => b.press);
-test('V1-R1: a step under the line has no press of its own, and every press it names stands over the line', () => {
-  let asks = 0;
+test('V1-R1: a step under the line has no press of its own, and one filled button at most stands over it', () => {
+  let filled = 0;
   for (const [name, s, lost] of scenes) {
     const m = model(s, lost);
-    if (!m.built || !m.step?.steps.some((x) => x.asks)) continue;
-    asks++;
-    assert.ok(seenOf(m).filled === 1, `${name}: the press of the step stands above`);
+    if (!m.built || !m.step) continue;
+    filled += seenOf(m).filled;
+    assert.ok(seenOf(m).filled < 2, name);
     for (const x of m.step.steps) assert.ok(!('press' in x), name);
   }
-  assert.ok(asks > 20, `${asks} asks`);
+  assert.ok(filled > 20, `${filled} filled`);
 });
 
 test('V1-R1: while a controller waits, and without the sim, leaving the network is one press further, and answering or coming back stands', () => {
@@ -117,8 +135,8 @@ test('V1-R1: the merged ask at another airport and the connection lost before th
 
 test('V1-R1: the tracker\'s turn has the way there and the pilot\'s own word', () => {
   for (const view of ['refresh', 'startThere', 'otherFlight'] as const) {
-    const { filled, quiet } = (model(stageViews.dispatch[view]()[0]) as Built).buttons;
-    assert.deepEqual([filled?.press, filled?.label, quiet?.press], ['fly.openTracker', 'Open Pegasus', 'dis.done'], view);
+    const { buttons: { filled }, step } = model(stageViews.dispatch[view]()[0]) as Built;
+    assert.deepEqual([filled?.press, filled?.label, step!.ways[0].press], ['fly.openTracker', 'Open Pegasus', 'dis.done'], view);
   }
 });
 

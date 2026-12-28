@@ -36,12 +36,16 @@ function stateOf(s: Snapshot, id: StopId, state: ReturnType<typeof stepsOf>[numb
   return ({ done: 'done', off: 'skipped', working: 'working', needs: 'turn', waiting: 'ahead' } as const)[state];
 }
 const apps = (n: number) => (n === 1 ? '1 app' : `${n} apps`);
+/** wayPoint saw its result and did not make it. Of the apps each has its own word. */
+const byHand = (s: Snapshot, id: StopId): boolean => id !== 'start' && !!live.steps(s)?.some((x) => x.step === id && x.state === 'doneByHand');
 /** Its last line: who does it, and what became of it where the name does not say. One with a state to tell has the word of the state. */
 function noteOf(s: Snapshot, id: StopId, state: LineNode['state'], step: StageStep | null): string | null {
   const mine = step?.stop === id ? step : null, run = live.starting(s), of = { book: 'airline', plan: 'planner', file: 'network', connect: 'client' } as const;
+  if (mine?.stand) return mine.stand;
   if (mine?.look === 'stopped') return 'stopped';
   if (pluginOff(s, id) && state !== 'done') return 'plugin off';
   if (state === 'turn' || state === 'failed' || state === 'skipped') return null;
+  if (state === 'done' && byHand(s, id)) return 'you did it';
   if (id === 'file' && state === 'done') return 'filed';
   if (id === 'start') return run && run.of > 0 ? (state === 'working' ? `${run.up} of ${run.of}` : apps(run.of)) : null;
   return nameFor(of[id]);
@@ -132,7 +136,7 @@ export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepO
   });
   const stops = Object.fromEntries(nodes.map((n): [string, StageList] => {
     const id = n.id as StopId, ends = [step, ...(step?.also ?? [])].find((x) => x?.stop === id && x.sentence?.ends)?.sentence?.second, stopped = step?.stop === id && step.look === 'stopped';
-    return [id, { title: n.label, rows: [row('dis.state', 'State', [stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...some('dis.state', ENDS, ends), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true, ...(ofpOf(s) && { ofp: ofpOf(s)! }) }) }];
+    return [id, { title: n.label, rows: [row('dis.state', 'State', [step?.stop === id && step.stand ? step.stand : stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...some('dis.state', ENDS, ends), ...over(s, id), ...factsOf(s, id, page.lost)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true, ...(ofpOf(s) && { ofp: ofpOf(s)! }) }) }];
   }));
   return { nodes, start: stopAt[first.stop] - AHEAD[first.stop], stops };
 }

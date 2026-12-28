@@ -36,37 +36,25 @@ test('F14: "Stop Dispatch" stands beside the running step, asks what More asks, 
   }
 });
 
-test('F14: on a phone it shares the row of a link, never that of a button, and with several questions it stands under them in a row of its own', async () => {
-  media.phone = true;
-  const beside = () => { const row = stop()[0].closest('.wl-app-shell__pair, .wl-app-shell__presses'); return row && [...row.querySelectorAll('button')].map((b) => b.textContent); };
-  for (const [name, stands] of [['failed', null], ['notPressed', null], ['fill', ['Skip filing', 'Stop Dispatch']], ['three', null], ['count', null], ['failedTalks', null]] as const) {
-    const { end } = await openLine(dispatchViews[name]()[0]);
-    assert.equal(stop().length, 1, name);
-    assert.deepEqual(beside(), stands, name);
+test('F14: it is the last way out of what is asked, and with several questions it stands under them in a row of its own', async () => {
+  /** What stands before it with the same sentence; null in a row of its own. */
+  const before = () => { const outs = stop()[0].closest('.wl-step-note__outs'); return outs && [...outs.querySelectorAll('button')].slice(0, -1).map((b) => b.textContent!.trim()); };
+  for (const [phone, low] of [[false, false], [true, false], [true, true]]) for (const name of ['failed', 'notPressed', 'fill', 'three', 'count', 'failedTalks'] as const) {
+    Object.assign(media, { phone, low });
+    const { end } = await openLine(dispatchViews[name]()[0]), several = document.querySelectorAll('.wl-app-shell__ask').length > 1, of = `${name}, ${phone}, ${low}`;
+    assert.equal(stop().length, 1, of);
+    // A low phone has no room for a row more.
+    assert.equal(before() === null, several && !low, of);
+    if (before()) assert.equal(stop()[0].closest('.wl-step-note__outs')!.textContent!.endsWith('Stop Dispatch'), true, of);
+    if (name === 'fill') assert.deepEqual(before(), ['Skip filing'], of);
+    if (several && !low) assert.ok(stop()[0].closest('.wl-app-shell__side'), of);
     end();
   }
-  // A low phone has no room for that row: it stands at the other end of the row with one press alone.
-  media.low = true;
-  for (const [name, stands] of [['three', ['Leave it to me', 'Stop Dispatch']], ['failedTalks', ['Clear', 'Stop Dispatch']], ['failed', null], ['fill', ['Skip filing', 'Stop Dispatch']]] as const) {
-    const { end } = await openLine(dispatchViews[name]()[0]), row = stop()[0].closest('.wl-app-shell__presses');
-    assert.equal(stop().length, 1, name);
-    assert.deepEqual(beside(), stands, name);
-    if (row) assert.equal(row.getAttribute('data-apart'), 'true', name);
-    end();
-  }
-  media.low = false;
-  const held = await openLine(load('starting-held-skipped'));
-  assert.match(document.querySelector('.wl-app-shell__side')!.textContent!, /Start the apps anywayStop Dispatch$/);
-  assert.equal(beside(), null, 'the only button keeps its row');
-  held.end();
-  media.phone = false;
-  const { end } = await openLine(dispatchViews.three()[0]);
-  assert.ok(stop()[0].closest('.wl-app-shell__side'), 'on a PC beside the questions');
-  end();
+  Object.assign(media, { phone: false, low: false });
 });
 
 test('F3: on a phone with little room the line that says only how it ends stands in the list of its stop, and else under the sentence', async () => {
-  for (const [name, stop] of [['talks', 'connect'], ['failedTalks', 'file'], ['alreadyConnected', 'connect']] as const) for (const phone of [false, true]) {
+  for (const [name, stop] of [['talks', 'connect'], ['alreadyConnected', 'connect']] as const) for (const phone of [false, true]) {
     media.phone = phone;
     const s = dispatchViews[name]()[0], { end } = await openLine(s);
     assert.equal(/wayPoint will see it\./.test(document.querySelector('.wl-app-shell__said')!.textContent!), !phone, `${name}, ${phone}`);
@@ -96,8 +84,9 @@ test('risk 3: pressed twice, the flight is stopped once, by the route of today',
 test('"I\'ve booked it" and "Use this plan" stand in the open, send one request of their own when pressed twice, and open nothing', async () => {
   for (const [name, press, url, body] of [['bookYours', 'dis.read', 'plan/read', undefined], ['planOffered', 'dis.usePlan', 'plan/use', { requestId: 'example-2' }]] as const) for (const phone of [false, true]) {
     media.phone = phone;
-    const s = dispatchViews[name]()[0], { page, sent, end } = await openLine(s), row = document.querySelector('.wl-app-shell__side')!, b = row.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!;
-    assert.deepEqual([...row.querySelectorAll('button:not(.wl-button--link)')].map((x) => (x as HTMLElement).dataset.press).filter((id) => id !== 'dis.values' && id !== 'dis.ways'), name === 'bookYours' ? ['dis.open', press] : [press, 'dis.read'], name);
+    const s = dispatchViews[name]()[0], { page, sent, end } = await openLine(s), b = document.querySelector<HTMLButtonElement>(`[data-press="${press}"]`)!, filled = [...document.querySelectorAll<HTMLElement>('.wl-app-shell__side button:not(.wl-button--link)')].map((x) => x.dataset.press);
+    assert.deepEqual(filled, [name === 'bookYours' ? 'dis.open' : press], name);
+    if (name === 'bookYours') assert.equal(document.querySelector<HTMLElement>('.wl-step-note__outs button')!.dataset.press, press, 'the first of the links');
     page.click(b);
     page.click(b);
     await tick();

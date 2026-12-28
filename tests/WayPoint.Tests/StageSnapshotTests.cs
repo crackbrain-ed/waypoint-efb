@@ -955,7 +955,7 @@ public sealed class StageSnapshotTests
             $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
     }
 
-    private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
+    internal static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
 
     /// <summary>The repository, found from the test's own folder: a Release build writes no real path into the program.</summary>
     internal static string Root()
