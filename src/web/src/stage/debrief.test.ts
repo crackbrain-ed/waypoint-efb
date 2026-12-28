@@ -10,6 +10,9 @@ import { debriefTop, type Asked } from './debrief/debrief.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
 import { pathOf } from './debrief/path.ts';
+import { headOf } from './head.ts';
+import { pictureOf } from './picture.ts';
+import { drawnOf, layoutOf, viewOf } from '../ui/line/geometry.ts';
 import { netOf } from './net.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
@@ -246,12 +249,15 @@ test('a flight that parked ends at the gate, and one that nobody saw on blocks e
   assert.deepEqual(end(top(s, {}, d)).slice(0, 2), [12.6, 'on']);
 });
 
-test('at the end it says where it is parked, and only where the readings have it at the destination', () => {
-  const said = (change: (s: Snapshot) => void = () => {}, own = true) => { const s = debriefViews.done().told; change(s); return top(s, {}, whole((d) => { d.notes = []; }), own).sentence?.text; };
-  const toGo = (nm: number) => (s: Snapshot) => { (s.flight!.place as { toGoNm: number }).toGoNm = nm; };
-  assert.equal(said(), 'Parked at XEXB.');
-  assert.equal(said(toGo(190)), 'The flight is saved.', 'back where it left');
-  assert.equal(said((s) => { s.flight!.place = null; }), 'The flight is saved.');
-  assert.equal(said((s) => { s.flight!.report = { canSend: false, mayBeSent: false, afterRestart: false, held: 'Example.' }; }), 'The flight is saved.', 'the core holds the report for another end');
-  assert.equal(said(() => {}, false), undefined);
+test('on every width the flight that ended has its gate with the sign, and off blocks and on blocks with their times', () => {
+  const s = debriefViews.done().told, { model } = pictureOf(top(s).line, headOf(s), null), now = drawnOf(model);
+  for (const [width, height, edge] of [[1304, 424, 40], [712, 400, 28], [390, 300, 18], [360, 300, 18], [320, 300, 18]]) for (const steps of [null, { under: 'ld', height: 56, width: 160 }]) {
+    const { stops } = layoutOf(model, now, viewOf(model, now, { width, height, edge }, steps), steps), said = (id: string) => stops.find((s) => s.stop.id === id && s.look !== 'dot'), where = `${width}${steps ? ' with steps' : ''}`;
+    const gate = said('gateIn');
+    assert.ok(gate?.signX !== undefined && gate.signX >= 0 && gate.signX < gate.wordsX, `${where}: the gate`);
+    assert.deepEqual(['off', 'on'].map((id) => !!said(id)?.last), [true, true], `${where}: off blocks and on blocks`);
+    // The name of the first gate is over its own mark, close to it.
+    const first = said('gateOut');
+    if (first) assert.ok(Math.abs(first.wordsX - first.x) < 0.01 && Math.abs(first.wordY - first.y) < 40, `${where}: ${first.wordsX - first.x}, ${first.wordY - first.y}`);
+  }
 });

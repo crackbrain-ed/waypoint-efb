@@ -7,6 +7,7 @@ import { wholeCatalogue } from '../testing/plugins.ts';
 import { around, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
 import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
+import { interruptedOf } from './interrupted.ts';
 import { gateAt } from './linePlace.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { pictureOf } from './picture.ts';
@@ -202,6 +203,9 @@ test('the aircraft at the stand is at the gate, and one that is only held there 
   assert.ok(at('taxiOut').line.nodes.find((n) => n.id === 'gateOut')!.state === 'done');
   const held = at('stand', (s) => { s.flight!.active = true; s.stage = { ...s.stage, id: null }; });
   assert.ok(!held.line.aircraft.placed && held.line.nodes.every((n) => n.state !== 'at'));
+  const empty = at('stand', (s) => { s.sim.flightLoaded = false; });
+  assert.ok(empty.line.aircraft.placed && empty.line.nodes.every((n) => n.state !== 'at') && !empty.picture.list.some((x) => x.startsWith('The aircraft is')), 'no aircraft in the sim');
+  assert.equal(at('stand', noPlan).line.nodes.find((n) => n.id === 'gateOut')?.state, 'at', 'without a plan');
 });
 
 test('on the narrowest phone the gate has its words and its sign, and stops too close for a finger open as one', () => {
@@ -223,4 +227,16 @@ test('at the gate the next sector is in the picture with its frequency on every 
     assert.deepEqual(sectors.map((s) => s.frequency), ['126.700'], `${width}`);
     assert.equal(stops.find((s) => s.stop.id === 'gateOut')?.look, 'words', `${width}`);
   }
+});
+
+test('the gate is behind the aircraft only where it was seen to leave it', () => {
+  const gate = (d: StageDrawing) => d.line.nodes.find((n) => n.id === 'gateOut')?.state;
+  const unseen = (s: Snapshot) => { s.flight!.figures.offBlocksAt = null; };
+  assert.equal(gate(at('climb')), 'done');
+  assert.equal(gate(at('climb', unseen)), undefined, 'joined in the air');
+  assert.equal(gate(at('stand', (s) => { unseen(s); s.flight!.active = true; s.stage = { ...s.stage, id: null }; })), 'ahead', 'held at the stand');
+  const s = stageViews.stages.stand()[0];
+  unseen(s);
+  Object.assign(s.flight!, { status: 'interrupted', interruption: { at: s.now, cause: 'coreRestart', stageBefore: null, offBlocksAt: null, landedAt: null, recordingSince: null, lastSeen: null, resumeWaiting: false } });
+  assert.equal(interruptedOf(s, { lost: false })!.picture.model.nodes.find((n) => n.id === 'gateOut')?.state, 'ahead', 'interrupted before off blocks');
 });

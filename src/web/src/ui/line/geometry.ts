@@ -163,6 +163,8 @@ const FADE = 64, FADE_SMALL = 32;
 export const EDGE = 6;
 /** From a stop's name to the far side of its sign, which stands beside it where the aircraft covers the mark. */
 const BESIDE = 21;
+/** The two ends of the flight. They have a name and no time. */
+const GATES = ['gateOut', 'gateIn'], isGate = (n: LineStop) => GATES.includes(n.id);
 /** How far a stop's words reach to each side. */
 const half = (n: LineStop, words: LineWords) => Math.max(MARK, Math.max(wide(n.label), wide(lastLine(n, words))) / 2);
 export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : n.time ?? n.note ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));
@@ -204,7 +206,7 @@ function endsOf(p: LinePicture, { free, ...room }: Size): Ends | null {
   const ends = WAYS.find((way) => {
     if ((way.left && far.left) || (way.right && far.right)) return false;
     return places.every(({ hanging, was }) => {
-      const all = layoutOf(p, now, placed(p, now, size, hanging, way), hanging), at = (place: number, as: Ends['left']) => { const stop = all.stops.find((s) => s.stop.at === place); return !as || (!!stop && stop.look !== 'dot') === (as === 'words'); };
+      const all = layoutOf(p, now, placed(p, now, size, hanging, way), hanging), at = (place: number, as: Ends['left']) => { const stop = all.stops.find((s) => s.stop.at === place); return !as || stop?.look === 'words' || (stop?.look === 'full') === (as === 'words'); };
       return (!!hanging || (at(p.start, way.left) && at(end, way.right))) && keeps(was, all, hanging?.width ?? 0);
     });
   }) ?? null;
@@ -249,7 +251,7 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
     // So many places fit, where its words stand clear of those of both neighbours. One that stands alone is in nobody's way.
     const most = !beside.length ? Infinity : width / Math.max(...beside.map((n) => (half(own, p.words) + half(n, p.words) + 6) / Math.abs(n.at - own.at)));
     // At the gate the next frequency is one to set: the stop then goes to the side, as far as the sector needs to be in the picture.
-    const sector = own.state === 'at' ? p.marks.filter((m) => m.kind === 'sector' && m.at > own.at && m.at <= to).sort((a, b) => a.at - b.at)[0] : undefined, end = sector && own.at + (sector.at - own.at) * (1 + (fade + EDGE * 3) / (width - fade * 2 - half(own, p.words) - BESIDE - EDGE * 5));
+    const sector = isGate(own) ? p.marks.filter((m) => m.kind === 'sector' && m.at > own.at && m.at <= to).sort((a, b) => a.at - b.at)[0] : undefined, end = sector && own.at + (sector.at - own.at) * (1 + (fade + EDGE * 3) / (width - fade * 2 - half(own, p.words) - BESIDE - EDGE * 5));
     if (most < to - from) [from, to] = end && end > own.at + most / 2 ? [Math.max(from, end - Math.max(most, end - own.at)), end] : [own.at - most / 2, own.at + most / 2];
   }
   const flying = share(-1.9, -0.7, now.at), plane = share(-1.4, -0.2, now.at);
@@ -280,7 +282,7 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
   }
   const fadesIn = first < from, fadesOut = last > to;
   return {
-    width, height, small, ground, plane, fadesIn, fadesOut, ends,
+    width, height, edge, small, ground, plane, fadesIn, fadesOut, ends,
     x: (at) => (at - from) * px, y: (at) => ground - height01(at) * tall,
     inn: (fadesIn ? fade : 0) + EDGE, end: width - (fadesOut ? fade : 0) - EDGE,
   };
@@ -320,7 +322,7 @@ export function besideAircraft(s: LineStretch, at: number, v: View, aircraft: Bo
   if (from > aircraft.right || (!warning && (ahead + behind >= SEEN || to < aircraft.left))) return s;
   const place = (x: number) => (x - v.x(0)) / (v.x(1) - v.x(0)), reach = (n: PlacedStop) => (n.look === 'dot' ? DOT : MARK);
   if (warning && ahead >= SEEN) return { ...s, from: place(aircraft.right) };
-  if (warning) return { ...s, from: place(aircraft.right), to: place(Math.max(to, aircraft.right + 7, Math.min(aircraft.right + SEEN, ...stops.filter((n) => n.look !== 'words' && n.x > aircraft.right).map((n) => n.x - reach(n) - 3)))) };
+  if (warning) return { ...s, from: place(aircraft.right), to: Math.max(s.to, place(Math.max(aircraft.right + 7, Math.min(aircraft.right + SEEN, ...stops.filter((n) => n.look !== 'words' && n.x > aircraft.right).map((n) => n.x - reach(n) - 3))))) };
   return { ...s, from: place(Math.min(from, Math.max(aircraft.left - SEEN, ...stops.filter((n) => n.look !== 'words' && n.x < aircraft.left).map((n) => n.x + reach(n))))) };
 }
 
@@ -346,7 +348,7 @@ export interface Layout {
 
 /** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, before the flight Connect, and the taxis last. The gates have no time to tell, so they give way also with the aircraft at them. */
 const RANK: Record<string, number> = { ld: 7, connect: 6.5, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1, gateOut: 4, gateIn: 4 };
-const rank = (n: LineStop) => (n.state === 'failed' || n.state === 'turn' ? 11 : n.state === 'working' ? 10 : n.state === 'at' && n.id !== 'gateOut' && n.id !== 'gateIn' ? 9 : (RANK[n.id] ?? 3) + (n.press ? 0.5 : 0));
+const rank = (n: LineStop) => (n.state === 'failed' || n.state === 'turn' ? 11 : n.state === 'working' ? 10 : n.state === 'at' && !isGate(n) ? 9 : (RANK[n.id] ?? 3) + (n.press ? 0.5 : 0));
 
 const boxOf = ({ x, y, text, anchor }: Words, more = 0): Box => {
   const w = wide(text) + more, left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
@@ -399,18 +401,26 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const x = v.x(n.at), y = v.y(n.at);
     if (x < v.inn + DOT || x > v.end - DOT) return;
     const under = aircraft && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
-    const k = half(n, p.words), last = lastLine(n, p.words), sign = under && n.state === 'at' ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign), wordsX = clamp(x, Math.min(x, v.inn + before), Math.max(x, v.end - k)), dot = { stop: n, last, x, y, look: 'dot' as const, wordsX, wordY: 0, timeY: 0 };
+    const k = half(n, p.words), last = lastLine(n, p.words), sign = under && isGate(n) ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign);
+    // Beside an end of the line the words move in from the page's edge: over their mark, or as far as they need where the aircraft stands on it.
+    const side = Math.max(v.edge ?? 0, EDGE), reach = sign ? Infinity : MARK, real = Math.max(widthOf(n.label, 13), widthOf(last, 13)) / 2;
+    const low = v.fadesIn ? x : Math.min(x + reach, side + Math.max(real, sign)), high = v.fadesOut ? x : Math.max(x - reach, v.width - side - real);
+    const inside = x < low ? low : x > high ? high : x, dot = { stop: n, last, x, y, look: 'dot' as const, wordsX: inside, wordY: 0, timeY: 0 };
     // On a phone the neighbours of the stop at work give way.
     const gives = v.small && !!busy && busy !== n && now.at < -0.7 && Math.abs(x - v.x(busy.at)) < 96
       // While a stop is at work Connect is the one named after File: Start, right before it, is a point there.
       || (v.small && !!busy && r < 9 && n.id === 'start' && stops.some((s) => s.stop.id === 'connect' && s.look === 'full'));
     const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
-    for (const above of gives ? [] : r < 4 ? [!!n.above] : [!!n.above, !n.above]) {
-      const wordY = y + (above ? -40 : 38), timeY = y + (above ? -23 : 56), words: Box = { left: wordsX - before - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
-      if (r < 9 && (!free(words) || (!under && !free(mark)))) continue;
+    // Beside a gate the last stop has its name and time on one side and the landing on the other: the gate's name then stands further out.
+    const rows = isGate(n) ? [[38, 38], [-23, -23], ...(sign ? [[-58, -58], [-92, -92], [74, 74]] : [])] : [[38, 56], [-40, -23]], sides = n.above ? [rows[1], rows[0]] : rows;
+    // The tail of the aircraft at the gate reaches over the words of On blocks: they make way for it.
+    const moved = n.id === 'on' && now.at > n.at ? [inside, inside - MARK] : [inside];
+    for (const [name, time, wordsX] of (gives ? [] : r < 4 ? sides.slice(0, 1) : sides).flatMap(([a, b]) => moved.map((m) => [a, b, m]))) {
+      const wordY = y + name, timeY = y + time, words: Box = { left: wordsX - before - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
+      if (r < 9 && (!free(words) || (Math.abs(name) > 56 && crossed(words)) || (!under && !free(mark)))) continue;
       taken.push(words);
       if (!under) taken.push(mark);
-      stops.push({ ...dot, look: under ? 'words' : 'full', wordY, timeY, ...(sign > 0 && { signX: wordsX - sign }) });
+      stops.push({ ...dot, wordsX, look: under ? 'words' : 'full', wordY, timeY, ...(sign > 0 && { signX: wordsX - sign }) });
       return;
     }
     if (!under && !taken.some((t) => meet(t, { left: x - DOT, right: x + DOT, top: y - DOT, bottom: y + DOT }))) stops.push(dot);

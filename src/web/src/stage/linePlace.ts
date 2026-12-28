@@ -91,8 +91,8 @@ export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
   });
 }
 
-/** The two ends, the gates and the two taxis; a taxi is done where the aircraft is past it. `placed`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */
-export function nodesOf(s: Snapshot, lost: boolean, here: number, placed = true): LineNode[] {
+/** The two ends, the gates and the two taxis; a taxi is done where the aircraft is past it. `stands`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */
+export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true): LineNode[] {
   const gates = gatesOf(s, lost, here), planned = !!live.plan(s);
   const nodes = gates.map((g): LineNode => {
     // Past the top of descent in cruise the gate is still the next one of the band, and behind the aircraft.
@@ -103,16 +103,19 @@ export function nodesOf(s: Snapshot, lost: boolean, here: number, placed = true)
     };
   });
   const taxi = (at: number, until: GateId): LineNode['state'] => (here >= at ? 'done' : nodes.find((n) => n.id === until)!.state), { runway } = inUse(s, 'from');
-  const end = (at: number): LineNode['state'] => (here === at && placed ? 'at' : here >= at ? 'done' : 'ahead'), stand = { icon: 'stand', label: 'At the gate', above: false, note: null, time: null };
+  const left = !!live.figures(s)?.offBlocksAt, stand = { icon: 'stand', label: 'At the gate', above: false, note: null, time: null };
   nodes.push(
-    { id: 'gateOut', at: AT_STAND, ...stand, state: end(AT_STAND) }, { id: 'gateIn', at: PARKED, ...stand, state: end(PARKED) },
+    // Behind the aircraft only where it was seen to leave it: a flight joined in the air has none.
+    ...(left || here <= AT_STAND ? [{ id: 'gateOut' as const, at: AT_STAND, ...stand, state: here > AT_STAND ? 'done' as const : here === AT_STAND && stands ? 'at' as const : 'ahead' as const }] : []),
+    { id: 'gateIn', at: PARKED, ...stand, state: here === PARKED && stands ? 'at' : 'ahead' },
     { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: runway ? `to runway ${runway}` : null, time: null, state: taxi(TAXI_OUT, 'to') },
     { id: 'taxiIn', at: TAXI_IN, icon: 'stage-taxi-in', label: 'Taxi in', above: false, note: 'to the stand', time: null, state: taxi(TAXI_IN, 'on') },
   );
   return nodes.filter((n) => planned || n.state === 'done' || n.state === 'at').sort((a, b) => a.at - b.at);
 }
 
-export interface Place { at: number; placed: boolean }
+/** `stands` false: the aircraft is drawn there, and there is none in the sim. */
+export interface Place { at: number; placed: boolean; stands?: boolean }
 /** The legs in the air: from where to where, whether the gate at the end is behind already, and the time to it from where the aircraft is. */
 const legs = {
   climb: { from: 'to', to: 'toc', past: (s: Snapshot) => live.toTopOfClimb(s) == null && !!live.plan(s)?.times.topOfClimb, minutes: live.topOfClimbMinutes },

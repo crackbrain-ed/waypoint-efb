@@ -74,6 +74,6 @@ export function prepare(s: Snapshot, page: Page): StageDrawing {
   return drawingOf(s, page, {
     says: [atWork(all) ?? (loaded ? next(s, all) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
     values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [measured(COUNTDOWN)])] }), of('boarding'), of('fuel'), of('cargo'), use],
-    place: { at: AT_STAND, placed: true }, shape: { before: beforeOf(s, page), camera: [-1.6, 5.4], own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
+    place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), camera: [-1.6, 5.4], own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
 }

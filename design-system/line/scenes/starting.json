@@ -13991,7 +13991,7 @@
      {
       "wire": "line.stop.more",
       "label": "Now",
-      "text": "here"
+      "text": "to come"
      },
      {
       "wire": "line.stop.more",
@@ -14401,7 +14401,7 @@
      "above": false,
      "note": null,
      "time": null,
-     "state": "at"
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -14592,9 +14592,7 @@
    }
   },
   "label": "The flight from XEXA to XEXB as one line",
-  "list": [
-   "The aircraft is here: At the gate"
-  ],
+  "list": [],
   "around": {
    "time": "35 min",
    "sky": {

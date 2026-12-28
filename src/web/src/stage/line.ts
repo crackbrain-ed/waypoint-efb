@@ -28,8 +28,8 @@ export interface Shape {
 
 const gates = { topOfClimb: 'toc', topOfDescent: 'tod', landing: 'ld' } as const;
 
-export function lineOf(s: Snapshot, page: Page, { at, placed }: Place, { camera: [from, to], own = null, ground, points, along, before }: Shape): LineModel {
-  const nodes = [...(before?.nodes ?? []), ...nodesOf(s, page.lost, at, placed)], start = before?.start ?? (at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off);
+export function lineOf(s: Snapshot, page: Page, { at, placed, stands = placed }: Place, { camera: [from, to], own = null, ground, points, along, before }: Shape): LineModel {
+  const nodes = [...(before?.nodes ?? []), ...nodesOf(s, page.lost, at, stands)], start = before?.start ?? (at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off);
   // Without a plan nothing is ahead but the stops before the flight.
   const atc = live.plan(s) && placed && !unheard(s) ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: PARKED, kind: 'aheadUnknown', label: null }] : before && at < gateAt.off ? [{ from: at, to: gateAt.off, kind: 'aheadUnknown', label: null }] : []);
   return {

@@ -149,7 +149,7 @@ test('a warning ahead and a part flown offline are seen beside the aircraft, at 
       const drawn = besideAircraft(stretchNow(s, p.aircraft.at, now.at), now.at, v, all.aircraft, all.stops), from = v.x(drawn.from), to = v.x(drawn.to), plane = all.aircraft!;
       // Time offline only ever reaches away from the aircraft. A warning never lies over it, and begins at the nose where it was reached.
       if (s.kind === 'flownOffline') assert.ok(drawn.to === s.to && drawn.from <= s.from);
-      else if (s.to > now.at) { assert.ok(from >= plane.right - 0.01 && drawn.to >= s.to - 1e-9, `${s.kind} lies over the aircraft`); assert.ok(v.x(s.from) < plane.right || drawn.from === s.from); }
+      else if (s.to > now.at) { assert.ok(from >= plane.right - 0.01 && drawn.to >= s.to, `${s.kind} lies over the aircraft`); assert.ok(v.x(s.from) < plane.right || drawn.from === s.from); }
       for (const n of all.stops) if (n.look !== 'words' && drawn.to > s.to && n.x > plane.right) assert.ok(to < n.x - 4, `${s.kind} runs over ${n.stop.id}`);
       return { kind: s.kind, px: Math.max(0, plane.left - from) + Math.max(0, to - plane.right), reached: drawn.from !== s.from || drawn.to !== s.to };
     });
@@ -241,6 +241,12 @@ test('two stops closer than a finger is wide have their buttons one above the ot
   }
 });
 
+test('a stop makes room for a neighbour only where that one stays on the line', () => {
+  const stop = (id: string, x: number): PlacedStop => ({ stop: { id, at: x, icon: 'stand', label: id, note: null, state: 'done' }, last: '', x, y: 0, look: 'full', wordsX: x, wordY: 0, timeY: 0 });
+  assert.deepEqual(lifted([stop('ld', 0), stop('on', 30), stop('gateIn', 60)]), [false, true, false]);
+  assert.deepEqual(lifted([stop('on', 0), stop('gateIn', 30)]), [false, true]);
+});
+
 test('buttons that lie over each other are one crowd, also through one between them, and one alone is none', () => {
   const at = (...all: [number, number][]) => crowds(all.map(([x, y]) => ({ x, y })));
   assert.deepEqual(at([10, 50], [40, 28], [70, 50], [200, 50]), [[0, 1, 2], [0, 1, 2], [0, 1, 2], []]);
@@ -275,10 +281,8 @@ test('on a phone the stops of a flight that has not begun have their names where
 test('the ends of the line stand on the edges of the page, with the aircraft whole, and nothing that is read goes away for it', () => {
   const edges = [40, 28, 40, 28, 18, 18], seen: Record<string, string[]> = { left: [], words: [], ring: [], none: [] };
   for (const [name, { model, steps }] of Object.entries(STAGES)) for (const [i, room] of ROOMS.entries()) {
-    const edge = edges[i], { v, all } = laid(model, { ...room, edge }, hanging(steps)), was = laid(model, room, hanging(steps)).all, alone = laid(model, { ...room, edge }).all, where = `${name}, ${room.width}`, end = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at));
-    const plane = all.aircraft, half = ({ stop, last }: PlacedStop) => Math.max(32, widthOf(stop.label, 13), widthOf(last, 13)) / 2, last = all.stops.find((s) => s.stop.at === end);
-    // The ends stand still when the small steps come: they are those of the line without them.
-    const first = alone.stops.find((s) => s.stop.at === model.start);
+    const edge = edges[i], { v, all } = laid(model, { ...room, edge }, hanging(steps)), was = laid(model, room, hanging(steps)).all, where = `${name}, ${room.width}`, end = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at));
+    const plane = all.aircraft, half = ({ stop, last }: PlacedStop) => Math.max(32, widthOf(stop.label, 13), widthOf(last, 13)) / 2, [first, last] = [model.start, end].map((at) => all.stops.find((s) => s.stop.at === at));
     if (plane && was.aircraft!.left >= 0 && was.aircraft!.right <= room.width) assert.ok(plane.left >= -0.5 && plane.right <= room.width + 0.5, `${where}: the aircraft from ${plane.left} to ${plane.right}`);
     // Every stop ahead, every sector and every warning is said as it was without the edges.
     const said = (l: typeof all) => [...l.stops.filter((s) => s.look !== 'dot' && s.stop.state !== 'done').map((s) => s.stop.id), ...l.sectors.map((s) => `${s.mark.label} ${s.frequency}`), ...l.stretches.keys()];
