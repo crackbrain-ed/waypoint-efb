@@ -13,5 +13,5 @@ const SAID: Partial<Record<MeasureId, [what: string, over: string, under: string
 /** A sentence for each measure of the question that changed. */
 export const changedOf = (view: Insights, id: Question): string[] => (answerIn(view, id)?.changes ?? []).flatMap(({ measure, over, count, gaps, sinceOn }) => {
   const said = SAID[measure as MeasureId];
-  return said ? [`${count} of your last 20 ${said[0]}${gaps ? ' that can be told' : ''} were ${said[over ? 1 : 2]} 30 of the 40 before them, since ${dayText(sinceOn, view.today)}.`] : [];
+  return said ? [`${count} of your last 20 ${said[0]}${gaps ? ' wayPoint knows enough about' : ''} were ${said[over ? 1 : 2]} 30 of the 40 before them, since ${dayText(sinceOn, view.today)}.`] : [];
 });

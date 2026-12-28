@@ -631,7 +631,7 @@
    },
    "plan": {
     "title": "Against the plan, last 20 flights with this type",
-    "note": "Flights that can be told: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.",
+    "note": "Flights wayPoint knows enough about: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.",
     "says": [
      "9 of 19 flights were at most 2 min from the planned air time.",
      "With the wind taken out it is 12 of the 16 whose wind can be compared."

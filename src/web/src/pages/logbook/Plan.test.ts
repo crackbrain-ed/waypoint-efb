@@ -45,7 +45,7 @@ test('E7.1: the air time is counted within 2 min with the wind and without it, a
 
 test('E7.1: beside the drawing, which is not picked from, stands the way to the last flight, and what can not be told is counted', async () => {
   const page = await open(planCases['plan gaps']());
-  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights that can be told: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.');
+  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights wayPoint knows enough about: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.');
   assert.equal(page.all('[data-v="ins.plan.tens"]').length, 0);
   assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   assert.equal(page.text('#plan'), 'Against the plan, last 20 flights with this type');

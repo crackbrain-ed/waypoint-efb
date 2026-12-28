@@ -37,7 +37,7 @@ function airSays(flights: readonly PlanOn[], toGo: number): string[] {
 function leftOut(page: PlanPage, { logbook }: Insights): string | null {
   const short = ROWS.flatMap(([id, name]) => { const { count, of, toGo } = page[id]; return count < of ? [`${name} ${count} of ${of}${toGo ? `, ${toGo} still being worked out` : ''}`] : []; });
   const ids = new Set(page.flights.map((f) => f.id)), away = logbook.filter((r) => ids.has(r.id) && r.toReason === 'endedElsewhere').length;
-  return short.length ? `Flights that can be told: ${short.join('; ')}.${away ? ` ${plural(away, 'flight')} ended at another airport than planned.` : ''}` : null;
+  return short.length ? `Flights wayPoint knows enough about: ${short.join('; ')}.${away ? ` ${plural(away, 'flight')} ended at another airport than planned.` : ''}` : null;
 }
 
 interface Minutes { at: number; text: string }

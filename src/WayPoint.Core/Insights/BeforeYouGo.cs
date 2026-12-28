@@ -142,9 +142,13 @@ public static class BeforeYouGo
                 _ => $"{Unknown}{what}",
             };
 
-    /// <summary>"wayPoint doesn't know the runway, nor the G": who doesn't know is said once.</summary>
-    private static string InARow(params string[] parts) => string.Join(", ", parts.Select((part, i) =>
-        i > 0 && new[] { part, parts[i - 1] }.All(p => p.StartsWith(Unknown, StringComparison.Ordinal)) ? $"nor {part[Unknown.Length..]}" : part));
+    /// <summary>"1.42 G. wayPoint doesn't know the runway, nor the wind across.": what is known stands first, and who doesn't know is said once.</summary>
+    private static string KnownFirst(params string?[] parts)
+    {
+        var said = parts.OfType<string>().ToLookup(p => p.StartsWith(Unknown, StringComparison.Ordinal));
+        string known = string.Join(", ", said[false]), missing = string.Join(", nor ", said[true].Select(p => p[Unknown.Length..]));
+        return string.Join(" ", new[] { known, missing.Length > 0 ? Unknown + missing : "" }.Where(s => s.Length > 0).Select(s => s + "."));
+    }
 
     /// <summary>The name of the runway end a landing was on: 241 is "24L". Null: can't tell.</summary>
     public static string? RunwayOf(BookRow row) =>
@@ -178,11 +182,11 @@ public static class BeforeYouGo
     {
         List<GoLine> lines = [new("been", null, Say(view.Been))];
         if (view.Last is { } last)
-            lines.Add(new("last", last.Date, (last.Sure ? "" : "The last landing that can be told: ")
-                + InARow(last.Runway is { } runway ? $"runway {runway}" : last.Missing.Runway,
+            lines.Add(new("last", last.Date, (last.Sure ? "" : "The last landing wayPoint knows enough about: ")
+                + KnownFirst(last.Runway is { } runway ? $"runway {runway}" : last.Missing.Runway,
                     last.Across is { } across ? Text($"{across} kt across") : last.Missing.Across,
-                    last.G is { } g ? Text($"{g:0.00} G") : last.Missing.G)
-                + (last.Type is { } flown && !string.Equals(flown, view.Type, StringComparison.OrdinalIgnoreCase) ? $", on the {flown}" : "") + "."));
+                    last.G is { } g ? Text($"{g:0.00} G") : last.Missing.G,
+                    last.Type is { } flown && !string.Equals(flown, view.Type, StringComparison.OrdinalIgnoreCase) ? $"on the {flown}" : null)));
         if (view.Runways is { } runways)
             lines.Add(new("runways", null, string.Join(", ", runways.Runways.Select((r, i) =>
                 Text($"{r.Runway} on {r.Landings}") + (i == 0 ? Text($" of {Of(runways.Of, "landing")}") : ""))) + "." + CantTell(runways.Of - runways.Counted)));

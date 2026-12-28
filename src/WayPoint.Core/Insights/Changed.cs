@@ -60,7 +60,7 @@ public static class Changed
             Usual.Pushback => ("times from Dispatch to off blocks", "longer than", "shorter than"),
             _ => throw new ArgumentOutOfRangeException(nameof(changed), changed.Measure, null),
         };
-        return $"{changed.Count} of your last {InsightsRules.ChangedLast} {what}{(changed.Gaps ? " that can be told" : "")} were "
+        return $"{changed.Count} of your last {InsightsRules.ChangedLast} {what}{(changed.Gaps ? " wayPoint knows enough about" : "")} were "
             + $"{(changed.Over ? over : under)} {InsightsRules.ChangedBeyond} of the {InsightsRules.ChangedBefore} before them.";
     }
 }

@@ -49,8 +49,8 @@ const EMPTY = /^(hello|processing|working on it|something went wrong|an error oc
 /** The only greeting there is, with a name and without. */
 const GREETING = /^Hi( ?\{\w*\})?, where do you want to go today\?$/;
 
-/** Who doesn't know is said: "wayPoint doesn't know the top of climb." */
-export const UNTOLD = "can't be told";
+/** Who knows is said: "wayPoint doesn't know the top of climb.", "two landings wayPoint knows enough about". */
+export const UNTOLD = "can or can't be told";
 
 /** What is wrong with a text by its words alone. `names`: what this one sentence may write in capitals. */
 export function wordFaults(text: string, names: readonly string[] = []): string[] {
@@ -70,6 +70,6 @@ export function wordFaults(text: string, names: readonly string[] = []): string[
   check(!GREETING.test(text) && (FILLER.test(words) || EMPTY.test(words)), 'filler');
   // At the end nothing says why.
   check(/\b(can['’]?t|can ?not) tell[.…]*$/i.test(words.trim()), "a bare can't tell");
-  check(/\b((can|could)( ?not|n?['’]?t)|(none|nothing|no|too few|neither)\b[^.:;?!]*? can) be told\b/i.test(words), UNTOLD);
+  check(/\b(can|could)( ?not|n?['’]?t)? be told\b/i.test(words), UNTOLD);
   return out;
 }

@@ -119,7 +119,7 @@ export function habitOf(view: Insights): { figures: EveningFigure[]; changed: st
 
 function barsOf(view: Insights) {
   const { evenings: { bars, median }, today, logbook } = view, left = median.of - median.counted, { told, first10 } = view.home.form.pushback, first = told >= CHANGED_FROM ? first10 : null;
-  if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`A trend starts with your fifth flight and two evenings that can be told.${missing && ` ${missing}.`}`, words.fact] }; }
+  if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`A trend starts with your fifth flight and two evenings wayPoint knows enough about.${missing && ` ${missing}.`}`, words.fact] }; }
   const { title, ...chart } = dotsOf(bars.map(({ id, date, minutes, median: middle }) => { const row = logbook.find((r) => r.id === id); return { id, date, from: row?.from ?? null, to: row?.to ?? row?.landedAt ?? null, minutes, middle }; }), today);
   return {
     title, chart, says: [

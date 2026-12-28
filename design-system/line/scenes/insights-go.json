@@ -115,7 +115,7 @@
    {
     "id": "last",
     "name": "Last time",
-    "says": "27 Dec 2025. The last landing that can be told: wayPoint doesn't know the runway (it has no runway data there), nor the wind across without the runway, 1.42 G, on the XPRP."
+    "says": "27 Dec 2025. The last landing wayPoint knows enough about: 1.42 G, on the XPRP. wayPoint doesn't know the runway (it has no runway data there), nor the wind across without the runway."
    },
    {
     "id": "goal:descent",

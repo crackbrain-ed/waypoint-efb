@@ -67,13 +67,13 @@ test('no median and no chart before the fifth flight and two evenings', () => {
   for (const [name, left] of [['four', ''], ['one', ''], ['no evening', ' 7 without a value.']] as const) {
     const { top, bars } = of(eveningsViews[name]());
     assert.doesNotMatch(JSON.stringify(top), /middle/, name);
-    assert.deepEqual([bars.chart, bars.says[0]], [null, `A trend starts with your fifth flight and two evenings that can be told.${left}`], name);
+    assert.deepEqual([bars.chart, bars.says[0]], [null, `A trend starts with your fifth flight and two evenings wayPoint knows enough about.${left}`], name);
   }
   // One evening of forty flights is no median.
   const view = full();
   view.evenings.bars = view.evenings.bars.slice(-1);
   view.evenings.median = { value: 52, counted: 1, of: 40 };
-  assert.equal(of(view).bars.says[0], 'A trend starts with your fifth flight and two evenings that can be told. 39 without a value.');
+  assert.equal(of(view).bars.says[0], 'A trend starts with your fifth flight and two evenings wayPoint knows enough about. 39 without a value.');
   assert.deepEqual(of(eveningsViews['no evening']()).top, { quiet: null, title: 'From Dispatch to off blocks', say: null });
 });
 

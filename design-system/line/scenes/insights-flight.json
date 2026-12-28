@@ -4247,7 +4247,7 @@
      "unit": "G, a good landing",
      "landing": true
     },
-    "say": "All 2 values that can be told are inside your usual.",
+    "say": "All 2 values wayPoint knows are inside your usual.",
     "noSlip": "The recording of this flight can't be read.",
     "notes": [
      {
