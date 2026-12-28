@@ -213,7 +213,7 @@ public sealed class StepStateTests
         static string Word(object state) => state is string word ? word : JsonNamingPolicy.CamelCase.ConvertName(state.ToString()!);
         var rows = StepTable.Rows.Select(r => JsonSerializer.SerializeToNode(new
         {
-            r.Key.Step, Word = Word(r.Key.State), State = r.Value.At, r.Value.On, r.Value.Why, r.Value.Outs, Limit = (int?)r.Value.Limit?.TotalSeconds, r.Value.Tries, Once = StepTable.Once(r.Key.Step),
+            r.Key.Step, Word = Word(r.Key.State), State = r.Value.At, r.Value.On, r.Value.Why, r.Value.Outs, Limit = (int?)(r.Value.Limit ?? r.Value.Before(2))?.TotalSeconds, r.Value.Tries, Once = StepTable.Once(r.Key.Step),
         }, Snapshot.Json)!.ToJsonString());
         var table = "[\n" + string.Join(",\n", rows.Select(r => "  " + r)) + "\n]\n";
         if (Environment.GetEnvironmentVariable("WAYPOINT_UPDATE_FIXTURES") == "1") File.WriteAllText(Path.Combine(Source("snapshots"), "..", "steps", "table.json"), table);

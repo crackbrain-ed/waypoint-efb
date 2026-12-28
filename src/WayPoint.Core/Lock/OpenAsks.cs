@@ -19,12 +19,14 @@ public static class OpenAsks
     // By the words the asks have for what they are at: these are wayPoint's own work, or a wait nobody can shorten.
     private static readonly HashSet<string> AtWork =
     [
-        .. Words(BookingAt.Opening, BookingAt.Finding, BookingAt.FormOpening, BookingAt.Aircraft, BookingAt.Setting, BookingAt.Checking, BookingAt.Pressed, BookingAt.Booked, BookingAt.Limited),
-        .. Words(MakingAt.Working, MakingAt.Pressed, MakingAt.Reading, MakingAt.Limited),
-        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.StillConnected, FilingAt.Limited),
+        .. Words(BookingAt.Opening, BookingAt.Finding, BookingAt.FormOpening, BookingAt.Aircraft, BookingAt.Setting, BookingAt.Checking, BookingAt.Pressed, BookingAt.Booked),
+        .. Words(MakingAt.Working, MakingAt.Pressed, MakingAt.Reading),
+        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.StillConnected),
         .. Words(ClientAt.Counting, ClientAt.Sent, ClientAt.Connected, ClientAt.Disconnected, ClientAt.SimNotReady),
         .. Words(TrackerHandling.State.Waiting, TrackerHandling.State.Counting, TrackerHandling.State.Pressed),
     ];
+
+    private static readonly HashSet<string> Limited = [.. Words(BookingAt.Limited), .. Words(MakingAt.Limited), .. Words(FilingAt.Limited)];
 
     /// <summary>The steps of a time away from the network that end with the pilot's answer.</summary>
     private static readonly HashSet<string> AwayAsks = new(StringComparer.OrdinalIgnoreCase)
@@ -40,7 +42,7 @@ public static class OpenAsks
         if (s.Flight is not { } f) return 0;
         var jumpseat = s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck ? 1 : 0;
         var away = AwayAsks.Contains(f.Away?.Step ?? "") ? 1 : 0;
-        var asks = f.Asks.Where(a => a.State is "current" or "waiting" && !a.InRest && NeedsPilot(a));
+        var asks = f.Asks.Where(a => a.State is "current" or "waiting" && !a.InRest && NeedsPilot(s, a));
         return jumpseat + away + f.Status switch
         {
             FlightStatus.Open => asks.Count() + (f.Start is not null && !f.Active && s.Sim.State == SimState.Off && f.Starting?.CoversSim != true ? 1 : 0),
@@ -50,10 +52,36 @@ public static class OpenAsks
         };
     }
 
-    private static bool NeedsPilot(AskView ask)
+    private static bool NeedsPilot(Snapshot s, AskView ask)
     {
         if (ask.Countdown is not null || ask is { Id: "connect", Anyway: false }) return false;
-        if (ask.Activity?.At is not { } at) return ask.Window is null or "stopped";
+        var step = StepOf(s, ask);
+        if (ask.Activity?.At is not { } at) return ask.Window is null or "stopped" && !Begins(s, ask, step);
+        // The same word stands for a wait at one step and for the end of it at another.
+        if (step?.State == StepAt.NeedsYou) return true;
+        // With no end wayPoint does not go on by itself: the line asks for a press.
+        if (Limited.Contains(at)) return !(ask.Until > s.Now);
         return !AtWork.Contains(at) || ask.Line.StartsWith(TrackerHandling.Needs, StringComparison.Ordinal);
     }
+
+    /// <summary>After a restart nothing is pressed for half a minute: so long a step may stand before wayPoint begins it.</summary>
+    private static readonly TimeSpan BeginsWithin = TimeSpan.FromMinutes(1);
+
+    private static bool Begins(Snapshot s, AskView ask, StepState? step) => step is { State: StepAt.NeedsYou, Why: StepWhy.NotBegun } && s.Now - step.Since < BeginsWithin
+        && ask is { Window: null, Stalled: false, Anyway: null } && s.Flight?.PlanRead?.State != "failed" && step.Step switch
+        {
+            StepId.Book => s.Setup.BookForMe, StepId.Plan => s.Setup.MakePlan, StepId.File => s.Setup.FileForMe, StepId.Connect or StepId.Disconnect => s.Setup.ConnectForMe,
+            StepId.TrackerRefresh or StepId.TrackerStart or StepId.TrackerComplete or StepId.Report => s.Setup.HandleTracker, _ => false,
+        };
+
+    private static readonly Dictionary<string, StepId[]> StepsOf = new()
+    {
+        [AskIds.Shown(AskId.MakePlan)] = [StepId.Book, StepId.Plan], [AskIds.Shown(AskId.SubmitFiling)] = [StepId.File], [AskIds.Shown(AskId.Connect)] = [StepId.Connect],
+        [AskIds.Shown(AskId.TrackerRefresh)] = [StepId.TrackerRefresh], [AskIds.Shown(AskId.TrackerStart)] = [StepId.TrackerStart],
+        [AskIds.Shown(AskId.TrackerComplete)] = [StepId.TrackerComplete, StepId.Report], [AskIds.Shown(AskId.Disconnect)] = [StepId.Disconnect],
+    };
+
+    /// <summary>The step an ask is at now: the first of its steps that is not over.</summary>
+    private static StepState? StepOf(Snapshot s, AskView ask) => !StepsOf.TryGetValue(ask.Id, out var its) ? null
+        : s.Steps?.FirstOrDefault(x => its.Contains(x.Step) && x.State is not (StepAt.Done or StepAt.DoneByHand or StepAt.Skipped));
 }

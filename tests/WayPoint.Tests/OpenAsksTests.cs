@@ -158,6 +158,55 @@ public class OpenAsksTests
             }
     }
 
+    /// <summary>One ask is open, in this state, with its step beside it.</summary>
+    private static Snapshot At(string name, string id, string? word, JsonObject step, string? until = null, bool mine = true) => Load(name, n =>
+    {
+        foreach (var ask in n["flight"]!["asks"]!.AsArray()) ask!["state"] = (string?)ask["id"] == id ? "current" : "done";
+        var its = n["flight"]!["asks"]!.AsArray().Single(a => (string?)a!["id"] == id)!.AsObject();
+        foreach (var key in new[] { "activity", "window", "countdown", "anyway", "until", "stalled" }) its.Remove(key);
+        if (word is not null) its["activity"] = new JsonObject { ["at"] = word };
+        if (until is not null) its["until"] = until;
+        its["line"] = "Example line.";
+        // Else the page asks for the sim beside it.
+        n["sim"]!["state"] = "running";
+        step["outs"] = new JsonArray();
+        step["once"] = false;
+        step["since"] ??= Now;
+        (n["now"], n["steps"]) = (Now, new JsonArray(step));
+        foreach (var key in new[] { "connectForMe", "fileForMe", "bookForMe", "makePlan" }) n["setup"]![key] = mine;
+    });
+
+    private const string Now = "2026-01-10T10:03:00+00:00", Before = "2026-01-10T10:02:59+00:00", After = "2026-01-10T10:03:01+00:00";
+
+    private static void Counts(int count, Snapshot s) => Assert.Equal((count, count), (OpenAsks.Count(s), Rule7.Asking(s)));
+
+    [Theory]
+    [InlineData("vatsim-connect", "connect", "connect", "tryingAgain", "simNotReady", 0)]
+    [InlineData("vatsim-connect", "connect", "connect", "needsYou", "simNotReady", 1)]
+    [InlineData("vatsim-disconnect", "disconnect", "disconnect", "needsYou", "refused", 1)]
+    public void A_client_that_finds_the_sim_not_ready_asks_once_wayPoint_tries_no_more(string name, string ask, string step, string state, string why, int count) =>
+        Counts(count, At(name, ask, "simNotReady", new() { ["step"] = step, ["state"] = state, ["why"] = why }));
+
+    [Theory]
+    [InlineData("vatsim-file-working", "submitFiling", "file", null, 1)]
+    [InlineData("vatsim-file-working", "submitFiling", "file", After, 0)]
+    [InlineData("vatsim-file-working", "submitFiling", "file", Before, 1)]
+    [InlineData("vamsys-window-opening", "makePlan", "book", null, 1)]
+    [InlineData("plan-window-working", "makePlan", "plan", null, 1)]
+    public void A_site_at_its_limit_waits_only_until_the_time_wayPoint_goes_on(string name, string ask, string step, string? until, int count) =>
+        Counts(count, At(name, ask, "limited", new() { ["step"] = step, ["state"] = "waiting", ["on"] = "siteLimit" }, until));
+
+    [Theory]
+    [InlineData("vatsim-connect", "connect", "connect", 59, true, 0)]
+    [InlineData("vatsim-connect", "connect", "connect", 60, true, 1)]
+    [InlineData("vatsim-connect", "connect", "connect", 59, false, 1)]
+    [InlineData("vatsim-file-working", "submitFiling", "file", 59, true, 0)]
+    [InlineData("vamsys-window-opening", "makePlan", "book", 59, true, 0)]
+    [InlineData("vamsys-window-opening", "makePlan", "book", 59, false, 1)]
+    [InlineData("plan-window-working", "makePlan", "plan", 59, true, 0)]
+    public void A_step_wayPoint_is_about_to_begin_is_no_question(string name, string ask, string step, int seconds, bool mine, int count) =>
+        Counts(count, At(name, ask, null, new() { ["step"] = step, ["state"] = "needsYou", ["why"] = "notBegun", ["since"] = DateTimeOffset.Parse(Now).AddSeconds(-seconds).ToString("O") }, mine: mine));
+
     [Fact]
     public void A_time_away_and_a_jumpseat_count_while_they_wait_for_the_pilot()
     {
