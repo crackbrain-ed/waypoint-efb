@@ -34,10 +34,13 @@ test('a button keeps its own press, state and focus with its content one element
 });
 
 test('a style for the child of a button finds it one element deeper, with the weight it had', () => {
-  const { css } = convert('.a > .b { color: rgb(1, 1, 1) } button i.b { color: rgb(2, 2, 2) } .a > .b { color: rgb(3, 3, 3) }');
+  const { css } = convert('.a > .b { opacity: .5; color: rgb(1, 1, 1) } .a .b { color: rgb(2, 2, 2) }');
   window.document.body.innerHTML = '<div class="a"><p class="b"></p></div><button class="a"><wl-in><i class="b"></i></wl-in></button>';
   const style = window.document.createElement('style');
   style.textContent = css;
   window.document.head.append(style);
-  for (const one of window.document.querySelectorAll('.b')) assert.equal(window.getComputedStyle(one).color, 'rgb(3, 3, 3)', css);
+  for (const one of window.document.querySelectorAll('.b')) {
+    const { opacity, color } = window.getComputedStyle(one);
+    assert.equal(`${opacity} ${color}`, '0.5 rgb(2, 2, 2)', css);
+  }
 });
