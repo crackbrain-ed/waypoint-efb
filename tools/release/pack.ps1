@@ -84,6 +84,9 @@ $found = foreach ($file in Get-ChildItem -LiteralPath $publish -Recurse -File) {
 }
 if ($found) { throw "These files name this PC's user, so nothing is packed: $($found -join ', ')" }
 
+# The stand-in for SimConnect is for tests only: a folder that holds it, or lacks the real libraries, is not packed.
+& (Join-Path $PSScriptRoot 'check-stand-in.ps1') -Folder $publish
+
 # Velopack: Setup.exe, the full (and, with an earlier version in out, delta) package, RELEASES, releases.win.json and
 # the portable zip. The shortcuts carry wayPoint's own app id, so notifications keep the name and the diamond.
 $pack = @(
