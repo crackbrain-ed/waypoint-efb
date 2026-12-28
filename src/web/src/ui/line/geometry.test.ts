@@ -247,6 +247,15 @@ test('a stop makes room for a neighbour only where that one stays on the line', 
   assert.deepEqual(lifted([stop('on', 0), stop('gateIn', 30)]), [false, true]);
 });
 
+test('the sign of the gate stands clear of the ring around the stop at work', () => {
+  for (const room of ROOMS) {
+    const { stops } = laid(STAGES.conn.model, room, hanging(STAGES.conn.steps)).all, gate = stops.find((s) => s.stop.id === 'gateOut'), work = stops.find((s) => s.stop.state === 'working')!;
+    if (gate?.signX === undefined) continue;
+    const ring = 24, sign: Box = { left: gate.signX, right: gate.signX + 18, top: gate.wordY - 14, bottom: gate.wordY + 4 };
+    assert.ok(!meet(sign, { left: work.x - ring, right: work.x + ring, top: work.y - ring, bottom: work.y + ring }), `${room.width}`);
+  }
+});
+
 test('buttons that lie over each other are one crowd, also through one between them, and one alone is none', () => {
   const at = (...all: [number, number][]) => crowds(all.map(([x, y]) => ({ x, y })));
   assert.deepEqual(at([10, 50], [40, 28], [70, 50], [200, 50]), [[0, 1, 2], [0, 1, 2], [0, 1, 2], []]);

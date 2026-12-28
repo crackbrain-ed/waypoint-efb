@@ -412,7 +412,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       || (v.small && !!busy && r < 9 && n.id === 'start' && stops.some((s) => s.stop.id === 'connect' && s.look === 'full'));
     const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
     // Beside a gate the last stop has its name and time on one side and the landing on the other: the gate's name then stands further out.
-    const rows = isGate(n) ? [[38, 38], [-23, -23], ...(sign ? [[-58, -58], [-92, -92], [74, 74]] : [])] : [[38, 56], [-40, -23]], sides = n.above ? [rows[1], rows[0]] : rows;
+    const rows = isGate(n) ? [[38, 38], sign ? [-40, -40] : [-23, -23], ...(sign ? [[-58, -58], [-92, -92], [74, 74]] : [])] : [[38, 56], [-40, -23]], sides = n.above ? [rows[1], rows[0]] : rows;
     // The tail of the aircraft at the gate reaches over the words of On blocks: they make way for it.
     const moved = n.id === 'on' && now.at > n.at ? [inside, inside - MARK] : [inside];
     for (const [name, time, wordsX] of (gives ? [] : r < 4 ? sides.slice(0, 1) : sides).flatMap(([a, b]) => moved.map((m) => [a, b, m]))) {
