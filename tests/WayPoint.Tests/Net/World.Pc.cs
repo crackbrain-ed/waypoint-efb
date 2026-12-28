@@ -28,6 +28,18 @@ internal sealed class PcStand(World world) : IDisposable
 
     private string File_(string name) => Path.Combine(Folder.Path, name);
 
+    /// <summary>How long the PC sleeps.</summary>
+    public TimeSpan Sleeps { get; set; } = TimeSpan.FromHours(3);
+
+    /// <summary>The first core goes on in another folder.</summary>
+    /// <returns>The one before.</returns>
+    public TempFolder Moves(TempFolder to)
+    {
+        var before = Folder;
+        Folder = to;
+        return before;
+    }
+
     /// <summary>The store of a core, with the fault that is set.</summary>
     public IFlightStore Store(IFlightStore inner)
     {
@@ -64,7 +76,7 @@ internal sealed class PcStand(World world) : IDisposable
                 };
                 break;
             case "plugin": Settings = Settings with { PluginsOff = id == "off" ? ["forecast"] : null }; break;
-            case "pc": if (id != "steady") world.Clock.SetWall(world.Now.AddHours(id == "slept" ? 3 : -2)); break;
+            case "pc": if (id != "steady") world.Clock.SetWall(world.Now + (id == "slept" ? Sleeps : TimeSpan.FromHours(-2))); break;
             case "page":
                 Page = id == "old" ? "0.9.0" : Own;
                 (Pins.State, Pins.Record) = id == "locked" ? (PinFile.Held, Pins.Record) : (PinFile.None, null);

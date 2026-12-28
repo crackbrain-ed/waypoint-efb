@@ -175,7 +175,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
     values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
     net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
     act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,
-    moves: !lost && first?.state === 'work' ? { ...(first.act === 'act.report' ? { kind: 'run', from: gateAt.ld, to: gateAt.on } : { kind: 'ask', from: gateAt.ld, to: gateAt.ld }), work: true, doneAt: null } : null,
+    moves: !lost && first?.state === 'work' ? { ...(first.act === 'act.report' ? { kind: 'run', from: gateAt.ld, to: line.aircraft.at } : { kind: 'ask', from: gateAt.ld, to: gateAt.ld }), work: true, doneAt: null } : null,
     open: left.flatMap((x) => (x.ask && !x.stop && x.state !== 'work' ? [x.ask] : [])),
   };
 }

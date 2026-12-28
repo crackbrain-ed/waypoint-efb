@@ -161,15 +161,16 @@ internal sealed class World : IDisposable
     public TimeSpan Ran => Clock.GetElapsedTime(_born);
 
     /// <summary>What has come due, in its order.</summary>
-    public void Answer()
+    /// <returns>False when nothing had.</returns>
+    public bool Answer()
     {
-        while (true)
+        for (var any = false; ; any = true)
         {
             Action act;
             lock (Gate)
             {
                 var due = _due.Where(d => d.At <= Ran).ToList();
-                if (due.Count == 0) return;
+                if (due.Count == 0) return any;
                 var next = due.MinBy(d => d.At);
                 _due.Remove(next);
                 act = next.Do;

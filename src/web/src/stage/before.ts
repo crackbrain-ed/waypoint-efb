@@ -27,7 +27,7 @@ const AHEAD = { book: 1.4, plan: 2, file: 2, start: 2, connect: 2 };
 
 export interface Before { nodes: LineNode[]; start: number; stops: Record<string, StageList> }
 
-const stands: Record<LineNode['state'], string> = { done: 'done', ahead: 'to come', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' };
+const stands: Record<LineNode['state'], string> = { done: 'done', ahead: 'to come', at: 'here', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' };
 /** The step that is asked or at work says how its stop stands. Of the others the flight does. */
 function stateOf(s: Snapshot, id: StopId, state: ReturnType<typeof stepsOf>[number]['state'], step: StageStep | null): LineNode['state'] {
   if (step?.stop === id && step.look !== 'next') return step.look === 'work' ? 'working' : step.look === 'stopped' ? 'turn' : step.look;

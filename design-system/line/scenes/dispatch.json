@@ -107,26 +107,11 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "ticket",
    "words": "wayPoint books XEXA to XEXB in vAMSYS.",
    "second": "Pegasus flies your oldest open booking first.",
-   "state": "Waits.",
    "time": "0:01",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -167,12 +152,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip booking",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -756,25 +749,10 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "route-plane",
    "words": "SimBrief makes the plan.",
-   "state": "Waits.",
    "time": "0:04",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip the plan",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -815,12 +793,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip the plan",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -1286,26 +1272,11 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "route-plane",
    "words": "Waiting for SimBrief.",
    "second": "If no plan comes, wayPoint says so here.",
-   "state": "Waits.",
    "time": "0:13",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip the plan",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -1346,12 +1317,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip the plan",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -1826,25 +1805,10 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "globe",
    "words": "wayPoint fills in the flight plan at VATSIM.",
-   "state": "Waits.",
    "time": "0:06",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip filing",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -1890,12 +1854,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip filing",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -1999,6 +1971,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -2086,6 +2074,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -2290,7 +2294,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -2324,6 +2328,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -2398,11 +2412,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -2466,7 +2490,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -2925,8 +2949,30 @@
  "file": {
   "act": "act.file",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "file",
+    "steps": [
+     {
+      "name": "Show that you are human",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "file",
+    "steps": [
+     {
+      "name": "Show that you are human",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -2970,30 +3016,9 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "VATSIM asks for a security check.",
-   "second": "Press Do the security check: wayPoint goes on by itself after that.",
+   "words": "VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.filingOpen",
-    "label": "Do the security check",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip filing",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -3039,12 +3064,27 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Do the security check",
+    "press": "dis.filingOpen",
+    "disabled": false
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip filing",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -3148,6 +3188,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -3235,6 +3291,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -3439,7 +3511,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -3473,6 +3545,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -3547,11 +3629,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -3615,7 +3707,7 @@
     },
     {
      "from": -6,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -4168,26 +4260,11 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "globe",
    "words": "Sent. wayPoint checks that VATSIM has it.",
    "second": "If it does not show, wayPoint says so here.",
-   "state": "Waits.",
    "time": "0:12",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip filing",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -4233,12 +4310,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip filing",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -4342,6 +4427,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -4429,6 +4530,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -4638,7 +4755,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -4672,6 +4789,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -4746,11 +4873,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -4814,7 +4951,7 @@
     },
     {
      "from": -6,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -5358,25 +5495,10 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "headset",
    "words": "vPilot connects as XAMPLE1.",
-   "state": "Waits.",
    "time": "0:03",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "wire": "std.off",
@@ -5430,7 +5552,15 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "atc": {
    "wire": "txi.freq",
    "label": "XEXA Tower",
@@ -5654,6 +5784,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -5756,6 +5902,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -5965,7 +6127,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -5975,7 +6137,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "you did it",
+     "note": "filed",
      "time": null,
      "state": "done",
      "above": false
@@ -5999,6 +6161,16 @@
      "time": null,
      "state": "working",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
     },
     {
      "id": "off",
@@ -6073,11 +6245,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -6141,7 +6323,7 @@
     },
     {
      "from": -0.7,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -6180,7 +6362,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Connect and Off blocks"
+   "The aircraft is here: At the gate"
   ],
   "around": {
    "time": "35 min",
@@ -6545,8 +6727,30 @@
  "taken": {
   "act": "act.connect",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "connect",
+    "steps": [
+     {
+      "name": "Connect to the network",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "connect",
+    "steps": [
+     {
+      "name": "Connect to the network",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -6594,26 +6798,6 @@
    "second": "wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.connectAnyway",
-    "label": "Connect anyway",
-    "icon": "headset",
-    "disabled": false
-   },
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "wire": "std.off",
@@ -6672,7 +6856,22 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "headset",
+    "label": "Connect anyway",
+    "press": "dis.connectAnyway",
+    "disabled": false
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "atc": {
    "wire": "txi.freq",
    "label": "XEXA Tower",
@@ -6897,6 +7096,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -6999,6 +7214,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -7208,7 +7439,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -7218,7 +7449,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "you did it",
+     "note": "filed",
      "time": null,
      "state": "done",
      "above": false
@@ -7242,6 +7473,16 @@
      "time": null,
      "state": "turn",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
     },
     {
      "id": "off",
@@ -7316,11 +7557,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -7384,7 +7635,7 @@
     },
     {
      "from": -0.7,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -7423,7 +7674,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Connect and Off blocks"
+   "The aircraft is here: At the gate"
   ],
   "around": {
    "time": "35 min",
@@ -7663,8 +7914,30 @@
  "inBrowser": {
   "act": "act.plan",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Generate in your browser",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Generate in your browser",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Planning",
@@ -7706,37 +7979,11 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "SimBrief is open in your browser with this flight filled in.",
-   "second": "Press Generate there, then come back and press I've generated it. Nothing is read until you press.",
+   "words": "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it.",
+   "second": "Nothing is read until you press.",
    "tag": "Your turn",
+   "ends": true,
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.read",
-    "label": "I've generated it",
-    "icon": "check",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open SimBrief",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip the plan",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -7777,12 +8024,27 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've generated it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -7874,6 +8136,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "your turn"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "Nothing is read until you press."
      },
      {
       "wire": "dis.facts",
@@ -8165,8 +8432,30 @@
  "planNotThere": {
   "act": "act.plan",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Planning",
@@ -8207,50 +8496,11 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "stopped",
    "words": "The new plan isn't there yet.",
    "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made. wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.read",
-    "label": "I've generated it",
-    "icon": "check",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open SimBrief",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.browser",
-      "label": "Use my browser instead",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip the plan",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -8291,12 +8541,27 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've generated it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -8315,7 +8580,7 @@
      {
       "wire": "dis.state",
       "label": "Plan",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.state",
@@ -8387,7 +8652,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.facts",
@@ -8474,7 +8739,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": null,
+     "note": "stopped",
      "time": null,
      "state": "turn",
      "above": false
@@ -8499,19 +8764,19 @@
    "stretches": [
     {
      "from": -10,
-     "to": -8,
+     "to": -10,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -8,
+     "from": -10,
      "to": 0,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -8,
+    "at": -10,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -8543,9 +8808,7 @@
    }
   },
   "label": "The flight from XEXA to XEXB as one line",
-  "list": [
-   "The aircraft is between Plan and Start"
-  ],
+  "list": [],
   "notes": {
    "wide": [
     {
@@ -8679,8 +8942,30 @@
  "planNotThereOwn": {
   "act": "act.plan",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Planning",
@@ -8727,33 +9012,6 @@
    "tag": "Your turn",
    "work": true
   },
-  "note": {
-   "filled": {
-    "press": "dis.read",
-    "label": "I've generated it",
-    "icon": "check",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open SimBrief",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip the plan",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
-  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -8793,12 +9051,27 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've generated it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -9181,8 +9454,30 @@
  "bookedNotThere": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -9222,51 +9517,11 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "stopped",
    "words": "The new plan isn't there yet.",
    "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment. Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.read",
-    "label": "I've booked it",
-    "icon": "check",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -9307,12 +9562,34 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -9331,7 +9608,7 @@
      {
       "wire": "dis.state",
       "label": "Book",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.state",
@@ -9418,7 +9695,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.facts",
@@ -9568,7 +9845,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": null,
+     "note": "stopped",
      "time": null,
      "state": "turn",
      "above": false
@@ -9623,19 +9900,19 @@
    "stretches": [
     {
      "from": -11.4,
-     "to": -10,
+     "to": -11.4,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -10,
+     "from": -11.4,
      "to": 0,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -10,
+    "at": -11.4,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -9667,9 +9944,7 @@
    }
   },
   "label": "The flight from XEXA to XEXB as one line",
-  "list": [
-   "The aircraft is between Book and Plan"
-  ],
+  "list": [],
   "notes": {
    "wide": [
     {
@@ -9813,8 +10088,30 @@
  "bookYours": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -9855,44 +10152,10 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Pick your flight, set network VATSIM and SimBrief on, then press Create Booking there.",
-   "second": "wayPoint reads the plan after that. Booked already? Then press I've booked it. Pegasus flies your oldest open booking first.",
+   "words": "Pick your flight, set network VATSIM and SimBrief on, then press Create Booking there. wayPoint reads the plan after that. Booked already? Then press I've booked it.",
+   "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Book it in vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -9933,12 +10196,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Book it in vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip booking",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -10439,8 +10730,30 @@
  "planOffered": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Read the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -10486,46 +10799,6 @@
    "tag": "Your turn",
    "work": true
   },
-  "note": {
-   "filled": {
-    "press": "dis.usePlan",
-    "label": "Use this plan",
-    "icon": "check",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
-  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -10565,12 +10838,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "Use this plan",
+    "press": "dis.usePlan",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -11071,8 +11372,30 @@
  "bookedSaid": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -11112,51 +11435,11 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
-   "words": "You pressed I've booked it.",
-   "second": "Press Look at vAMSYS: wayPoint only looks for the booking. Pegasus flies your oldest open booking first.",
+   "icon": "stopped",
+   "words": "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.",
+   "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Look at vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.read",
-      "label": "Read plan again",
-      "icon": "refresh",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -11197,12 +11480,34 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -11221,7 +11526,7 @@
      {
       "wire": "dis.state",
       "label": "Book",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.state",
@@ -11308,7 +11613,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.facts",
@@ -11458,7 +11763,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": null,
+     "note": "stopped",
      "time": null,
      "state": "turn",
      "above": false
@@ -11513,19 +11818,19 @@
    "stretches": [
     {
      "from": -11.4,
-     "to": -10,
+     "to": -11.4,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -10,
+     "from": -11.4,
      "to": 0,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -10,
+    "at": -11.4,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -11557,9 +11862,7 @@
    }
   },
   "label": "The flight from XEXA to XEXB as one line",
-  "list": [
-   "The aircraft is between Book and Plan"
-  ],
+  "list": [],
   "notes": {
    "wide": [
     {
@@ -11745,50 +12048,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking.",
-   "second": "Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.",
-   "state": "Went wrong.",
+   "words": "vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Book it for me",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.read",
-      "label": "Read plan again",
-      "icon": "refresh",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -11829,12 +12090,34 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Book it for me",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -12333,8 +12616,30 @@
  "changed": {
   "act": "act.plan",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Make the plan",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Make the plan",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Planning",
@@ -12375,50 +12680,10 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
-   "words": "This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight.",
-   "second": "Press Fill in SimBrief: wayPoint fills in its form with this flight.",
+   "icon": "stopped",
+   "words": "This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Fill in SimBrief",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.read",
-      "label": "I've generated it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.browser",
-      "label": "Use my browser instead",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip the plan",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -12459,12 +12724,27 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Fill in SimBrief",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -12483,7 +12763,7 @@
      {
       "wire": "dis.state",
       "label": "Plan",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.state",
@@ -12555,7 +12835,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.facts",
@@ -12642,7 +12922,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": null,
+     "note": "stopped",
      "time": null,
      "state": "turn",
      "above": false
@@ -12667,19 +12947,19 @@
    "stretches": [
     {
      "from": -10,
-     "to": -8,
+     "to": -10,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -8,
+     "from": -10,
      "to": 0,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -8,
+    "at": -10,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -12711,9 +12991,7 @@
    }
   },
   "label": "The flight from XEXA to XEXB as one line",
-  "list": [
-   "The aircraft is between Plan and Start"
-  ],
+  "list": [],
   "notes": {
    "wide": [
     {
@@ -12889,56 +13167,9 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "The page changed, so wayPoint did not press.",
-   "second": "Press Try again: wayPoint looks for a booking first. Pegasus flies your oldest open booking first. wayPoint sees the booking.",
-   "state": "Went wrong.",
+   "words": "The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.",
+   "second": "Pegasus flies your oldest open booking first. wayPoint sees the booking.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.retry",
-    "label": "Try again",
-    "icon": "refresh",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -12979,12 +13210,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -13530,43 +13789,8 @@
    "icon": "failed",
    "words": "vPilot says it is already connected: look in vPilot.",
    "second": "wayPoint will see it.",
-   "state": "Went wrong.",
    "ends": true,
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.connectAgain",
-    "label": "Try again",
-    "icon": "refresh",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "wire": "std.off",
@@ -13620,7 +13844,29 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.connectAgain",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "atc": {
    "wire": "txi.freq",
    "label": "XEXA Tower",
@@ -13844,6 +14090,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -13946,6 +14208,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -14160,7 +14438,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -14170,7 +14448,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "you did it",
+     "note": "filed",
      "time": null,
      "state": "done",
      "above": false
@@ -14194,6 +14472,16 @@
      "time": null,
      "state": "failed",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
     },
     {
      "id": "off",
@@ -14268,11 +14556,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -14336,7 +14634,7 @@
     },
     {
      "from": -0.7,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -14375,7 +14673,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Connect and Off blocks"
+   "The aircraft is here: At the gate"
   ],
   "around": {
    "time": "35 min",
@@ -14782,56 +15080,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint pressed Create Booking once and can't tell if it was booked.",
-   "second": "Press Try again: wayPoint only looks for the booking.",
-   "state": "Went wrong.",
+   "words": "wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.retry",
-    "label": "Try again",
-    "icon": "refresh",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -14872,12 +15122,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -15418,62 +15696,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking yet.",
-   "second": "Check its airline, then press Try again in a few minutes: wayPoint only looks. Press No booking there only if none comes.",
-   "state": "Went wrong.",
+   "words": "vAMSYS shows no booking yet. Check its airline, then press Try again in a few minutes: wayPoint only looks. Press No booking there only if none comes.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.retry",
-    "label": "Try again",
-    "icon": "refresh",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -15514,12 +15738,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -16060,56 +16313,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking yet.",
-   "second": "Check its airline, then press Look at vAMSYS in a few minutes: wayPoint only looks. Press No booking there only if none comes.",
-   "state": "Went wrong.",
+   "words": "vAMSYS shows no booking yet. Check its airline, then press Look at vAMSYS in a few minutes: wayPoint only looks. Press No booking there only if none comes.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Look at vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -16150,12 +16355,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -16696,62 +16930,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there.",
-   "second": "Press No booking there only if it shows none.",
-   "state": "Went wrong.",
+   "words": "wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there. Press No booking there only if it shows none.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Look at vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.retry",
-      "label": "Try again",
-      "icon": "refresh",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -16792,12 +16972,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -17338,62 +17547,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS says: This aircraft is in maintenance.",
-   "second": "wayPoint pressed Create Booking once and does not press again. Press No booking there only if vAMSYS shows no booking.",
-   "state": "Went wrong.",
+   "words": "vAMSYS says: This aircraft is in maintenance. wayPoint pressed Create Booking once and does not press again. Press No booking there only if vAMSYS shows no booking.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Look at vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.retry",
-      "label": "Try again",
-      "icon": "refresh",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -17434,12 +17589,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -17938,8 +18122,30 @@
  "lookHeld": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Show that you are human",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Show that you are human",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -17980,56 +18186,9 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "vAMSYS asks for a security check.",
-   "second": "Press Do the security check: wayPoint looks for the booking after that.",
+   "words": "vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Do the security check",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.retry",
-      "label": "Try again",
-      "icon": "refresh",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -18070,12 +18229,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Do the security check",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -18618,56 +18806,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC.",
-   "second": "Press Try again: wayPoint only looks for the booking.",
-   "state": "Went wrong.",
+   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Press Try again: wayPoint only looks for the booking.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.retry",
-    "label": "Try again",
-    "icon": "refresh",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -18708,12 +18848,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -19254,62 +19422,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC.",
-   "second": "Check its airline, then press Try again: wayPoint only looks. Press No booking there only if none comes.",
-   "state": "Went wrong.",
+   "words": "Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC. Check its airline, then press Try again: wayPoint only looks. Press No booking there only if none comes.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.retry",
-    "label": "Try again",
-    "icon": "refresh",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -19350,12 +19464,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -19896,56 +20039,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC.",
-   "second": "Check its airline, then press Look at vAMSYS: wayPoint only looks. Press No booking there only if none comes.",
-   "state": "Went wrong.",
+   "words": "Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC. Check its airline, then press Look at vAMSYS: wayPoint only looks. Press No booking there only if none comes.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Look at vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -19986,12 +20081,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -20532,56 +20656,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC.",
-   "second": "Look in vAMSYS in your browser. Press No booking there only if it shows none.",
-   "state": "Went wrong.",
+   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Look in vAMSYS in your browser. Press No booking there only if it shows none.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Look at vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -20622,12 +20698,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -21169,54 +21274,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint can't open its note of earlier presses right now, so it does not press.",
-   "state": "Went wrong.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.retry",
-    "label": "Try again",
-    "icon": "refresh",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -21257,12 +21315,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "refresh",
+    "label": "Try again",
+    "press": "dis.retry",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -21803,62 +21889,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint can't read its note of earlier presses, so it does not press.",
-   "second": "Look in vAMSYS. Press No booking there only if it shows no booking.",
-   "state": "Went wrong.",
+   "words": "wayPoint can't read its note of earlier presses, so it does not press. Look in vAMSYS. Press No booking there only if it shows no booking.",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Look at vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.notBooked",
-      "label": "No booking there",
-      "icon": "eye-off",
-      "disabled": false
-     },
-     {
-      "press": "dis.retry",
-      "label": "Try again",
-      "icon": "refresh",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -21899,12 +21931,41 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "eye-off",
+    "label": "No booking there",
+    "press": "dis.notBooked",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -22448,37 +22509,10 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "Check it and file it there. wayPoint will see it.",
-   "state": "Went wrong.",
+   "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
+   "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.filingOpen",
-    "label": "Look at the form",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip filing",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -22524,12 +22558,27 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Look at the form",
+    "press": "dis.filingOpen",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -22633,6 +22682,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -22720,6 +22785,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -22813,6 +22894,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.facts",
@@ -22924,7 +23010,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -22958,6 +23044,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -23032,11 +23128,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -23100,7 +23206,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -23559,8 +23665,30 @@
  "stopped": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -23600,51 +23728,11 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
-   "words": "vAMSYS's page is closed.",
-   "second": "Press Open vAMSYS again to go on. Pegasus flies your oldest open booking first.",
+   "icon": "stopped",
+   "words": "vAMSYS's page is closed. Press Open vAMSYS again to go on.",
+   "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Open vAMSYS again",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -23685,12 +23773,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Open vAMSYS again",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -23709,7 +23825,7 @@
      {
       "wire": "dis.state",
       "label": "Book",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.state",
@@ -23796,7 +23912,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.facts",
@@ -23946,7 +24062,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": null,
+     "note": "stopped",
      "time": null,
      "state": "turn",
      "above": false
@@ -24001,19 +24117,19 @@
    "stretches": [
     {
      "from": -11.4,
-     "to": -10,
+     "to": -11.4,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -10,
+     "from": -11.4,
      "to": 0,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -10,
+    "at": -11.4,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -24045,9 +24161,7 @@
    }
   },
   "label": "The flight from XEXA to XEXB as one line",
-  "list": [
-   "The aircraft is between Book and Plan"
-  ],
+  "list": [],
   "notes": {
    "wide": [
     {
@@ -24191,8 +24305,30 @@
  "refresh": {
   "act": "act.tracker",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -24240,33 +24376,6 @@
    "tag": "Your turn",
    "work": true
   },
-  "note": {
-   "filled": {
-    "press": "fly.openTracker",
-    "label": "Open Pegasus",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.done",
-      "label": "Done",
-      "icon": "check",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
-  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -24311,12 +24420,34 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Open Pegasus",
+    "press": "fly.openTracker",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "check",
+    "label": "Done",
+    "press": "dis.done",
+    "disabled": false
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -24415,6 +24546,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -24507,6 +24654,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -24691,7 +24854,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "you did it",
+     "note": "vAMSYS",
      "time": null,
      "state": "done",
      "above": false
@@ -24701,7 +24864,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -24715,6 +24878,16 @@
      "time": null,
      "state": "turn",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -24789,11 +24962,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -24857,7 +25040,7 @@
     },
     {
      "from": -4,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -24896,7 +25079,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between Start and Off blocks"
+   "The aircraft is between Start and At the gate"
   ],
   "notes": {
    "wide": [
@@ -25121,8 +25304,30 @@
  "startThere": {
   "act": "act.tracker",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -25169,33 +25374,6 @@
    "second": "In Pegasus press Next, then Start Flight. wayPoint will see it.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "fly.openTracker",
-    "label": "Open Pegasus",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.done",
-      "label": "Done",
-      "icon": "check",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "wire": "std.off",
@@ -25254,7 +25432,29 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Open Pegasus",
+    "press": "fly.openTracker",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "check",
+    "label": "Done",
+    "press": "dis.done",
+    "disabled": false
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "atc": null,
   "next": null,
   "calls": false,
@@ -25441,6 +25641,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -25543,6 +25759,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -25727,7 +25959,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "you did it",
+     "note": "vAMSYS",
      "time": null,
      "state": "done",
      "above": false
@@ -25737,7 +25969,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -25751,6 +25983,16 @@
      "time": null,
      "state": "turn",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
     },
     {
      "id": "off",
@@ -25825,11 +26067,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -25893,7 +26145,7 @@
     },
     {
      "from": -0.7,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -25932,7 +26184,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Start and Off blocks"
+   "The aircraft is here: At the gate"
   ],
   "around": {
    "time": "35 min",
@@ -26272,26 +26524,11 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "ticket",
    "words": "wayPoint books XEXA to XEXB in vAMSYS.",
    "second": "If no booking shows within a minute, wayPoint says so here. Pegasus flies your oldest open booking first.",
-   "state": "Waits.",
    "time": "0:09",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -26332,12 +26569,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip booking",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -26836,8 +27081,30 @@
  "otherFlight": {
   "act": "act.tracker",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Prepare the tracker",
+      "state": "stopped",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -26879,44 +27146,10 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
-   "words": "Pegasus has another flight loaded, not this one.",
-   "second": "wayPoint presses nothing there. Load this flight in Pegasus: wayPoint goes on by itself.",
+   "icon": "stopped",
+   "words": "Pegasus has another flight loaded, not this one. wayPoint presses nothing there. Load this flight in Pegasus: wayPoint goes on by itself.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "fly.openTracker",
-    "label": "Open Pegasus",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.done",
-      "label": "Done",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "report.open",
-      "label": "Report a problem",
-      "icon": "external",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -26962,12 +27195,34 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Open Pegasus",
+    "press": "fly.openTracker",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "icon": "check",
+    "label": "Done",
+    "press": "dis.done",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -27004,7 +27259,7 @@
      {
       "wire": "dis.state",
       "label": "Start",
-      "text": "your turn"
+      "text": "stopped"
      }
     ]
    },
@@ -27066,6 +27321,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -27158,6 +27429,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -27276,7 +27563,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "your turn"
+      "text": "stopped"
      },
      {
       "wire": "dis.apps.sim",
@@ -27342,7 +27629,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "you did it",
+     "note": "vAMSYS",
      "time": null,
      "state": "done",
      "above": false
@@ -27352,7 +27639,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -27362,10 +27649,20 @@
      "at": -4,
      "icon": "power",
      "label": "Start",
-     "note": null,
+     "note": "stopped",
      "time": null,
      "state": "turn",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -27440,11 +27737,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -27502,19 +27809,19 @@
    "stretches": [
     {
      "from": -11.4,
-     "to": -4,
+     "to": -8,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -4,
-     "to": 12.6,
+     "from": -8,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -4,
+    "at": -8,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -27547,7 +27854,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between Start and Off blocks"
+   "The aircraft is between Plan and Start"
   ],
   "notes": {
    "wide": [
@@ -27771,8 +28078,30 @@
  },
  "planDiffers": {
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -27814,44 +28143,11 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "mismatch",
    "words": "Plan goes to XEXD. You typed XEXB.",
    "second": "Use the plan's airport makes this flight XEXA to XEXD. Open SimBrief takes you back to plan XEXA to XEXB.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.useAirports",
-    "label": "Use the plan's airport",
-    "icon": "route-plane",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open SimBrief",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.read",
-      "label": "Read the plan again",
-      "icon": "refresh",
-      "disabled": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip the plan",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -27897,12 +28193,27 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "route-plane",
+    "label": "Use the plan's airport",
+    "press": "dis.useAirports",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -28006,6 +28317,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -28093,6 +28420,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXD",
+      "tag": "plan"
      }
     ]
    },
@@ -28272,6 +28615,16 @@
      "above": false
     },
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -28344,11 +28697,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -28412,7 +28775,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -28669,8 +29032,30 @@
  },
  "planDiffersUnread": {
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -28712,7 +29097,7 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "mismatch",
    "words": "Plan goes to XEXD. You typed XEXB.",
    "second": "Use the plan's airport makes this flight XEXA to XEXD.",
    "tag": "Your turn",
@@ -28723,69 +29108,47 @@
     "key": "differs",
     "sentence": {
      "tone": "turn",
-     "icon": "hand",
+     "icon": "mismatch",
      "words": "Plan goes to XEXD. You typed XEXB.",
      "second": "Use the plan's airport makes this flight XEXA to XEXD.",
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "filled": {
-      "press": "dis.useAirports",
-      "label": "Use the plan's airport",
+    "presses": [
+     {
+      "kind": "filled",
       "icon": "route-plane",
+      "label": "Use the plan's airport",
+      "press": "dis.useAirports",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    },
    {
     "key": "makePlan",
     "sentence": {
      "tone": "failed",
      "icon": "failed",
-     "words": "SimBrief has not answered.",
-     "second": "Your flight goes on without its plan. Generate the plan. Press Fill in SimBrief: wayPoint fills in its form with this flight. Nothing is read until you press.",
-     "state": "Went wrong.",
+     "words": "SimBrief has not answered. Your flight goes on without its plan.",
+     "second": "Generate the plan. Press Fill in SimBrief: wayPoint fills in its form with this flight. Nothing is read until you press.",
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [
-       {
-        "press": "dis.open",
-        "label": "Fill in SimBrief",
-        "icon": "external",
-        "disabled": false
-       },
-       {
-        "press": "dis.read",
-        "label": "I've generated it",
-        "icon": "check",
-        "disabled": false
-       },
-       {
-        "press": "report.open",
-        "label": "Report a problem",
-        "icon": "external",
-        "disabled": false
-       }
-      ],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Skip the plan",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+    "presses": [
+     {
+      "kind": "quiet",
+      "icon": "external",
+      "label": "Fill in SimBrief",
+      "press": "dis.open",
+      "disabled": false
+     },
+     {
+      "kind": "quiet",
+      "opens": false,
+      "press": "dis.ways",
+      "label": "Other ways",
+      "icon": "more"
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -28834,10 +29197,10 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -28941,6 +29304,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -29028,6 +29407,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXD",
+      "tag": "plan"
      }
     ]
    },
@@ -29212,6 +29607,16 @@
      "above": false
     },
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -29284,11 +29689,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -29352,7 +29767,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -29609,8 +30024,30 @@
  },
  "bookDiffersSignedOut": {
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -29652,7 +30089,7 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "mismatch",
    "words": "Plan goes to XEXD. You typed XEXB.",
    "second": "Use the plan's airport makes this flight XEXA to XEXD.",
    "tag": "Your turn",
@@ -29663,70 +30100,55 @@
     "key": "differs",
     "sentence": {
      "tone": "turn",
-     "icon": "hand",
+     "icon": "mismatch",
      "words": "Plan goes to XEXD. You typed XEXB.",
      "second": "Use the plan's airport makes this flight XEXA to XEXD.",
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "filled": {
-      "press": "dis.useAirports",
-      "label": "Use the plan's airport",
+    "presses": [
+     {
+      "kind": "filled",
       "icon": "route-plane",
+      "label": "Use the plan's airport",
+      "press": "dis.useAirports",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    },
    {
     "key": "makePlan",
     "sentence": {
      "tone": "turn",
      "icon": "hand",
-     "words": "You are not signed in to vAMSYS.",
-     "second": "Press Sign in to vAMSYS: wayPoint looks for the booking after that. Pegasus flies your oldest open booking first.",
+     "words": "You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.",
+     "second": "Pegasus flies your oldest open booking first.",
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [
-       {
-        "press": "dis.open",
-        "label": "Sign in to vAMSYS",
-        "icon": "external",
-        "disabled": false
-       },
-       {
-        "press": "dis.read",
-        "label": "Read plan again",
-        "icon": "refresh",
-        "disabled": false
-       },
-       {
-        "press": "dis.values",
-        "label": "Values to copy",
-        "icon": "copy",
-        "disabled": false,
-        "opens": false
-       }
-      ],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Skip booking",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+    "presses": [
+     {
+      "kind": "quiet",
+      "icon": "external",
+      "label": "Sign in to vAMSYS",
+      "press": "dis.open",
+      "disabled": false
+     },
+     {
+      "kind": "quiet",
+      "opens": false,
+      "press": "dis.values",
+      "label": "Values to copy",
+      "icon": "copy"
+     },
+     {
+      "kind": "quiet",
+      "opens": false,
+      "press": "dis.ways",
+      "label": "Other ways",
+      "icon": "more"
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -29775,10 +30197,10 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -29897,6 +30319,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -29979,6 +30417,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXD",
+      "tag": "plan"
      }
     ]
    },
@@ -30268,6 +30722,16 @@
      "above": false
     },
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -30340,11 +30804,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -30408,7 +30882,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -30617,8 +31091,30 @@
  },
  "bookDiffers": {
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "plan",
+    "steps": [
+     {
+      "name": "Check the plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -30660,7 +31156,7 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "mismatch",
    "words": "Plan goes to XEXD. You typed XEXB.",
    "second": "Use the plan's airport makes this flight XEXA to XEXD. Open vAMSYS takes you back to your airline's site.",
    "tag": "Your turn",
@@ -30671,32 +31167,28 @@
     "key": "differs",
     "sentence": {
      "tone": "turn",
-     "icon": "hand",
+     "icon": "mismatch",
      "words": "Plan goes to XEXD. You typed XEXB.",
      "second": "Use the plan's airport makes this flight XEXA to XEXD. Open vAMSYS takes you back to your airline's site.",
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "filled": {
-      "press": "dis.useAirports",
-      "label": "Use the plan's airport",
+    "presses": [
+     {
+      "kind": "filled",
       "icon": "route-plane",
+      "label": "Use the plan's airport",
+      "press": "dis.useAirports",
       "disabled": false
      },
-     "outs": {
-      "on": [
-       {
-        "press": "dis.open",
-        "label": "Open vAMSYS",
-        "icon": "external",
-        "disabled": false
-       }
-      ],
-      "without": [],
-      "stop": []
+     {
+      "kind": "link",
+      "icon": "external",
+      "label": "Open vAMSYS",
+      "press": "dis.open",
+      "disabled": false
      }
-    }
+    ]
    },
    {
     "key": "makePlan",
@@ -30708,40 +31200,35 @@
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [
-       {
-        "press": "dis.open",
-        "label": "Book it for me",
-        "icon": "external",
-        "disabled": false
-       },
-       {
-        "press": "dis.read",
-        "label": "I've booked it",
-        "icon": "check",
-        "disabled": false
-       },
-       {
-        "press": "dis.values",
-        "label": "Values to copy",
-        "icon": "copy",
-        "disabled": false,
-        "opens": false
-       }
-      ],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Skip booking",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+    "presses": [
+     {
+      "kind": "quiet",
+      "icon": "external",
+      "label": "Book it for me",
+      "press": "dis.open",
+      "disabled": false
+     },
+     {
+      "kind": "quiet",
+      "label": "I've booked it",
+      "press": "dis.read",
+      "disabled": false
+     },
+     {
+      "kind": "quiet",
+      "opens": false,
+      "press": "dis.values",
+      "label": "Values to copy",
+      "icon": "copy"
+     },
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Skip booking",
+      "press": "dis.skip",
+      "disabled": false
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -30790,10 +31277,10 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -30912,6 +31399,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -30994,6 +31497,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXD",
+      "tag": "plan"
      }
     ]
    },
@@ -31283,6 +31802,16 @@
      "above": false
     },
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -31355,11 +31884,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -31423,7 +31962,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -31711,9 +32250,8 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "record",
    "words": "Refreshing your bookings in Pegasus in 8 s.",
-   "state": "Waits.",
    "work": true
   },
   "questions": [
@@ -31721,24 +32259,19 @@
     "key": "tracker",
     "sentence": {
      "tone": "working",
-     "icon": "hourglass",
+     "icon": "record",
      "words": "Refreshing your bookings in Pegasus in 8 s.",
-     "state": "Waits.",
      "work": true
     },
-    "note": {
-     "quiet": {
-      "press": "deb.leave",
-      "label": "Leave it to me",
+    "presses": [
+     {
+      "kind": "quiet",
       "icon": "stopped",
+      "label": "Leave it to me",
+      "press": "deb.leave",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    },
    {
     "key": "submitFiling",
@@ -31750,26 +32283,22 @@
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "filled": {
-      "press": "dis.filingOpen",
-      "label": "File it myself",
+    "presses": [
+     {
+      "kind": "filled",
       "icon": "external",
+      "label": "File it myself",
+      "press": "dis.filingOpen",
       "disabled": false
      },
-     "outs": {
-      "on": [],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Skip filing",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Skip filing",
+      "press": "dis.skip",
+      "disabled": false
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -31818,10 +32347,10 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -31925,6 +32454,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -32012,6 +32557,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -32216,7 +32777,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -32250,6 +32811,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -32324,11 +32895,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -32392,7 +32973,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -32928,9 +33509,8 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "record",
    "words": "Refreshing your bookings in Pegasus in 8 s.",
-   "state": "Waits.",
    "work": true
   },
   "questions": [
@@ -32938,47 +33518,37 @@
     "key": "tracker",
     "sentence": {
      "tone": "working",
-     "icon": "hourglass",
+     "icon": "record",
      "words": "Refreshing your bookings in Pegasus in 8 s.",
-     "state": "Waits.",
      "work": true
     },
-    "note": {
-     "quiet": {
-      "press": "deb.leave",
-      "label": "Leave it to me",
+    "presses": [
+     {
+      "kind": "quiet",
       "icon": "stopped",
+      "label": "Leave it to me",
+      "press": "deb.leave",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    },
    {
     "key": "connect",
     "sentence": {
      "tone": "working",
-     "icon": "hourglass",
+     "icon": "headset",
      "words": "Connecting as XAMPLE1 in 7 s.",
-     "state": "Waits.",
      "work": true
     },
-    "note": {
-     "quiet": {
-      "press": "dis.stop",
-      "label": "Stop the countdown",
+    "presses": [
+     {
+      "kind": "quiet",
       "icon": "stopped",
+      "label": "Stop the countdown",
+      "press": "dis.stop",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -33257,6 +33827,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -33359,6 +33945,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -33573,7 +34175,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -33583,7 +34185,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "you did it",
+     "note": "filed",
      "time": null,
      "state": "done",
      "above": false
@@ -33607,6 +34209,16 @@
      "time": null,
      "state": "working",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
     },
     {
      "id": "off",
@@ -33681,11 +34293,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -33749,7 +34371,7 @@
     },
     {
      "from": -0.7,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -33788,7 +34410,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Connect and Off blocks"
+   "The aircraft is here: At the gate"
   ],
   "around": {
    "time": "35 min",
@@ -34152,8 +34774,30 @@
  },
  "filed": {
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "file",
+    "steps": [
+     {
+      "name": "Check the flight plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "file",
+    "steps": [
+     {
+      "name": "Check the flight plan",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -34196,7 +34840,7 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "mismatch",
    "words": "Filed FL240. The plan says FL250.",
    "second": "Airports, alternate, aircraft and route are the same.",
    "tag": "Your turn",
@@ -34207,25 +34851,21 @@
     "key": "differs",
     "sentence": {
      "tone": "turn",
-     "icon": "hand",
+     "icon": "mismatch",
      "words": "Filed FL240. The plan says FL250.",
      "second": "Airports, alternate, aircraft and route are the same.",
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "filled": {
-      "press": "dis.filingRead",
-      "label": "Check again",
+    "presses": [
+     {
+      "kind": "filled",
       "icon": "refresh",
+      "label": "Check again",
+      "press": "dis.filingRead",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    },
    {
     "key": "loadAtOrigin",
@@ -34237,20 +34877,15 @@
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Not this time",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+    "presses": [
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Not this time",
+      "press": "dis.skip",
+      "disabled": false
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -34299,10 +34934,10 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -34416,6 +35051,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -34503,6 +35154,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -34737,7 +35404,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -34771,6 +35438,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -34845,11 +35522,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -34913,7 +35600,7 @@
     },
     {
      "from": -6,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -35371,8 +36058,28 @@
  },
  "place": {
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Load the aircraft",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Load the aircraft",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -35414,25 +36121,11 @@
   },
   "sentence": {
    "tone": "turn",
-   "icon": "hand",
+   "icon": "mismatch",
    "words": "Your aircraft is 148 NM from XEXA. The plan starts there.",
    "second": "Load the XTWN at XEXA in the World Map. wayPoint sees it as soon as the flight loads.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -35478,12 +36171,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -35573,6 +36274,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -35670,6 +36387,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -35829,7 +36562,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -35843,6 +36576,16 @@
      "time": null,
      "state": "turn",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -35917,11 +36660,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -35985,7 +36738,7 @@
     },
     {
      "from": -4,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -36024,7 +36777,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 51 NM to go",
   "list": [
-   "The aircraft is between Start and Off blocks"
+   "The aircraft is between Start and At the gate"
   ],
   "notes": {
    "wide": [
@@ -36327,9 +37080,8 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "record",
    "words": "Refreshing your bookings in Pegasus in 8 s.",
-   "state": "Waits.",
    "work": true
   },
   "questions": [
@@ -36337,48 +37089,39 @@
     "key": "tracker",
     "sentence": {
      "tone": "working",
-     "icon": "hourglass",
+     "icon": "record",
      "words": "Refreshing your bookings in Pegasus in 8 s.",
-     "state": "Waits.",
      "work": true
     },
-    "note": {
-     "quiet": {
-      "press": "deb.leave",
-      "label": "Leave it to me",
+    "presses": [
+     {
+      "kind": "quiet",
       "icon": "stopped",
+      "label": "Leave it to me",
+      "press": "deb.leave",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    },
    {
     "key": "differs",
     "sentence": {
      "tone": "turn",
-     "icon": "hand",
+     "icon": "mismatch",
      "words": "Filed FL240. The plan says FL250.",
      "second": "Airports, alternate, aircraft and route are the same.",
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "filled": {
-      "press": "dis.filingRead",
-      "label": "Check again",
+    "presses": [
+     {
+      "kind": "filled",
       "icon": "refresh",
+      "label": "Check again",
+      "press": "dis.filingRead",
       "disabled": false
-     },
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
      }
-    }
+    ]
    },
    {
     "key": "loadAtOrigin",
@@ -36390,20 +37133,15 @@
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Not this time",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+    "presses": [
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Not this time",
+      "press": "dis.skip",
+      "disabled": false
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -36452,10 +37190,10 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -36559,6 +37297,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -36646,6 +37400,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -36880,7 +37650,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -36890,7 +37660,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "you did it",
+     "note": "filed",
      "time": null,
      "state": "done",
      "above": false
@@ -36914,6 +37684,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -36988,11 +37768,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -37056,7 +37846,7 @@
     },
     {
      "from": -6,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -37515,8 +38305,28 @@
  "talks": {
   "act": "act.connect",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "connect",
+    "steps": [
+     {
+      "name": "Connect to VATSIM in vPilot",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "connect",
+    "steps": [
+     {
+      "name": "Connect to VATSIM in vPilot",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -37576,19 +38386,14 @@
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [
-       {
-        "press": "atc.clear",
-        "label": "Clear",
-        "disabled": false
-       }
-      ],
-      "without": [],
-      "stop": []
+    "presses": [
+     {
+      "kind": "link",
+      "label": "Clear",
+      "press": "atc.clear",
+      "disabled": false
      }
-    }
+    ]
    },
    {
     "key": "connect",
@@ -37601,28 +38406,22 @@
      "ends": true,
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [
-       {
-        "press": "dis.values",
-        "label": "Values to copy",
-        "icon": "copy",
-        "disabled": false,
-        "opens": false
-       }
-      ],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Not this time",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+    "presses": [
+     {
+      "kind": "quiet",
+      "opens": false,
+      "press": "dis.values",
+      "label": "Values to copy",
+      "icon": "copy"
+     },
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Not this time",
+      "press": "dis.skip",
+      "disabled": false
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -37908,6 +38707,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -38010,6 +38825,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -38224,7 +39055,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -38234,7 +39065,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "you did it",
+     "note": "filed",
      "time": null,
      "state": "done",
      "above": false
@@ -38258,6 +39089,16 @@
      "time": null,
      "state": "turn",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
     },
     {
      "id": "off",
@@ -38332,11 +39173,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -38400,7 +39251,7 @@
     },
     {
      "from": -0.7,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -38439,7 +39290,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Connect and Off blocks"
+   "The aircraft is here: At the gate"
   ],
   "around": {
    "time": "35 min",
@@ -38724,9 +39575,9 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "Check it and file it there. wayPoint will see it.",
-   "state": "Went wrong.",
+   "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
+   "second": "wayPoint will see it.",
+   "ends": true,
    "work": true
   },
   "questions": [
@@ -38735,38 +39586,27 @@
     "sentence": {
      "tone": "failed",
      "icon": "failed",
-     "words": "wayPoint did not file: the page is not the form it knows.",
-     "second": "Check it and file it there. wayPoint will see it.",
-     "state": "Went wrong.",
+     "words": "wayPoint did not file: the page is not the form it knows. Check it and file it there.",
+     "second": "wayPoint will see it.",
+     "ends": true,
      "work": true
     },
-    "note": {
-     "filled": {
-      "press": "dis.filingOpen",
-      "label": "Look at the form",
+    "presses": [
+     {
+      "kind": "filled",
       "icon": "external",
+      "label": "Look at the form",
+      "press": "dis.filingOpen",
       "disabled": false
      },
-     "outs": {
-      "on": [
-       {
-        "press": "report.open",
-        "label": "Report a problem",
-        "icon": "external",
-        "disabled": false
-       }
-      ],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Skip filing",
-        "icon": "skipped",
-        "disabled": false
-       }
-      ],
-      "stop": []
+     {
+      "kind": "quiet",
+      "opens": false,
+      "press": "dis.ways",
+      "label": "Other ways",
+      "icon": "more"
      }
-    }
+    ]
    },
    {
     "key": "stage",
@@ -38778,19 +39618,14 @@
      "tag": "Your turn",
      "work": true
     },
-    "note": {
-     "outs": {
-      "on": [
-       {
-        "press": "atc.clear",
-        "label": "Clear",
-        "disabled": false
-       }
-      ],
-      "without": [],
-      "stop": []
+    "presses": [
+     {
+      "kind": "link",
+      "label": "Clear",
+      "press": "atc.clear",
+      "disabled": false
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -38843,10 +39678,10 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -38974,6 +39809,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -39061,6 +39912,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -39154,6 +40021,11 @@
       "wire": "dis.state",
       "label": "State",
       "text": "failed"
+     },
+     {
+      "wire": "dis.state",
+      "label": "How it ends",
+      "text": "wayPoint will see it."
      },
      {
       "wire": "dis.facts",
@@ -39265,7 +40137,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -39299,6 +40171,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -39373,11 +40255,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -39441,7 +40333,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -39900,8 +40792,28 @@
  "off": {
   "act": "act.connect",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "connect",
+    "steps": [
+     {
+      "name": "Connect to VATSIM in vPilot",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "connect",
+    "steps": [
+     {
+      "name": "Connect to VATSIM in vPilot",
+      "state": "turn"
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "route": 1,
@@ -39949,28 +40861,6 @@
    "tag": "Your turn",
    "ends": true,
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Not this time",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "wire": "std.off",
@@ -40029,7 +40919,22 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Not this time",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "atc": null,
   "next": null,
   "calls": false,
@@ -40246,6 +41151,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -40348,6 +41269,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -40562,7 +41499,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -40572,7 +41509,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "you did it",
+     "note": "filed",
      "time": null,
      "state": "done",
      "above": false
@@ -40596,6 +41533,16 @@
      "time": null,
      "state": "turn",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
     },
     {
      "id": "off",
@@ -40670,11 +41617,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -40738,7 +41695,7 @@
     },
     {
      "from": -0.7,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -40777,7 +41734,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Connect and Off blocks"
+   "The aircraft is here: At the gate"
   ],
   "around": {
    "time": "35 min",
@@ -41111,25 +42068,10 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "globe",
    "words": "wayPoint fills in the flight plan at VATSIM.",
-   "state": "Waits.",
    "time": "0:06",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip filing",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -41175,12 +42117,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip filing",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -41284,6 +42234,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -41371,6 +42337,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -41575,7 +42557,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -41609,6 +42591,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -41683,11 +42675,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -41751,7 +42753,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -42261,25 +43263,10 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "hourglass",
+   "icon": "globe",
    "words": "wayPoint fills in the flight plan at VATSIM.",
-   "state": "Waits.",
    "time": "0:06",
    "work": true
-  },
-  "note": {
-   "outs": {
-    "on": [],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip filing",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -42325,12 +43312,20 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip filing",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -42434,6 +43429,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -42521,6 +43532,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -42725,7 +43752,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -42759,6 +43786,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -42833,11 +43870,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -42901,7 +43948,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -43369,8 +44416,30 @@
  "asks": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Sign in",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Sign in",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -43411,44 +44480,10 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "You are not signed in to vAMSYS.",
-   "second": "Press Sign in to vAMSYS: wayPoint goes on by itself after that. Pegasus flies your oldest open booking first.",
+   "words": "You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint goes on by itself after that.",
+   "second": "Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
-  },
-  "note": {
-   "filled": {
-    "press": "dis.open",
-    "label": "Sign in to vAMSYS",
-    "icon": "external",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.read",
-      "label": "I've booked it",
-      "icon": "check",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
   },
   "lead": {
    "word": true,
@@ -43489,12 +44524,40 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "external",
+    "label": "Sign in to vAMSYS",
+    "press": "dis.open",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "link",
+    "icon": "skipped",
+    "label": "Skip booking",
+    "press": "dis.skip",
+    "disabled": false
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -43995,8 +45058,30 @@
  "byHand": {
   "act": "act.book",
   "steps": {
-   "wide": null,
-   "phone": null
+   "wide": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   },
+   "phone": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Book the flight",
+      "state": "turn",
+      "asks": true
+     }
+    ],
+    "work": false,
+    "all": false
+   }
   },
   "moves": null,
   "title": "Booking",
@@ -44042,40 +45127,6 @@
    "tag": "Your turn",
    "work": true
   },
-  "note": {
-   "filled": {
-    "press": "dis.read",
-    "label": "I've booked it",
-    "icon": "check",
-    "disabled": false
-   },
-   "outs": {
-    "on": [
-     {
-      "press": "dis.open",
-      "label": "Open vAMSYS",
-      "icon": "external",
-      "disabled": false
-     },
-     {
-      "press": "dis.values",
-      "label": "Values to copy",
-      "icon": "copy",
-      "disabled": false,
-      "opens": false
-     }
-    ],
-    "without": [
-     {
-      "press": "dis.skip",
-      "label": "Skip booking",
-      "icon": "skipped",
-      "disabled": false
-     }
-    ],
-    "stop": []
-   }
-  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -44115,12 +45166,34 @@
     }
    }
   ],
-  "buttons": [],
+  "buttons": [
+   {
+    "kind": "filled",
+    "icon": "check",
+    "label": "I've booked it",
+    "press": "dis.read",
+    "disabled": false
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.values",
+    "label": "Values to copy",
+    "icon": "copy"
+   },
+   {
+    "kind": "quiet",
+    "opens": false,
+    "press": "dis.ways",
+    "label": "Other ways",
+    "icon": "more"
+   }
+  ],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "kind": "link",
    "icon": "x",
-   "disabled": false
+   "label": "Stop Dispatch",
+   "press": "more.cancel"
   },
   "atc": null,
   "next": null,
@@ -44654,39 +45727,26 @@
      "words": "wayPoint isn't answering.",
      "work": false
     },
-    "note": {
-     "outs": {
-      "on": [],
-      "without": [],
-      "stop": []
-     }
-    }
+    "presses": []
    },
    {
     "key": "submitFiling",
     "sentence": {
      "tone": "working",
-     "icon": "hourglass",
+     "icon": "globe",
      "words": "wayPoint fills in the flight plan at VATSIM.",
-     "second": "Read 10:00Z.",
-     "state": "Waits.",
      "time": "0:06",
      "work": false
     },
-    "note": {
-     "outs": {
-      "on": [],
-      "without": [
-       {
-        "press": "dis.skip",
-        "label": "Skip filing",
-        "icon": "skipped",
-        "disabled": true
-       }
-      ],
-      "stop": []
+    "presses": [
+     {
+      "kind": "link",
+      "icon": "skipped",
+      "label": "Skip filing",
+      "press": "dis.skip",
+      "disabled": true
      }
-    }
+    ]
    }
   ],
   "lead": {
@@ -44832,6 +45892,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -44919,6 +45995,22 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     }
+    ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
      }
     ]
    },
@@ -45123,7 +46215,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "you did it",
+     "note": "SimBrief",
      "time": null,
      "state": "done",
      "above": false
@@ -45157,6 +46249,16 @@
      "time": null,
      "state": "ahead",
      "above": false
+    },
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     },
     {
      "id": "off",
@@ -45231,11 +46333,21 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
+     "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
      "state": "ahead"
     }
    ],
@@ -45299,7 +46411,7 @@
     },
     {
      "from": -8,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }

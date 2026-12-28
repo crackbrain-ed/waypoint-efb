@@ -46,6 +46,8 @@ public sealed class ToolStarting
         public int Looks;
         /// <summary>The pilot has the notice on its changed file. In memory only, as the notice is.</summary>
         public bool Noticed;
+        /// <summary>wayPoint started it, or may have, and it was not found gone since. In memory only.</summary>
+        public bool Started;
         /// <summary>An app that was not found: its file is there now.</summary>
         public bool FileThere;
 
@@ -112,6 +114,12 @@ public sealed class ToolStarting
 
     public string FlightId { get; }
 
+    /// <summary>A look found it running.</summary>
+    public bool Seen(string id) => Find(id)?.Fact is not null;
+
+    /// <summary>What runs of it is wayPoint's own start, or may be.</summary>
+    public bool Started(string id) => Find(id) is { Started: true };
+
     /// <summary>The flight's booking, plan or filing is still to be seen.</summary>
     public bool Held { get; private set; }
 
@@ -167,6 +175,7 @@ public sealed class ToolStarting
                 Id = mark.Tool, Name = tool is not null ? programs.Name(tool) : mark.Name!, Tool = tool, AfterSim = mark.AfterSim, HasOptions = mark.HasOptions,
                 State = known ? mark.State : Left, Why = known ? mark.Why : "stopped", TriedAt = mark.TriedAt,
                 RaisedAt = mark.RaisedAt, ClosedAt = mark.ClosedAt, ClosedHow = mark.ClosedHow, Fact = mark.Fact,
+                Started = mark is { TriedAt: not null, State: not (WasRunning or WithSim), Why: null or "notSeen" or "stopped" or "interrupted" },
             });
         }
         var restored = new ToolStarting(flightId, entries) { _unknown = unknown };
@@ -265,6 +274,7 @@ public sealed class ToolStarting
             else if (still == false && kept && (e.Tool == ProgramList.Sim || e.ForSim))
             {
                 Anew(e);
+                e.Started = false;
                 // It starts before MSFS again: a turn given while it counted as running is given out anew.
                 if (e.ForSim) foreach (var w in _entries.Where(w => w.State == Waiting)) w.Turn = null;
             }
@@ -289,7 +299,7 @@ public sealed class ToolStarting
         {
             var e = _entries[i];
             TakeTurns(elapsed);
-            if (e.State == StartingNow && e.Tool is not null && elapsed - e.Tried >= StartingRules.Wait(e.Tool)) Fail(e, DidntStart, "notSeen", now);
+            if (e.State == StartingNow && e.Tool is not null && elapsed - e.Tried >= StartingRules.Wait(e.Tool)) Unsure(e, "notSeen", now);
             if (_stopped || e.State != Waiting) continue;
             if (refusal(e.Id) is { } why)
             {
@@ -370,7 +380,7 @@ public sealed class ToolStarting
     private static void Gone(Entry e, DateTimeOffset now)
     {
         Fail(e, Left, "gone", now);
-        (e.ClosedAt, e.ClosedHow, e.Fact, e.Looked) = (null, null, null, true);
+        (e.ClosedAt, e.ClosedHow, e.Fact, e.Looked, e.Started) = (null, null, null, true, false);
     }
 
     private static void Anew(Entry e) =>
@@ -473,7 +483,7 @@ public sealed class ToolStarting
         if (_entries.FirstOrDefault(e => e.Tool == tool) is not { State: StartingNow } e) return;
         switch (result)
         {
-            case StartResult.Started: break;
+            case StartResult.Started: e.Started = true; break;
             case StartResult.AlreadyRunning: e.State = WasRunning; break;
             case StartResult.CantTell: Fail(e, CantTell, null, now); break;
             case StartResult.NeedsAdmin: Fail(e, DidntStart, "needsAdmin", now); break;
@@ -490,7 +500,7 @@ public sealed class ToolStarting
         e.Looked = true;
         switch (result)
         {
-            case AppStartResult.Started: e.State = Running; break;
+            case AppStartResult.Started: (e.State, e.Started) = (Running, true); break;
             case AppStartResult.AlreadyRunning: e.State = WasRunning; break;
             case AppStartResult.StartedBySim: e.State = WithSim; break;
             case AppStartResult.Changed:
@@ -532,7 +542,7 @@ public sealed class ToolStarting
         foreach (var e in _entries)
         {
             if (e.State == Waiting) Fail(e, Left, why, now);
-            else if (e.State == StartingNow) Fail(e, DidntStart, why, now);
+            else if (e.State == StartingNow) Unsure(e, why, now);
             if (why == "interrupted") e.Unseen = e.Ran;
         }
     }
@@ -660,10 +670,18 @@ public sealed class ToolStarting
     private static void Fail(Entry e, string state, string? why, DateTimeOffset now) =>
         (e.State, e.Why, e.RaisedAt) = (state, why, now);
 
+    /// <summary>Its start was made or may have been, and it was not seen running.</summary>
+    private static void Unsure(Entry e, string why, DateTimeOffset now)
+    {
+        e.Started = true;
+        Fail(e, DidntStart, why, now);
+    }
+
     private static void See(Entry e, DateTimeOffset now)
     {
         if (e.Tool is null) e.Fact = $"{e.Name} is running";
         if (e.Ran) return;
+        if (e.State == StartingNow) e.Started = true;
         if (e.State == Waiting) e.State = WasRunning;
         else
         {

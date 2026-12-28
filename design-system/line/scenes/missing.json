@@ -141,6 +141,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -265,10 +281,36 @@
       "text": "10:47Z"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -342,15 +384,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -403,14 +455,14 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null
     },
     {
      "from": 6.3,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -1136,6 +1188,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -1300,10 +1368,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -1377,15 +1471,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -1482,14 +1586,14 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 5.655749937495536,
      "kind": "flown",
      "label": null
     },
     {
      "from": 5.655749937495536,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -2094,6 +2198,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -2228,10 +2348,36 @@
       "text": "10:47Z"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -2305,15 +2451,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -2391,14 +2547,14 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null
     },
     {
      "from": 6.3,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -3087,6 +3243,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -3251,10 +3423,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -3328,15 +3526,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -3445,7 +3653,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -3470,7 +3678,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -4333,6 +4541,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -4497,10 +4721,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -4574,15 +4824,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -4687,7 +4947,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -4712,7 +4972,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -5505,6 +5765,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -5669,10 +5945,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -5746,15 +6048,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -5867,7 +6179,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -5892,7 +6204,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     },
@@ -6696,6 +7008,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -6860,10 +7188,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -6937,15 +7291,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -7058,7 +7422,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -7083,7 +7447,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     },

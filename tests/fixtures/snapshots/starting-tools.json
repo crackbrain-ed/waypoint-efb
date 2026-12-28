@@ -830,7 +830,7 @@
       ],
       "once": false,
       "program": "pegasus",
-      "on": "sim"
+      "on": "earlierProgram"
     },
     {
       "step": "trackerRefresh",

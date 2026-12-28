@@ -37,6 +37,7 @@
       "src/WayPoint.App/FakeFilingPage", "src/WayPoint.Plugins/Vatsim/", "src/WayPoint.Plugins/VPilot/", "src/WayPoint.VPilotPlugin/PipeLink.cs",
       "src/WayPoint.VPilotPlugin/Plugin.cs", "tests/fixtures/vatsim/", "tests/fixtures/vatsim-page/"
     ],
+    "net": ["tests/WayPoint.Tests/Net/", "tests/fixtures/net/"],
     "plugins": [
       "src/WayPoint.Core/Plugins/", "src/WayPoint.Core/Session/FlightSession.Roles", "src/WayPoint.Core/Setup/FlowLines",
       "src/WayPoint.Core/Setup/PluginValues", "src/WayPoint.Core/Setup/Scenarios", "src/WayPoint.App/Plugin", "src/WayPoint.Plugins/Aircraft/",
@@ -179,6 +180,9 @@
     ],
     "text": [
       "README.md", "src/README.md", "docs/", "design-system/README.md", "LICENSE", "THIRD-PARTY-NOTICES.md"
+    ],
+    "tools": [
+      ".github/", "tools/release/", "tools/site/"
     ]
   },
   "net": {
@@ -227,6 +231,8 @@
     "LogbookBookTests": "logbook",
     "LogbookWorkTests": "logbook",
     "MsfsLoadingTests": ["flight", "network"],
+    "Net.NothingRealTests": ["net", "flight", "plan", "pegasus", "network", "start"],
+    "Net.RunnerTests": ["net", "flight", "plan", "pegasus", "network", "start"],
     "NotifyTestTests": ["start", "answers"],
     "OpenPegasusTests": "pegasus",
     "PegasusHandlingAskHostTests": "pegasus",

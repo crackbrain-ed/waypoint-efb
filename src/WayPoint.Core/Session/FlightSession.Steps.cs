@@ -5,6 +5,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
 using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
@@ -15,6 +16,9 @@ public sealed partial class FlightSession
     /// <summary>The row each step was last seen in, and since when. In memory only.</summary>
     private Dictionary<(StepId, string?), (object State, DateTimeOffset Since)> _stepsSeen = [];
     private string? _stepsOf;
+
+    /// <summary>The flight that an earlier run left unfinished.</summary>
+    private string? _leftBefore;
 
     /// <summary>What closing the programs stands at where its view has nothing to say.</summary>
     private StepCase? _closingAt;
@@ -44,10 +48,10 @@ public sealed partial class FlightSession
         {
             if (StepTable.Of(seen.Step, seen.State) is not { } row) continue;
             var key = (seen.Step, seen.Program);
-            var since = before.TryGetValue(key, out var held) && held.State.Equals(seen.State) ? held.Since : now;
+            var since = before.TryGetValue(key, out var held) && held.State.Equals(seen.State) && held.Since <= now ? held.Since : now;
             _stepsSeen[key] = (seen.State, since);
-            var ends = seen.Open || row.At is not (StepAt.Working or StepAt.Waiting or StepAt.TryingAgain) ? null : seen.Until ?? since + (seen.Limit ?? row.Limit);
             var again = row.At == StepAt.TryingAgain;
+            var ends = seen.Open || row.At is not (StepAt.Working or StepAt.Waiting or StepAt.TryingAgain) ? null : seen.Until ?? since + (again ? row.Before(seen.Try ?? 2) : seen.Limit ?? row.Limit);
             steps.Add(new(seen.Step, row.At, since, row.Outs, StepTable.Once(seen.Step))
             {
                 Program = seen.Program, On = row.On, Why = seen.Why ?? row.Why, Until = again ? null : ends,
@@ -93,7 +97,7 @@ public sealed partial class FlightSession
     {
         if (plan.StateOf(AskId.MakePlan) is not { } ask) return null;
         var booking = flight.State.Booking;
-        if (booking?.Number is not null) return StepCase.Made;
+        if (booking?.Number is not null) return booking.PressedAt is not null ? StepCase.Made : StepCase.SeenDone;
         if (Closed(ask, booking?.PressedAt is not null) is { } over) return over;
         if (PilotBooked) return StepCase.SaidDone;
         var step = BookingStepOf(flight.Id);
@@ -138,14 +142,18 @@ public sealed partial class FlightSession
         foreach (var tool in view.Tools)
         {
             var off = tool.Why is "off" or "unticked" || (tool.State == "left" && refusal?.Invoke(tool.Id) is "off" or "unticked");
+            var started = run.Started(tool.Id);
             object state = tool.State switch
             {
-                "didntStart" or "cantTell" or "left" when Closed(asks.FirstOrDefault(a => a.Tool == tool.Id)?.Closed, false) is { } closed => closed,
+                "didntStart" or "cantTell" or "left" when Closed(asks.FirstOrDefault(a => a.Tool == tool.Id)?.Closed, started) is { } closed => closed,
                 "left" when off => StepCase.SwitchedOff,
-                "waiting" when tool.AfterSim => StepCase.WaitsForSim,
+                // Once the sim is ready it waits for its turn only.
+                "waiting" when tool.AfterSim && view.Sim is not null => StepCase.WaitsForSim,
                 "starting" when tool.Id == ProgramList.Sim => StepCase.SimStarting,
-                // It starts with the sim, and the sim has been there.
-                "withSim" when Known(tool.Id) == true || flight.Active => "wasRunning",
+                "wasRunning" when started => StepCase.Made,
+                // It came up after wayPoint's start of it had failed, or was not made.
+                "running" when !started && (tool.Why is not null || asks.Any(a => a.Tool == tool.Id && a.Closed == "seen")) => StepCase.SeenDone,
+                "withSim" when run.Seen(tool.Id) => StepCase.SeenDone,
                 _ => tool.State,
             };
             yield return new(StepId.Program, state) { Program = tool.Id, Why = state is "didntStart" or "cantTell" or "left" ? StepTable.ProgramWhy(tool.Why) : null };
@@ -199,13 +207,49 @@ public sealed partial class FlightSession
         if (at == ClientAt.SimNotReady && connect)
             return client!.AsksAgain ? new(step, at) { Try = client.Asks + 1 } : new(step, StepCase.TriesOver);
         return new(step, at is { } stands ? stands
-            : connect && client is { Held: true } ? StepCase.CallsignTaken : connect && client is { Waits: true } ? StepCase.CountdownCut : StepCase.NotBegun);
+            : connect && client is { Held: true } ? StepCase.CallsignTaken : connect && client?.CutBy is { } cut ? cut : StepCase.NotBegun);
     }
 
     private StepSeen RecordingStep(StoredFlight flight, SimState sim) => new(StepId.Recording,
         flight.Status != FlightStatus.Interrupted ? Recording(sim)
         // The pilot said to go on with it: the sim is waited for.
         : flight.ResumeRequestedAt is not null ? RecorderState.Waiting : flight.InterruptionCause ?? InterruptionCause.CoreRestart);
+
+    /// <summary>
+    /// The row of what has happened to the flight held; null while nothing has. A stop, a next flight and what Dispatch finds are
+    /// presses and no state of a flight held: whoever answers one reads <see cref="SequenceTable.Of"/> with its case.
+    /// </summary>
+    internal SequenceRow? SequenceNow() => CaseNow() is { } what ? SequenceTable.Of(what) : null;
+
+    private SequenceCase? CaseNow()
+    {
+        if (_flight is not { } flight || flight.Id == _doneId) return null;
+        if (flight.Status == FlightStatus.Completed)
+            // Without an airline there is no report to ask about.
+            return !On.Booked || EndedAsPlanned(flight, Plan?.Picked) != false ? null : BackAtOrigin(flight) ? SequenceCase.Returned : SequenceCase.Diverted;
+        var interrupted = flight.Status == FlightStatus.Interrupted;
+        var atGate = UnderWay() == false;
+        // One that began by itself and never moved has nothing to keep.
+        if (atGate && flight.Start is null) return null;
+        SequenceCase? Where(SequenceCase gate, SequenceCase air) => atGate ? gate : interrupted ? air : null;
+
+        var before = _leftBefore == flight.Id;
+        // Null is not yet looked at, and not gone.
+        if (before && _simName is null && Known(ProgramList.Sim) == false) return Where(SequenceCase.AllGoneAtGate, SequenceCase.AllGoneInFlight);
+        // A sim that closed before Start was pressed took nothing from this flight.
+        var closed = !_connected && _simName is not null && _since >= (flight.Start?.At ?? flight.StartedAt);
+        if (closed || (interrupted && !_connected && flight.InterruptionCause is not (null or InterruptionCause.CoreRestart)))
+            return Where(SequenceCase.SimGoneAtGate, SequenceCase.SimGoneInFlight);
+        // One that goes on in the air has the run before this one behind it.
+        if (interrupted || (before && atGate)) return Where(SequenceCase.RestartedAtGate, SequenceCase.RestartedInFlight);
+        if (TrackerId is not { } tracker || Known(tracker) != false || Plan is not { } plan) return null;
+        return !plan.TrackerPressed(TrackerStep.Start) && plan.StateOf(AskIds.Of(TrackerStep.Start)) is not ("seen" or "done") ? null
+            : atGate ? SequenceCase.TrackerGoneAtGate : SequenceCase.TrackerGoneInFlight;
+    }
+
+    private bool BackAtOrigin(StoredFlight flight) =>
+        flight.State.Detector is { Latitude: { } lat, Longitude: { } lon } && Plan?.Picked?.Origin is { Lat: { } fromLat, Lon: { } fromLon }
+        && Geo.DistanceNm(lat, lon, fromLat, fromLon) <= PlanFlow.AtOriginNm;
 
     private object? ClosingStep() => _closing is not { } view ? _closingAt
         : view.State != "left" ? view.State

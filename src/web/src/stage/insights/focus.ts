@@ -15,7 +15,7 @@ export const words = {
   title: 'For the next flight', change: 'Change', make: 'Make it my goal', open: 'Open this flight', back: 'Insights',
   page: 'Your goal', close: 'Close', goals: 'Goal', second: 'Second goal', noSecond: 'No second goal', choose: 'Choose',
   secondExplain: 'A second thing to look for, beside the first.',
-  band: 'Band', bandExplain: 'A landing rate in it counts. Softer is not better.', save: 'Save', pick: "Use wayPoint's pick", cancel: 'Cancel',
+  band: 'Band', bandExplain: 'A landing rate in it counts. Softer is not better.', save: 'Save', cancel: 'Cancel',
   reading: 'Reading the goals.', none: 'Nothing matches.', lost: "wayPoint isn't answering. Nothing was changed.",
   other: 'wayPoint is still at another change. Nothing was changed.',
 };

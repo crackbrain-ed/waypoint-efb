@@ -22,8 +22,9 @@
   "rough air met{}",
   ", not told",
   "Not kept with this flight",
-  "{}{} can't be told.",
+  "wayPoint doesn't know {}.",
+  "about rough air",
   "landing",
-  "and the",
-  "The {} can't be told, so the wind along the way is not drawn."
+  "or the",
+  "wayPoint doesn't know the {}, so the wind along the way is not drawn."
 ]
