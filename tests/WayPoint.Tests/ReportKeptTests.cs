@@ -9,31 +9,32 @@ using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
+using static WayPoint.Tests.ReportKeptLaterTests;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>The Pegasus report of a finished flight outlives Done and a restart, and is never pressed twice or for another flight.</summary>
-public sealed class ReportKeptTests : IDisposable
+/// <summary>The example flight to its stand, its file and its reminder's, for the classes on the report of a finished flight.</summary>
+public abstract class ReportKeptSetUp : IDisposable
 {
-    private readonly TempFolder _folder = new();
-    private FlightStore _store;
-    private FlightSession _session;
-    private int _now = 5000;
-    private int _presses;
-    private PluginRegistry _plugins = SimBriefPlugged.QuietWithTracker;
-    private readonly List<string> _log = [];
-    private readonly ManualClock _clock = new();
+    private protected readonly TempFolder _folder = new();
+    protected FlightStore _store;
+    protected FlightSession _session;
+    protected int _now = 5000;
+    protected int _presses;
+    protected PluginRegistry _plugins = SimBriefPlugged.QuietWithTracker;
+    protected readonly List<string> _log = [];
+    private protected readonly ManualClock _clock = new();
     /// <summary>What becomes of the plan's text before it is read.</summary>
-    private Func<string, string> _planned = raw => raw;
-    private SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
-    private SetupSettings _setup = Plans.Setup with
+    protected Func<string, string> _planned = raw => raw;
+    protected SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
+    protected SetupSettings _setup = Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
         HandleTracker = true, SubmitReport = true,
     };
 
-    public ReportKeptTests()
+    protected ReportKeptSetUp()
     {
         _store = FlightStore.Open(_folder.Db);
         _session = Open(_store);
@@ -46,14 +47,14 @@ public sealed class ReportKeptTests : IDisposable
     }
 
     /// <summary>Where the reminder's file is looked for; the flight's own plugins when null.</summary>
-    private PluginRegistry? _declares;
-    private IReportKeeper Keeper() => ReportKeeperFile.For(_declares ?? _plugins, _folder.Path, _log.Add)!;
-    private string Kept => Path.Combine(_folder.Path, "pegasus-report.json");
+    protected PluginRegistry? _declares;
+    protected IReportKeeper Keeper() => ReportKeeperFile.For(_declares ?? _plugins, _folder.Path, _log.Add)!;
+    protected string Kept => Path.Combine(_folder.Path, "pegasus-report.json");
 
-    private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
+    protected FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
         () => _setup, null, Keeper(), _clock, _plugins);
 
-    private void Restart(TimeSpan later = default, Action<StoredFlight>? change = null)
+    protected void Restart(TimeSpan later = default, Action<StoredFlight>? change = null)
     {
         _clock.Advance(At(_now) + later - _clock.GetUtcNow());
         _session.Shutdown(At(_now));
@@ -69,7 +70,7 @@ public sealed class ReportKeptTests : IDisposable
 
     /// <summary>The example flight to its stand, booked and planned, with nothing of its report seen.</summary>
     /// <param name="from">The second it begins at.</param>
-    private string Fly(int from = 0)
+    protected string Fly(int from = 0)
     {
         string? id = null;
         foreach (var flown in Example().Signals())
@@ -92,28 +93,28 @@ public sealed class ReportKeptTests : IDisposable
         return id!;
     }
 
-    private Snapshot Snap() => _session.Snapshot(At(_now));
+    protected Snapshot Snap() => _session.Snapshot(At(_now));
 
-    private void SimAgain()
+    protected void SimAgain()
     {
         _session.Handle(new SimConnected(At(++_now), "MSFS 2024"));
         _session.Handle(new SimRunning(At(_now), true));
         Second();
     }
 
-    private void Second()
+    protected void Second()
     {
         _session.Handle(new SimSampled(At(++_now), _parked));
         _session.Tick(At(_now));
     }
 
-    private void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new TrackerRead(true, signs), At(_now));
+    protected void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new TrackerRead(true, signs), At(_now));
 
-    private static PegasusLook End(FlightMatch line = FlightMatch.Same) =>
+    protected static PegasusLook End(FlightMatch line = FlightMatch.Same) =>
         Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: line) with { MayEnd = true };
 
     /// <summary>Seconds of handling on one page of Pegasus, until a press is given.</summary>
-    private TrackerStep? Turns(PegasusLook look, int seconds = 30)
+    protected TrackerStep? Turns(PegasusLook look, int seconds = 30)
     {
         for (var i = 0; i < seconds; i++)
         {
@@ -126,7 +127,11 @@ public sealed class ReportKeptTests : IDisposable
         }
         return null;
     }
+}
 
+/// <summary>The Pegasus report of a finished flight outlives Done and a restart, and is never pressed twice or for another flight.</summary>
+public sealed class ReportKeptTests : ReportKeptSetUp
+{
     [Fact]
     public void Done_with_an_open_report_is_refused_and_Finish_without_it_leaves_a_reminder_that_outlives_restarts()
     {
@@ -336,7 +341,11 @@ public sealed class ReportKeptTests : IDisposable
         Second();
         Assert.False(File.Exists(Kept));
     }
+}
 
+/// <summary>A reminder whose tracker is not here or is another one, a file that is not valid, and whom the reminder names.</summary>
+public sealed class ReportKeptLaterTests : ReportKeptSetUp
+{
     /// <summary>"It's sent" is about the flight the pilot answered for, and the file may hold another one's reminder.</summary>
     [Fact]
     public void Its_sent_for_a_later_flight_leaves_the_reminder_of_the_one_before()
@@ -397,9 +406,9 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal(2, Directory.GetFiles(_folder.Path, "*-report.json").Length);
     }
 
-    private static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
+    internal static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
 
-    private static PluginRegistry Without(string how)
+    internal static PluginRegistry Without(string how)
     {
         var good = new WayPoint.Plugins.Pegasus.PegasusPlugin().Manifest;
         Func<IPlugin>[] its = how switch
@@ -498,7 +507,11 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal((id, null), (Snap().UnsentReportFlight, Snap().UnsentReportTracker));
         Assert.Equal((true, null), (_session.TrackerToOpen(id).Known, _session.TrackerToOpen(id).Tracker));
     }
+}
 
+/// <summary>No report is sent by a flight not known to have ended as planned, nor pressed again after a restart; and the small file.</summary>
+public sealed class ReportKeptRestartTests : ReportKeptSetUp
+{
     // The aircraft stands at the destination all along, loaded there since: only where the flight itself ended holds the report back.
     [Theory]
     [InlineData("-20.965000", "-20.765000", "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.")]
