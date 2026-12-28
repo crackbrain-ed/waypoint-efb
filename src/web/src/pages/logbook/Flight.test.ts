@@ -5,7 +5,7 @@ import type { FlightPage } from '../../state.ts';
 import { act, close, document, window, type Page } from '../../testing/dom.ts';
 import { flightCalls, flightOf, flightViews, recorded, type FlightCase } from '../../testing/flightViews.ts';
 import { latest } from '../../testing/homeViews.ts';
-import { openLine } from '../../testing/line.ts';
+import { openLine, until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { chooseBeside, openFlight } from '../../testing/openBook.ts';
@@ -42,7 +42,7 @@ test('risk 2: a flight that is deleted or of another book says so, with the way 
   assert.deepEqual([title(page), text(page, 'fl.state') /* drawn, and spoken */], ['Flight', 'wayPoint has no such flight.'.repeat(2)]);
   assert.deepEqual(page.all('#logbook-part [data-press]').map((b) => (b as HTMLElement).dataset.press), ['fl.back']);
   await press(page, 'fl.back');
-  for (const by = Date.now() + 20_000; Date.now() < by && !page.all('[data-v="log.rows"]').length;) await settle();
+  await until(() => page.all('[data-v="log.rows"]').length);
   assert.deepEqual([page.all('[data-v="log.rows"]').length, search()], [1, '?p=logbook&tab=Flights']);
 });
 
@@ -123,7 +123,7 @@ test('from Insights to its flight, to the one before it and back: height, focus 
       assert.equal(title(page), '2 Jan 2026, XEXA to XEXC, XTWN');
     }
     await go(-1);
-    for (const by = Date.now() + 20_000; Date.now() < by && !page.all('#last-flight').length;) await settle();
+    await until(() => page.all('#last-flight').length);
     assert.deepEqual([page.find('main').scrollTop, page.find('[data-press="ins.last.part"][aria-pressed="true"]').textContent!.startsWith('Air time')], [140, true]);
     assert.ok(document.activeElement === page.find('[data-press="ins.last.flight"]'), here);
     end();

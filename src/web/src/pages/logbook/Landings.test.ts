@@ -6,6 +6,7 @@ import { openLanding } from '../../testing/landingPages.ts';
 import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 import { drawnFor } from '../../testing/landingScene.ts';
 import { bookOf, landingCases, landingPage, runwayPage, type LandingCase, type LandingId } from '../../testing/landingViews.ts';
+import { until as comes } from '../../testing/line.ts';
 import { settle } from '../../testing/logbook.ts';
 import { answered } from '../../testing/answerViews.ts';
 import { askedOf } from '../../testing/choiceViews.ts';
@@ -41,7 +42,7 @@ test('risk 1: "about" stands in every sentence with a place that was worked out,
 });
 
 const chartOf = (page: Page): HTMLElement => page.find('[data-press="ins.landing.pick"]'), said = (page: Page) => page.text('.wl-chart__say').replace(/\s+/g, ' ');
-const until = async (there: () => boolean) => { for (const end = Date.now() + 20_000; Date.now() < end && !there();) await settle(); for (let i = 0; i < 4; i++) await settle(); };
+const until = async (there: () => boolean) => { await comes(there); for (let i = 0; i < 4; i++) await settle(); };
 const openFlight = () => new URLSearchParams(window.location.search).get('flight');
 const key = (page: Page, name: string, on = chartOf(page)) => act(() => { on.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
 test('risk 2: of 300 landings the newest is named first, and each is reached by the arrow keys', async () => {

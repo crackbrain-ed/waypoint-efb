@@ -1,7 +1,7 @@
 // A debrief under jsdom: the flight that has just ended on Fly, or a stored one as the pilot opens it, from the Logbook.
 import type { Options } from './dom.ts';
 import type { DebriefView, UnreadView } from './debriefViews.ts';
-import { openLine } from './line.ts';
+import { openLine, until } from './line.ts';
 import { historyAt, twenty } from './logbookViews.ts';
 import { openLogbook, settle } from './logbook.ts';
 
@@ -18,6 +18,6 @@ export async function openDebrief({ told, debrief, own, ...of }: DebriefView | U
   }
   const line = await openLogbook({ told, insights: twenty({}), history: historyAt() }, 'Insights', read);
   line.page.click(line.page.find('[data-press="ins.last.open"]'));
-  for (const end = Date.now() + 20_000; Date.now() < end && !line.page.all('.wl-app-shell__line > *').length;) await settle();
+  await until(() => line.page.all('.wl-app-shell__line > *').length);
   return { ...line, end: () => { line.page.click(line.page.button('Fly')); line.end(); } };
 }

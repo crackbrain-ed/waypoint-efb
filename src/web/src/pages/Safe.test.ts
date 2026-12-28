@@ -6,7 +6,7 @@ import type { PageFault } from '../fault.ts';
 import { close, document, source, window, type Page } from '../testing/dom.ts';
 import { answered, answerOf } from '../testing/answerViews.ts';
 import { openAnswer } from '../testing/answerPages.ts';
-import { openLine } from '../testing/line.ts';
+import { openLine, until } from '../testing/line.ts';
 import { openLogbook, settle } from '../testing/logbook.ts';
 import { historyAt } from '../testing/logbookViews.ts';
 import { load, loadInsights } from '../testing/snapshots.ts';
@@ -46,7 +46,7 @@ test('a part of Insights that throws leaves the rest of the page, and wayPoint i
     const entry = homeFor(id)!;
     broken(entry);
     const { page, end } = await openLogbook(book(), 'Insights', { fault });
-    for (let i = 0; i < 4 && !told.length; i++) await settle();
+    await until(() => told.length);
     stands(page);
     assert.equal(says(page, PART), 1, id);
     assert.equal(page.all('.wl-page-insights__last').length, 1, id);

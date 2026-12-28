@@ -3,7 +3,7 @@ import type { LockState } from '../answer.ts';
 import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
 import { document, type Options, type Page } from './dom.ts';
 import { type } from './flows.ts';
-import { openLine, tick } from './line.ts';
+import { openLine, tick, until } from './line.ts';
 import { catalogueFor } from './plugins.ts';
 import { others, type Others } from './settingsOthers.ts';
 import { load, loadSetup } from './snapshots.ts';
@@ -16,7 +16,7 @@ Object.defineProperty(navigator, 'clipboard', { value: { writeText: (text: strin
 export const core = (view: SetupView = loadSetup('done'), catalogue?: PluginCatalogue, snapshot?: Snapshot, onDevice = false): Core =>
   ({ view, catalogue: catalogue ?? catalogueFor(view, snapshot?.sessions, onDevice), reads: [] });
 
-export async function openSettings({ snapshot = load('start-signed-out'), holds = core(undefined, undefined, snapshot), lock, lost, wallpaper, wallpaperThumb }: { snapshot?: Snapshot; holds?: Core; lock?: Partial<LockState>; lost?: boolean } & Pick<Options, 'wallpaper' | 'wallpaperThumb'> = {}) {
+export async function openSettings({ snapshot = load('start-signed-out'), holds = core(undefined, undefined, snapshot), lock, lost, waits, wallpaper, wallpaperThumb }: { snapshot?: Snapshot; holds?: Core; lock?: Partial<LockState>; lost?: boolean; /** What it reads never comes, or later. */ waits?: boolean } & Pick<Options, 'wallpaper' | 'wallpaperThumb'> = {}) {
   const more = (what: keyof Others) => read(what, () => (holds.others ??= others())[what]);
   const read = (what: 'setup' | 'plugins' | keyof Others, now: () => unknown) => () => {
     holds.reads.push(what);
@@ -29,9 +29,8 @@ export async function openSettings({ snapshot = load('start-signed-out'), holds 
   holds.reads.length = 0;
   page.click(page.button('Settings'));
   // The first page of a file is loaded and built now: on a busy PC that takes its time.
-  const until = async (ms: number, there: () => boolean) => { for (const end = Date.now() + ms; !there() && Date.now() < end;) await tick(); };
-  await until(20_000, () => page.all('.wl-page-settings').length > 0);
-  await until(3000, () => !!(page.all('.wl-page-settings__problem, .wl-page-settings__none').length || (page.all('#window-onTop').length && page.all('[data-press^="plg."]').length)));
+  await until(() => page.all('.wl-page-settings').length > 0);
+  await until(() => page.all(waits ? '.wl-page-settings__reading' : '.wl-page-settings__problem, .wl-page-settings__none').length || (page.all('#window-onTop').length && page.all('[data-v="plg.rows"] .wl-row').length));
   await tick();
   // The way here leads over the first screen, which looks once whether the pilot is signed in. That is no press of Settings.
   const checks = opened.sent.filter((s) => s.url === '/api/sessions/check');

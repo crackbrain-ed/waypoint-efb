@@ -5,6 +5,7 @@ import { openAnswer } from './answerPages.ts';
 import { atcCases } from './atcViews.ts';
 import { source, window } from './dom.ts';
 import { eveningCases } from './eveningsViews.ts';
+import { until } from './line.ts';
 import { settle } from './logbook.ts';
 
 const entries = (await Promise.all(['evening', 'atc'].map((id) => source(`/src/pages/logbook/answers/${id}.ts`)))).map((m) => (m as { default: AnyAnswer }).default);
@@ -23,7 +24,7 @@ export async function openTwo({ insights, given }: TwoCase, options: Parameters<
   window.history.replaceState(null, '', '/');
   const { id } = given.answer, line = await openAnswer({ insights, id, page: 'there' }, { answerPage: (async () => structuredClone(given)) as never, ...options }, entries);
   // Its code comes when it is first shown.
-  for (const end = Date.now() + 20_000; Date.now() < end && !line.page.all(FIRST_SHOWN[id]).length;) await settle();
+  await until(() => line.page.all(FIRST_SHOWN[id]).length);
   await settle();
   return line;
 }

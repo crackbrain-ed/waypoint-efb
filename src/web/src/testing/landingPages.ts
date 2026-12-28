@@ -2,6 +2,7 @@
 import type { AnyAnswer } from '../pages/logbook/answerPart.ts';
 import { openAnswer } from './answerPages.ts';
 import { source, window } from './dom.ts';
+import { until } from './line.ts';
 import { settle } from './logbook.ts';
 import type { LandingCase } from './landingViews.ts';
 
@@ -12,7 +13,7 @@ export async function openLanding({ insights, id, given }: LandingCase, options:
   window.history.replaceState(null, '', '/');
   const line = await openAnswer({ insights, id, page: 'there' }, { answerPage: (async () => structuredClone(given)) as never, ...options }, entries);
   // Its code comes when it is first shown.
-  for (const end = Date.now() + 20_000; Date.now() < end && !line.page.all('.wl-page-insights__landings').length;) await settle();
+  await until(() => line.page.all('.wl-page-insights__landings').length);
   await settle();
   return line;
 }

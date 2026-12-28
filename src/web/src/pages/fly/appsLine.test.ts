@@ -8,7 +8,7 @@ import { openFlowsPage, row, step } from '../../testing/flowsLine.ts';
 import { flowsViews, newer, versions } from '../../testing/flowsViews.ts';
 import { load } from '../../testing/snapshots.ts';
 import { openBefore } from '../../testing/openBefore.ts';
-import { tick } from '../../testing/line.ts';
+import { tick, until } from '../../testing/line.ts';
 
 after(close);
 /** What a failed test leaves open would hold the whole run. */
@@ -75,10 +75,10 @@ test('"Show in Flows" opens the first named app in "Start your apps" of that flo
     const { page, sent, end } = await openFlowsPage(told);
     ends.push(end);
     page.click(page.button('Fly'));
-    for (let i = 0; i < 100 && !page.all('[data-press="fly.apps.show"]').length; i++) await tick();
+    await until(() => page.all('[data-press="fly.apps.show"]').length);
     const before = sent.length;
     page.click(page.find('[data-press="fly.apps.show"]'));
-    for (let i = 0; i < 300 && !document.activeElement?.matches(`[data-opens="${id}"]`); i++) await tick();
+    await until(() => document.activeElement?.matches(`[data-opens="${id}"]`));
     assert.ok(document.activeElement!.matches(`[data-opens="${id}"]`), `${id}: the focus is at its row`);
     assert.equal(step(page, 'start').querySelector(':scope > [aria-expanded]')!.getAttribute('aria-expanded'), 'true');
     assert.equal(row(page, name).querySelector('[data-opens]')!.getAttribute('aria-expanded'), 'true');

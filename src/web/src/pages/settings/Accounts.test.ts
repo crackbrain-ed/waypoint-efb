@@ -6,6 +6,7 @@ import type { Plugin, PluginCatalogue, PluginSetting, SessionState } from '../..
 import { openMore, refusedKey } from '../../testing/aroundViews.ts';
 import { act, close, document, window } from '../../testing/dom.ts';
 import { catalogueFor } from '../../testing/plugins.ts';
+import { until } from '../../testing/line.ts';
 import { allOpen, core, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
@@ -337,7 +338,7 @@ test('"Enter a new key" opens the account with the focus in the field for it; a 
       continue;
     }
     page.click(document.querySelector<HTMLElement>('[data-press="more.key"]')!);
-    for (let i = 0; i < 40 && !document.activeElement!.closest('.wl-row'); i++) await tick();
+    await until(() => document.activeElement!.closest('.wl-row'));
     assert.equal(document.activeElement === input(row('account-fr24-key')), true, 'the focus is in the field');
     assert.match(row('account-fr24-key').textContent!, /did not accept the saved key/);
     end();

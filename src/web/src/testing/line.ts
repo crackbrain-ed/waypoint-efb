@@ -3,6 +3,7 @@ import type { LockState } from '../answer.ts';
 import type { PageId } from '../page.ts';
 import type { Snapshot } from '../state.ts';
 import { act, render, source, window, type Options, type Page } from './dom.ts';
+import { turn, until as untilBy } from './until.ts';
 
 export const { createSession } = await source('/src/session.ts') as typeof import('../session.ts');
 export const { createActions } = await source('/src/wire/actions.ts') as typeof import('../wire/actions.ts');
@@ -12,14 +13,16 @@ for (const [name, size] of [['clientWidth', 1304], ['clientHeight', 424]] as con
 // There is no screen here: a frame that is asked for never comes. A test that plays frames gives its own.
 if (!('requestAnimationFrame' in globalThis)) Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame: () => {} });
 
-export const tick = () => act(async () => { await new Promise((ok) => setTimeout(ok, 0)); });
+export const tick = () => act(turn);
+/** Waits until the page is so. */
+export const until = (there: () => unknown) => untilBy(there, tick);
 
 /** The page's code comes when it is first shown. */
 export async function shown(page: Page) {
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('.wl-app-shell, .wl-lock-card').length;) await tick();
+  await until(() => page.all('.wl-app-shell, .wl-lock-card').length);
   await tick();
-  // The drawing of the aircraft is a file: the line comes with it.
-  for (const end = Date.now() + 5_000; Date.now() < end && page.all('.wl-app-shell__line').some((l) => !l.childElementCount);) await tick();
+  // The drawing of the aircraft is a file: the line comes with it. Without an answer of the core, or without the page's code, there is none.
+  await until(() => page.all('.wl-app-shell__line').every((l) => l.childElementCount) || !page.all('.wl-header').length || page.all('[data-press="page.again"]').length);
 }
 
 export interface Sent { url: string; body: unknown; answer: (body: unknown, status?: number) => Promise<void> }
