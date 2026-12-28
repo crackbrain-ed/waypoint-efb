@@ -27,6 +27,8 @@ internal static class Words
     public const string Done = "Done", DoneIt = "I've done it", MadeIt = "I've made it", UsePlan = "Use this plan", OpenPlan = "Open the planner", OpenFiling = "Open the filing";
     public const string StartRest = "Start the rest", StartAnyway = "Start anyway", SignIn = "Sign in", SentIt = "It's sent";
 
+    public const string FlyBooking = "Fly this booking", ItsPlan = "Yes, fly it", NotItsPlan = "No, it is not", AnotherFlight = "Another flight", OpenBookings = "Open bookings", LookAgain = "Look again", GoOn = "Go on", InFront = "wayPoint in front again";
+
     public static FrozenSet<string> All { get; } = typeof(Words).GetFields().Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToFrozenSet();
 }
 
@@ -150,7 +152,7 @@ internal sealed class Evening(Truth truth, IReadOnlyList<Entry> ledger, IReadOnl
 
     /// <summary>The press that began what was under way at a moment.</summary>
     public Entry? Dispatched(DateTimeOffset at) => ledger.LastOrDefault(e => e.At <= at && Begins(e));
-    private static bool Begins(Entry e) => Says(e, Words.Dispatch, Words.FlyAgain);
+    private static bool Begins(Entry e) => Says(e, Words.Dispatch, Words.FlyAgain, Words.FlyBooking, Words.ItsPlan);
 
     /// <summary>What a core told last before one of its acts.</summary>
     public Moment? Told(Entry e) => moments.LastOrDefault(m => m.Core == e.Who && m.At < e.At);

@@ -141,7 +141,7 @@ internal sealed class LiveCore : IAsyncDisposable
         var programs = seat.Programs;
         var apps = new AppsService(new(its, its, its, programs, programs, its, its, programs, clock), _setup, programs, Note);
         var client = plugins.Pairs.FirstOrDefault(p => p.Client.Plugin.Manifest?.Pipe is not null)?.Client.Plugin;
-        _worker = new(_session, _sim, _hub, Note, _plans = new(reader, new OnTurn(seat.Loader), new OnTurn(programs), seat.Pc, _setup)
+        _worker = new(_session, _sim, _hub, Note, _plans = new(reader, new OnTurn(seat.Loader), new Asked(programs, new OnTurn(programs)), seat.Pc, _setup)
         {
             Networks = PluginNetwork.Of(plugins, clock), Sky = plugins.Filler<ISimWeather>, RealWeather = plugins.Filler<IForecast>, Connector = new AskConnector(),
             Installed = new FixtureAircraft(Path.Combine(Fixtures, "packages")), Aircraft = new(folder, Note), Profiles = new(planned, folder, pilots.Planner!, clock, Note, calls, planned.Site),
@@ -204,6 +204,12 @@ internal sealed class LiveCore : IAsyncDisposable
         foreach (var (property, _) in parts) property.SetValue(_plans, null);
         _worker.Start();
         foreach (var (property, part) in parts) property.SetValue(_plans, part);
+    }
+
+    /// <summary>One program alone is asked for by a press; the loop of the PC's clock asks for all that are ticked.</summary>
+    private sealed class Asked(IProgramWatch press, IProgramWatch turn) : IProgramWatch
+    {
+        public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools) => tools.ToList() is { Count: 1 } one ? press.Running(one) : turn.Running(tools);
     }
 
     private const BindingFlags Inside = BindingFlags.NonPublic | BindingFlags.Instance;

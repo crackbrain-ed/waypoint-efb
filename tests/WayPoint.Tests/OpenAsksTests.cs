@@ -20,6 +20,17 @@ public class OpenAsksTests
         for (var i = 0; i < states.Length && i < asks.Count; i++) asks[i]!["state"] = states[i];
     }
 
+    /// <summary>The question before a flight counts as one, and one the airline's page asks too. What the list shows by itself does not.</summary>
+    [Fact]
+    public void What_was_found_before_a_flight_is_one_ask()
+    {
+        FoundRow row = new(FoundCase.PlanProven, FoundPress.FlyBooking, [FoundPress.AnotherFlight]);
+        FoundPlaceView place = new(FoundPlace.Airline, FoundPlaceAt.Read);
+        var now = DateTimeOffset.UnixEpoch;
+        int Of(FoundView? found) => OpenAsks.Count(Load("start-empty") with { Flight = null, Found = found });
+        Assert.Equal([0, 0, 1, 1, 0], [Of(null), Of(new([], [row])), Of(new([place], [row, row])), Of(new([place], []) { Since = now }), Of(new([place], []) { Since = now, Until = now })]);
+    }
+
     [Fact]
     public void No_flight_has_no_asks() => Assert.Equal(0, OpenAsks.Count(Load("start-empty")));
 

@@ -16,7 +16,7 @@ internal static class Rule4
     private static IEnumerable<Break> At(Evening evening, Moment m)
     {
         var state = m.State!;
-        if (state is { Flight: null or { Closed: true }, Closing: null })
+        if (state is { Flight: null or { Closed: true }, Closing: null } && Waits.Looks(state) is null)
         {
             if (Missing(evening, m)) yield return new("4a", m.Step, "state", "Dispatch was pressed, and no flight is there");
             yield break;
