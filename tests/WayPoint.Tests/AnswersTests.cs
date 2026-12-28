@@ -136,7 +136,7 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
             One(id, Book(flights, d => Flight(d, (key, d < known ? 0 : null)))) is var a ? (a.State, a.Reason, a.Need) : default;
         Assert.Equal((Answers.CantTell, Reasons.NotRecorded, null), Unknown(8, 0));
         // No landing before 1.0.16 has the sim's time: the night waits for those to come.
-        var older = One(id, Book(30, d => Flight(d, (key, null)) with { Before1016 = d < 23 }));
+        var older = One(id, Book(30, d => Flight(d, (key, null)) with { FromEarlierVersion = d < 23 }));
         Assert.Equal((id == "wind" ? Answers.CantTell : Answers.Waiting, 0), (older.State, older.Count));
         Assert.All([Unknown(7, 0), Unknown(8, 1)], w => Assert.Equal((Answers.Waiting, null, 8), w));
     }
@@ -146,7 +146,7 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         var flights = Book(3).Select(r => r.Flight).ToList();
         bool[] Before(DateTimeOffset? since) => BookRow.Of(flights.Select(f => new EarlierFlight(f.Id, null, f.Type)).ToList(), flights.ToDictionary(f => f.Id), new KnownAirports(),
-            TimeZoneInfo.Utc, ScoreDraft.Current, since).Select(r => r.Before1016).ToArray();
+            TimeZoneInfo.Utc, ScoreDraft.Current, since).Select(r => r.FromEarlierVersion).ToArray();
         Assert.Equal([true, false, false], Before(flights[1].FirstSampleAt));
         Assert.Equal([true, true, true], Before(null));
     }

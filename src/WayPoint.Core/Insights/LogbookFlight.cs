@@ -153,7 +153,7 @@ public sealed record BookRow(LogbookFlight Flight)
     /// <summary>It landed on a runway whose scenery does not fit the list, so its centreline can't be told: see <see cref="RunwayMatch.SceneryIsBeside"/>.</summary>
     public bool SceneryBeside { get; init; }
     /// <summary>It began before the book kept what 1.0.16 keeps, or that can't be told.</summary>
-    public bool Before1016 { get; init; }
+    public bool FromEarlierVersion { get; init; }
     /// <summary>What the pages ask of a landing before its centreline is counted anywhere.</summary>
     public static bool CentrelineTold(BookRow row) => !row.SceneryBeside;
     public ScoreView Landing { get; init; } = new("landing", "none", null, 0, 0, []);
@@ -224,7 +224,7 @@ public sealed record BookRow(LogbookFlight Flight)
             var counts = ScoreContext.Counts(flight.FirstSampleAt, since);
             var (landing, score) = FlightScores.From(flight.Metrics, new(row.NumberOnType - 1, flight.On, flight.HasPlan, row.Aircraft, flight.PlanUnread,
                 counts, row.SceneryBeside), draft);
-            rows[i] = row with { Landing = landing, Score = score, Before1016 = !counts };
+            rows[i] = row with { Landing = landing, Score = score, FromEarlierVersion = !counts };
         }
         return rows;
     }
