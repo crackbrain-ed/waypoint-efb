@@ -103,7 +103,7 @@ internal sealed class LocalPages : IAsyncDisposable
     /// <summary>How often the icon the page names was asked for.</summary>
     public int IconAsked;
 
-    public static async Task<LocalPages> Start(Func<string, string>? page = null, byte[]? icon = null)
+    public static async Task<LocalPages> Start(Func<string, string>? page = null, byte[]? icon = null, Func<string, int>? status = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
@@ -118,6 +118,11 @@ internal sealed class LocalPages : IAsyncDisposable
             return Results.Content("<!doctype html><title>Just a moment...</title><script>setTimeout(function () { document.cookie = 'passed=1'; location.reload(); }, 3000)</script>",
                 "text/html", statusCode: 403);
         });
+        pages._web.MapGet("/check/{status:int}", (HttpContext http, int status) =>
+        {
+            http.Response.Headers["cf-mitigated"] = "challenge";
+            return Results.Content("<!doctype html><p>a check that stays</p>", "text/html", statusCode: status);
+        });
         pages._web.MapGet("/away", () => Results.Redirect("https://example.invalid/redirected"));
         if (icon is not null)
             pages._web.MapGet("/icon.png", () =>
@@ -125,7 +130,9 @@ internal sealed class LocalPages : IAsyncDisposable
                 Interlocked.Increment(ref pages.IconAsked);
                 return Results.Bytes(icon, "image/png");
             });
-        pages._web.MapGet("/{**path}", (string? path) => Results.Content(page?.Invoke(path ?? "") ?? "<!doctype html><p>page</p>", "text/html"));
+        pages._web.MapGet("/204", () => Results.NoContent());
+        pages._web.MapGet("/{**path}", (string? path) => Results.Content(page?.Invoke(path ?? "") ?? "<!doctype html><p>page</p>", "text/html",
+            statusCode: status?.Invoke(path ?? "") ?? 200));
         await pages._web.StartAsync();
         pages.Origin = new(pages._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
         return pages;
@@ -271,6 +278,293 @@ public sealed class WebViewPageHostTests : IDisposable
         Assert.Contains("behind the check", after.Json);
         Assert.False(after.Check);
         lock (answered) Assert.Equal([200], answered);
+    }
+
+    // A window whose sign-in is on another host than its start. A page there named by a number answers with it.
+    private sealed class SigningIn(LocalPages site, LocalPages signIn, WebViewPageHost host) : IAsyncDisposable
+    {
+        public readonly System.Collections.Concurrent.ConcurrentQueue<string> Log = [];
+        public IPageWindow Window = null!;
+        public required Func<int> Starts;
+        public int Turns;
+        // An address the window may load, where nothing listens.
+        public required Uri Gone;
+        public Func<Task<bool>> Turn = () => Task.FromResult(true);
+
+        public static async Task<SigningIn> Open(WebViewPageHostTests of, int start = 200, Func<Uri, string>? form = null, bool turnsPages = false)
+        {
+            SigningIn made = null!;
+            var starts = 0;
+            var signIn = await LocalPages.Start(status: path => int.TryParse(path, out var status) ? status : 404);
+            var site = await LocalPages.Start(path => { if (path != "form") return ""; Interlocked.Increment(ref starts); return form?.Invoke(signIn.Origin) ?? "<!doctype html><p>form</p>"; }, status: _ => start);
+            var gone = await LocalPages.Start();
+            await gone.DisposeAsync();
+            made = new(site, signIn, new(of._folder.Path, of._ui.Post, of._opener, localOnly: true, line => made.Log.Enqueue(line))) { Starts = () => Volatile.Read(ref starts), Gone = gone.Origin };
+            made.Window = made.Host.Open(new("Test", new Uri(site.Origin, "/form?secret=XMARKER"), new PageRules([site.Origin, signIn.Origin, gone.Origin]), Eval)
+                { OnlyTurnsPages = turnsPages, Turn = () => { Interlocked.Increment(ref made.Turns); return made.Turn(); } }, _ => { });
+            return made;
+        }
+
+        public WebViewPageHost Host => host;
+        public Uri Address(string path) => new(signIn.Origin, path);
+
+        // Waits until the page stands. Its answer was judged by then: an ask is answered only once it has loaded.
+        public Task At(string path) => Until(() => Window.AskAsync("""{"js":"1"}""", acts: false).Result is { } a && (a.Json is not null || a.Check)
+            && a.Address.AbsolutePath == path);
+
+        // Waits until the start was loaded so often, and stands.
+        public async Task Started(int times)
+        {
+            await Until(() => Starts() >= times);
+            await At("/form");
+            Assert.Equal(times, Starts());
+            // As the job gave it, with all it carries.
+            Assert.Contains("XMARKER", (await Js(Window, "location.search")).Json);
+        }
+
+        public Task Send(string path) => Js(Window, $"location.href = '{Address(path)}'; 1");
+
+        // The page moves on by itself, as a form that is sent does.
+        public async Task Go(string path)
+        {
+            await Send(path);
+            await At(path);
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            host.Dispose();
+            await site.DisposeAsync();
+            await signIn.DisposeAsync();
+        }
+    }
+
+    [RuntimeFact]
+    public async Task A_sign_in_that_has_expired_opens_the_windows_start_again_once_until_the_pilot_presses()
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Started(1);
+        await w.Send("/419");
+        await w.Started(2);
+        Assert.Equal(1, w.Turns);
+        // Expired once more: it stays, with no way round in circles.
+        await w.Go("/419");
+        Assert.Equal(1, w.Turns);
+        w.Window.Again();
+        await w.Started(3);
+        Assert.Equal(2, w.Turns);
+        // The button gives back the one reopen that needs no press.
+        await w.Send("/419");
+        await w.Started(4);
+        Assert.Equal(3, w.Turns);
+        Assert.Equal(Enumerable.Repeat("The window opens its start again: the page answered 419.", 3), w.Log);
+    }
+
+    [RuntimeFact]
+    public async Task An_expired_page_after_the_pilots_own_press_on_the_page_opens_the_start_once_more()
+    {
+        await using var w = await SigningIn.Open(this);
+        (w.Host.AtTheWindow, w.Host.Pressed) = (() => true, () => true);
+        await w.Started(1);
+        await w.Send("/419");
+        await w.Started(2);
+        await w.Send("/419");
+        await w.Started(3);
+        Assert.Equal(2, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task A_press_made_while_the_page_was_loading_is_none_on_that_page()
+    {
+        var pressed = 0;
+        await using var w = await SigningIn.Open(this, form: _ =>
+        {
+            Interlocked.Exchange(ref pressed, 1);
+            return "<!doctype html><p>form</p>";
+        });
+        (w.Host.AtTheWindow, w.Host.Pressed) = (() => true, () => Interlocked.Exchange(ref pressed, 0) == 1);
+        await w.Started(1);
+        await w.Send("/419");
+        await w.Started(2);
+        await w.Go("/419");
+        Assert.Equal(1, w.Turns);
+    }
+
+    // The start moves on to an expired page by itself, for ever.
+    [RuntimeTheory]
+    [InlineData(false, 1)]
+    [InlineData(true, WebViewPageHost.MostReopens)]
+    public async Task A_page_that_moves_by_itself_is_no_press_and_even_presses_do_not_open_the_start_for_ever(bool presses, int most)
+    {
+        await using var w = await SigningIn.Open(this, form: signIn => $"<!doctype html><script>setTimeout(function () {{ location.href = '{new Uri(signIn, "/419")}'; }}, 500)</script>");
+        (w.Host.AtTheWindow, w.Host.Pressed) = (() => true, () => presses);
+        await Until(() => w.Starts() > most);
+        await w.At("/419");
+        Assert.Equal((most, most), (w.Turns, w.Log.Count));
+    }
+
+    [RuntimeFact]
+    public async Task A_security_check_answered_419_does_not_use_up_the_one_reopen()
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Go("/check/419");
+        w.Window.Go(w.Address("/419"));
+        await w.Started(2);
+        Assert.Equal(1, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task A_page_that_did_not_load_is_opened_afresh_by_the_pilots_press()
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Started(1);
+        await Js(w.Window, $"location.href = '{new Uri(w.Gone, "/x")}'; 1");
+        // Before the page has failed the press finds nothing to open again, and after it only the first does.
+        await Until(() =>
+        {
+            w.Window.Again();
+            return w.Starts() == 2;
+        });
+        await w.Started(2);
+        Assert.Equal("The window opens its start again: the page did not load.", Assert.Single(w.Log));
+    }
+
+    // An answer with no page leaves the one before it standing, good or bad.
+    [RuntimeTheory]
+    [InlineData("/200", 0)]
+    [InlineData("/500", 1)]
+    public async Task A_move_that_brings_no_page_changes_nothing(string stands, int turns)
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Go(stands);
+        var document = (await Js(w.Window, "1")).Document;
+        await w.Send("/204");
+        // Asked with an answer again only once that move is over.
+        await Until(() => w.Window.AskAsync("""{"js":"1"}""", acts: false).Result is { Json: not null } a && a.Document > document);
+        w.Window.Again();
+        if (turns > 0) await w.Started(2);
+        else await Js(w.Window, "1");
+        Assert.Equal(turns, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task The_programs_own_notice_is_no_error()
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Go("/500");
+        await Js(w.Window, "location.href = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=example'; 1");
+        await Until(() => w.Window.AskAsync("""{"js":"document.body.innerText"}""", acts: false).Result?.Json?.Contains("doesn't allow") == true);
+        w.Window.Again();
+        Assert.Contains("doesn't allow", (await Js(w.Window, "document.body.innerText")).Json);
+        Assert.Equal(0, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task Two_presses_while_a_turn_is_waited_for_take_no_second_one()
+    {
+        await using var w = await SigningIn.Open(this);
+        var turn = new TaskCompletionSource<bool>();
+        w.Turn = () => turn.Task;
+        await w.Go("/500");
+        w.Window.Again();
+        w.Window.Again();
+        await w.At("/500");
+        Assert.Equal(1, w.Turns);
+        turn.SetResult(true);
+        await w.Started(2);
+        Assert.Equal(1, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task A_page_the_job_has_just_asked_for_is_not_replaced_by_the_start()
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Go("/500");
+        w.Window.Go(w.Address("/200"));
+        w.Window.Again();
+        await w.At("/200");
+        Assert.Equal(0, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task A_window_that_only_turns_pages_opens_its_start_again_by_the_pilots_press_alone()
+    {
+        await using var w = await SigningIn.Open(this, turnsPages: true);
+        await Js(w.Window, "1", acts: true);
+        await w.Go("/419");
+        Assert.Equal(0, w.Turns);
+        w.Window.Again();
+        await w.Started(2);
+        Assert.Equal(1, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task A_start_that_always_answers_419_is_opened_again_once()
+    {
+        await using var w = await SigningIn.Open(this, start: 419);
+        await w.Started(2);
+        Assert.Equal((1, 1), (w.Turns, w.Log.Count));
+    }
+
+    [RuntimeFact]
+    public async Task After_a_press_of_wayPoints_own_nothing_is_opened_again()
+    {
+        await using var w = await SigningIn.Open(this);
+        await Js(w.Window, "1", acts: true);
+        await w.Go("/419");
+        w.Window.Again();
+        await w.At("/419");
+        Assert.Equal(0, w.Turns);
+    }
+
+    [RuntimeTheory]
+    [InlineData("/200")]
+    [InlineData("/422")]
+    [InlineData("/check/419")]
+    [InlineData("/check/403")]
+    [InlineData("/401")]
+    [InlineData("/403")]
+    [InlineData("/429")]
+    public async Task A_page_the_pilot_may_work_on_or_a_refusal_401_403_429_only_comes_to_the_front(string path)
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Go(path);
+        w.Window.Again();
+        await w.At(path);
+        Assert.Equal(0, w.Turns);
+    }
+
+    [RuntimeFact]
+    public async Task Another_error_is_opened_afresh_only_when_the_pilot_presses()
+    {
+        await using var w = await SigningIn.Open(this);
+        await w.Go("/500");
+        w.Window.Front();
+        await w.At("/500");
+        Assert.Equal(0, w.Turns);
+        w.Window.Again();
+        await w.Started(2);
+        Assert.Equal(1, w.Turns);
+    }
+
+    [RuntimeTheory]
+    [InlineData(false, false, null)]
+    [InlineData(true, true, null)]
+    [InlineData(true, false, "/200")]
+    [InlineData(true, false, "/500")]
+    public async Task No_turn_at_the_site_or_a_page_or_press_that_came_meanwhile_leaves_the_window_as_it_is(bool may, bool press, string? page)
+    {
+        await using var w = await SigningIn.Open(this);
+        // Completed on the test's thread: what follows is posted before the next ask.
+        var turn = new TaskCompletionSource<bool>();
+        w.Turn = () => turn.Task;
+        await w.Go("/419");
+        Assert.Equal(1, w.Turns);
+        if (press) await Js(w.Window, "1", acts: true);
+        if (page is not null) await w.Go(page);
+        turn.SetResult(may);
+        await w.At(page ?? "/419");
+        Assert.Empty(w.Log);
     }
 
     [RuntimeFact]

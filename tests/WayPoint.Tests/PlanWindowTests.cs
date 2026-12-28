@@ -68,7 +68,7 @@ internal sealed class ScriptedWindow : IPageWindow
     /// <summary>For a vAMSYS window: its route list departs from this airport.</summary>
     public string? Routes;
     public Func<Uri, object?>? Says;
-    public int Buttons = 1, Clicks, Fronts, Hides, Goes;
+    public int Buttons = 1, Clicks, Fronts, Agains, Hides, Goes;
     public bool SignIn { get; set; }
     public bool Robot { get; set; }
     /// <summary>The site's security check stands before the page: no script is answered.</summary>
@@ -182,6 +182,11 @@ internal sealed class ScriptedWindow : IPageWindow
     }
 
     public void Front() => Fronts++;
+    public void Again()
+    {
+        Agains++;
+        Front();
+    }
     public void Hide() => Hides++;
     public void Close() => Closed = true;
 }
@@ -415,6 +420,21 @@ public class PlanWindowTests
         _window.Make(Job());
         _pages.Window.Request.Browser!();
         Assert.Equal(1, _told.Browsers);
+    }
+
+    [Fact]
+    public async Task A_form_that_was_on_the_screen_and_is_opened_again_is_the_pilots_to_press()
+    {
+        _window.Make(Job());
+        await SignedOut();
+        _window.Make(Job());
+        _pages.Window.SignIn = false;
+        _pages.Window.Load(Address);
+        await Pass(1);
+        _pages.Window.Load(Address);
+        await Pass(10);
+        Assert.Equal((1, 0, 0), (_pages.Window.Fronts, _pages.Window.Clicks, _told.Asked));
+        Assert.Equal(MakingAt.Yours, _told.Steps[^1]);
     }
 
     [Fact]

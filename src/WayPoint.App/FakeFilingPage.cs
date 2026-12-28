@@ -33,7 +33,7 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
 
     public static readonly string[] Modes =
     [
-        "ok", "signed-out", .. Form.Select(f => "differs-" + f.Field.ToLowerInvariant()),
+        "ok", "signed-out", "signed-in-twice", "by-hand-419", "by-hand-500", .. Form.Select(f => "differs-" + f.Field.ToLowerInvariant()),
         "missing", "no-button", "disabled", "twice", "changed", "error", "silent",
     ];
 
@@ -43,6 +43,20 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
     private Uri? _origin;
     private DateTimeOffset? _pressedAt;
     private volatile bool _signedIn;
+    private int _signIns;
+    private readonly TaskCompletionSource _firstSent = new(TaskCreationOptions.RunContinuationsAsynchronously), _secondSent = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private readonly TaskCompletionSource _sendByHand = new(TaskCreationOptions.RunContinuationsAsynchronously), _formAgain = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    // In the modes "by-hand": the form with no usable button is sent as the pilot would, and the answer is an error.
+    public void SendByHand() => _sendByHand.TrySetResult();
+
+    // The form, now with its button, stands again after that error.
+    public Task FormAgain => _formAgain.Task;
+
+    private bool ByHand => mode.StartsWith("by-hand-", StringComparison.Ordinal);
+
+    public int SignIns => Volatile.Read(ref _signIns);
 
     /// <summary>Null until the first use.</summary>
     public Uri? Origin { get { lock (_gate) return _origin; } }
@@ -75,15 +89,27 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
             web.MapGet("/pilots/flightplan", (HttpContext c) =>
             {
                 _served.TrySetResult();
-                return mode == "signed-out" && !_signedIn
+                return mode is "signed-out" or "signed-in-twice" && !_signedIn
                     ? Results.Redirect("/sign-in?next=" + Uri.EscapeDataString(c.Request.Path + c.Request.QueryString))
                     : Html(Page(c.Request.QueryString.Value ?? ""));
             });
             web.MapGet("/sign-in", (HttpContext c) =>
-                Html(Read("sign-in.html").Replace("{next}", Uri.EscapeDataString(c.Request.Query["next"].ToString()))));
-            web.MapPost("/sign-in", (HttpContext c) =>
+                Html(Read("sign-in.html").Replace("{next}", Uri.EscapeDataString(c.Request.Query["next"].ToString()))
+                    + (mode == "signed-in-twice" ? "<script>var form = document.querySelector('form'); form.submit(); fetch('/sign-in/first').then(function () { form.submit(); });</script>" : "")));
+            web.MapGet("/by-hand", () => _sendByHand.Task);
+            web.MapGet("/form-again", () => _formAgain.TrySetResult());
+            web.MapGet("/sign-in/first", () => _firstSent.Task);
+            web.MapPost("/sign-in", async (HttpContext c) =>
             {
+                var sent = Interlocked.Increment(ref _signIns);
                 _signedIn = true;
+                if (mode == "signed-in-twice")
+                {
+                    // The first is good, and its answer comes too late: the second one's has taken its place.
+                    (sent == 1 ? _firstSent : _secondSent).TrySetResult();
+                    if (sent > 1) return Results.Content("<!doctype html><title>Page Expired</title><p>419</p>", "text/html", statusCode: 419);
+                    await _secondSent.Task;
+                }
                 var next = c.Request.Query["next"].ToString();
                 return Results.Redirect(next.StartsWith("/pilots/", StringComparison.Ordinal) ? next : "/pilots/flightplan");
             });
@@ -96,6 +122,7 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
                     if (pressed == "file" && mode != "silent") _pressedAt = now();
                 }
                 _nextPress.TrySetResult(pressed);
+                if (ByHand && pressed == "pilot") return Results.Content("<!doctype html><title>Error</title>", "text/html", statusCode: int.Parse(mode[^3..]));
                 return mode == "silent" ? Results.NoContent() : Html(Read("filed.html"));
             });
             web.StartAsync().GetAwaiter().GetResult();
@@ -124,12 +151,16 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
             else fields.Append("<p>");
             fields.Append($"<input id=\"{name}\" name=\"{name}\" value=\"{WebUtility.HtmlEncode(value)}\"></p>\n");
         }
+        var unsent = ByHand && Presses.Count == 0;
         const string File = "<button type=\"submit\" name=\"do\" value=\"file\">File Plan (FPL)</button>";
         var buttons = mode switch
         {
             "no-button" or "changed" => "",
             "disabled" => File.Replace("<button ", "<button disabled "),
             "twice" => File + "\n" + File,
+            _ when unsent => File.Replace("<button ", "<button disabled ") + "<input type=\"hidden\" name=\"do\" value=\"pilot\">"
+                + "<script>fetch('/by-hand').then(function () { document.querySelector('form').submit(); });</script>",
+            _ when ByHand => File + "<script>addEventListener('load', function () { fetch('/form-again'); });</script>",
             _ => File,
         };
         return Read("form.html")

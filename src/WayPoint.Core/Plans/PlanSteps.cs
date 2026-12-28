@@ -33,7 +33,9 @@ public sealed class PlanSteps
     private readonly string _made;
     private readonly IReadOnlyList<string> _signInHosts;
     /// <summary>wayPoint presses; without it the pilot does, and may change any field first.</summary>
-    private readonly bool _presses;
+    private bool _presses;
+    // The document of a form the pilot could send, and the one these steps have left.
+    private double? _form, _left;
     private bool _pressed;
     /// <summary>The press was made by these steps: nothing on the way to the briefing is judged.</summary>
     private bool _justPressed;
@@ -78,7 +80,7 @@ public sealed class PlanSteps
         Step = new(MakingAt.NotRecorded);
     }
 
-    public PlanNext Look(PageLook? look, Uri? address, int document, DateTimeOffset now)
+    public PlanNext Look(PageLook? look, Uri? address, int document, DateTimeOffset now, bool shown = true)
     {
         if (look is null || !look.Ready || address is null)
         {
@@ -94,6 +96,8 @@ public sealed class PlanSteps
         var briefing = here && address.AbsolutePath.StartsWith(_made, StringComparison.Ordinal);
         if (briefing && _planningSeen) return new PlanNext.Finished();
         _planningSeen |= planning;
+        // The form the pilot had before them is gone with no press of wayPoint's: they may have sent it.
+        if (_form is { } form && form != look.Origin) _presses = false;
 
         if (look.SignIn || _signInHosts.Contains(address.Host))
         {
@@ -132,13 +136,14 @@ public sealed class PlanSteps
         var differs = planning ? _fields.FirstOrDefault(f => look.Fields.GetValueOrDefault(f.Name) is { } v && !f.Matches(v)) : null;
         var present = planning ? _fields.Count(f => look.Fields.GetValueOrDefault(f.Name) is not null) : 0;
         var matching = planning && present == _fields.Count && differs is null;
+        if (shown && present > 0 && look.Origin != _left) _form = look.Origin;
 
         // Signed in again, but not on the planning page as it was: the values were lost on the way.
         if (_signedOut && !matching && !briefing && !_reopened)
         {
             _lostSince ??= now;
             if (now - _lostSince < _limits.LostAfterSignIn) return Wait;
-            (_reopened, _lostSince, _same) = (true, null, null);
+            (_reopened, _lostSince, _same, _form, _left) = (true, null, null, null, look.Origin);
             SayGoingOn();
             return new PlanNext.Reopen();
         }
@@ -161,8 +166,8 @@ public sealed class PlanSteps
         {
             if (_held == look.Origin)
             {
-                // A sign-in on the held page said "working" since: the stop stands.
-                if (Step.Works && _heldStep is { } stop) Step = stop;
+                // A sign-in on the held page said something else since: the stop stands.
+                if (_heldStep is { } stop) Step = stop;
                 return Wait;
             }
             if (!_pressed)
@@ -177,7 +182,7 @@ public sealed class PlanSteps
             return Wait;
         }
 
-        // A new document is checked afresh.
+        // In a new document the stop is over; the press stays the pilot's.
         if (_held is { } held && held != look.Origin)
         {
             _held = null;
@@ -185,7 +190,7 @@ public sealed class PlanSteps
             if (!_refused) Say(GoingOn);
         }
         // The pilot presses, so the page is theirs to change: no field is judged.
-        if (planning && !_presses && !_pressed)
+        if (planning && !_presses && !_pressed && _held is null)
         {
             Say(GoingOn);
             return Wait;
@@ -209,7 +214,7 @@ public sealed class PlanSteps
 
     private void Trouble(PageLook look, MakingStep step)
     {
-        _held = look.Origin;
+        (_held, _presses) = (look.Origin, false);
         Step = _heldStep = step;
     }
 

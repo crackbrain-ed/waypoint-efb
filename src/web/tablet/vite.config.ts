@@ -48,10 +48,18 @@ const noStartPicture = (): Plugin => ({
   transformIndexHtml: { order: 'pre', handler: withoutStartPicture },
 });
 
+/** Every button of the page is drawn through buttons.mjs. */
+const buttons = fileURLToPath(new URL('buttons.mjs', import.meta.url));
+const tabletButtons = (): Plugin => ({
+  name: 'tablet-buttons',
+  enforce: 'pre',
+  resolveId: (id, from) => (id === 'react/jsx-runtime' && from && !from.replaceAll('\\', '/').endsWith('/tablet/buttons.mjs') ? buttons : null),
+});
+
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   base: '/tablet/',
-  plugins: [react(), noStartPicture(), tabletPage()],
+  plugins: [tabletButtons(), react(), noStartPicture(), tabletPage()],
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,

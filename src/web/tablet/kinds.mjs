@@ -4,16 +4,19 @@ import { readFileSync } from 'node:fs';
 import { scriptText } from '../scripts/scriptText.mjs';
 import { convert } from './convert.mjs';
 
-/** Takes the gaps in flex boxes away from Edge: a box gets its gaps by a variable, times 0 in a flex box. */
+/**
+ * Takes the gaps in flex boxes away from Edge: a box gets its gaps by a variable, times 0 in a flex box.
+ * And the grid from its buttons, which are blocks in the tablet's browser: what stands in one still inherits the grid it asked for.
+ */
 function withoutFlexGaps(css) {
   return css.replace(/(?<=[{;\s])grid-(row|column)-gap:/g, '--without-$1:')
-    .replace(/(?<=[{;\s])display:([^;}]+)/g, (all, value) => `${all};--without-flex:${/flex/.test(value) ? 0 : 1}${/!important/.test(value) ? '!important' : ''}`)
-    + '\n*{grid-row-gap:calc(var(--without-row)*var(--without-flex))!important;grid-column-gap:calc(var(--without-column)*var(--without-flex))!important}';
+    .replace(/(?<=[{;\s])display:([^;}]+)/g, (all, value) => `${all};--without-flex:${/inherit/.test(value) ? 'inherit' : /flex/.test(value) ? 0 : 1}${/!important/.test(value) ? '!important' : ''};--asked:${value};--button:${value.replace('grid', 'block')}`)
+    + '\nbutton{display:var(--button)!important}button>*{justify-self:start!important}wl-in{display:var(--asked)!important}*{grid-row-gap:calc(var(--without-row)*var(--without-flex))!important;grid-column-gap:calc(var(--without-column)*var(--without-flex))!important}';
 }
 /** In the page before its scripts: its style files are read through withoutFlexGaps. */
 export const noFlexGap = `(() => {
   const change = ${withoutFlexGaps};
-  for (const [name, syntax, initialValue] of [['--without-row', '<length>', '0px'], ['--without-column', '<length>', '0px'], ['--without-flex', '<number>', '1']]) CSS.registerProperty({ name, syntax, inherits: false, initialValue });
+  for (const [name, syntax, initialValue] of [['--without-row', '<length>', '0px'], ['--without-column', '<length>', '0px'], ['--without-flex', '<number>', '1'], ['--asked', '*', 'inline-block'], ['--button', '*', 'inline-block']]) CSS.registerProperty({ name, syntax, inherits: false, initialValue });
   // What the helper reads is what the style says.
   for (const [name, from] of [['gridRowGap', '--without-row'], ['gridColumnGap', '--without-column']]) Object.defineProperty(CSSStyleDeclaration.prototype, name, { get() { return this.getPropertyValue(from); } });
   new MutationObserver(() => {
@@ -31,6 +34,10 @@ const helperOf = (page) => readFileSync(new URL('helper.js', import.meta.url), '
 
 const row = (n, more = '') => `<div class="row"${more}>${Array.from({ length: n }, (_, i) => `<i class="${'abcdefgh'[i]}">${'word '.repeat(1 + (i % 3))}</i>`).join('')}</div>`;
 const flex = 'body{width:600px;margin:0} .row{display:flex} i{font-style:normal;flex:none;background:silver}';
+
+/** The page as the tablet's version draws it (buttons.mjs), with the styles tablet.css has for that. */
+const inButtons = (html) => html.replace(/(<button[^>]*>)([^]+?)(<\/button>)/g, '$1<wl-in>$2</wl-in>$3');
+const BUTTONS = readFileSync(new URL('tablet.css', import.meta.url), 'utf8').split('/* What stands in a button')[1].replace(/^[^]*?\*\//, '');
 
 /** By kind: the styles, the page, and what an "own" tablet style adds. */
 export const samples = {
@@ -55,6 +62,10 @@ export const samples = {
     `${row(3)}${row(4)}${row(3).replace('row', 'row up')}${row(3).replace('row', 'row back')}${row(3).replace('row', 'row upback')}${row(3).replace('row', 'row hid')}${row(3).replace('row', 'row out')}`],
   'gaps beside bare text and what a style puts in': [`${flex} .row { gap: 13px } .row::before, .row::after { content: "x" } .bare::before, .bare::after { content: none } .d { margin: 0 4px 0 2px } .d:last-child { margin-right: 0 } .wrap { flex-wrap: wrap } .thin { width: 50px; row-gap: 0 }`,
     '<div class="row"><i>1</i><i>2</i></div><div class="row bare">text <i>1</i> more <!-- --> text <i>2</i></div><div class="row">only text</div><div class="row bare wrap">1<i class="d">h</i>05<i class="d">min</i></div><div class="row bare wrap thin">12345<i class="d">ft</i></div><div class="row bare wrap thin">1<i class="d">h</i>05<i class="d">min</i></div><button class="row bare"><i>1</i>Text</button>'],
+  'what stands in a button': [`button { position: relative; width: 300px; height: 130px; padding: 4px 9px; font: 14px serif } .g { display: grid; grid-template-columns: 30px 1fr auto; grid-template-rows: auto 1fr auto; gap: 3px 7px; align-items: center; justify-items: end }
+    .g::before { content: ""; grid-column: 1 / -1; justify-self: stretch; height: 9px } .g::after { content: ""; grid-column: 2; height: 5px } .g > b { align-self: start } .g > .wide { grid-column: 2 / -1 } .c { display: grid; grid-auto-flow: column; align-content: end; justify-content: space-between }
+    .f { display: flex; flex-direction: column-reverse; align-items: flex-end; justify-content: space-between; gap: 6px } .f::before { content: "x" } .w { display: inline-flex; flex-wrap: wrap; align-content: space-between; column-gap: 12px } .w i { width: 120px }`,
+    `${['g', 'c', 'f', 'w', 'bare'].map((c) => `<button class="${c}"><b>1</b><i>two</i><i>three words here</i><i class="wide">4</i></button>`).join('')}<button class="g"></button>`],
   'a margin that is auto stays so': [`${flex} .row { gap: 13px } .b { margin-left: auto } .set .b { margin: 0 2px } .end .b { margin-inline: 0 auto } .up { flex-direction: column; height: 200px } .up .b { margin: auto 0 0 } .mid .b { margin: 0 auto }`,
     `${row(3)}${row(3).replace('row', 'row set')}${row(3).replace('row', 'row end')}${row(3).replace('row', 'row up')}${row(3).replace('row', 'row mid')}`],
   'gaps over several lines': [`${flex} .row { flex-wrap: wrap; gap: 5px 13px; padding: 4px; border: 2px solid } .n { width: 200px } .m { width: 131px } .mid { justify-content: center } .k .a { width: 187px } .k .b { width: 187px } .k .c { width: 187px } .grow i { flex: 1 1 150px } .in { flex: 1; display: flex; flex-wrap: wrap; gap: 9px }`,
@@ -62,7 +73,7 @@ export const samples = {
   'the tablet\'s own form of a rule': ['p { color: red; aspect-ratio: 2 / 1; width: 100px } @media (min-width: 1px) { p { display: contents } }', '<p>1</p>', '@instead { p { aspect-ratio: gone; height: 50px } @media (min-width: 1px) { p { display: block } } }', 'p { color: red; width: 100px; height: 50px }'],
 };
 
-const seen = String.raw`[...document.body.querySelectorAll('*')].map((e) => {
+const seen = String.raw`[...document.body.querySelectorAll(':not(wl-in)')].map((e) => {
   const r = e.getBoundingClientRect(), of = (which) => { const s = getComputedStyle(e, which); return ['color', 'backgroundColor', 'opacity', 'overflowX', 'position', 'borderLeftColor', 'borderBottomWidth'].map((k) => s[k]).join(' ')
     // The same said in another way.
     .replace(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/g, (_, ...c) => 'rgba(' + c.slice(0, 3).map((n) => Math.round(n * 255)).join(', ')).replace(/ \/ /g, ', ').replace(/clip/g, 'hidden'); };
@@ -72,7 +83,7 @@ const blank = 'data:text/html,<!doctype html><body></body>';
 const show = (css, html) => `(() => { document.head.appendChild(document.createElement('style')).textContent = ${scriptText(css)}; document.body.innerHTML = ${scriptText(html)}; })()`;
 const frames = (n) => `new Promise((ok) => { let n = ${n}; (function next() { if (n--) requestAnimationFrame(next); else ok(); }()); })`;
 
-/** The page with the converted styles and the helper, without Edge's gaps in flex boxes. */
+/** The page with the converted styles and the helper, without Edge's gaps in flex boxes and its grids in buttons. */
 async function converted(page, css, html, own) {
   const made = convert(css, own);
   await page.go(blank);
@@ -91,7 +102,7 @@ export async function* kinds(page) {
       await page.go(blank);
       await page.evaluate(show(plain ?? css, html));
       const today = await page.evaluate(seen);
-      await converted(page, css, html, own);
+      await converted(page, css, inButtons(html), (own ?? '') + BUTTONS);
       const there = await page.evaluate(seen);
       today.forEach((t, i) => { if (t !== there[i]) problems.push(`${width}x${height} today:  ${t}`, `${' '.repeat(`${width}x${height}`.length)} tablet: ${there[i]}`); });
     }

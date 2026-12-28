@@ -105,7 +105,7 @@ public sealed class AirlineListsRoutesTests
         Assert.Empty(EventWindows(pages));
         // Sign in: that same window, and everything goes on from there.
         await host.Ok("/api/sessions/vamsys/sign-in");
-        Assert.Equal(1, flights.Fronts);
+        Assert.Equal((1, 1), (flights.Fronts, flights.Agains));
         signedOut = false;
         await Until(pages, async () => await EventsAre(host) == "ready");
         Assert.Single(EventWindows(pages));

@@ -16,6 +16,7 @@ internal class ExampleUserInfo : UserControl { }
 internal class ExampleFlightView : UserControl { }
 internal class ExamplePilotView : UserControl { }
 internal class ExampleBookingView : UserControl { }
+internal class ExampleQuestion : UserControl { }
 
 /// <summary>
 /// As <see cref="Controls"/>, in WPF, with containers: "view:Class" opens one, "end" closes it, and containers nest.
@@ -41,6 +42,7 @@ internal static class Views
         "ExampleFlightView" => new ExampleFlightView(),
         "ExamplePilotView" => new ExamplePilotView(),
         "ExampleBookingView" => new ExampleBookingView(),
+        "ExampleQuestion" => new ExampleQuestion(),
         _ => throw new ArgumentException("No container " + name),
     };
 

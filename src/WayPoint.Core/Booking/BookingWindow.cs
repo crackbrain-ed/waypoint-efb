@@ -132,7 +132,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
                 if (open.Hand is not null || !open.Step.Works)
                 {
                     open.Shown = true;
-                    open.Window?.Front();
+                    open.Window?.Again();
                 }
                 return;
             }
@@ -168,7 +168,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         {
             if (_running is not { Job: { LookOnly: false, ByHand: false } job } open || job.FlightId != flightId || open.Step is { Works: false, Waits: false }) return false;
             open.Shown = true;
-            open.Window?.Front();
+            open.Window?.Again();
             return true;
         }
     }
@@ -179,7 +179,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         {
             if (_running is not { Job: { ByHand: true, FlightId: "" } } open) return false;
             open.Shown = true;
-            open.Window?.Front();
+            open.Window?.Again();
             return true;
         }
     }
