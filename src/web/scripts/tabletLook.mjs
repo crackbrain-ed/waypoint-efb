@@ -108,7 +108,10 @@ async function walk(tablet) {
     return drawings;
   };
   const both = async (reach, all, spoil) => {
-    const pc = await through(program.url, reach, all), script = await before(noFlexGap);
+    // A device on the home network has no clipboard, nor has the tablet.
+    const bare = await before('delete Navigator.prototype.clipboard'), pc = await through(program.url, reach, all);
+    await no(bare);
+    const script = await before(noFlexGap);
     try { return [pc, await through(tablet, reach, all, spoil)]; } finally { await no(script); }
   };
   const lines = (problems) => problems.map((p) => (typeof p === 'string' ? p : p[1])).slice(0, +(opt('show') ?? 6));
