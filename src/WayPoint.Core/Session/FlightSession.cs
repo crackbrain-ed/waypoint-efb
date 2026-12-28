@@ -560,7 +560,12 @@ public sealed partial class FlightSession
         var (start, pick) = (flight.Start!, flight.State.Pick);
         var (from, to) = _typed is { } typed && typed.Id == id ? (typed.From, typed.To) : (start.From, start.To);
         var cancelled = On.HasPlan
-            ? new CancelledFlight(now, PlanTag.Of(id), On.Booked, Plan?.PickedIds ?? []) { Booking = On.Booked ? flight.State.Booking?.Number : null }
+            ? new CancelledFlight(now, PlanTag.Of(id), On.Booked, Plan?.PickedIds ?? []) 
+            {
+                Booking = On.Booked ? flight.State.Booking?.Number : null,
+                // Whether the press filed may not be known yet.
+                Filing = flight.State.Filing is { PressedAt: not null } press ? press with { Of = press.Of ?? (Plan?.Picked is { } its ? FiledFlight.Of(its) : null) } : null,
+            }
             : null;
         var picked = Plan?.Picked;
         // A plan the flight was changed to fly is still the booking's airports.

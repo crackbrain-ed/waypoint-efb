@@ -53,6 +53,8 @@ public sealed partial class FlightSession
             p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);
             (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);
+            p.FiledSince = _flight.State.Filing is { Before: true, Of: { } filed } ? filed.MadeAt : null;
+            if (_network is { } network && network.FlightId == p.FlightId) network.FiledSince = p.FiledSince;
             return p;
         }
     }

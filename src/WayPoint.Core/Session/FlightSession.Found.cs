@@ -349,7 +349,8 @@ public sealed partial class FlightSession
         // A press left by an earlier flight on this route is answered by it.
         if (AirlineAt is { } site && _presses.Of(site.Host) is { } left && (left.From, left.To) == (from, to)) _presses.End(left.At);
         if (got is not null && Plan is { } plan && (taken is PlanOfBooking.Linked or PlanOfBooking.Numbered || got.Plan.RequestId == yes))
-            Apply(plan.Read(got, now, chosen: true), now);
+            // A proven plan is the booking's own; one the pilot said yes to is taken by hand, and what rests on proof is not done with it.
+            Apply(plan.Read(got, now, chosen: taken is PlanOfBooking.NotProven), now);
         // The planner was not read in the look: once, as the flight begins.
         if (got is null) _wanted = ReadReason.Start;
         return result;

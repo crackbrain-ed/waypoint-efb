@@ -106,7 +106,31 @@ public sealed record SavedState
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>
 /// <param name="PressedAt">Written before the click of File Plan.</param>
-public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt);
+public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt)
+{
+    /// <summary>With the press: what it filed.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FiledFlight? Of { get; init; }
+
+    /// <summary>The press was made for a stopped flight, and this one takes its plan: it is not made again.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Before { get; init; }
+}
+
+/// <summary>The flight a press filed.</summary>
+/// <param name="MadeAt">When its plan was made: a filing after that is of this press.</param>
+public sealed record FiledFlight(string? Callsign, string From, string To, DateTimeOffset? Departure, DateTimeOffset MadeAt)
+{
+    /// <summary>Less than the gap between a daily flight and the next: a plan made again may leave after midnight.</summary>
+    private static readonly TimeSpan OneDay = TimeSpan.FromHours(12);
+
+    public static FiledFlight Of(Plans.PlanSummary plan) => new(plan.Callsign, plan.Origin.Icao, plan.Destination.Icao, plan.Times.EstOut, plan.MadeAt);
+
+    /// <summary>What either side does not say does not make it another flight.</summary>
+    public bool Same(Plans.PlanSummary plan) => (From, To) == (plan.Origin.Icao, plan.Destination.Icao)
+        && (Callsign is null || plan.Callsign is null || Callsign.Equals(plan.Callsign, StringComparison.OrdinalIgnoreCase))
+        && (Departure is not { } left || plan.Times.EstOut is not { } leaves || left.UtcDateTime.Date == leaves.UtcDateTime.Date || (left - leaves).Duration() < OneDay);
+}
 
 /// <summary>A step is used when its command was sent or the pilot stopped it. Written before the command.</summary>
 public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
@@ -225,6 +249,9 @@ public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Ai
 {
     /// <summary>The number of its booking, where it was known: the booking stays at the airline.</summary>
     public string? Booking { get; init; }
+
+    /// <summary>The press that filed it, where one was made: the filing stays on the network.</summary>
+    public FilingRecord? Filing { get; init; }
 
     /// <summary>The number is in no log.</summary>
     public override string ToString() => nameof(CancelledFlight);

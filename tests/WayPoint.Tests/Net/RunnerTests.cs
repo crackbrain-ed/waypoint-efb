@@ -143,7 +143,8 @@ public sealed class RunnerTests
         Assert.True(one.World.Ledger.All.Count(e => e.Act == Act.Stop) > 1, RunReport.Of(one));
         // The plan is read once the evening's own clock says so.
         var acts = one.World.Ledger.All;
-        Assert.Equal(new WorkerPlans(null!, null!, null!, null!, null!).BookedWait, acts.First(e => e is { Act: Act.Ask, On: "planner" }).At - acts.First(e => e is { Act: Act.Close, On: "airline" }).At);
+        var read = acts.First(e => e is { Act: Act.Ask, On: "planner" }).At;
+        Assert.Equal(new WorkerPlans(null!, null!, null!, null!, null!).BookedWait, read - acts.Last(e => e is { Act: Act.Close, On: "airline" } && e.At < read).At);
         Assert.Equal(one.Timeline, other.Timeline);
         Assert.Equal(one.Breaks, other.Breaks);
         Assert.Equal(one.Log, other.Log);
