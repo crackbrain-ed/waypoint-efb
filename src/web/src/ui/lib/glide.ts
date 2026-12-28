@@ -73,12 +73,14 @@ function wayOf(page: HTMLElement, was: Stand, before: Way, own: boolean, now: St
     const end = now.places.get(all.at(-1)!)!.bottom;
     for (const one of all) { const place = now.places.get(one)!; if (!off(place.top, place.bottom) && far > end - place.bottom) way.opens.set(one, { far, under: end - place.bottom }); }
   };
-  /** How far a thing was off, where all in it was off by the same; null where its parts go by themselves, and undefined where nobody sees it. `shut`: it lies in what opens. */
+  const near = (far: number) => (Math.abs(far) > high ? 0 : far);
+  const slide = (one: Element, far: number) => { const place = now.places.get(one)!; if (Math.abs(far) >= 1 && !(off(place.top, place.bottom) && off(place.top + far, place.bottom + far))) way.slides.set(one, far); };
+  /** How far a thing was off, where all in it was off by the same; null where its parts go by themselves, and undefined where it has no place. `shut`: it lies in what opens. */
   const go = (one: Element, by: number, shut: boolean): number | null | undefined => {
     const place = now.places.get(one), old = was.places.get(one)!;
     if (!place) return undefined;
-    const slid = by + (before.slides.get(one) ?? 0) * before.left, top = old.top + slid, far = Math.abs(top - place.top) > high ? 0 : top - place.top;
-    if (off(place.top, place.bottom) && off(top, old.bottom + slid)) return undefined;
+    const slid = by + (before.slides.get(one) ?? 0) * before.left, top = old.top + slid, far = near(top - place.top);
+    if (off(place.top, place.bottom) && off(top, old.bottom + slid)) return far;
     const still = before.opens.get(one), grown = place.bottom - place.top - (old.bottom - old.top), on = !!still && still.far * before.left > still.under;
     if (on && !shut) way.opens.set(one, { far: still.far * before.left + grown, under: still.under });
     shut ||= on;
@@ -86,22 +88,25 @@ function wayOf(page: HTMLElement, was: Stand, before: Way, own: boolean, now: St
     if (!old.held || !place.held) { if (grown > 1 && !shut) opens([one], grown); return far; }
     // What stands in the place of something that went opens only as far as the place has grown.
     const lost = old.held.some((inner) => !inner.isConnected && !inner.classList.contains(LEAD)), fars: [Element, number | null][] = [];
-    let fresh: Element[] = [];
+    // What is new hangs on what stands over it.
+    let fresh: Element[] = [], over = 0;
     const end = () => { if (fresh.length && !shut) { const room = now.places.get(fresh.at(-1)!)!.bottom - now.places.get(fresh[0])!.top; opens(fresh, lost ? Math.max(0, Math.min(grown, room)) : room); } fresh = []; };
     for (const inner of place.held) {
       if (!now.places.has(inner)) continue;
-      if (!was.places.has(inner)) { fars.push([inner, null]); if (inner.classList.contains(LEAD)) way.fades.add(inner); else fresh.push(inner); continue; }
+      if (!was.places.has(inner)) { fars.push([inner, null]); slide(inner, over); if (inner.classList.contains(LEAD)) way.fades.add(inner); else fresh.push(inner); continue; }
       end();
       const its = go(inner, slid, shut);
-      if (its !== undefined) fars.push([inner, its]);
+      if (its === undefined) continue;
+      fars.push([inner, its]);
+      over = near(was.places.get(inner)!.bottom + slid + (before.slides.get(inner) ?? 0) * before.left - now.places.get(inner)!.bottom);
     }
     end();
     if (!fars.length) return far;
     if (fars.every(([, its]) => its !== null && Math.abs(its - fars[0][1]!) < 1)) return fars[0][1];
-    for (const [inner, its] of fars) if (its !== null && Math.abs(its) >= 1) way.slides.set(inner, its);
+    for (const [inner, its] of fars) if (its !== null) slide(inner, its);
     return null;
   };
-  for (const one of page.children) if (was.places.has(one)) { const far = go(one, 0, false); if (far && Math.abs(far) >= 1) way.slides.set(one, far); }
+  for (const one of page.children) if (was.places.has(one)) slide(one, go(one, 0, false) ?? 0);
   for (const chart of now.charts) {
     if (!was.charts.has(chart)) continue;
     const fresh: SVGElement[] = [];
