@@ -194,11 +194,11 @@ test('risk 2: the winds at an airport go each by its own runway, and one without
   // One wind, 20 kt from 240 degrees, met on both runways: from ahead on 24, from behind on 06.
   for (const r of here) Object.assign(r, { windLeft: 0, windAhead: r.runway === '24' ? 20 : -20 });
   assert.deepEqual([...new Set(rose()!.chart.landings.map((l) => `${l.name.slice(-9)} ${l.wind.along} ${l.text}`))].sort(), ['runway 06 20 20 kt behind', 'runway 24 -20 20 kt ahead']);
-  assert.equal(rose()!.sub, 'Your last 8 landings here, each in its own landing direction.');
+  assert.equal(rose()!.sub, 'The wind of your last 8 landings here.');
   Object.assign(here[0], { runway: null, windLeft: null, windAhead: null });
   here[1].windAhead = null;
   Object.assign(here[2], { runway: null, runwayToCome: true });
-  assert.deepEqual([rose()!.chart.landings.length, rose()!.sub], [5, '5 of your last 8 landings here, each in its own landing direction. 1 is not worked out yet. The runway or the wind of 2 is not known.']);
+  assert.deepEqual([rose()!.chart.landings.length, rose()!.sub], [5, 'The wind of 5 of your last 8 landings here. 1 is not worked out yet. The runway or the wind of 2 is not known.']);
   here.slice(1).forEach((r) => { r.runway = null; });
   assert.equal(rose(), null);
 });

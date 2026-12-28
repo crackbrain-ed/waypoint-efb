@@ -25,6 +25,8 @@ interface Choice {
   way?: (id: string) => ReactNode;
   /** The one that is open already: nothing leads on from it. */
   stays?: string;
+  /** The one whose way on stands in words at another drawing of the page: here it opens by its point alone. */
+  elsewhere?: string;
 }
 /** The words of the way on, and the id of that press: "Open this flight". */
 interface Way { text: string; press: string }
@@ -117,7 +119,7 @@ export function Chart<D>({ label: named, data: given, draw, over, table, short, 
   if (empty !== undefined) return <p className="wl-chart__empty">{empty}</p>;
 
   const signs = typeof told === 'function' ? told(data) : told;
-  const points = pick?.of(data) ?? [], n = points.length, at = pick?.pressed ? chosenAt(points, pick.value) : points.findIndex((p) => p.id === pick?.value), point = points[at], onward = point && point.id === pick?.stays ? undefined : pick?.open;
+  const points = pick?.of(data) ?? [], n = points.length, at = pick?.pressed ? chosenAt(points, pick.value) : points.findIndex((p) => p.id === pick?.value), point = points[at], onward = point && [pick?.stays, pick?.elsewhere].includes(point.id) ? undefined : pick?.open;
   const spots = pick?.spots?.(data, box), here = spots ? onPlaceOf(spots, point?.id) : [];
   const go = (i: number) => { const to = points[Math.max(0, Math.min(n - 1, i))]; if (to && to.id !== pick!.value) pick!.onPick(to.id); return to?.id; };
   /** Chooses what is under the pointer, and says whether that lies on it and not only next to it. */

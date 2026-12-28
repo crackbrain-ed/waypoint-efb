@@ -106,6 +106,17 @@ test('few landings stand alone: no range and no counts under five, the first ten
   end();
 });
 
+test('two drawings of the same landings have one way on to one flight, and each its own where two are chosen', async () => {
+  const one = landingCases.wind(), { page, end } = await openLanding(one, flightCalls(flightViews.last())), ways = () => page.all('[data-press="ins.landing.open"]').map((e) => e.closest('[data-v]')!.getAttribute('data-v'));
+  assert.deepEqual(ways(), ['ins.landing.winds']);
+  key(page, 'ArrowLeft');
+  assert.deepEqual(ways(), ['ins.landing.winds', 'ins.landing.drawing']);
+  page.click(page.find('[data-v="ins.landing.drawing"] [data-press="ins.landing.open"]'));
+  await until(() => page.all('#flight').length === 1);
+  assert.equal(openFlight(), one.insights.logbook[1].id);
+  end();
+});
+
 test("where the scenery doesn't fit, the landings leave the centreline out and the page says it once", () => {
   for (const name of ['runway odd', 'wind odd', 'night odd'] as const) {
     const one = landingCases[name](), { notes } = drawnFor(one), at = new Set(one.insights.logbook.filter((r) => r.runway === '15').map((r) => r.id));

@@ -245,8 +245,8 @@ function roseDrawn({ code, runways }: AirportStats, view: Insights) {
   const rows = landingsAt(view, code).slice(0, WINDS), beside = new Set(runways?.runways.filter((r) => r.sceneryBeside).map((r) => r.runway));
   const chart = roseOf(rows.map((r) => landedOn(r, view, r.runway !== null && beside.has(r.runway))), view, `The wind at your last landings at ${code}, seen in the landing direction`);
   if (!chart) return null;
-  const drawn = chart.landings.length, left = rows.filter((r) => !chart.landings.some((l) => l.id === r.id)), later = left.filter((r) => r.runwayToCome).length, never = left.length - later, last = `your last ${plural(rows.length, 'landing')} here, each in its own landing direction.`;
-  return { chart, sub: [left.length ? `${drawn} of ${last}` : `Y${last.slice(1)}`, later > 0 && `${later} ${later === 1 ? 'is' : 'are'} not worked out yet.`, never > 0 && `The runway or the wind of ${never} is not known.`].filter(Boolean).join(' ') };
+  const drawn = chart.landings.length, left = rows.filter((r) => !chart.landings.some((l) => l.id === r.id)), later = left.filter((r) => r.runwayToCome).length, never = left.length - later, last = `your last ${plural(rows.length, 'landing')} here.`;
+  return { chart, sub: [`The wind of ${left.length ? `${drawn} of ` : ''}${last}`, later > 0 && `${later} ${later === 1 ? 'is' : 'are'} not worked out yet.`, never > 0 && `The runway or the wind of ${never} is not known.`].filter(Boolean).join(' ') };
 }
 
 /** The last landings on their runways. Null where no landing has a place on one and nothing explains it: the part is left out then, never drawn empty. */

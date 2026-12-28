@@ -6,7 +6,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { Value } from '../../ui/base/Value.tsx';
 import { Bars } from '../../ui/data/Bars.tsx';
 import { FigureTable } from '../../ui/data/FigureTable.tsx';
-import { RunwayView } from '../../ui/data/RunwayView.tsx';
+import { chosenOn, RunwayView } from '../../ui/data/RunwayView.tsx';
 import { WindRose } from '../../ui/weather/WindRose.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
 import { All } from './Airports.tsx';
@@ -19,9 +19,8 @@ import { useInfo } from './useNames.ts';
 import { drawnWays, Ways } from './Ways.tsx';
 
 type Open = { open: (flight: string) => void };
-function Runway({ sub, chart, note, how, open }: NonNullable<AirportPage['runway']> & Open) {
-  // The drawing chooses the newest first.
-  const [picked, pick] = useKept('ap.runway', '');
+type Kept = { kept: [string, (id: string) => void] };
+function Runway({ sub, chart, note, how, open, kept: [picked, pick] }: NonNullable<AirportPage['runway']> & Open & Kept) {
   return (
     <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="on-runway">
       <div className="wl-page-insights__head">
@@ -35,13 +34,13 @@ function Runway({ sub, chart, note, how, open }: NonNullable<AirportPage['runway
   );
 }
 
-function Winds({ sub, chart, open }: NonNullable<AirportPage['rose']> & Open) {
+function Winds({ sub, chart, open, elsewhere }: NonNullable<AirportPage['rose']> & Open & { elsewhere?: string }) {
   const [picked, pick] = useKept('ap.wind', '');
   return (
     <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="winds">
       <h2 className="wl-page-logbook__title" id="winds">{words.rose}</h2>
       <p className="wl-page-insights__sub">{sub}</p>
-      <div data-v="ap.one.winds"><WindRose {...chart} pick={{ value: picked, press: 'ap.wind', onPick: pick, onOpen: open, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
+      <div data-v="ap.one.winds"><WindRose {...chart} pick={{ value: picked, press: 'ap.wind', onPick: pick, onOpen: open, elsewhere, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
     </section>
   );
 }
@@ -62,6 +61,8 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
   // What is drawn by its width knows it only now, and is drawn again: a phone's list in place of the table. The way back from a flight waits for it.
   useLayoutEffect(() => setDrawn(true), []);
   useReading(!drawn);
+  // The drawing chooses the newest first.
+  const kept = useKept('ap.runway', '');
   const opens = (flight: string) => down({ tab: 'logbook', flight });
   // The arrow that was pressed is gone, and the focus with it, or the page has put it on the tab: it goes on at the airport, which is read out then.
   useLayoutEffect(() => { const at = document.activeElement ?? document.body; if (at === document.body || at.matches('[role="tab"]')) title.current?.focus(); }, [code]);
@@ -84,8 +85,8 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
           </ul>
         )}
       </section>
-      {runway && <Safe part="airport.runway" on={airport} key={airport.code}><Runway {...runway} open={opens} /></Safe>}
-      {rose && <Safe part="airport.winds" on={airport} key={`${airport.code} winds`}><Winds {...rose} open={opens} /></Safe>}
+      {runway && <Safe part="airport.runway" on={airport} key={airport.code}><Runway {...runway} open={opens} kept={kept} /></Safe>}
+      {rose && <Safe part="airport.winds" on={airport} key={`${airport.code} winds`}><Winds {...rose} open={opens} elsewhere={(runway?.chart && chosenOn(runway.chart.landings, kept[0])) ?? undefined} /></Safe>}
       {landings && <Safe part="airport.landings" on={airport}><Landings rows={landings} open={opens} /></Safe>}
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="taxi">
         <div className="wl-page-insights__head">
