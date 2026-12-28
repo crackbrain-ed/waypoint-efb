@@ -23,7 +23,7 @@ const face = (file: string, base: string) => {
 
 /** The scenes of the wallpapers, and a script that asks for their files. */
 const WALLPAPERS = join(root, 'design-system/wallpapers'), scenes = readdirSync(WALLPAPERS).filter((f) => f.endsWith('.svg'));
-const asks = JSON.stringify(scenes.map((f) => `/tablet/assets/${hashed(f)}`));
+const asks = JSON.stringify([...scenes.map((f) => `/tablet/assets/${hashed(f)}`), 'wl-in']);
 
 /** Puts a file of the typeface's monospace sister beside it, with a face or without. */
 const mono = (b: Built, page: Page, withFace: boolean) => {
@@ -106,6 +106,7 @@ refused.push(
   ['the tablet\'s version without a scene', (b) => rmSync(join(b.tablet, hashed(scenes[0]))), /the scenes of the wallpapers: every file once/],
   ['a scene with one byte changed', (b) => oneByte(join(b.tablet, hashed(scenes[1]))), new RegExp(`${hashed(scenes[1])} as it is in the repository`)],
   ['a script that asks for no file of a scene', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ''), /the script asks for above-the-clouds/],
+  ['a script that draws its buttons without buttons.mjs', (b) => writeFileSync(join(b.tablet, 'index-1.js'), asks.replace('wl-in', '')), /every button is drawn through buttons\.mjs/],
   ['a font file outside the PC\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.pc, '../B612-Bold.ttf')), /the typeface in the PC's page: its three files and no other/],
   ['a font file outside the tablet\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.tablet, '../B612-Bold.ttf')), /every font file lies beside the styles/],
   ['a style from another host', (b) => b.style('pc', '@import url(https://fonts.example/b612.css);'), /the page's styles fetch no other style/],

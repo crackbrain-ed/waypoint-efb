@@ -520,13 +520,16 @@ export function convert(css, own = '') {
     a.replaceWith(a.nodes);
   }
 
+  // A child of a button stands one element deeper in the tablet's version (buttons.mjs).
+  const throughButtons = (selector) => compounds(selector).reduce((ways, [by, text]) => ways.flatMap((way) => (by === '>' ? [`${way}>${text}`, `${way}>wl-in>${text}`] : [way + by + text])), ['']);
+
   const rules = all('walkRules').filter((r) => !inFrames(r)), lists = new Map();
   for (const rule of rules) {
     lists.set(rule, []);
     tried(rule, () => {
       for (const one of split(rule.selector)) {
         const today = tight(one).replace(/:focus-visible/g, ':focus');
-        for (const s of written(today)) {
+        for (const s of written(today).flatMap(throughButtons)) {
           let now = ready(s);
           if (within.has(rule)) {
             const [name, inside] = within.get(rule);

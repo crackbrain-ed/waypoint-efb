@@ -4,16 +4,19 @@ import { readFileSync } from 'node:fs';
 import { scriptText } from '../scripts/scriptText.mjs';
 import { convert } from './convert.mjs';
 
-/** Takes the gaps in flex boxes away from Edge: a box gets its gaps by a variable, times 0 in a flex box. */
+/**
+ * Takes the gaps in flex boxes away from Edge: a box gets its gaps by a variable, times 0 in a flex box.
+ * And the grid from its buttons, which are blocks in the tablet's browser: what stands in one still inherits the grid it asked for.
+ */
 function withoutFlexGaps(css) {
   return css.replace(/(?<=[{;\s])grid-(row|column)-gap:/g, '--without-$1:')
-    .replace(/(?<=[{;\s])display:([^;}]+)/g, (all, value) => `${all};--without-flex:${/flex/.test(value) ? 0 : 1}${/!important/.test(value) ? '!important' : ''}`)
-    + '\n*{grid-row-gap:calc(var(--without-row)*var(--without-flex))!important;grid-column-gap:calc(var(--without-column)*var(--without-flex))!important}';
+    .replace(/(?<=[{;\s])display:([^;}]+)/g, (all, value) => `${all};--without-flex:${/inherit/.test(value) ? 'inherit' : /flex/.test(value) ? 0 : 1}${/!important/.test(value) ? '!important' : ''};--asked:${value};--button:${value.replace('grid', 'block')}`)
+    + '\nbutton{display:var(--button)!important}wl-in{display:var(--asked)!important}*{grid-row-gap:calc(var(--without-row)*var(--without-flex))!important;grid-column-gap:calc(var(--without-column)*var(--without-flex))!important}';
 }
 /** In the page before its scripts: its style files are read through withoutFlexGaps. */
 export const noFlexGap = `(() => {
   const change = ${withoutFlexGaps};
-  for (const [name, syntax, initialValue] of [['--without-row', '<length>', '0px'], ['--without-column', '<length>', '0px'], ['--without-flex', '<number>', '1']]) CSS.registerProperty({ name, syntax, inherits: false, initialValue });
+  for (const [name, syntax, initialValue] of [['--without-row', '<length>', '0px'], ['--without-column', '<length>', '0px'], ['--without-flex', '<number>', '1'], ['--asked', '*', 'inline-block'], ['--button', '*', 'inline-block']]) CSS.registerProperty({ name, syntax, inherits: false, initialValue });
   // What the helper reads is what the style says.
   for (const [name, from] of [['gridRowGap', '--without-row'], ['gridColumnGap', '--without-column']]) Object.defineProperty(CSSStyleDeclaration.prototype, name, { get() { return this.getPropertyValue(from); } });
   new MutationObserver(() => {

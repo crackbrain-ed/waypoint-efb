@@ -66,6 +66,8 @@ for (const f of svgs) {
   assert.ok(!page.includes(String(scene).slice(200, 400)), `no text of ${own(f)} in the script`);
 }
 
+assert.match(read(`assets/${script}`), /\bwl-in\b/, 'every button is drawn through buttons.mjs');
+
 // The program serves only plain names under /tablet/.
 assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-9._\\/-]+$/.test(f)), [], 'names of plain letters, digits, ".", "_" and "-"');
 
