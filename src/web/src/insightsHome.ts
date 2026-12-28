@@ -48,20 +48,12 @@ export function answers(d: Debrief): Answer[] {
 
 type Node = [minute: number, feet: number];
 
-const line = (nodes: string[]) => `M${nodes.join(' L')}`;
-
 export function planNodes(plan: DebriefPlan): Node[] {
   const fixes = plan.fixes.flatMap((f): Node[] => (f.minutesFromTakeOff !== null && f.altitudeFt !== null ? [[f.minutesFromTakeOff, f.altitudeFt]] : []));
   if (fixes.length < 2) return [];
   const nodes: Node[] = fixes[0][0] > 0 ? [[0, 0], ...fixes] : fixes;
   const air = plan.durations.airMin;
   return air !== null && air > nodes.at(-1)![0] ? [...nodes, [air, 0]] : nodes;
-}
-
-export function against(flown: number | null, planned: number | null): string | null {
-  if (flown === null || planned === null) return null;
-  const off = Math.round(flown - planned);
-  return off === 0 ? 'as planned' : `${Math.abs(off)} min ${off > 0 ? 'later' : 'sooner'}`;
 }
 
 /** The debrief's notes in a few words: the debrief has them in full. */
@@ -130,9 +122,7 @@ export function formLines(view: Insights): FormLine[] {
   ];
 }
 
-// ---- The strip, the rhythm, the passport
-
-export const STRIP_TOP = 500;
+// ---- The rhythm, the passport
 
 const day = (date: string) => Date.parse(`${date}T00:00:00Z`) / 86_400_000;
 

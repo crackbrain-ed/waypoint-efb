@@ -157,4 +157,3 @@ function firstsYear(year: Chapter, { logbook, chapters }: Insights): string | nu
   if (logbook.some((r) => r.to === null && r.date.startsWith(`${year.year}-`))) return `wayPoint can't tell where every flight of ${year.year} landed.`;
   return chapters.unreadable ? null : `No first landing in ${year.year}.`;
 }
-export type YearTold = NonNullable<ReturnType<typeof yearOf>>;

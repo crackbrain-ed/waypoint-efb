@@ -67,4 +67,3 @@ export const planCases = {
   route: () => { const view = latest(); return given(view, 'route', routePage(view, 10)); },
   'route gaps': () => { const view = withOne(diverted(), answer('route', { type: 'XTWN', count: 12, of: 300, values: { departure: 'XEXB', arrival: 'XEXA', times: 12, minutes: 101, from: 100, to: 106, before: 10 } })); return given(view, 'route', routePage(view, 12, (_, n) => ({ ...(n === 5 && { airPlan: null, descent: null, stand: null }), ...(n === 2 && { g: null, word: null, wind: null }), ...(n === 7 && { air: null }) }))); },
 } satisfies Record<string, () => PlanCase>;
-export type PlanView = keyof typeof planCases;

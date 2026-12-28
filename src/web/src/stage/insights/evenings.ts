@@ -1,7 +1,7 @@
 // The evenings: how long it takes from Dispatch to off blocks, where the time of the last one went, and what the checks caught. The times and
 // the median are the core's, the words are today's (insights.ts). None of it is a score, and nothing here praises or warns.
 import { blockText, caughtText, dayName, dayText, PIECE_WORDS, plural, routeText, untold } from '../../insights.ts';
-import type { Account, AccountPart, Evening, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
+import type { Account, AccountPart, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
 import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
 import { answerIn, answerSay, isAnswered } from './answers.ts';
 import { CHANGED_FROM } from './answers/words.ts';
