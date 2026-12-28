@@ -89,6 +89,14 @@ public sealed record SavedState
     /// </summary>
     public bool MovedUnseen { get; set; }
 
+    /// <summary>wayPoint stopped with the aircraft in the air, and nothing else has hidden it since.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OnlyRestartHid { get; set; }
+
+    /// <summary>The landing was concluded, and more than wayPoint's own restart hid it: its report is the pilot's to send.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LandingUnknown { get; set; }
+
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 

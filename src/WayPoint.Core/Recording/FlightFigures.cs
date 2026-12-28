@@ -43,6 +43,10 @@ public sealed class FlightFigures
     private double? _fuelOffBlocks;
     private double? _fuelOnBlocks;
 
+    private bool _began;
+    /// <summary>Where the recording began. Null when it began in the air, or can't be read.</summary>
+    internal (double Lat, double Lon)? BeganOnGroundAt { get; private set; }
+
     private TrackRow? _last;
     private TrackRow? _lastConfirmed;
 
@@ -90,6 +94,8 @@ public sealed class FlightFigures
         if (!_readable) return;
         row = Stored(row);
         _heights.Add(FlightTops.Of(row));
+        if (!_began && row.Sample is { Latitude: { } lat, Longitude: { } lon } && FlightPresence.Grounded(row.Sample) is { } ground)
+            (_began, BeganOnGroundAt) = (true, ground ? (lat, lon) : null);
         _rowsSinceTops++;
         _recent.Enqueue(row);
         while (_recent.Count > RecentRows) _recent.Dequeue();

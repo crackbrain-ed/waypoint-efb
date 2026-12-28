@@ -132,6 +132,7 @@ public sealed partial class FlightSession
             || plan is not { Origin: var from, Destination: { Lat: { } toLat, Lon: { } toLon } to }) return null;
         var off = Geo.DistanceNm(lat, lon, toLat, toLon);
         if (off > PlanFlow.AtOriginNm) return false;
+        if (flight.State.LandingUnknown) return null;
         // A stand far out at the destination and a landing at its neighbour look the same from here.
         if (from.Icao != to.Icao && (from is not { Lat: { } fromLat, Lon: { } fromLon } || Geo.DistanceNm(lat, lon, fromLat, fromLon) <= off + SameDistanceNm)) return null;
         var nearer = off - SameDistanceNm;
