@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { PlanAsk, Snapshot } from '../state.ts';
 import { dispatchViews } from '../testing/dispatchViews.ts';
 import { load } from '../testing/snapshots.ts';
-import { stations } from '../testing/stageViews.ts';
+import { stageViews, stations } from '../testing/stageViews.ts';
 import { answers } from '../testing/wire.ts';
 import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
@@ -174,6 +174,11 @@ test('Step away is not there before it can be pressed; in cruise it is the butto
   assert.deepEqual(away(cruise), [true, false]);
   assert.deepEqual(away(online(load('vatsim-descent'))), [false, false], 'too late for it');
   assert.deepEqual(away(load('plan-loading')), [false, false], 'offline');
+  // With a fault of wayPoint beside it the button is in one of the questions.
+  const [asked] = stageViews.missing.unsaved();
+  Object.assign(asked.flight!, { canStepAway: true, offSince: asked.now });
+  assert.ok(now(asked).step!.questions!.some((q) => q.quiet?.press === 'away.leave'));
+  assert.deepEqual(away(asked), [false, false], 'among the questions');
 });
 
 test('F12: the countdown to off blocks says that it is no slot, while the tips are shown', () => {

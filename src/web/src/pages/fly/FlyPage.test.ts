@@ -285,7 +285,7 @@ test('risk 10: the online state opens its menu, arrows and Enter use it, and Esc
 
 test('each way out is there once at 1000 and at 1001 px, says where it leads, and with nothing in its menu the online state is no button', async (t) => {
   t.after(() => { media.width = Infinity; });
-  for (const [width, view, menu] of [[1000, stageViews.cruise.flying, true], [1001, stageViews.cruise.flying, false], [1000, stageViews.stages.taxiOut, true], [1001, stageViews.stages.taxiOut, false]] as const) {
+  for (const [width, view, menu] of [[1000, stageViews.cruise.flying, true], [1001, stageViews.cruise.flying, false], [1000, stageViews.stages.taxiOut, true], [1001, stageViews.stages.taxiOut, false], [1000, stageViews.atc.call, true]] as const) {
     media.width = width;
     const { page, end } = await openLine(view()[0]), opens = page.all('[data-press="net.menu"]'), at = `${view.name} at ${width}`;
     assert.equal(opens.length > 0, menu, at);
@@ -295,7 +295,27 @@ test('each way out is there once at 1000 and at 1001 px, says where it leads, an
       const all = [...document.querySelectorAll(`[data-press="${press}"]`)];
       assert.deepEqual(all.map((e) => [e.textContent, e.querySelector('svg[role="img"]')?.getAttribute('aria-label')]), [[words, leads]], `${press}, ${at}`);
     }
-    assert.equal(document.querySelectorAll('[data-press="away.leave"]').length, view === stageViews.cruise.flying ? 1 : 0, at);
+    // While a controller waits the page has no button for it.
+    assert.deepEqual([document.querySelectorAll('[data-press="away.leave"]').length, menuItems().filter((e) => e.dataset.press === 'away.leave').length], view === stageViews.atc.call ? [1, 1] : view === stageViews.cruise.flying ? [1, 0] : [0, 0], `Step away, ${at}`);
+    end();
+  }
+});
+
+test('the open menu that loses its last entry gives the focus to the online state, and a closed one takes it from nobody', async (t) => {
+  media.width = 1000;
+  t.after(() => { media.width = Infinity; });
+  const s = stageViews.cruise.flying()[0], none = structuredClone(s);
+  none.setup!.chartsButton = false;
+  none.flight!.network!.canTrack = undefined;
+  for (const opened of [true, false]) {
+    const { page, end } = await openLine(s), button = page.find('[data-press="net.menu"]');
+    button.focus();
+    if (opened) page.click(button);
+    assert.equal(menuItems().includes(document.activeElement as HTMLElement), opened);
+    page.update(none);
+    await tick();
+    const state = page.find('[data-v="head.net"]');
+    assert.deepEqual([menuItems().length, state.tagName, document.activeElement === state], [0, 'SPAN', opened]);
     end();
   }
 });

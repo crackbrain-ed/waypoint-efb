@@ -1,5 +1,5 @@
 // What every page of a stage draws the same way: a value of the model, a press of it, and its sentence. The pages take them from here.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StageButton } from '../stage/buttons.ts';
 import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
@@ -76,11 +76,13 @@ export const useOuts = (outs: StageWays['outs'], place: Place, actions: Actions)
 
 /** The online state beside the callsign, and the menu it opens. With nothing to press it is only told. */
 export function useNet({ net, ways: { outs, menu } }: Pick<StageDrawing, 'net' | 'ways'>, place: Place, actions: Actions): { state: ReactNode; menu: ReactNode } {
-  const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), close = () => setOpen(false), narrow = useOutsInMenu();
+  const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), plain = useRef<HTMLSpanElement>(null), close = () => setOpen(false), narrow = useOutsInMenu();
   const items = useWays<StageWay>(narrow ? [...outs, ...menu] : menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...goes })), there = items.length > 0;
+  // The menu that goes with its last entry had the focus, and its opener is no button any more.
+  useLayoutEffect(() => { if (open && !there && document.activeElement === document.body) plain.current?.focus({ preventScroll: true }); }, [there]);
   useEffect(() => { if (!there) close(); }, [there]);
   return {
-    state: <NetState state={net.state} text={net.text} short={net.short} old={net.stale} work={!net.stale} {...(there && { open, press: 'net.menu', onPress: (from) => { opener.current = from; setOpen(true); } })} />,
+    state: <NetState plain={plain} state={net.state} text={net.text} short={net.short} old={net.stale} work={!net.stale} {...(there && { open, press: 'net.menu', onPress: (from) => { opener.current = from; setOpen(true); } })} />,
     menu: <Popover anchor={opener} open={open && there} onClose={close} title={net.text} close="Close" narrow list><Menu label={net.text} items={items} onClose={close} /></Popover>,
   };
 }
