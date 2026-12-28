@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Reset;
 using WayPoint.Core.Session;
-using WayPoint.Plugins;
 
 namespace WayPoint.Tests.Net;
 
@@ -315,7 +314,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
     {
         await Down(copy);
         copy.Eye.Dispose();
-        if (new FolderReset(copy.Folder.Path, BuiltIn.All).Run(ResetKind.Everything).Failed is { Count: > 0 } stayed) _wrong.Add($"not erased: {string.Join(", ", stayed)}");
+        if (new FolderReset(copy.Folder.Path).Run(ResetKind.Everything).Failed is { Count: > 0 } stayed) _wrong.Add($"not erased: {string.Join(", ", stayed)}");
         copy.Eye = new(copy.Folder.Path);
         await Up(copy);
     }
