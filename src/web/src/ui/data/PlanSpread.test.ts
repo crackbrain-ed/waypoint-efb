@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h, draw, drawingOf, part } from '../../testing/ui.ts';
 import { GATES, PLAN, spread, spreads } from '../gallery/measures.ts';
+import { approachAt, LANDINGS, landings, LANES, STRIPS, types } from '../gallery/recorded.ts';
 import type { SpreadRow } from './PlanSpread.tsx';
 
-const PlanSpread = await part('data/PlanSpread'), GateDots = await part('data/GateDots');
+const PlanSpread = await part('data/PlanSpread'), GateDots = await part('data/GateDots'), ApproachLanes = await part('data/ApproachLanes'), TypeStrips = await part('data/TypeStrips'), TrendLine = await part('data/TrendLine');
 const show = (rows: SpreadRow[]) => draw(h(PlanSpread, { ...PLAN, rows }));
 const all = (place: Element, what: string) => [...place.querySelectorAll(`svg.wl-chart ${what}`)];
 const xs = (place: Element) => all(place, '.wl-chart__dot').map((d) => Number(d.getAttribute('cx')));
@@ -60,11 +61,20 @@ test('from the last 20 flights to all of them, each mark that is still there is 
   const book = Array.from({ length: 40 }, (_, n) => `f${n}`), minutes = book.map((_, n) => (n * 7) % 23 - 9), some = <T,>(all: readonly T[], n: number) => all.slice(-n);
   const plan = (n: number, ids = true) => h(PlanSpread, { ...PLAN, rows: [spread('Air time', some(minutes, n)), spread('Taxi in', some(minutes, n))], ...(ids && { ids: some(book, n) }) });
   const gates = (n: number) => h(GateDots, { ...GATES, whole: true, flights: some(book, n).map((id) => ({ id, name: id })), rows: ['a', 'b'].map((id) => ({ id, name: id, values: some(minutes, n).map((m) => (m > 0 ? 'yes' : 'not')) })) });
-  for (const [name, of] of [['minutes', plan], ['minutes without their flights', (n: number) => plan(n, false)], ['gates', gates]] as const) {
+  const strips = (n: number) => h(TypeStrips, { ...STRIPS, types: types.slice(0, 2).map((t) => ({ ...t, landings: some(minutes, n).map((m) => ({ value: 1.2 + m / 100, inBand: true, figure: `${m}` })) })) });
+  for (const [name, of] of [['minutes', plan], ['minutes without their flights', (n: number) => plan(n, false)], ['gates', gates], ['landings by type', strips]] as const) {
     const { place, again } = draw(of(20)), flightOf = (n: number) => new Map(all(place, '.wl-chart__dot').map((d, i) => [d, some(book, n)[i % n]])), before = flightOf(20);
     again(of(40));
     const now = flightOf(40), stayed = [...before].filter(([mark]) => now.has(mark));
     assert.deepEqual([now.size, stayed.length], [80, 40], name);
     assert.deepEqual(stayed.map(([mark]) => now.get(mark)), stayed.map(([, flight]) => flight), name);
   }
+  // With one more approach the lines before the newest are one further down, in both lanes.
+  const lanes = (from: number) => h(ApproachLanes, { ...LANES, approaches: Array.from({ length: 8 - from }, (_, i) => approachAt(from + i)) }), { place, again } = draw(lanes(1)), past = () => all(place, '.wl-approach-lanes__past').map((lane) => [...lane.children]), was = past();
+  again(lanes(0));
+  assert.deepEqual(past().map((lane, at) => [lane.length, was[at].length, was[at].every((line, i) => line === lane[i + 1])]), [[7, 6, true], [7, 6, true]]);
+  // A line through other flights is another line.
+  const line = (n: number) => h(TrendLine, { ...LANDINGS, points: landings.slice(0, n), value: 'f1', onPick: () => {} }), trend = draw(line(12)), before = all(trend.place, '.wl-chart__line');
+  trend.again(line(20));
+  assert.deepEqual([before.length > 0, before.filter((one) => one.isConnected).length], [true, 0]);
 });

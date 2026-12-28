@@ -1,13 +1,15 @@
 // After a press the page glides to what is new. What it glides from and to is measured here in a layout of the test's own; scripts/glides.mjs does it in the browser.
 import assert from 'node:assert/strict';
 import { afterEach, after, beforeEach, test } from 'node:test';
-import { act, close, window, type Page } from '../../testing/dom.ts';
+import { createElement as h, useRef, useState } from 'react';
+import { act, close, createRoot, source, window, type Page } from '../../testing/dom.ts';
 import { latest } from '../../testing/homeViews.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { agreed, momentsOf } from '../../testing/momentViews.ts';
 import { openHome } from '../../testing/openHome.ts';
 import { load } from '../../testing/snapshots.ts';
 import type { FlightMoments } from '../../state.ts';
+import { rose, WINDS_AT } from '../../ui/gallery/measures.ts';
 
 const own = { rect: window.Element.prototype.getBoundingClientRect, high: window.innerHeight, match: window.matchMedia };
 let end = () => {}, asked = 0, now = 0, scroll = 0;
@@ -186,4 +188,24 @@ test('another size of the window, and leaving the page, end what is on its way',
   const was = page.find('[role="tabpanel"]');
   end();
   assert.deepEqual([waits.size, was.querySelectorAll('[style*="clip-path"], [data-v][style*="translateY"]').length], [0, 0]);
+});
+
+test('the globe turns itself and the tails of the winds stand at once, while the points beside them glide', async () => {
+  const [{ useGlides }, { Globe }, { WindRose }] = [await source('/src/ui/lib/glide.ts'), await source('/src/ui/data/Globe.tsx'), await source('/src/ui/weather/WindRose.tsx')], pick = { value: '', press: 'example', onPick() {} };
+  const places = [['XEXA', 42.7, 23.4], ['XEXB', 50.9, 7.1]].map(([code, lat, lon]) => ({ code, name: code, lat, lon, visits: 3, figure: '' })), globe = { places, routes: [{ a: 'XEXA', b: 'XEXB', flights: 1, figure: '' }], head: ['', ''], label: 'globe', keys: '', said: '', larger: '', smaller: '', press: { turn: 'a', larger: 'b', smaller: 'c' }, onChoose() {} };
+  const winds = (by: number) => [0, 1, 2].map((i) => rose(i, -9 - by - i, 6 + i));
+  function Both() {
+    const place = useRef<HTMLDivElement>(null), [next, go] = useState(false);
+    useGlides(place);
+    return h('div', { role: 'tabpanel', ref: place }, h('button', { id: 'next', onClick: () => go(true) }), h(WindRose, { ...WINDS_AT, landings: winds(next ? 3 : 0), pick }), h(Globe, { ...globe, value: next ? 'XEXB' : 'XEXA' }));
+  }
+  const place = document.body.appendChild(document.createElement('div')), root = createRoot(place), styled = (what: string) => place.querySelectorAll(`svg.wl-chart ${what}[style]`).length;
+  end = () => { act(() => root.unmount()); place.remove(); };
+  act(() => root.render(h(Both)));
+  await rest();
+  const land = () => place.querySelector('.wl-globe__land')!.getAttribute('d'), tails = () => place.querySelector('.wl-runway-view__across')!.getAttribute('d'), was = [land(), tails()];
+  await act(async () => { place.querySelector<HTMLElement>('#next')!.click(); });
+  await frame(40); await frame(80);
+  assert.ok(land() !== was[0] && tails() !== was[1] && styled('.wl-chart__dot') > 0);
+  assert.deepEqual([styled('.wl-globe__sight .wl-globe__land') + styled('.wl-globe__sight .wl-globe__place'), styled('.wl-runway-view__across')], [0, 0]);
 });
