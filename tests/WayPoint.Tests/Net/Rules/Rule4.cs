@@ -22,6 +22,8 @@ internal static class Rule4
             yield break;
         }
         var (asks, waits) = (Waits.Questions(state), Waits.All(state));
+        // Each stage has its own: what is known of one hides nothing in another.
+        var place = state.Flight?.Stages.LastOrDefault() is { } stage ? $"state {Rule8.Word(stage.Id)}" : "state";
 
         foreach (var q in asks)
         {
@@ -33,9 +35,9 @@ internal static class Rule4
             if (string.IsNullOrWhiteSpace(w.On)) yield return new("4c", m.Step, w.At, "it waits, and the state says not on what");
             if (!w.Until) yield return new("4d", m.Step, w.At, $"it waits on {(string.IsNullOrWhiteSpace(w.On) ? "something" : w.On)}, and the state says not until when");
         }
-        if (asks.Count == 0 && waits.Count == 0 && !Over(evening, m) && !UnderWay(evening, m.At)) yield return new("4a", m.Step, "state", "nothing asks and nothing waits, and the evening is not over");
+        if (asks.Count == 0 && waits.Count == 0 && !Over(evening, m) && !UnderWay(evening, m.At)) yield return new("4a", m.Step, place, "nothing asks and nothing waits, and the evening is not over");
         if (asks.Count > 1 && asks.Count(q => q.First) + waits.Count(w => w is { Pilot: true, First: true }) is var first && first != 1)
-            yield return new("4b", m.Step, "state", $"{string.Join(" and ", asks.Select(a => a.At).Order(StringComparer.Ordinal))} ask at once, and the state names {(first == 0 ? "none" : "more than one")} as the first");
+            yield return new("4b", m.Step, place, $"{string.Join(" and ", asks.Select(a => a.At).Order(StringComparer.Ordinal))} ask at once, and the state names {(first == 0 ? "none" : "more than one")} as the first");
     }
 
     /// <summary>On its way, holding short too: nothing has to be asked then.</summary>

@@ -2,7 +2,7 @@ namespace WayPoint.Tests.Net;
 
 public sealed class KnownFaultsTests
 {
-    private const string Run = "example-run", Entry = """{ "run": "example-run", "rule": "6b", "at": "ask makePlan", "sentence": "to make what exists", "mend": "later: an example is mended", "since": "2026-12-28", "says": "asked to book again" }""";
+    private const string Run = "example-run", Entry = """{ "rule": "6b", "at": "ask makePlan", "sentence": "to make what exists", "mend": "later: an example is mended", "since": "2026-12-28", "says": "asked to book again", "runs": { "example-run": 1 } }""";
     private const string Guard = """[{ "runs": ["*"], "mend": "^(soon|later): .", "says": "says when" }, { "runs": ["first-run"], "mend": "^soon: ", "says": "is mended soon" }]""";
     private static readonly string[] Runs = [Run, "first-run", "first-run-gate"];
 
@@ -51,7 +51,7 @@ public sealed class KnownFaultsTests
     }
 
     [Fact]
-    public void A_fault_that_is_gone_is_told_at_once() => Assert.Equal(["run example-run is green: take its entry out (6b, ask makePlan)"], Judge($"[{Entry}]").Wrong);
+    public void A_fault_that_is_gone_is_told_at_once() => Assert.Equal(["run example-run no longer shows it: take it out of the entry (6b, ask makePlan)"], Judge($"[{Entry}]").Wrong);
 
     [Theory]
     [InlineData("6a", "ask makePlan")]
@@ -66,6 +66,18 @@ public sealed class KnownFaultsTests
     }
 
     [Fact]
+    public void A_run_that_shows_it_more_or_fewer_times_than_listed_is_red()
+    {
+        var twice = $"[{Entry.Replace("run\": 1", "run\": 2", StringComparison.Ordinal)}]";
+        Assert.Empty(Judge(twice, Broken(), Broken()).Wrong);
+        Assert.Equal(["run example-run shows it 1 times, and the entry says 2 (6b, ask makePlan)"], Judge(twice, Broken()).Wrong);
+        Assert.Equal([Broken().ToString()], Judge(twice, Broken(), Broken(), Broken()).Wrong);
+    }
+
+    [Fact]
+    public void One_fault_stands_there_once() => Assert.Contains("twice", Assert.Throws<InvalidDataException>(() => KnownFaults.Read($"[{Entry}, {Entry.Replace("example-run", "first-run").Replace("later", "soon")}, {Entry}]", Guard, Runs)).Message);
+
+    [Fact]
     public void Another_fault_at_the_same_place_is_red()
     {
         Assert.Empty(Judge($"[{Entry}]", Broken(says: "the pilot is to make what exists: 900002")).Wrong);
@@ -75,6 +87,9 @@ public sealed class KnownFaultsTests
     [Theory]
     [InlineData("\"to make what exists\"", "\"\"", "what goes wrong")]
     [InlineData("\"example-run\"", "\"no-such-run\"", "no such run")]
+    [InlineData("\"example-run\"", "\"*\"", "no such run")]
+    [InlineData("\"example-run\": 1", "\"example-run\": 0", "0 times")]
+    [InlineData("\"example-run\": 1", "", "names no run")]
     [InlineData("\"6b\"", "\"6\"", "no part of a rule")]
     [InlineData("\"later: an example is mended\"", "\" \"", "names no mend")]
     [InlineData("\"later: an example is mended\"", "\"an example is mended\"", "says when")]
