@@ -227,7 +227,7 @@ test('R3: what is too slow on GitHub is left out there only, counted and named',
   const list = [listOf(LEAST_NET - SLOW.length), ...SLOW.map((name) => `    ${name}.Case`)].join('\r\n'), asked = [];
   for (const name of SLOW) assert.ok(classes.has(name) && !AWAY.includes(name), `${name} is gone or left out anyway: take it off the list`);
   assert.equal(netRun(out, {}, { list, asked }), 0);
-  assert.doesNotMatch(readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8'), /ReportKeptTests/);
+  for (const name of SLOW) assert.ok(!readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8').includes(name), name);
   process.env.GITHUB_ACTIONS = 'true';
   assert.equal(netRun(out, {}, { list, asked }), 0);
   assert.deepEqual(asked[0].filter((name) => !asked[1].includes(name)).sort(), [...SLOW].sort());
