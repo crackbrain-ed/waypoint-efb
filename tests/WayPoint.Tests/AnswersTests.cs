@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WayPoint.Core.Aircraft;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -130,11 +131,35 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         Assert.Equal((Answers.CantTell, id == "wind" ? Answers.SceneryBeside : Reasons.NotRecorded), Untold(8));
         Assert.Equal((Answers.Waiting, null), Untold(7));
-        // The wind of no landing is known: no group ever fills. One that is known, or fewer flights, and it waits.
-        (string, string?, int?) Windless(int flights, int known) =>
+        // The wind or the sun of no landing is known: no group ever fills. One that is known, or fewer flights, and it waits.
+        (string, string?, int?) Unknown(int flights, int known) =>
             One(id, Book(flights, d => Flight(d, (key, d < known ? 0 : null)))) is var a ? (a.State, a.Reason, a.Need) : default;
-        Assert.Equal(id == "wind" ? (Answers.CantTell, Reasons.NotRecorded, null) : (Answers.Waiting, null, 8), Windless(8, 0));
-        Assert.All([Windless(7, 0), Windless(8, 1)], w => Assert.Equal((Answers.Waiting, null, 8), w));
+        Assert.Equal((Answers.CantTell, Reasons.NotRecorded, null), Unknown(8, 0));
+        // No landing before 1.0.16 has the sim's time: the night waits for those to come.
+        var older = One(id, Book(30, d => Flight(d, (key, null)) with { FromEarlierVersion = d < 23 }));
+        Assert.Equal((id == "wind" ? Answers.CantTell : Answers.Waiting, 0), (older.State, older.Count));
+        Assert.All([Unknown(7, 0), Unknown(8, 1)], w => Assert.Equal((Answers.Waiting, null, 8), w));
+    }
+
+    [Fact]
+    public void The_night_cant_be_told_only_after_8_landings_and_with_every_flight_worked_out()
+    {
+        BookRow Dark(int day) => Flight(day, ("landing.sunHeight", null));
+        BookRow NoLanding(int day) => Dark(day) is var row ? row with { Flight = row.Flight with { Metrics = row.Flight.Metrics.Select(m => m.Value is null ? m with { Reason = Reasons.NoTouchdown } : m).ToList() } } : row;
+        (string, string?, int) Night(int landings, params IEnumerable<BookRow> after) => One("night", [.. Book(landings, Dark), .. after]) is var a ? (a.State, a.Reason, a.ToGo) : default;
+        Assert.Equal((Answers.Waiting, null, 0), Night(7, NoLanding(7)));
+        Assert.Equal((Answers.CantTell, Reasons.NotRecorded, 0), Night(8, NoLanding(8)));
+        Assert.Equal((Answers.Waiting, null, 1), Night(8, Older(Flight(8))));
+    }
+
+    [Fact]
+    public void A_flight_is_from_before_1_0_16_until_the_moment_the_book_came_to_it()
+    {
+        var flights = Book(3).Select(r => r.Flight).ToList();
+        bool[] Before(DateTimeOffset? since) => BookRow.Of(flights.Select(f => new EarlierFlight(f.Id, null, f.Type)).ToList(), flights.ToDictionary(f => f.Id), new KnownAirports(),
+            TimeZoneInfo.Utc, ScoreDraft.Current, since).Select(r => r.FromEarlierVersion).ToArray();
+        Assert.Equal([true, false, false], Before(flights[1].FirstSampleAt));
+        Assert.Equal([true, true, true], Before(null));
     }
 
     [Fact]

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Stands in for Microsoft's managed SimConnect library where the MSFS SDK is missing, only when the build asks for it. For tests, never for flying. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Microsoft.FlightSimulator.SimConnect</AssemblyName>
+    <RootNamespace>Microsoft.FlightSimulator.SimConnect</RootNamespace>
+    <!-- Nullable stays off, as in the real library, so the program compiles the same against both. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <DebugType>none</DebugType>
+    <!-- tools/release/check-stand-in.ps1 reads this text here and refuses to pack any file that holds it. -->
+    <StandInMark>wayPoint-sim-stand-in-never-ship-7c1f4e92</StandInMark>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="StandInMark" Value="$(StandInMark)" />
+  </ItemGroup>
+</Project>

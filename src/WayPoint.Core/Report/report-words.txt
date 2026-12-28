@@ -29,6 +29,7 @@ GitHub
 I'm
 I've
 ID
+Info
 Information
 Install
 Journal
@@ -555,6 +556,7 @@ icao
 icaocode
 ice
 icon
+icons
 id
 idea
 ident
@@ -962,6 +964,7 @@ scenario
 scored
 screen
 script
+scrolls
 search
 second
 seconds

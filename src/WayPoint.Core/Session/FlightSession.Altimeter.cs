@@ -28,6 +28,9 @@ public sealed partial class FlightSession
         TellAltimeter(now);
     }
 
+    /// <summary>The sample as the flight file gets it: a setting the aircraft may not pass on is no setting.</summary>
+    private SimSample Kept(SimSample sample) => _altimeterRule.Followed ? sample : sample with { AltimeterHpa = null };
+
     private AltimeterFacts AltimeterFactsOf(StoredFlight flight, SimSample sample, DateTimeOffset now)
     {
         var facts = new AltimeterFacts(sample.AltimeterHpa, _detector?.Stage, sample.PressureAltitudeFt, sample.HeightAboveGroundFt);
