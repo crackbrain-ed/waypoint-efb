@@ -119,6 +119,7 @@ test('risk 4: where the wind is not known the band is open, and nothing runs int
   const pieces = place.querySelector('.wl-wind-stream__band')!.getAttribute('d')!.split('M').slice(1).map((d) => numbers(d).filter((_, i) => i % 2 === 0));
   assert.deepEqual(pieces.map((xs) => [Math.min(...xs), Math.max(...xs)]), [[0, 150], [260, 400]]);
   assert.ok(streaks(place).every((s) => s.x <= 150 || s.x >= 260));
+  assert.equal(place.querySelector('clipPath path')!.getAttribute('d'), place.querySelector('.wl-wind-stream__band')!.getAttribute('d'));
   assert.equal(show([[{ x: 5, y: 100, kt: 9 }]]).querySelector('.wl-wind-stream__band'), null, 'one value alone has no way');
   assert.ok(halfOf(0, false) === 0);
 });

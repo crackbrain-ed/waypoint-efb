@@ -86,9 +86,10 @@ export interface WindStreamProps {
 }
 /** The wind along a way flown: a band as wide as it is strong, with streaks that go where it blows. */
 export function WindStream({ ways, ground, narrow }: WindStreamProps): ReactNode {
+  const id = useId();
   const laid = ways.filter((w) => w.length > 1).map(lay).filter((w) => w.long > 0), whole = laid.reduce((sum, w) => sum + w.long, 0);
   if (!laid.length) return null;
-  const id = useId(), to = ({ x, y }: Point) => `${x.toFixed(1)} ${Math.min(ground, y).toFixed(1)}`;
+  const to = ({ x, y }: Point) => `${x.toFixed(1)} ${Math.min(ground, y).toFixed(1)}`;
   const band = laid.map((w) => { const stops = w.stops(6), side = (by: number) => stops.map((s) => to(w.beside(s, by * halfOf(w.at(s).kt, narrow)))); return `M${[...side(1), ...side(-1).reverse()].join('L')}Z`; }).join('');
   const apart = Math.max(narrow ? NEAR : APART, whole / MOST), all: Streak[] = [];
   for (let i = 0; (i + 1) * apart <= whole; i++) {
