@@ -10,7 +10,7 @@ const at = (state: NodeState, more: Partial<LineStop> = {}, place: Partial<Place
 };
 const STATES: [string, PlacedStop][] = [
   ['still to come', at('ahead')], ['here', at('at')], ['done', at('done')], ['at work', at('working', { note: '2 of 4' })], ['your turn', at('turn', { note: null })], ['failed', at('failed', { note: null })], ['skipped', at('skipped')],
-  ['its words over the line', at('ahead', { icon: 'stage-cruise', label: 'Top of climb', time: '10:19Z' }, { wordY: 20, timeY: 37 })], ['no room for its words: a point', at('ahead', {}, { look: 'dot' })], ['here, under the aircraft: its sign beside its words', at('at', { icon: 'stand', label: 'At the gate', note: null }, { look: 'words', signX: 28 })],
+  ['its words over the line', at('ahead', { icon: 'stage-cruise', label: 'Top of climb', time: '10:19Z' }, { wordY: 20, timeY: 37 })], ['no room for its words: a point', at('ahead', {}, { look: 'dot' })], ['here, under the aircraft: its sign beside its words', at('at', { icon: 'stand', label: 'At the gate', note: null }, { look: 'words', signX: 24 })],
 ];
 
 export default function Scene() {
