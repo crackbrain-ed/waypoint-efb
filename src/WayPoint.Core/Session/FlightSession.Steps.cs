@@ -5,6 +5,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
 using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
@@ -15,6 +16,9 @@ public sealed partial class FlightSession
     /// <summary>The row each step was last seen in, and since when. In memory only.</summary>
     private Dictionary<(StepId, string?), (object State, DateTimeOffset Since)> _stepsSeen = [];
     private string? _stepsOf;
+
+    /// <summary>The flight that an earlier run left unfinished.</summary>
+    private string? _leftBefore;
 
     /// <summary>What closing the programs stands at where its view has nothing to say.</summary>
     private StepCase? _closingAt;
@@ -206,6 +210,41 @@ public sealed partial class FlightSession
         flight.Status != FlightStatus.Interrupted ? Recording(sim)
         // The pilot said to go on with it: the sim is waited for.
         : flight.ResumeRequestedAt is not null ? RecorderState.Waiting : flight.InterruptionCause ?? InterruptionCause.CoreRestart);
+
+    /// <summary>
+    /// The row of what has happened to the flight held; null while nothing has. A stop, a next flight and what Dispatch finds are
+    /// presses and no state of a flight held: whoever answers one reads <see cref="SequenceTable.Of"/> with its case.
+    /// </summary>
+    internal SequenceRow? SequenceNow() => CaseNow() is { } what ? SequenceTable.Of(what) : null;
+
+    private SequenceCase? CaseNow()
+    {
+        if (_flight is not { } flight || flight.Id == _doneId) return null;
+        if (flight.Status == FlightStatus.Completed)
+            // Without an airline there is no report to ask about.
+            return !On.Booked || EndedAsPlanned(flight, Plan?.Picked) != false ? null : BackAtOrigin(flight) ? SequenceCase.Returned : SequenceCase.Diverted;
+        var interrupted = flight.Status == FlightStatus.Interrupted;
+        var atGate = UnderWay() == false;
+        // One that began by itself and never moved has nothing to keep.
+        if (atGate && flight.Start is null) return null;
+        SequenceCase? Where(SequenceCase gate, SequenceCase air) => atGate ? gate : interrupted ? air : null;
+
+        var before = _leftBefore == flight.Id;
+        // Null is not yet looked at, and not gone.
+        if (before && _simName is null && Known(ProgramList.Sim) == false) return Where(SequenceCase.AllGoneAtGate, SequenceCase.AllGoneInFlight);
+        // A sim that closed before Start was pressed took nothing from this flight.
+        var closed = !_connected && _simName is not null && _since >= (flight.Start?.At ?? flight.StartedAt);
+        if (closed || (interrupted && flight.InterruptionCause is not (null or InterruptionCause.CoreRestart)))
+            return Where(SequenceCase.SimGoneAtGate, SequenceCase.SimGoneInFlight);
+        if (before || interrupted) return Where(SequenceCase.RestartedAtGate, SequenceCase.RestartedInFlight);
+        if (TrackerId is not { } tracker || Known(tracker) != false || Plan is not { } plan) return null;
+        return !plan.TrackerPressed(TrackerStep.Start) && plan.StateOf(AskIds.Of(TrackerStep.Start)) is not ("seen" or "done") ? null
+            : atGate ? SequenceCase.TrackerGoneAtGate : SequenceCase.TrackerGoneInFlight;
+    }
+
+    private bool BackAtOrigin(StoredFlight flight) =>
+        flight.State.Detector is { Latitude: { } lat, Longitude: { } lon } && Plan?.Picked?.Origin is { Lat: { } fromLat, Lon: { } fromLon }
+        && Geo.DistanceNm(lat, lon, fromLat, fromLon) <= PlanFlow.AtOriginNm;
 
     private object? ClosingStep() => _closing is not { } view ? _closingAt
         : view.State != "left" ? view.State
