@@ -2,7 +2,7 @@
 import type { Debrief, Snapshot } from '../../state.ts';
 import { formatTime } from '../../wire/format.ts';
 import { live } from '../../wire/select.ts';
-import { along, gateAt, heightsOf, nodesOf, type LineModel, type LineStretch } from '../linePlace.ts';
+import { along, gateAt, heightsOf, nodesOf, PARKED, type LineModel, type LineStretch } from '../linePlace.ts';
 
 type Points = [time: number, at: number][];
 /** The times of the flight that were seen, with their places on the line, in their order. A time between two of them lies between their places. */
@@ -28,7 +28,8 @@ export const missedAt = (d: Debrief, times: Points): LineStretch[] => d.profile.
 
 /** `offline`: the parts that were flown off the network, by the same places (`seenTimes`). */
 export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: readonly LineStretch[] = []): LineModel {
-  const at = gateAt.on, nodes = nodesOf(s, lost, at), start = nodes[0]?.at ?? gateAt.off, times = d ? seenTimes(d) : [];
+  // A recording that ends before on blocks never saw it at a gate: its line ends at On blocks.
+  const seen = !!(d?.figures ?? live.figures(s))?.onBlocksAt, at = seen ? PARKED : gateAt.on, nodes = nodesOf(s, lost, at).filter((n) => seen || n.id !== 'gateIn'), start = nodes[0]?.at ?? gateAt.off, times = d ? seenTimes(d) : [];
   // Without one point there is no gap to be told either: none of it was recorded.
   const missed: LineStretch[] = !d ? [] : d.profile.points.length === 0 ? [{ from: start, to: at, kind: 'aheadUnknown', label: 'not recorded' }] : missedAt(d, times);
   // The line is solid only where the flight was recorded.
@@ -37,6 +38,6 @@ export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: r
     nodes, start, own: null, away: null, heights: (d && flownHeights(d, times)) ?? heightsOf(s), marks: [], winds: [],
     stretches: [...flown, ...missed, ...offline],
     aircraft: { at, placed: true, pitch: 0, type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: true, dim: false },
-    camera: { from: -0.9, to: 13.7, rise: 1.05 },
+    camera: { from: -1, to: 14.3, rise: 1.05 },
   };
 }

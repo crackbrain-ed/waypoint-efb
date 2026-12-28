@@ -239,6 +239,8 @@ public sealed class SimBriefProfilesTests : IDisposable
         }
         await using var again = await Host.Start(new QuietSource(), folder: folder, pages: pages);
         Assert.Single((await Offered(again, "XTWN", "X-EXMP")).GetProperty("saved").EnumerateArray());
+        // A question may come before what is told behind the change: here that is never told.
+        again.Airframes.Changed = () => { };
         await again.Setup("simbrief", new { value = "another-pilot", from = "connections" });
         Assert.Empty((await Offered(again, "XTWN", "X-EXMP")).GetProperty("saved").EnumerateArray());
         Assert.False(File.Exists(Path.Combine(folder.Path, "replay", "simbrief-airframes.json")));

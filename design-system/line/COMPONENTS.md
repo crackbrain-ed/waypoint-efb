@@ -342,13 +342,13 @@ States: plain, caution. Where: all pages.
 
 ### Line
 
-The whole flight as one line, from Book to On blocks. Use it once on the Fly page. Not as a progress bar for something else.
+The whole flight as one line, from Book to the gate at the arrival. Use it once on the Fly page. Not as a progress bar for something else.
 
 States: flown, flown offline, ATC online ahead, no ATC seen ahead, not known. Where: Fly.
 
 ### LineNode
 
-A stop on the line, with sign, name and time. Use it for a step of Dispatch or a point of the flight. Not for the small steps inside one; those are StepsUnder. A skipped stop is struck through, and its last line says skipped.
+A stop on the line, with sign, name and time. Use it for a step of Dispatch or a point of the flight. Not for the small steps inside one; those are StepsUnder. A skipped stop is struck through, and its last line says skipped. A stop whose mark the aircraft covers has its sign beside its name.
 
 States: ahead, at, done, at work, your turn, failed, skipped. Where: Fly.
 
