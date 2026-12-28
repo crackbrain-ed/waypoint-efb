@@ -104,6 +104,9 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     /// <summary>The longest a state is waited on; null where nothing is waited for, and for the countdown, which says its seconds itself.</summary>
     public static TimeSpan? Longest(ClientAt at) => at switch { ClientAt.Sent => EventLimit, ClientAt.Connected => FeedLimit, _ => null };
 
+    /// <summary>The connects asked for in this run of the program.</summary>
+    public int Asks => _asks;
+
     public bool ConnectUsed => _connect.Used;
     public bool DisconnectUsed => _disconnect.Used;
 

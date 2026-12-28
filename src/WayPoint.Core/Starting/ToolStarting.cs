@@ -85,6 +85,9 @@ public sealed class ToolStarting
     /// <summary>MSFS as the run waits for it: from when its time counts, whether it was seen, and the looks it was missing in.</summary>
     private TimeSpan? _simFrom;
     private bool _simSeen, _simReady;
+    /// <summary>When MSFS has to be ready at the latest; null while its time does not run.</summary>
+    public DateTimeOffset? SimReadyBy { get; private set; }
+    private TimeSpan? _simReadyFrom;
     private int _simGone;
     /// <summary>
     /// What is after MSFS waits for "Start the rest": MSFS was not ready in time, closed, or could not be started. One that
@@ -279,6 +282,8 @@ public sealed class ToolStarting
         if (simRuns == true)
             foreach (var e in _entries.Where(e => e is { ForSim: true, State: Left, Why: "gone", ClosedHow: null })) (e.State, e.Why) = (Running, null);
         if (running.TryGetValue(ProgramList.Sim, out var sim) && !busy.Contains(ProgramList.Sim)) SeeSim(sim, simLinked, elapsed, now);
+        if (_simReadyFrom != _simFrom)
+            (_simReadyFrom, SimReadyBy) = (_simFrom, _simFrom is { } from ? now + StartingRules.SimReady - (elapsed - from) : null);
         StartEntry? start = null;
         for (var i = 0; i < _entries.Count; i++)
         {

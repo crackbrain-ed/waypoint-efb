@@ -186,6 +186,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>What held or ended a step at the last turn, in fixed words for the log.</summary>
     public string? Why => _why;
 
+    public bool IsDone(TrackerStep step) => Of(step).State == State.Done;
+
+    /// <summary>The step ended with a press that was made, or may have been, and nothing says what came of it.</summary>
+    public bool MayBeMade(TrackerStep step) => Of(step) is { State: State.Stopped, Made: true };
+
     public bool Awaiting(TrackerStep step) => Of(step) is { State: State.Pressed, Out: true };
 
     public TrackerCountdownView? View

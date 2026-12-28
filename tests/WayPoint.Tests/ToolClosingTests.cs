@@ -1,5 +1,6 @@
 using WayPoint.Core.Closing;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
 
 namespace WayPoint.Tests;
 
@@ -197,6 +198,7 @@ public sealed class ToolClosingTests
         Assert.False(w.Closing.Keep(w.View!.Round + 1));
         Assert.True(w.Closing.Keep(w.View!.Round));
         Assert.Null(w.View);
+        Assert.Equal(StepCase.LeftOut, w.Closing.Over);
         w.Turns(60);
         Assert.Empty(w.Asked);
         w.Msfs = true;
@@ -224,6 +226,7 @@ public sealed class ToolClosingTests
         var w = new World { OffBlocks = offBlocks }.Exit();
         w.Turns(60);
         Assert.Equal(state, w.State);
+        Assert.Equal(offBlocks == true ? StepCase.FlightNotFinished : null, w.Closing.Over);
         Assert.Empty(w.Asked);
     }
 
@@ -491,6 +494,8 @@ public sealed class ToolClosingTests
         Assert.Equal("activeSky:closing:", w.Lines);
         w.Answer(Sky, CloseResult.LeftOpen, LeftOpen.StillOpen);
         Assert.Equal("activeSky:leftOpen:stillOpen", w.Lines);
+        // The round is not the new flight's.
+        Assert.Null(w.Closing.Over);
     }
 
     [Fact]

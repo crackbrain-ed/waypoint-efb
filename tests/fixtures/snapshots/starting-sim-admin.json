@@ -792,5 +792,106 @@
       "id": "fenix-a320",
       "on": true
     }
+  ],
+  "steps": [
+    {
+      "step": "book",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [],
+      "once": true
+    },
+    {
+      "step": "plan",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [],
+      "once": false
+    },
+    {
+      "step": "file",
+      "state": "needsYou",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "lookAgain",
+        "didItMyself",
+        "fileMyself",
+        "skipFiling"
+      ],
+      "once": true,
+      "why": "notBegun"
+    },
+    {
+      "step": "program",
+      "state": "done",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [],
+      "once": false,
+      "program": "activeSky"
+    },
+    {
+      "step": "program",
+      "state": "needsYou",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "startNow",
+        "startedIt",
+        "notThisTime"
+      ],
+      "once": false,
+      "program": "msfs2024",
+      "why": "needsAdmin"
+    },
+    {
+      "step": "program",
+      "state": "waiting",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "startNow",
+        "startedIt",
+        "notThisTime"
+      ],
+      "once": false,
+      "program": "vpilot",
+      "on": "sim"
+    },
+    {
+      "step": "program",
+      "state": "waiting",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "startNow",
+        "startedIt",
+        "notThisTime"
+      ],
+      "once": false,
+      "program": "pegasus",
+      "on": "sim"
+    },
+    {
+      "step": "trackerRefresh",
+      "state": "needsYou",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "openTracker",
+        "lookAgain",
+        "didItMyself",
+        "goOnWithoutTracker"
+      ],
+      "once": true,
+      "why": "notBegun"
+    },
+    {
+      "step": "recording",
+      "state": "waiting",
+      "since": "2026-01-10T10:00:00\u002B00:00",
+      "outs": [
+        "keepWaiting",
+        "crashed",
+        "endFlight"
+      ],
+      "once": false,
+      "on": "sim"
+    }
   ]
 }

@@ -471,6 +471,18 @@
           {"id":"a220-300","on":true},
           {"id":"a320-family","on":true},
           {"id":"fenix-a320","on":true}
+        ],
+        "steps": [
+          {"step":"book","state":"doneByHand","since":"2026-01-10T10:00:03+00:00","outs":[],"once":true},
+          {"step":"plan","state":"doneByHand","since":"2026-01-10T10:00:03+00:00","outs":[],"once":false},
+          {"step":"file","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":true},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"activeSky"},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"msfs2024"},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"vpilot"},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"pegasus"},
+          {"step":"trackerRefresh","state":"doneByHand","since":"2026-01-10T10:00:50+00:00","outs":[],"once":true},
+          {"step":"trackerStart","state":"doneByHand","since":"2026-01-10T10:01:00+00:00","outs":[],"once":true},
+          {"step":"recording","state":"waiting","since":"2026-01-10T10:00:05+00:00","outs":["endFlight"],"once":false,"on":"flightEnd"}
         ]
       }
     },
@@ -639,7 +651,20 @@
           "pitchDeg": {"at":"2026-01-10T10:05:00+00:00"},
           "simTime": {"value":"2026-01-10T10:05:00+00:00","at":"2026-01-10T10:05:00+00:00"}
         },
-        "recorder": {"lastSavedAt":"2026-01-10T10:04:59+00:00"}
+        "recorder": {"lastSavedAt":"2026-01-10T10:04:59+00:00"},
+        "steps": [
+          {"step":"book","state":"doneByHand","since":"2026-01-10T10:00:03+00:00","outs":[],"once":true},
+          {"step":"plan","state":"doneByHand","since":"2026-01-10T10:00:03+00:00","outs":[],"once":false},
+          {"step":"file","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":true},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"activeSky"},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"msfs2024"},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"vpilot"},
+          {"step":"program","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":false,"program":"pegasus"},
+          {"step":"trackerRefresh","state":"doneByHand","since":"2026-01-10T10:00:50+00:00","outs":[],"once":true},
+          {"step":"trackerStart","state":"doneByHand","since":"2026-01-10T10:01:00+00:00","outs":[],"once":true},
+          {"step":"connect","state":"doneByHand","since":"2026-01-10T10:01:48+00:00","outs":[],"once":false},
+          {"step":"recording","state":"waiting","since":"2026-01-10T10:00:05+00:00","outs":["endFlight"],"once":false,"on":"flightEnd"}
+        ]
       }
     },
     {
@@ -1322,7 +1347,24 @@
           "lastFlown": "X-EXMP",
           "flown": [],
           "plan": null
-        }
+        },
+        "steps": [
+          {"step":"book","state":"doneByHand","since":"2026-01-10T10:00:03+00:00","outs":[],"once":true},
+          {"step":"plan","state":"doneByHand","since":"2026-01-10T10:00:03+00:00","outs":[],"once":false},
+          {"step":"file","state":"doneByHand","since":"2026-01-10T10:00:48+00:00","outs":[],"once":true},
+          {"step":"trackerRefresh","state":"doneByHand","since":"2026-01-10T10:00:50+00:00","outs":[],"once":true},
+          {"step":"trackerStart","state":"doneByHand","since":"2026-01-10T10:01:00+00:00","outs":[],"once":true},
+          {"step":"connect","state":"doneByHand","since":"2026-01-10T10:01:48+00:00","outs":[],"once":false},
+          {"step":"recording","state":"done","since":"2026-01-10T10:47:15+00:00","outs":[],"once":false},
+          {
+            "step": "trackerComplete",
+            "state": "needsYou",
+            "since": "2026-01-10T10:47:15+00:00",
+            "outs": ["lookAgain","itsSent","openTracker","noReport"],
+            "once": true,
+            "why": "notBegun"
+          }
+        ]
       }
     }
   ],
