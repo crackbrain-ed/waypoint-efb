@@ -9,13 +9,13 @@ import { startProgram } from './views.mjs';
 
 const value = (v) => `[data-press="fl.value"][value="${v}"]`, part = (v) => `[data-press="fl.part"][value="${v}"]`, LINE = '[data-press="fl.move"]';
 const PRESSES = [value('touchdown'), value('point'), value('descent'), part('out'), value('pushback'), part('air'), part('in'), part('in'), value('airTime'), part('before')];
-/** In the page before anything of it runs: frames that are asked for are counted, but for those of the tablet's own measuring (tablet/helper.js), and the minutes of the flight can be kept back.
+/** In the page before anything of it runs: frames that are asked for are counted, but for those of the tablet's own measuring (tablet/helper.js), and the minutes of the flight, or another flight, can be kept back.
  * While `aims` is set no frame comes: a press then lands on what was aimed at, also where that is on its way. */
-const counts = `(() => { const ask = requestAnimationFrame.bind(window), drop = cancelAnimationFrame.bind(window), read = fetch.bind(window), later = new Map(); window.asked = 0;
-  window.requestAnimationFrame = (f) => { const { stack } = new Error(); if (!/helper-/.test(stack)) { window.asked++; window.asker = stack; } const id = ask(function go(t) { if (window.aims) later.set(id, ask(go)); else { later.delete(id); f(t); } }); return id; };
+const counts = `(() => { const ask = requestAnimationFrame.bind(window), drop = cancelAnimationFrame.bind(window), read = fetch.bind(window), later = new Map(), met = new Set(); window.asked = 0; window.again = new Set();
+  window.requestAnimationFrame = (f) => { const { stack } = new Error(); if (!/helper-/.test(stack)) { if (met.has(f)) window.again.add(f); met.add(f); if (f !== window.watch) { window.asked++; window.asker = stack; } } const id = ask(function go(t) { if (window.aims) later.set(id, ask(go)); else { later.delete(id); f(t); } }); return id; };
   window.cancelAnimationFrame = (id) => { drop(later.get(id) ?? id); later.delete(id); };
   addEventListener('pointerdown', () => { window.aims = false; }, true);
-  window.fetch = async (...all) => { const answer = await read(...all); if (window.name === 'late' && String(all[0]).includes('/moments')) await new Promise((ok) => { window.tellMinutes = ok; }); return answer; }; })()`;
+  window.fetch = async (...all) => { const answer = await read(...all); if (window.name === 'late' && String(all[0]).includes('/moments')) await new Promise((ok) => { window.tellMinutes = ok; }); if (window.holds && /insights\\/flight\\/[^/]+$/.test(String(all[0]))) await new Promise((ok) => { window.tellOther = ok; }); return answer; }; })()`;
 const failures = [], say = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what); };
 
 const program = await startProgram();
@@ -35,8 +35,8 @@ try {
   };
   const less = (held) => { held.told.look = { panelOpacity: 100, showTips: true, ...held.told.look, reduceMotion: true }; return held; };
   const top = (one) => page.evaluate(`document.querySelector(${JSON.stringify(one)}).getBoundingClientRect().top`);
-  /** Brings it to the middle of the window, as a pilot would before the press. */
-  const near = (one) => page.evaluate(`(() => { const main = document.querySelector('main'), box = document.querySelector(${JSON.stringify(one)}).getBoundingClientRect(); main.scrollTop += box.top - innerHeight / 2; })()`);
+  /** Brings it to the middle of the window, as a pilot would before the press, or to another share of its height. */
+  const near = (one, share = 0.5) => page.evaluate(`(() => { const main = document.querySelector('main'), box = document.querySelector(${JSON.stringify(one)}).getBoundingClientRect(); main.scrollTop += box.top - innerHeight * ${share}; })()`);
   const middle = (one) => page.evaluate(`(() => { const b = document.querySelector(${JSON.stringify(one)}).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.left, b.width]; })()`);
   const mouse = (type, x, y, buttons) => page.send('Input.dispatchMouseEvent', { type, x, y, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
   /** As soon as the middle of it is there to be pressed. */
@@ -45,14 +45,20 @@ try {
   const rest = () => stands(page);
   /** Until the page itself asks for no more frames after it has opened. */
   const quiet = () => page.until(`(() => { const same = window.asked === window.askedAt; window.askedAt = window.asked; return same; })()`, 'the page to stand', 5000, 200);
-  /** By how much the pressed thing leaves its place while `go` presses in it, and after it. */
-  const leaves = async (one, go) => {
-    await near(one);
+  /** The tablet's own look whether it is put away (src/putAway.ts) asks for the same frame again and again, also while nobody presses: that one is not counted. */
+  const knowsWatch = async () => {
+    await page.until('window.again.size > 0', 'the look whether the tablet is put away', 10000, 100);
+    say(await page.evaluate('[window.watch] = window.again, window.again.size') === 1, 'the tablet at rest asks for one frame only, again and again');
+  };
+  /** By how much the pressed thing leaves its place while `go` presses in it, and after it. What `go` gives is done once that was looked at. */
+  const leaves = async (one, go, share) => {
+    await near(one, share);
     await sleep(100);
     const before = await top(one);
     let far = 0;
-    await go();
-    for (let i = 0; i < 6; i++) { far = Math.max(far, Math.abs(await top(one) - before)); await sleep(80); }
+    const look = async () => { for (let i = 0; i < 6; i++) { far = Math.max(far, Math.abs(await top(one) - before)); await sleep(80); } }, then = await go();
+    await look();
+    if (then) { await then(); await look(); }
     await rest();
     return Math.max(far, Math.abs(await top(one) - before));
   };
@@ -107,13 +113,21 @@ try {
     for (const value of [...parts, ...parts.reverse()]) { const one = `[data-press="fl.score.part"][value="${value}"]`; far = Math.max(far, await leaves(one, () => press(one))); }
     say(parts.length > 2 && far <= 1, `${at}: a pressed part of the score stays where it is: ${far.toFixed(1)} px at most`);
     far = 0;
+    let shrinks = 0;
+    const high = () => page.evaluate(`document.querySelector('#beside').getBoundingClientRect().height`);
+    // High in the window, and with the other flight kept back: the page is then too short to hold the row by itself.
     for (const n of [1, 2, 0]) far = Math.max(far, await leaves(PICK, async () => {
+      await page.evaluate('window.tellOther = null; window.holds = true');
+      const was = await high();
       await press(PICK);
       await page.until(`document.querySelectorAll('[role="option"]').length > ${n}`, 'the list');
       await sleep(400);
       await press(`[id="${await page.evaluate(`document.querySelectorAll('[role="option"]')[${n}].id`)}"]`);
-    }));
+      await page.until('!!window.tellOther', 'the other flight to be asked for');
+      return async () => { shrinks = Math.max(shrinks, was - await high()); await page.evaluate('window.holds = false; window.tellOther()'); };
+    }, 0.15));
     say(far <= 1, `${at}: the choice of the flight beside this one stays where it is: ${far.toFixed(1)} px at most`);
+    say(shrinks <= 1, `${at}: what stands under it stays too while the other flight is read: ${shrinks.toFixed(1)} px at most`);
   }
 
   // Minutes that come late: what can be pressed on the flight, and all over it, stays. On a phone the key under it gets more signs.
@@ -137,6 +151,7 @@ try {
     await open(800, 1280, change, reduced);
     let moved = 0;
     await quiet();
+    if (name === 'the tablet') await knowsWatch();
     const before = await page.evaluate('window.asked');
     for (const one of PRESSES) {
       await near(one);
