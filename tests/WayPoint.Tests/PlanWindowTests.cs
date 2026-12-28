@@ -423,6 +423,21 @@ public class PlanWindowTests
     }
 
     [Fact]
+    public async Task A_form_that_was_on_the_screen_and_is_opened_again_is_the_pilots_to_press()
+    {
+        _window.Make(Job());
+        await SignedOut();
+        _window.Make(Job());
+        _pages.Window.SignIn = false;
+        _pages.Window.Load(Address);
+        await Pass(1);
+        _pages.Window.Load(Address);
+        await Pass(10);
+        Assert.Equal((1, 0, 0), (_pages.Window.Fronts, _pages.Window.Clicks, _told.Asked));
+        Assert.Equal(MakingAt.Yours, _told.Steps[^1]);
+    }
+
+    [Fact]
     public async Task A_robot_check_after_a_sign_in_is_left_to_the_pilot_and_then_goes_on()
     {
         _window.Make(Job());

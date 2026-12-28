@@ -97,7 +97,7 @@ public sealed class FakeFilingPageTests
         Assert.Equal(["file"], real.Page.Presses);
     }
 
-    /// <summary>The form had no usable button, the pilot sent it, and the site answered with an error. The form is opened again with its button.</summary>
+    // The form had no usable button, the pilot sent it, and the site answered with an error. The form is opened again with its button.
     [RuntimeTheory]
     [InlineData("by-hand-419", false)]
     [InlineData("by-hand-500", true)]

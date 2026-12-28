@@ -80,7 +80,6 @@ public sealed class PlanSteps
         Step = new(MakingAt.NotRecorded);
     }
 
-    /// <param name="shown">The window is on the screen for the pilot.</param>
     public PlanNext Look(PageLook? look, Uri? address, int document, DateTimeOffset now, bool shown = true)
     {
         if (look is null || !look.Ready || address is null)

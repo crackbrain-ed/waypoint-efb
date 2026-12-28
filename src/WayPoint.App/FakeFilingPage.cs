@@ -48,10 +48,10 @@ public sealed class FakeFilingPage(string folder, string mode, Func<DateTimeOffs
 
     private readonly TaskCompletionSource _sendByHand = new(TaskCreationOptions.RunContinuationsAsynchronously), _formAgain = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    /// <summary>In the modes "by-hand": the form with no usable button is sent as the pilot would, and the answer is an error.</summary>
+    // In the modes "by-hand": the form with no usable button is sent as the pilot would, and the answer is an error.
     public void SendByHand() => _sendByHand.TrySetResult();
 
-    /// <summary>The form, now with its button, stands again after that error.</summary>
+    // The form, now with its button, stands again after that error.
     public Task FormAgain => _formAgain.Task;
 
     private bool ByHand => mode.StartsWith("by-hand-", StringComparison.Ordinal);
