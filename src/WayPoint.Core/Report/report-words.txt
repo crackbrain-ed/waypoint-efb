@@ -34,6 +34,7 @@ Information
 Install
 Journal
 Leaving
+Load
 Lock
 Logged
 MSFS
@@ -647,7 +648,6 @@ lists
 live
 liveries
 livery
-load
 loaded
 loading
 local
