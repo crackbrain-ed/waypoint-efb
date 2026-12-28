@@ -25,7 +25,7 @@ public sealed class StepStateTests
     /// <summary>Each step with every state the machines behind it can give.</summary>
     private static IEnumerable<(StepId Step, object State)> EveryState() => new (StepId, IEnumerable<object>)[]
     {
-        (StepId.Book, Every<BookingAt>()), (StepId.Plan, Every<MakingAt>()), (StepId.File, Every<FilingAt>()),
+        (StepId.Look, Every<LookAt>()), (StepId.Book, Every<BookingAt>()), (StepId.Plan, Every<MakingAt>()), (StepId.File, Every<FilingAt>()),
         (StepId.Connect, Every<ClientAt>()), (StepId.Disconnect, Every<ClientAt>()),
         (StepId.TrackerRefresh, Every<TrackerHandling.State>()), (StepId.TrackerStart, Every<TrackerHandling.State>()),
         (StepId.TrackerComplete, Every<TrackerHandling.State>()), (StepId.Report, Every<TrackerHandling.State>()),

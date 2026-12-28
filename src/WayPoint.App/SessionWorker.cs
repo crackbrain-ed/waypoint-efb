@@ -585,6 +585,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 RealJobs();
                 BackupJobs();
                 ForgetLook();
+                LookJobs(_source.Clock.GetUtcNow());
                 ReleaseHeld(_session, _source.Clock.GetUtcNow());
                 SeeApps();
                 FilingJobs(_session, _source.Clock.GetUtcNow());
@@ -733,36 +734,52 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     public async Task<(CommandResult Result, Snapshot Snapshot)> StartFlightAsync(StartRequest request)
     {
         StartRemembered? remembered = null;
+        var looks = false;
         var answer = await Command((s, now) =>
         {
-            var result = Jumpseating ? CommandResult.Jumpseating : s.Start(request with { ProfileName = ProfileName(s, request.Airframe) }, now);
-            if (result == CommandResult.Ok) _plans?.NetworkStarted?.Invoke(now);
-            if (result == CommandResult.Ok) Started(s, now);
-            // The list is for picking the flight: a reading still under way is not wanted any more.
-            if (result == CommandResult.Ok) StopReading();
-            if (result == CommandResult.Ok) FlightAfterJumpseat(s);
-            // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
-            if (result == CommandResult.Ok && s.OfAirline && s.FlightId is { } id
-                && s.OpenPlanPage(id) is { Address: { } address })
-            {
-                // Nothing of an airline that is switched off opens by itself, in no window and in no browser.
-                if (!Book(s, id, address, now) && !KeptOut(s.AirlineId)) _plans?.Opener.Open(address);
-            }
-            // The planner's filled page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
-            // plan chosen on Fly there is none to make: it is read, and the planner opens only on a press.
-            else if (result == CommandResult.Ok && string.IsNullOrEmpty(request.PlanId) && s.FlightId is { } started && !MakePlan(s, started, asked: false)
-                && s.PlanInBrowser(started) && s.OpenPlanPage(started) is { Address: { } page })
-                _plans?.Opener.Open(page);
-            // Taken here, on the channel; the immutable result is what leaves it.
-            if (result == CommandResult.Ok) remembered = s.TakeRemembered();
-            return result;
+            if (Jumpseating) return CommandResult.Jumpseating;
+            var asked = request with { ProfileName = ProfileName(s, request.Airframe) };
+            looks = LookBeforeStart(s, asked, now, out var held);
+            return looks ? held : StartNow(s, () => s.Start(asked, now), now, !string.IsNullOrEmpty(request.PlanId), out remembered);
         });
-        if (answer.Item1 == CommandResult.Ok && _plans is { } plans)
-        {
-            if (plans.Setup.Settings.Stored) await plans.Setup.UsedAsync(request.Scenario!);
-            if (remembered is not null) await RememberAsync(plans, remembered);
-        }
+        if (answer.Item1 == CommandResult.Ok && !looks) await RememberStartAsync(request.Scenario!, remembered);
         return answer;
+    }
+
+    /// <param name="plan">A plan already made was chosen.</param>
+    private CommandResult StartNow(FlightSession s, Func<CommandResult> start, DateTimeOffset now, bool plan, out StartRemembered? remembered)
+    {
+        remembered = null;
+        var result = start();
+        if (result == CommandResult.Ok) _plans?.NetworkStarted?.Invoke(now);
+        if (result == CommandResult.Ok) Started(s, now);
+        // The list is for picking the flight: a reading still under way is not wanted any more.
+        if (result == CommandResult.Ok) StopReading();
+        // A booking may be made from here on, so the list held says no more that there is none.
+        if (result == CommandResult.Ok && s.OfAirline) _listBefore = _plans?.Lists?.ReadAt;
+        if (result == CommandResult.Ok) FlightAfterJumpseat(s);
+        // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
+        if (result == CommandResult.Ok && s.OfAirline && s.FlightId is { } id
+            && s.OpenPlanPage(id) is { Address: { } address })
+        {
+            // Nothing of an airline that is switched off opens by itself, in no window and in no browser.
+            if (s.OpensAirline && !Book(s, id, address, now) && !KeptOut(s.AirlineId)) _plans?.Opener.Open(address);
+        }
+        // The planner's filled page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
+        // plan chosen on Fly there is none to make: it is read, and the planner opens only on a press.
+        else if (result == CommandResult.Ok && !plan && s.FlightId is { } started && !MakePlan(s, started, asked: false)
+            && s.PlanInBrowser(started) && s.OpenPlanPage(started) is { Address: { } page })
+            _plans?.Opener.Open(page);
+        // Taken here, on the channel; the immutable result is what leaves it.
+        if (result == CommandResult.Ok) remembered = s.TakeRemembered();
+        return result;
+    }
+
+    private async Task RememberStartAsync(string scenario, StartRemembered? remembered)
+    {
+        if (_plans is not { } plans) return;
+        if (plans.Setup.Settings.Stored) await plans.Setup.UsedAsync(scenario);
+        if (remembered is not null) await RememberAsync(plans, remembered);
     }
 
     /// <summary>A switch of the pilot's keeps this plugin out now.</summary>

@@ -36,6 +36,13 @@ internal sealed class ScriptedPages : IPageWindowHost
         Forget();
     }
 
+    /// <summary>A page of the airline's list, read whole: no flight, and no booking open.</summary>
+    public static object EmptyList(Uri address) => new
+    {
+        ready = true, origin = 1, path = address.AbsolutePath, signIn = false, robot = false, listRead = true, more = false, pageSize = false, mark = "1", rows = Array.Empty<object>(),
+        from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = (string?)null, choices = (int?)null,
+    };
+
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
         Counted?.Take(OutsideSite.VamsysPage);

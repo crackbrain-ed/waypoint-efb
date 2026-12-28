@@ -42,9 +42,12 @@ public sealed partial class FlightSession
     {
         var before = _stepsOf == _flight?.Id ? _stepsSeen : [];
         (_stepsOf, _stepsSeen) = (_flight?.Id, []);
-        if (_flight is not { } flight) return null;
+        if (_beforeStart is null && _flight is null) return null;
         List<StepState> steps = [];
-        foreach (var seen in StepsSeen(flight, sim))
+        var states = _flight is null ? [] : StepsSeen(_flight, sim);
+        if (_beforeStart is not null && LookStands(now) is var stands)
+            states = states.Prepend(new StepSeen(StepId.Look, stands) { Until = stands == LookAt.Reading ? _beforeStart.Since + LookLimit : null });
+        foreach (var seen in states)
         {
             if (StepTable.Of(seen.Step, seen.State) is not { } row) continue;
             var key = (seen.Step, seen.Program);
@@ -97,9 +100,10 @@ public sealed partial class FlightSession
     {
         if (plan.StateOf(AskId.MakePlan) is not { } ask) return null;
         var booking = flight.State.Booking;
-        if (booking?.Number is not null) return StepCase.Made;
+        if (booking is { Known: true }) return booking.Found ? StepCase.SeenDone : StepCase.Made;
         if (Closed(ask, booking?.PressedAt is not null) is { } over) return over;
-        if (PilotBooked) return StepCase.SaidDone;
+        // Nobody said that it is booked, so what a look found is what it stands at.
+        if (PilotBooked && !BookingUnseen) return StepCase.SaidDone;
         var step = BookingStepOf(flight.Id);
         if (OpenPress is not null && step is { Works: false, Waits: false, At: not (BookingAt.Limited or BookingAt.NoPlanYet) })
             return step is { At: BookingAt.CantTell, Looked: true } ? StepCase.NothingThere : StepCase.PressUnknown;
@@ -111,7 +115,7 @@ public sealed partial class FlightSession
         if (plan.StateOf(AskId.MakePlan) is not { } ask) return null;
         if (Closed(ask, On.Booked ? flight.State.Booking?.PressedAt is not null : plan.Pressed) is { } over) return over;
         if (!On.Booked) return MakingOf(flight.Id)?.At ?? (object)StepCase.NotBegun;
-        return flight.State.Booking?.Number is not null || PilotBooked ? StepCase.PlanToCome : null;
+        return flight.State.Booking is { Known: true } || (PilotBooked && !BookingUnseen) ? StepCase.PlanToCome : null;
     }
 
     private StepSeen? FileStep(StoredFlight flight, PlanFlow plan)

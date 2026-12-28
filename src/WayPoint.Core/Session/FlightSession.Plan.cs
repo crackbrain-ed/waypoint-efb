@@ -45,9 +45,10 @@ public sealed partial class FlightSession
             (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
             var booking = _flight!.State.Booking;
             (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), BooksForMe && Site.Books is not null && ValuesToBook() is not null);
-            (p.BookPressed, p.BookedAlready) = (OnlyLooks, booking?.Number is not null);
+            (p.BookPressed, p.BookedAlready) = (OnlyLooks, booking is { Known: true });
             (p.EarlierPress, p.PressNote) = (EarlierPress, PressNote);
             (p.OwnPress, p.PilotBooked) = (OwnPress, PilotBooked);
+            p.BookingUnseen = BookingUnseen;
             (p.AirlineOut, p.BookingLooks) = (KeptOut(AirlineId) || Site.Books is null, BookingLooks);
             p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);
@@ -59,7 +60,11 @@ public sealed partial class FlightSession
     private SetupSettings Settings => _setup?.Invoke() ?? SetupSettings.Empty;
 
     private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
-        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) && !KeptOut(id) };
+        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins) 
+        {
+            InUse = id => Settings.Tools.GetValueOrDefault(id) && !KeptOut(id),
+            FoundBooking = flight.State.Booking is { Found: true } booking ? new(start.From, start.To!, booking.Number, booking.PlanId) : null,
+        };
 
     /// <summary>Goes up whenever an answer still under way stops being wanted.</summary>
     public int Generation => _generation;

@@ -62,6 +62,19 @@ public sealed partial class FlightSession
     /// <summary>What sentences and the log call it.</summary>
     public string TrackerName => Tracker?.Called ?? "your tracker";
 
+    /// <summary>The pilot's own tracker, for a look before there is a flight; null when it is not in use.</summary>
+    public (string Id, string Called, FlightRoles Roles)? TrackerBefore
+    {
+        get
+        {
+            if (Scenarios.Pilots.Tracker is not { } its || KeptOut(its) || !Settings.Tools.GetValueOrDefault(its)
+                || _plugins?.Filler<IFlightTracker>(its)?.Plugin is not { Usable: true } plugin) return null;
+            var roles = new FlightRoles(_plugins);
+            roles.Choose<IFlightTracker>(plugin.Id);
+            return (plugin.Id, plugin.Called, roles);
+        }
+    }
+
     /// <summary>"wayPoint handles it" is on, and the pilot did not take the tracker's tick away in this flight.</summary>
     private bool HandlesTracker => Does(On.Tracker, SettingUse.Handle);
 
