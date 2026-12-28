@@ -457,6 +457,9 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         // The two middles of the G, and nothing said of what lies between them.
         var wind = Page<WindPage>("wind");
         Assert.Equal((60, 24, 46, null), (wind.Landings.Count, wind.Touchdown.First.Count, wind.Touchdown.Second.Count, wind.Touchdown.Difference));
+        // The logbook has the same two parts of it, each with its side.
+        var blown = Books.View(rows.Select(r => r with { Flight = r.Flight with { Metrics = [Books.Told(MetricKeys.LandingCrosswind, -8.6), Books.Told(MetricKeys.LandingHeadwind, 7.6)] } }).ToList()).Logbook[0];
+        Assert.Equal((9d, -9d, 8d), (blown.Across, blown.WindLeft, blown.WindAhead));
         Assert.Equal((60, 30), Page<NightPage>("night").Landings is var night ? (night.Count, night.Count(n => n.Night)) : default);
         var plan = Page<PlanPage>("plan");
         Assert.Equal((-3d, -1d, -3d, null), (plan.Flights[0].Air, plan.Flights[0].Calm, plan.Air.Value, plan.TaxiOut.Value));

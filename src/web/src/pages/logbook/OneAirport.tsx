@@ -7,6 +7,7 @@ import { Value } from '../../ui/base/Value.tsx';
 import { Bars } from '../../ui/data/Bars.tsx';
 import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import { RunwayView } from '../../ui/data/RunwayView.tsx';
+import { WindRose } from '../../ui/weather/WindRose.tsx';
 import { skylineOf } from '../../ui/lib/skyline.ts';
 import { All } from './Airports.tsx';
 import { placeOf } from './airportPlace.ts';
@@ -33,6 +34,17 @@ function Runway({ sub, chart, note, how, open }: NonNullable<AirportPage['runway
   );
 }
 
+function Winds({ sub, chart, open }: NonNullable<AirportPage['rose']> & Open) {
+  const [picked, pick] = useKept('ap.wind', '');
+  return (
+    <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="winds">
+      <h2 className="wl-page-logbook__title" id="winds">{words.rose}</h2>
+      <p className="wl-page-insights__sub">{sub}</p>
+      <div data-v="ap.one.winds"><WindRose {...chart} pick={{ value: picked, press: 'ap.wind', onPick: pick, onOpen: open, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
+    </section>
+  );
+}
+
 function Landings({ rows, open }: { rows: NonNullable<AirportPage['landings']> } & Open) {
   const [all, setAll] = useKept('ap.landings', false), list = useRef<HTMLDivElement>(null);
   return (
@@ -53,7 +65,7 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
   // The arrow that was pressed is gone, and the focus with it, or the page has put it on the tab: it goes on at the airport, which is read out then.
   useLayoutEffect(() => { const at = document.activeElement ?? document.body; if (at === document.body || at.matches('[role="tab"]')) title.current?.focus(); }, [code]);
   if (!airport) return null;
-  const { figures, runway, landings, taxi } = airport, city = `#${skylineOf(airport.code)}`;
+  const { figures, runway, rose, landings, taxi } = airport, city = `#${skylineOf(airport.code)}`;
   return (
     <div className="wl-page-logbook">
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="one-airport">
@@ -72,6 +84,7 @@ export default function OneAirport({ view, code, onSub, down }: TabProps) {
         )}
       </section>
       {runway && <Runway {...runway} open={opens} key={airport.code} />}
+      {rose && <Winds {...rose} open={opens} key={`${airport.code} winds`} />}
       {landings && <Landings rows={landings} open={opens} />}
       <section className="wl-page-logbook__all wl-page-insights__section" aria-labelledby="taxi">
         <div className="wl-page-insights__head">

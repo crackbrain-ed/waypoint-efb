@@ -40,7 +40,7 @@ function Below({ page, d, view, children }: Told & { view: Insights; children: R
         <h2 className="wl-page-logbook__title" id="flight-runway">{words.runway}</h2>
         <RunwayView {...runwayWords} label={runway.label} landings={runway.landings} empty={runway.empty} />
         {runway.say && <p>{runway.say}</p>}
-        <p className="wl-page-logbook__quiet">{runway.wind}</p>
+        {runway.wind && <p className="wl-page-logbook__quiet">{runway.wind}</p>}
       </section>
       {children}
       <Half id="flight-gaps" title={words.gaps} wire="fl.gaps">

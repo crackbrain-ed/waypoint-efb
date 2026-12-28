@@ -91,5 +91,8 @@
   "{} {} no place on the runway.",
   "The centreline of {} is not worked out yet.",
   "on {},",
-  "with"
+  "with",
+  "The wind at your last landings at {}, seen in the landing direction",
+  "your last {} here, each in its own landing direction.",
+  "The runway or the wind of {} is not known."
 ]

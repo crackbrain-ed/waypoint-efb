@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NARROW, outward, type Box } from '../lib/chart.ts';
+import { Air, blowsTo, LEAST, OVER, scattered, strength, WindSign, type Wind } from '../weather/WindStream.tsx';
 import { Beyond, beyondSay, Chart, chosenAt, Dot, FootWords, type Picked, type PointSign, type Signs, type Together } from './Chart.tsx';
 
 export interface RunwayLanding {
@@ -15,6 +16,8 @@ export interface RunwayLanding {
   /** The place and the touchdown in words, for the table: "about 2,100 ft past the threshold, 10 ft right", "1.24 G". The place is written under the drawing too where the landing lies beyond it. */
   place: string;
   figure: string;
+  /** The wind at its touchdown, over the runway while it is the chosen one, and its words: "the wind at touchdown: 8 kt ahead". Wind null: nothing blows, and the words say why. */
+  air?: { wind: Wind | null; text: string };
 }
 interface Data {
   /** From the oldest to the newest. */
@@ -48,6 +51,10 @@ export interface RunwayViewProps extends Omit<Data, 'chosen'> {
   pick?: Picked;
 }
 type Placed = RunwayLanding & { past: number };
+
+/** The air of the chosen landing, or of the newest. */
+const airOf = (data: Data) => { const all = placed(data); return (all.find((l) => l.id === data.chosen) ?? all.at(-1))?.air; };
+const blows = (air: RunwayLanding['air']) => (air?.wind && strength(air.wind) >= LEAST ? air.wind : null);
 
 /** How high the runway is drawn, half of it. */
 const HALF = 56, SMALL = 44, FOOT = 34, TOP = 10;
@@ -86,7 +93,7 @@ const around = (x: number, y: number, r: number): ReactNode => <circle className
 
 function draw(data: Data, box: Box) {
   const { middle, x, spot } = placesIn(box), { words } = data, narrow = box.width < NARROW, half = middle - box.top, bar = (2 * half - 16) / 6, all = placed(data), newest = data.landings.at(-1), ringed = data.chosen ?? newest?.id, step = narrow ? 2000 : 1000;
-  const ticks = Array.from({ length: LONG / step }, (_, i) => i * step);
+  const ticks = Array.from({ length: LONG / step }, (_, i) => i * step), wind = blows(airOf(data)), wide = box.right - box.left;
   return (
     <>
       <rect className="wl-runway-view__ground" x={box.left} y={box.top} width={box.right - box.left} height={2 * half} />
@@ -94,6 +101,8 @@ function draw(data: Data, box: Box) {
       <path className="wl-runway-view__centre" d={`M${x(300)} ${middle}H${box.right}`} />
       {[-1, 1].map((way) => <rect className="wl-runway-view__paint" data-aiming="" x={x(AIMING)} y={middle + way * half * 0.45 - 4} width={narrow ? 16 : 32} height="8" key={way} />)}
       {ticks.map((at) => <path className="wl-runway-view__tick" d={`M${x(at)} ${box.bottom}v6`} key={at} />)}
+      {/* In its true direction, landing from the left: the drawing is wider aside only for feet. */}
+      {wind && <Air at={scattered(Math.min(OVER, Math.round(wide / 24))).map((p) => ({ x: box.left + p.x * wide, y: box.top + p.y * 2 * half }))} turn={blowsTo(wind) + 90} kt={strength(wind)} shape={<rect x={box.left} y={box.top} width={wide} height={2 * half} />} />}
       <FootWords box={box} words={ticks.map((at) => ({ x: x(at), text: at ? `${at / 1000},000 ${words.unit}` : narrow ? words.short : words.threshold }))} />
       {/* The ground around each point keeps those apart that lie close together. The one with the line comes last, so that none lies over it. */}
       {[...all.filter((l) => l.id !== ringed), ...all.filter((l) => l.id === ringed)].map((l) => {
@@ -116,11 +125,13 @@ function draw(data: Data, box: Box) {
   );
 }
 
+const sentence = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}${text.endsWith('.') ? '' : '.'}`;
 /** How much larger sideways is drawn. It follows from the width, so it is said here and not by the page, and always. So is the true place of those that lie beyond the drawing, the newest first: of three at most, then their count. The table has them all. */
 function under(data: Data, box: Box) {
-  const { larger, spot } = placesIn(box), { larger: [before, after], beyond, more } = data.words, far = placed(data).filter((l) => spot(l).beyond).reverse();
+  const { larger, spot } = placesIn(box), { larger: [before, after], beyond, more } = data.words, far = placed(data).filter((l) => spot(l).beyond).reverse(), air = airOf(data);
   return (
     <>
+      {air && !blows(air) && <p className="wl-runway-view__larger">{sentence(air.text)}</p>}
       <p className="wl-runway-view__larger">{before} {Math.round(larger)} {after}</p>
       {far.length > 0 && <Beyond text={beyondSay(beyond, far.map((l) => `${l.name}, ${l.place}`), more)} />}
     </>
@@ -129,8 +140,9 @@ function under(data: Data, box: Box) {
 
 /** The key names what is drawn. The sign of one beyond the drawing stands beside its sentence. */
 const signsOf = (signs: RunwayViewProps['signs']) => (data: Data): Signs => {
-  const all = placed(data), newest = data.landings.at(-1), older = all.filter((l) => l !== newest), points = all.filter((l) => !isAcross(l)), across = (last: boolean) => ({ drawn: <Across x={12} top={1} bottom={15} newest={last} />, air: 4 });
+  const all = placed(data), newest = data.landings.at(-1), older = all.filter((l) => l !== newest), points = all.filter((l) => !isAcross(l)), air = airOf(data), across = (last: boolean) => ({ drawn: <Across x={12} top={1} bottom={15} newest={last} />, air: 4 });
   return [
+    ...(air && blows(air) ? [{ kind: { drawn: <WindSign /> }, text: air.text }] : []),
     ...(all.some((l) => l === newest) && older.length ? [{ kind: isAcross(newest as Placed) ? across(true) : { drawn: <><Dot x={12} y={8} kind="in" size={data.chosen === undefined ? 3.5 : 5} newest />{data.chosen === undefined && around(12, 8, 7)}</>, air: data.chosen === undefined ? 4 : 6 }, text: signs.newest }] : []),
     ...(points.some((l) => l !== newest && l.touch === 'soft') ? [{ kind: 'in' as const, text: signs.soft }] : []),
     ...(points.some((l) => l.touch === 'firm') ? [{ kind: 'out' as const, text: signs.firm }] : []),

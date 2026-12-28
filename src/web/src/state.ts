@@ -1259,6 +1259,8 @@ export interface LogRow {
   runwayToCome: boolean;
   /** "24L", and the wind across it in whole knots without its side. */
   runway: string | null; across: number | null;
+  /** The two parts of that wind: plus from the left, plus from ahead. */
+  windLeft: number | null; windAhead: number | null;
   /** Feet from the centreline, plus to the right. `exact`: the place is the sim's own; false is "about", null is no place. */
   side: number | null; exact: boolean | null;
 }

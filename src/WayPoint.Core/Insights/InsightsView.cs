@@ -273,6 +273,9 @@ public sealed record LogRow(
     public string? Runway { get; init; }
     /// <summary>The wind across it, in whole knots without its side.</summary>
     public double? Across { get; init; }
+    /// <summary>The two parts of that wind in whole knots: plus from the left, and plus from ahead. Null: can't tell.</summary>
+    public double? WindLeft { get; init; }
+    public double? WindAhead { get; init; }
     /// <summary>Feet from the centreline as in the measures, plus to the right. Null: can't tell.</summary>
     public double? Side { get; init; }
     /// <summary>The place is the sim's own; false: it is "about". Null without a place.</summary>

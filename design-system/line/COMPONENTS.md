@@ -400,6 +400,12 @@ The wind around the aircraft, seen from above. Use it beside the words of one mi
 
 States: from any side, by strength, on the ground or not known, moving, still. Where: Logbook.
 
+### WindRose
+
+The wind of each landing, seen along its runway. Use it for the landings of one type or at one airport; each is turned by its own runway. Landing is up, and a landing stands where its wind came from. Not for a wind on the way; those are the WindStream and the WindRound.
+
+States: within 20 ft of the centreline, farther off, not known, the newest, the chosen one with its air, beyond the drawing, moving, still. Where: Logbook.
+
 ### Stretch
 
 A marked part of the line: turbulence, storms or time offline. Use it where the warning begins and ends. Not for a warning without a place; that is the Sentence.
@@ -606,7 +612,7 @@ States: answered, changed, waiting, can't tell. Where: Logbook.
 
 ### RunwayView
 
-The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. Not for the way to the runway; that is the ApproachLanes.
+The runway from above with each touchdown. Use it to show where landings came down. How much larger sideways is drawn always stands with it. The wind of the chosen landing blows over it, in its true direction. Not for the way to the runway; that is the ApproachLanes.
 
 States: soft or good, firm or hard, the newest, the chosen one, touchdown not told, centreline not told, beyond the drawing. Where: Logbook.
 

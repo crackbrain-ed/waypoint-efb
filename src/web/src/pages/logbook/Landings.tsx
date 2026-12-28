@@ -12,6 +12,7 @@ import { FigureTable } from '../../ui/data/FigureTable.tsx';
 import { PointField } from '../../ui/data/PointField.tsx';
 import { RunwayView } from '../../ui/data/RunwayView.tsx';
 import { TrendLine } from '../../ui/data/TrendLine.tsx';
+import { WindRose } from '../../ui/weather/WindRose.tsx';
 import type { AnswerProps } from './answerPart.ts';
 import type { TabProps } from './tab.ts';
 import { useKept } from './useKept.ts';
@@ -24,9 +25,9 @@ function Drawing({ kind, line, pick }: LandingChart & { pick: Picked & { onOpen:
   return <TrendLine {...more} label={(shown) => label.replace('#', `${shown}`)} {...pick} />;
 }
 
-function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, only, notes, groups }, down }: { drawn: LandingDrawn } & Pick<TabProps, 'down'>) {
+function Landings({ drawn: { figures, changed, says, rose, title, sub, chart, empty, only, notes, groups }, down }: { drawn: LandingDrawn } & Pick<TabProps, 'down'>) {
   // The drawing chooses the newest first.
-  const [picked, pick] = useKept('answer.landing', ''), opens = (flight: string) => down({ tab: 'logbook', flight });
+  const [picked, pick] = useKept('answer.landing', ''), [blown, blow] = useKept('answer.wind', ''), opens = (flight: string) => down({ tab: 'logbook', flight });
   return (
     <div className="wl-page-insights__landings">
       {(figures.length > 0 || says.length > 0) && (
@@ -35,6 +36,13 @@ function Landings({ drawn: { figures, changed, says, title, sub, chart, empty, o
           {changed.length > 0 && <p data-v="ins.landing.changed"><b>{landingWords.changed}</b> {changed.join(' ')}</p>}
           {says.map((text) => <p key={text}>{text}</p>)}
         </div>
+      )}
+      {rose && (
+        <section className="wl-page-insights__section" aria-labelledby="winds">
+          <h2 className="wl-page-logbook__title" id="winds">{rose.title}</h2>
+          {rose.sub && <p className="wl-page-insights__sub">{rose.sub}</p>}
+          <div data-v="ins.landing.winds"><WindRose {...rose.line} pick={{ value: blown, press: 'ins.landing.wind', onPick: blow, onOpen: opens, open: { text: landingWords.open, press: 'ins.landing.open' } }} /></div>
+        </section>
       )}
       <section className="wl-page-insights__section" aria-labelledby={title ? 'landings' : 'answer'}>
         {title && <h2 className="wl-page-logbook__title" id="landings">{title}</h2>}

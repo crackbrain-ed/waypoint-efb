@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
-import { landing, LANDINGS, MANY, RUNWAY } from '../gallery/measures.ts';
+import { inWind, landing, LANDINGS, MANY, RUNWAY } from '../gallery/measures.ts';
 import type { RunwayLanding } from './RunwayView.tsx';
 
 const RunwayView = await part('data/RunwayView');
@@ -189,6 +189,21 @@ test('landings beyond the edge, or closer than a pixel, are drawn on one spot, a
     assert.match(said(), /One of 2 landings drawn on this spot\./);
   }
   assert.match(picking([landing(0, 7000, 0, 1.2), landing(1, 7000, 0, 1.3)], 'f1').find('[role="status"]').textContent!, /One of 2 landings on this place\./);
+});
+
+test('the wind of the picked landing blows over the whole runway and nowhere beside it; too little of it, or none known, is said', () => {
+  const { place, key } = picking([{ ...landing(0, 1500, 0, 1.2), air: { wind: null, text: 'the wind at touchdown is not known.' } }, inWind(landing(1, 1600, 0, 1.2), -1, 0), inWind(landing(2, 2100, 10, 1.2), -8, -9)], 'f2');
+  const streaks = () => all(place, '.wl-wind-stream__layer .wl-wind-stream__streak').map((s) => /translate\(([\d.]+) ([\d.]+)\)/.exec(s.getAttribute('transform')!)!.slice(1).map(Number)), said = () => place.querySelector('.wl-runway-view__larger')!.textContent;
+  const [ground] = all(place, 'rect.wl-runway-view__ground'), [cut] = all(place, 'clipPath rect'), wide = num(ground, 'width'), high = num(ground, 'height'), on = streaks();
+  assert.deepEqual(['x', 'y', 'width', 'height'].map((a) => num(cut, a)), ['x', 'y', 'width', 'height'].map((a) => num(ground, a)));
+  // In each piece of the runway, near both edges too.
+  for (let i = 0; i < 6; i++) assert.ok(on.filter(([x]) => x >= (wide * i) / 6 && x <= (wide * (i + 1)) / 6).length >= 3);
+  assert.ok(on.length <= 45 && on.some(([, y]) => y < num(ground, 'y') + high / 4) && on.some(([, y]) => y > num(ground, 'y') + (high * 3) / 4));
+  assert.equal(signs(place)[0], 'the wind at touchdown: 8 kt ahead, 9 kt from the right');
+  key('ArrowLeft');
+  assert.deepEqual([streaks().length, said()], [0, 'The wind at touchdown: 1 kt ahead.']);
+  key('ArrowLeft');
+  assert.deepEqual([streaks().length, said()], [0, 'The wind at touchdown is not known.']);
 });
 
 test('one landing alone, or one beside those without a place, is not picked and keeps its line', () => {

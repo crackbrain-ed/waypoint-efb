@@ -9,6 +9,7 @@ import { flownRoute, tabNames } from '../logbook.ts';
 import { headOf, heroOf, type LastFlight } from './last.ts';
 import { measuredBy } from './measured.ts';
 import { USUAL_RULE } from './measures.ts';
+import { airOf } from './onRunway.ts';
 import { G_METHOD, limitSay, touchOf } from './touch.ts';
 
 export const unknown = 'not known', LATER = 'Not worked out yet.';
@@ -104,14 +105,14 @@ export function runwayOf(page: FlightPage, view: Insights) {
   const { flight: row, place: { point, side, exact, across, ahead, pointReason, sideReason, acrossReason } } = page, about = exact ? '' : 'about ', touch = touchOf(row, view.band);
   const past = point === null ? null : `${about}${formatNumber(Math.abs(point))} ft ${point < 0 ? 'before' : 'past'} the threshold`;
   const off = side === null ? null : side === 0 ? `${about}on the centreline` : `${about}${formatNumber(Math.abs(side))} ft ${side > 0 ? 'right' : 'left'} of the centreline`;
-  const place = [past, off].filter(Boolean).join(', '), wind = [ahead ? `${Math.abs(ahead)} kt ${ahead > 0 ? 'ahead' : 'behind'}` : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean).join(', ');
+  const place = [past, off].filter(Boolean).join(', '), air = airOf({ across, ahead }, across === null ? whyOf(acrossReason) : '');
   const empty = past ? '' : `Where it touched down is not known. ${whyOf(pointReason)}`;
   return {
     label: `The runway from above, with this landing${past ? ` ${place}` : ''}.`, empty,
-    landings: [{ id: row.id, name: `${dayOf(row.date)}, ${flownRoute(row)}`, past: point, side, touch: touch?.by === 'g' ? (touch.held ? 'soft' as const : 'firm' as const) : null, place, figure: touch ? `${touch.figure} ${touch.unit}` : 'not recorded' }],
-    // The figures of the drawing in words, and the wind there.
+    landings: [{ id: row.id, name: `${dayOf(row.date)}, ${flownRoute(row)}`, past: point, side, touch: touch?.by === 'g' ? (touch.held ? 'soft' as const : 'firm' as const) : null, place, figure: touch ? `${touch.figure} ${touch.unit}` : 'not recorded', air }],
+    // The figures of the drawing in words. The wind there is said by the drawing, and by itself where there is none.
     say: !past ? null : off ? `${capital(place)}.` : `${capital(past)}. How far off the centreline is not known. ${whyOf(sideReason)}`,
-    wind: across === null && ahead === null ? `The wind at touchdown is not known. ${whyOf(acrossReason)}` : `The wind at touchdown: ${wind || 'none along or across'}.`,
+    wind: past ? null : `${capital(air.text)}${air.text.endsWith('.') ? '' : '.'}`,
   };
 }
 export const runwayWords = {

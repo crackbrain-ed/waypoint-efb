@@ -3816,6 +3816,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -3859,6 +3861,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -3902,6 +3906,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -3945,6 +3951,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -3988,6 +3996,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4031,6 +4041,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4074,6 +4086,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4117,6 +4131,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4160,6 +4176,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4203,6 +4221,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4246,6 +4266,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4289,6 +4311,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4332,6 +4356,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4375,6 +4401,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4418,6 +4446,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4461,6 +4491,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4504,6 +4536,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4547,6 +4581,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4590,6 +4626,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4633,6 +4671,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4676,6 +4716,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4719,6 +4761,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4762,6 +4806,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4805,6 +4851,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4848,6 +4896,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4891,6 +4941,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4934,6 +4986,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -4977,6 +5031,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5020,6 +5076,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5063,6 +5121,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5106,6 +5166,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5149,6 +5211,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5192,6 +5256,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5235,6 +5301,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5278,6 +5346,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5321,6 +5391,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5364,6 +5436,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5407,6 +5481,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5450,6 +5526,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     },
@@ -5493,6 +5571,8 @@
       "runwayToCome": false,
       "runway": null,
       "across": null,
+      "windLeft": null,
+      "windAhead": null,
       "side": null,
       "exact": null
     }
