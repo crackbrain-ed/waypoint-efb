@@ -42,7 +42,7 @@ function wrongLinks(html) {
 
 /** 2. The small print on vAMSYS, what wayPoint leaves alone and the note on the unsigned download, word for word. */
 const WORDS = [
-  'vAMSYS’s rules ban unauthorised automated access, and wayPoint has no approval from vAMSYS, so your account could be affected. Booking and sending the report are on at first; you can switch both off in Flows. wayPoint is not connected with vAMSYS, VATSIM, SimBrief or Microsoft.',
+  'vAMSYS’s rules ban unauthorised automated access, and wayPoint has no approval from vAMSYS, so your account could be affected. Booking and sending the report are on at first; you can switch both off in Flows. With booking off, wayPoint books nothing, but it still reads your bookings when you press Dispatch for a vAMSYS airline. wayPoint is not connected with vAMSYS, VATSIM, SimBrief or Microsoft.',
   'Windows will warn you. The file is not signed, so Windows may say “Windows protected your PC”. Choose More info, then Run anyway.',
   'It never writes into the aircraft or the running sim.',
   'wayPoint never sees a password.',
