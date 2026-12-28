@@ -14,7 +14,7 @@ namespace WayPoint.Core.Insights;
 public static class FlightMetrics
 {
     /// <summary>Stored with each value. A change to how one is worked out needs a new name, so old ones are redone.</summary>
-    public const string Method = "metrics 3";
+    public const string Method = "metrics 4";
 
     public const string GoArounds = "approach.goArounds";
     public static IReadOnlyList<int> Gates { get; } = [1000, 500];
@@ -86,8 +86,17 @@ public static class FlightMetrics
         OnRunway(MetricKeys.LandingHeadwind, "kt", Wind((from, speed, heading) => -Along(from, speed, heading)), Reasons.NoWind);
         OnRunway(MetricKeys.LandingExact, "exact", runway?.Place is { } place ? (place.Exact ? 1 : 0) : null, noPlace);
 
+        // A gap or a faster sim before it changes neither the time nor the place at the contact.
+        var contact = touchdown is null ? null : rows.LastOrDefault(r => r.At <= touchdown.At)?.Sample;
+        Add(MetricKeys.LandingSunHeight, "°", Track, Confidence.Computed,
+            contact is { SimTimeUtc: { } time, Latitude: { } lat, Longitude: { } lon } ? Math.Round(SunHeight.Of(lat, lon, time), 2) : null, touchdown is null ? noTouchdown : Reasons.NotRecorded, null);
+
         foreach (var feet in Gates)
             Gate(metrics, feet, rows, final, touchdown is null ? noTouchdown : null, landingFault);
+
+        var gate = final?.Crossing(1000);
+        Add(MetricKeys.GateAltimeter, "hPa", Track, Confidence.Measured, gate is { } crossing ? final!.Points[crossing].Row.Sample.AltimeterHpa : null,
+            touchdown is null ? noTouchdown : final is null || gate is not null ? Reasons.NotRecorded : Reasons.BeganBelow, landingFault);
 
         // Go-arounds: a climb that follows an approach.
         var abandoned = Abandoned(flight.Stages);

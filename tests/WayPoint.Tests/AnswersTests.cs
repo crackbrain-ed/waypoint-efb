@@ -130,11 +130,14 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         }
         Assert.Equal((Answers.CantTell, id == "wind" ? Answers.SceneryBeside : Reasons.NotRecorded), Untold(8));
         Assert.Equal((Answers.Waiting, null), Untold(7));
-        // The wind of no landing is known: no group ever fills. One that is known, or fewer flights, and it waits.
-        (string, string?, int?) Windless(int flights, int known) =>
+        // The wind or the sun of no landing is known: no group ever fills. One that is known, or fewer flights, and it waits.
+        (string, string?, int?) Unknown(int flights, int known) =>
             One(id, Book(flights, d => Flight(d, (key, d < known ? 0 : null)))) is var a ? (a.State, a.Reason, a.Need) : default;
-        Assert.Equal(id == "wind" ? (Answers.CantTell, Reasons.NotRecorded, null) : (Answers.Waiting, null, 8), Windless(8, 0));
-        Assert.All([Windless(7, 0), Windless(8, 1)], w => Assert.Equal((Answers.Waiting, null, 8), w));
+        Assert.Equal((Answers.CantTell, Reasons.NotRecorded, null), Unknown(8, 0));
+        // No landing before 1.0.16 has the sim's time: the night waits for those to come.
+        var older = One(id, Book(30, d => Flight(d, (key, null)) with { Before1016 = d < 23 }));
+        Assert.Equal(id == "wind" ? (Answers.CantTell, null) : (Answers.Waiting, 0), (older.State, older.Count));
+        Assert.All([Unknown(7, 0), Unknown(8, 1)], w => Assert.Equal((Answers.Waiting, null, 8), w));
     }
 
     [Fact]
