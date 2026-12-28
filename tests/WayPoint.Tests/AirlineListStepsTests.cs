@@ -36,6 +36,7 @@ public sealed class AirlineListStepsTests
         private int _document = 1;
         public Uri Address = start;
         public string Title = "";
+        public bool OnlyTurnsPages;
         public bool SignIn, Robot, ListRead = true, Closed;
         /// <summary>The choice page's own look says "sign-in", as the real one may (its search box).</summary>
         public bool ChoiceLooksSignIn;
@@ -89,7 +90,7 @@ public sealed class AirlineListStepsTests
 
         public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
         {
-            var window = new Window(request.Start) { Title = request.Title };
+            var window = new Window(request.Start) { Title = request.Title, OnlyTurnsPages = request.OnlyTurnsPages };
             Opened.Add(window);
             return window;
         }
@@ -267,7 +268,7 @@ public sealed class AirlineListStepsTests
         reading.Lists.Read(reading.Site, again: false);
         Assert.Single(reading.Pages.Opened);
         Assert.True(reading.Lists.Show());
-        Assert.Equal(1, reading.Window.Fronts);
+        Assert.Equal((1, true), (reading.Window.Fronts, reading.Window.OnlyTurnsPages));
         reading.Window.SignIn = false;
         await reading.Look();
         Assert.Equal(ListsAt.Ready, reading.At);
@@ -683,6 +684,27 @@ public sealed class AirlineListStepsTests
         Assert.True(steps.ChangedElsewhere);
     }
 
+    // The flight's page was an error, and the pilot's button opened the list again long after.
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void The_flight_is_opened_once_more_on_a_list_the_pilots_button_opened_again(bool button, bool stood)
+    {
+        var steps = new AirlineListSteps(new BookingLimits(), new("XEXB", "XAMPLEB", "10:05"));
+        var routes = new Uri(Base + "routes");
+        var now = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
+        int Opened(int document) => Enumerable.Range(0, 10).Count(_ =>
+            steps.Look(Routes(document, "a", false, "XEXB"), routes, document, now += TimeSpan.FromSeconds(1)) is ListNext.Act);
+        Assert.Equal(1, Opened(1));
+        now += TimeSpan.FromMinutes(5);
+        if (button) steps.Again();
+        // The list still stood, so that press opened nothing again.
+        if (stood) Assert.Equal(0, Opened(1));
+        Assert.Equal(button && !stood ? 1 : 0, Opened(2));
+        Assert.Equal(button && !stood ? ListsAt.Reading : ListsAt.NoAnswer, steps.At);
+    }
+
     private static string ListAnswer(string airlines) => $$"""
         {"ready":true,"origin":1,"path":"/select","signIn":false,"robot":false,"listRead":false,"more":false,"pageSize":false,
          "mark":"","rows":[],"from":null,"passengers":null,"level":null,"alternate":null,"aircraft":[],"airlines":{{airlines}}}
@@ -736,6 +758,24 @@ public sealed class AirlineListStepsTests
         reading.Clock.Now += AirlineListWindow.Kept;
         reading.Lists.ReadAircraft(reading.Site, key, () => told++);
         Assert.Equal((opened + 1, 1), (reading.Pages.Opened.Count, told));
+    }
+
+    [Fact]
+    public async Task The_button_on_the_error_page_of_a_flight_opens_the_flight_again_from_the_list()
+    {
+        var reading = await new Reading().Read();
+        reading.Lists.ReadAircraft(reading.Site, First(reading));
+        var window = reading.Window;
+        var list = window.Address;
+        await reading.Look();
+        window.Move("an-error");
+        await reading.Look(90);
+        Assert.True(reading.Lists.Show());
+        window.Move("");
+        window.Address = list;
+        await reading.Look();
+        Assert.Equal(["dispatch", "dispatch"], window.Acts);
+        Assert.Equal(ListsAt.Reading, reading.Lists.View.Fleet!.At);
     }
 
     [Fact]

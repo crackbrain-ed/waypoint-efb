@@ -62,6 +62,10 @@ internal static class WebViewStart
 public sealed class WebViewPageHost : IPageWindowHost
 {
     public const string ProfileName = "window-profile";
+    // A form whose token has expired.
+    private const int FormExpired = 419;
+    // Whatever counts as the pilot's press, a site can't have its start opened for ever.
+    internal const int MostReopens = 3;
     private static readonly TimeSpan AskCap = TimeSpan.FromSeconds(10);
 
     private readonly List<Window> _windows = [];
@@ -83,6 +87,9 @@ public sealed class WebViewPageHost : IPageWindowHost
 
     /// <summary>Whether a shown window stays over other programs, as wayPoint's own then does.</summary>
     public Func<bool> OnTop { get; set; } = () => false;
+
+    // For the tests, which touch no mouse: the pilot is at the window, and has pressed there. Null: Windows is asked.
+    internal Func<bool>? AtTheWindow, Pressed;
 
     /// <summary>How often any window was put on the screen.</summary>
     public int Shows => Volatile.Read(ref _shows);
@@ -135,6 +142,21 @@ public sealed class WebViewPageHost : IPageWindowHost
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
 
+    [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int key);
+
+    // The mouse buttons, Enter, Space and F5.
+    private static readonly int[] PressKeys = [0x01, 0x02, 0x0D, 0x20, 0x74];
+
+    // Since this was asked last. Input alone may be a mouse that only moves.
+    private bool PressedSinceAsked()
+    {
+        if (Pressed is { } said) return said();
+        var pressed = false;
+        foreach (var key in PressKeys) pressed |= GetAsyncKeyState(key) != 0;
+        return pressed;
+    }
+
     private static bool RecentInput()
     {
         var info = new LastInput { Size = (uint)Marshal.SizeOf<LastInput>() };
@@ -158,8 +180,18 @@ public sealed class WebViewPageHost : IPageWindowHost
 
         /// <summary>The pop-ups that went somewhere, for the tests.</summary>
         internal readonly List<Uri> Popups = [];
-        private ulong _navigation;
+        // The last one let through, and the last one that brought a page.
+        private ulong _navigation, _came;
         private int _document;
+        // Of the page that stands; the status is 0 where no answer came.
+        private int _status;
+        private bool _failed;
+        // Never reset: a second filing or booking could follow from a page opened again after wayPoint's press.
+        private bool _everActed;
+        // By itself; a press of the pilot's allows one more.
+        private bool _reopened;
+        private int _reopens;
+        private bool _reopening;
         /// <summary>The document that is a site's security check; no script is run on it.</summary>
         private int _check;
         private string? _asked;
@@ -253,7 +285,18 @@ public sealed class WebViewPageHost : IPageWindowHost
             };
             core.NavigationCompleted += (_, e) =>
             {
-                if (e.NavigationId == _navigation) _navigating = false;
+                if (e.NavigationId == _navigation)
+                {
+                    _navigating = false;
+                    // From here on a press is one on this page.
+                    _host.PressedSinceAsked();
+                    // Cancelled, or an answer with no page such as a download: the page before it still stands.
+                    if (e.NavigationId == _came)
+                    {
+                        (_status, _failed) = (e.HttpStatusCode, OpeningAgainHelps(e.HttpStatusCode, e.IsSuccess));
+                        if (_status == FormExpired) _ = Reopen(byThePilot: false);
+                    }
+                }
                 // A check is no refusal: the page comes once it is passed.
                 if (e.HttpStatusCode > 0 && _check != _document && Uri.TryCreate(core.Source, UriKind.Absolute, out var at) && at.Host == _request.Start.Host)
                     _request.Answered?.Invoke(e.HttpStatusCode);
@@ -265,7 +308,7 @@ public sealed class WebViewPageHost : IPageWindowHost
                 again.Tick += (_, _) => { again.Dispose(); _ = FitAsync(); };
                 again.Start();
             };
-            core.ContentLoading += (_, _) => _acted = false;
+            core.ContentLoading += (_, e) => (_acted, _came) = (false, e.NavigationId);
             core.NewWindowRequested += (_, e) =>
             {
                 e.Handled = true;
@@ -341,11 +384,14 @@ public sealed class WebViewPageHost : IPageWindowHost
                 return;
             }
             var inFront = _form is { Visible: true } form && GetForegroundWindow() == form.Handle;
-            var clicked = PageRules.ByThePilot(e.IsUserInitiated, e.IsRedirected, own, inFront, RecentInput(), _acted);
+            var there = _host.AtTheWindow?.Invoke() ?? (inFront && RecentInput());
+            var pressed = _host.PressedSinceAsked();
+            var clicked = PageRules.ByThePilot(e.IsUserInitiated, e.IsRedirected, own, there, there, _acted);
             var verdict = _document == 0 && address.AbsoluteUri == "about:blank" ? PageVerdict.Load : _request.Rules.Page(address, clicked);
             if (verdict == PageVerdict.Load)
             {
                 _noticeUp = false;
+                if (clicked && pressed) _reopened = false;
                 (_document, _navigating, _navigation) = (_document + 1, true, e.NavigationId);
                 _asked = e.Uri.Split('#')[0];
                 return;
@@ -393,6 +439,29 @@ public sealed class WebViewPageHost : IPageWindowHost
         {
             _own = true;
             _core!.Navigate(address.AbsoluteUri);
+        }
+
+        // 401, 403 and 429 would come again, and 422 is a form to go on with: opening the start afresh helps with none of them.
+        internal static bool OpeningAgainHelps(int status, bool success) => status == 0 ? !success : status >= 400 && status is not (401 or 403 or 422 or 429);
+
+        private async Task Reopen(bool byThePilot)
+        {
+            var document = _document;
+            // Asked again after the wait. An own navigation that has not started yet brings another page anyway.
+            bool Stuck() => !Closed && _core is not null && document == _document && !_navigating && !_own && _failed && _check != document
+                && (!_everActed || byThePilot && _request.OnlyTurnsPages) && (byThePilot || !_reopened && _reopens < MostReopens);
+            if (_reopening || !Stuck()) return;
+            _reopening = true;
+            try
+            {
+                if (_request.Turn is { } turn && !await turn() || !Stuck()) return;
+                _host._log?.Invoke(_status == 0 ? "The window opens its start again: the page did not load." : $"The window opens its start again: the page answered {_status}.");
+                if (!byThePilot) (_reopened, _reopens) = (true, _reopens + 1);
+                Navigate(_request.Start);
+            }
+            // The browser may have gone a moment before it says so.
+            catch (Exception x) when (x is InvalidOperationException or COMException) { }
+            finally { _reopening = false; }
         }
 
         private void Follow(bool front)
@@ -512,7 +581,7 @@ public sealed class WebViewPageHost : IPageWindowHost
             var address = new Uri(core.Source);
             if (_navigating) return new(document, address, null);
             if (_check == document) return new(document, address, null) { Check = true };
-            if (acts) _acted = true;
+            if (acts) _acted = _everActed = true;
             var json = await core.ExecuteScriptAsync($"({_request.Script})({command})");
             // An answer from a page that has gone says nothing about the new one.
             return new(document, address, json == "null" || (!acts && document != _document) ? null : json);
@@ -542,6 +611,17 @@ public sealed class WebViewPageHost : IPageWindowHost
         {
             _shown = true;
             _host._post?.Invoke(() => Follow(front: true));
+        }
+
+        public void Again()
+        {
+            _shown = true;
+            _host._post?.Invoke(() =>
+            {
+                Follow(front: true);
+                _reopened = false;
+                _ = Reopen(byThePilot: true);
+            });
         }
 
         public void Hide()

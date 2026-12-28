@@ -15,6 +15,7 @@ public class PlanStepsTests
     private sealed class Run(bool pressed = false)
     {
         public readonly PlanSteps Steps = new(Start, Fields, pressed, "/briefing", [SignIn.Host]);
+        public bool Shown = true;
         private DateTimeOffset _now = Support.T0;
 
         /// <summary>Looks once a second; the first thing that is to be done ends it.</summary>
@@ -22,7 +23,7 @@ public class PlanStepsTests
         {
             for (var t = 0; t < seconds; t++)
             {
-                var next = Steps.Look(look, address ?? Start, document, _now);
+                var next = Steps.Look(look, address ?? Start, document, _now, Shown);
                 _now = _now.AddSeconds(1);
                 if (next is not PlanNext.Nothing) return (next, t);
             }
@@ -114,8 +115,21 @@ public class PlanStepsTests
         Assert.Equal(new MakingStep(MakingAt.Differs, "To", "XEXB", "XEXD"), run.Steps.Step);
         // Corrected by the pilot: the pilot presses.
         Assert.IsType<PlanNext.Nothing>(run.For(60, Look()).Next);
-        // A new document is checked afresh.
-        Assert.IsType<PlanNext.Press>(run.For(10, Look(origin: 2), document: 2).Next);
+        // Also in a form opened again: the pilot may have sent the one before.
+        Assert.IsType<PlanNext.Nothing>(run.For(60, Look(origin: 2), document: 2).Next);
+        Assert.Equal(MakingAt.Yours, run.At);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_form_the_pilot_could_send_and_that_is_gone_is_never_followed_by_a_press(bool shown)
+    {
+        var run = new Run { Shown = shown };
+        run.For(2, Look());
+        run.For(2, NoFields, document: 2);
+        Assert.Equal(!shown, run.For(20, Look(origin: 3), document: 3).Next is PlanNext.Press);
+        Assert.Equal(shown ? MakingAt.Yours : MakingAt.Working, run.At);
     }
 
     [Theory]

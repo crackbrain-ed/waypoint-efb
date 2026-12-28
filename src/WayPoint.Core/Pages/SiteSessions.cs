@@ -107,7 +107,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
             if (Of(site).Job is { } job)
             {
                 job.Signing = true;
-                job.Window?.Front();
+                job.Window?.Again();
                 return;
             }
         }
