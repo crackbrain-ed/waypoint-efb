@@ -11,7 +11,6 @@ import type { Insights } from '../../state.ts';
 
 after(close);
 afterEach(() => window.history.replaceState(null, '', '/'));
-const { everyLanding } = await source('/src/stage/insights/everyLanding.ts') as typeof import('../../stage/insights/everyLanding.ts');
 const tools = await source('/src/tools.ts') as typeof import('../../tools.ts');
 const open = (view: Insights, options = {}) => openLogbook({ told: load('vatsim-cruise'), insights: view, history: historyAt() }, 'You', options);
 const heads = (page: Page) => page.all('.wl-page-logbook__part h2').map((h) => h.id);
@@ -21,8 +20,8 @@ const turnOn = (page: Page) => page.all<HTMLButtonElement>('[data-press="ins.unm
 
 test('every section stands in its place, the muted notes last, and none of today\'s page', async () => {
   const { page, end } = await open(youViews.full());
-  assert.deepEqual(heads(page), ['you', 'story', 'marks', 'calendar', 'hours', 'scores', 'months', ...(everyLanding ? ['landings'] : []), 'milestones', 'muted']);
-  assert.equal(page.all('[data-press="log.measured"]').length, everyLanding ? 8 : 7);
+  assert.deepEqual(heads(page), ['you', 'story', 'marks', 'calendar', 'hours', 'scores', 'months', 'milestones', 'muted']);
+  assert.equal(page.all('[data-press="log.measured"]').length, 7);
   end();
   const other = await open(youViews['no import']());
   assert.equal(text(other.page, 'you.muted'), 'None.');

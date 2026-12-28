@@ -104,12 +104,18 @@ function act(what) {
 export async function hasRead(page, now) {
   for (let still = 0, t = 0; still < 2 && t < 5000; t += 16) { await page.evaluate('new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 100); })'); still = now.asking.size || !now.named ? 0 : still + 1; }
 }
+/** The scene is of a part that can't be shown, and waits for just that. */
+export const asksFall = (held) => /page\.part/.test(held?.until ?? '');
 /** What a place says that it may not: that a part, or the page, can't be shown, where the scene doesn't wait for just that (`until`). */
 export async function fallen(page, held) {
-  if (/page\.part/.test(held?.until ?? '')) return [];
+  if (asksFall(held)) return [];
   return page.evaluate(`(() => { const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = new Set(); for (let n; (n = all.nextNode());) for (const said of ${JSON.stringify(Object.values(CANT_SHOW))}) if (n.data.includes(said)) out.add('something fell: "' + said + '"'); return [...out]; })()`);
 }
 const nameOf = (what) => JSON.stringify(what).slice(0, 160);
+/** What glides after a press, by the styles it has on the way (src/ui/lib/glide.ts). The figures of a number and the streaks of the wind have such a style of their own. */
+export const GLIDING = ['[style*="translate"]:not(.wl-digits__reel, .wl-wind-stream *, .wl-wind-round *)', '[style*="clip-path"]', 'svg.wl-chart circle[style]', 'svg.wl-chart path[style*="opacity"]'].map((one) => `[role="tabpanel"] ${one}`).join(', ');
+/** Until the page stands after a press. */
+export const stands = (page) => page.until(`(() => { const at = document.querySelector('[data-aircraft] g, [data-aircraft]')?.outerHTML, same = at === window.heldAt; window.heldAt = at; return same && !document.querySelector(${JSON.stringify(GLIDING)}); })()`, 'the glide to end', 5000, 100);
 export async function doAll(page, all = []) {
   for (const what of all) await page.until(`(${act})(${JSON.stringify(what)})`, nameOf(what), 10000, 20);
 }
@@ -155,6 +161,7 @@ export async function atSize(page, url, held, now, first) {
   }
   if (held.tiles) await page.evaluate(`(() => { const tiles = ${JSON.stringify(held.tiles.map((name) => `data:image/svg+xml;base64,${pictures(name).toString('base64')}`))}; document.querySelectorAll('.wl-picture-choice__image').forEach((image, i) => { if (!image.src.startsWith('blob:')) image.src = tiles[(i + 2) % tiles.length]; }); })()`);
   if (held.says) await page.evaluate(`(() => { const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n; (n = all.nextNode());) for (const [is, said] of ${JSON.stringify(held.says)}) if (n.data.includes(is)) n.data = n.data.replaceAll(is, said); })()`);
+  await stands(page);
   if (held.to && (first || !held.to.once)) await page.evaluate(`(${scroll})(${JSON.stringify(held.to)})`);
 }
 /** In the page. */

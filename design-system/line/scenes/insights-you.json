@@ -2,7 +2,6 @@
  "full": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
@@ -1422,7 +1421,6 @@
     }
    },
    "flown": {
-    "landings": null,
     "scores": {
      "sub": "Your last 20 flights. Each score comes from its parts; open a flight to see them.",
      "chart": {
@@ -2184,7 +2182,6 @@
  "no import": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
@@ -3454,7 +3451,6 @@
     }
    },
    "flown": {
-    "landings": null,
     "scores": {
      "sub": "Your last 20 flights. Each score comes from its parts; open a flight to see them.",
      "chart": {
@@ -4205,7 +4201,6 @@
  "without G": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
@@ -5398,7 +5393,6 @@
     }
    },
    "flown": {
-    "landings": null,
     "scores": {
      "sub": "Your last 20 flights. Each score comes from its parts; open a flight to see them.",
      "chart": {
@@ -6149,7 +6143,6 @@
  "few": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
@@ -6629,7 +6622,6 @@
     }
    },
    "flown": {
-    "landings": null,
     "scores": {
      "sub": "A score starts with your fourth flight on a type. Until then, the parts.",
      "chart": null,
@@ -6893,7 +6885,6 @@
  "first": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
@@ -7278,7 +7269,6 @@
     }
    },
    "flown": {
-    "landings": null,
     "scores": {
      "sub": "A score starts with your fourth flight on a type. Until then, the parts.",
      "chart": null,
@@ -7355,7 +7345,6 @@
  "not recorded": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
@@ -7711,7 +7700,6 @@
     }
    },
    "flown": {
-    "landings": null,
     "scores": {
      "sub": "A score starts with your fourth flight on a type. Until then, the parts.",
      "chart": null,
@@ -7788,7 +7776,6 @@
  "imported": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",
@@ -8287,7 +8274,6 @@
  "none": {
   "words": {
    "close": "Close",
-   "landings": "Every landing",
    "scores": "Your scores",
    "calendar": "When you flew",
    "hours": "Your usual hours",

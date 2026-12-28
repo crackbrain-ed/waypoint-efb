@@ -11,7 +11,7 @@ const wordOf = (g: number): LogRow['word'] => (g < 1.2 ? 'soft' : g <= 1.5 ? 'go
 const last = (values: (number | null)[], n: number) => { const some = values.slice(0, n), told = some.filter((v) => v !== null); return { value: middle(told), counted: told.length, of: some.length }; };
 
 /** Every figure that comes from the landings, anew from the logbook. */
-export function landed(view: Insights): Insights {
+function landed(view: Insights): Insights {
   const rows = view.logbook, rates = rows.map((r) => r.rate), gs = rows.map((r) => r.g), told = [...rows].reverse().filter((r) => r.rate !== null), first = (v: (number | null)[]) => (rows.length < 20 ? null : middle([...v].reverse().filter((x) => x !== null).slice(0, 10)));
   const range = rates.filter((r) => r !== null).slice(0, 20).sort((a, b) => a - b);
   view.you.rate = { last10: last(rates, 10), first10: first(rates), rangeFrom: range.length < 20 ? null : middle(range.slice(0, 10)), rangeTo: range.length < 20 ? null : middle(range.slice(10)) };

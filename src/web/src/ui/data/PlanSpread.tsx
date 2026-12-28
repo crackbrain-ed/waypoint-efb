@@ -16,6 +16,8 @@ export interface SpreadRow {
 }
 interface Data {
   rows: readonly SpreadRow[];
+  /** Which flight each is, in the order of the rows' flights: its point stays its own when others come or go. Without it they are counted from the last one. */
+  ids?: readonly string[];
   /** Under the scale: "plan" in the middle, and "min" behind the minutes at its ends. */
   words: { plan: string; unit: string };
   /** The columns of its table: the measure, the last flight, the middle, every flight. */
@@ -49,6 +51,7 @@ function placesIn(data: Data, box: Box) {
 }
 
 function draw(data: Data, box: Box) {
+  const flightOf = (n: number, of: number) => data.ids?.[n] ?? of - n;
   const { far, over, step, x, y } = placesIn(data, box), { rows, words, none } = data, ends = +far.toFixed(1);
   return (
     <>
@@ -60,8 +63,8 @@ function draw(data: Data, box: Box) {
           <g data-row={row.id} key={row.id}>
             <text className="wl-chart__word wl-chart__word--strong" x="0" y={over ? y(i) - 20 : y(i) + 5}>{row.name}</text>
             {told(row).length === 0 && <text className="wl-chart__word" x={box.left + 16} y={y(i) + 5}>{none}</text>}
-            {row.flights.slice(0, -1).map((f, n) => f && <g className="wl-plan-spread__each" key={n}><Dot x={x(f.at)} y={y(i)} kind="in" size={3.5} /></g>)}
-            {last && <Dot x={x(last.at)} y={y(i)} kind="in" size={5} newest />}
+            {row.flights.slice(0, -1).map((f, n) => f && <g className="wl-plan-spread__each" key={flightOf(n, row.flights.length)}><Dot x={x(f.at)} y={y(i)} kind="in" size={3.5} /></g>)}
+            {last && <Dot x={x(last.at)} y={y(i)} kind="in" size={5} newest key={`last ${flightOf(row.flights.length - 1, row.flights.length)}`} />}
             {middle && <path className="wl-plan-spread__middle" d={`M${x(middle.at)} ${y(i) - 12}v24`} />}
           </g>
         );

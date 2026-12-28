@@ -1,5 +1,5 @@
 // The responsive check: every screen and sheet of the page at seven widths, in headless Edge, against the fake core.
-// It fails on a page or a card that scrolls sideways, anything drawn past the window's edge, controls drawn over each
+// It fails on a window that scrolls beside its page, a page or a card that scrolls sideways, anything drawn past the window's edge, controls drawn over each
 // other, text that wraps one word per line, and, on a phone, a control lower than 44 px. It also fails on a check mark
 // with a word beside it that says the same, as "Done" or "Saved" (1.0.11, N2.4 and N2b.2: one status, said once).
 //
@@ -81,7 +81,7 @@ try {
     page.url = program.url;
     const say = (ok, name, problems = []) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) for (const p of problems) console.log(`  ${p}`); };
     await page.size(390, 844, true);
-    await tryPlanted(page, ['small', 'sideways', 'words', 'column', 'covered', 'stops', 'steps', 'twice', 'dispatch', 'barred'], one('before/ready'), () => all(true), say);
+    await tryPlanted(page, ['small', 'sideways', 'taller', 'words', 'column', 'covered', 'stops', 'steps', 'twice', 'dispatch', 'barred'], one('before/ready'), () => all(true), say);
   }
 } finally {
   await stop();

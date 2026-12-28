@@ -9,6 +9,7 @@
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { sleep, startEdge } from './edge.mjs';
+import { pageViews } from '../src/testing/pageViews.ts';
 import { APART, linePlaces } from './linePlaces.mjs';
 import { startProgram } from './views.mjs';
 import { answerOf, cases, inPage, makeOld } from '../tablet/old.mjs';
@@ -87,7 +88,7 @@ try {
   await no(oldFirst);
 
   // Every place in the PC's version and in the tablet's.
-  const { places, wrongs = [], one } = await linePlaces(page, program, { only, tablet: true, device: true });
+  const { places, wrongs = [], one, held, asksFall } = await linePlaces(page, program, { only, tablet: true, device: true });
   const compare = async (reach, still, spoil) => {
     // A device on the home network has no clipboard, nor has the tablet.
     const bare = await before('delete Navigator.prototype.clipboard'), pc = await words(program.url, reach);
@@ -95,7 +96,9 @@ try {
     const scripts = [await before(old), await before(listen), ...spoil ? [await before(spoil)] : []];
     try {
       const there = await words(tablet, reach);
-      const wrong = await page.evaluate('wrong');
+      const told = await page.evaluate('wrong'), plain = (what) => what.replace(/^Uncaught /, '');
+      // The one fault a scene is made of; a second one is told.
+      const own = asksFall() ? told.map(plain).find((what) => /^\w*Error: /.test(what)) : undefined, wrong = told.filter((what) => plain(what) !== own);
       // Only what is recorded stands still.
       if (still && there !== pc) wrong.push(`other words than the PC's:\n  ${fromThere(there, pc).join('\n  ')}`);
       return [...wrong, ...wrongs.splice(0)];
@@ -114,6 +117,8 @@ try {
   say(lacks.some((w) => w.includes('nothingLikeIt')), 'planted, and found: a function that browser has not', lacks);
   const other = await compare(flying, true, 'addEventListener("DOMContentLoaded", () => setInterval(() => { const h = document.querySelector("main p"); if (h && !h.dataset.planted) { h.dataset.planted = "yes"; h.append("planted"); } }, 20))');
   say(other.some((w) => w.startsWith('other words')), 'planted, and found: other words than on the PC', other);
+  const fell = await compare(held(() => ({ ...pageViews['insights-fault'][''](), until: '#answers' })), true);
+  say(fell.some((w) => /^(Uncaught )?\w*Error: /.test(w)) && fell.some((w) => w.startsWith('something fell')), 'planted, and found: a part that fell where no scene asks for it', fell);
   await page.send('Fetch.disable');
 
   // The same without the filler.
