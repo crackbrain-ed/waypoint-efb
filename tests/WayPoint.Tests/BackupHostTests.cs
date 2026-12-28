@@ -63,7 +63,7 @@ public sealed class BackupHostTests : IDisposable
         _free = () => { Interlocked.Increment(ref looks); asked.Set(); hold.Wait(2 * Hung); return null; };
         await using var host = await Start(source);
         await Fly(host, source);
-        Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+        Assert.True(asked.Wait(Hung));
         // The copy is held up, and the worker answers: it is not on its thread.
         await host.State();
         Assert.Equal("making", (await View(host)).GetProperty("state").GetString());
@@ -158,7 +158,7 @@ public sealed class BackupHostTests : IDisposable
         await using (var host = await Start(source))
         {
             await Fly(host, source);
-            Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+            Assert.True(asked.Wait(Hung));
             var closing = host.Backups!.DisposeAsync().AsTask();
             hold.Set();
             await closing;
@@ -199,10 +199,10 @@ public sealed class BackupHostTests : IDisposable
         await using (var host = await Start(source))
         {
             await Fly(host, source);
-            Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+            Assert.True(asked.Wait(Hung));
             // The old copy waits for the backup now.
             host.RealWorld.Start();
-            Assert.True(SpinWait.SpinUntil(() => _said.Contains("Backup: 1 not yet checked for real-world details."), TimeSpan.FromSeconds(30)));
+            Assert.True(SpinWait.SpinUntil(() => _said.Contains("Backup: 1 not yet checked for real-world details."), Hung));
             var closing = RealWorldService.EndAsync(host.Backups!, host.RealWorld);
             hold.Set();
             await closing;

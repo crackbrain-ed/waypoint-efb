@@ -250,7 +250,7 @@ public sealed class KeptPlansTests : IDisposable
         var page = host.Http.GetAsync("/api/flights/old/debrief");
         while (_planner.Looked == looked && !page.IsCompleted) await Task.Delay(1);
         // Its time is the test's: on the PC's own clock a busy PC uses it up.
-        Assert.True(SpinWait.SpinUntil(() => _clock.TimersCreated > 0, TimeSpan.FromSeconds(10)));
+        Assert.True(SpinWait.SpinUntil(() => _clock.TimersCreated > 0, Hung));
         // The session's thread is free, for the samples as for this.
         for (var i = 0; i < 20; i++) await host.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(2));
         Assert.False(page.IsCompleted, page.IsCompleted ? await (await page).Content.ReadAsStringAsync() : "");
@@ -270,7 +270,7 @@ public sealed class KeptPlansTests : IDisposable
         var said = await host.WithPlans((s, _) =>
         {
             var (result, _) = s.CompareFacts("old");
-            Assert.True(SpinWait.SpinUntil(() => s.KeptPlans.Reading is null, TimeSpan.FromSeconds(10)));
+            Assert.True(SpinWait.SpinUntil(() => s.KeptPlans.Reading is null, Hung));
             looks++;
             return result;
         });
@@ -337,7 +337,7 @@ public sealed class KeptPlansTests : IDisposable
         var kept = Memory(out var plan);
         var over = new System.Collections.Concurrent.ConcurrentQueue<int>();
         if (behind) kept.Behind(() => over.Enqueue(1));
-        void Done(int times) => Assert.True(!behind || SpinWait.SpinUntil(() => over.Count == times && kept.Reading is null, TimeSpan.FromSeconds(10)));
+        void Done(int times) => Assert.True(!behind || SpinWait.SpinUntil(() => over.Count == times && kept.Reading is null, Hung));
         _planner.Gives = p => p with { FilingLinks = System.Collections.Immutable.ImmutableDictionary.Create<string, string>(new Throws()).Add("x", "y").Add("x", "z") };
         Assert.Equal(KeptPlan.NotNow, kept.Look("a", plan));
         Done(1);
@@ -365,7 +365,7 @@ public sealed class KeptPlansTests : IDisposable
         {
             var said = kept.Look(flight, plan, by);
             if (!behind) return said;
-            Assert.True(SpinWait.SpinUntil(() => kept.Reading is null, TimeSpan.FromSeconds(10)));
+            Assert.True(SpinWait.SpinUntil(() => kept.Reading is null, Hung));
             return kept.Look(flight, plan, by);
         }
         _planner.Down = true;

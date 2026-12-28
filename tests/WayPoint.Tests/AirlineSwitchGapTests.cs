@@ -388,7 +388,7 @@ public sealed class AirlineSwitchGapTests
             told();
             if (gap is not null || host.Lists.View.Airline.Switch is not { At: AirlineSwitchAt.NotConfirmed }) return;
             // The worker has its turn on this before the next reading is opened, as it may in the program.
-            host.Command((_, _) => true).Wait(TimeSpan.FromSeconds(30));
+            host.Command((_, _) => true).Wait(Support.Hung);
             gap = (host.Lists.Busy, Open());
         };
         await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });

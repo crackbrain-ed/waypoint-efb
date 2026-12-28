@@ -278,7 +278,7 @@ public sealed class AppVersionsFileTests : IDisposable
             using var answer = await http.GetAsync($"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}/list");
             Assert.Equal(HttpStatusCode.Found, answer.StatusCode);
         }
-        await server.WaitAsync(TimeSpan.FromSeconds(10));
+        await server.WaitAsync(Support.Hung);
         Assert.All(asked, a => Assert.StartsWith("GET /list ", a));
         Assert.All(asked, a => Assert.DoesNotContain("cookie", a, StringComparison.OrdinalIgnoreCase));
     }

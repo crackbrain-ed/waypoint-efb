@@ -111,7 +111,7 @@ internal sealed class GatedLog(IProgramLog inner) : IProgramLog
         if (Gate is { } gate)
         {
             Reading.Set();
-            gate.Wait(TimeSpan.FromSeconds(30));
+            gate.Wait(Hung);
         }
         var read = inner.Since(watch);
         if (Adds is not { } line) return read;
@@ -234,7 +234,7 @@ internal sealed class HandledRun : IAsyncDisposable
     {
         Source.Hand.Advance(TimeSpan.FromSeconds(1));
         (await Source.Sink).TryWrite(LastSample with { At = Source.Hand.GetUtcNow(), Sample = change(LastSample.Sample) });
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Hung;
         // The sample has to be in before anything else is asked of the worker.
         while (!((await Host.State()).GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
             && at.GetDateTimeOffset() >= Source.Hand.GetUtcNow()))
@@ -526,7 +526,7 @@ public sealed class PegasusTakenBackHostTests
         }
         // The take-back cancels the press's token. "unwatched" is the page closing: no sign is awaited for it, so a worker
         // round (every command queued before it has been handled) is the barrier before the gate opens.
-        if (how != "unwatched") await run.Window.PressCancelled.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        if (how != "unwatched") await run.Window.PressCancelled.Task.WaitAsync(Hung);
         else await run.Host.Command((_, _) => true);
         run.Window.Gate.SetResult();
         await run.Finish();
@@ -729,7 +729,7 @@ public sealed class PegasusOnePressRestartHostTests
         run.Source.Hand.Advance(TimeSpan.FromSeconds(2));
         var looks = run.Window.Looks;
         var turn = run.Host.PollPegasus();
-        Assert.True(await Task.Run(() => run.Log.Reading.Wait(TimeSpan.FromSeconds(10))));
+        Assert.True(await Task.Run(() => run.Log.Reading.Wait(Hung)));
         tools.Closer.Held.SetResult();
         await run.Host.ClosingAnswered();
         run.Log.Gate.Set();
@@ -764,7 +764,7 @@ public sealed class PegasusOnePressRestartHostTests
         await run.Fly(() => run.StandCountdown);
         await ClosingHostTests.Gone(run.Host, tools);
         // No turn is made here: the countdown goes with MSFS, not with the next look at Pegasus.
-        await run.Host.Until(s => !s.TryGetProperty("pegasus", out _), 10);
+        await run.Host.Until(s => !s.TryGetProperty("pegasus", out _));
         await run.Run(20);
         Assert.Empty(run.Window.Attempts);
         await ClosingHostTests.Countdown(run.Host, tools, 5);
@@ -809,9 +809,9 @@ public sealed class PegasusPagesHostTests
         // Nothing lets the turn go on: the driver must not wait for it.
         run.Window.Gate = new();
         await run.Fly(() => run.Window.PressBegan.Task.IsCompleted);
-        await run.Host.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10));
-        await run.Host.StopWorker().WaitAsync(TimeSpan.FromSeconds(10));
-        await run.Finish().WaitAsync(TimeSpan.FromSeconds(10));
+        await run.Host.Command((_, _) => true).WaitAsync(Hung);
+        await run.Host.StopWorker().WaitAsync(Hung);
+        await run.Finish().WaitAsync(Hung);
     }
 
     /// <summary>
@@ -848,7 +848,7 @@ public sealed class PegasusPagesHostTests
             {
                 await ReplacePlan(run);
                 run.Window.LookGate!.SetResult();
-                await run.Finish().WaitAsync(TimeSpan.FromSeconds(10));
+                await run.Finish().WaitAsync(Hung);
             }
             run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
         }
@@ -863,7 +863,7 @@ public sealed class PegasusPagesHostTests
         await run.Fly(() => run.Window.PrepareBegan.Task.IsCompleted);
         await ReplacePlan(run);
         run.Window.PrepareGate.SetResult();
-        await run.Finish().WaitAsync(TimeSpan.FromSeconds(10));
+        await run.Finish().WaitAsync(Hung);
         Assert.Empty(run.Script.Presses);
     }
 
@@ -898,7 +898,7 @@ public sealed class PegasusPagesHostTests
             return true;
         });
         (atTheStand ? run.Window.Gate : run.Window.PrepareGate)!.SetResult();
-        await run.Finish().WaitAsync(TimeSpan.FromSeconds(10));
+        await run.Finish().WaitAsync(Hung);
         for (var i = 0; i < 30; i++)
         {
             run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
@@ -919,8 +919,8 @@ public sealed class PegasusPagesHostTests
         var turn = run.Host.PollPegasus();
         for (var i = 0; run.Window.Looks == 0 && i < 500; i++) await Task.Delay(10);
         Assert.True(run.Window.Looks > 0);
-        await run.Host.StopWorker().WaitAsync(TimeSpan.FromSeconds(10));
-        await turn.WaitAsync(TimeSpan.FromSeconds(10));
+        await run.Host.StopWorker().WaitAsync(Hung);
+        await turn.WaitAsync(Hung);
     }
 }
 

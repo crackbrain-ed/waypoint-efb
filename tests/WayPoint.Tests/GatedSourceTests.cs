@@ -20,7 +20,7 @@ public sealed class GatedSourceTests
         List<DateTimeOffset> samples = [];
         async Task To(double second)
         {
-            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            using var limit = new CancellationTokenSource(Hung);
             while (samples.Count == 0 || samples[^1] < At(second))
             {
                 hand.Advance(TimeSpan.FromSeconds(1));
@@ -44,7 +44,7 @@ public sealed class GatedSourceTests
         Assert.Equal(Enumerable.Range(5, samples.Count).Select(s => At(s)), samples);
         Assert.Throws<InvalidOperationException>(source.GoOn);
         await stop.CancelAsync();
-        await run.WaitAsync(TimeSpan.FromSeconds(10));
+        await run.WaitAsync(Hung);
     }
 
     [Fact]
@@ -59,11 +59,11 @@ public sealed class GatedSourceTests
         using var first = clock.CreateTimer(_ => at.TrySetResult(), null, stand, Timeout.InfiniteTimeSpan);
         using var second = clock.CreateTimer(_ => past.TrySetResult(), null, stand + TimeSpan.FromMilliseconds(1), Timeout.InfiniteTimeSpan);
         using var third = clock.CreateTimer(_ => never.TrySetResult(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        await at.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await at.Task.WaitAsync(Hung);
         await Task.Delay(100);
         Assert.False(past.Task.IsCompleted, "a wait past the stand ended while the clock stood");
         clock.GoOn();
-        await past.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await past.Task.WaitAsync(Hung);
         Assert.False(never.Task.IsCompleted);
     }
 
@@ -102,7 +102,7 @@ public sealed class GatedSourceTests
         await using var host = await Host.Start(source);
         source.Release();
         DateTimeOffset? Last(JsonElement s) => s.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } last ? last.GetDateTimeOffset() : null;
-        await host.Until(s => Last(s) == At(20), 30);
+        await host.Until(s => Last(s) == At(20));
         // The second waited here would be 40 s of the flight: four times what makes a sim silent.
         var none = await Assert.ThrowsAsync<TimeoutException>(() => host.SeenBeforeGoingOn(source, "a thing that never comes", s => Last(s) > At(20), 1));
         Assert.Contains("at 10:00:20: a thing that never comes", none.Message);
@@ -110,7 +110,7 @@ public sealed class GatedSourceTests
         Assert.Equal(("running", At(20)), (sim.GetProperty("state").GetString(), sim.GetProperty("lastSampleAt").GetDateTimeOffset()));
 
         source.GoOn();
-        sim = (await host.Until(s => Last(s) > At(25), 30)).GetProperty("sim");
+        sim = (await host.Until(s => Last(s) > At(25))).GetProperty("sim");
         Assert.Equal("running", sim.GetProperty("state").GetString());
     }
 }

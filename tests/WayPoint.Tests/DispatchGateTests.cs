@@ -338,7 +338,7 @@ public sealed class DispatchGateTests
         await using var e = await Evening.Ready();
         using var release = new ManualResetEventSlim();
         using var looking = new ManualResetEventSlim();
-        e.Pc.Pc.BeforeOpen = () => { looking.Set(); release.Wait(TimeSpan.FromSeconds(10)); };
+        e.Pc.Pc.BeforeOpen = () => { looking.Set(); release.Wait(Hung); };
         await e.Dispatch("justFly");
         for (var i = 0; i < 100 && !looking.IsSet; i++)
         {

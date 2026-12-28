@@ -100,7 +100,7 @@ public sealed class FilingPluginTests
         public async Task Look(double seconds = 0.5)
         {
             Clock.Advance(TimeSpan.FromSeconds(seconds));
-            await Window.LookAsync().WaitAsync(TimeSpan.FromSeconds(30));
+            await Window.LookAsync().WaitAsync(Support.Hung);
         }
 
         public async Task Looks(int times) { for (var i = 0; i < times; i++) await Look(); }
@@ -112,7 +112,7 @@ public sealed class FilingPluginTests
             {
                 Clock.Advance(FilingWindow.Every);
                 var look = Window.LookAsync();
-                await Task.WhenAny(look, Told.WasAsked.Task).WaitAsync(TimeSpan.FromSeconds(30));
+                await Task.WhenAny(look, Told.WasAsked.Task).WaitAsync(Support.Hung);
                 if (Told.Asked > 0) return look;
             }
             throw new Xunit.Sdk.XunitException("never asked");
@@ -198,7 +198,7 @@ public sealed class FilingPluginTests
         var look = await desk.UntilAsked();
         desk.Clock.Advance(FilingWindow.YesLasts + TimeSpan.FromSeconds(1));
         wait.SetResult();
-        await look.WaitAsync(TimeSpan.FromSeconds(30));
+        await look.WaitAsync(Support.Hung);
         await desk.Looks(20);
         Assert.Equal((0, 1, FilingAt.CantTell), (desk.Clicks, plugin.Asked, desk.Told.At));
     }
@@ -212,7 +212,7 @@ public sealed class FilingPluginTests
         var plugin = new Files("one") { Does = (plan, form, _) => { (kept, had) = (form, plan); return Task.FromResult(Answer.CantTell<ActState>("later")); } };
         var desk = new Desk(plugin);
         desk.File("one");
-        await (await desk.UntilAsked()).WaitAsync(TimeSpan.FromSeconds(30));
+        await (await desk.UntilAsked()).WaitAsync(Support.Hung);
         Assert.False((await plugin.Press(had!, kept!, default)).Known);
         Assert.Equal((0, FilingAt.CantTell), (desk.Clicks, desk.Told.At));
     }
@@ -236,10 +236,10 @@ public sealed class FilingPluginTests
             Assert.False(desk.Window.TakeBack());
             desk.File("one");
             var look = await desk.UntilAsked();
-            await there.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await there.Task.WaitAsync(Support.Hung);
             Assert.Equal(!handedOn, desk.Window.TakeBack());
             wait.SetResult();
-            await look.WaitAsync(TimeSpan.FromSeconds(30));
+            await look.WaitAsync(Support.Hung);
             await desk.Looks(20);
             Assert.Equal((handedOn ? 1 : 0, 1), (desk.Clicks, desk.Told.Asked));
         }
@@ -255,11 +255,11 @@ public sealed class FilingPluginTests
         var desk = new Desk(plugin);
         desk.File("one");
         var look = await desk.UntilAsked();
-        await there.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        await there.Task.WaitAsync(Support.Hung);
         desk.Window.Stop();
         wait.SetResult();
-        Assert.False((await late.Task.WaitAsync(TimeSpan.FromSeconds(30))).Known);
-        await look.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.False((await late.Task.WaitAsync(Support.Hung)).Known);
+        await look.WaitAsync(Support.Hung);
         Assert.Equal((0, false), (desk.Clicks, desk.Window.Busy));
         Assert.DoesNotContain("press!", desk.Pages.Window.Commands);
     }

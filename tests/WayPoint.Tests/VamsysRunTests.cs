@@ -130,8 +130,8 @@ public sealed class VamsysRunTests
     /// <summary>Without a window for the booking the browser opens by a command queued behind Start: the answer to Start may come before it.</summary>
     private static async Task PageOpened(Host host)
     {
-        for (var until = DateTime.UtcNow.AddSeconds(30); host.Opener.Opened.Count == 0; await Task.Delay(10))
-            if (DateTime.UtcNow > until) throw new TimeoutException("The airline's page was not opened within 30 s of Start.");
+        for (var until = DateTime.UtcNow + Hung; host.Opener.Opened.Count == 0; await Task.Delay(10))
+            if (DateTime.UtcNow > until) throw new TimeoutException($"The airline's page was not opened within {Hung.TotalSeconds:0} s of Start.");
     }
 
     internal sealed record Flown(string Id, JsonElement Flight, HashSet<string> Seen);

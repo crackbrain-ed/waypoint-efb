@@ -58,7 +58,7 @@ public sealed class ExampleAirTests
 
         public static async Task Until(Func<bool> over)
         {
-            var until = DateTime.UtcNow.AddSeconds(30);
+            var until = DateTime.UtcNow + Support.Hung;
             for (; !over(); await Task.Delay(10)) Assert.True(DateTime.UtcNow < until);
         }
 

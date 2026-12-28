@@ -209,7 +209,7 @@ public sealed class ClosingHostTests
         await On(host);
         await Gone(host, tools);
         await Countdown(host, tools);
-        await host.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));
+        await host.DisposeAsync().AsTask().WaitAsync(Hung);
         Assert.Equal(2, tools.Closer.Asked.Count);
     }
 

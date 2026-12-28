@@ -436,8 +436,8 @@ public sealed class SwitchedOffPegasusPressTests
         Assert.True(run.Window.PressBegan.Task.IsCompleted);
         using var busy = new ManualResetEventSlim();
         using var stands = new ManualResetEventSlim();
-        var held = run.Host.Command((_, _) => { stands.Set(); return busy.Wait(TimeSpan.FromSeconds(30)); });
-        Assert.True(stands.Wait(TimeSpan.FromSeconds(30)));
+        var held = run.Host.Command((_, _) => { stands.Set(); return busy.Wait(Support.Hung); });
+        Assert.True(stands.Wait(Support.Hung));
         try
         {
             var setup = run.Host.Setup;
@@ -445,7 +445,7 @@ public sealed class SwitchedOffPegasusPressTests
                 : await setup.TrackerAsync(false, setup.View().Version));
             if (what == "tick and back") Assert.Equal(SetupResult.Ok, await setup.ToolsAsync(All, setup.View().Version));
             run.Window.Gate.SetResult();
-            await run.Window.Made.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            await run.Window.Made.Task.WaitAsync(Support.Hung);
             // The worker had not taken it back: the press itself asked.
             Assert.False(run.Window.PressCancelled.Task.IsCompleted);
             Assert.Equal([PressResult.NotPressed], run.Window.Results);
