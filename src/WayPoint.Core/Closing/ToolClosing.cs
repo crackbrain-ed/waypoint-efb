@@ -55,6 +55,17 @@ public sealed class ToolClosing
     private readonly List<(string App, LeftOpen Why)> _leftApps = [];
     private readonly List<string> _askApps = [];
 
+    /// <summary>How the round ended where <see cref="View"/> says nothing more; null while it runs, and before one.</summary>
+    public Session.StepCase? Over => _phase switch
+    {
+        Phase.Blocked when !_flightCantTell => Session.StepCase.FlightNotFinished,
+        Phase.Used when !_flightSince => _over,
+        _ => null,
+    };
+    private Session.StepCase? _over;
+    /// <summary>A flight was started since: the round is not that one's.</summary>
+    private bool _flightSince;
+
     private bool Shown => _phase == Phase.Closing || (_phase == Phase.Used && _left.Count + _leftApps.Count > 0);
 
     public ClosingNeeds Needs(bool on, TimeSpan at)
@@ -103,7 +114,7 @@ public sealed class ToolClosing
             case Phase.Running:
                 if (_spent || (facts.ToClose.All(t => facts.Running.GetValueOrDefault(t) == false)
                     && facts.AppsToClose.All(a => facts.AppsRunning.GetValueOrDefault(a) == false)))
-                    (_phase, _spent) = (Phase.Used, false);
+                    (_phase, _over, _spent) = (Phase.Used, _spent ? null : Session.StepCase.SeenDone, false);
                 else if (facts.OffBlocks != false) Block(facts.OffBlocks);
                 else Count(at);
                 return [];
@@ -142,6 +153,7 @@ public sealed class ToolClosing
     /// <param name="simLinked">Without a link, a sim still running is on its way out: that exit is spent too.</param>
     public void FlightStarted(bool simLinked)
     {
+        _flightSince = true;
         switch (_phase)
         {
             case Phase.Counting:
@@ -162,7 +174,7 @@ public sealed class ToolClosing
     public bool Keep(int round)
     {
         if (_phase != Phase.Counting || round != _round) return false;
-        _phase = Phase.Used;
+        (_phase, _over) = (Phase.Used, Session.StepCase.LeftOut);
         return true;
     }
 
@@ -222,6 +234,7 @@ public sealed class ToolClosing
         _askApps.Clear();
         _waiting.Clear();
         _held = false;
+        (_over, _flightSince) = (null, false);
         // The first look after the setting goes on, or the sim comes back, is made at once.
         if (phase == Phase.Unseen) (_lastRead, _spent) = (null, false);
     }
@@ -303,6 +316,6 @@ public sealed class ToolClosing
 
     private void Settle()
     {
-        if (_phase == Phase.Closing && _pending.Count == 0 && _pendingApps.Count == 0 && _waiting.Count == 0) _phase = Phase.Used;
+        if (_phase == Phase.Closing && _pending.Count == 0 && _pendingApps.Count == 0 && _waiting.Count == 0) (_phase, _over) = (Phase.Used, Session.StepCase.Made);
     }
 }

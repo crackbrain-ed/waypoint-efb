@@ -49,7 +49,7 @@ test('risk 2: rough air says in words what was told and what came, and nothing i
     [side(1), side(0), null, [], [undefined], [undefined, undefined], ['Rough air was told and did not come.', 'Not kept with this flight: where rough air was told.']],
     [side(null), side(1), null, met(side(null)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Not kept with this flight: whether rough air was told.']],
     [side(null), side(null), null, [], [undefined], [undefined, undefined], ['Not kept with this flight: rough air.']],
-    [side(0), side(null, 'gap'), null, [], [undefined], [undefined, undefined], ["Whether rough air came can't be told."]],
+    [side(0), side(null, 'gap'), null, [], [undefined], [undefined, undefined], ["wayPoint doesn't know whether rough air came."]],
   ] as const;
   for (const [told, came, where, all, over, signs, notes] of cases) {
     const s = flown((m) => { m.rough = { told, came, stretch: where, met: [...all] }; });
@@ -61,9 +61,9 @@ test('without the take-off or the landing no wind is drawn, and one sentence say
   const moments = momentsOf(latest().home.latest!), without = (...lost: number[]) => streamOf(moments, { ...slip, moments: slip.moments.map((m, i) => (lost.includes(i) ? { ...m, flown: null } : m)) as unknown as typeof slip.moments });
   const calm = { ...moments, rows: moments.rows.map((r) => ({ ...r, along: null })) };
   assert.deepEqual(streamOf(calm, { ...slip, moments: slip.moments.map((m, i) => (i === 2 ? { ...m, flown: null } : m)) as unknown as typeof slip.moments }).notes, [], 'no wind was read, so none is missed');
-  for (const [lost, what] of [[[2], 'take-off'], [[3], 'landing'], [[2, 3], 'take-off and the landing']] as const) {
+  for (const [lost, what] of [[[2], 'take-off'], [[3], 'landing'], [[2, 3], 'take-off or the landing']] as const) {
     const { wind, most, signs, notes } = without(...lost);
-    assert.deepEqual([wind, most, signs.wind, notes], [[], null, undefined, [`The ${what} can't be told, so the wind along the way is not drawn.`]]);
+    assert.deepEqual([wind, most, signs.wind, notes], [[], null, undefined, [`wayPoint doesn't know the ${what}, so the wind along the way is not drawn.`]]);
   }
 });
 

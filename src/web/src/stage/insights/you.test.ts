@@ -97,7 +97,7 @@ test('the scores, the months and the firsts have the figures of today', () => {
   assert.deepEqual(months.series, ['XTWN', 'XTRI', 'XQUD']);
   assert.equal(Math.round(months.columns.reduce((n, c) => n + c.value, 0)), Math.round(view.you.byAircraft.series.flatMap((s) => s.minutes).reduce((a, b) => a + b, 0) / 60));
   assert.deepEqual(monthsOf(change('full', (v) => { v.you.byAircraft.series[1].other = true; v.you.byAircraft.series[2].name = null; })).chart!.series, ['XTWN', 'Other types', 'Type not told']);
-  assert.equal(monthsOf(change('full', (v) => { v.you.blockMinutes.counted = 38; })).note, '2 flights in your logbook have no block time that can be told.');
+  assert.equal(monthsOf(change('full', (v) => { v.you.blockMinutes.counted = 38; })).note, "wayPoint doesn't know the block time of 2 flights in your logbook.");
   const { rows, next, few } = milestonesOf(view);
   assert.equal(rows.length, view.you.milestones.length);
   assert.deepEqual(few, { count: 6, all: 'Show all 13' });

@@ -836,5 +836,51 @@
       "id": "fenix-a320",
       "on": true
     }
+  ],
+  "steps": [
+    {
+      "step": "book",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:05:00\u002B00:00",
+      "outs": [],
+      "once": true
+    },
+    {
+      "step": "plan",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:05:00\u002B00:00",
+      "outs": [],
+      "once": false
+    },
+    {
+      "step": "trackerRefresh",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:05:00\u002B00:00",
+      "outs": [],
+      "once": true
+    },
+    {
+      "step": "trackerStart",
+      "state": "needsYou",
+      "since": "2026-01-10T10:05:00\u002B00:00",
+      "outs": [
+        "openTracker",
+        "lookAgain",
+        "didItMyself",
+        "goOnWithoutTracker"
+      ],
+      "once": true,
+      "why": "notBegun"
+    },
+    {
+      "step": "recording",
+      "state": "waiting",
+      "since": "2026-01-10T10:05:00\u002B00:00",
+      "outs": [
+        "endFlight"
+      ],
+      "once": false,
+      "on": "flightEnd"
+    }
   ]
 }

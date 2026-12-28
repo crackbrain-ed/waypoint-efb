@@ -2,7 +2,7 @@
 // (design-system/line/copy) and what is wrong between the two. The rules are those of design-system/line/content-guide.md.
 import { parseSync } from 'vite';
 import { plain } from '../wire/names.ts';
-import { EMOJI, FILLER, wordFaults } from './banned.ts';
+import { EMOJI, FILLER, UNTOLD, wordFaults } from './banned.ts';
 import { file, pageFiles, under, unionOf, withoutComments } from './wire.ts';
 
 export type Files = [path: string, text: string][];
@@ -163,7 +163,7 @@ export const stages = (): string[] => [...unionOf(file('src/web/src/state.ts'), 
 /** A source beside the pages, as brief.ts: its sentences are asked for by a page and stand in app/<source>.json. */
 const TECHNICAL_TEXT = /<\/?\w|:\/\/|^[A-Z]{3,6}$|\.exe$|^unknown wallpaper|^[a-z]+="/;
 /** The names of products stand in these as they are, so what is a name is not looked at; the rest of the rules holds. */
-const LOUD = ['an emoji', 'an exclamation mark', 'a long dash'];
+const LOUD = ['an emoji', 'an exclamation mark', 'a long dash', UNTOLD];
 const faultsOf = (folder: string, text: string, names?: string[]) => wordFaults(text, names).filter((fault) => folder !== 'app' || LOUD.includes(fault));
 
 const plainWords = (text: string) => text.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
