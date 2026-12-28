@@ -39,7 +39,7 @@ export function landingDrawn(page: LandingPage, view: Insights, choice: Asked | 
   const counts = WORDS.map((w) => [landings.filter((l) => l.word === w).length, w] as const).filter(([count]) => count > 0);
   return {
     figures: figuresOf(page, view, whole), changed: changedOf(view, 'landing'), says: ['Softer is not better: a long flare costs runway.'],
-    title: n > 1 ? list(type === null ? null : typeName(view, type), plural(n, 'landing')) : null, sub: null, empty: null,
+    rose: null, title: n > 1 ? list(type === null ? null : typeName(view, type), plural(n, 'landing')) : null, sub: null, empty: null,
     chart: n < 2 ? null : {
       kind: 'trend', line: {
         form: 'dots', label: `G at touchdown of your landings, ${whole ? '# in all' : 'the last #'}`, head: ['Day', 'G at touchdown'], scale: G_SCALE, side: G_SIDE, lines: true, also: { name: 'Landing rate', none: 'Not recorded' }, usual: 'Middle of the last 10', none: 'none yet',

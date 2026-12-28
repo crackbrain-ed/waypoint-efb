@@ -68,7 +68,7 @@ function draw(data: Data, box: Box) {
             {at.beyond ? <path className="wl-chart__dot" data-sign="in" data-newest={last || undefined} d={outward(at.x, at.y, at.way)} />
               : p.up === null ? <Dot x={at.x} y={at.y} kind="none" newest={last} />
                 : <><circle className="wl-point-field__ground" cx={at.x} cy={at.y} r="6" /><Dot x={at.x} y={at.y} kind="in" size={last ? 5 : 4} newest={last} /></>}
-            {p.id === ringed && <circle className="wl-point-field__chosen" cx={at.x} cy={at.y} r={EDGE} />}
+            {p.id === ringed && <circle className="wl-runway-view__newest" cx={at.x} cy={at.y} r={EDGE} />}
           </g>
         );
       })}

@@ -7,5 +7,8 @@
   "a landing",
   "All your landings on this type",
   "10 kt and more",
-  "Under 5 kt"
+  "Under 5 kt",
+  "The wind at your last landings on this type, seen in the landing direction",
+  "The wind at your last {}",
+  "{} of them are drawn. The wind from ahead or behind is not known for the rest."
 ]

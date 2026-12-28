@@ -18,7 +18,7 @@ function saidOf(l: NightOn, view: Insights): string {
 export function nightDrawn({ landings }: NightPage, view: Insights): LandingDrawn {
   const { touchdown, centreline } = answerIn(view, 'night')!.values as AnswerValues['night'], beside = besideOf(landings, view);
   return {
-    figures: [], changed: [], says: [], title: `Touchdown, last ${landings.length} landings with this type`, sub: null, empty: null, only: null,
+    figures: [], changed: [], says: [], rose: null, title: `Touchdown, last ${landings.length} landings with this type`, sub: null, empty: null, only: null,
     chart: {
       kind: 'trend', line: {
         form: 'dots', label: 'G at touchdown of your landings at night and by day, # in all', head: ['Day', 'G at touchdown'], scale: G_SCALE, side: G_SIDE, lines: true, also: { name: 'In the sim', none: NO_G }, none: NO_G,

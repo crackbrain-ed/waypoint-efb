@@ -8,6 +8,7 @@
   "back": "Airports",
   "taxi": "Taxi times here",
   "runway": "On the runway",
+  "rose": "The wind when you landed here",
   "openFlight": "Open this flight",
   "landings": "Your landings here",
   "noRoute": "No flight has both of its airports recorded.",
@@ -1853,7 +1854,14 @@
         "side": 0,
         "touch": "soft",
         "place": "about 1,300 ft past the threshold, on the centreline",
-        "figure": "1.37 G, 211 ft/min"
+        "figure": "1.37 G, 211 ft/min",
+        "air": {
+         "wind": {
+          "along": -4,
+          "across": 5
+         },
+         "text": "the wind at touchdown: 4 kt ahead, 5 kt from the left"
+        }
        },
        {
         "id": "flight-3",
@@ -1862,7 +1870,14 @@
         "side": -10,
         "touch": "soft",
         "place": "about 2,100 ft past the threshold, 10 ft left",
-        "figure": "1.39 G, 218 ft/min"
+        "figure": "1.39 G, 218 ft/min",
+        "air": {
+         "wind": {
+          "along": -2,
+          "across": -15
+         },
+         "text": "the wind at touchdown: 2 kt ahead, 15 kt from the right"
+        }
        },
        {
         "id": "flight-5",
@@ -1871,7 +1886,14 @@
         "side": -20,
         "touch": "soft",
         "place": "about 1,400 ft past the threshold, 20 ft left",
-        "figure": "1.17 G, 138 ft/min"
+        "figure": "1.17 G, 138 ft/min",
+        "air": {
+         "wind": {
+          "along": 0,
+          "across": 8
+         },
+         "text": "the wind at touchdown: 8 kt from the left"
+        }
        },
        {
         "id": "flight-7",
@@ -1880,7 +1902,14 @@
         "side": 20,
         "touch": "soft",
         "place": "about 2,200 ft past the threshold, 20 ft right",
-        "figure": "1.11 G, 117 ft/min"
+        "figure": "1.11 G, 117 ft/min",
+        "air": {
+         "wind": {
+          "along": 2,
+          "across": 1
+         },
+         "text": "the wind at touchdown: 2 kt behind, 1 kt from the left"
+        }
        },
        {
         "id": "flight-11",
@@ -1889,7 +1918,14 @@
         "side": 0,
         "touch": "soft",
         "place": "about 2,300 ft past the threshold, on the centreline",
-        "figure": "1.42 G, 227 ft/min"
+        "figure": "1.42 G, 227 ft/min",
+        "air": {
+         "wind": {
+          "along": -10,
+          "across": 4
+         },
+         "text": "the wind at touchdown: 10 kt ahead, 4 kt from the left"
+        }
        },
        {
         "id": "flight-15",
@@ -1898,7 +1934,14 @@
         "side": -20,
         "touch": "soft",
         "place": "about 900 ft past the threshold, 20 ft left",
-        "figure": "1.09 G, 110 ft/min"
+        "figure": "1.09 G, 110 ft/min",
+        "air": {
+         "wind": {
+          "along": -6,
+          "across": -7
+         },
+         "text": "the wind at touchdown: 6 kt ahead, 7 kt from the right"
+        }
        },
        {
         "id": "flight-16",
@@ -1907,7 +1950,14 @@
         "side": 0,
         "touch": "soft",
         "place": "about 1,300 ft past the threshold, on the centreline",
-        "figure": "1.37 G, 209 ft/min"
+        "figure": "1.37 G, 209 ft/min",
+        "air": {
+         "wind": {
+          "along": 3,
+          "across": 12
+         },
+         "text": "the wind at touchdown: 3 kt behind, 12 kt from the left"
+        }
        },
        {
         "id": "flight-18",
@@ -1916,7 +1966,14 @@
         "side": -10,
         "touch": "soft",
         "place": "about 2,100 ft past the threshold, 10 ft left",
-        "figure": "1.14 G, 128 ft/min"
+        "figure": "1.14 G, 128 ft/min",
+        "air": {
+         "wind": {
+          "along": -11,
+          "across": -5
+         },
+         "text": "the wind at touchdown: 11 kt ahead, 5 kt from the right"
+        }
        }
       ],
       "signs": {
@@ -1937,6 +1994,129 @@
        "stale": false
       }
      }
+    },
+    "rose": {
+     "chart": {
+      "label": "The wind at your last landings at XEXA, seen in the landing direction",
+      "landings": [
+       {
+        "id": "flight-1",
+        "name": "2 Apr 2025, XEXB to XEXA, runway 06",
+        "wind": {
+         "along": -4,
+         "across": 5
+        },
+        "text": "4 kt ahead, 5 kt from the left",
+        "near": true,
+        "more": "On the centreline, 1.37 G."
+       },
+       {
+        "id": "flight-3",
+        "name": "9 May 2025, XEXC to XEXA, runway 24",
+        "wind": {
+         "along": -2,
+         "across": -15
+        },
+        "text": "2 kt ahead, 15 kt from the right",
+        "near": true,
+        "more": "About 10 ft off the centreline, 1.39 G."
+       },
+       {
+        "id": "flight-5",
+        "name": "14 Jun 2025, XEXB to XEXA, runway 24",
+        "wind": {
+         "along": 0,
+         "across": 8
+        },
+        "text": "8 kt from the left",
+        "near": true,
+        "more": "About 20 ft off the centreline, 1.17 G."
+       },
+       {
+        "id": "flight-7",
+        "name": "19 Jul 2025, XEXE to XEXA, runway 24",
+        "wind": {
+         "along": 2,
+         "across": 1
+        },
+        "text": "2 kt behind, 1 kt from the left",
+        "near": true,
+        "more": "About 20 ft off the centreline, 1.11 G."
+       },
+       {
+        "id": "flight-11",
+        "name": "26 Sep 2025, XEXB to XEXA, runway 06",
+        "wind": {
+         "along": -10,
+         "across": 4
+        },
+        "text": "10 kt ahead, 4 kt from the left",
+        "near": true,
+        "more": "On the centreline, 1.42 G."
+       },
+       {
+        "id": "flight-15",
+        "name": "15 Nov 2025, XEXC to XEXA, runway 24",
+        "wind": {
+         "along": -6,
+         "across": -7
+        },
+        "text": "6 kt ahead, 7 kt from the right",
+        "near": true,
+        "more": "About 20 ft off the centreline, 1.09 G."
+       },
+       {
+        "id": "flight-16",
+        "name": "29 Nov 2025, XEXA to XEXA, runway 06",
+        "wind": {
+         "along": 3,
+         "across": 12
+        },
+        "text": "3 kt behind, 12 kt from the left",
+        "near": true,
+        "more": "On the centreline, 1.37 G."
+       },
+       {
+        "id": "flight-18",
+        "name": "21 Dec 2025, XEXB to XEXA, runway 24",
+        "wind": {
+         "along": -11,
+         "across": -5
+        },
+        "text": "11 kt ahead, 5 kt from the right",
+        "near": true,
+        "more": "About 10 ft off the centreline, 1.14 G."
+       }
+      ],
+      "words": {
+       "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+       "unit": "kt",
+       "beyond": "Beyond the drawing:",
+       "more": [
+        "and",
+        "more"
+       ],
+       "together": {
+        "of": "One of",
+        "place": "landings with this wind.",
+        "spot": "landings drawn on this spot.",
+        "next": "Press it for the next one.",
+        "enter": "Enter opens this one."
+       }
+      },
+      "head": [
+       "Flight",
+       "Wind",
+       "Place and touchdown"
+      ],
+      "signs": {
+       "newest": "newest",
+       "in": "within 20 ft of the centreline",
+       "out": "farther off",
+       "none": "centreline not known"
+      }
+     },
+     "sub": "Your last 8 landings here, each in its own landing direction."
     },
     "landings": [
      {
@@ -2369,7 +2549,14 @@
         "side": -20,
         "touch": "firm",
         "place": "about 900 ft past the threshold, 20 ft left",
-        "figure": "420 ft/min"
+        "figure": "420 ft/min",
+        "air": {
+         "wind": {
+          "along": 3,
+          "across": 0
+         },
+         "text": "the wind at touchdown: 3 kt behind"
+        }
        },
        {
         "id": "flight-4",
@@ -2378,7 +2565,14 @@
         "side": 10,
         "touch": "soft",
         "place": "about 1,000 ft past the threshold, 10 ft right",
-        "figure": "160 ft/min"
+        "figure": "160 ft/min",
+        "air": {
+         "wind": {
+          "along": -9,
+          "across": 3
+         },
+         "text": "the wind at touchdown: 9 kt ahead, 3 kt from the left"
+        }
        },
        {
         "id": "flight-8",
@@ -2387,7 +2581,14 @@
         "side": -10,
         "touch": "soft",
         "place": "about 1,100 ft past the threshold, 10 ft left",
-        "figure": "191 ft/min"
+        "figure": "191 ft/min",
+        "air": {
+         "wind": {
+          "along": -5,
+          "across": 6
+         },
+         "text": "the wind at touchdown: 5 kt ahead, 6 kt from the left"
+        }
        },
        {
         "id": "flight-10",
@@ -2396,7 +2597,14 @@
         "side": -20,
         "touch": "firm",
         "place": "about 1,900 ft past the threshold, 20 ft left",
-        "figure": "420 ft/min"
+        "figure": "420 ft/min",
+        "air": {
+         "wind": {
+          "along": -3,
+          "across": 16
+         },
+         "text": "the wind at touchdown: 3 kt ahead, 16 kt from the left"
+        }
        },
        {
         "id": "flight-17",
@@ -2405,7 +2613,14 @@
         "side": 20,
         "touch": "soft",
         "place": "about 1,700 ft past the threshold, 20 ft right",
-        "figure": "172 ft/min"
+        "figure": "172 ft/min",
+        "air": {
+         "wind": {
+          "along": -4,
+          "across": 0
+         },
+         "text": "the wind at touchdown: 4 kt ahead"
+        }
        }
       ],
       "signs": {
@@ -2426,6 +2641,96 @@
        "stale": false
       }
      }
+    },
+    "rose": {
+     "chart": {
+      "label": "The wind at your last landings at XEXB, seen in the landing direction",
+      "landings": [
+       {
+        "id": "flight-0",
+        "name": "12 Mar 2025, XEXA to XEXB, runway 15",
+        "wind": {
+         "along": 3,
+         "across": 0
+        },
+        "text": "3 kt behind",
+        "near": true,
+        "more": "About 20 ft off the centreline, 420 ft/min."
+       },
+       {
+        "id": "flight-4",
+        "name": "28 May 2025, XEXA to XEXB, runway 15",
+        "wind": {
+         "along": -9,
+         "across": 3
+        },
+        "text": "9 kt ahead, 3 kt from the left",
+        "near": true,
+        "more": "About 10 ft off the centreline, 160 ft/min."
+       },
+       {
+        "id": "flight-8",
+        "name": "8 Aug 2025, XEXA to XEXB, runway 15",
+        "wind": {
+         "along": -5,
+         "across": 6
+        },
+        "text": "5 kt ahead, 6 kt from the left",
+        "near": true,
+        "more": "About 10 ft off the centreline, 191 ft/min."
+       },
+       {
+        "id": "flight-10",
+        "name": "12 Sep 2025, XEXD to XEXB, runway 15",
+        "wind": {
+         "along": -3,
+         "across": 16
+        },
+        "text": "3 kt ahead, 16 kt from the left",
+        "near": true,
+        "more": "About 20 ft off the centreline, 420 ft/min."
+       },
+       {
+        "id": "flight-17",
+        "name": "10 Dec 2025, XEXA to XEXB, runway 15",
+        "wind": {
+         "along": -4,
+         "across": 0
+        },
+        "text": "4 kt ahead",
+        "near": true,
+        "more": "About 20 ft off the centreline, 172 ft/min."
+       }
+      ],
+      "words": {
+       "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+       "unit": "kt",
+       "beyond": "Beyond the drawing:",
+       "more": [
+        "and",
+        "more"
+       ],
+       "together": {
+        "of": "One of",
+        "place": "landings with this wind.",
+        "spot": "landings drawn on this spot.",
+        "next": "Press it for the next one.",
+        "enter": "Enter opens this one."
+       }
+      },
+      "head": [
+       "Flight",
+       "Wind",
+       "Place and touchdown"
+      ],
+      "signs": {
+       "newest": "newest",
+       "in": "within 20 ft of the centreline",
+       "out": "farther off",
+       "none": "centreline not known"
+      }
+     },
+     "sub": "Your last 5 landings here, each in its own landing direction."
     },
     "landings": [
      {
@@ -2700,6 +3005,7 @@
      }
     ],
     "runway": null,
+    "rose": null,
     "landings": [
      {
       "id": "flight-6",
@@ -2831,7 +3137,14 @@
         "side": null,
         "touch": "soft",
         "place": "about 1,700 ft past the threshold",
-        "figure": "1.09 G, 110 ft/min"
+        "figure": "1.09 G, 110 ft/min",
+        "air": {
+         "wind": {
+          "along": -11,
+          "across": 10
+         },
+         "text": "the wind at touchdown: 11 kt ahead, 10 kt from the left"
+        }
        },
        {
         "id": "flight-12",
@@ -2840,7 +3153,14 @@
         "side": null,
         "touch": "soft",
         "place": "about 1,200 ft past the threshold",
-        "figure": "1.17 G, 140 ft/min"
+        "figure": "1.17 G, 140 ft/min",
+        "air": {
+         "wind": {
+          "along": -1,
+          "across": -9
+         },
+         "text": "the wind at touchdown: 1 kt ahead, 9 kt from the right"
+        }
        },
        {
         "id": "flight-14",
@@ -2849,7 +3169,14 @@
         "side": null,
         "touch": "soft",
         "place": "about 2,000 ft past the threshold",
-        "figure": "1.40 G, 219 ft/min"
+        "figure": "1.40 G, 219 ft/min",
+        "air": {
+         "wind": {
+          "along": 1,
+          "across": 2
+         },
+         "text": "the wind at touchdown: 1 kt behind, 2 kt from the left"
+        }
        }
       ],
       "signs": {
@@ -2870,6 +3197,74 @@
        "stale": false
       }
      }
+    },
+    "rose": {
+     "chart": {
+      "label": "The wind at your last landings at XEXC, seen in the landing direction",
+      "landings": [
+       {
+        "id": "flight-2",
+        "name": "20 Apr 2025, XEXA to XEXC, runway 33",
+        "wind": {
+         "along": -11,
+         "across": 10
+        },
+        "text": "11 kt ahead, 10 kt from the left",
+        "near": null,
+        "more": "Centreline not known, 1.09 G."
+       },
+       {
+        "id": "flight-12",
+        "name": "5 Oct 2025, XEXA to XEXC, runway 33",
+        "wind": {
+         "along": -1,
+         "across": -9
+        },
+        "text": "1 kt ahead, 9 kt from the right",
+        "near": null,
+        "more": "Centreline not known, 1.17 G."
+       },
+       {
+        "id": "flight-14",
+        "name": "2 Nov 2025, XTWB to XEXC, runway 33",
+        "wind": {
+         "along": 1,
+         "across": 2
+        },
+        "text": "1 kt behind, 2 kt from the left",
+        "near": null,
+        "more": "Centreline not known, 1.40 G."
+       }
+      ],
+      "words": {
+       "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+       "unit": "kt",
+       "beyond": "Beyond the drawing:",
+       "more": [
+        "and",
+        "more"
+       ],
+       "together": {
+        "of": "One of",
+        "place": "landings with this wind.",
+        "spot": "landings drawn on this spot.",
+        "next": "Press it for the next one.",
+        "enter": "Enter opens this one."
+       }
+      },
+      "head": [
+       "Flight",
+       "Wind",
+       "Place and touchdown"
+      ],
+      "signs": {
+       "newest": "newest",
+       "in": "within 20 ft of the centreline",
+       "out": "farther off",
+       "none": "centreline not known"
+      }
+     },
+     "sub": "Your last 3 landings here, each in its own landing direction."
     },
     "landings": [
      {
@@ -3076,6 +3471,7 @@
      }
     ],
     "runway": null,
+    "rose": null,
     "landings": null,
     "how": {
      "title": "Your figures at XEXA",
@@ -3112,6 +3508,7 @@
     "filed": "2 sessions filed, imported from VATSIM",
     "figures": [],
     "runway": null,
+    "rose": null,
     "landings": null,
     "how": {
      "title": "Your figures at XEXF",

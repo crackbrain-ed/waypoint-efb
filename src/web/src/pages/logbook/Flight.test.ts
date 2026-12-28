@@ -58,6 +58,11 @@ test("risk 4: the figure, its line and its mark are of one value, and the place 
   assert.match(text(page, 'fl.runway'), /About 2,100 ft past the threshold, about 10 ft right of the centreline\./);
   assert.match(text(page, 'fl.usual'), /about 2,100 ft/);
   end(); await settle();
+  // A wind that is not known keeps its reason.
+  const calm = flightViews.last();
+  if (typeof calm.page === 'object' && 'place' in calm.page) Object.assign(calm.page.place, { across: null, ahead: null, acrossReason: 'noWind' });
+  assert.match(text(await open(calm), 'fl.runway'), /The wind at touchdown is not known\. Too little wind was recorded\./);
+  end(); await settle();
   // A plan that has no runway says so.
   const last = flightViews.last();
   if (typeof last.page === 'object' && 'place' in last.page) last.page.place.planned = null;

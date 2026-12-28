@@ -7,8 +7,8 @@ export interface StreamPoint extends Point { kt: number }
 
 /** Under this no streak is drawn. */
 export const LEAST = 2;
-/** So many streaks on one way and in one round picture at the most: together under 180 on a page. */
-export const MOST = 160, ROUND = 15;
+/** So many streaks on one way, in one round picture and over one runway at the most: together 180 on a page. */
+export const MOST = 120, ROUND = 15, OVER = 45;
 /** From one streak to the next along the way, in pixels, and the same on a phone. */
 const APART = 8, NEAR = 9;
 /** The widest half of a band; a phone's is a fifth narrower. */
@@ -46,6 +46,23 @@ export function layersOf(all: readonly Streak[], most: number): Layer[] {
   }
   return layers;
 }
+/** Against the way flown, in knots: along above 0 from behind, across above 0 from the left. */
+export interface Wind { along: number; across: number }
+export const strength = ({ along, across }: Wind) => Math.hypot(along, across);
+/** Where it blows to, in degrees, with the way flown up; 0 is right and 90 down. With the way flown to the right it is 90 more. */
+export const blowsTo = ({ along, across }: Wind) => (Math.atan2(-along, across) * 180) / Math.PI;
+/** So many places without order in a room as wide as 1 and as high as 1, from its left to its right, and always the same ones. */
+export const scattered = (n: number): Point[] => Array.from({ length: n }, (_, i) => ({ x: (i + 0.15 + chance(i, 3) * 0.7) / n, y: (i * 0.618 + chance(i, 4) * 0.3) % 1 }));
+/** How a key shows it, 24 by 16. */
+export const WindSign = () => <g className="wl-wind-stream" transform="translate(21 8)"><path className="wl-wind-stream__streak" d={streak(20)} /></g>;
+/** What is inside is cut by this shape: nothing blows beside it. */
+export function Cut({ shape, children }: { shape: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return <><clipPath id={id}>{shape}</clipPath><g clipPath={`url(#${id})`}>{children}</g></>;
+}
+/** One wind over a whole place. */
+export const Air = ({ at, turn, kt, shape, few }: { at: readonly Point[]; turn: number; kt: number; shape: ReactNode; /** So few that none of them may be pale. */ few?: boolean }) => <Cut shape={shape}><Stream><Streaks layers={layersOf(at.map((p) => ({ ...p, turn, kt })), 3)} few={few} /></Stream></Cut>;
+
 /** What runs by its style alone, and only while it is seen. */
 export function Stream({ stands, children }: { stands?: boolean; children: ReactNode }) {
   const place = useRef<SVGGElement>(null), move = useMoves(place) && !stands;
@@ -54,10 +71,10 @@ export function Stream({ stands, children }: { stands?: boolean; children: React
   return <g className="wl-wind-stream" data-move={move ? 'on' : undefined} ref={place}>{children}</g>;
 }
 /** The streaks themselves. Their mean length is that of the wind; each is up to a quarter longer or shorter, and paler or not. */
-export function Streaks({ layers }: { layers: readonly Layer[] }) {
+export function Streaks({ layers, few }: { layers: readonly Layer[]; few?: boolean }) {
   return layers.map(({ turn, way, phase, all: some }, i) => (
     <g className="wl-wind-stream__layer" key={i} style={__TABLET__ ? undefined : { '--wl-wind-stream-x': `${(Math.cos((turn * Math.PI) / 180) * way).toFixed(1)}px`, '--wl-wind-stream-y': `${(Math.sin((turn * Math.PI) / 180) * way).toFixed(1)}px`, '--wl-wind-stream-phase': phase } as CSSProperties}>
-      {some.map((s) => <path className="wl-wind-stream__streak" d={streak(longOf(s.kt) * (0.75 + chance(s.nth, 1) / 2))} opacity={(0.4 + chance(s.nth, 2) * 0.6).toFixed(2)} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.turn.toFixed(1)})`} key={s.nth} />)}
+      {some.map((s) => <path className="wl-wind-stream__streak" d={streak(longOf(s.kt) * (0.75 + chance(s.nth, 1) / 2))} opacity={few ? undefined : (0.4 + chance(s.nth, 2) * 0.6).toFixed(2)} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.turn.toFixed(1)})`} key={s.nth} />)}
     </g>
   ));
 }
@@ -86,16 +103,15 @@ export interface WindStreamProps {
 }
 /** The wind along a way flown: a band as wide as it is strong, with streaks that go where it blows. */
 export function WindStream({ ways, ground, narrow }: WindStreamProps): ReactNode {
-  const id = useId();
   const laid = ways.filter((w) => w.length > 1).map(lay).filter((w) => w.long > 0), whole = laid.reduce((sum, w) => sum + w.long, 0);
   if (!laid.length) return null;
   const to = ({ x, y }: Point) => `${x.toFixed(1)} ${Math.min(ground, y).toFixed(1)}`;
   const band = laid.map((w) => { const stops = w.stops(6), side = (by: number) => stops.map((s) => to(w.beside(s, by * halfOf(w.at(s).kt, narrow)))); return `M${[...side(1), ...side(-1).reverse()].join('L')}Z`; }).join('');
-  const apart = Math.max(narrow ? NEAR : APART, whole / MOST), all: Streak[] = [];
-  for (let i = 0; (i + 1) * apart <= whole; i++) {
-    let s = (i + 0.15 + chance(i, 3) * 0.7) * apart, w = 0;
+  const n = Math.floor(Math.min(MOST, whole / (narrow ? NEAR : APART))), all: Streak[] = [];
+  for (const { x, y } of scattered(n)) {
+    let s = x * whole, w = 0;
     while (w < laid.length - 1 && s > laid[w].long) s -= laid[w++].long;
-    const { kt } = laid[w].at(s), half = halfOf(kt, narrow) - 1.5, near = Math.min(2.5, half), side = ((i * 0.618 + chance(i, 4) * 0.3) % 1) * 2 - 1;
+    const { kt } = laid[w].at(s), half = halfOf(kt, narrow) - 1.5, near = Math.min(2.5, half), side = y * 2 - 1;
     // Beside the line itself, and inside of the band.
     if (Math.abs(kt) >= LEAST) all.push({ ...laid[w].beside(s, Math.sign(side || 1) * (near + Math.abs(side) * (half - near))), turn: (laid[w].turn(s) * 180) / Math.PI + (kt < 0 ? 180 : 0), kt });
   }
@@ -103,9 +119,8 @@ export function WindStream({ ways, ground, narrow }: WindStreamProps): ReactNode
   return (
     <>
       <path className="wl-wind-stream__band" d={band} />
-      {/* What runs is cut by the band's own shape: nothing blows beside it, and nothing where the wind is not known. */}
-      <clipPath id={id}><path d={band} /></clipPath>
-      <g clipPath={`url(#${id})`}><Stream stands={layers.length > MOVED}><Streaks layers={layers} /></Stream></g>
+      {/* Nothing blows where the wind is not known. */}
+      <Cut shape={<path d={band} />}><Stream stands={layers.length > MOVED}><Streaks layers={layers} /></Stream></Cut>
     </>
   );
 }

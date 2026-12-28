@@ -26,5 +26,18 @@
   "{} and",
   "{} at {}",
   "The scenery of runway {}{} doesn't fit wayPoint's data, so nothing is said of the centreline there{}.",
-  ", at {}"
+  ", at {}",
+  "The wind when you landed here",
+  "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+  "landings with this wind.",
+  "Place and touchdown",
+  "within 20 ft of the centreline",
+  "farther off",
+  "the wind at touchdown: {}",
+  "the wind at touchdown is not known.{}",
+  "Centreline not known",
+  "{}{} ft off the centreline",
+  "About",
+  "On the centreline",
+  "{}, runway {}"
 ]

@@ -30,7 +30,7 @@ export function runwayDrawn(page: RunwayPage, view: Insights, choice: Asked | nu
   const landings = page.landings.map((l) => placedOf(l, view)), drawn = onRunway([...landings].reverse(), view), beside = besideOf(page.landings, view), { type } = answerIn(view, 'runway')!;
   const of = Math.max(page.landings.length, type === null ? 1 : Math.min(most, view.logbook.filter((r) => r.aircraft === type).length)), placed = drawn?.placed ?? 0, first = drawn?.chart.landings.find((l) => l.past !== null);
   return {
-    figures: figuresOf(page, view), changed: changedOf(view, 'runway'), says: [], title: null,
+    figures: figuresOf(page, view), changed: changedOf(view, 'runway'), says: [], rose: null, title: null,
     sub: placed > 1 ? `${placed === of ? `${all ? 'All' : 'Your last'} ${placed}` : `${placed} of ${all ? 'all' : 'your last'} ${of}`} landings on this type, each in its own landing direction.` : null,
     chart: drawn && { kind: 'runway', line: drawn.chart }, empty: drawn ? null : runwayWords.empty,
     only: placed === 1 && first ? { id: first.id, said: `${first.name}: ${first.place}, ${first.figure}.` } : null, notes: beside ? [beside] : [], groups: null,

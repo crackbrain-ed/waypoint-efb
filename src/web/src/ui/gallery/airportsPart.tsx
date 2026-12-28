@@ -7,6 +7,7 @@ import { Bars, type BarsProps } from '../data/Bars.tsx';
 import { FigureTable, type FigureRow } from '../data/FigureTable.tsx';
 import { Globe, type GlobeProps } from '../data/Globe.tsx';
 import { RunwayView, type RunwayViewProps } from '../data/RunwayView.tsx';
+import { WindRose, type WindRoseProps } from '../weather/WindRose.tsx';
 import { Stamps, type Stamp } from '../data/Stamps.tsx';
 import { drawnNumbers, How, nothing, Numbers, withNumbers, type Way, type HowFacts, type HowWords } from './bookParts.tsx';
 
@@ -14,7 +15,7 @@ import { drawnNumbers, How, nothing, Numbers, withNumbers, type Way, type HowFac
 interface AirportRow { code: string; name: string | null; visits: string; flights: string | null; filed: string | null; landing: { by: 'g' | 'rate' | null; figure: string; under: string } | null; opens: string; said: string }
 type Table = { head: string[]; least: number };
 export interface AirportsWords {
-  words: Record<'list' | 'newest' | 'noPlace' | 'routes' | 'all' | 'back' | 'taxi' | 'noRoute' | 'fewTaxi' | 'runway' | 'openFlight' | 'landings', string>; few: { airports: number; routes: number; landings: number }; tables: { routes: Table; landings: Table };
+  words: Record<'list' | 'newest' | 'noPlace' | 'routes' | 'all' | 'back' | 'taxi' | 'noRoute' | 'fewTaxi' | 'runway' | 'rose' | 'openFlight' | 'landings', string>; few: { airports: number; routes: number; landings: number }; tables: { routes: Table; landings: Table };
   start: string; first: string; how: HowWords;
 }
 export interface AirportsData {
@@ -35,6 +36,7 @@ export interface OneAirportData {
     code: string; title: string; ways: Way[]; name: string | null; visits: string; filed: string | null; how: HowFacts;
     figures: { id: string; label: string; figure?: string; ways?: Way[]; noteWays?: Way[]; unit?: string; sign?: string; note?: string }[];
     runway: { sub: string | null; chart: Omit<RunwayViewProps, 'pick'> | null; note: string | null; how: HowFacts } | null;
+    rose: { sub: string; chart: Omit<WindRoseProps, 'pick'> } | null;
     landings: FigureRow[] | null;
     taxi: { sub: string | null; how: HowFacts; ways: { title: string; chart: BarsProps | null; none: string }[] | null };
   };
@@ -98,8 +100,8 @@ export function AirportsPart({ tab, begin, words, few, tables, start, first, how
   );
 }
 
-export function OneAirportPart({ one: { title, ways, name, visits, filed, figures, runway, landings, taxi, how: told }, city, words, few, tables, how }: OneAirportData & AirportsWords) {
-  const [picked, pick] = useState('');
+export function OneAirportPart({ one: { title, ways, name, visits, filed, figures, runway, rose, landings, taxi, how: told }, city, words, few, tables, how }: OneAirportData & AirportsWords) {
+  const [picked, pick] = useState(''), [blown, blow] = useState('');
   return (
     <div className="wl-page-logbook">
       <Part id="one-airport">
@@ -122,6 +124,13 @@ export function OneAirportPart({ one: { title, ways, name, visits, filed, figure
           <Head id="on-runway" title={words.runway} told={runway.how} how={how} sub={runway.sub} />
           {runway.chart && <div data-v="ap.one.runway"><RunwayView {...runway.chart} pick={{ value: picked, press: 'ap.runway', onPick: pick, onOpen: nothing, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>}
           {runway.note && <p className="wl-page-insights__sub" data-v="ap.one.beside">{runway.note}</p>}
+        </Part>
+      )}
+      {rose && (
+        <Part id="winds">
+          <h2 className="wl-page-logbook__title" id="winds">{words.rose}</h2>
+          <p className="wl-page-insights__sub">{rose.sub}</p>
+          <div data-v="ap.one.winds"><WindRose {...rose.chart} pick={{ value: blown, press: 'ap.wind', onPick: blow, onOpen: nothing, open: { text: words.openFlight, press: 'ap.landing' } }} /></div>
         </Part>
       )}
       {landings && (

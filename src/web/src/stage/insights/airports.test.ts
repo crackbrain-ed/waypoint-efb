@@ -189,6 +189,20 @@ test("E12: scenery that doesn't fit is said, with no centreline; still to come s
   for (const value of [false, null]) { ends[0].sceneryBeside = value; const page = airportOf(view, 'XEXC', infoOf)!.runway!; assert.deepEqual([page.note, page.chart!.landings.length], [null, 3]); }
 });
 
+test('risk 2: the winds at an airport go each by its own runway, and one without a runway or a wind is left out and counted', () => {
+  const view = full(), here = view.logbook.filter((r) => r.to === 'XEXA'), rose = () => airportOf(view, 'XEXA', infoOf)!.rose;
+  // One wind, 20 kt from 240 degrees, met on both runways: from ahead on 24, from behind on 06.
+  for (const r of here) Object.assign(r, { windLeft: 0, windAhead: r.runway === '24' ? 20 : -20 });
+  assert.deepEqual([...new Set(rose()!.chart.landings.map((l) => `${l.name.slice(-9)} ${l.wind.along} ${l.text}`))].sort(), ['runway 06 20 20 kt behind', 'runway 24 -20 20 kt ahead']);
+  assert.equal(rose()!.sub, 'Your last 8 landings here, each in its own landing direction.');
+  Object.assign(here[0], { runway: null, windLeft: null, windAhead: null });
+  here[1].windAhead = null;
+  Object.assign(here[2], { runway: null, runwayToCome: true });
+  assert.deepEqual([rose()!.chart.landings.length, rose()!.sub], [5, '5 of your last 8 landings here, each in its own landing direction. 1 is not worked out yet. The runway or the wind of 2 is not known.']);
+  here.slice(1).forEach((r) => { r.runway = null; });
+  assert.equal(rose(), null);
+});
+
 test('E12: while flights are still being worked out nothing is called not recorded', () => {
   const view = stillToCome(), page = airportOf(view, 'XEXA', infoOf)!;
   assert.deepEqual(page.figures.map((f) => [f.id, f.sign]), [['g', 'Not worked out yet'], ['stable', 'Not worked out yet'], ['taxi', undefined], ['runways', 'Not worked out yet'], ['across', 'Not worked out yet']]);

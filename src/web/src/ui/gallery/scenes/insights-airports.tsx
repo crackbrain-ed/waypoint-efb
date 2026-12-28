@@ -12,7 +12,9 @@ const { drawn, ...said } = data as unknown as Omit<AirportsWords, 'how'> & { dra
 
 /** `foot` and `airport foot`: the whole ones from their lower end. */
 const down: Record<string, string> = { foot: 'full', 'airport foot': 'airport' }, of = (view: string) => down[view] ?? view;
-export const views = [...Object.keys(drawn), ...Object.keys(down)], stillAlike = true;
+export const views = [...Object.keys(drawn), ...Object.keys(down)];
+/** Only the wind moves: RunwayView and WindRose keep its still picture. */
+export const stillElsewhere = true;
 /** Every view is measured at every size. The pictures of the whole ones are kept at all, of the others wide and on a phone. */
 export const kept = Object.fromEntries(views.filter((v) => v !== 'full' && v !== 'airport').map((v) => [v, [[1280, 800], [390, 844]] as [number, number][]]));
 

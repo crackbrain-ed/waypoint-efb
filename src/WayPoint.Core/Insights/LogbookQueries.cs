@@ -106,6 +106,7 @@ public static class LogbookQueries
         LandedAt = r.LandedAt, PlannedTo = r.ToReason == "endedElsewhere" ? r.Flight.Destination : null,
         AtStand = usual is { StoodOut: null, Waits: false, Ready: false } ? EveningAccount.Of(r).AtStand : null,
         RunwayToCome = r.Flight.WaitsFor(MetricKeys.LandingRunway, MetricKeys.LandingPoint, MetricKeys.LandingCrosswind), Runway = BeforeYouGo.RunwayOf(r), Across = Together.WindAcross(r),
+        WindLeft = AnswerPages.Told(r, MetricKeys.LandingCrosswind), WindAhead = AnswerPages.Told(r, MetricKeys.LandingHeadwind),
         Side = SideOf(r, BookRow.CentrelineTold), Exact = ExactOf(r) };
 
     /// <summary>Feet from the centreline as they are shown, plus to the right. Null: can't tell.</summary>

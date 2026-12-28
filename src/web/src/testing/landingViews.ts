@@ -7,33 +7,32 @@ import { latest } from './homeViews.ts';
 
 export type LandingId = 'landing' | 'runway' | 'wind' | 'night';
 export interface LandingCase { insights: Insights; id: LandingId; given: AnswerPageOf<LandingId> }
-interface One { g: number; rate: number; side: number; point: number; across: number }
+interface One { g: number; rate: number; side: number; point: number; across: number; ahead: number }
 
 const middle = (values: number[]): number => { const v = [...values].sort((a, b) => a - b); return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; };
 const wordOf = (g: number): LandingWord => (g < 1.2 ? 'soft' : g <= 1.5 ? 'good' : 'firm');
 /** Landing `i`, the oldest 0: with more wind across it comes down farther off the centreline. */
 function one(i: number, of: number): One {
   const turn = (n: number) => { const v = Math.sin((i + 1) * n * 12.9898) * 43758.5453; return v - Math.floor(v); }, across = Math.round(turn(5) ** 1.6 * 19) * (i % 3 ? 1 : -1), g = 1.15 + turn(7) * 0.22 + (i < of - 20 ? 0.04 : 0) + (i % 29 === 4 ? 0.14 : 0);
-  return { g: +g.toFixed(2), rate: Math.round((90 + (g - 1.1) * 600) / 2) * 2, side: Math.round((turn(3) - 0.45) * (1 + Math.abs(across) / 2)) * 10, point: 1000 + Math.round(turn(11) * 13) * 100, across };
+  return { g: +g.toFixed(2), rate: Math.round((90 + (g - 1.1) * 600) / 2) * 2, side: Math.round((turn(3) - 0.45) * (1 + Math.abs(across) / 2)) * 10, point: 1000 + Math.round(turn(11) * 13) * 100, across, ahead: Math.round(turn(13) * 16) - 2 };
 }
 /** The newest landing of every view: that of the first page of the Logbook. */
-const NEWEST: One = { g: 1.24, rate: 168, side: 10, point: 2100, across: 9 };
+const NEWEST: One = { g: 1.24, rate: 168, side: 10, point: 2100, across: -9, ahead: 8 };
 const DAY = 86_400_000;
 type Change = (row: LogRow, i: number, fromEnd: number) => void;
 /** A book of so many landings on one type. */
 export function bookOf(n: number, change: Change = () => {}): Insights {
   const view = latest(), like = view.logbook[0], point = view.measures.indexOf('point');
   const logbook = Array.from({ length: n }, (_, i): LogRow => {
-    const { g, rate, side, point: past, across } = i === n - 1 ? NEWEST : one(i, n), date = new Date(Date.parse(`${view.today}T00:00:00Z`) - (n - 1 - i) * 3 * DAY).toISOString().slice(0, 10);
-    const row = { ...like, id: i === n - 1 ? like.id : `l${i}`, date, from: (n - i) % 2 ? 'XEXB' : 'XEXA', to: (n - i) % 2 ? 'XEXA' : 'XEXB', g, rate, word: wordOf(g), gReason: null, side, across: Math.abs(across), exact: false, runway: (n - i) % 2 ? '24' : '15', runwayToCome: false, measures: view.measures.map((_, k) => (k === point ? past : null)) } as LogRow;
+    const { g, rate, side, point: past, across, ahead } = i === n - 1 ? NEWEST : one(i, n), date = new Date(Date.parse(`${view.today}T00:00:00Z`) - (n - 1 - i) * 3 * DAY).toISOString().slice(0, 10);
+    const row = { ...like, id: i === n - 1 ? like.id : `l${i}`, date, from: (n - i) % 2 ? 'XEXB' : 'XEXA', to: (n - i) % 2 ? 'XEXA' : 'XEXB', g, rate, word: wordOf(g), gReason: null, side, across: Math.abs(across), windLeft: across, windAhead: ahead, exact: false, runway: (n - i) % 2 ? '24' : '15', runwayToCome: false, measures: view.measures.map((_, k) => (k === point ? past : null)) } as LogRow;
     change(row, i, n - 1 - i);
     return row;
   });
   return { ...view, flights: n, logbook: logbook.reverse() };
 }
 const flight = ({ id, date, from, to }: LogRow) => ({ id, date, from, to });
-/** The logbook has no side of the wind: here it is from the right. */
-const placeOn = (view: Insights) => (r: LogRow): PlaceOn => ({ ...flight(r), runway: r.runway, point: r.measures[view.measures.indexOf('point')], side: r.side, exact: r.exact, g: r.g, word: r.word, across: r.across, ahead: 5 });
+const placeOn = (view: Insights) => (r: LogRow): PlaceOn => ({ ...flight(r), runway: r.runway, point: r.measures[view.measures.indexOf('point')], side: r.side, exact: r.exact, g: r.g, word: r.word, across: r.windLeft, ahead: r.windAhead });
 const oldest = (view: Insights) => [...view.logbook].reverse();
 
 export function landingPage(view: Insights, toGo = 0): AnswerPages['landing'] {

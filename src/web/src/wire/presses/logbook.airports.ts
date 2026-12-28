@@ -10,6 +10,7 @@ export const logbookAirports = {
   'ap.back': { on: '"Airports" over one airport', does: 'go back to the airports', who: 'all' },
   'ap.all': { on: '"Show all" under the airports', does: 'show all of them', who: 'all' },
   'ap.runway': { on: 'A landing on the runway of one airport', does: 'choose it and say its place; a second press opens its page', who: 'all' },
+  'ap.wind': { on: 'A landing in the drawing of the winds at one airport', does: 'choose it and say its wind; a second press opens its page', who: 'all' },
   'ap.landing': { on: 'A landing at one airport, and "Open this flight"', does: 'open its page', who: 'all' },
   'ap.landings.all': { on: '"Show all" under the landings', does: 'show all of them', who: 'all' },
   'ap.routes.all': { on: '"Show all" under the routes', does: 'show all of them', who: 'all' },

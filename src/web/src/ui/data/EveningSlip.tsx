@@ -3,7 +3,7 @@ import { freeRoom, linePath, NARROW, runs, wordWidth, type Box, type Point } fro
 import { Chart, ChartKey, Dot, sideOf, type Signs, type Table } from './Chart.tsx';
 import { useGliding } from '../lib/glide.ts';
 import { FROM_ABOVE } from '../lib/plane.ts';
-import { halfOf, lay, streak, WindStream, type StreamPoint } from '../weather/WindStream.tsx';
+import { halfOf, lay, WindSign, WindStream, type StreamPoint } from '../weather/WindStream.tsx';
 import { WindRound, type WindRoundProps } from '../weather/WindRound.tsx';
 import { Cities, type HeightAt, type ProfileChartProps } from './ProfileChart.tsx';
 
@@ -263,7 +263,7 @@ function draw(data: Drawn, box: Box) {
 }
 
 const signsOf = (words: EveningSlipProps['signs'], { plan, moments, mark, stream }: Data): Signs => [
-  ...([['wind', <g className="wl-wind-stream" transform="translate(21 8)"><path className="wl-wind-stream__streak" d={streak(20)} /></g>], ['told', <path className="wl-evening-slip__plan" d="M1 8H23" />], ['met', <path className="wl-evening-slip__rough" d="M1 8 5 3 9 13 13 3 17 13 20 5 23 8" />], ['atc', <path className="wl-evening-slip__atc" d="M1 8H23" />]] as const).flatMap(([id, drawn]) => (stream?.signs[id] ? [{ kind: { drawn }, text: stream.signs[id] }] : [])),
+  ...([['wind', <WindSign />], ['told', <path className="wl-evening-slip__plan" d="M1 8H23" />], ['met', <path className="wl-evening-slip__rough" d="M1 8 5 3 9 13 13 3 17 13 20 5 23 8" />], ['atc', <path className="wl-evening-slip__atc" d="M1 8H23" />]] as const).flatMap(([id, drawn]) => (stream?.signs[id] ? [{ kind: { drawn }, text: stream.signs[id] }] : [])),
   { kind: { drawn: <path className="wl-evening-slip__flown" d="M1 8H23" /> }, text: words.flown },
   ...(plan.length > 0 || moments.some((m) => known(m.plan)) ? [{ kind: { drawn: <path className="wl-evening-slip__plan" d="M1 8H23" /> }, text: words.plan }] : []),
   ...(mark && mark.kind !== 'part' ? [{ kind: { drawn: mark.kind === 'stretch' && mark.plan !== mark.flown ? <path className="wl-evening-slip__mark" data-kind="stretch" d="M1 8H23" /> : <circle className="wl-evening-slip__mark" cx="12" cy="8" r="6" />, air: mark.kind === 'stretch' && mark.plan !== mark.flown ? 0 : 4 }, text: words.mark }] : []),
