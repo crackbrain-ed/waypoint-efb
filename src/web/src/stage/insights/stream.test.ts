@@ -45,7 +45,8 @@ test('risk 2: rough air says in words what was told and what came, and nothing i
     [side(1), side(0), stretch, [], ['rough air told, did not come'], ['rough air told, did not come', undefined], []],
     [side(0), side(1), null, met(side(0)), [undefined, 'rough air came, not told'], [undefined, 'rough air met, not told'], []],
     [side(0), side(0), null, [], [undefined], [undefined, undefined], []],
-    [side(1), side(1), null, met(side(1)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Not kept with this flight: where rough air was told.']],
+    [side(1), side(1), null, met(side(1)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Rough air was told and came.', 'Not kept with this flight: where rough air was told.']],
+    [side(1), side(0), null, [], [undefined], [undefined, undefined], ['Rough air was told and did not come.', 'Not kept with this flight: where rough air was told.']],
     [side(null), side(1), null, met(side(null)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Not kept with this flight: whether rough air was told.']],
     [side(null), side(null), null, [], [undefined], [undefined, undefined], ['Not kept with this flight: rough air.']],
     [side(0), side(null, 'gap'), null, [], [undefined], [undefined, undefined], ["Whether rough air came can't be told."]],
@@ -53,6 +54,14 @@ test('risk 2: rough air says in words what was told and what came, and nothing i
   for (const [told, came, where, all, over, signs, notes] of cases) {
     const s = flown((m) => { m.rough = { told, came, stretch: where, met: [...all] }; });
     assert.deepEqual([[s.told?.text, ...s.met.map((m) => m.text)], [s.signs.told, s.signs.met], s.notes], [[...over], [...signs], [...notes]], JSON.stringify([told, came]));
+  }
+});
+
+test('without the take-off or the landing no wind is drawn, and one sentence says why', () => {
+  const moments = momentsOf(latest().home.latest!), without = (...lost: number[]) => streamOf(moments, { ...slip, moments: slip.moments.map((m, i) => (lost.includes(i) ? { ...m, flown: null } : m)) as unknown as typeof slip.moments });
+  for (const [lost, what] of [[[2], 'take-off'], [[3], 'landing'], [[2, 3], 'take-off and the landing']] as const) {
+    const { wind, most, signs, notes } = without(...lost);
+    assert.deepEqual([wind, most, signs.wind, notes], [[], null, undefined, [`The ${what} can't be told, so the wind along the way is not drawn.`]]);
   }
 });
 

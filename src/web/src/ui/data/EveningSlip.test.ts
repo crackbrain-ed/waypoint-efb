@@ -160,11 +160,37 @@ test('risk 2: what the air was like stands in words, on the drawing where there 
 });
 
 test('risk 4: where only the wind is not known the line goes on and the band is open', () => {
-  const { place } = show({ ...along(130), stream: HOLE }), xs = (d: string) => d.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 0), pieces = place.querySelector('.wl-wind-stream__band')!.getAttribute('d')!.split('M').slice(1).map(xs);
+  // Heights are known inside of the gap too, also less than a minute after its beginning.
+  const flown = [...evening.flown, ...[125.5, 126.5, 133.5].map((at) => ({ at, height: 36000 }))].sort((a, b) => a.at - b.at), { place } = show({ ...along(130), flown, stream: HOLE }), xs = (d: string) => d.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 0), pieces = place.querySelector('.wl-wind-stream__band')!.getAttribute('d')!.split('M').slice(1).map(xs);
   const rail = numbers(place.querySelector(`${svg}.wl-evening-slip__flown[data-rail]`)!), x = (minute: number) => rail[0] + (minute / 185) * (rail[2] - rail[0]), wind = HOLE.wind, gap = wind.findIndex((w) => w.kt === null);
   assert.equal(pieces.length, 2);
   const [from, to] = [wind[gap - 1].at, wind.slice(gap).find((w) => w.kt !== null)!.at];
   assert.ok(Math.abs(Math.max(...pieces[0]) - x(from)) < 1 && Math.abs(Math.min(...pieces[1]) - x(to)) < 1, `${Math.max(...pieces[0])} ${Math.min(...pieces[1])}, ${x(from)} ${x(to)}`);
+});
+
+/** Draws at a width, as a window has it. */
+function at<T>(width: number, what: () => T): T {
+  const { prototype } = window.Element, before = Object.getOwnPropertyDescriptor(prototype, 'clientWidth')!;
+  Object.defineProperty(prototype, 'clientWidth', { configurable: true, get: () => width });
+  try { return what(); } finally { Object.defineProperty(prototype, 'clientWidth', before); }
+}
+test('no dot of rough air that was told runs through a word, and the words of rough air stand all or not at all', () => {
+  let most = 0, words = 0;
+  for (const width of [280, 390, 656, 800, 1112]) for (let minute = 80; minute < 178; minute += 7) for (const from of [84, 100, 118, 140, 160]) {
+    const place = at(width, () => show({ ...along(130), mark: LATE_DOWN, stream: { ...AHEAD, told: { ...AHEAD.told!, from, to: from + 14 }, met: [{ from: 104, to: 110, text: 'rough air came, not told' }], most: { ...AHEAD.most!, at: minute } } }).place), of = `${width}, ${minute}, ${from}`;
+    const dots = place.querySelector('[data-told]')!.getAttribute('d')!.split('M').slice(1).map((d) => d.match(/-?[\d.]+/g)!.map(Number)), said = [...all(place, '[data-most]'), ...all(place, '[data-rough]')];
+    for (const word of said) {
+      const x = Number(word.getAttribute('x')), y = Number(word.getAttribute('y')), long = word.textContent!.length * 7, anchor = word.getAttribute('text-anchor'), left = anchor === 'end' ? x - long : anchor === 'middle' ? x - long / 2 : x;
+      for (const way of dots) for (let i = 2; i < way.length; i += 2) for (let t = 0; t <= 1; t += 0.1) {
+        const px = way[i - 2] + (way[i] - way[i - 2]) * t, py = way[i - 1] + (way[i + 1] - way[i - 1]) * t;
+        assert.ok(px < left || px > left + long || py < y - 11 || py > y + 3, `${of}: "${word.textContent}"`);
+      }
+    }
+    assert.ok([0, 2].includes(all(place, '[data-rough]').length), of);
+    most += all(place, '[data-most]').length; words += all(place, '[data-rough]').length;
+  }
+  assert.ok(most > 300 && words > 40, `${most}, ${words}`);
+  for (const width of [656, 800, 1112]) assert.equal(at(width, () => all(show({ ...along(103), mark: LATE_DOWN, stream: AHEAD }).place, '[data-rough]').length), 1, `${width}: there is room`);
 });
 
 test('risk 2: a finger that moves sideways moves the aircraft, one that moves up leaves it and the page scrolls', () => {

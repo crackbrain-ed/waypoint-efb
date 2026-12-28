@@ -1,6 +1,6 @@
 /* WindRound: The wind around the aircraft, seen from above. */
 @layer wl-components {
-  .wl-wind-round { display: block; flex: none; width: calc(var(--wl-space-10) * 3); height: calc(var(--wl-space-10) * 3); }
+  .wl-wind-round { display: block; flex: none; overflow: hidden; border-radius: var(--wl-radius-round); width: calc(var(--wl-space-10) * 3); height: calc(var(--wl-space-10) * 3); }
   .wl-wind-round__air { fill: var(--wl-color-chart); fill-opacity: .12; }
   .wl-wind-round__aircraft { fill: var(--wl-color-chart); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-stroke); }
 }

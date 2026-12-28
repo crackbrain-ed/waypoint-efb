@@ -191,16 +191,18 @@ function roughOf(data: Drawn, x: (minute: number) => number, y: (height: number)
     return path(Array.from({ length: waves + 1 }, (_, i) => way.beside((way.long * i) / waves, i % waves ? (i % 2 ? -SHAKE : SHAKE) : 0)));
   });
   /** Its words stand in the middle of the stretch, over all that is drawn there. */
-  const say = (one: { from: number; to: number; text?: string } | null, clear: number) => { const points = one?.text ? laid(one.from, one.to).flat() : []; return points.length ? [{ text: one!.text!, x: (x(one!.from) + x(one!.to)) / 2, y: Math.min(...points.map((p) => p.y - Math.max(clear, halfOf(p.kt, narrow)))) - OVER }] : []; };
-  return { dots: dots.map(path).join(''), shakes: shakes.join(''), words: [...say(told, over), ...met.flatMap((m) => say(m, SHAKE))] };
+  const say = (one: { from: number; to: number; text?: string } | null, clear: number) => { const points = one?.text ? laid(one.from, one.to).flat() : []; return points.length ? [{ text: one!.text!, from: x(one!.from), to: x(one!.to), y: Math.min(...points.map((p) => p.y - Math.max(clear, halfOf(p.kt, narrow)))) - OVER }] : []; };
+  /** Whether a word there would stand on the dotted line. */
+  const crossed = (p: Point & { anchor: string }, text: string) => { const long = wordWidth(text), left = p.anchor === 'end' ? p.x - long : p.anchor === 'middle' ? p.x - long / 2 : p.x; return dots.some((way) => way.some((b, i) => { const a = way[Math.max(0, i - 1)]; return Math.min(a.x, b.x) < left + long + 2 && left - 2 < Math.max(a.x, b.x) && Math.min(a.y, b.y) < p.y + 5 && p.y - 13 < Math.max(a.y, b.y); })); };
+  return { crossed, dots: dots.map(path).join(''), shakes: shakes.join(''), words: [...say(told, over), ...met.flatMap((m) => say(m, SHAKE))] };
 }
 /** The strongest wind in words: under the band on level flight, else inside of the climb or the descent; over it where there is no room. */
-function mostOf(data: Drawn, x: (minute: number) => number, y: (height: number) => number, box: Box, free: ReturnType<typeof freeRoom>) {
+function mostOf(data: Drawn, x: (minute: number) => number, y: (height: number) => number, box: Box, free: ReturnType<typeof freeRoom>, crossed: ReturnType<typeof roughOf>['crossed']) {
   const most = data.stream?.most, way = most && wayAt(data, most.at);
   if (!most || !way) return null;
   const narrow = box.width < NARROW, text = narrow ? most.short : most.text, wide = wordWidth(text) / 2, at = { x: x(most.at), y: y(way.height) }, half = halfOf(windAt(data.stream!.wind, most.at) ?? 0, narrow), rises = y(way.from.height!) - y(way.to.height!), steep = Math.abs(rises) > (x(way.to.at) - x(way.from.at)) * 0.4;
   const middle = (high: number) => ({ x: Math.max(wide, Math.min(box.width - wide, at.x)), y: high, anchor: 'middle' as const }), low = Math.min(y(0) - 8, at.y + half + 20), inside = rises > 0 ? { x: at.x + half, y: low, anchor: 'start' as const } : { x: at.x - half, y: low, anchor: 'end' as const };
-  const place = [...(steep ? [inside] : []), middle(low), middle(at.y - half - 12), inside, middle(low + 18)].find((p) => free(p, text));
+  const place = [...(steep ? [inside] : []), middle(low), middle(at.y - half - 12), inside, middle(low + 18), middle(low + 36)].find((p) => !crossed(p, text) && free(p, text));
   return place && <text className="wl-chart__word wl-evening-slip__over" data-most="" x={place.x} y={place.y} textAnchor={place.anchor}>{text}</text>;
 }
 /** The aircraft at its minute: on the flown line where that is known, and on the pilot's rail always. */
@@ -224,7 +226,9 @@ const nearestTo = (all: readonly number[]) => (data: Drawn, box: Box, left: numb
 function draw(data: Drawn, box: Box) {
   const { plan, rails, cities, mark, filled, stream } = data, { at, x, y } = placesIn(data, box), narrow = box.width < NARROW, free = freeRoom(box.width), rough = roughOf(data, x, y, narrow);
   const flying = stream ? waysOf(data, x, y, stream.wind[0]?.at ?? 0, stream.wind.at(-1)?.at ?? 0, true) : [], held = mark?.kind === 'stretch' ? stream?.wind.filter((w) => w.at >= Math.min(mark.plan, mark.flown) - 5 && w.at <= Math.max(mark.plan, mark.flown) + 5) : [];
-  const marked = markOf(mark, x, y, box, Math.max(26, ...(held ?? []).map((w) => halfOf(w.kt ?? 0, narrow) + 12)), free), most = mostOf(data, x, y, box, free);
+  const marked = markOf(mark, x, y, box, Math.max(26, ...(held ?? []).map((w) => halfOf(w.kt ?? 0, narrow) + 12)), free), most = mostOf(data, x, y, box, free, rough.crossed);
+  // All of them have room, or the key alone says it.
+  const over = narrow ? [] : rough.words.flatMap((w) => [{ x: (w.from + w.to) / 2, anchor: 'middle' as const }, { x: w.to, anchor: 'end' as const }, { x: w.from, anchor: 'start' as const }].map((at) => ({ ...at, y: w.y, text: w.text })).filter((p) => !rough.crossed(p, w.text)).find((p) => free(p, w.text)) ?? []);
   // Off blocks may be planned before Dispatch was pressed: the plan begins there then, and Dispatch has no place on it.
   const moments = isEarly(data) ? data.moments.map((m, i) => (i ? m : { ...m, plan: null })) : data.moments;
   const way = (points: readonly HeightAt[]) => runs(points.map((p): Point | null => (p.height === null ? null : { x: x(p.at), y: y(p.height) }))).map((run) => linePath(run, 1)).filter(Boolean).join('');
@@ -252,7 +256,7 @@ function draw(data: Drawn, box: Box) {
       <text className="wl-chart__word wl-chart__word--strong" x="0" y={at.you + 5}>{rails.flown}</text>
       {timesOf(data, x, box).map((t) => <text className="wl-chart__word" data-moment={t.i} x={t.x} y={at.you + 24} textAnchor={t.anchor} key={t.i}>{t.name}<tspan className="wl-chart__word--strong">{t.time}</tspan></text>)}
       {most}
-      {!narrow && rough.words.filter((w) => free({ ...w, anchor: 'middle' }, w.text)).map((w) => <text className="wl-chart__word wl-evening-slip__over" data-rough="" x={w.x} y={w.y} textAnchor="middle" key={w.x}>{w.text}</text>)}
+      {over.length === rough.words.length && over.map((w) => <text className="wl-chart__word wl-evening-slip__over" data-rough="" x={w.x} y={w.y} textAnchor={w.anchor} key={w.x}>{w.text}</text>)}
     </>
   );
 }

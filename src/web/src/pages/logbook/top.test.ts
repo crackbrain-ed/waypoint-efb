@@ -109,7 +109,7 @@ test('risk 1: at every minute the band, the round picture and the words say the 
     const says = /Wind (.+?)(, told|, at the touchdown|\. ATC)/.exec(control.getAttribute('aria-valuetext')!)![1], blows = page.all('[data-blows]')[0];
     if (says === 'on the ground') { assert.ok(!blows, `${i}`); continue; }
     const along = /(\d+) kt (ahead|behind)/.exec(says), across = /(\d+) kt from the (left|right)/.exec(says), a = along ? Number(along[1]) * (along[2] === 'behind' ? 1 : -1) : 0, c = across ? Number(across[1]) * (across[2] === 'left' ? 1 : -1) : 0;
-    const turn = (numbers(blows.getAttribute('transform'))[0] * Math.PI) / 180, long = -numbers(/L(-[\d.]+)/.exec(blows.querySelector('path')!.getAttribute('d')!)![1])[0], kt = Math.hypot(a, c);
+    const turn = (numbers(blows.getAttribute('transform'))[0] * Math.PI) / 180, long = parseFloat((blows.querySelector('.wl-wind-stream__layer') as unknown as SVGElement).style.getPropertyValue('--wl-wind-stream-x')), kt = Math.hypot(a, c);
     assert.ok(Math.abs(Math.cos(turn) * kt - c) < 0.1 && Math.abs(-Math.sin(turn) * kt - a) < 0.1 && Math.abs(long - (7 + Math.min(24, kt * 0.9))) < 0.06, `${i}: ${says}`);
     // The band is measured across the way, where the aircraft stands on it.
     const plane = page.all('.wl-evening-slip__aircraft')[0], [x, y] = numbers(plane.getAttribute('transform')), [p, q] = pairs.reduce((best, one) => { const far = ([m, n]: number[][]) => Math.hypot((m[0] + n[0]) / 2 - x, (m[1] + n[1]) / 2 - y); return far(one) < far(best) ? one : best; });

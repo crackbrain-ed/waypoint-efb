@@ -51,6 +51,9 @@ export function streamOf(moments: FlightMoments, slip: Pick<Slip, 'moments' | 'b
     ...(told.value === null && came.value === null ? [missing('rough air', told, came)] : told.value === null ? [missing('whether rough air was told', told)] : came.value === null ? [missing('whether rough air came', came)] : told.value && !stretch ? [{ what: 'where rough air was told', kept: false }] : []),
     ...(inAir.length && inAir.every(({ row }) => atc[row.atc]?.state === 'notKept') ? [{ what: 'where ATC was online', kept: false }] : []),
   ];
+  // Its place is lost, so no drawing says what came of it.
+  const placeless = !reason && told.value && !stretch && came.value !== null ? [`Rough air was told${came.value ? ' and came' : ' and did not come'}.`] : [];
+  const ends = [...(up === null ? ['take-off'] : []), ...(down === null ? ['landing'] : [])], open = ends.length > 0 && rows.some((r) => r.along !== null) ? [`The ${ends.join(' and the ')} can't be told, so the wind along the way is not drawn.`] : [];
   const line = (start: string, some: typeof lost) => (some.length ? [`${start}: ${some.map((l) => l.what).join(' and ')}.`] : []);
   return {
     wind, most, said,
@@ -60,6 +63,6 @@ export function streamOf(moments: FlightMoments, slip: Pick<Slip, 'moments' | 'b
     signs: {
       ...(most && { wind: streamWords.wind }), ...(stretch && told.value && { told: `rough air told${came.value === 0 ? ', did not come' : ''}` }), ...(met.length > 0 && { met: `rough air met${alone ? ', not told' : ''}` }), ...(online.length > 0 && { atc: streamWords.atc }),
     },
-    notes: [...line('Not kept with this flight', lost.filter((l) => !l.kept)), ...lost.filter((l) => l.kept).map(({ what }) => `${what[0].toUpperCase()}${what.slice(1)} can't be told.`)],
+    notes: [...open, ...placeless, ...line('Not kept with this flight', lost.filter((l) => !l.kept)), ...lost.filter((l) => l.kept).map(({ what }) => `${what[0].toUpperCase()}${what.slice(1)} can't be told.`)],
   };
 }

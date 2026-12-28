@@ -1,4 +1,4 @@
-import { useId, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useMoves } from '../lib/moves.ts';
 import type { Point } from '../lib/chart.ts';
 
@@ -13,8 +13,10 @@ export const MOST = 160, ROUND = 15;
 const APART = 8, NEAR = 9;
 /** The widest half of a band; a phone's is a fifth narrower. */
 const WIDEST = 32, SMALLER = 0.8;
-/** An animation takes so many steps on its way (wind-stream.css). */
-export const STEPS = 72;
+/** Only layers move, so that nothing is painted again: with more than these on one way the stream stands. */
+const LAYERS = 15;
+/** What differs from streak to streak, 0 to 1: always the same for the same one, and of no value. */
+const chance = (i: number, of: number) => { const n = Math.sin(i * 12.9898 + of * 78.233) * 43758.5453; return n - Math.floor(n); };
 
 /** From the line to each edge of the band. */
 export const halfOf = (kt: number, narrow: boolean) => Math.min(WIDEST, Math.abs(kt) * 1.25) * (narrow ? SMALLER : 1);
@@ -24,19 +26,34 @@ export const longOf = (kt: number) => 7 + Math.min(24, Math.abs(kt) * 0.9);
 export const streak = (long: number) => `M0 0Q-1.5-1.8-5-1.5L${-+long.toFixed(1)} 0L-5 1.5Q-1.5 1.8 0 0Z`;
 
 export interface Streak extends Point { /** Where it goes, in degrees; 0 is right and 90 down. */ turn: number; kt: number }
-/** The streaks themselves. They run by their style alone, and only while they are seen. */
-export function Streaks({ all }: { all: readonly Streak[] }) {
-  const place = useRef<SVGGElement>(null), move = useMoves(place);
-  return (
-    <g className="wl-wind-stream" data-move={move ? 'on' : undefined} ref={place}>
-      {all.map(({ x, y, turn, kt }, i) => (
-        <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})`} key={i}>
-          <path className="wl-wind-stream__streak" d={streak(longOf(kt))}
-            style={__TABLET__ ? undefined : { '--wl-wind-stream-way': `${longOf(kt).toFixed(1)}px`, '--wl-wind-stream-phase': Math.round(((i * 0.296) % 1) * STEPS) / STEPS } as CSSProperties} />
-        </g>
-      ))}
+interface Layer { turn: number; way: number; phase: number; all: (Streak & { nth: number })[] }
+/** The streaks that go nearly the same way at nearly the same speed, in three moments each, so that never all of them fade at once. The moments are those of every layer: a layer at another one wakes the page by itself. Where there are too many the likeness is wider. */
+export function layersOf(all: readonly Streak[], most: number): Layer[] {
+  let layers: Layer[] = [];
+  for (const [turn, way, moments] of [[12, 2, 3], [18, 4, 3], [24, 8, 3], [32, 16, 3], [45, 16, 3], [45, 16, 2], [45, 16, 1]]) {
+    const alike = new Map<string, Layer['all']>();
+    all.forEach((s, nth) => { const key = `${Math.round(s.turn / turn)} ${Math.round(longOf(s.kt) / way)}`; alike.set(key, [...alike.get(key) ?? [], { ...s, nth }]); });
+    layers = [...alike.values()].flatMap((group) => [0, 1, 2].map((nth) => group.filter((_, i) => i % moments === nth)).filter((some) => some.length).map((some, i) => ({
+      turn: some.reduce((sum, s) => sum + s.turn, 0) / some.length, way: some.reduce((sum, s) => sum + longOf(s.kt), 0) / some.length, phase: i / moments, all: some,
+    })));
+    if (layers.length <= most) break;
+  }
+  return layers;
+}
+/** What runs by its style alone, and only while it is seen. */
+export function Stream({ stands, children }: { stands?: boolean; children: ReactNode }) {
+  const place = useRef<SVGGElement>(null), move = useMoves(place) && !stands;
+  // All of them go by one clock: with steps at other moments the page would be drawn twice as often.
+  useEffect(() => { if (move) for (const one of place.current!.getAnimations?.({ subtree: true }) ?? []) if (one.startTime !== 0) one.startTime = 0; });
+  return <g className="wl-wind-stream" data-move={move ? 'on' : undefined} ref={place}>{children}</g>;
+}
+/** The streaks themselves. Their mean length is that of the wind; each is up to a quarter longer or shorter, and paler or not. */
+export function Streaks({ layers }: { layers: readonly Layer[] }) {
+  return layers.map(({ turn, way, phase, all: some }, i) => (
+    <g className="wl-wind-stream__layer" key={i} style={__TABLET__ ? undefined : { '--wl-wind-stream-x': `${(Math.cos((turn * Math.PI) / 180) * way).toFixed(1)}px`, '--wl-wind-stream-y': `${(Math.sin((turn * Math.PI) / 180) * way).toFixed(1)}px`, '--wl-wind-stream-phase': phase } as CSSProperties}>
+      {some.map((s) => <path className="wl-wind-stream__streak" d={streak(longOf(s.kt) * (0.75 + chance(s.nth, 1) / 2))} opacity={(0.4 + chance(s.nth, 2) * 0.6).toFixed(2)} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.turn.toFixed(1)})`} key={s.nth} />)}
     </g>
-  );
+  ));
 }
 
 /** A way of straight pieces: how long it is, and what is so at any length of it. The turn, in radians, is that of the ten pixels around. */
@@ -64,24 +81,26 @@ export interface WindStreamProps {
 }
 /** The wind along a way flown: a band as wide as it is strong, with streaks that go where it blows. */
 export function WindStream({ ways, ground, narrow }: WindStreamProps): ReactNode {
-  const id = useId(), laid = ways.filter((w) => w.length > 1).map(lay).filter((w) => w.long > 0), whole = laid.reduce((sum, w) => sum + w.long, 0);
+  const laid = ways.filter((w) => w.length > 1).map(lay).filter((w) => w.long > 0), whole = laid.reduce((sum, w) => sum + w.long, 0);
   if (!laid.length) return null;
   const to = ({ x, y }: Point) => `${x.toFixed(1)} ${Math.min(ground, y).toFixed(1)}`;
-  const shape = (w: Way, least: number) => { const stops = w.stops(6), side = (by: number) => stops.map((s) => to(w.beside(s, by * Math.max(least, halfOf(w.at(s).kt, narrow))))); return `M${[...side(1), ...side(-1).reverse()].join('L')}Z`; };
-  const apart = Math.max(narrow ? NEAR : APART, whole / MOST), all: Streak[] = [];
-  for (let i = 0; (i + 0.5) * apart < whole; i++) {
-    let s = (i + 0.5) * apart, w = 0;
+  const shape = (w: Way) => { const stops = w.stops(6), side = (by: number) => stops.map((s) => to(w.beside(s, by * halfOf(w.at(s).kt, narrow)))); return `M${[...side(1), ...side(-1).reverse()].join('L')}Z`; };
+  const apart = Math.max(narrow ? NEAR : APART, whole / MOST), all: Streak[][] = laid.map(() => []);
+  for (let i = 0; (i + 1) * apart <= whole; i++) {
+    let s = (i + 0.15 + chance(i, 3) * 0.7) * apart, w = 0;
     while (w < laid.length - 1 && s > laid[w].long) s -= laid[w++].long;
-    const { kt } = laid[w].at(s), side = ((i * 0.618) % 1) * 2 - 1;
-    // Clear of the line itself, and inside of the band.
-    if (Math.abs(kt) >= LEAST) all.push({ ...laid[w].beside(s, Math.sign(side || 1) * (5 + Math.abs(side) * Math.max(1, halfOf(kt, narrow) - 6))), turn: (laid[w].turn(s) * 180) / Math.PI + (kt < 0 ? 180 : 0), kt });
+    const { kt } = laid[w].at(s), side = ((i * 0.618 + chance(i, 4) * 0.3) % 1) * 2 - 1;
+    // Beside the line itself, and inside of the band.
+    if (Math.abs(kt) >= LEAST) all[w].push({ ...laid[w].beside(s, Math.sign(side || 1) * (2.5 + Math.abs(side) * Math.max(1, halfOf(kt, narrow) - 4))), turn: (laid[w].turn(s) * 180) / Math.PI + (kt < 0 ? 180 : 0), kt });
   }
+  const layers = all.map((some) => layersOf(some, Math.max(3, Math.floor(LAYERS / laid.length))));
   return (
     <>
-      <path className="wl-wind-stream__band" d={laid.map((w) => shape(w, 0)).join('')} />
-      {/* What runs is cut where the band ends: nothing blows where the wind is not known. */}
-      <clipPath id={id}><path d={laid.map((w) => shape(w, 8)).join('')} /></clipPath>
-      <g clipPath={`url(#${id})`}><Streaks all={all} /></g>
+      <path className="wl-wind-stream__band" d={laid.map(shape).join('')} />
+      {/* What runs is cut where its piece ends: nothing blows where the wind is not known. */}
+      <Stream stands={layers.flat().length > LAYERS}>
+        {laid.map((w, i) => { const xs = w.stops(6).map((s) => w.at(s).x), from = Math.min(...xs), wide = Math.max(...xs) - from; return layers[i].length > 0 && wide > 0 && <svg x={from} y="0" width={wide} height={ground} viewBox={`${from} 0 ${wide} ${ground}`} key={i}><Streaks layers={layers[i]} /></svg>; })}
+      </Stream>
     </>
   );
 }
