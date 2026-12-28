@@ -97,7 +97,7 @@ public sealed class ServiceWatch
             // The pushback goes back to its start without "done". How long ago it ran is known only from the look before.
             else if (service == StandService.Pushback && now == HandlingState.NotCalled && before is { State: HandlingState.Running } ran)
             {
-                if (last is { To: null, Final: false } && Within(ran.At, at, Near)) rows = Put(rows, last, last with { To = at });
+                if (last is { To: null, Final: false }) rows = Put(rows, last, Within(ran.At, at, Near) ? last with { To = at } : last with { Final = true });
             }
             // Of the others only "done" is an end. Back at the start, or no state, is none: "done" lasts seconds and can be missed. The
             // empty answers a program gives between running and done do not hide the turn, as long as it went on answering.

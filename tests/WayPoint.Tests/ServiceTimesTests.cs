@@ -117,12 +117,21 @@ public sealed class ServiceTimesTests : IDisposable
     [InlineData("nrr.nn", 1, 4)]
     [InlineData("rrnn", null, 2)]
     // When it was back at its start was not seen, or it is at no start.
-    [InlineData("nrr............nn", 1, null)]
-    [InlineData("nrr____________nn", 1, null)]
+    [InlineData("nrr............nn", 1, null, true)]
+    [InlineData("nrr____________nn", 1, null, true)]
     [InlineData("nrrccc", 1, null)]
+    [InlineData("nrrccnn", 1, null)]
     [InlineData("nrr....", 1, null)]
-    public void A_pushback_back_at_its_start_after_it_ran_has_ended(string states, int? from, int? to) =>
-        Assert.Equal([Row(StandService.Pushback, from, to)], Watch(states, of: StandService.Pushback));
+    public void A_pushback_back_at_its_start_after_it_ran_has_ended(string states, int? from, int? to, bool final = false) =>
+        Assert.Equal([Row(StandService.Pushback, from, to, final)], Watch(states, of: StandService.Pushback));
+
+    [Fact]
+    public void A_pushback_whose_end_was_not_seen_does_not_go_on_as_the_one_that_runs_after_a_restart()
+    {
+        var kept = ServiceWatch.Ended(Watch(For("n1 r60 _20 n5"), of: StandService.Pushback));
+        Assert.Equal([Row(StandService.Pushback, 1, null, true), Row(StandService.Pushback, null, 260, run: 2)],
+            Watch(For("r60 n5"), kept, from: 200, asOf: 86, of: StandService.Pushback));
+    }
 
     [Fact]
     public void A_pushback_called_off_is_none_and_one_called_again_is_another()
