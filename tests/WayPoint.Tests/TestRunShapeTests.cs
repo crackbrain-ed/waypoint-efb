@@ -74,14 +74,19 @@ public sealed class TestRunShapeTests
         var named = Tests.GetCustomAttributesData().Single(a => a.AttributeType == typeof(TestCollectionOrdererAttribute));
         Assert.Equal(typeof(BrowserTestsFirst).FullName, named.ConstructorArguments[0].Value);
         var assembly = new TestAssembly(Reflector.Wrap(Tests));
-        var collections = new[] { "a", "b" }.Concat(WebView2Tests.Lanes).Concat(["c", "d"])
+        // Named by xUnit itself, so that the order goes by the names of a real run.
+        var perClass = new CollectionPerClassTestCollectionFactory(assembly, new NullMessageSink());
+        var (longer, shorter) = (perClass.Get(Reflector.Wrap(typeof(VPilotHostTests))).DisplayName,
+            perClass.Get(Reflector.Wrap(typeof(Plugins.InventedFlightTests))).DisplayName);
+        var collections = new[] { "a", shorter, "b" }.Concat(WebView2Tests.Lanes).Concat(["c", longer, "d"])
             .Select((name, i) => (ITestCollection)new TestCollection(assembly, null, name, new Guid(i + 1, 0, 0, new byte[8]))).ToList();
         var plain = new DefaultTestCollectionOrderer().OrderTestCollections(collections).Select(c => c.DisplayName).ToList();
 
         var ordered = new BrowserTestsFirst().OrderTestCollections(collections).Select(c => c.DisplayName).ToList();
 
         Assert.Equal(WebView2Tests.Lanes.Order(), ordered.Take(6).Order());
-        Assert.Equal(plain.Except(WebView2Tests.Lanes), ordered.Skip(6));
+        Assert.Equal([longer, shorter], ordered.Skip(6).Take(2));
+        Assert.Equal(plain.Except(WebView2Tests.Lanes).Except([longer, shorter]), ordered.Skip(8));
     }
 
     /// <summary>The whole ways run faster as one: the window's clock and timers, and the pages' timers. The program's own replay does not.</summary>
