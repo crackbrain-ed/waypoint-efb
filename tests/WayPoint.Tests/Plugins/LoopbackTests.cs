@@ -217,6 +217,14 @@ public sealed class LoopbackTests : IDisposable
         Assert.Equal(TimeSpan.FromSeconds(3), LocalLoopback.Limit);
     }
 
+    /// <summary>For one port only: HttpClient.DefaultProxy is the whole test program's, and other classes call out beside this one.</summary>
+    private sealed class ProxyFor(int port, Uri proxy) : IWebProxy
+    {
+        public ICredentials? Credentials { get; set; }
+        public Uri GetProxy(Uri destination) => proxy;
+        public bool IsBypassed(Uri host) => host.Port != port;
+    }
+
     [Fact]
     public async Task No_proxy_stands_between()
     {
@@ -225,7 +233,7 @@ public sealed class LoopbackTests : IDisposable
         var before = HttpClient.DefaultProxy;
         try
         {
-            HttpClient.DefaultProxy = new WebProxy($"http://localhost:{proxy.Port}", BypassOnLocal: false);
+            HttpClient.DefaultProxy = new ProxyFor(server.Port, new($"http://localhost:{proxy.Port}"));
             using var http = LocalLoopback.ClientOf(new OutsideCalls(null, TimeProvider.System, _ => { }, OutsideLimits.Sites));
             var loopback = new LocalLoopback(http) { OwnPorts = () => [] };
             loopback.Take(Ground().Own("any2gsx.port", server.Port));

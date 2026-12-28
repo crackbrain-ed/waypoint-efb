@@ -22,6 +22,8 @@ wl-in {
   display: inherit; width: 100%;
   flex-direction: inherit; flex-wrap: inherit; align-items: inherit; align-content: inherit; justify-items: inherit; justify-content: inherit; gap: inherit;
   grid-template-columns: inherit; grid-template-rows: inherit; grid-auto-flow: inherit;
+  /* A browser that draws the button itself as a grid has this one thing in all its cells. */
+  grid-column: 1 / -1; grid-row: 1 / -1;
 }
 button:not(:empty)::before, button:not(:empty)::after { content: none; }
 /* A press on a button that is off stays the button's own, and reaches nothing around it. */
