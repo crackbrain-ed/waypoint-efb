@@ -149,7 +149,18 @@ internal sealed class Evening(Truth truth, IReadOnlyList<Entry> ledger, IReadOnl
     public bool Meant(Entry word, Entry e) => word.Flight is null || word.Flight == FlightOf(e);
 
     /// <summary>When the pilot dispatched the next flight; null where none followed.</summary>
-    public DateTimeOffset? Next(Entry e) => Dispatched(e) is { } begun ? ledger.Skip(_place[begun] + 1).FirstOrDefault(Begins)?.At : null;
+    public DateTimeOffset? Next(Entry e)
+    {
+        if (Dispatched(e) is not { } begun) return null;
+        // "Fly this booking" answers the question of the Dispatch before it, unless that one was stopped.
+        var asks = Says(begun, Words.Dispatch);
+        foreach (var w in ledger.Skip(_place[begun] + 1))
+        {
+            if (Says(w, Words.StopDispatch, Words.EndFlight)) asks = false;
+            else if (Begins(w) && !(asks && Says(w, Words.FlyBooking, Words.ItsPlan))) return w.At;
+        }
+        return null;
+    }
 
     /// <summary>The press that began what was under way at a moment.</summary>
     public Entry? Dispatched(DateTimeOffset at) => ledger.LastOrDefault(e => e.At <= at && Begins(e));

@@ -219,6 +219,7 @@
     "FlowLinesTests": ["start", "plugins"],
     "FocusGoalsTests": "logbook",
     "ForgetAppTests": "start",
+    "FoundHostTests": ["plan", "start"],
     "GapsTests": ["flight", "logbook"],
     "HistoryHostTests": ["logbook", "network"],
     "InsightsHostTests": "logbook",

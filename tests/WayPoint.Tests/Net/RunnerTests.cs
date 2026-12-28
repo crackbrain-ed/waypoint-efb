@@ -122,7 +122,7 @@ public sealed class RunnerTests
         var at = pressed == "book" ? 32 : 62;
         var run = await EveningRun.Play(Script.Read($"""
             run     pressed-stopped-again
-            start   scenario=airlineOnline
+            start   scenario=airlineOnline{(pressed == "file" && restarted ? " filing=pressed" : "")}
             flight  none
             pilot   willing
             limit   400
