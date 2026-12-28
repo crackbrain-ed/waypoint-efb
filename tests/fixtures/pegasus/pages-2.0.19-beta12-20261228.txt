@@ -1,0 +1,109 @@
+# Pages of Pegasus 2.0.19 Beta 12 as wayPoint reads them, taken 28 Dec 2026: the kind and class of each element, with what holds it
+# by the indent. Only names that wayPoint declares are real. The flight, the news and the event lines are made up.
+# A name of the header's font is written as U+ and its code. "~" is a button without a name.
+
+== select
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | No Flight
+other BookingSelectView
+  button U+F2F1
+  other ScrollViewer
+    list ItemsControl
+      text TextBlock | XEXA
+      text TextBlock | Example Airport
+      text TextBlock | EXA001
+      text TextBlock | XEXB
+      text TextBlock | Another Example Airport
+
+== pilot
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button ~
+  button ~
+  button ~
+  button ~
+  other FlightPilotView
+    other ScrollViewer
+      list ItemsControl
+        text TextBlock | Example news of an example airline
+    button Cancel
+    button Next
+
+== booking
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button ~
+  button ~
+  button ~
+  button ~
+  other FlightBookingView
+    text TextBlock | EXA001
+    text TextBlock | XEXA Example Airport
+    button Airport Info
+    text TextBlock | XEXB Another Example Airport
+    button Airport Info
+    button Cancel
+    button Start Flight
+
+== flight
+other HeaderControl
+  button U+F04C
+  button U+F2E2
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001  —  XEXA-XEXB
+other FlightView
+  button ~
+  text TextBlock | U+F30B
+  button ~
+  text TextBlock | U+F30B
+  button ~
+  text TextBlock | U+F30B
+  button ~ | disabled
+  other FlightActiveFlightView
+    text TextBlock | XEXA
+    text TextBlock | XEXB
+    text TextBlock | Example phase
+    text TextBlock | Example Twin
+    text TextBlock | Example aircraft line
+    text TextBlock | 100 ft
+    text TextBlock | 0 kts
+    text TextBlock | 090
+    text TextBlock | Example engines line
+    text TextBlock | Example flaps line
+    text TextBlock | Example gear line
+    other DataGrid
+      other DataGridRow
+        other DataGridCell
+          text TextBlock | 10:00
+        other DataGridCell
+          text TextBlock | Example event line
+      other ScrollBar
+        button Line up
+        button Page up
+        other Thumb
+        button Page down
+        button Line down
+    button Cancel
+    button Complete Flight | disabled
+
+== question
+other MsBoxStandardView
+  field TextBox
+  button Yes
+  button No

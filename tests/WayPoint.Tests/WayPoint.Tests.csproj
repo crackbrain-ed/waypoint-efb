@@ -50,6 +50,7 @@
     <None Include="..\fixtures\adsblol\**\*.json" Link="fixtures\adsblol\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\vatsim\*.json*" Link="fixtures\vatsim\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\pegasus\*.jsonl" Link="fixtures\pegasus\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\pegasus\*.txt" Link="fixtures\pegasus\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\pegasus\*.log" Link="fixtures\pegasus\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\simbrief-page\*.html" Link="fixtures\simbrief-page\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\vamsys-page\*.html" Link="fixtures\vamsys-page\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using WayPoint.App;
 using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -12,6 +13,30 @@ namespace WayPoint.Tests;
 /// <summary>Nothing of what Pegasus writes leaves the reader: only the kind of each line.</summary>
 public sealed class PegasusPrivacyTests
 {
+    [Theory]
+    [InlineData("select")]
+    [InlineData("pilot")]
+    [InlineData("booking")]
+    [InlineData("flight")]
+    [InlineData("end")]
+    public void Nothing_of_a_real_page_leaves_the_window(string page)
+    {
+        var elements = RealPages.Page(page).With("Marker Button", "HeaderControl").With("\uF123", "UserInfoControl").Saying("EXA001", "MARKER1");
+        // A flight of wayPoint's own, so that the page's is another's.
+        foreach (var flight in new[] { RealPages.Flight, new("MARKER1", "XEXA", "XEXB") })
+        {
+            var look = elements.Look(flight);
+            var told = look.Told();
+            Assert.True(WayPoint.Core.Tracking.LookWords.Are(told.Words), told.Words);
+            var all = Regex.Unescape(JsonSerializer.Serialize(told)) + told + JsonSerializer.Serialize(look) + look;
+            string[] needles = [.. elements.Where(e => e.Kind is ElementKind.Text || (e.Kind is ElementKind.Button && e.Control is null)).Select(e => e.Name)
+                // Counted under its own word, "Cancels".
+                .Where(n => n is not ("" or "Cancel")),
+                "MARKER1", "Marker", "XEXA", "XEXB"];
+            Assert.All(needles, n => Assert.DoesNotContain(n, all, StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public async Task Nothing_of_a_Pegasus_line_reaches_the_database_the_log_the_api_or_the_live_channel()
     {

@@ -13,6 +13,7 @@ public static class LookWords
     [
         "reach", "view", "refresh", "start", "completeFlight", "submit", "continue", "next", "ok", "noFlight", "noBookings", "question", "other", "unnamed",
         "cancels", "fields", "empty", "loggedOut", "steps", "line", "booking", "listed", "mayEnd", "buttons",
+        "icons", "airports", "scrolls",
     ];
 
     private static readonly HashSet<string> Values =

@@ -45,6 +45,8 @@ public sealed record TrackerLook(WindowReach Reach)
 
     /// <summary>A second window, one that asks, or a text that warns.</summary>
     public bool Question { get; init; }
+    /// <summary>A question of the tracker's own stands over the page and waits for the pilot. <see cref="Question"/> is set too.</summary>
+    public bool AsksPilot { get; init; }
     public bool SignedOut { get; init; }
     /// <summary>The window says that no flight is open, and that there is none to open.</summary>
     public bool NoFlight { get; init; }
