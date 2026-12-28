@@ -32,7 +32,7 @@ const locked = (more) => () => ({ told: null, lock: { locked: true, pinSet: true
 const own = { lock: { '': locked({}), waits: locked({ waitSeconds: 40, messagesWaiting: 1 }) } };
 
 const pressPlace = (name) => `(() => { const b = [...document.querySelectorAll('.wl-nav-rail__place')].find((e) => e.textContent.trim() === ${JSON.stringify(name)}); b?.click(); return !!b; })()`;
-const SECTIONS = { Fly: '.wl-line', Flows: '.wl-step-list__step', Logbook: '[role="tabpanel"] > :not(:empty)', Settings: '[data-press^="plg."]' };
+const SECTIONS = { Fly: '.wl-line', Flows: '.wl-step-list__step', Logbook: '.wl-flight-list__row--opens', Settings: '[data-press^="plg."]' };
 
 /** The four places once more as the program feeds them when its flight has landed. */
 export const LANDED = /^landed\//;
