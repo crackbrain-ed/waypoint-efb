@@ -7,7 +7,7 @@ import { outline } from '../planProfile.ts';
 import type { Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
-import { pointsAhead, runsUntil } from './more.ts';
+import { pointsAhead } from './more.ts';
 import { inUse } from './runway.ts';
 import type { Page } from './values.ts';
 import type { LineWind } from './wind.ts';
@@ -35,8 +35,8 @@ export interface LineNode {
   id: GateId | 'gateOut' | 'gateIn' | 'taxiOut' | 'taxiIn' | StopId; at: number; icon: string; label: string;
   /** Under the label where there is no time: where a taxi leads, or that the gate was passed or not seen. */
   note: string | null;
-  /** When, and whether that was seen, is an estimate or is the plan's. */
-  time: { at: string; kind: 'seen' | 'estimate' | 'plan' } | null;
+  /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it. */
+  time: { at: string; kind: 'seen' | 'estimate' | 'plan'; passed?: true } | null;
   state: 'done' | 'ahead' | 'at' | 'working' | 'turn' | 'failed' | 'skipped';
   /** Its plugin is off: the step is the pilot's. */
   yours?: true;
@@ -82,27 +82,50 @@ const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {
 
 /** When the descent was first seen to begin: after a go-around the flight climbs again, and that gate stays behind it. */
 const descentAt = (s: Snapshot): string | null => live.stages(s)?.find((e) => e.id === 'descent')?.at ?? null;
+/** The real time off blocks and the plan's time for the taxi. Null once that has gone by. */
+export function takeOffAbout(s: Snapshot): string | null {
+  const off = live.figures(s)?.offBlocksAt, { offBlocks, takeOff } = live.plan(s)?.times ?? {};
+  if (!off || !offBlocks || !takeOff) return null;
+  const taxi = Date.parse(takeOff) - Date.parse(offBlocks), about = Date.parse(off) + taxi;
+  return taxi >= 0 && about > Date.parse(live.now(s)) ? new Date(about).toISOString() : null;
+}
+
+/** The gate at the end of a taxi that has begun: with an estimate that is still ahead, or without a time. */
+function afterTaxi(s: Snapshot, g: Gate, about: string | null): Gate {
+  return about && Date.parse(about) > Date.parse(live.now(s)) ? { ...g, at: about, kind: 'estimate', note: 'estimate', difference: g.plan && delayText(about, g.plan) } : { ...g, at: null, kind: null, note: '', difference: null };
+}
+
 /** The gates of the band. One that the band has ahead and the aircraft is past already is behind: seen, or passed. */
 export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
-  return flightBand(s, lost).gates.map((g) => {
-    if (gateAt[g.id] >= here || g.state === 'done' || g.state === 'missed') return g;
+  const { stage, gates } = flightBand(s, lost), f = live.figures(s);
+  return gates.map((g) => {
+    if (g.state === 'done' || g.state === 'missed') return g;
+    if (g.id === 'to' && f?.offBlocksAt && here <= gateAt.to) return afterTaxi(s, g, stage === 'taxiOut' ? takeOffAbout(s) : null);
+    if (g.id === 'on' && g.kind === 'estimate' && stage === 'taxiIn') return afterTaxi(s, g, g.at);
+    if (gateAt[g.id] >= here) return g;
     const seen = g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
     return seen ? { ...g, state: 'done', at: seen, kind: 'seen', note: '', difference: g.plan && delayText(seen, g.plan) } : { ...g, at: null, kind: null, note: 'passed', difference: null };
   });
 }
 
-/** The two ends, the gates and the two taxis; a taxi is done where the aircraft is past it. `stands`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */
+/** The two ends, the gates and the two taxis; a taxi is done with the gate after it. `stands`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */
 export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true): LineNode[] {
   const gates = gatesOf(s, lost, here), planned = !!live.plan(s);
+  let passed = false;
   const nodes = gates.map((g): LineNode => {
     // Past the top of descent in cruise the gate is still the next one of the band, and behind the aircraft.
     const behind = g.state === 'done' || g.state === 'missed' || g.note === 'passed';
+    passed ||= !behind && !!g.plan && Date.parse(g.plan) < Date.parse(live.now(s));
     return {
-      id: g.id, at: gateAt[g.id], ...drawn[g.id], note: behind && !g.at ? g.note : null, time: g.at && g.kind ? { at: g.at, kind: g.kind } : null,
+      id: g.id, at: gateAt[g.id], ...drawn[g.id], note: behind && !g.at ? g.note : null, time: g.at && g.kind ? { at: g.at, kind: g.kind, ...(passed && g.kind === 'plan' && { passed }) } : null,
       state: behind ? 'done' : 'ahead',
     };
   });
-  const taxi = (at: number, until: GateId): LineNode['state'] => (here >= at ? 'done' : nodes.find((n) => n.id === until)!.state), { runway } = inUse(s, 'from');
+  const { runway } = inUse(s, 'from');
+  const taxi = (at: number, until: GateId): LineNode['state'] => {
+    const { state } = nodes.find((n) => n.id === until)!;
+    return state === 'ahead' && here === at && stands ? 'at' : state;
+  };
   const left = !!live.figures(s)?.offBlocksAt, stand = { icon: 'stand', label: 'At the gate', above: false, note: null, time: null };
   nodes.push(
     // Behind the aircraft only where it was seen to leave it: a flight joined in the air has none.
@@ -143,13 +166,8 @@ export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place
   return { at: last ? Math.min(down ? gateAt.ld : b, Math.max(a, last.at)) : a, placed: false };
 }
 
-/** Nothing says where on the airport the aircraft is. It goes from gate to gate by the time, and never reaches the next one by it; without a time it stands at the taxi. */
-export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
-  const [a, b] = leg === 'out' ? [gateAt.off, gateAt.to] : [gateAt.ld, gateAt.on];
-  // Nothing of the way is behind that no reading has told: the time stands where the sim stopped.
-  const { share } = flightBand(live.sim(s) === 'running' ? s : { ...s, now: new Date(runsUntil(s)).toISOString() }, page.lost);
-  return { at: share === null ? (leg === 'out' ? TAXI_OUT : TAXI_IN) : a + (b - a) * (0.12 + 0.76 * share), placed: true };
-}
+/** Nothing says where on the airport the aircraft is, so it stands at the taxi until the next gate was seen. */
+export const taxiPlace = (leg: 'out' | 'in'): Place => ({ at: leg === 'out' ? TAXI_OUT : TAXI_IN, placed: true });
 
 /** The place on the line so many miles ahead of the aircraft; null where the route is not known. */
 export function milesAhead(s: Snapshot, here: number): ((nm: number) => number) | null {

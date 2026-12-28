@@ -401,7 +401,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const x = v.x(n.at), y = v.y(n.at);
     if (x < v.inn + DOT || x > v.end - DOT) return;
     const under = aircraft && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
-    const k = half(n, p.words), last = lastLine(n, p.words), sign = under && isGate(n) ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign);
+    const k = half(n, p.words), last = lastLine(n, p.words), sign = under && (isGate(n) || n.state === 'at') ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign);
     // Beside an end of the line the words move in from the page's edge: over their mark, or as far as they need where the aircraft stands on it.
     const side = Math.max(v.edge ?? 0, EDGE), reach = sign ? Infinity : MARK, real = Math.max(widthOf(n.label, 13), widthOf(last, 13)) / 2;
     const low = v.fadesIn ? x : Math.min(x + reach, side + Math.max(real, sign)), high = v.fadesOut ? x : Math.max(x - reach, v.width - side - real);
@@ -415,7 +415,10 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const rows = isGate(n) ? [[38, 38], sign ? [-40, -40] : [-23, -23], ...(sign ? [[-58, -58], [-92, -92], [74, 74]] : [])] : [[38, 56], [-40, -23]], sides = n.above ? [rows[1], rows[0]] : rows;
     // The tail of the aircraft at the gate reaches over the words of On blocks: they make way for it.
     const moved = n.id === 'on' && now.at > n.at ? [inside, inside - MARK] : [inside];
-    for (const [name, time, wordsX] of (gives ? [] : r < 4 ? sides.slice(0, 1) : sides).flatMap(([a, b]) => moved.map((m) => [a, b, m]))) {
+    const spots = (gives ? [] : r < 4 ? sides.slice(0, 1) : sides).flatMap(([a, b]) => moved.map((m) => [a, b, m]));
+    // An estimate is a word longer: between two others the words of a top stand a little beside its mark before they go.
+    if (n.id === 'toc' || n.id === 'tod') spots.push(...spots.flatMap(([a, b, m]) => [[a, b, m - 8], [a, b, m + 8]]));
+    for (const [name, time, wordsX] of spots) {
       const wordY = y + name, timeY = y + time, words: Box = { left: wordsX - before - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
       if (r < 9 && (!free(words) || (Math.abs(name) > 56 && crossed(words)) || (!under && !free(mark)))) continue;
       taken.push(words);

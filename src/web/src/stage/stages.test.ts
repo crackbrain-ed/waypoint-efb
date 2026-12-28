@@ -165,15 +165,64 @@ test('after a go-around the aircraft climbs near the end of the line, and what i
 
 test('each stage has its own stop with its words in every width, beside the aircraft too', () => {
   const own: Partial<Record<View, string>> = { stand: 'off', taxiOut: 'taxiOut', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'ld' };
-  for (const view of all) for (const shareOfTaxi of view === 'taxiOut' || view === 'taxiIn' ? [0.12, 0.3, 0.5, 0.7, 0.88] : [null]) {
+  for (const view of all) {
     const model = pictureOf(at(view).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
-    if (shareOfTaxi !== null) model.aircraft.at = view === 'taxiOut' ? shareOfTaxi : 11.5 + 1.1 * shareOfTaxi;
+
     for (const [width, height] of [[1304, 398], [1192, 384], [936, 352], [712, 864], [390, 364], [360, 364]]) for (const length of [230, 376, 700]) {
       const now = drawnOf(model), stops = layoutOf(model, now, viewOf(model, now, { width, height }), null, length).stops, there = stops.find((x) => x.stop.id === own[view]);
       assert.ok(there && there.look !== 'dot', `${view} at ${width}: ${own[view]} is ${there?.look ?? 'not there'}`);
-      if (width > 360 && shareOfTaxi !== null) for (const id of view === 'taxiOut' ? ['off', 'to'] : ['ld', 'on']) assert.ok(stops.some((x) => x.stop.id === id), `${id} beside it at ${width}`);
+      if (width > 360 && (view === 'taxiOut' || view === 'taxiIn')) for (const id of view === 'taxiOut' ? ['off', 'to'] : ['ld', 'on']) assert.ok(stops.some((x) => x.stop.id === id), `${id} beside it at ${width}`);
     }
   }
+});
+
+const later = (iso: string, minutes: number) => new Date(Date.parse(iso) + minutes * 60000).toISOString();
+/** The plan so many minutes earlier: the flight is as late as that. */
+const lateBy = (s: Snapshot, minutes: number) => { const t = s.flight!.plan!.times as unknown as Record<string, string | null>; for (const k of Object.keys(t)) if (t[k]) t[k] = later(t[k], -minutes); };
+const node = (d: StageDrawing, id: string) => d.line.nodes.find((n) => n.id === id)!;
+const timeOf = (d: StageDrawing, id: string) => d.picture.model.nodes.find((n) => n.id === id)!.time;
+
+test('on the ground the aircraft is never drawn past a gate that no reading has told, late, early or long after', () => {
+  const ground = { stand: ['gateOut', 'off'], taxiOut: ['taxiOut', 'to'], taxiIn: ['taxiIn', 'on'] } as const;
+  for (const [view, [here, next]] of Object.entries(ground)) for (const late of [30, 0, -10]) for (const after of [0, 5, 90]) {
+    const d = at(view as View, (s) => { lateBy(s, late); s.now = later(s.now, after); }), why = `${view}, ${late} min late, ${after} min on`;
+    assert.equal(d.line.aircraft.at, node(d, here).at, why);
+    assert.deepEqual([node(d, here).state, node(d, next).state], ['at', 'ahead'], why);
+  }
+  assert.deepEqual([node(at('climb'), 'taxiOut').state, node(at('taxiIn'), 'taxiOut').state], ['done', 'done']);
+});
+
+test('a time of the plan that has gone by says that it is the plan\'s, and so does each one after it', () => {
+  const keys = { off: 'offBlocks', to: 'takeOff', toc: 'topOfClimb', tod: 'topOfDescent', ld: 'landing', on: 'onBlocks' } as const, ids = Object.keys(keys) as (keyof typeof keys)[];
+  for (const id of ids) {
+    const d = at('stand', (s) => { s.now = later(s.flight!.plan!.times[keys[id]]!, 1); });
+    for (const each of ids) assert.match(timeOf(d, each)!, /^plan \d\d:\d\dZ$/, `${each} after ${id}`);
+  }
+  const inTime = at('stand');
+  for (const id of ids) assert.match(timeOf(inTime, id)!, /^\d\d:\d\dZ$/, id);
+});
+
+test('the take-off is off blocks and the planned taxi while that is ahead, and then it has no time', () => {
+  const taxi = (after: number) => at('taxiOut', (s) => { const { times } = s.flight!.plan!, f = s.flight!.figures; lateBy(s, 30); f.offBlocksAt = later(times.offBlocks!, 27); s.now = later(times.takeOff!, 27 + after); });
+  const before = taxi(-1), value = before.values.find((v) => v.wire === 'txo.toff')!, over = taxi(1);
+  assert.match(timeOf(before, 'to')!, /^about \d\d:\d\dZ$/);
+  assert.equal(`${value.figure}Z`, timeOf(before, 'to'));
+  assert.match(value.under!.text, /^plan \d\d:\d\d$/);
+  assert.deepEqual([timeOf(over, 'to'), over.values.some((v) => v.wire === 'txo.toff')], [null, false]);
+  for (const id of ['toc', 'tod', 'ld', 'on']) assert.match(timeOf(over, id)!, /^plan /, id);
+  assert.equal(timeOf(at('taxiIn', (s) => { s.now = later(s.now, 60); }), 'on'), null, 'on blocks');
+});
+
+test('an estimate on the line says about, and what was seen does not', () => {
+  let estimates = 0;
+  for (const view of all) {
+    const d = at(view);
+    for (const { id, time } of d.line.nodes) if (time) {
+      assert.equal(timeOf(d, id)!.startsWith('about '), time.kind === 'estimate', `${id} in ${view}`);
+      estimates += Number(time.kind === 'estimate');
+    }
+  }
+  assert.ok(estimates > all.length, `${estimates}`);
 });
 
 test('the fuel of the taxi in says that its weights were converted, where they were', () => {
