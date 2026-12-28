@@ -19,9 +19,10 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 
 /* What stands in a button (buttons.mjs) is laid out as the button asks for its own content. */
 wl-in {
-  display: inherit; flex: 1 1 auto; grid-column: 1 / -1; justify-self: stretch; width: 100%; min-width: 0;
+  display: inherit; width: 100%;
   flex-direction: inherit; flex-wrap: inherit; align-items: inherit; align-content: inherit; justify-items: inherit; justify-content: inherit; gap: inherit;
-  grid-template-columns: inherit; grid-template-rows: inherit; grid-template-areas: inherit; grid-auto-columns: inherit; grid-auto-rows: inherit; grid-auto-flow: inherit;
+  grid-template-columns: inherit; grid-template-rows: inherit; grid-auto-flow: inherit;
 }
+button:not(:empty)::before, button:not(:empty)::after { content: none; }
 /* A press on a button that is off stays the button's own, and reaches nothing around it. */
 button:disabled wl-in { pointer-events: none; }
