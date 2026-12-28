@@ -6,6 +6,7 @@ import { Sentence } from '../../base/Sentence.tsx';
 import { Value, type ValueProps } from '../../base/Value.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import { UnderLine } from '../../lib/airports.tsx';
+import { useOutsInMenu } from '../../lib/phone.ts';
 import { DebriefRows, type Below, type DebriefWords } from '../../lib/debrief.tsx';
 import { Line, type LineProps } from '../../line/Line.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
@@ -21,7 +22,7 @@ import { checkStage, type Drawn } from '../stagePage.tsx';
 
 /** The debrief as pages/debrief draws it, from data that was worked out once. pages/debrief/debriefScene.test.ts holds the data to the page. */
 type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
-  questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; outs: { text: string; press: string }[]; menus: boolean;
+  questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; outs: { text: string; press: string; outside: string }[]; menus: boolean;
   header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; /** Null: it can't be read. */ below: Below | null; ends: { from: string | null; to: string | null }; names: { from: string | null; to: string | null };
   waits?: Drawn['waits']; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
@@ -35,13 +36,13 @@ export const kept: Record<string, [number, number][]> = Object.fromEntries(views
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
   const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty } = all[view], [open, setOpen] = useState<string | null>(null);
-  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], own = !buttons.some((b) => b.press === 'deb.back');
+  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], narrow = useOutsInMenu(), own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
   return (
     <div className="wl-root" data-act={act ?? undefined}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value={own ? 'fly' : 'logbook'} onPick={nothing} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
-        sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...useContext(Over)} />} header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...(menus && { press: 'net.menu', open: false, onPress: nothing })} />} />}
+        sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...useContext(Over)} />} header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...((menus || (narrow && outs.length > 0)) && { press: 'net.menu', open: false, onPress: nothing })} />} />}
         stage={{
           sentence: sentence && <div data-v="deb.say" tabIndex={-1}><Sentence {...sentence}>{sentence.words}</Sentence></div>,
           asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: <div data-v="deb.say" tabIndex={-1}><Sentence {...q.sentence}>{q.sentence.words}</Sentence></div>, presses: q.presses.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={nothing}>{text}</Button>) })),

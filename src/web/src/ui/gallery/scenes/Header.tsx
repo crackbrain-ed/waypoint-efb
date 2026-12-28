@@ -9,7 +9,7 @@ const net = {
   online: <NetState state="online" text="On XNETWK" {...press} />,
   lost: <NetState state="lost" text="XNETWK lost" {...press} />,
 };
-const outs: Out[] = [{ text: 'Charts', press: 'charts', href: 'https://example.test/' }, { text: 'Radar', press: 'radar', onPress: () => {} }];
+const outs: Out[] = [{ text: 'Charts', press: 'charts', outside: 'opens another window', href: 'https://example.test/' }, { text: 'Radar', press: 'radar', outside: 'opens another window', onPress: () => {} }];
 const LONG = 'Example Air Express and Regional Services of the Northern Islands and the Southern Coast, XTWN';
 
 export const views = ['states', 'long'];
@@ -45,8 +45,8 @@ export function check(view?: string): string[] {
     if (view !== 'long' && Math.abs(at.right - (innerWidth - parseFloat(getComputedStyle(header).paddingLeft))) > 0.5) say('the clock is not in line with the page');
     const parts = [...header.children].map((part) => part.getBoundingClientRect()).filter((box) => box.width);
     parts.forEach((box, i) => { if (i && box.left < parts[i - 1].right) say(`part ${i + 1} lies on the one before`); });
-    const outs = header.querySelector('.wl-header__outs');
-    if (outs && outs.checkVisibility() !== innerWidth > 1000) say('the ways out');
   });
+  // Two of the heads here have ways out.
+  if ([...document.querySelectorAll('.wl-header__outs')].filter((outs) => outs.checkVisibility()).length !== (innerWidth > 1000 ? 2 : 0)) wrong.push('the ways out');
   return wrong;
 }

@@ -63,6 +63,16 @@
   "line": {
    "nodes": [
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -103,7 +113,7 @@
      "state": "done"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [],
    "marks": [],
@@ -111,7 +121,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null
@@ -218,6 +228,16 @@
   "line": {
    "nodes": [
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -258,7 +278,7 @@
      "state": "done"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [],
    "marks": [],
@@ -266,7 +286,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null
@@ -373,6 +393,16 @@
   "line": {
    "nodes": [
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -413,7 +443,7 @@
      "state": "done"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [],
    "marks": [],
@@ -421,7 +451,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null
@@ -795,6 +825,16 @@
   "line": {
    "nodes": [
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -835,7 +875,7 @@
      "state": "done"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [],
    "marks": [],
@@ -843,7 +883,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null
@@ -1105,6 +1145,16 @@
   "line": {
    "nodes": [
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -1145,7 +1195,7 @@
      "state": "done"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [],
    "marks": [],
@@ -1153,7 +1203,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null
@@ -1259,6 +1309,16 @@
   "line": {
    "nodes": [
     {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
      "id": "off",
      "at": 0,
      "icon": "off-blocks",
@@ -1299,7 +1359,7 @@
      "state": "done"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [],
    "marks": [],
@@ -1307,7 +1367,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.3,
      "kind": "flown",
      "label": null

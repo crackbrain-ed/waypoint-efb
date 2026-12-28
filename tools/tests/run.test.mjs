@@ -1,12 +1,12 @@
 // What .github/workflows/tests.yml may do, what tools/tests/run.mjs leaves out, and when a run is red.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { LEAST_NET, LEAST_PAGE, LONG_NET, LONG_PAGE, NEEDS_DESKTOP, TOO_SLOW_ON_GITHUB, classesIn, leftOut, net, page, pageFiles, partOf, readNode, readTrx, settings, share, sources } from './run.mjs';
+import { DEAR, LEAST_NET, LEAST_PAGE, LONG_NET, LONG_PAGE, NEEDS_DESKTOP, TOO_SLOW_ON_GITHUB, areasOf, classesIn, leftOut, net, page, pageFiles, partOf, readNode, readTrx, settings, share, sources } from './run.mjs';
 
 const FLOW = readFileSync(new URL('../../.github/workflows/tests.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const all = (text, what) => [...text.matchAll(what)].map((m) => m[1] ?? m[0]);
@@ -139,7 +139,7 @@ const listOf = (count) => [...Array.from({ length: count - 1 }, (_, i) => `    W
   '    WayPoint.Tests.Example1+Inner.Case', `    ${AWAY[0]}.Case`].join('\r\n');
 
 /** A .NET run with a stand-in for dotnet: it lists the cases, looks at how the run is asked for, and leaves a result unless that is null. `again` is what a second run does. */
-function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus = 0, part, asked = [], again = { status: 1, result: null } } = {}) {
+function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus = 0, part, only, asked = [], again = { status: 1, result: null } } = {}) {
   let next = { status, result };
   return net(part, (args) => {
     if (args.includes('--list-tests')) return { status: listStatus, stdout: list };
@@ -152,7 +152,7 @@ function netRun(out, result, { status = 0, list = listOf(LEAST_NET), listStatus 
     assert.ok(!existsSync(file), 'each run has a result of its own');
     if (now.result) writeFileSync(file, trx(now.result));
     return { status: now.status };
-  }, out);
+  }, out, only);
 }
 
 test('R3, R4: a .NET run is green only when all that was listed ran and passed', (t) => {
@@ -211,6 +211,7 @@ test('R3: a few that failed get one second run, and what passed only there is sa
     ['red without a failed case', { passed: LEAST_NET, outcome: 'Failed' }],
     ['a crash without a result', null],
     ['a crash after the last case', { ...first, error: 'The active Test Run was aborted because the host process exited unexpectedly.' }],
+    ['a crash that says it is complete', { passed: LEAST_NET, error: 'The host process exited unexpectedly.' }, { status: 0 }],
     ['ended before its end', { ...first, outcome: 'Aborted' }],
     ['fewer than listed', { ...first, passed: LEAST_NET - 3 }],
     ['ended from outside', first, { status: null }],
@@ -254,6 +255,26 @@ test('R3: the parts together are the whole, and nothing is in two', async (t) =>
   for (const name of LONG_NET) assert.ok(classes.has(name), name);
   for (const name of LONG_PAGE) assert.ok(pageFiles().has(name), name);
   assert.deepEqual([undefined, '2/4', '4/4', '5/4', '0/4', '2', ''].map(partOf), [{ at: 1, of: 1 }, { at: 2, of: 4 }, { at: 4, of: 4 }, null, null, null, null]);
+});
+
+test('R3: a run of chosen tests holds all that was chosen, and a window only by name', async (t) => {
+  const out = join(quiet(t), 'net'), one = LEAST_NET / 10, asked = [];
+  const run = (result, only, how) => netRun(out, result, { asked, ...how, only: (name) => only.includes(name) });
+  assert.equal(run({ passed: one }, ['WayPoint.Tests.Example2']), 0);
+  assert.equal(run({ passed: one - 1 }, ['WayPoint.Tests.Example2']), 1, 'fewer than chosen');
+  assert.equal(run({ passed: 2 }, [AWAY[0], 'WayPoint.Tests.Example1+Inner']), 0);
+  assert.deepEqual(asked.map((names) => names.sort()), [['WayPoint.Tests.Example2'], ['WayPoint.Tests.Example2'], [AWAY[0], 'WayPoint.Tests.Example1+Inner'].sort()]);
+  // No filter at all would start every class.
+  assert.equal(run({}, []), 1);
+  assert.equal(run({ passed: one }, ['WayPoint.Tests.Example2'], { list: listOf(LEAST_NET - 1) }), 1, 'the list');
+  assert.equal(asked.length, 3);
+  process.env.GITHUB_ACTIONS = 'true';
+  assert.equal(run({ passed: 1 }, [SLOW[0]], { list: [listOf(LEAST_NET), `    ${SLOW[0]}.Case`].join('\n') }), 0);
+
+  const files = [], names = [...pageFiles().keys()].slice(0, 3);
+  const pages = (only, passed) => page(undefined, (these) => { files.push(these); return spawn(process.execPath, ['-e', `process.stdout.write(${JSON.stringify(said({ passed }))})`]); }, () => {}, (name) => only.includes(name));
+  assert.deepEqual([await pages(names, 3), await pages(names, 1), await pages([], 3)], [0, 1, 1]);
+  assert.deepEqual(files.map((these) => [...these].sort()), [[...names].sort(), [...names].sort()]);
 });
 
 const said = ({ passed = LEAST_PAGE, failed = 0, end = 'ℹ skipped 1\nℹ todo 0\n' } = {}) => `ℹ tests 9\nℹ pass ${passed}\nℹ fail ${failed}\nℹ cancelled 0\n${end}`;
@@ -318,6 +339,97 @@ test('R3, R4: the list of what needs a desktop fits the sources', () => {
   assert.ok(marks.length > 20);
   // A collection of another kind has to say here first whether it needs a desktop.
   for (const mark of marks) assert.match(mark, /^(WebView2Tests\.\w+|WindowsProgramTests\.Name)$/);
-  for (const name of Object.keys(NEEDS_DESKTOP)) assert.ok(classes.some((c) => c.name === name && !c.desktop), `${name} is gone or has a mark: take it off the list`);
+  for (const name of Object.keys(NEEDS_DESKTOP)) assert.ok(classes.some((c) => c.name === name && !c.desktop), `${name} is gone or has a mark: take its reason off the list`);
   assert.equal(leftOut(texts).size, marks.length + Object.keys(NEEDS_DESKTOP).length);
+  assert.deepEqual(Object.keys(DEAR.desktop).map((name) => `WayPoint.Tests.${name}`).sort(), [...leftOut(texts).keys()].sort());
+});
+
+// ---- The list of the slow tests and those on the desktop, dear.json
+
+test('each class on the list is one of the sources, and in one of the two lists', () => {
+  const classes = new Set(sources().flatMap(classesIn).map((c) => c.name)), names = [...Object.keys(DEAR.net), ...Object.keys(DEAR.desktop)];
+  assert.deepEqual(names.filter((name) => !classes.has(`WayPoint.Tests.${name}`)), []);
+  assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), []);
+});
+
+/** They open no window themselves, each with its reason. */
+const NO_WINDOW = {
+  'WayPoint.Tests.AirlinePickScriptTests+Browser': 'It is what the marked class around it starts.',
+  'WayPoint.Tests.FakeFilingPageTests+Real': 'It is what the marked class around it starts.',
+  'WayPoint.Tests.DesktopRig': 'It is the window the marked classes start.',
+  'WayPoint.Tests.HeadlessEdge': 'It is the browser the marked classes start.',
+  'WayPoint.Tests.TestRunShapeTests': 'It only looks the names up in the sources.',
+};
+const unmarked = (texts) => texts.flatMap(classesIn).filter((c) => c.opens && !c.desktop && !NEEDS_DESKTOP[c.name] && !NO_WINDOW[c.name]).map((c) => c.name);
+
+test('a class that opens a window has a mark or a reason', () => {
+  const texts = sources();
+  assert.deepEqual(unmarked(texts), []);
+  for (const name of Object.keys(NO_WINDOW)) assert.ok(texts.flatMap(classesIn).some((c) => c.name === name && c.opens), `${name} no longer needs a word here`);
+  // Each way to a window is found, and belongs to the class it stands in.
+  for (const line of ['[RuntimeFact]', '[RuntimeTheory(Skip = "x")]', '[Trait("a", "b"), RuntimeFact]', '[Fact, RuntimeTheory]', 'using var ui = new UiThread();', 'var ui = new WayPoint.Tests.UiThread();', 'private readonly UiThread _ui = new();', 'await using var edge = await HeadlessEdge.Open();', 'DesktopRig rig;', 'OwnTestWindow.Show();']) {
+    const source = (outer, inner) => `namespace A;\npublic class Outer\n{\n    private class Inner\n    {\n        ${inner}\n    }\n    ${outer}\n}\n`;
+    assert.deepEqual([unmarked([source('', line)]), unmarked([source(line, '')])], [['A.Outer+Inner'], ['A.Outer']], line);
+  }
+});
+
+/** docs/ is the website: the tools' own tests look at it. */
+const DOCUMENT = /^docs\/|\.md$|(^|\/)LICENSE$/;
+/** Their own tests are quick, so they run after every change. */
+const QUICK_ONLY = ['.github/', 'tools/release/', 'tools/site/'];
+
+test('each area on the list has its paths, and each path is there and in one area', () => {
+  const used = new Set();
+  for (const name of [DEAR.net, DEAR.desktop, DEAR.page].flatMap(Object.keys)) {
+    assert.ok(areasOf(name).length, `${name} has no area`);
+    for (const area of areasOf(name)) assert.ok(used.add(area) && DEAR.areas[area]?.length, `${name}: ${area}`);
+  }
+  const files = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', maxBuffer: 1 << 26 }).stdout.split('\0');
+  assert.ok(files.length > 1000);
+  const paths = Object.values(DEAR.areas).flat();
+  assert.deepEqual(paths.filter((path) => !path || !files.some((file) => file.startsWith(path))), []);
+  assert.deepEqual(paths.filter((path, i) => paths.indexOf(path) !== i), []);
+  // As wide as a whole project, a file nobody thought of would be in an area.
+  const wide = [...files.filter((file) => file.endsWith('.csproj')).map((file) => file.slice(0, file.lastIndexOf('/') + 1)), 'src/web/src/', 'tests/fixtures/', 'tools/', 'design-system/'];
+  assert.ok(wide.length > 8);
+  assert.deepEqual(paths.filter((path) => wide.some((folder) => folder.startsWith(path))), []);
+  // What a build is made of touches every test.
+  const builds = files.filter((file) => /\.(csproj|slnx|props|targets)$|(^|\/)(package(-lock)?\.json|(vite\.config|tsconfig)[^/]*)$/.test(file));
+  assert.ok(builds.length > 10);
+  assert.deepEqual(builds.filter((file) => paths.some((path) => file.startsWith(path))), []);
+  // An area without a member runs nothing slow: it may hold only what no test drives.
+  const idle = Object.entries(DEAR.areas).filter(([area]) => !used.has(area)).flatMap(([, held]) => held);
+  assert.deepEqual(files.filter((file) => idle.some((path) => file.startsWith(path)) && !DOCUMENT.test(file) && !QUICK_ONLY.some((path) => file.startsWith(path))), []);
+  assert.deepEqual(DEAR.areas.tools, QUICK_ONLY);
+  assert.deepEqual(paths.filter((path) => 'tools/tests/'.startsWith(path) || path.startsWith('tools/tests/')), []);
+});
+
+test('each page test on the list is there, and each that draws a page is on it', () => {
+  const files = [...pageFiles().keys()], web = new URL('../../src/web/', import.meta.url);
+  assert.deepEqual(Object.keys(DEAR.page).filter((name) => !files.includes(name)), []);
+  const drawing = files.filter((name) => /testing\/dom\.ts/.test(readFileSync(new URL(name, web), 'utf8')));
+  assert.ok(drawing.length > 100);
+  assert.deepEqual(drawing.filter((name) => !DEAR.page[name]), []);
+});
+
+test('what the parts share out first is on the list', () => {
+  assert.deepEqual(LONG_NET.filter((name) => !DEAR.net[name.replace('WayPoint.Tests.', '')]), []);
+  assert.deepEqual(LONG_PAGE.filter((name) => !DEAR.page[name]), []);
+});
+
+test('the classes that watch over every change are never on the list', () => {
+  const classes = new Set(sources().flatMap(classesIn).map((c) => c.name));
+  for (const name of ['Plugins.ProductWordTests', 'OutsideCallsTests', 'WordsTests', 'PinnedFilesTests', 'TestRunShapeTests', 'FramingHeaderTests', 'OnlyOnAPressTests', 'WiringTests', 'PcOpenTests']) {
+    assert.ok(classes.has(`WayPoint.Tests.${name}`), `${name} is gone`);
+    for (const list of [DEAR.net, DEAR.desktop]) assert.ok(!Object.hasOwn(list, name), name);
+  }
+});
+
+test('the list and its scripts name no place on a computer', () => {
+  const place = /\b[A-Za-z]:[\\/]|\bUsers[\\/]|(?<![\w.])\/home\/|(?<![\w.:/\\*)\]])\/[A-Za-z]\/\w|%[A-Za-z]\w*%|(?<!\\)(\\\\){1,2}[A-Za-z][\w.-]*\\{1,2}[\w$]/;
+  for (const name of readdirSync(new URL('.', import.meta.url))) assert.doesNotMatch(readFileSync(new URL(name, import.meta.url), 'utf8'), place, name);
+  for (const path of [['C:', 'dev'], ['', 'Users', 'someone']]) for (const by of ['/', '\\']) assert.match(path.join(by), place);
+  const by = '\\', name = 'PROFILE';
+  for (const path of [['', 'c', 'dev'].join('/'), `"${['', 'd', 'x'].join('/')}"`, `%${name}%${by}x`, ['', '', 'server', 'share'].join(by), ['', '', 'server', 'share'].join(by + by)]) assert.match(path, place, path);
+  for (const text of ['https://example.org/a/b', 'src/web/a/b.ts', '/\\w+\\.cs$/', '100 % of 5 %']) assert.doesNotMatch(text, place, text);
 });

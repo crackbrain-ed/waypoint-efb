@@ -172,7 +172,7 @@ public sealed partial class SessionWorker
         {
             try
             {
-                await Task.Delay(wait, _stop.Token);
+                await Task.Delay(wait, Rounds, _stop.Token);
                 // The flight may have been cancelled and another started meanwhile: its own follow-up must stay.
                 _work.Writer.TryWrite((s, _) => { if (s.FlightId == id) _followUp = new(id, ReadReason.BookingSeen); });
             }

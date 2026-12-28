@@ -62,6 +62,8 @@ The build also builds the page (`src/web`) with the Windows Node and copies it b
 
 On GitHub, `.github/workflows/tests.yml` runs the tests for each pull request into `dev` and each push to it: the web tests and every .NET test that needs no desktop, except one class that GitHub is too slow for. The .NET classes that open a window or a browser run on a PC only: those in a lane of `WebView2Tests` or `WindowsProgramTests`, and those that `tools/tests/run.mjs` names with a reason. So does the slow class; that file names it too. `net` runs the classes of up to five failed cases once more and says which passed only then. `node tools/tests/run.mjs build`, `net` and `page` run the same by hand; `build` takes the stand-in for SimConnect, so build again before you fly.
 
+For a change on a branch, `node tools/tests/affected.mjs` builds and runs every quick test, and of the slow ones on `tools/tests/dear.json` those in the areas the change touches; a file in no area runs them all. It says what it left out. `--print` only shows the choice, `--add` runs more, and `--desktop` also runs the chosen classes that open a window.
+
 Web tests, and the page alone:
 
 ```
@@ -821,9 +823,9 @@ Known gaps:
 
 A tool or app is drawn with an outline icon from `design-system/app-icons`, one from `design-system/line/icons`, or its group's. No picture is read from a program, a package or a site. An `icons` folder an older wayPoint left in the data folder is not read.
 
-## Track on VATSIM Radar
+## Radar
 
-While VATSIM's data says you are online, the flight header and the VATSIM sheet in **Flows** have **Track on VATSIM Radar**. It opens your own flight in the PC's browser.
+While VATSIM's data says you are online, the flight header has **Radar**. It opens your own flight on VATSIM Radar in the PC's browser. In a window 1000 px wide or less, **Charts** and **Radar** are in the menu of the online state instead.
 
 ## Check by hand
 
@@ -833,7 +835,7 @@ No automated run does these: they act on the real PC.
 2. Switch one on for each moment, press Dispatch: each starts at its moment (those for Dispatch and before the sim after the booking and plan), and one already running is not started again.
 3. An app the sim starts itself says "Started by the sim".
 4. Close after the flight: close MSFS after a landed flight and see the app asked to close.
-5. Online on VATSIM, press Track on VATSIM Radar: it opens your flight.
+5. Online on VATSIM, press Radar in the header: it opens your flight.
 
 ## Your own aircraft profile
 

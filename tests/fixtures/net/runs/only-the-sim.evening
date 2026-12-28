@@ -1,0 +1,13 @@
+# The pilot dispatches, loads into the sim with the engines running, flies and puts the flight away.
+run     only-the-sim
+cases   none
+start   scenario=justFly startTools=off closeTools=off
+flight  hop
+pilot   script
+limit   1200
+at 5    pilot press Dispatch from=XEXA to=XEXB
+at +10  pilot flies from=26
+when    flight=completed
+at +20  world msfs=closed
+at +5   pilot press Done
+end     done by 900

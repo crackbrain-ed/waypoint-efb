@@ -11,8 +11,6 @@ internal static class Rule8
 {
     // Not the program's own limits: one that grew there must be seen here. A feed counts for four reads of 15 s, and one read may be under way.
     private static readonly TimeSpan Silent = TimeSpan.FromSeconds(10), OldFeed = TimeSpan.FromSeconds(76), Unseen = TimeSpan.FromSeconds(5), Mean = TimeSpan.FromSeconds(5), Behind = TimeSpan.FromSeconds(3);
-    // How long the network's list may show one who has left: it is 15 s to 30 s old when it is read.
-    private static readonly TimeSpan Lags = OldFeed + TimeSpan.FromSeconds(30);
     private const double SlackNm = 2;
 
     /// <summary>What a value is read from.</summary>
@@ -108,10 +106,10 @@ internal static class Rule8
                 && !truth.Bookings.Any(b => (evening.OpenAt(b, m.At) || b.At == m.At) && (at == "bookingOpen" || (b.From, b.To) == route)))
                 yield return Not("ask makePlan", "it is said to be booked, and the airline has no such booking");
             if (ask.Id == AskIds.Shown(AskId.TrackerComplete) && ask.State == "seen" && !truth.Reports.Any(r => r.At <= m.At && !(r.At < begun))) yield return Not("report", "it is said to be sent, and there is none");
-            if (ask.Id is "connect" or "disconnect" && at is "connected" or "alreadyConnected" && m.Online is null && before?.Online is null) yield return Not($"ask {ask.Id}", "the client is said to be connected, and is not");
+            if (ask.Id is "connect" or "disconnect" && at is "connected" or "alreadyConnected" && m.Connected is null && before?.Connected is null) yield return Not($"ask {ask.Id}", "the client is said to be connected, and is not");
         }
         if (flight.Network?.Filing?.State == "seen" && !truth.Filings.Any(f => f.At <= m.At && f.Route == route)) yield return Not("filing", "it is said to be filed, and there is no filing of this flight");
-        if (flight.Network?.State == "online" && !evening.Moments.Any(x => x.Online is not null && x.At <= m.At && m.At - x.At <= Lags)) yield return Not("network", "the pilot is said to be online, and is not");
+        if (flight.Network?.State == "online" && !evening.Moments.Any(x => x.Online is not null && x.At <= m.At && m.At - x.At <= OldFeed)) yield return Not("network", "the pilot is said to be online, and is not");
 
         // A word that stood before was judged then.
         var same = before?.State?.Flight is { } earlier && earlier.Id == flight.Id ? earlier : null;

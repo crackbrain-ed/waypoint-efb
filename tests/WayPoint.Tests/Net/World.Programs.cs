@@ -178,6 +178,9 @@ internal sealed class ClientStand(World world)
     /// <summary>A pilot who connects is not at once in what the network tells of.</summary>
     public static readonly TimeSpan ToShow = TimeSpan.FromSeconds(10);
 
+    /// <summary>Who is connected now, whether or not the network tells of it yet; null for nobody, or for an observer.</summary>
+    public string? Connected => _online is { } o && !(o.To <= world.Now) ? o.Callsign : null;
+
     /// <summary>Whom the network has online at that moment; null for nobody, or for an observer.</summary>
     public string? Online(DateTimeOffset at) => _online is { } o && o.From + ToShow <= at && (o.To is not { } end || at < end) ? o.Callsign : null;
 
@@ -252,10 +255,19 @@ internal sealed class LoaderStand(World world) : ILoopback
     public void Take(SimSample? sample) { }
     public ILoopbackReader For(PluginManifest plugin) => new Reader(this);
 
-    private Task<Answer<string>> Status()
+    private int _silent;
+    /// <summary>How many wait for an answer that never comes, and were not given up.</summary>
+    public int Silent => Volatile.Read(ref _silent);
+
+    private Task<Answer<string>> Status(CancellationToken ct)
     {
         // The plugin that asks never comes back.
-        if (world.Is("plugin", "hangs")) return new TaskCompletionSource<Answer<string>>().Task;
+        if (world.Is("plugin", "hangs"))
+        {
+            Interlocked.Increment(ref _silent);
+            ct.Register(() => Interlocked.Decrement(ref _silent));
+            return new TaskCompletionSource<Answer<string>>().Task;
+        }
         if (world.Is("loader", "none")) return Task.FromResult(Answer.CantTell<string>("no answer"));
         var phase = world.At("handling") switch { "called" or "boarding" or "refuelling" or "done" => "Departure", "pushback" => "Pushback", "deboarding" => "Arrival", _ => "Preparation" };
         // At the stand it lets go of the plan.
@@ -269,6 +281,6 @@ internal sealed class LoaderStand(World world) : ILoopback
 
     private sealed class Reader(LoaderStand of) : ILoopbackReader
     {
-        public Task<Answer<string>> GetAsync(string path, CancellationToken ct) => of.Status();
+        public Task<Answer<string>> GetAsync(string path, CancellationToken ct) => of.Status(ct);
     }
 }

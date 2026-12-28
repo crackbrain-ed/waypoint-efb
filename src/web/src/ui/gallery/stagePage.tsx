@@ -13,7 +13,7 @@ import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
 import { Menu } from '../overlay/Menu.tsx';
 import { Popover } from '../overlay/Popover.tsx';
-import { useLowPhone } from '../lib/phone.ts';
+import { useLowPhone, useOutsInMenu } from '../lib/phone.ts';
 import { AppShell } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
 import { NavRail, type Place } from '../shell/NavRail.tsx';
@@ -62,8 +62,8 @@ export interface Drawn {
   calls: boolean;
   /** The press under the list of the large value. */
   clear: { label: string; press: string; disabled: boolean } | null;
-  outs: { text: string; press: string; href?: string }[];
-  menu: { icon: string; text: string; press: string; href?: string; outside?: string; note?: string; disabled?: boolean }[];
+  outs: { icon: string; text: string; press: string; href?: string; outside: string }[];
+  menu: { icon: string; text: string; press: string; href?: string; outside?: string }[];
   /** The list behind each value, by its id. */
   lists: Record<string, { title: string; rows: MoreRow[] }>;
   /** The list behind each stop of the line. */
@@ -123,7 +123,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
   const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around, notes } = drawn;
-  const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
+  const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' };
@@ -137,7 +137,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...over} />}
         header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
-          net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
+          net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && !questions && said(sentence, phone && !!atc), asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence, phone), presses: (i === shared ? [...q.presses, stop!] : q.presses).map(pressed), apart: i === shared })),
           tight: !!steps?.wide || !!questions || (phone && isAnswer(buttons[1])),
@@ -154,7 +154,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           }),
         }} />
       <Popover key={open?.id} anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={under(open.list, open.id === lead?.wire ? clear : null)} />}</Popover>
-      <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
+      <Popover anchor={opener} open={menued && items.length > 0} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={items.map(goes)} onClose={() => setMenued(false)} /></Popover>
     </div>
   );
 }
