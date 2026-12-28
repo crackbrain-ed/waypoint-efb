@@ -99,7 +99,10 @@ public sealed class PinnedFlightTests
     {
         var body = scenario == Tools.JustFly ? (object)new { scenario, from = "XEXA", to = "XEXB" }
             : new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" };
-        var id = (await run.Post("/api/flights", body))["flight"]!["id"]!.GetValue<string>();
+        await run.Post("/api/flights", body);
+        // An airline's flight begins once the look before it has ended.
+        await run.Until(s => s["flight"] is not null, "The flight");
+        var id = (await run.State())["flight"]!["id"]!.GetValue<string>();
         run.FlightId = id;
         if (started is not null) await started();
         if (!Tools.HasPlan(scenario)) return id;

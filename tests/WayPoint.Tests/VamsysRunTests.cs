@@ -27,11 +27,14 @@ public sealed class VamsysRunTests
     [Theory]
     [InlineData("vamsysVatsim")]
     [InlineData("vamsysOffline")]
-    public async Task Start_opens_the_airline_page_once(string scenario)
+    public async Task A_start_opens_no_airline_page_and_a_press_opens_it_once(string scenario)
     {
         await using var host = await Host.Start(new QuietSource());
         await SetUp(host);
-        await host.Ok("/api/flights", Booking(scenario));
+        await host.Dispatched(Booking(scenario));
+        // wayPoint does not read the airline here, so a booking may be open that nobody saw.
+        Assert.Empty(host.Opener.Opened);
+        await host.OpenAirline();
         Assert.Equal(["https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
         Assert.True(host.Opener.LastWasAirline);
         Assert.Contains(host.Log, l => l == "Would open https://airline.example/");
@@ -57,7 +60,7 @@ public sealed class VamsysRunTests
     {
         await using var host = await Host.Start(new QuietSource(), pages: new ScriptedPages());
         await SetUp(host);
-        var id = (await host.Ok("/api/flights", Booking("vamsysOffline"))).GetProperty("flight").GetProperty("id").GetString()!;
+        var id = (await host.Dispatched(Booking("vamsysOffline"))).GetProperty("flight").GetProperty("id").GetString()!;
         var state = await host.Until(Calls.ReadIdle);
         var ask = state.GetProperty("flight").GetProperty("asks").EnumerateArray().First(a => a.GetProperty("id").GetString() == "makePlan");
         Assert.Equal("Book your flight in vAMSYS", ask.GetProperty("title").GetString());
@@ -73,7 +76,7 @@ public sealed class VamsysRunTests
         source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
         await using var host = await Host.Start(source);
         await SetUp(host);
-        var id = (await host.Ok("/api/flights", Booking("vamsysOffline"))).GetProperty("flight").GetProperty("id").GetString()!;
+        var id = (await host.Dispatched(Booking("vamsysOffline"), opens: true)).GetProperty("flight").GetProperty("id").GetString()!;
         await host.Until(Calls.ReadIdle);
         await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
         var state = await host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");
@@ -89,7 +92,9 @@ public sealed class VamsysRunTests
         new WayPoint.Core.Aircraft.AircraftMemoryFile(replay, _ => { }).Update(new(new("Y-OTHR", "XTWN"), "ABC123", null));
         await using var host = await Host.Start(new QuietSource(), folder: folder);
         await SetUp(host);
-        await host.Ok("/api/flights", Booking());
+        await host.Dispatched(Booking());
+        // It is written once the flight stands.
+        await host.Until(_ => File.ReadAllText(Path.Combine(replay, "aircraft.json")).Contains("X-EXMP"));
         var text = File.ReadAllText(Path.Combine(replay, "aircraft.json"));
         Assert.Contains("ABC123", text);
         Assert.DoesNotContain("NOPE99", text);
@@ -117,21 +122,14 @@ public sealed class VamsysRunTests
         source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
         await using var host = await Host.Start(source);
         await SetUp(host);
-        var id = (await host.Ok("/api/flights", Booking())).GetProperty("flight").GetProperty("id").GetString()!;
+        var id = (await host.Dispatched(Booking())).GetProperty("flight").GetProperty("id").GetString()!;
         await host.Until(Calls.ReadIdle);
-        Assert.Single(host.Opener.Opened);
+        Assert.Empty(host.Opener.Opened);
         await host.Ok($"/api/flights/{id}/plan/open");
         await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
         await host.Until(s => s.GetProperty("flight").Ask("submitFiling") == "current");
         await host.Ok($"/api/flights/{id}/filing/open");
-        Assert.Equal(["https://airline.example/", "https://airline.example/", "https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
-    }
-
-    /// <summary>Without a window for the booking the browser opens by a command queued behind Start: the answer to Start may come before it.</summary>
-    private static async Task PageOpened(Host host)
-    {
-        for (var until = DateTime.UtcNow + Hung; host.Opener.Opened.Count == 0; await Task.Delay(10))
-            if (DateTime.UtcNow > until) throw new TimeoutException($"The airline's page was not opened within {Hung.TotalSeconds:0} s of Start.");
+        Assert.Equal(["https://airline.example/", "https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
     }
 
     internal sealed record Flown(string Id, JsonElement Flight, HashSet<string> Seen);
@@ -176,8 +174,8 @@ public sealed class VamsysRunTests
             if (id is null)
             {
                 if (seconds < 2) continue;
-                id = (await host.Ok("/api/flights", Booking(scenario))).GetProperty("flight").GetProperty("id").GetString();
-                await PageOpened(host);
+                id = (await host.Dispatched(Booking(scenario))).GetProperty("flight").GetProperty("id").GetString();
+                await host.OpenAirline();
                 Assert.Single(host.Opener.Opened);
                 await host.Until(Calls.ReadIdle);
                 // Right after Start and before 100 s, or the tracking line is dropped.

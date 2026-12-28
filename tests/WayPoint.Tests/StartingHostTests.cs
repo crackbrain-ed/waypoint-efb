@@ -429,7 +429,7 @@ public sealed class StartingHostTests
         var (host, pages) = await Windowed(s);
         await using var _ = host;
         s.Starter.Held = new();
-        await host.Ok("/api/flights", Planned("vamsysOffline"));
+        await host.Dispatched(Planned("vamsysOffline"));
         await WaitUntil(() => pages.Windows.Count == 1);
         await Turn(host, s);
         Assert.Empty(s.Starter.Asked);
@@ -450,7 +450,7 @@ public sealed class StartingHostTests
         var s = new Starting();
         var (host, pages) = await Windowed(s);
         await using var _ = host;
-        var id = (await host.Ok("/api/flights", Planned(scenario))).GetProperty("flight").GetProperty("id").GetString()!;
+        var id = (await host.Dispatched(Planned(scenario))).GetProperty("flight").GetProperty("id").GetString()!;
         await WaitUntil(() => pages.Windows.Count == 1);
         await Turn(host, s);
         await host.PlanMade(id);

@@ -102,7 +102,7 @@ public sealed class BookingRetryHostTests
         await host.Setup("airline", new { value = "airline.example" });
         await host.Setup("airline/window", new { on = true });
         await pages.ForgetChecks(host);
-        var id = (await host.Ok("/api/flights", Offline)).GetProperty("flight").GetProperty("id").GetString()!;
+        var id = (await host.Dispatched(Offline)).GetProperty("flight").GetProperty("id").GetString()!;
         pages.Window.Ended(WayPoint.Core.Pages.PageEnd.Crashed);
         await host.Until(s => Ask(s).GetProperty("window").GetString() == "stopped");
         return (host, pages, id);

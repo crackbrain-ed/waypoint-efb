@@ -91,7 +91,7 @@ public sealed class AirlinePressHostTests
             return (ask.GetProperty("line").GetString()!, ask.TryGetProperty("mayBeBooked", out var may) && may.GetBoolean());
         }
 
-        public async Task Dispatch(string from = "XEXA", string to = "XEXB") => Id = (await Host.Ok("/api/flights", new
+        public async Task Dispatch(string from = "XEXA", string to = "XEXB") => Id = (await Host.Dispatched(new
         {
             scenario = "vamsysOffline", from, to, registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         })).GetProperty("flight").GetProperty("id").GetString()!;

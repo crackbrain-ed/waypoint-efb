@@ -43,15 +43,19 @@ public sealed class AirlineListsRoutesTests
     }
 
     [Fact]
-    public async Task Dispatch_ends_a_reading_and_none_begins_while_a_flight_is_open()
+    public async Task Dispatch_waits_for_the_reading_under_way_and_none_begins_while_a_flight_is_open()
     {
         var (host, pages) = await WithAirline();
         await using var _ = host;
         await Read(host);
-        await host.Ok("/api/flights", new
+        var pressed = await host.Ok("/api/flights", new
         {
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         });
+        Assert.True(pressed.GetProperty("found").GetProperty("starts").GetBoolean());
+        Assert.False(Assert.Single(pages.Windows).Closed);
+        pages.Says = ScriptedPages.EmptyList;
+        await Until(pages, async () => (await host.State()).TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object);
         Assert.True(pages.Windows[0].Closed);
         Assert.Equal((HttpStatusCode.Conflict, "flight-open", "vAMSYS is read again after this flight."), await Refused(host, "/api/airline/read"));
     }
@@ -379,7 +383,7 @@ public sealed class AirlineListsRoutesTests
         Assert.Equal("Invented limit.", limited.GetProperty("limit").GetString());
         Assert.InRange(limited.GetProperty("limitSeconds").GetInt32(), 3500, 3600);
         pages.Limit = null;
-        await host.Ok("/api/flights", new
+        await host.Dispatched(new
         {
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         });

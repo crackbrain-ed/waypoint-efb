@@ -55,7 +55,10 @@ public sealed class OnlyOnAPressTests
                 // An airline's flight is picked at vAMSYS: Dispatch knows neither airport.
                 : scenario.StartsWith("vamsys") ? new { scenario, from = "", to = "" }
                 : new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" };
-            Id = (await Host.Ok("/api/flights", request)).GetProperty("flight").GetProperty("id").GetString()!;
+            Id = (await Host.Dispatched(request)).GetProperty("flight").GetProperty("id").GetString()!;
+            // Dispatch alone opens no page of the airline: the pilot's own press does.
+            NoAirlinePage();
+            if (scenario.StartsWith("vamsys")) await Host.Ok($"/api/flights/{Id}/plan/open");
         }
 
         /// <summary>Minutes pass: every turn of the program is taken in each, and an open page asks for the state.</summary>
@@ -280,7 +283,7 @@ public sealed class OnlyOnAPressTests
         await e.Pass(10);
         Assert.Equal(before, e.Requests);
         Assert.Empty(e.Starter.Asked);
-        // The one window Dispatch opened is closed, and no other came.
+        // The one window the pilot opened is closed, and no other came.
         Assert.True(Assert.Single(e.AirlinePages).Closed);
     }
 

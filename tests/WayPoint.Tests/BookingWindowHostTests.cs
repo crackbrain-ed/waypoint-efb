@@ -18,7 +18,7 @@ public sealed class BookingWindowHostTests
         await host.Setup("airline", new { value = airline });
         await host.Setup("airline/window", new { on });
         if (host.Pages is ScriptedPages pages) await pages.ForgetChecks(host);
-        return (await host.Ok("/api/flights", Offline)).GetProperty("flight").GetProperty("id").GetString()!;
+        return (await host.Dispatched(Offline)).GetProperty("flight").GetProperty("id").GetString()!;
     }
 
     private static JsonElement Ask(JsonElement state, string id) =>
@@ -40,7 +40,8 @@ public sealed class BookingWindowHostTests
         var pages = new ScriptedPages();
         await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
         var id = await Fly(host, on: false);
-        await Until(() => pages.Windows.Count == 1);
+        // wayPoint does not read the airline then, so it can't see whether a booking is open: the page waits for the press.
+        Assert.Empty(pages.Windows);
         var state = await host.Ok($"/api/flights/{id}/plan/open");
         Assert.Single(pages.Windows);
         Assert.Empty(host.Opener.Opened);
@@ -81,8 +82,12 @@ public sealed class BookingWindowHostTests
         await host.Ok("/api/airline/open");
         await host.Ok("/api/airline/open");
         var first = Assert.Single(pages.Windows);
+        pages.Says = ScriptedPages.EmptyList;
         await host.Ok("/api/flights", Offline);
-        await Until(() => first.Closed && pages.Windows.Count == 2);
+        Assert.True(first.Closed);
+        // What the pilot did in that window is not known: the list is read once, and then the flight has its own window.
+        await host.Until(s => s.TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object);
+        await Until(() => pages.Windows.Where(w => !w.Address.AbsolutePath.Contains("/events")).ToList() is [_, _, { Closed: false }]);
         (status, _) = await host.Post("/api/airline/open");
         Assert.NotEqual(System.Net.HttpStatusCode.OK, status);
     }
@@ -281,7 +286,7 @@ public sealed class BookingWindowHostTests
         await host.Ok($"/api/flights/{id}/cancel");
         await Until(() => pages.Window.Closed);
         Assert.Empty(host.Opener.Opened);
-        Assert.NotEqual(id, (await host.Ok("/api/flights", Offline)).GetProperty("flight").GetProperty("id").GetString());
+        Assert.NotEqual(id, (await host.Dispatched(Offline)).GetProperty("flight").GetProperty("id").GetString());
         await Until(() => pages.Windows.Count == 2);
         Assert.False(pages.Window.Closed);
     }
