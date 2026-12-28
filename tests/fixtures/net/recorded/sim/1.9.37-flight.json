@@ -1,0 +1,11 @@
+{
+  "tool": "sim", "program": "MSFS 2024", "version": "1.9.37", "seen": null,
+  "entries": [
+    { "id": "late", "what": "seconds from the planned time to the first movement; here and below the values are changed", "shows": { "offBlocksLate": 1705 } },
+    { "id": "rejected", "what": "a roll that ends on the runway: its speeds by the seconds from its first reading of 40 kt", "shows": { "knots": { "-4": 24, "19": 142, "20": 143, "32": 42, "53": 14 }, "airborne": false } },
+    { "id": "intersection", "what": "the roll begins with a good part of the runway behind it", "shows": { "atTheRunwaysEnd": false } },
+    { "id": "otherRunway", "what": "the second roll goes the other way", "shows": { "headingsDeg": [270, 90] } },
+    { "id": "levelOff", "what": "level low in the climb, and then down again", "shows": { "highestFt": 2300 } },
+    { "id": "returned", "what": "the way back to the airport it left, in seconds from off blocks", "shows": { "airborne": 593, "touchdown": 886, "touchdownFpm": 660, "touchdownG": 1.68, "enginesOff": 1045, "closed": 1112, "parksWhereItLeft": true } }
+  ]
+}

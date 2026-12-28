@@ -1,0 +1,7 @@
+{
+  "tool": "client", "program": "vPilot", "version": "3.12.1", "seen": null, "documented": true,
+  "entries": [
+    { "id": "disconnected", "what": "a disconnect names nothing", "shows": { "online": false, "tells": [] } },
+    { "id": "connected", "what": "a connect names the callsign, and the type of the aircraft of one who does not only watch", "shows": { "online": true, "tells": ["callsign", "type"] } }
+  ]
+}

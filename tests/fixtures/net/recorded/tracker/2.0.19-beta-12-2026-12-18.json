@@ -1,0 +1,9 @@
+{
+  "tool": "tracker", "program": "Pegasus", "version": "2.0.19 Beta 12", "seen": "2026-12-18",
+  "capture": "fixtures/pegasus/pages-2.0.19-beta12-20261228.txt",
+  "entries": [
+    { "id": "notice", "what": "the page it opens on, before anybody is signed in", "shows": { "buttons": ["Continue"], "texts": ["Not Logged In"] } },
+    { "id": "noBookings", "what": "signed in, with no booking: one button, which reads again", "shows": { "view": "BookingSelectView", "buttons": ["icon"], "texts": ["No Flight", "No bookings found."] } },
+    { "id": "startOff", "what": "the booking's page while it looks for a simulator: the captured one with \"Start Flight\" off", "page": "booking", "shows": { "off": ["Start Flight"] } }
+  ]
+}

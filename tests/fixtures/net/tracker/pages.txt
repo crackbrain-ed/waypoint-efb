@@ -1,0 +1,144 @@
+# Example pages of Pegasus, written as fixtures/pegasus/pages-2.0.19-beta12-20261228.txt is.
+# EXA001, XEXA and XEXB stand for the flight that is open.
+
+== notice
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | Not Logged In
+other ExampleNoticeView
+  text TextBlock | Example notice
+  button Continue
+
+== noticeBeta
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | Not Logged In
+other ExampleNoticeView
+  text TextBlock | Example notice
+  button Example Site
+  button ~
+  button ~
+  button Continue
+
+== loading
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other ExampleLoadingView
+  text TextBlock | Example loading
+
+== signIn
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | Not Logged In
+other ExampleSignInView
+  button Example Sign In
+
+== noFlight
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | No Flight
+other BookingSelectView
+  button U+F2F1
+  text TextBlock | No bookings found.
+
+== summary
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button ~
+  button ~
+  button ~
+  button ~
+  other ExampleReportView
+    field TextBox | empty
+    button Cancel
+    button Submit
+
+== comment
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button ~
+  button ~
+  button ~
+  button ~
+  other ExampleReportView
+    field TextBox
+    button Cancel
+    button Submit
+
+== extra
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other ExampleExtraView
+  text TextBlock | Example page
+  button OK
+
+== extraOther
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA999 — XEXC-XEXD
+other ExampleExtraView
+  text TextBlock | Example page
+  button OK
+
+== extraCancel
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other ExampleExtraView
+  text TextBlock | Example page
+  button Cancel
+  button OK
+
+== twoButtons
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button Cancel
+  button Complete Flight
+  button Complete Flight
+
+== unknownButton
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button Cancel
+  button Example Button
+  button Complete Flight
+
+== warning
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  text TextBlock | Example warning
+  button Cancel
+  button Complete Flight

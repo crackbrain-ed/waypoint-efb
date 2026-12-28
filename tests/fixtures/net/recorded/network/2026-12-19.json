@@ -1,0 +1,6 @@
+{
+  "tool": "network", "program": "VATSIM", "version": "no version", "seen": "2026-12-19",
+  "entries": [
+    { "id": "form", "what": "the form, filled in from its address, by the names of its fields", "shows": { "filled": ["aircraft", "alternate", "altitude", "arrival", "callsign", "departure", "off_block_time", "route"], "buttons": ["File Plan (FPL)"] } }
+  ]
+}
