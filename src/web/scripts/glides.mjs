@@ -4,7 +4,7 @@
 //   npm run test:glide
 import { pageViews } from '../src/testing/pageViews.ts';
 import { sleep, startEdge } from './edge.mjs';
-import { guard, hasRead, openHeld } from './held.mjs';
+import { GLIDING, guard, hasRead, openHeld, stands } from './held.mjs';
 import { startProgram } from './views.mjs';
 
 const value = (v) => `[data-press="fl.value"][value="${v}"]`, part = (v) => `[data-press="fl.part"][value="${v}"]`, LINE = '[data-press="fl.move"]';
@@ -12,8 +12,6 @@ const PRESSES = [value('touchdown'), value('point'), value('descent'), part('out
 /** In the page before anything of it runs: frames that are asked for are counted, but for those of the tablet's own measuring (tablet/helper.js), and the minutes of the flight can be kept back. */
 const counts = `(() => { const ask = requestAnimationFrame.bind(window), read = fetch.bind(window); window.asked = 0; window.requestAnimationFrame = (f) => { if (!/helper-/.test(new Error().stack)) window.asked++; return ask(f); };
   window.fetch = async (...all) => { const answer = await read(...all); if (window.name === 'late' && String(all[0]).includes('/moments')) await new Promise((ok) => { window.tellMinutes = ok; }); return answer; }; })()`;
-/** What is on its way. The figures of a number are placed by a style of their own. */
-const GLIDING = ['[style*="translate"]:not(.wl-digits__reel)', '[style*="clip-path"]', 'svg.wl-chart circle[style]', 'svg.wl-chart path[style*="opacity"]'].map((one) => `[role="tabpanel"] ${one}`).join(', ');
 const failures = [], say = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failures.push(what); };
 
 const program = await startProgram();
@@ -37,7 +35,7 @@ try {
   const middle = (one) => page.evaluate(`(() => { const b = document.querySelector(${JSON.stringify(one)}).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.left, b.width]; })()`);
   const mouse = (type, x, y, buttons) => page.send('Input.dispatchMouseEvent', { type, x, y, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
   const press = async (one) => { const [x, y] = await middle(one); await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y, 0); };
-  const rest = () => page.until(`!document.querySelector(${JSON.stringify(GLIDING)})`, 'the glide to end', 5000, 30);
+  const rest = () => stands(page);
   const drawn = () => page.evaluate(`document.querySelector('[role="tabpanel"]').innerHTML.replace(/ data-enter="[^"]*"| style=""| data-move="on"/g, '')`);
   /** What the browser animates by the styles, without the wind, which runs as long as it is seen. */
   const animated = () => page.evaluate(`document.querySelector('[role="tabpanel"]').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length`);
@@ -100,6 +98,7 @@ try {
     const tops = `[...document.querySelectorAll('[role="tabpanel"] [data-press], [role="tabpanel"] h2')].filter((e) => (${width > 700} || !(document.querySelector('${part('stand')}').compareDocumentPosition(e) & 4)) && !e.closest('[data-v="fl.now"]') && !e.matches('${LINE}')).map((e) => [(e.dataset.press ?? "title") + " " + (e.getAttribute("value") ?? e.textContent), e.getBoundingClientRect().top])`, before = await page.evaluate(tops);
     await page.evaluate('window.tellMinutes()');
     await page.until(`!!document.querySelector('${LINE}')`, 'the minutes');
+    await rest();
     const after = new Map(await page.evaluate(tops)), moved = before.filter(([name, at]) => Math.abs(after.get(name) - at) > 1);
     say(before.length > 10 && !moved.length, `${width}x${height}: minutes that come after a press move nothing: ${moved.map(([name, at]) => `${name} by ${(after.get(name) - at).toFixed(0)}`)}`);
     await page.evaluate("window.name = ''");
