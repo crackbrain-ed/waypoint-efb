@@ -324,6 +324,10 @@ public static class Answers
     private static AnswerView Night(AnswerView none, IReadOnlyList<BookRow> on, string? type, Func<BookRow, bool> centrelineTold)
     {
         var (touchdown, centreline) = (Together.NightAndTouchdown(on, type), Together.NightAndCentreline(on, type, centrelineTold));
+        // No landing before 1.0.16 has the sim's time. Where those since then have none either, no group ever fills: it would wait for ever.
+        var since = on.Where(r => !r.FromEarlierVersion && Why(r, MetricKeys.LandingSunHeight) is not (Reasons.NoTouchdown or Reasons.TouchdownUnseen)).ToList();
+        if (type is not null && since.Count >= InsightsRules.GroupFlights && ToGo(on, [MetricKeys.LandingSunHeight]) == 0 && on.All(r => Together.AtNight(r) is null))
+            return Not(none, Why(since[^1], MetricKeys.LandingSunHeight));
         string?[] said = [touchdown.Difference, centreline.Difference];
         return Pair(none, on, touchdown, ["landing.g", MetricKeys.LandingCentreline, MetricKeys.LandingSunHeight], new NightAnswer(touchdown, centreline,
             new[] { Together.There, Together.MayBeChance, Together.Not }.FirstOrDefault(said.Contains)),

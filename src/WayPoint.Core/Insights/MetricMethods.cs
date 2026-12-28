@@ -26,6 +26,7 @@ public static class MetricMethods
         ]),
         // The place is the sim's own where a flight kept one. No flight worked out before did, so what it has stands.
         ("metrics 3", []),
+        ("metrics 4", [MetricKeys.LandingSunHeight, MetricKeys.GateAltimeter]),
     ];
 
     private static readonly Dictionary<string, int> At = All.Select((m, i) => (m.Method, i)).ToDictionary(m => m.Method, m => m.i);
