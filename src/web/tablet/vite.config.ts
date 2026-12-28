@@ -61,10 +61,18 @@ const noPhoneCode = (): Plugin => ({
   transform: (_, id) => (/\/ui\/data\/QrCode\.tsx$/.test(id) ? { code: 'export const QrCode = () => null;', map: null } : null),
 });
 
+/** Every button of the page is drawn through buttons.mjs. */
+const buttons = fileURLToPath(new URL('buttons.mjs', import.meta.url));
+const tabletButtons = (): Plugin => ({
+  name: 'tablet-buttons',
+  enforce: 'pre',
+  resolveId: (id, from) => (id === 'react/jsx-runtime' && from && !from.replaceAll('\\', '/').endsWith('/tablet/buttons.mjs') ? buttons : null),
+});
+
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   base: '/tablet/',
-  plugins: [react(), noStartPicture(), pressesUnsaid(), noPhoneCode(), tabletPage()],
+  plugins: [tabletButtons(), react(), noStartPicture(), pressesUnsaid(), noPhoneCode(), tabletPage()],
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,
