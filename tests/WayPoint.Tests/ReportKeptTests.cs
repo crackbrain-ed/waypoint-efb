@@ -499,7 +499,7 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal((true, null), (_session.TrackerToOpen(id).Known, _session.TrackerToOpen(id).Tracker));
     }
 
-    /// <summary>The aircraft stands at the destination all along, loaded there since: only where the flight itself ended holds the report back.</summary>
+    // The aircraft stands at the destination all along, loaded there since: only where the flight itself ended holds the report back.
     [Theory]
     [InlineData("-20.965000", "-20.765000", "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.")]
     [InlineData("-25.000000", "", "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.")]

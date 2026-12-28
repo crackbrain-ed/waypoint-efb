@@ -202,7 +202,7 @@ public sealed class PegasusExtraPagesTests
         Assert.Equal(TrackerStep.Next, Assert.Single(run.Presses).Step);
     }
 
-    /// <summary>With the tracking in Pegasus's log and, <paramref name="tracked"/> false, when only the window showed the flight under way.</summary>
+    // Tracked false: Pegasus's log says nothing, only the window showed the flight under way.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -212,7 +212,12 @@ public sealed class PegasusExtraPagesTests
         run.Turns(RealPages.Of("flight").Look(), 5);
         if (tracked) run.Facts = run.Facts with { Log = Log with { Tracked = 1 } };
         run.Turns(RealPages.Of("flight").Asking("Yes", "No").Look(), 5);
-        foreach (var page in new[] { "select", "pilot", "booking" }) run.Turns(RealPages.Of(page).Look(), 60);
+        foreach (var page in new[] { "select", "pilot", "booking" })
+        {
+            run.Turns(RealPages.Of(page).Look(), 60);
+            // The pilot is not sent to a second start either.
+            if (!tracked) Assert.Equal((null, null), (run.Handling.Words.Refresh, run.Handling.Words.Start));
+        }
         Assert.Empty(run.Presses);
         Assert.False(run.Handling.Wants(run.Facts, TimeSpan.FromHours(1)));
     }
