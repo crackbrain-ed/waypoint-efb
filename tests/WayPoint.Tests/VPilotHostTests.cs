@@ -120,6 +120,18 @@ public sealed class VPilotHostTests
             if (_last is not null) await Still();
         }
 
+        /// <summary>How many waits there were on the client's clock so far.</summary>
+        public int Waits => _clock.TimersCreated;
+
+        /// <summary>The client's limit goes by on its clock, without a turn, and then the answer is there.</summary>
+        /// <param name="before">The waits before the answer was asked for: its own is there once there is one more.</param>
+        public async Task LimitIsOver(Task answer, int before)
+        {
+            await Until(() => Task.FromResult(Waits > before));
+            _clock.Advance(ClientHandling.AnswerLimit + TimeSpan.FromSeconds(3));
+            await answer.WaitAsync(Support.Hung);
+        }
+
         /// <summary>Turns two seconds of the countdown's clock apart.</summary>
         public async Task Turns(int count)
         {
