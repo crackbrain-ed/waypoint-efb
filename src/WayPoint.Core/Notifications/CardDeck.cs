@@ -45,7 +45,7 @@ public sealed class CardDeck(long first = 1)
     public static bool Red(SimCard card) => card is { Kind: ToastKind.OffNetwork, Connected: false } or { Kind: ToastKind.WrongAltimeter };
 
     /// <summary>How long "on the network again" stays.</summary>
-    public static readonly TimeSpan ConnectedStays = TimeSpan.FromSeconds(60);
+    public static readonly TimeSpan ConnectedStays = TimeSpan.FromSeconds(20);
 
     /// <summary>How long a card stays. Null: until what it tells no longer holds.</summary>
     public static TimeSpan? Stays(SimCard card) => card.Connected ? ConnectedStays : card.Kind switch

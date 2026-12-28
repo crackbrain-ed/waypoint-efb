@@ -59,16 +59,6 @@ function Section({ id, title, how, sub, children }: { id: string; title: string;
 const Notes = ({ notes }: { notes: readonly string[] }) => <div>{notes.map((n) => <p className="wl-page-insights-you__note" key={n}>{n}</p>)}</div>;
 const Empty = ({ children }: { children: string }) => <p className="wl-page-insights__empty">{children}</p>;
 
-function Landings({ sub, chart, empty, notes, how, open }: NonNullable<NonNullable<Told['flown']>['landings']> & { open: TabProps['open'] }) {
-  const [picked, pick] = useKept<string | null>('you.landing', null), { label, first, ...line } = chart ?? { label: '', first: '', points: [] };
-  return (
-    <Section id="landings" title={words.landings} how={how} sub={sub}>
-      <div data-v="you.rates">{chart ? <TrendLine form="dots" {...line as typeof chart} label={counted(label)} value={line.points.some((p) => p.id === picked) ? picked! : first} press="you.landing" onPick={pick} onOpen={open} /> : <Empty>{empty}</Empty>}</div>
-      <Notes notes={notes} />
-    </Section>
-  );
-}
-
 function Scores({ sub, chart, empty, how, open }: NonNullable<Told['flown']>['scores'] & { open: TabProps['open'] }) {
   const [picked, pick] = useKept<string | null>('you.score', null), { label, first, ...line } = chart ?? { label: '', first: '', points: [] };
   return (
@@ -155,7 +145,6 @@ export default function You({ view, start, open, down, lost, actions, change }: 
             {flown.months.note && <Notes notes={[flown.months.note]} />}
           </Section>
         )}
-        {flown?.landings && <Landings {...flown.landings} open={open} />}
         {flown && <Milestones {...flown.milestones} />}
         {flown && <Muted notes={flown.muted} lost={lost} actions={actions} change={change} />}
         {flown && <div><Measured {...story.how} link={year.how} /></div>}

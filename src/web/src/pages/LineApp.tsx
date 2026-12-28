@@ -134,10 +134,11 @@ function Framed({ told, lost, lock, page: at, fromLogbook, go, actions, still: a
   const props: PageProps = { ...common, nav, last, front, onEnding, instead: without('failed') };
   return (
     <Behind told={told} pictures={pictures}><Ground.Provider value={<Safe part="sky" instead={null}><PageSky told={told} last={last} /></Safe>}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Safe part="lines" on={page} instead={<Fallen tell={setNoLines}><Banner tone="caution" icon="failed" wire="page.part" text={CANT_SHOW.part} /></Fallen>}><Lines told={told} lost={lost} place={common.place} page={page} scenario={formFlow} actions={actions} /></Safe>}>
+      {/* First: after the page, which is as high as the window, its one pixel would make the window scroll. */}
+      <p className="wl-said" role="alert" aria-live="assertive">{noLines ? CANT_SHOW.part : ''}</p>
       <FormFlowContext.Provider value={setFormFlow}><Safe part={`page.${entry.id}`} on={`${page} ${flight} ${screenStage(told)}`} instead={without('fault')}><Loaded load={entry.load} props={props} waiting={waits} instead={without} onDrawn={onPage} /></Safe></FormFlowContext.Provider>
       {around.map(({ id, load }) => <Safe part={`around.${id}`} on={page} instead={<Fallen tell={setNoneOver} />} key={id}><Loaded load={load} props={{ ...common, over: { ...over, ending, onEnding } }} /></Safe>)}
       <Toast text={noneOver ? CANT_SHOW.part : null} icon="failed" close="Dismiss" onDismiss={() => setNoneOver(false)} />
-      <p className="wl-said" role="alert" aria-live="assertive">{noLines ? CANT_SHOW.part : ''}</p>
       {more?.panel}
     </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>
   );
