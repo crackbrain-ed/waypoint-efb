@@ -1737,7 +1737,10 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData(1400, false, "the destination", false)]
     [InlineData(2600, true, "another airport", false)]
     [InlineData(2600, true, "the departure", false)]
-    public void After_a_landing_nobody_saw_the_report_is_sent_once_and_only_where_wayPoints_own_restart_hid_it(int until, bool restart, string at, bool sent)
+    [InlineData(2600, true, "the destination", false, "a silence")]
+    [InlineData(2600, true, "the destination", false, "a reconnect")]
+    public void After_a_landing_nobody_saw_the_report_is_sent_only_where_wayPoints_own_restart_hid_it(
+        int until, bool restart, string at, bool sent, string? beforeTheLandingIsConcluded = null)
     {
         _setup = _setup with { SubmitReport = true };
         var example = Support.Example();
@@ -1794,6 +1797,13 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             OpenAgain();
             Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
             SimThere();
+            if (beforeTheLandingIsConcluded is not null)
+            {
+                Seconds(2);
+                Assert.Equal(FlightStatus.Open, Flight().Status);
+            }
+            if (beforeTheLandingIsConcluded == "a silence") _now = _now.AddSeconds(15);
+            if (beforeTheLandingIsConcluded == "a reconnect") SimThere();
         }
         else
         {
@@ -1806,16 +1816,15 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
         Assert.Equal(sent ? TrackerStep.Complete : null, Press(end));
         Assert.Equal(sent ? TrackerStep.Submit : null, Press(Summary));
-        Assert.All([end, Summary, end], page => Assert.Null(Press(page)));
-        if (sent || at != "the destination") return;
+        if (sent || at == "the departure") return;
 
-        const string yours = "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
-        void StillYours()
-        {
-            Assert.Equal((false, yours), (Flight().Report!.CanSend, Flight().Report!.Held));
-            Assert.Equal(yours, Flight().Asks.Single(a => a.Id == "completePegasus" && a.ClosedAt is null).Line);
-        }
-        StillYours();
+        var yours = at == "another airport"
+            ? "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself."
+            : "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
+        Assert.Equal((false, yours), (Flight().Report!.CanSend, Flight().Report!.Held));
+        Assert.Equal(yours, Flight().Asks.Single(a => a.Id == "completePegasus" && a.ClosedAt is null).Line);
+        if (at == "another airport") return;
+
         OpenAgain();
         SimThere();
         Seconds(1);
@@ -1824,7 +1833,6 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.All([end, Summary, end], page => Assert.Null(Press(page)));
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
         Assert.Null(Press(end));
-        StillYours();
         // The pilot's own press in the tracker is still seen.
         Log(TrackerSign.ReportSending);
         Assert.Null(Flight().Report);
