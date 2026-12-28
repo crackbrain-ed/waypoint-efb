@@ -196,6 +196,10 @@ public class OpenAsksTests
     public void A_site_at_its_limit_waits_only_until_the_time_wayPoint_goes_on(string name, string ask, string step, string? until, int count) =>
         Counts(count, At(name, ask, "limited", new() { ["step"] = step, ["state"] = "waiting", ["on"] = "siteLimit" }, until));
 
+    [Fact]
+    public void A_filing_that_waits_for_the_networks_data_is_no_question() =>
+        Counts(0, At("vatsim-file-working", "submitFiling", "unread", new() { ["step"] = "file", ["state"] = "waiting", ["on"] = "feed" }));
+
     [Theory]
     [InlineData("vatsim-connect", "connect", "connect", 59, true, 0)]
     [InlineData("vatsim-connect", "connect", "connect", 60, true, 1)]

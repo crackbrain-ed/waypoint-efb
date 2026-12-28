@@ -40,7 +40,7 @@ internal static class Waits
     private const string BookingAsks = "yours bookingOpen alreadyBooked elsewhere noFlight severalFlights listUnread noAircraft severalAircraft noTimeZone dayUnclear differs missing notReady refused noButton "
         + "pageChanged noAnswer notRecorded notPressed otherAirline moved cantTell closed noRuntime noPlanYet";
     private const string MakingAsks = "differs missing noButton pageChanged noRuntime noAnswer closed notRecorded notFound changed inBrowser";
-    private const string FilingAsks = "otherFiling checksDiffer noText textDiffers unread differs missing pageError noButton buttonOff pageChanged noAnswer noLongerFits moved notRecorded closed noRuntime cantTell";
+    private const string FilingAsks = "otherFiling checksDiffer noText textDiffers differs missing pageError noButton buttonOff pageChanged noAnswer noLongerFits moved notRecorded closed noRuntime cantTell";
 
     public static IReadOnlyDictionary<string, string> Booking { get; } = Known(BookingAsks, new()
     {
@@ -53,7 +53,7 @@ internal static class Waits
     });
     public static IReadOnlyDictionary<string, string> Filing { get; } = Known(FilingAsks, new()
     {
-        ["checking"] = "filing, the feed", ["working"] = "filing, a page to open", ["pressed"] = "filing, the proof", ["signedOut"] = Files, ["robotCheck"] = Files,
+        ["checking"] = "filing, the feed", ["unread"] = "filing, the feed", ["working"] = "filing, a page to open", ["pressed"] = "filing, the proof", ["signedOut"] = Files, ["robotCheck"] = Files,
         ["stillConnected"] = "filing, the flight before to go off", ["limited"] = "filing, wayPoint's own limit",
     });
     public static IReadOnlyDictionary<string, string> Client { get; } = Known("stopped alreadyConnected failed noAnswer noEvent noFeed notRecorded", new()

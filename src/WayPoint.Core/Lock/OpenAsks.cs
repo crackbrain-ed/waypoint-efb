@@ -21,7 +21,7 @@ public static class OpenAsks
     [
         .. Words(BookingAt.Opening, BookingAt.Finding, BookingAt.FormOpening, BookingAt.Aircraft, BookingAt.Setting, BookingAt.Checking, BookingAt.Pressed, BookingAt.Booked),
         .. Words(MakingAt.Working, MakingAt.Pressed, MakingAt.Reading),
-        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.StillConnected),
+        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.StillConnected, FilingAt.Unread),
         .. Words(ClientAt.Counting, ClientAt.Sent, ClientAt.Connected, ClientAt.Disconnected, ClientAt.SimNotReady),
         .. Words(TrackerHandling.State.Waiting, TrackerHandling.State.Counting, TrackerHandling.State.Pressed),
     ];
@@ -29,11 +29,11 @@ public static class OpenAsks
     private static readonly HashSet<string> Limited = [.. Words(BookingAt.Limited), .. Words(MakingAt.Limited), .. Words(FilingAt.Limited)];
 
     /// <summary>The steps of a time away from the network that end with the pilot's answer.</summary>
-    private static readonly HashSet<string> AwayAsks = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> AwayAsks = new(new[]
     {
-        "askLeave", "leaveByHand", "taken", "connectedAs", "coordinate", "observer", "cantTellAtc", "connectByHand",
-        "planUnread", "planWaits", "planChanged", "planGone", "planByHand", "filingUnknown",
-    };
+        AwayStep.AskLeave, AwayStep.LeaveByHand, AwayStep.Taken, AwayStep.ConnectedAs, AwayStep.Coordinate, AwayStep.Observer, AwayStep.CantTellAtc, AwayStep.ConnectByHand,
+        AwayStep.PlanUnread, AwayStep.PlanWaits, AwayStep.PlanChanged, AwayStep.PlanGone, AwayStep.PlanByHand, AwayStep.FilingUnknown,
+    }.Select(step => step.ToString()), StringComparer.OrdinalIgnoreCase);
 
     private static IEnumerable<string> Words<T>(params T[] states) where T : struct, Enum => states.Select(s => AskActivity.Of(s, null).At);
 
