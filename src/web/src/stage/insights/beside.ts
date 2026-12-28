@@ -45,7 +45,6 @@ function heightsOf(names: readonly [string, string], lines: readonly [HeightLine
 }
 
 export interface BesideRow { id: string; name: string; own: { text: string; missing: boolean }; other: { text: string; missing: boolean }; notes: string[] }
-export type BesideTold = ReturnType<typeof besideOf>;
 export function besideOf(own: FlightPage, other: FlightPage) {
   const days = [dayOf(own.flight.date), dayOf(other.flight.date)], same = days[0] === days[1], names: [string, string] = same ? [`${days[0]}, this flight`, `${days[1]}, the other`] : [days[0], days[1]], pages = [own, other];
   const row = (id: string, name: string, told: readonly { text: string | null; why: string }[]): BesideRow => {

@@ -1,4 +1,4 @@
-import { NARROW, outward, type Box } from '../lib/chart.ts';
+import { outward, type Box } from '../lib/chart.ts';
 import { FROM_ABOVE } from '../lib/plane.ts';
 import { Beyond, beyondSay, Chart, ChartKey, chosenAt, Dot, type Picked, type Signs, type Together } from '../data/Chart.tsx';
 import { Air, blowsTo, LEAST, scattered, strength, type Wind } from './WindStream.tsx';

@@ -178,7 +178,7 @@ const { VERSION, BUILD } = Object.fromEntries([...readFileSync(new URL('../versi
 /** The rows of Settings, with the example pictures of the gallery for those that ship. */
 const settings = ({ snapshot, view, catalogue, device, opens, to, others }: SettingsView): Held => ({
   told: snapshot, flat: true, lock: { here: device ? 'device' : 'pc', pinSet: others.pin.pinSet }, until: '.wl-nav-rail',
-  answers: { 'settings/phone': others.phone, 'settings/pin': others.pin, backup: others.backup, tablet: others.tablet, reset: others.reset, setup: view, 'plugins?with=page': catalogue },
+  answers: { 'setup/notifications/sim': others.notify, 'settings/phone': others.phone, 'settings/pin': others.pin, backup: others.backup, tablet: others.tablet, reset: others.reset, setup: view, 'plugins?with=page': catalogue },
   presses: [place('Settings'), { wait: '[data-press^="plg."]' }, ...section(sectionOf(to)), ...opens.map(([row, press, text]) => ({ press: `[data-press="${press}"]`, ...(press !== 'acct.where' && { row }), text }))],
   // The lines about wayPoint itself have a scene of their own (standing).
   hides: '.wl-banner', to: to === undefined || to === sectionOf(to) ? undefined : { heading: to, gap: 24 }, tiles: ['evening'], says: [[`${VERSION}, build ${BUILD}`, 'x.y.z, build 1'], [`You have ${VERSION}.`, 'You have 1.1.0.']],
@@ -242,9 +242,10 @@ export const pageViews: Record<string, Views> = {
   }),
   insights: each(homeViews as Record<string, () => LogbookView>, (make) => { const one = make(); return book('Insights', one, pressesOf('ins.last', one.pressed)); }),
   'insights-answers': each(some(homeViews as never, ['last', 'one flight', 'three', 'new type', 'two types', 'fast', 'waiting', 'without a G', 'no plan', 'unread', 'odd']) as never as Record<string, () => LogbookView>, (make) => book('Insights', flown(make().insights), parts('answers'))),
+  // What a question draws under its answer has scenes of its own.
   'insights-answer': each(answerCases, (make) => {
     const one: AnswerCase = make(), { insights, id, page, sub = {} } = one, now = givenTo(one);
-    return book(`Insights&q=${id}${Object.entries(sub).map(([name, value]) => `&${name}=${value}`).join('')}`, flown(insights), { until: '#answer' }, { 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : page === 'unknown' ? { refuse: { error: { code: 'unknown-choice', message: 'x' } }, status: 400 } : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
+    return book(`Insights&q=${id}${Object.entries(sub).map(([name, value]) => `&${name}=${value}`).join('')}`, flown(insights), { until: '#answer', hides: ':is(section:has(#approach), section:has(#approach) + *)' }, { 'insights/approaches': 'waits', 'insights/answer/': page === 'reading' ? 'waits' : page === 'there' ? now : page === 'unknown' ? { refuse: { error: { code: 'unknown-choice', message: 'x' } }, status: 400 } : { refuse: { error: { code: 'x', message: page.refused } }, status: 500 }, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now } });
   }),
   'insights-evening': down({
     ...each(eveningCases, (make) => { const { insights, given } = make(); return book('Insights&q=evening', flown(insights), { until: '[data-v="ev.steps"]' }, { 'insights/answer/': given, 'insights/answer/evening/seen': { id: 'evening', type: null, at: insights.now } }); }),
@@ -254,7 +255,8 @@ export const pageViews: Record<string, Views> = {
     const { insights, id, given, flight = 'reading' } = make(), first = { plan: '[data-v="ins.plan.spread"]', told: flight === 'reading' || 'refused' in flight ? '#told-weather' : '[data-v="ins.told.wind"]', route: '[data-v="ins.route.flights"]' };
     return book(`Insights&q=${id}`, flown(insights), { until: first[id] }, {
       'insights/answer/': given, [`insights/answer/${id}/seen`]: { id, type: null, at: insights.now },
-      'insights/flight/': flight === 'reading' ? 'waits' : 'refused' in flight ? { refuse: { error: { code: 'x', message: flight.refused } }, status: 500 } : flight,
+      // By its id: the page at the top of Insights has its own answer for the same flight.
+      [`insights/flight/${insights.logbook[0].id}`]: flight === 'reading' ? 'waits' : 'refused' in flight ? { refuse: { error: { code: 'x', message: flight.refused } }, status: 500 } : flight,
     });
   }), { 'plan foot': ['plan', 'foot'], 'told foot': ['told', 'foot'], 'told mixed foot': ['told mixed', 'foot'] }),
   'insights-descent': each(descentViews as Record<string, () => DescentCase>, (make) => {

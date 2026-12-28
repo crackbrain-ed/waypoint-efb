@@ -85,9 +85,9 @@ test('every picture stays in its own room, and is a set number of parts', () => 
 
 test('risk 4: at most four parts move, by place and opacity only, each has its still rule, and none moves unasked', () => {
   assert.equal(Math.max(...ALL.map((w) => shapesOf(w).length)), 4);
-  const { rules } = parse(css) as { rules: { sel: string; at: string[]; decls: [string, string][] }[] }, moved = rules.filter((r) => !r.at.some((a) => a.startsWith('@keyframes')) && r.decls.some(([p, v]) => p === 'animation' && /infinite/.test(v)));
+  const { rules } = parse(css) as { rules: { sel: string; at: string[]; decls: [string, string][] }[] }, moved = rules.filter((r) => !r.at.some((a) => a.startsWith('@keyframes')) && r.decls.some(([p, v]) => p === 'animation' && /infinite/.test(v))).flatMap((r) => r.sel.split(/,\s*/));
   assert.equal(moved.length, 4);
-  for (const { sel } of moved) {
+  for (const sel of moved) {
     assert.match(sel, /^\.wl-conditions\[data-move="on"\] \.wl-conditions__(drift|back|fall|late)$/);
     assert.ok(rules.some((r) => r.sel === sel.replace('[data-move="on"]', '').replace(/^/, '[data-wl-motion="still"] ') && r.decls.some(([p, v]) => p === 'animation' && v === 'none')), sel);
   }
