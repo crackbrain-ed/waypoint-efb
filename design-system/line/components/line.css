@@ -1,4 +1,4 @@
-/* Line: The whole flight as one line, from Book to On blocks. */
+/* Line: The whole flight as one line, from Book to the gate at the arrival. */
 @layer wl-components {
   .wl-line__room { position: relative; width: 100%; height: 100%; }
   /* At the top: under the drawing it would make the page a pixel longer than the window. */

@@ -10,6 +10,9 @@ import { debriefTop, type Asked } from './debrief/debrief.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
 import { pathOf } from './debrief/path.ts';
+import { headOf } from './head.ts';
+import { pictureOf } from './picture.ts';
+import { drawnOf, layoutOf, viewOf } from '../ui/line/geometry.ts';
 import { netOf } from './net.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
@@ -193,7 +196,7 @@ test('risk 6: a stored flight has no press that sends, ends or disconnects, what
 
 test('the whole line is flown; a part off the network and a part that was not recorded lie on it', () => {
   const off: LineStretch = { from: 5, to: 6, kind: 'flownOffline', label: null }, t = top(debriefViews.done().told, {}, whole(), true, [off]);
-  assert.deepEqual(t.line.stretches, [{ from: 0, to: 12.6, kind: 'flown', label: null }, off]);
+  assert.deepEqual(t.line.stretches, [{ from: -0.7, to: 13.9, kind: 'flown', label: null }, off]);
   const { told, debrief } = debriefViews.stored(), missed = top(told, {}, debrief, false).line.stretches.find((x) => x.kind !== 'flown')!;
   assert.ok(missed.kind === 'aheadUnknown' && missed.from > 4.4 && missed.to < 8.2 && missed.label === 'not recorded 10:21Z to 10:26Z', JSON.stringify(missed));
 });
@@ -237,4 +240,24 @@ test('the touchdown point says about until the sim gave the place, and why where
   assert.equal(point(-100, 0).text, 'about 100 ft before the threshold');
   assert.deepEqual([point(null, 0, 'noRunwayMatch').missing, point(null, 0, 'noRunwayMatch').note], [true, "wayPoint can't tell the runway of this landing."]);
   assert.equal(point(null, 0, 'noRunwayData').note, 'wayPoint has no runway data.');
+});
+
+test('a flight that parked ends at the gate, and one that nobody saw on blocks ends at On blocks', () => {
+  const s = debriefViews.done().told, d = whole(), end = (t: ReturnType<typeof top>) => [t.line.aircraft.at, t.line.nodes.at(-1)!.id, t.line.nodes.at(-1)!.state];
+  assert.deepEqual(end(top(s)), [13.9, 'gateIn', 'at']);
+  d.figures.onBlocksAt = null;
+  assert.deepEqual(end(top(s, {}, d)).slice(0, 2), [12.6, 'on']);
+});
+
+test('on every width the flight that ended has its gate with the sign, and off blocks and on blocks with their times', () => {
+  const s = debriefViews.done().told, { model } = pictureOf(top(s).line, headOf(s), null), now = drawnOf(model);
+  for (const [width, height, edge] of [[1304, 424, 40], [712, 400, 28], [390, 300, 18], [360, 300, 18], [320, 300, 18]]) for (const steps of [null, { under: 'ld', height: 56, width: 160 }]) {
+    const { stops } = layoutOf(model, now, viewOf(model, now, { width, height, edge }, steps), steps), said = (id: string) => stops.find((s) => s.stop.id === id && s.look !== 'dot'), where = `${width}${steps ? ' with steps' : ''}`;
+    const gate = said('gateIn');
+    assert.ok(gate?.signX !== undefined && gate.signX >= 0 && gate.signX < gate.wordsX, `${where}: the gate`);
+    assert.deepEqual(['off', 'on'].map((id) => !!said(id)?.last), [true, true], `${where}: off blocks and on blocks`);
+    // The name of the first gate is over its own mark, close to it.
+    const first = said('gateOut');
+    if (first) assert.ok(Math.abs(first.wordsX - first.x) < 0.01 && Math.abs(first.wordY - first.y) < 40, `${where}: ${first.wordsX - first.x}, ${first.wordY - first.y}`);
+  }
 });
