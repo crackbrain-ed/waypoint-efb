@@ -5741,7 +5741,11 @@
     "press": {
      "press": "found.fly",
      "text": "Fly this booking",
-     "icon": "play"
+     "icon": "play",
+     "args": {
+      "from": "XEXA",
+      "to": "XEXB"
+     }
     },
     "found": {
      "rows": [
@@ -6104,6 +6108,8 @@
      "text": "Yes, fly it",
      "icon": "check",
      "args": {
+      "from": "XEXA",
+      "to": "XEXB",
       "plan": "plan-1"
      }
     },
@@ -6474,7 +6480,11 @@
     "press": {
      "press": "found.fly",
      "text": "Fly this booking",
-     "icon": "play"
+     "icon": "play",
+     "args": {
+      "from": "XEXA",
+      "to": "XEXB"
+     }
     },
     "found": {
      "rows": [
@@ -6854,7 +6864,11 @@
       {
        "press": "found.fly",
        "text": "Fly this booking",
-       "icon": "play"
+       "icon": "play",
+       "args": {
+        "from": "XEXA",
+        "to": "XEXB"
+       }
       },
       {
        "press": "found.look",

@@ -401,6 +401,7 @@
     "src/pages/fly/events.test.ts": "page-fly",
     "src/pages/fly/eventsScene.test.ts": "page-fly",
     "src/pages/fly/eventsTablet.test.ts": ["tablet", "page-fly"],
+    "src/pages/fly/found.test.ts": "page-fly",
     "src/pages/fly/fromHere.test.ts": "page-fly",
     "src/pages/fly/keptDispatch.test.ts": ["page-fly", "answers"],
     "src/pages/fly/keptEvents.test.ts": "page-fly",
