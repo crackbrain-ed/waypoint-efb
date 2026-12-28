@@ -44,6 +44,18 @@ export function namesOf(only, tablet = false) {
   return found;
 }
 
+/** The names `--only` gives. They stand between commas, and a view may have one in its name. */
+export function onlyOf(text) {
+  if (text === undefined) return undefined;
+  const known = new Set(namesOf().flatMap(([name]) => [name, name.split('/')[0]])), parts = text.split(','), only = [];
+  while (parts.length) {
+    let many = parts.length;
+    while (many > 1 && !known.has(parts.slice(0, many).join(','))) many--;
+    only.push(parts.splice(0, many).join(','));
+  }
+  return only;
+}
+
 /**
  * The places of the page, as [name, how to get there]; the page goes to the tablet's version where `page.url` is one, and is a device there.
  * `wrongs` holds what no page may do, since it was last emptied. `leaves`: a link

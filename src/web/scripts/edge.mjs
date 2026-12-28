@@ -1,6 +1,7 @@
 // A headless Edge driven over the DevTools protocol, with nothing but Node: used by the responsive check and the screenshots.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -12,21 +13,26 @@ const edgePaths = [
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const over = (child) => child.exitCode !== null || child.signalCode !== null;
+
 /** Stops a program and waits until it has exited, so its files are free; at most ten seconds. */
 async function ended(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
+  if (over(child)) return;
   const exited = new Promise((ok) => child.once('exit', ok));
   child.kill();
   await Promise.race([exited, sleep(10000)]);
 }
 
 /** Deletes a folder a program used; a file still held is tried again for a few seconds, then left with a word. */
-function gone(folder) {
-  try { rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch (e) { console.log(`left ${folder}: ${e.message}`); }
+async function gone(folder) {
+  try { await rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch (e) { console.log(`left ${folder}: ${e.message}`); }
 }
 
-/** Starts Edge headless with a fresh profile and returns a page to drive. `cookies` off: it keeps none, and no page's storage. */
-export async function startEdge({ cookies = true, args = [] } = {}) {
+/**
+ * Starts Edge headless with a fresh profile and returns a page to drive. `cookies` off: it keeps none, and no page's storage.
+ * `started` is told its process and its profile at once.
+ */
+export async function startEdge({ cookies = true, args = [], started } = {}) {
   const exe = edgePaths.find((p) => existsSync(p));
   if (!exe) throw new Error('Microsoft Edge was not found; set WAYPOINT_EDGE to msedge.exe');
   const profile = mkdtempSync(join(tmpdir(), 'wp-edge-'));
@@ -34,39 +40,54 @@ export async function startEdge({ cookies = true, args = [] } = {}) {
     mkdirSync(join(profile, 'Default'));
     writeFileSync(join(profile, 'Default', 'Preferences'), JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }));
   }
+  // Without the updates of its own parts, which make a profile of 100 MB one of 500.
   const child = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--force-device-scale-factor=1', ...args, 'about:blank'],
+    '--no-default-browser-check', '--disable-extensions', '--disable-component-update', '--disable-background-networking', '--hide-scrollbars', '--force-device-scale-factor=1', ...args, 'about:blank'],
   { stdio: 'ignore' });
+  started?.({ profile, pid: child.pid });
   const portFile = join(profile, 'DevToolsActivePort');
-  let port;
-  for (let i = 0; i < 100 && !port; i++) {
-    await sleep(100);
-    if (existsSync(portFile)) port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
-  }
-  if (!port) { child.kill(); throw new Error('Edge did not open its debugging port'); }
-  const page = await pageOf({ profile });
+  let port, page;
   const stop = async () => {
-    page.close();
+    page?.close();
     await ended(child);
-    gone(profile);
+    await gone(profile);
   };
+  try {
+    for (let i = 0; i < 100 && !port; i++) {
+      await sleep(100);
+      if (existsSync(portFile)) port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
+    }
+    if (!port) throw new Error('Edge did not open its debugging port');
+    page = await pageOf({ profile });
+  } catch (e) { await stop(); throw e; }
   return { page, stop, profile, pid: child.pid };
 }
 
-/** Ends this Edge and removes its profile also when the script itself is stopped from outside: a small process of its own waits for that. */
-export function tidy({ profile, pid }) {
-  const waits = `const { existsSync, rmSync } = require('node:fs'), [profile, pid] = process.argv.slice(1);
-    process.stdin.resume().on('error', () => {}).on('close', () => {
-      // The script has ended as it should: nothing is left to do.
-      if (!existsSync(profile)) return;
-      try { process.kill(Number(pid)); } catch {}
-      let left = 20;
-      const again = () => { try { rmSync(profile, { recursive: true, force: true }); } catch { if (left--) setTimeout(again, 500); } };
-      setTimeout(again, 500);
-    });`;
-  const other = spawn(process.execPath, ['-e', waits, profile, String(pid)], { detached: true, windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] });
-  other.unref();
-  other.stdin.unref();
+/**
+ * Ends these programs and removes their folders also when the script itself is stopped from outside: a small process of its own waits for that.
+ * What it gives adds one that starts later.
+ */
+export function tidy(...first) {
+  const list = join(mkdtempSync(join(tmpdir(), 'wp-tidy-')), 'started');
+  writeFileSync(list, '');
+  const waits = `const { existsSync, readFileSync, rmSync } = require('node:fs'), { dirname } = require('node:path'), [run, list] = process.argv.slice(1);
+    const lives = setInterval(() => {
+      try { process.kill(Number(run), 0); return; } catch { clearInterval(lives); }
+      // A folder that is gone: that program has ended as it should.
+      const left = readFileSync(list, 'utf8').split('\\n').filter(Boolean).map((line) => JSON.parse(line)).filter((one) => existsSync(one.profile));
+      for (const { pid } of left) try { process.kill(pid); } catch {}
+      for (const folder of [dirname(list), ...left.map((one) => one.profile)]) {
+        let more = 20;
+        const again = () => { try { rmSync(folder, { recursive: true, force: true }); } catch { if (more--) setTimeout(again, 500); } };
+        setTimeout(again, 500);
+      }
+    }, 500);`;
+  // Started by one that ends at once: whoever stops this script with all it has started does not find it.
+  const starts = "require('node:child_process').spawn(process.execPath, ['-e', ...process.argv.slice(1)], { detached: true, windowsHide: true, stdio: 'ignore' }).unref();";
+  spawn(process.execPath, ['-e', starts, waits, String(process.pid), list], { detached: true, windowsHide: true, stdio: 'ignore' }).unref();
+  const add = ({ profile, pid }) => appendFileSync(list, `${JSON.stringify({ profile, pid })}\n`);
+  first.forEach(add);
+  return add;
 }
 
 /** The page a browser with this profile shows, to drive it as one of `startEdge`. */
@@ -138,7 +159,7 @@ async function connect(url) {
   };
   /** Hands every event of Edge to this function. */
   const on = (listener) => listeners.add(listener);
-  return { send, on, evaluate, size, go, shot, until, close: () => ws.close() };
+  return { send, on, evaluate, size, go, shot, until, connected: () => ws.readyState === WebSocket.OPEN, close: () => ws.close() };
 }
 
-export { ended, gone, sleep };
+export { ended, gone, over, sleep };

@@ -5,21 +5,22 @@
 //   npm run test:tablet-lock                             every place, then the lock
 //   npm run test:tablet-lock -- --only flows,settings    these places (the names of scripts/linePlaces.mjs), then the lock
 //   npm run test:tablet-lock -- --only none              the lock alone
+//   npm run test:tablet-lock -- --lanes 1                one place after the other; without it 6 lanes side by side, fewer when little memory is free
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { randomInt } from 'node:crypto';
 import { createServer } from 'node:http';
-import { sleep, startEdge } from './edge.mjs';
+import { sleep } from './edge.mjs';
 import { FRAMED, framed } from './frame.mjs';
-import { linePlaces, PC_ONLY } from './linePlaces.mjs';
-import { startProgram } from './views.mjs';
+import { inLanes, tally } from './lanes.mjs';
+import { linePlaces, namesOf, onlyOf } from './linePlaces.mjs';
 import { presses } from '../src/wire/presses/index.ts';
 import { change } from '../src/testing/flowsViews.ts';
 import { pageViews } from '../src/testing/pageViews.ts';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
-const only = opt('only')?.split(',');
+const only = onlyOf(opt('only')), nowhere = only?.[0] === 'none';
 
 const press = (...ids) => ids.map((id) => `[data-press="${id}"]`).join(', ');
 /** What belongs to the PC: what it is, and the names of its presses. */
@@ -68,15 +69,8 @@ const PIN = digits();
 let WRONG = digits();
 while (WRONG === PIN) WRONG = digits();
 
-let passed = 0, failed = 0;
-const say = (ok, name, problems = []) => {
-  if (ok) passed++; else failed++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
-  for (const p of problems.slice(0, 12)) console.log(`  ${String(p).slice(0, 300)}`);
-};
+const result = tally({ most: 12 }), say = (ok, name, problems = []) => result.say(ok, name, problems.map((p) => String(p).slice(0, 300)));
 
-const program = await startProgram({ exe: opt('exe') });
-const base = `${program.url}tablet/`;
 /** Where the lock has the field, its keys and its word, and what the page is known by. */
 const LOCK = { field: '.wl-lock-card input', keys: '.wl-pin-field__keys button', error: '.wl-pin-field__error', heading: ':is(.wl-app-shell h1, .wl-page-around main h1)' };
 /** What no place has open: two weather apps to choose from, and the third way to an app. */
@@ -89,15 +83,15 @@ const MORE = {
   },
   'flows, Browse': () => { const held = pageViews.flows.add(); return { ...held, presses: [...held.presses, { press: '[data-press="flows.add.tab"]', text: 'Browse' }] }; },
 };
-const post = async (path, body, token) => {
+const post = async (program, path, body, token) => {
   const answer = await fetch(`${program.url}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { 'X-WayPoint-Token': token }) }, body: JSON.stringify(body) });
   if (!answer.ok) throw new Error(`${path}: ${answer.status} ${await answer.text()}`);
   return answer.json();
 };
-const read = async (path, token) => (await fetch(`${program.url}${path}`, { headers: token ? { 'X-WayPoint-Token': token } : {} })).text();
+const read = async (program, path, token) => (await fetch(`${program.url}${path}`, { headers: token ? { 'X-WayPoint-Token': token } : {} })).text();
 
 /** Every answer the page is given: the addresses under /api with their status and text, and what the live connection says. */
-async function listen(page) {
+async function listen(page, program) {
   const answers = [], asked = new Map(), reads = new Set();
   await page.send('Network.enable', { maxTotalBufferSize: 50000000 });
   page.on(({ method, params }) => {
@@ -117,60 +111,66 @@ async function listen(page) {
   return { answers, all: async () => { await Promise.all(reads); return answers; } };
 }
 
-try {
-  // --- What belongs to the PC. The program holds a key by now, and no answer may.
-  const { version } = JSON.parse(await read('api/setup'));
-  await post('api/setup/fr24', { token: KEY, version });
-  const { page, stop } = await startEdge();
-  try {
-    const { answers, all } = await listen(page);
-    await page.size(1392, 814, false);
-    let told = 0, unread = 0;
-    const holding = [];
-    // The pages are held, but for the live ones: what those read is what the program answers.
-    const pages = only?.[0] !== 'none' ? await linePlaces(page, program, { only }) : null, inTablet = pages?.places.filter(([n]) => !(n in PC_ONLY)) ?? [];
-    const walk = async (address, reach) => {
-      page.url = address;
-      await reach(page);
-      await sleep(300);
-      return page.evaluate(seen);
-    };
-    // The lock itself has a field for the PIN there.
-    const unlocks = (name) => name === 'lock' || name.startsWith('lock/');
-    for (const [name, reach] of inTablet) {
-      try {
-        const there = (await walk(base, reach)).filter((w) => !(unlocks(name) && w === 'a field for a new PIN'));
-        say(!there.length, `${name}: nothing that belongs to the PC`, there);
-        for (const { path, text } of (await all()).splice(0)) {
-          if (text === null) unread++;
-          if (!text) continue;
-          told++;
-          if (text.includes(KEY)) holding.push(`${path} at ${name}`);
-        }
-      } catch (e) { say(false, name, [e.message]); }
-    }
-    if (told) say(!holding.length, `no answer the tablet's page read holds the Flightradar24 key: ${told} answers, ${unread} that Edge no longer had`, [...new Set(holding)]);
-    const onPc = new Set();
-    if (pages) {
-      await walk(base, pages.one('cruise/flying'));
-      await page.evaluate(`{ const b = document.createElement('button'); b.dataset.press = 'set.reset.open'; document.querySelector('main').append(b); }`);
-      say((await page.evaluate(seen)).includes('reset'), 'planted, and found: a press of the PC in the tablet');
-    }
-    const every = pages?.places ?? [], holds = every.filter(([n]) => HOLDS.test(n));
-    for (const [name, reach] of holds) {
-      try { (await walk(program.url, reach)).forEach((w) => onPc.add(w)); } catch (e) { say(false, `the PC's ${name}`, [e.message]); }
-    }
-    if (pages) for (const [name, make] of Object.entries(MORE)) try { (await walk(program.url, pages.held(make))).forEach((w) => onPc.add(w)); } catch (e) { say(false, `the PC's ${name}`, [e.message]); }
-    const missing = PC.map(([n]) => n).filter((n) => !onPc.has(n));
-    if (!only) say(!missing.length, `the same look finds all ${PC.length} in the PC's version`, missing.map((n) => `not found: ${n}`));
-    else console.log(`the PC's version has there: ${[...onPc].join(', ') || 'none'}`);
-    console.log(`of the other ${REST.length} presses of the PC, not drawn in any place looked at: ${REST.filter((id) => !onPc.has(id)).join(', ') || 'none'}`);
-    answers.length = 0;
-  } finally { await stop(); }
+/** Over all lanes: the answers the tablet's page read, those that hold the key, and what of the PC's is in the PC's version. */
+const heard = { told: 0, unread: 0, holding: new Set(), onPc: new Set() };
+const tabletNames = nowhere ? [] : namesOf(only, true).map(([name]) => name);
+/** The places of the PC's version by what they are called here. */
+const pcNames = new Map(nowhere ? [] : [...namesOf(only).map(([name]) => name).filter((name) => HOLDS.test(name)), ...Object.keys(MORE)].map((name) => [`the PC's ${name}`, name]));
+
+/** What belongs to the PC, at one place after the other in one lane. */
+async function walker({ page, program }) {
+  // The program holds a key by now, and no answer may.
+  const { version } = JSON.parse(await read(program, 'api/setup'));
+  await post(program, 'api/setup/fr24', { token: KEY, version });
+  const { all } = await listen(page, program), base = `${program.url}tablet/`;
+  await page.size(1392, 814, false);
+  // The pages are held, but for the live ones: what those read is what the program answers.
+  const pages = nowhere ? null : await linePlaces(page, program, { only });
+  const walk = async (address, reach) => {
+    page.url = address;
+    await reach(page);
+    await sleep(300);
+    return page.evaluate(seen);
+  };
+  return { all, base, pages, walk };
+}
+// The lock itself has a field for the PIN there.
+const unlocks = (name) => name === 'lock' || name.startsWith('lock/');
+async function lane(own) {
+  const { all, base, pages, walk } = await walker(own), reaches = new Map(pages.places);
+  return async (name, tell) => {
+    try {
+      if (pcNames.has(name)) {
+        const there = await walk(own.program.url, MORE[pcNames.get(name)] ? pages.held(MORE[pcNames.get(name)]) : reaches.get(pcNames.get(name)));
+        there.forEach((w) => heard.onPc.add(w));
+        tell(true, `${name}: ${there.length} that belong to the PC`);
+        (await all()).splice(0);
+        return;
+      }
+      const there = (await walk(base, reaches.get(name))).filter((w) => !(unlocks(name) && w === 'a field for a new PIN'));
+      tell(!there.length, `${name}: nothing that belongs to the PC`, there);
+      for (const { path, text } of (await all()).splice(0)) {
+        if (text === null) heard.unread++;
+        if (!text) continue;
+        heard.told++;
+        if (text.includes(KEY)) heard.holding.add(`${path} at ${name}`);
+      }
+    } catch (e) { tell(false, name, [e.message]); }
+  };
+}
+
+/** A press planted into the tablet's version, then the lock, from the setting of its PIN to what is kept behind: one after the other. */
+async function lockPart(one) {
+  const { page, program } = one, { base, pages, walk } = await walker(one);
+  if (pages) {
+    await walk(base, pages.one('cruise/flying'));
+    await page.evaluate(`{ const b = document.createElement('button'); b.dataset.press = 'set.reset.open'; document.querySelector('main').append(b); }`);
+    say((await page.evaluate(seen)).includes('reset'), 'planted, and found: a press of the PC in the tablet');
+  }
 
   // --- The lock. Set on the PC; this script's own token reads what the flight is.
-  const { token: own } = await post('api/settings/pin', { pin: PIN });
-  const { flight } = JSON.parse(await read('api/state', own));
+  const { token: own } = await post(program, 'api/settings/pin', { pin: PIN });
+  const { flight } = JSON.parse(await read(program, 'api/state', own));
   const values = Object.values(flight.values).map((v) => v.value).filter((v) => typeof v === 'string' && v.length > 3 && !['vatsim', 'offline'].includes(v));
   const secrets = [...new Set([flight.start?.from, flight.start?.to, ...values.map((v) => /T(\d\d:\d\d):/.exec(v)?.[1] ?? v)].filter(Boolean))];
 
@@ -183,7 +183,7 @@ try {
   await new Promise((ok) => parent.listen(0, '127.0.0.1', ok));
   const outer = `http://localhost:${parent.address().port}`;
 
-  const shut = await startEdge({ cookies: false, args: FRAMED });
+  const shut = await one.edge({ cookies: false, args: FRAMED });
   try {
     const { page: p } = shut;
     const { inside, until, press, letIn } = framed(p, program.url, outer);
@@ -191,7 +191,7 @@ try {
       if (method === 'Network.webSocketFrameError') console.log(`the live connection: ${params.errorMessage}`);
       if (method === 'Log.entryAdded' && params.entry.level === 'error' && !/40[13]/.test(params.entry.text)) console.log(`Edge: ${params.entry.text.slice(0, 300)}`);
     });
-    const { all } = await listen(p);
+    const { all } = await listen(p, program);
     await p.send('Log.enable');
     await letIn();
     await p.size(1392, 814, false);
@@ -240,7 +240,7 @@ try {
   } catch (e) { say(false, 'the lock in a frame without cookies', [e.message]); } finally { await shut.stop(); parent.close(); }
 
   // --- Nothing is kept behind, in an Edge that would keep it.
-  const last = await startEdge();
+  const last = await one.edge();
   try {
     const { page: p } = last;
     await p.send('Network.enable');
@@ -259,6 +259,13 @@ try {
     await sleep(500);
     say(await p.evaluate(pin), 'opened again it asks for the PIN again');
   } catch (e) { say(false, 'what is kept behind', [e.message]); } finally { await last.stop(); }
-} finally { await program.stop(); }
-console.log(`${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+}
+
+await inLanes({ names: [...tabletNames, ...pcNames.keys()], asked: opt('lanes'), exe: opt('exe'), lane, apart: lockPart, say });
+if (heard.told) say(!heard.holding.size, `no answer the tablet's page read holds the Flightradar24 key: ${heard.told} answers, ${heard.unread} that Edge no longer had`, [...heard.holding]);
+const missing = PC.map(([n]) => n).filter((n) => !heard.onPc.has(n));
+if (!only) say(!missing.length, `the same look finds all ${PC.length} in the PC's version`, missing.map((n) => `not found: ${n}`));
+else console.log(`the PC's version has there: ${[...heard.onPc].join(', ') || 'none'}`);
+console.log(`of the other ${REST.length} presses of the PC, not drawn in any place looked at: ${REST.filter((id) => !heard.onPc.has(id)).join(', ') || 'none'}`);
+console.log(`${result.passed} passed, ${result.failed} failed`);
+process.exit(result.failed ? 1 : 0);
