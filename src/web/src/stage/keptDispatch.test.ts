@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { PlanAsk, Snapshot } from '../state.ts';
 import { dispatchViews } from '../testing/dispatchViews.ts';
 import { load } from '../testing/snapshots.ts';
-import { stations } from '../testing/stageViews.ts';
+import { stageViews, stations } from '../testing/stageViews.ts';
 import { answers } from '../testing/wire.ts';
 import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
@@ -164,16 +164,21 @@ test('F20: the stop that comes next says what happens there, and no other does',
   assert.deepEqual(next(unread), ['file: Nothing until the plan is read.']);
 });
 
-test('F15: Step away is named before cruise and can\'t be pressed there; in cruise it can', () => {
-  const away = (s: Snapshot) => now(s).ways.menu.filter((w) => w.press === 'away.leave').map((w) => [w.text, w.why ?? null]);
+test('Step away is not there before it can be pressed; in cruise it is the button of the page and not in the menu', () => {
+  const away = (s: Snapshot) => { const m = now(s); return [m.buttons.quiet?.press === 'away.leave', m.ways.menu.some((w) => w.press === 'away.leave')]; };
   const stand = load('vatsim-connected'), online = (s: Snapshot) => { s.flight!.network!.state = 'online'; return s; };
-  assert.deepEqual(away(online(stand)), [['Step away', 'Available in cruise']]);
-  assert.deepEqual(away(online(load('vatsim-climb'))), [['Step away', 'Available in cruise']]);
+  assert.deepEqual(away(online(stand)), [false, false]);
+  assert.deepEqual(away(online(load('vatsim-climb'))), [false, false]);
   const cruise = stations(load('vatsim-cruise'));
   cruise.flight!.canStepAway = true;
-  assert.deepEqual(away(cruise), [['Step away', null]]);
-  assert.deepEqual(away(online(load('vatsim-descent'))), [], 'too late for it');
-  assert.deepEqual(away(load('plan-loading')), [], 'offline');
+  assert.deepEqual(away(cruise), [true, false]);
+  assert.deepEqual(away(online(load('vatsim-descent'))), [false, false], 'too late for it');
+  assert.deepEqual(away(load('plan-loading')), [false, false], 'offline');
+  // With a fault of wayPoint beside it the button is in one of the questions.
+  const [asked] = stageViews.missing.unsaved();
+  Object.assign(asked.flight!, { canStepAway: true, offSince: asked.now });
+  assert.ok(now(asked).step!.questions!.some((q) => q.quiet?.press === 'away.leave'));
+  assert.deepEqual(away(asked), [false, false], 'among the questions');
 });
 
 test('F12: the countdown to off blocks says that it is no slot, while the tips are shown', () => {
