@@ -63,6 +63,12 @@
     <InternalsVisibleTo Include="WayPoint.WindowRounds" />
   </ItemGroup>
 
+  <!-- MSBuild takes environment variables for properties: a forgotten one must not bring the stand-in into a normal build. -->
+  <Target Name="CheckStandIn" BeforeTargets="PrepareForBuild;ResolveAssemblyReferences">
+    <Error Condition="'$([System.Environment]::GetEnvironmentVariable(SimConnectStandIn))' != ''" Text="The environment variable SimConnectStandIn is set. Remove it: the stand-in for SimConnect is asked for on the command line only." />
+    <Message Condition="'$(SimConnectStandIn)' == 'true'" Importance="high" Text="This build holds the stand-in for SimConnect: for tests only, it never finds a sim." />
+  </Target>
+
   <Target Name="CheckSimConnect" BeforeTargets="ResolveAssemblyReferences" Condition="'$(SimConnectStandIn)' != 'true'">
     <Error Condition="!Exists('$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll')" Text="Managed SimConnect library not found in '$(SimConnectManaged)'. Install the MSFS 2024 SDK or pass -p:SimConnectManaged=..." />
     <Error Condition="!Exists('$(SimConnectNative)')" Text="Native SimConnect.dll not found at '$(SimConnectNative)'. Pass -p:SimConnectNative=..." />

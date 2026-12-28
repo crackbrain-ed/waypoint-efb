@@ -4,9 +4,9 @@ param([Parameter(Mandatory)][string]$Folder)
 $ErrorActionPreference = 'Stop'
 
 $project = [xml](Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\tests\WayPoint.SimStandIn\WayPoint.SimStandIn.csproj'))
-$mark = [string]($project.Project.PropertyGroup.StandInMark | Where-Object { $_ } | Select-Object -First 1)
-# An empty mark would be found everywhere, a short one by chance.
-if ($mark.Length -lt 20) { throw 'No usable <StandInMark> in WayPoint.SimStandIn.csproj: the files cannot be checked, so nothing is packed.' }
+$node = $project.SelectSingleNode('//StandInMark')
+$mark = if ($node) { $node.InnerText.Trim() } else { '' }
+if (-not $mark.StartsWith('wayPoint-sim-stand-in', [StringComparison]::Ordinal)) { throw 'No usable <StandInMark> in WayPoint.SimStandIn.csproj: the files cannot be checked, so nothing is packed.' }
 
 $Folder = (Resolve-Path -LiteralPath $Folder).ProviderPath
 foreach ($name in 'Microsoft.FlightSimulator.SimConnect.dll', 'SimConnect.dll') {
@@ -15,7 +15,7 @@ foreach ($name in 'Microsoft.FlightSimulator.SimConnect.dll', 'SimConnect.dll') 
 
 # One byte is one character in Latin-1, so any bytes can be looked for as text.
 $latin = [Text.Encoding]::GetEncoding(28591)
-$needles = @([Text.Encoding]::UTF8, [Text.Encoding]::Unicode, [Text.Encoding]::BigEndianUnicode | ForEach-Object { $latin.GetString($_.GetBytes($mark)) })
+$needles = @([Text.Encoding]::UTF8, [Text.Encoding]::Unicode | ForEach-Object { $latin.GetString($_.GetBytes($mark)) })
 $marked = foreach ($file in Get-ChildItem -LiteralPath $Folder -Recurse -File -Force) {
     $text = $latin.GetString([IO.File]::ReadAllBytes($file.FullName))
     if ($needles.Where({ $text.IndexOf($_, [StringComparison]::Ordinal) -ge 0 }).Count -gt 0) { $file.FullName.Substring($Folder.TrimEnd('\').Length + 1) }

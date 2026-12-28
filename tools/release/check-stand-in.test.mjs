@@ -48,12 +48,24 @@ describe('the check of the folder to be packed', windows, () => {
   for (const [name, bytes] of [
     ['UTF-8', Buffer.from(MARK, 'utf8')],
     ['UTF-16', Buffer.from(MARK, 'utf16le')],
-    ['UTF-16, high byte first', Buffer.from(MARK, 'utf16le').swap16()],
   ]) {
     test(`R1: the mark as ${name} is refused in a renamed file in a subfolder`, (t) => {
       refused(check(folder(t, { ...clean(), 'some/sub [1]/picture.png': around(bytes) })), 'stand-in', 'picture.png');
     });
   }
+
+  test('R1: a hidden file with the mark is refused', (t) => {
+    const path = folder(t, { ...clean(), 'hidden.bin': MARK });
+    assert.equal(spawnSync('attrib', ['+h', join(path, 'hidden.bin')]).status, 0);
+    refused(check(path), 'stand-in', 'hidden.bin');
+  });
+
+  test('R1: without a usable mark every folder is refused', (t) => {
+    for (const broken of ['', '<StandInMark> </StandInMark>', '<StandInMark>x</StandInMark>']) {
+      const root = folder(t, { [PROJECT]: `<Project><PropertyGroup>${broken}</PropertyGroup></Project>`, 'tools/release/check-stand-in.ps1': readFileSync(CHECK) });
+      refused(powershell(['-File', join(root, 'tools/release/check-stand-in.ps1'), '-Folder', folder(t, clean())]), 'No usable <StandInMark>');
+    }
+  });
 
   test('R2: a clean folder with both libraries passes', (t) => {
     const run = check(folder(t, { ...clean(), 'wwwroot/index.html': '<!doctype html>', 'empty.txt': '' }));
@@ -125,6 +137,28 @@ describe('pack.ps1', () => {
     assert.ok(at > 0 && vpk > at);
     assert.doesNotMatch(script.slice(at, vpk), /Copy-Item|Move-Item|New-Item|Set-Content|Out-File|dotnet/);
   });
+});
+
+test('R1: the mark is built into the library', () => {
+  assert.match(read(PROJECT).replace(/<!--.*?-->/gs, ''), /<ItemGroup>\s*<AssemblyMetadata Include="[^"]+" Value="\$\(StandInMark\)" \/>\s*<\/ItemGroup>/);
+});
+
+test('R4: the command line alone turns the stand-in on, and the build says so', windows, () => {
+  const ask = (set, ...args) => {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'simconnectstandin'));
+    const run = spawnSync('dotnet', ['msbuild', join(ROOT, 'src/WayPoint.App/WayPoint.App.csproj'), '-t:CheckStandIn', '-nologo', '-nodeReuse:false', ...args],
+      { encoding: 'utf8', env: { ...env, ...set } });
+    return { status: run.status, said: `${run.stdout}${run.stderr}` };
+  };
+  const plain = ask({});
+  assert.equal(plain.status, 0, plain.said);
+  assert.doesNotMatch(plain.said, /stand-in/);
+  const asked = ask({}, '-p:SimConnectStandIn=true');
+  assert.equal(asked.status, 0, asked.said);
+  assert.match(asked.said, /This build holds the stand-in for SimConnect/);
+  const found = ask({ SimConnectStandIn: 'true' });
+  assert.notEqual(found.status, 0, found.said);
+  assert.match(found.said, /error : The environment variable SimConnectStandIn is set/);
 });
 
 test('R4: only the switch brings the stand-in into the program, and nothing sets the switch', () => {

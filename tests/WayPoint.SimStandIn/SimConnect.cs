@@ -33,9 +33,10 @@ public sealed class SimConnect : IDisposable
     public void Dispose() { }
 }
 
-public enum SIMCONNECT_DATATYPE { FLOAT64, STRING256 }
-public enum SIMCONNECT_PERIOD { SIM_FRAME, SECOND }
-public enum SIMCONNECT_DATA_REQUEST_FLAG { DEFAULT }
+// The numbers of the real library.
+public enum SIMCONNECT_DATATYPE { FLOAT64 = 4, STRING256 = 9 }
+public enum SIMCONNECT_PERIOD { SIM_FRAME = 3, SECOND = 4 }
+public enum SIMCONNECT_DATA_REQUEST_FLAG { DEFAULT = 0 }
 
 public class SIMCONNECT_RECV { }
 
