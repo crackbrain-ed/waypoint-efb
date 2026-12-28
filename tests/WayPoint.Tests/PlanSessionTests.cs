@@ -9,7 +9,7 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>A session on a file of its own, and what flies it. Each file adds what more than one class of these tests needs.</summary>
+/// <summary>A session on a file of its own, and what flies it. Each file adds what its tests need.</summary>
 public abstract partial class PlanSessionSetUp : IDisposable
 {
     private protected readonly TempFolder _folder = new();
