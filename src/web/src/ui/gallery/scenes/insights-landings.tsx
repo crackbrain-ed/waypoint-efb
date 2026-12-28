@@ -46,9 +46,9 @@ export default function Scene({ view = 'touchdown' }: { view?: string }) {
 
 /** Each figure is whole, and every landing is drawn once. */
 export function check(view = 'touchdown'): string[] {
-  const wrong = [...checkBook(), ...apart()], { chart, figures } = drawn[of(view)], count = (what: string) => document.querySelectorAll(what).length;
+  const wrong = [...checkBook(), ...apart()], { chart, figures, rose } = drawn[of(view)], count = (what: string) => document.querySelectorAll(what).length;
   if (count('.wl-value') !== figures.length) wrong.push(`${count('.wl-value')} figures`);
   for (const cut of document.querySelectorAll<HTMLElement>('.wl-value__name, .wl-value__word, .wl-value__unit, .wl-value__sign')) if (cut.scrollWidth > cut.clientWidth + 1 && getComputedStyle(cut).overflow === 'hidden') wrong.push(`"${cut.textContent}" is cut`);
-  if (chart?.kind === 'field' && count('svg.wl-chart g > .wl-chart__dot, svg.wl-chart g > .wl-point-field__ground') !== chart.line.points.length + count('svg.wl-chart .wl-point-field__ground')) wrong.push('a landing is not drawn');
+  if (chart?.kind === 'field' && count('svg.wl-chart g > .wl-chart__dot, svg.wl-chart g > .wl-point-field__ground') !== chart.line.points.length + (rose?.line.landings.length ?? 0) + count('svg.wl-chart .wl-point-field__ground')) wrong.push('a landing is not drawn');
   return wrong;
 }
