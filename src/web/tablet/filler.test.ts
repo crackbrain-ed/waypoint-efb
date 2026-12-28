@@ -31,6 +31,10 @@ for (const [name, list] of Object.entries(inPage)) {
   });
 }
 
+test('a listener for the width reaches the browser, and leaves it again', () => {
+  assert.equal(filled.eval("(m => { const f = () => {}; m.addEventListener('change', f); const on = m.told === f; m.removeEventListener('change', f); return on + ' ' + m.told; })(matchMedia('all'))"), 'true null');
+});
+
 test('without the filler the stand-in lacks what the filler gives', async () => {
   const bare = old(false);
   for (const [name, list] of Object.entries({ ...cases, ...inPage })) {
