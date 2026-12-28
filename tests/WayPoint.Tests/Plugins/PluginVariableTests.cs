@@ -184,7 +184,7 @@ public sealed class PluginVariableTests
     [Fact]
     public void What_comes_under_a_number_is_the_variable_that_was_asked_for_by_it()
     {
-        Assert.Equal(SimVariables.All.Count + 9, Reads.All.Count);
+        Assert.Equal(SimVariables.All.Count + 11, Reads.All.Count);
         // The declared ones have the last numbers and are asked for first; none is left out.
         Assert.Equal(Enumerable.Range(0, Reads.All.Count).OrderBy(n => n < SimVariables.All.Count), Reads.ToAsk.Select(a => a.Number));
         Assert.All(Reads.ToAsk, a => Assert.Same(Reads.All[a.Number], a.Variable));
@@ -257,7 +257,8 @@ public sealed class PluginVariableTests
 
     private static readonly Dictionary<string, double> Expected = new()
     {
-        ["gsx.refuel"] = 11, ["gsx.boarding"] = 12, ["gsx.boarded"] = 13, ["gsx.cargo"] = 14, ["any2gsx.port"] = 15, ["a220-300.parkingBrakeSwitch"] = 1, ["a220-300.autopilotMaster"] = 17, ["fenix-a320.parkingBrakeSwitch"] = 1, ["example.spaced"] = 19,
+        ["gsx.refuel"] = 11, ["gsx.boarding"] = 12, ["gsx.boarded"] = 13, ["gsx.cargo"] = 14, ["gsx.catering"] = 15, ["gsx.pushback"] = 16, ["any2gsx.port"] = 17,
+        ["a220-300.parkingBrakeSwitch"] = 1, ["a220-300.autopilotMaster"] = 19, ["fenix-a320.parkingBrakeSwitch"] = 1, ["example.spaced"] = 21,
     };
 
     /// <summary>The first sample too: none has to wait for the next second.</summary>

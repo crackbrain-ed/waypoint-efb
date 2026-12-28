@@ -31,9 +31,13 @@ public sealed class ServiceTimesTests : IDisposable
         public HandlingStatus? Says { get; set; } = new(NotCalled, NotCalled) { Catering = NotCalled, Pushback = NotCalled };
         public int Asked { get; private set; }
 
+        /// <summary>Answers in its place, from the sample.</summary>
+        public IGroundHandling? Instead { get; set; }
+
         public Answer<HandlingStatus> Read(OwnValues own)
         {
             Asked++;
+            if (Instead is { } other) return other.Read(own);
             return Says is { } says ? Answer.Of(says) : Answer.CantTell<HandlingStatus>("Busy.");
         }
     }
@@ -56,7 +60,7 @@ public sealed class ServiceTimesTests : IDisposable
     // What is made of the states.
 
     /// <summary>One state a second from second 0; "." is an empty part, "-" no answer, "_" no look at all.</summary>
-    private static IReadOnlyList<ServiceRow> Watch(string states, IReadOnlyList<ServiceRow>? rows = null, ServiceWatch? watch = null, int from = 0, int? asOf = null)
+    private static IReadOnlyList<ServiceRow> Watch(string states, IReadOnlyList<ServiceRow>? rows = null, ServiceWatch? watch = null, int from = 0, int? asOf = null, StandService of = StandService.Boarding)
     {
         watch ??= new();
         rows ??= [];
@@ -64,7 +68,7 @@ public sealed class ServiceTimesTests : IDisposable
         {
             if (states[i] == '_') continue;
             HandlingState? state = states[i] switch { 'n' => NotCalled, 'c' => Called, 'r' => Running, 'd' => Done, _ => null };
-            rows = watch.Look(rows, states[i] == '-' ? null : new HandlingStatus(null, state), At(from + i), asOf is { } last ? At(last) : null);
+            rows = watch.Look(rows, states[i] == '-' ? null : of == StandService.Pushback ? new HandlingStatus(null, null) { Pushback = state } : new HandlingStatus(null, state), At(from + i), asOf is { } last ? At(last) : null);
         }
         return rows;
     }
@@ -102,6 +106,38 @@ public sealed class ServiceTimesTests : IDisposable
         var row = Assert.Single(Watch(states));
         Assert.Equal(Row(StandService.Boarding, from, to), row);
         Assert.Equal(from is { } f && to is { } t ? TimeSpan.FromSeconds(t - f) : null, row.Length);
+    }
+
+    [Theory]
+    [InlineData("nccrrrnnnn", 3, 6)]
+    [InlineData("nrrrddnn", 1, 4)]
+    // Back at its start for seconds: the same run, and its last end.
+    [InlineData("nrrnncrrnn", 1, 8)]
+    [InlineData("nrrnddnn", 1, 3)]
+    [InlineData("nrr.nn", 1, 4)]
+    [InlineData("rrnn", null, 2)]
+    // When it was back at its start was not seen, or it is at no start.
+    [InlineData("nrr............nn", 1, null, true)]
+    [InlineData("nrr____________nn", 1, null, true)]
+    [InlineData("nrrccc", 1, null)]
+    [InlineData("nrrccnn", 1, null)]
+    [InlineData("nrr....", 1, null)]
+    public void A_pushback_back_at_its_start_after_it_ran_has_ended(string states, int? from, int? to, bool final = false) =>
+        Assert.Equal([Row(StandService.Pushback, from, to, final)], Watch(states, of: StandService.Pushback));
+
+    [Fact]
+    public void A_pushback_whose_end_was_not_seen_does_not_go_on_as_the_one_that_runs_after_a_restart()
+    {
+        var kept = ServiceWatch.Ended(Watch(For("n1 r60 _20 n5"), of: StandService.Pushback));
+        Assert.Equal([Row(StandService.Pushback, 1, null, true), Row(StandService.Pushback, null, 260, run: 2)],
+            Watch(For("r60 n5"), kept, from: 200, asOf: 86, of: StandService.Pushback));
+    }
+
+    [Fact]
+    public void A_pushback_called_off_is_none_and_one_called_again_is_another()
+    {
+        Assert.Empty(Watch("ncccnnn", of: StandService.Pushback));
+        Assert.Equal([Row(StandService.Pushback, 1, 61), Row(StandService.Pushback, 101, 131, run: 2)], Watch(For("n1 r60 n20 c20 r30 n5"), of: StandService.Pushback));
     }
 
     /// <summary>One state for each number of seconds, from second 0: "n5 r60" is 5 s not called and a minute running.</summary>
@@ -369,6 +405,40 @@ public sealed class ServiceTimesTests : IDisposable
         Assert.Equal(asked + 20, _handler.Asked);
         Assert.Equal(id, _session.FlightId);
         Assert.Equal(all, Kept(id));
+    }
+
+    /// <summary>The states and moments of integrations.md 15.7, from the first look at 05:27:14 on, through the plugin that reads them.</summary>
+    [Fact]
+    public void The_order_seen_in_the_sim_gives_each_service_its_times_and_one_notification()
+    {
+        static int S(string time) => (int)(TimeSpan.Parse(time) - TimeSpan.Parse("05:27:14")).TotalSeconds;
+        (int At, string Part, int State)[] seen =
+        [
+            (0, "boarding", 5), (0, "refuel", 4), (0, "catering", 1), (0, "pushback", 1),
+            (S("05:30:22"), "boarding", 6), (S("05:30:29"), "catering", 4), (S("05:30:56"), "refuel", 5), (S("05:31:02"), "boarding", 1),
+            (S("05:31:52"), "catering", 5), (S("05:35:22"), "catering", 6), (S("05:35:32"), "catering", 1),
+            (S("05:38:37"), "refuel", 6), (S("05:38:47"), "refuel", 1),
+            (S("05:42:43"), "pushback", 4), (S("05:42:43"), "boarding", 3), (S("05:42:43"), "refuel", 3), (S("05:42:43"), "catering", 3),
+            (S("05:44:21"), "pushback", 5),
+            (S("05:46:57"), "pushback", 1), (S("05:46:57"), "boarding", 1), (S("05:46:57"), "refuel", 1), (S("05:46:57"), "catering", 1),
+        ];
+        _handler.Instead = new WayPoint.Plugins.Gsx.GsxPlugin();
+        Open();
+        Connect();
+        var id = Start();
+        HashSet<string> told = [];
+        for (var end = S("05:47:30"); _t < end;)
+        {
+            Run(1, t => seen.Where(s => s.At <= t).Aggregate(t < S("05:44:41") ? Ground() : t < S("05:46:57") ? Rolls(t) : Ground(0, true, lon: -24.99),
+                (sample, s) => sample.Own($"gsx.{s.Part}", s.State)));
+            foreach (var alert in _session.Snapshot(At(_t)).Flight!.Alerts ?? []) told.Add($"{alert.Id}: {alert.Body}");
+        }
+        Assert.Equal(
+            [
+                Row(StandService.Boarding, null, S("05:30:22")), Row(StandService.Fuel, S("05:30:56"), S("05:38:37")),
+                Row(StandService.Catering, S("05:31:52"), S("05:35:22")), Row(StandService.Pushback, S("05:44:21"), S("05:46:57")),
+            ], Kept(id));
+        Assert.EndsWith(": Boarding and fuelling are done.", Assert.Single(told));
     }
 
     [Fact]

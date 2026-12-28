@@ -54,5 +54,7 @@
   {"name":"ZULU DAY OF MONTH","unit":"number","read":"every second","optional":true,"from":1,"to":31,"field":"DayOfMonth"},
   {"name":"ZULU MONTH OF YEAR","unit":"number","read":"every second","optional":true,"from":1,"to":12,"field":"MonthOfYear"},
   {"name":"ZULU YEAR","unit":"number","read":"every second","optional":true,"from":1,"to":9999,"field":"Year"},
-  {"name":"ABSOLUTE TIME","unit":"seconds","read":"every second","optional":true,"from":1,"to":315537897599,"field":"AbsoluteTime"}
+  {"name":"ABSOLUTE TIME","unit":"seconds","read":"every second","optional":true,"from":1,"to":315537897599,"field":"AbsoluteTime"},
+  {"name":"L:FSDT_GSX_CATERING_STATE","unit":"number","read":"every second","optional":true,"from":0,"to":65535,"field":"gsx.catering"},
+  {"name":"L:FSDT_GSX_DEPARTURE_STATE","unit":"number","read":"every second","optional":true,"from":0,"to":65535,"field":"gsx.pushback"}
 ]
