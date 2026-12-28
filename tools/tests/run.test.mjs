@@ -48,7 +48,8 @@ function pinned(text) {
 function honest(text) {
   const code = bare(text);
   assert.match(code, /^defaults:\n {2}run:\n {4}shell: bash\n\S/m);
-  for (const key of all(code.slice(code.indexOf('\njobs:')), /^ {4}([\w-]+):/gm)) assert.ok(['name', 'runs-on', 'timeout-minutes', 'permissions', 'strategy', 'steps'].includes(key), key);
+  for (const key of all(code.slice(code.indexOf('\njobs:')), /^ {4}([\w-]+):/gm)) assert.ok(['name', 'runs-on', 'timeout-minutes', 'permissions', 'strategy', 'defaults', 'steps'].includes(key), key);
+  assert.deepEqual(all(code, /^ {4}defaults:\n((?: {5,}.*\n)+)/gm), ['      run:\n        shell: cmd\n']);
   const every = steps(text);
   for (const { name, uses, run, with: _, 'working-directory': __, ...more } of every) {
     // One plain command to a step, so its own exit code is the step's.
@@ -103,10 +104,11 @@ test('R3: no step hides a failure or is passed over', () => refused(honest,
   ['      - name: Test\n', '      - name: Test\n        if: false\n'],
   ['      - name: Test\n', '      - if: false\n        name: Test\n'],
   ['      - name: Test\n', '      - name: Test\n        shell: bash {0} || true\n'],
-  ['    timeout-minutes: 20\n', '    timeout-minutes: 20\n    continue-on-error: true\n'],
-  ['    shell: bash\n', '    shell: bash +e {0}\n']));
+  ['    timeout-minutes: 25\n', '    timeout-minutes: 25\n    continue-on-error: true\n'],
+  ['    shell: bash\n', '    shell: bash +e {0}\n'],
+  ['        shell: cmd\n', '        shell: cmd /c {0} & exit 0\n']));
 
-test('R4: every job has a time limit', () => refused(limited, ['    timeout-minutes: 20\n', '']));
+test('R4: every job has a time limit', () => refused(limited, ['    timeout-minutes: 25\n', '']));
 
 /** A folder for results; what the runs say goes there and not into the summary of a real run. */
 function quiet(t) {
@@ -175,7 +177,7 @@ test('R3: the parts together are the whole, and nothing is in two', async (t) =>
 
   // What takes longest does not meet, and the rest evens the sizes out.
   const sizes = new Map([...'abcdefgh'].map((name, i) => [name, i + 1]));
-  assert.deepEqual(share(sizes, ['a', 'gone', 'b'], 2), [{ names: ['a', 'h', 'f', 'c'], size: 18 }, { names: ['b', 'g', 'e', 'd'], size: 18 }]);
+  assert.deepEqual(share(sizes, ['a', 'gone', 'b', 'c'], 2), [{ names: ['a', 'h', 'f', 'd'], size: 19 }, { names: ['b', 'c', 'g', 'e'], size: 17 }]);
   const classes = new Set(sources().flatMap(classesIn).map((c) => c.name));
   for (const name of LONG_NET) assert.ok(classes.has(name), name);
   for (const name of LONG_PAGE) assert.ok(pageFiles().has(name), name);

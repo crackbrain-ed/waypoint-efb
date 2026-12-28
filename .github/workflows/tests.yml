@@ -33,9 +33,13 @@ jobs:
       matrix:
         part: [1, 2, 3, 4, 5, 6]
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
+    # Not bash: Git's own switches on the right to pass over a folder's access rules, and what it starts keeps it.
+    defaults:
+      run:
+        shell: cmd
     steps:
       # Git on the runner would turn the line ends of the fixtures into Windows' own.
       - name: Keep the files as they are
@@ -52,6 +56,9 @@ jobs:
         run: dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
       - name: Build
         run: node tools/tests/run.mjs build
+      # Kept answers in the fixtures hold the local hours of a zone two hours ahead of UTC.
+      - name: Set the time zone
+        run: tzutil /s "FLE Standard Time"
       - name: Test
         run: node tools/tests/run.mjs net ${{ matrix.part }}/6
       - name: Keep the results
@@ -71,7 +78,7 @@ jobs:
       matrix:
         part: [1, 2, 3]
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:

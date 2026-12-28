@@ -18,9 +18,11 @@ export const NEEDS_DESKTOP = {
   'WayPoint.Tests.CrashLineTests': "Windows' crash dialog opens, in a child process.",
 };
 
-/** What takes longest, the longest first: the parts share it out before the rest. A new one is not missed, only its part takes longer. */
+/** What takes longest, the longest first by a run of all: the parts share it out before the rest. A new one is not missed, only its part takes longer. */
 export const LONG_NET = ['PegasusTakenBackHostTests', 'PegasusOnePressHostTests', 'PinnedFlightTests', 'PegasusHandlingHostTests', 'PlanSessionTests', 'Plugins.SwitchedOffTests',
-  'Plugins.PluginOffFlightTests', 'PinnedHandledTests', 'ReportKeptTests', 'PegasusPagesHostTests', 'StageBriefTests', 'Plugins.PluginSwitchHostTests', 'VPilotHostTests'].map((name) => `WayPoint.Tests.${name}`);
+  'Plugins.PluginOffFlightTests', 'PinnedHandledTests', 'ReportKeptTests', 'PegasusPagesHostTests', 'StageBriefTests', 'Plugins.PluginSwitchHostTests', 'VPilotHostTests',
+  'Plugins.ExampleWithoutTests', 'InsightsHostTests', 'ToldAtLandingTests', 'StageSnapshotTests', 'PilotNameTests', 'Plugins.TrackerPressTests', 'FakeRunTests', 'Plugins.RoleMissingTests',
+  'FilingWindowHostTests', 'FramingHeaderTests', 'WindowPressTakenBackTests', 'Plugins.ProductWordTests', 'BackupHostTests'].map((name) => `WayPoint.Tests.${name}`);
 export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrief/debriefScene', 'pages/fly/beforeCases', 'pages/onDevice', 'pages/logbook/FlightSet', 'pages/fly/beforeOnce', 'lineRules',
   'pages/logbook/steps', 'stage/behind', 'pages/debrief/debrief', 'pages/settings/Plugins'].map((name) => `src/${name}.test.ts`);
 
@@ -52,12 +54,12 @@ export const leftOut = (texts) => [...new Set([...texts.flatMap(classesIn).filte
 /** In a file: so many names don't fit on a command line. The dot keeps out a class whose name only starts the same, and the nested ones. */
 export const settings = (classes) => `<RunSettings><RunConfiguration><TestCaseFilter>${classes.map((c) => `FullyQualifiedName~${c}.`).join('|')}</TestCaseFilter></RunConfiguration></RunSettings>`;
 
-/** Shares names with their sizes out over parts: the long ones in turn, then each of the rest, the biggest first, where there is least. */
+/** Shares names with their sizes out over parts: the long ones in turn, there and back, then each of the rest, the biggest first, where there is least. */
 export function share(sizes, long, of) {
   const parts = Array.from({ length: of }, () => ({ names: [], size: 0 }));
   const put = (part, name) => { part.names.push(name); part.size += sizes.get(name); };
   const first = long.filter((name) => sizes.has(name));
-  first.forEach((name, i) => put(parts[i % of], name));
+  first.forEach((name, i) => put(parts[Math.floor(i / of) % 2 ? of - 1 - (i % of) : i % of], name));
   const rest = [...sizes.keys()].filter((name) => !first.includes(name)).sort((a, b) => sizes.get(b) - sizes.get(a) || (a < b ? -1 : 1));
   for (const name of rest) put(parts.reduce((least, part) => (part.size < least.size ? part : least)), name);
   return parts;
