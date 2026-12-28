@@ -56,9 +56,6 @@ public sealed class OnlyOnAPressTests
                 : scenario.StartsWith("vamsys") ? new { scenario, from = "", to = "" }
                 : new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" };
             Id = (await Host.Dispatched(request)).GetProperty("flight").GetProperty("id").GetString()!;
-            // Dispatch alone opens no page of the airline: the pilot's own press does.
-            NoAirlinePage();
-            if (scenario.StartsWith("vamsys")) await Host.Ok($"/api/flights/{Id}/plan/open");
         }
 
         /// <summary>Minutes pass: every turn of the program is taken in each, and an open page asks for the state.</summary>
@@ -150,12 +147,43 @@ public sealed class OnlyOnAPressTests
         Assert.False((await e.Host.State()).TryGetProperty("jumpseat", out _));
     }
 
-    [Fact]
-    public void The_switch_is_the_one_gate()
+    /// <summary>The switch lets wayPoint read the airline and book there. Without it the press on Dispatch reads once, and nothing books.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_switch_is_the_one_gate(bool on)
     {
         Assert.True(AirlinePages.Automatic(Roles.Airline(Plans.Off with { BookForMe = true, Airline = AirlineSite.Parse("airline.example") })));
         Assert.False(AirlinePages.Automatic(Roles.Airline(Plans.Off with { BookForMe = false, Airline = AirlineSite.Parse("airline.example") })));
         Assert.False(AirlinePages.Automatic(Roles.Airline(Plans.Off with { BookForMe = true })));
+
+        await using var site = await FoundHostTests.Site.Open(booked: true, booksForMe: on);
+        Task<HttpResponseMessage> Read() => site.Host.Http.PostAsJsonAsync("/api/airline/read", new { again = false });
+        if (!on) await Read();
+        await site.Host.Ok("/api/found/back");
+        Assert.Empty(site.Pages.Windows);
+        // The one press that reads without the switch, once.
+        await site.Host.Ok("/api/flights", FoundHostTests.Dispatch);
+        await site.Until(s => FoundHostTests.Site.Question(s) == "planProven");
+        Assert.Single(site.Looks);
+        // The pilot cancels it at the airline and comes back: only with the switch wayPoint looks by itself.
+        await site.Host.Ok("/api/found/other");
+        await site.Host.Ok("/api/airline/open");
+        site.Booked = false;
+        site.Pages.Window.Request.Hidden!();
+        if (on) await site.Until(s => s.TryGetProperty("found", out var found) && found.TryGetProperty("noBooking", out _));
+        else await site.Until(s => !s.TryGetProperty("found", out _));
+        Assert.Equal(on ? 3 : 2, site.Looks.Count);
+        Assert.False(FoundHostTests.Site.Flies(await site.Host.State()));
+        if (on) return;
+        // The next Dispatch reads what the pilot did there. The page for the booking is theirs.
+        await site.Host.Ok("/api/flights", FoundHostTests.Dispatch);
+        await site.Until(FoundHostTests.Site.Flies);
+        Assert.Equal(HttpStatusCode.Conflict, (await Read()).StatusCode);
+        await site.Host.Pass(10);
+        Assert.Equal(4, site.Looks.Count);
+        Assert.All(site.Pages.Windows, w => Assert.Empty(w.Pressed));
+        Assert.DoesNotContain(site.Pages.Windows, w => w.Address.AbsolutePath.Contains("/events"));
     }
 
     [Theory]
@@ -283,7 +311,7 @@ public sealed class OnlyOnAPressTests
         await e.Pass(10);
         Assert.Equal(before, e.Requests);
         Assert.Empty(e.Starter.Asked);
-        // The one window the pilot opened is closed, and no other came.
+        // The one window Dispatch opened is closed, and no other came.
         Assert.True(Assert.Single(e.AirlinePages).Closed);
     }
 

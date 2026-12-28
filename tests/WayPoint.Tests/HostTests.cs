@@ -276,16 +276,19 @@ internal sealed class Host : IAsyncDisposable
     }
     /// <summary>A Dispatch of a test that is not about the look before it: the airline's list was just read, and no booking is open.</summary>
     /// <returns>The state with the flight, which stands once the look has ended.</returns>
-    /// <param name="opens">The pilot opens the airline's page then. With the switch for the airline off wayPoint does not do it by itself.</param>
+    /// <param name="opens">Waits for the airline's page too: in the browser it opens by a command behind the start.</param>
     public async Task<JsonElement> Dispatched(object request, bool opens = false)
     {
+        var before = Opener.Opened.Count;
         // Each reading has a time of its own, also where the clock stands.
         JustRead(Lists, (_listsClock ?? TimeProvider.System).GetUtcNow().AddTicks(++_listsRead));
         await this.Ok("/api/flights", request);
         // The flight before may still stand there, completed, or one that was only seen in the sim.
         var state = await this.Until(s => s.TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object && flight.GetProperty("status").GetString() == "open"
             && flight.TryGetProperty("start", out var start) && start.ValueKind == JsonValueKind.Object);
-        return opens ? await OpenAirline() : state;
+        for (var until = DateTime.UtcNow + Hung; opens && Pages is not ScriptedPages && Opener.Opened.Count == before; await Task.Delay(10))
+            Assert.True(DateTime.UtcNow < until, "The airline's page was not opened.");
+        return state;
     }
 
     /// <summary>The airline's list as after a reading that found no booking.</summary>
@@ -295,15 +298,6 @@ internal sealed class Host : IAsyncDisposable
             typeof(WayPoint.Core.Booking.Lists.AirlineListWindow).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(lists, value);
     }
 
-    /// <summary>The pilot opens the airline's page. In the browser it opens by a command behind the press.</summary>
-    public async Task<JsonElement> OpenAirline()
-    {
-        var before = Opener.Opened.Count;
-        var state = await this.Ok($"/api/flights/{(await State()).GetProperty("flight").GetProperty("id").GetString()}/plan/open");
-        for (var until = DateTime.UtcNow + Hung; Pages is not ScriptedPages && Opener.Opened.Count == before; await Task.Delay(10))
-            Assert.True(DateTime.UtcNow < until, "The airline's page was not opened.");
-        return state;
-    }
     private int _listsRead;
     /// <summary>One turn of each of the worker's rounds, as they come by themselves in the program.</summary>
     public async Task Rounds()

@@ -27,14 +27,11 @@ public sealed class VamsysRunTests
     [Theory]
     [InlineData("vamsysVatsim")]
     [InlineData("vamsysOffline")]
-    public async Task A_start_opens_no_airline_page_and_a_press_opens_it_once(string scenario)
+    public async Task Start_opens_the_airline_page_once(string scenario)
     {
         await using var host = await Host.Start(new QuietSource());
         await SetUp(host);
-        await host.Dispatched(Booking(scenario));
-        // wayPoint does not read the airline here, so a booking may be open that nobody saw.
-        Assert.Empty(host.Opener.Opened);
-        await host.OpenAirline();
+        await host.Dispatched(Booking(scenario), opens: true);
         Assert.Equal(["https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
         Assert.True(host.Opener.LastWasAirline);
         Assert.Contains(host.Log, l => l == "Would open https://airline.example/");
@@ -122,14 +119,14 @@ public sealed class VamsysRunTests
         source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
         await using var host = await Host.Start(source);
         await SetUp(host);
-        var id = (await host.Dispatched(Booking())).GetProperty("flight").GetProperty("id").GetString()!;
+        var id = (await host.Dispatched(Booking(), opens: true)).GetProperty("flight").GetProperty("id").GetString()!;
         await host.Until(Calls.ReadIdle);
-        Assert.Empty(host.Opener.Opened);
+        Assert.Single(host.Opener.Opened);
         await host.Ok($"/api/flights/{id}/plan/open");
         await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
         await host.Until(s => s.GetProperty("flight").Ask("submitFiling") == "current");
         await host.Ok($"/api/flights/{id}/filing/open");
-        Assert.Equal(["https://airline.example/", "https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
+        Assert.Equal(["https://airline.example/", "https://airline.example/", "https://airline.example/"], host.Opener.Opened.Select(u => u.AbsoluteUri));
     }
 
     internal sealed record Flown(string Id, JsonElement Flight, HashSet<string> Seen);
@@ -174,8 +171,7 @@ public sealed class VamsysRunTests
             if (id is null)
             {
                 if (seconds < 2) continue;
-                id = (await host.Dispatched(Booking(scenario))).GetProperty("flight").GetProperty("id").GetString();
-                await host.OpenAirline();
+                id = (await host.Dispatched(Booking(scenario), opens: true)).GetProperty("flight").GetProperty("id").GetString();
                 Assert.Single(host.Opener.Opened);
                 await host.Until(Calls.ReadIdle);
                 // Right after Start and before 100 s, or the tracking line is dropped.

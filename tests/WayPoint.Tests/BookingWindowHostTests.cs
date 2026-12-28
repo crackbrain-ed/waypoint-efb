@@ -40,8 +40,7 @@ public sealed class BookingWindowHostTests
         var pages = new ScriptedPages();
         await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
         var id = await Fly(host, on: false);
-        // wayPoint does not read the airline then, so it can't see whether a booking is open: the page waits for the press.
-        Assert.Empty(pages.Windows);
+        await Until(() => pages.Windows.Count == 1);
         var state = await host.Ok($"/api/flights/{id}/plan/open");
         Assert.Single(pages.Windows);
         Assert.Empty(host.Opener.Opened);

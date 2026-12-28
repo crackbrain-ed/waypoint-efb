@@ -17,6 +17,8 @@ export const WINDOW_ROUTES = [
   '/api/airline/switch',
   '/api/airline/jumpseat',
   '/api/found/look',
+  '/api/found/back',
+  '/api/found/fly',
   '/api/found/go-on',
   '/api/found/sign-in',
   '/api/sessions/{site}/sign-in',

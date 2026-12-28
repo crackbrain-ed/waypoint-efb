@@ -76,6 +76,9 @@ public sealed class FoundTests : IDisposable
     /// <summary>As a page that draws the question sends it.</summary>
     private static StartRequest Asked(string scenario = Tools.VamsysOffline) => Plans.Start(scenario) with { Asks = true };
 
+    /// <summary>"Fly this booking", or "Yes, fly it", at the booking that was shown.</summary>
+    private CommandResult Press(string? its, int t, string to = "XEXB") => _session.FlyBooking(Tools.VamsysOffline, its, ("XEXA", to), At(t));
+
     private FoundView Found(int t = 2) => _session.Snapshot(At(t)).Found!;
     private FoundRow Question(int t = 2) => Found(t).Rows[0];
 
@@ -114,7 +117,7 @@ public sealed class FoundTests : IDisposable
         Assert.Null(Dispatch(Plan("vamsys-" + Number)));
         Assert.Null(_session.FlightId);
         // Flown: at once, once the restart is over, and after "Book it for me".
-        Assert.Equal(CommandResult.Ok, _session.FlyBooking(Tools.VamsysOffline, null, At(3)));
+        Assert.Equal(CommandResult.Ok, Press(null, 3));
         Assert.IsType<LookNext.Fly>(Go(null, 3));
         Assert.Equal(CommandResult.Ok, _session.StartFound(Tools.VamsysOffline, At(3)));
         AssertNothingBooks(4);
@@ -183,9 +186,9 @@ public sealed class FoundTests : IDisposable
         var proven = said is PlanOfBooking.Linked or PlanOfBooking.Numbered;
         Assert.Equal(proven ? FoundCase.PlanProven : said == PlanOfBooking.NotProven ? FoundCase.PlanAsked : FoundCase.PlanMissing, Question().Case);
         // Another flight's plan can't be said yes to, and an unproven one waits for the yes.
-        if (!proven) Assert.Equal(said == PlanOfBooking.NotProven, _session.FlyBooking(Tools.VamsysOffline, plan.Plan.RequestId, At(3)) == CommandResult.Ok);
-        else Assert.Equal(CommandResult.Ok, _session.FlyBooking(Tools.VamsysOffline, null, At(3)));
-        if (said == PlanOfBooking.Other) Assert.Equal(CommandResult.Ok, _session.FlyBooking(Tools.VamsysOffline, null, At(3)));
+        if (!proven) Assert.Equal(said == PlanOfBooking.NotProven, Press(plan.Plan.RequestId, 3) == CommandResult.Ok);
+        else Assert.Equal(CommandResult.Ok, Press(null, 3));
+        if (said == PlanOfBooking.Other) Assert.Equal(CommandResult.Ok, Press(null, 3));
         Assert.IsType<LookNext.Fly>(Go(plan, 3));
         Assert.Equal(CommandResult.Ok, _session.StartFound(Tools.VamsysOffline, At(3)));
         Assert.Equal(said == PlanOfBooking.Other ? null : plan.Plan.RequestId, _session.Snapshot(At(4)).Flight!.Plan?.RequestId);
@@ -209,7 +212,7 @@ public sealed class FoundTests : IDisposable
         Assert.Equal((FoundPress.ItsPlan, "900000002"), (Question().Main, Question().Plan!.Id));
         Assert.Equal(CommandResult.Ok, _session.NotItsPlan("900000002"));
         Assert.Equal(FoundCase.PlanMissing, Question().Case);
-        _session.FlyBooking(Tools.VamsysOffline, null, At(3));
+        Press(null, 3);
         Go(plan, 3);
         _session.StartFound(Tools.VamsysOffline, At(3));
         Assert.Null(_session.Snapshot(At(4)).Flight!.Plan);
@@ -221,14 +224,20 @@ public sealed class FoundTests : IDisposable
     [InlineData(false)]
     public void Risk_3_a_booking_that_was_flown_and_reported_is_not_offered(bool said)
     {
-        var flown = new StoredFlight { Id = "flown", Status = FlightStatus.Completed, Source = "real", StartedAt = At(-9000), EndedAt = At(-3600), Start = new(Tools.VamsysOffline, "XEXA", "XEXB", At(-9000)),
-            State = new() { Booking = new(At(-9000), Number, At(-9000)) { ReportSaid = said } } };
-        _store.Save(new(flown, [], [], []) { Network = said ? null : new([], [], [new(AskIds.Shown(AskId.TrackerComplete), "seen", At(-3700), At(-3650), "seen", null)]) });
+        Flown(said);
         List(Route);
         Assert.Null(Dispatch(Plan("vamsys-" + Number)));
         Assert.Equal((FoundCase.Flown, FoundPress.OpenBookings, At(-3600)), (Question().Case, Question().Main, Question().FlownAt));
         Assert.DoesNotContain(Found().Rows, r => r.Main == FoundPress.FlyBooking || r.Links.Contains(FoundPress.FlyBooking));
-        Assert.Equal(CommandResult.QuestionChanged, _session.FlyBooking(Tools.VamsysOffline, null, At(3)));
+        Assert.Equal(CommandResult.QuestionChanged, Press(null, 3));
+    }
+
+    /// <param name="said">The pilot said that the report was sent; false: it was seen.</param>
+    private void Flown(bool said)
+    {
+        var flown = new StoredFlight { Id = "flown", Status = FlightStatus.Completed, Source = "real", StartedAt = At(-9000), EndedAt = At(-3600), Start = new(Tools.VamsysOffline, "XEXA", "XEXB", At(-9000)),
+            State = new() { Booking = new(At(-9000), Number, At(-9000)) { ReportSaid = said } } };
+        _store.Save(new(flown, [], [], []) { Network = said ? null : new([], [], [new(AskIds.Shown(AskId.TrackerComplete), "seen", At(-3700), At(-3650), "seen", null)]) });
     }
 
     [Fact]
@@ -238,7 +247,7 @@ public sealed class FoundTests : IDisposable
         Dispatch(Plan("vamsys-" + Number));
         string Sent(int t) => System.Text.Json.JsonSerializer.Serialize(_session.Snapshot(At(t)), Snapshot.Json);
         Assert.DoesNotContain(Number, Sent(2));
-        _session.FlyBooking(Tools.VamsysOffline, null, At(3));
+        Press(null, 3);
         Go(null, 3);
         _session.StartFound(Tools.VamsysOffline, At(3));
         Assert.Equal(Number, _store.Load(_session.FlightId!)!.State.Booking!.Number);
@@ -289,11 +298,106 @@ public sealed class FoundTests : IDisposable
         Assert.Equal(FoundCase.PlanAsked, Question(306).Case);
     }
 
-    private void Fly(PlanAnswer.Got plan, int t)
+    private void Fly(PlanAnswer.Got? plan, int t)
     {
-        Assert.Equal(CommandResult.Ok, _session.FlyBooking(Tools.VamsysOffline, null, At(t)));
+        Assert.Equal(CommandResult.Ok, Press(null, t));
         Assert.IsType<LookNext.Fly>(Go(plan, t));
         Assert.Equal(CommandResult.Ok, _session.StartFound(Tools.VamsysOffline, At(t)));
+    }
+
+    /// <summary>A press starts a flight by itself for ten minutes, however often it is looked again, and not after the pilot went to the bookings.</summary>
+    [Theory]
+    [InlineData(600, false, true)]
+    [InlineData(601, false, false)]
+    [InlineData(60, true, false)]
+    public void Once_the_booking_is_gone_only_a_press_that_still_counts_starts_the_flight(int gone, bool opened, bool starts)
+    {
+        List(Route);
+        Dispatch(Plan("vamsys-" + Number));
+        _session.LookAgain(At(30));
+        List(Route, read: 30);
+        Go(null, 30);
+        if (opened) _session.BookingsOpened();
+        Assert.Equal(!opened, Found(31).Starts);
+        _session.LookAgain(At(gone));
+        List(null, read: gone);
+        Assert.Equal(starts, Go(null, gone) is LookNext.Start);
+        if (starts) return;
+        // The form is free, and says that no booking is open. The next press starts.
+        Assert.Equal((0, false, At(gone)), (Found(gone).Rows.Count, Found(gone).Starts, Found(gone).NoBooking));
+        Assert.IsType<LookNext.Start>(Dispatch(t: gone + 1));
+    }
+
+    /// <summary>A booking whose route is not read, one that was flown, and one that stays: a Dispatch goes on beside each, and books nothing.</summary>
+    [Theory]
+    [InlineData("unread")]
+    [InlineData("flown")]
+    [InlineData("stays")]
+    public void A_booking_never_holds_the_Dispatch(string booking)
+    {
+        if (booking == "flown") Flown(said: true);
+        List(booking == "unread" ? new(null, null, null, null) : Route);
+        Dispatch();
+        if (booking != "stays") Assert.Contains(FoundPress.GoOn, Question().Links);
+        // Without a Dispatch that waits there is nothing to go on with.
+        _session.AnotherFlight(At(3));
+        Assert.DoesNotContain(FoundPress.GoOn, Question(4).Links);
+        Assert.Null(_session.GoesOn(At(4)));
+        Assert.Null(Dispatch(t: 5));
+        Assert.Contains(FoundPress.GoOn, Question(6).Links);
+        Assert.Equal(CommandResult.Ok, _session.StartUnseen(_session.GoesOn(At(6))!, At(6)));
+        AssertNothingBooks(7);
+        Reopen();
+        AssertNothingBooks(8);
+    }
+
+    [Fact]
+    public void A_booking_without_a_number_is_not_booked_again()
+    {
+        List(Route, number: null);
+        Dispatch();
+        Fly(null, 3);
+        Assert.False(_session.BookingWanted(_session.FlightId!));
+        AssertNothingBooks(4);
+        Reopen();
+        Assert.False(_session.BookingWanted(_session.FlightId!));
+        AssertNothingBooks(5);
+        _session.BookForMe(_session.FlightId!, () => Assert.Fail("There is nothing to look for."), At(6));
+        AssertNothingBooks(7);
+    }
+
+    [Theory]
+    [InlineData("XEXB", false)]
+    [InlineData("XEXC", true)]
+    public void Only_a_press_on_the_bookings_own_route_is_answered_by_flying_it(string to, bool stays)
+    {
+        Assert.True(new BookingPressFile(_folder.Path, _log.Add).Add(new("vamsys", "airline.example", "XEXA", to, At(-5))));
+        Reopen();
+        List(Route);
+        Dispatch();
+        Fly(null, 3);
+        Assert.Equal(stays, new BookingPressFile(_folder.Path, _log.Add).Of("airline.example") is not null);
+    }
+
+    /// <summary>Read by the flight, an unproven plan waits for the pilot's yes too.</summary>
+    [Fact]
+    public void In_the_flight_a_plan_without_proof_is_not_taken()
+    {
+        List(Route);
+        Dispatch();
+        Fly(null, 3);
+        Assert.Null(ReadInFlight(Plan("vamsys-1"), 5));
+        Assert.Equal("900000002", ReadInFlight(Plan("vamsys-" + Number), 6));
+    }
+
+    [Fact]
+    public void A_press_for_another_booking_than_the_one_held_brings_the_question()
+    {
+        List(Route);
+        Dispatch();
+        Assert.Equal(CommandResult.QuestionChanged, Press(null, 3, to: "XEXC"));
+        Assert.Null(Go(null, 3));
+        Assert.Equal((FoundPress.FlyBooking, "XEXB"), (Question(4).Main, Question(4).To));
     }
 
     /// <summary>Only the same booking is flown by itself after the second reading.</summary>
@@ -305,10 +409,11 @@ public sealed class FoundTests : IDisposable
     public void A_booking_that_changed_brings_the_question_again(string? number, string to, bool flies)
     {
         List(Route);
-        Dispatch(Plan("vamsys-" + Number));
-        _session.FlyBooking(Tools.VamsysOffline, null, At(700));
+        // Without a plan, which would tell the two bookings apart as well.
+        Dispatch();
+        Press(null, 700);
         List(Route with { To = to }, number, read: 700);
-        Assert.Equal(flies, Go(Plan("vamsys-" + Number), 700) is LookNext.Fly);
+        Assert.Equal(flies, Go(null, 700) is LookNext.Fly);
         if (!flies) Assert.NotEmpty(Found(701).Rows);
     }
 
@@ -370,7 +475,7 @@ public sealed class FoundTests : IDisposable
         Assert.Equal((FoundCase.Tracked, FoundPress.FlyBooking, FoundCase.PlanProven), (Question().Case, Question().Main, Found().Rows[1].Case));
         Dispatch(Plan("vamsys-" + Number), 5, tracker: new(true, FlightMatch.Differs, true, At(5)));
         Assert.Equal((FoundPress.LookAgain, null), (Question(6).Main, Question(6).From));
-        Assert.Equal(CommandResult.QuestionChanged, _session.FlyBooking(Tools.VamsysOffline, null, At(6)));
+        Assert.Equal(CommandResult.QuestionChanged, Press(null, 6));
         _session.AnotherFlight(At(7));
         Assert.Equal(FoundCase.EndInTracker, Question(8).Case);
     }

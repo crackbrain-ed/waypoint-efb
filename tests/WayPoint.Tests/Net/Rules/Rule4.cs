@@ -44,9 +44,11 @@ internal static class Rule4
     private static bool UnderWay(Evening evening, DateTimeOffset at) => Rule11.Moving(evening, at) || (Rule11.Hears(evening, at) && evening.Reading(at)!.Sample.EnginesRunning.Any(e => e == true));
 
     private static bool Missing(Evening evening, Moment m) => evening.Dispatched(m.At) is { } begun && m.At - begun.At > TimeSpan.FromSeconds(2)
-        && !evening.Ledger.Any(e => e.At >= begun.At && e.At <= m.At && Evening.Says(e, Words.EndFlight, Words.StopDispatch, Words.AnotherFlight))
+        && !evening.Ledger.Any(e => e.At >= begun.At && e.At <= m.At && Evening.Says(e, Words.EndFlight, Words.StopDispatch, Words.AnotherFlight, Words.OpenBookings))
         // Another wayPoint that runs beside it may have a flight of its own.
-        && !evening.Moments.Any(x => x.Core == (begun.Pressed ?? m.Core) && x.At >= begun.At && x.At <= m.At && x.State is { } its && (its.Flight is { Closed: false } || Waits.Looks(its) is not null));
+        && evening.Moments.Where(x => x.Core == (begun.Pressed ?? m.Core) && x.At >= begun.At && x.At <= m.At && x.State is not null).ToList() is var its
+        // A look excuses it only while it stands.
+        && !its.Any(x => x.State!.Flight is { Closed: false }) && (its is not [.., var last] || Waits.Looks(last.State!) is null);
 
     /// <summary>By the world and the pilot's words alone: ended by the pilot, or flown and parked, with nobody online and its report sent or not wanted.</summary>
     private static bool Over(Evening evening, Moment m)

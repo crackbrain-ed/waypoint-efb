@@ -30,8 +30,8 @@ internal static class PilotHand
         if (Presses.TryGetValue(word, out var press))
             return state.Found?.Rows.FirstOrDefault(r => r.Main == press || r.Links.Contains(press)) is not { } row ? null : press switch
             {
-                FoundPress.FlyBooking => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario }),
-                FoundPress.ItsPlan => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, plan = row.Plan?.Id }),
+                FoundPress.FlyBooking => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, from = row.From, to = row.To }),
+                FoundPress.ItsPlan => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, plan = row.Plan?.Id, from = row.From, to = row.To }),
                 FoundPress.NotItsPlan => new(word, "/api/found/not-its-plan", new { plan = row.Plan?.Id }),
                 FoundPress.AnotherFlight => new(word, "/api/found/other"),
                 FoundPress.OpenBookings => new(word, "/api/airline/open"),

@@ -55,11 +55,12 @@ public sealed partial class SessionWorker
         if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline || KeptOut(PilotsAirline)) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
         if (Jumpseating) return CommandResult.Jumpseating;
+        s.BookingsOpened();
         // Before anything is stopped: that closes it.
         if (plans.Jumpseat is { Left: true } left && left.Show()) return CommandResult.Ok;
         var site = BookingSite.For(airline, PilotsAirline);
         // With a booking open the window opens on it, not on the list of additional flights.
-        var open = ReadsAirline && plans.Lists?.View.Open is not null;
+        var open = (ReadsAirline || s.Looks) && plans.Lists?.View.Open is not null;
         // The limit is on the pages wayPoint opens in its own windows. In the pilot's browser the page is theirs, and wayPoint reads nothing there.
         var limited = plans.Booking?.Until(site, open) is not null;
         if (limited && plans.Booking!.FrontByHand()) return CommandResult.Ok;
