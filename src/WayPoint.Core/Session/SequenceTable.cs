@@ -61,12 +61,12 @@ public static class SequenceTable
             ends: [putAway, startOpen]);
 
         Row(SimGoneAtGate, [KeepAtTheGate], [],
-            ask: [SimReady],
+            ask: [SimReady, Connect],
             hold: [Recording],
             look: [TrackerRefresh, TrackerStart],
             ends: [simToStart, putAway]);
         Row(SimGoneInFlight, [PickUpInFlight], [HoldTheEnd],
-            ask: [SimReady],
+            ask: [SimReady, Disconnect],
             hold: [Recording, EndQuestion, TrackerComplete, Report],
             look: [TrackerStart],
             ends: [reportSeen, toResume]);
@@ -84,7 +84,7 @@ public static class SequenceTable
             look: [TrackerRefresh, TrackerStart],
             ends: [startOpen, new(TrackerStart, StepCase.SeenDone)]);
         Row(TrackerGoneInFlight, [WatchQuietly], [HoldTheEnd],
-            ask: [TrackerStart, EndQuestion, Report],
+            ask: [Program, EndQuestion, Report],
             ends: [reportSeen]);
 
         Row(AllGoneAtGate, [KeepAtTheGate], [],

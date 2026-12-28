@@ -236,9 +236,10 @@ public sealed partial class FlightSession
         if (before && _simName is null && Known(ProgramList.Sim) == false) return Where(SequenceCase.AllGoneAtGate, SequenceCase.AllGoneInFlight);
         // A sim that closed before Start was pressed took nothing from this flight.
         var closed = !_connected && _simName is not null && _since >= (flight.Start?.At ?? flight.StartedAt);
-        if (closed || (interrupted && flight.InterruptionCause is not (null or InterruptionCause.CoreRestart)))
+        if (closed || (interrupted && !_connected && flight.InterruptionCause is not (null or InterruptionCause.CoreRestart)))
             return Where(SequenceCase.SimGoneAtGate, SequenceCase.SimGoneInFlight);
-        if (before || interrupted) return Where(SequenceCase.RestartedAtGate, SequenceCase.RestartedInFlight);
+        // One that goes on in the air has the run before this one behind it.
+        if (interrupted || (before && atGate)) return Where(SequenceCase.RestartedAtGate, SequenceCase.RestartedInFlight);
         if (TrackerId is not { } tracker || Known(tracker) != false || Plan is not { } plan) return null;
         return !plan.TrackerPressed(TrackerStep.Start) && plan.StateOf(AskIds.Of(TrackerStep.Start)) is not ("seen" or "done") ? null
             : atGate ? SequenceCase.TrackerGoneAtGate : SequenceCase.TrackerGoneInFlight;

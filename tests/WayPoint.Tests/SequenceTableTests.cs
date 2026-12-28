@@ -2,7 +2,9 @@ using System.Collections.Immutable;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
 using WayPoint.Core.Tracking;
 using WayPoint.Tests.Plugins;
 using static WayPoint.Tests.StageSnapshotTests;
@@ -14,6 +16,7 @@ public sealed class SequenceTableTests
     private static List<string> Wrong(IEnumerable<SequenceRow> rows) => [.. rows.SelectMany(row =>
     {
         List<string> wrong = [];
+        wrong.AddRange(Enum.GetValues<StepId>().Where(s => s != StepId.Recording && row[s] == SequenceWord.Do).Select(s => $"{row.Case} does {s} by itself: only the recording may go on without a press"));
         foreach (var step in Enum.GetValues<StepId>().Where(s => row[s] == SequenceWord.Do))
         {
             if (StepTable.Once(step)) wrong.Add($"{row.Case} does {step} by itself, which can't be undone");
@@ -36,6 +39,43 @@ public sealed class SequenceTableTests
     }
 
     [Fact]
+    public void Nothing_offers_to_start_a_flight_that_is_in_the_air()
+    {
+        foreach (var what in new[] { SequenceCase.TrackerGoneInFlight, SequenceCase.SimGoneInFlight, SequenceCase.RestartedInFlight, SequenceCase.AllGoneInFlight })
+            Assert.True(SequenceTable.Of(what)[StepId.TrackerStart] is SequenceWord.Leave or SequenceWord.Look, $"{what}");
+        Assert.Equal(SequenceWord.Ask, SequenceTable.Of(SequenceCase.TrackerGoneInFlight)[StepId.Program]);
+    }
+
+    [Fact]
+    public void After_the_sim_is_gone_the_client_waits_for_a_press()
+    {
+        Assert.Equal(SequenceWord.Ask, SequenceTable.Of(SequenceCase.SimGoneInFlight)[StepId.Disconnect]);
+        Assert.Equal(SequenceWord.Ask, SequenceTable.Of(SequenceCase.SimGoneAtGate)[StepId.Connect]);
+    }
+
+    [Fact]
+    public void A_tracker_that_goes_after_a_flight_was_resumed_is_named_also_in_the_run_that_resumed_it()
+    {
+        using var drive = State("vamsys-pegasus-start").Pegasus(TrackerSign.TrackingStarted).On(1450).Restart();
+        Assert.Equal(SequenceCase.RestartedInFlight, drive.Session.SequenceNow()?.Case);
+        drive.Resume().Connect().On(1500);
+        Assert.Null(drive.Session.SequenceNow());
+        drive.Session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, t => (bool?)(t != "pegasus")));
+        Assert.Equal(SequenceCase.TrackerGoneInFlight, drive.Session.SequenceNow()?.Case);
+    }
+
+    [Fact]
+    public void Another_flight_loaded_in_a_running_sim_is_no_sim_that_is_gone()
+    {
+        using var drive = State("cruise");
+        drive.Session.Handle(new SimFlightLoaded(drive.Snapshot.Now, false, false));
+        Assert.Equal(FlightStatus.Interrupted, drive.Snapshot.Flight!.Status);
+        Assert.Equal(SequenceCase.RestartedInFlight, drive.Session.SequenceNow()?.Case);
+        drive.Close();
+        Assert.Equal(SequenceCase.SimGoneInFlight, drive.Session.SequenceNow()?.Case);
+    }
+
+    [Fact]
     public void A_row_that_breaks_the_rules_is_found()
     {
         static SequenceRow Does(SequenceCase what, StepId step) => SequenceTable.Of(what) is var row
@@ -44,8 +84,10 @@ public sealed class SequenceTableTests
 
         Assert.All(Enum.GetValues<StepId>().Where(StepTable.Once),
             step => Assert.Contains($"NextAfterAnEnd does {step} by itself, which can't be undone", Wrong([Does(SequenceCase.NextAfterAnEnd, step)])));
-        Assert.Equal(["Returned does Disconnect by itself, never in HoldTheEnd"], Wrong([Does(SequenceCase.Returned, StepId.Disconnect)]));
-        Assert.Equal(["SimGoneAtGate does ClosePrograms by itself, never in KeepAtTheGate"], Wrong([Does(SequenceCase.SimGoneAtGate, StepId.ClosePrograms)]));
+        Assert.All(Enum.GetValues<SequenceCase>().SelectMany(what => Enum.GetValues<StepId>().Where(s => s != StepId.Recording).Select(step => (what, step))),
+            on => Assert.Contains($"{on.what} does {on.step} by itself: only the recording may go on without a press", Wrong([Does(on.what, on.step)])));
+        Assert.Contains("Returned does Disconnect by itself, never in HoldTheEnd", Wrong([Does(SequenceCase.Returned, StepId.Disconnect)]));
+        Assert.Contains("SimGoneAtGate does ClosePrograms by itself, never in KeepAtTheGate", Wrong([Does(SequenceCase.SimGoneAtGate, StepId.ClosePrograms)]));
         Assert.Equal(["Returned has no end"], Wrong([Ends()]));
         Assert.Equal(["Returned ends with EndQuestion at NotAsPlanned"], Wrong([Ends(new SequenceEnd(StepId.EndQuestion, StepCase.NotAsPlanned))]));
     }
