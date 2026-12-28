@@ -809,9 +809,9 @@ public sealed class PegasusPagesHostTests
         // Nothing lets the turn go on: the driver must not wait for it.
         run.Window.Gate = new();
         await run.Fly(() => run.Window.PressBegan.Task.IsCompleted);
-        await run.Host.Command((_, _) => true).WaitAsync(Hung);
-        await run.Host.StopWorker().WaitAsync(Hung);
-        await run.Finish().WaitAsync(Hung);
+        await run.Host.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10));
+        await run.Host.StopWorker().WaitAsync(TimeSpan.FromSeconds(10));
+        await run.Finish().WaitAsync(TimeSpan.FromSeconds(10));
     }
 
     /// <summary>
@@ -919,8 +919,8 @@ public sealed class PegasusPagesHostTests
         var turn = run.Host.PollPegasus();
         for (var i = 0; run.Window.Looks == 0 && i < 500; i++) await Task.Delay(10);
         Assert.True(run.Window.Looks > 0);
-        await run.Host.StopWorker().WaitAsync(Hung);
-        await turn.WaitAsync(Hung);
+        await run.Host.StopWorker().WaitAsync(TimeSpan.FromSeconds(10));
+        await turn.WaitAsync(TimeSpan.FromSeconds(10));
     }
 }
 

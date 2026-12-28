@@ -97,7 +97,6 @@ public sealed class ProductWordTests
         return wrong;
     }
 
-    /// <summary>The words of one file, and its kept names that do not stand there once.</summary>
     private static List<string> WrongWords(string path, string text, IReadOnlyList<(string Name, string File, string Why)> kept)
     {
         var wrong = new List<string>();
@@ -117,7 +116,6 @@ public sealed class ProductWordTests
         return wrong;
     }
 
-    /// <summary>The names in the tables of one file of the page that are not kept.</summary>
     private static List<string> WrongTables(string path, string text, IReadOnlyList<(string Name, string File, string Why)> kept) =>
         [.. Named(text).Where(n => kept.All(k => k.Name != n.Name)).Select(n => $"{path}:{n.Line}: {n.Name}, in the table {n.Table}")];
 

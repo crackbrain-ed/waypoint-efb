@@ -127,7 +127,7 @@ public sealed class JumpseatGapTests
         Assert.True(window.Busy);
         var closing = a.DisposeAsync().AsTask();
         // Freed by the closing itself: the channel stands for longer than is waited here.
-        for (var until = DateTime.UtcNow + Limit / 3; window.Busy && DateTime.UtcNow < until; ) await Task.Delay(10);
+        for (var until = DateTime.UtcNow.AddSeconds(10); window.Busy && DateTime.UtcNow < until; ) await Task.Delay(10);
         Assert.False(window.Busy);
         await held.Release();
         await closing.WaitAsync(Limit);
