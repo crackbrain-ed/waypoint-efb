@@ -6,7 +6,7 @@ namespace WayPoint.Tests.Net;
 /// <param name="At">The step, counted from the start.</param>
 /// <param name="After">Steps since the line before was played, or since <paramref name="When"/> or <paramref name="Mark"/> came true.</param>
 /// <param name="Mark">A moment of the path, by the state of the sim it brings.</param>
-/// <param name="When">What a state shows: "ask=makePlan", "stage=cruise", "flight=completed", "tracker=records", or a part of the world.</param>
+/// <param name="When">What a state shows: "ask=makePlan", "stage=cruise", "flight=completed", "tracker=records", a part of the world, or what a core did since the line before: "act=press:network:file"; or what the pilot can press: "offers=Resume".</param>
 internal sealed record Due(int? At = null, int? After = null, string? Mark = null, IReadOnlyList<string>? When = null);
 
 internal enum Deed { Press, World, Core, Fly }
@@ -15,7 +15,7 @@ internal enum Deed { Press, World, Core, Fly }
 /// <param name="Values">"from=XEXA".</param>
 internal sealed record Scene(int Line, Due Due, Deed Deed, string What, IReadOnlyDictionary<string, string> Values);
 
-/// <param name="Kind">done, skipped or question.</param>
+/// <param name="Kind">done, skipped, question, or gate: dispatched, and all that comes before the first movement is over.</param>
 internal sealed record Ends(string Kind, int By, string? Question = null);
 
 /// <summary>One evening as it stands in its file. One that says too little, or a thing the table does not know, is refused whole.</summary>
@@ -26,7 +26,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
     public static readonly IReadOnlyList<string> Pilots = ["script", "willing", "absent", "refusing"];
     /// <summary>Of the path as it is flown.</summary>
     public static readonly IReadOnlyDictionary<string, string> Marks = new Dictionary<string, string> { ["airborne"] = "flight", ["parked"] = "parked" };
-    private static readonly string[] Cores = ["restart", "crash", "update", "second"], Shows = ["ask", "stage", "flight", "tracker"];
+    private static readonly string[] Cores = ["restart", "crash", "gone", "update", "second"], Shows = ["ask", "stage", "flight", "tracker", "offers"];
 
     public static Script Read(string text, string file)
     {
@@ -58,13 +58,13 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
                 case "pilot" when words.Count == 2 && Pilots.Contains(words[1]): pilot = words[1]; break;
                 case "limit" when words.Count == 2 && Number(1) is { } n: limit = n; break;
                 case "when" when words.Count > 1:
-                    foreach (var w in words[1..].Where(w => !Shows.Contains(w.Split('=')[0]) && State(w) is null)) Wrong($"no state shows {w}");
+                    foreach (var w in words[1..].Where(w => !Shows.Contains(w.Split('=')[0]) && State(w) is null && Done(w) is null || w.StartsWith("offers=", StringComparison.Ordinal) && !Net.Words.All.Contains(w[7..]))) Wrong($"no state shows {w}");
                     when = words[1..];
                     break;
                 case "expect" when words is ["expect", "by", _, _, ..] && Number(2) is { } by: expects.Add((by, words[3..])); break;
                 case "expect" when words is ["expect", "line", { Length: > 0 } said]: fails.Add(said); break;
                 case "end":
-                    if (words is ["end", "done" or "skipped", "by", _] && Number(3) is { } last) end = new(words[1], last);
+                    if (words is ["end", "done" or "skipped" or "gate", "by", _] && Number(3) is { } last) end = new(words[1], last);
                     else if (words is ["end", "question", _]) end = new("question", int.MaxValue, words[2]);
                     else Wrong("no such end");
                     break;
@@ -105,9 +105,13 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
 
     private static Dictionary<string, string> Values(IEnumerable<string> words) => words.ToDictionary(w => w.Split('=')[0], w => w[(w.IndexOf('=') + 1)..]);
 
+    /// <summary>"act=press:network:file", or "act=open:airline" for anything opened there; null for any other word.</summary>
+    public static (Act Act, string On, string? What)? Done(string word) => word.StartsWith("act=", StringComparison.Ordinal) && word[4..].Split(':', 3) is [var act, var on, .. var what]
+        && Enum.TryParse<Act>(act, true, out var does) && World.Table.Parts.Any(p => p.Id == on) ? (does, on, what.FirstOrDefault()) : null;
+
     /// <summary>"part=state" as the table's "part.state"; null for one it lacks.</summary>
     public static string? State(string word) => World.Table.States.FirstOrDefault(s => s.Key == word.Replace('=', '.'))?.Key;
 
-    /// <summary>What stands in quotes is one word.</summary>
-    private static List<string> Words(string line) => [.. System.Text.RegularExpressions.Regex.Matches(line, "\"([^\"]*)\"|\\S+").Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Value)];
+    /// <summary>What stands in quotes is one word, also after a "=".</summary>
+    private static List<string> Words(string line) => [.. System.Text.RegularExpressions.Regex.Matches(line, "[^\\s\"=]+=\"[^\"]*\"|\"[^\"]*\"|\\S+").Select(m => m.Value.Replace("\"", ""))];
 }
