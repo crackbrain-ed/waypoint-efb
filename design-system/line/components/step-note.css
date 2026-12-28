@@ -10,6 +10,7 @@
   @media (max-width: 900px) { .wl-step-note { grid-template-columns: minmax(0, 1fr); } .wl-step-note__presses { justify-items: start; } }
   @media (max-width: 700px) {
     .wl-step-note__presses { justify-items: stretch; }
+    .wl-step-note__outs { margin-top: calc(var(--wl-space-2) * -1); }
     .wl-step-note__out { margin: 0; padding: var(--wl-space-3) 0; }
     .wl-step-note__presses[data-pair] { grid-template-columns: 1fr auto; align-items: center; }
     .wl-step-note__row { grid-template-columns: var(--wl-size-icon) auto 1fr; }

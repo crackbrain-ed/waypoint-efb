@@ -220,7 +220,10 @@ test('E7.19: an ask that is brought forward stays until something needs the pilo
 });
 
 test('a way of flying the page does not know: the stop of the step that is asked stands on the line with those it has', () => {
-  const marked = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/example-services/marked.json', import.meta.url), 'utf8')) as { state90: Snapshot }, d = now(marked.state90);
+  const marked = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/example-services/marked.json', import.meta.url), 'utf8')) as { state90: Snapshot };
+  // wayPoint has had its minute to begin with it.
+  marked.state90.now = '2026-01-10T10:02:30+00:00';
+  const d = now(marked.state90);
   assert.deepEqual(d.line.nodes.slice(0, 2).map((n) => [n.id, n.state]), [['start', 'done'], ['connect', 'turn']]);
   assert.ok(d.stops.connect.rows.length > 0);
   // One it knows is as it was.

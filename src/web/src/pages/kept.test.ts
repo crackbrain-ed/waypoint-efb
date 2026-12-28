@@ -471,6 +471,17 @@ test('R7: F6 goes to the question and back, and it never takes the focus by itse
   end();
 });
 
+test('R7: a question with links alone is reached by F6 too', async () => {
+  const { page, end } = await openLine(load('vatsim-connect')), rail = page.all<HTMLElement>('.wl-nav-rail__place')[1];
+  assert.equal(page.all('.wl-app-shell__stage .wl-button--filled').length, 0);
+  rail.focus();
+  f6();
+  assert.equal((document.activeElement as HTMLElement).dataset.press, 'dis.skip');
+  f6();
+  assert.ok(document.activeElement === rail);
+  end();
+});
+
 test('R7: of two questions F6 goes to the first, and from either of them back', async () => {
   const s = asking(), flight = s.flight!, model = flight.asks!.find((a) => a.state === 'current')!;
   flight.asks = [{ ...model, id: 'connect', state: 'current', title: 'Connect', line: 'Connect.', said: true, countdown: { round: 4, secondsLeft: 6 } }];

@@ -1,7 +1,7 @@
 /* AppShell: The frame of a page: places, header, top, line and foot. */
 @layer wl-components {
   .wl-app-shell { position: relative; display: grid; grid-template: minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); height: var(--wl-size-view); overflow: hidden; }
-  /* Nothing of the page has a layer of its own, so a sheet, a dialog or a toast in it lies over the places too. The places stay over its drawings. */
+  /* Nothing of the page has a layer of its own, so a sheet, a dialog or a toast in it lies over the places too. */
   .wl-app-shell__nav { z-index: var(--wl-layer-sticky); }
   .wl-app-shell__main { position: relative; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
   .wl-app-shell__head { min-width: 0; }

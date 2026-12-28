@@ -11,7 +11,7 @@ import { formatTime } from '../wire/format.ts';
 import { presses } from '../wire/presses/index.ts';
 import type { Activities } from './activity.ts';
 import { stageModel, type StageDrawing } from './model.ts';
-import { inOrder, kindOf, noteOf, noteOuts, outPress, TURN, type OutCase } from './stepNote.ts';
+import { inOrder, kindOf, noteOf, noteOuts, outPress, stepOfAsk, TURN, type OutCase } from './stepNote.ts';
 
 const since = '2026-01-10T10:02:00+00:00', now = '2026-01-10T10:03:00+00:00', scenario = 'vamsysVatsim';
 const its = (r: TableRow) => ({ ...stepIn(r, since), ...(r.step === 'program' && { program: toolOfAsk(ASK.startTracker, scenario)! }) });
@@ -61,6 +61,60 @@ test('risk 1: every way out of the table has a press of the map, or stands in th
   assert.deepEqual(none, NO_PRESS);
 });
 
+/** A scene of each step that has an ask, and that ask. */
+const scenesOf: Partial<Record<StepId, keyof typeof dispatchViews>> = { book: 'bookYours', plan: 'planNotThere', file: 'failed', connect: 'conn', trackerRefresh: 'refresh', trackerStart: 'startThere' };
+const inState = (r: TableRow, takes: boolean) => {
+  const [s] = dispatchViews[scenesOf[r.step]!](), ask = s.flight!.asks!.find((a) => a.state === 'current')!, filing = s.flight!.network?.filing;
+  Object.assign(ask, { canRetry: takes, window: 'stopped' });
+  delete ask.countdown;
+  delete ask.activity;
+  delete ask.mayBeFiled;
+  if (takes) ask.openPress = { of: 'flight', button: 'Example', at: '2026-01-10T10:00:00+00:00', mayEnd: true }; else delete ask.openPress;
+  if (r.why === 'callsignTaken' && takes) ask.anyway = true; else delete ask.anyway;
+  if (filing) Object.assign(filing, { canOpen: takes, reading: false });
+  s.steps = [{ ...stepIn(r, since) }];
+  const m = drawn(s), presses = [m.buttons.filled, m.buttons.quiet, ...(m.step?.ways ?? [])].filter((p) => !!p);
+  return { s, m, presses };
+};
+
+test('a step has the ways out its table gives it, each once, and none the core refuses now', () => {
+  let seen = 0;
+  for (const r of stepTable.filter((x) => scenesOf[x.step] && !['done', 'doneByHand', 'skipped'].includes(x.state))) for (const takes of [true, false]) {
+    const { s, presses } = inState(r, takes), of = `${r.step} ${r.word}`, { filled, outs } = noteOuts(stepIn(r, since), { ...at, flight: s.flight!.id }), its = new Set(presses.map((p) => p.press));
+    assert.equal(new Set(presses.map((p) => p.press + JSON.stringify(p.args))).size, presses.length, `${of}: ${presses.map((p) => p.label)}`);
+    if (takes) for (const p of [filled, ...outs.on, ...outs.without]) { if (p) { seen++; assert.ok(its.has(p.press), `${of} has no ${p.label}`); } }
+    else for (const press of ['dis.retry', 'dis.connectAgain', 'dis.notBooked', 'dis.connectAnyway']) assert.ok(!its.has(press), `${of}: ${press} is refused`);
+    if (!takes) assert.ok(!presses.some((p) => p.label === 'File it myself'), of);
+  }
+  assert.ok(seen > 100, String(seen));
+});
+
+test('what waits for the world has no filled button, and without the core no press of a step goes out', () => {
+  for (const word of ['stillConnected', 'limited']) {
+    const { m, s } = inState(rowIn('file', word), true);
+    Object.assign(s.flight!.asks!.find((a) => a.state === 'current')!, { window: 'waiting', open: 'Example' });
+    assert.equal(drawn(s).buttons.filled, null, word);
+    assert.ok(m.step!.ways.length > 1, word);
+  }
+  for (const view of ['file', 'failed', 'looked', 'refresh', 'taken', 'three', 'counts'] as const) {
+    const [s] = dispatchViews[view](), all = (lost: boolean) => { const { buttons, step } = drawn(s, lost), asks = step!.questions ?? [{ ...buttons, ways: step!.ways }]; return asks.flatMap((q) => [q.filled, q.quiet, ...q.ways]).filter((p) => !!p); };
+    assert.ok(all(false).length > 0 && all(false).every((p) => !p.disabled), view);
+    assert.deepEqual(all(true).filter((p) => !p.disabled).map((p) => p.label), [], view);
+  }
+});
+
+test('a sign-in that is tried again has every way on beside it, and asks nothing', () => {
+  const { m, s } = inState(rowIn('file', 'signInExpired'), true);
+  assert.deepEqual([m.buttons.filled, m.step!.ways.map((w) => w.label)], [null, ['Sign in to VATSIM', 'File it myself', 'Skip filing']]);
+  delete s.flight!.asks!.find((a) => a.state === 'current')!.window;
+  assert.equal(drawn(s).buttons.filled, null);
+});
+
+test('of two steps under one ask the one that is not left out speaks', () => {
+  const report = stepIn(rowIn('report', 'waiting'), since), left = stepIn(rowIn('trackerComplete', 'leftOut'), since);
+  assert.equal(stepOfAsk({ ...dispatchViews.file()[0], steps: [left, report] }, ASK.complete, false)?.step, 'report');
+});
+
 test('the core and the map of what wayPoint does call the same states failed', () => {
   for (const [step, id] of [['book', 'act.book'], ['plan', 'act.plan'], ['file', 'act.file'], ['connect', 'act.connect']] as const) {
     const { failed, yours } = activities[id] as { failed: readonly string[]; yours: readonly string[] };
@@ -98,15 +152,17 @@ test('what waits says since when; what wayPoint does after the pilot is said onl
 });
 
 test('a step wayPoint does by itself and has not begun yet is no question, and becomes one when it does not begin', () => {
-  const view = (seconds: number, byItself: boolean) => {
+  const view = (seconds: number, byItself: boolean, lost = false) => {
     const [s] = dispatchViews.file(), ask = s.flight!.asks!.find((a) => a.state === 'current')!;
     for (const k of ['window', 'activity', 'open', 'stalled', 'anyway'] as const) delete ask[k];
     s.setup!.fileForMe = byItself;
     toldFor(s, ask, 'notBegun', new Date(Date.parse(s.now) - seconds * 1000).toISOString());
-    return drawn(s);
+    return drawn(s, lost);
   };
   const soon = view(2, true);
   assert.deepEqual([soon.buttons.filled, soon.sentence!.tag, soon.sentence!.tone], [null, undefined, 'working']);
+  assert.equal(soon.sentence!.second, 'wayPoint does it by itself. It has not begun yet.');
+  assert.match(view(2, true, true).step!.questions!.find((q) => q.key === 'submitFiling')!.sentence.second!, /It has not begun yet\. Read \d\d:\d\dZ\.$/);
   for (const asked of [view(90, true), view(2, false)]) assert.deepEqual([asked.sentence!.tag, !!asked.buttons.filled], [TURN, true]);
 });
 

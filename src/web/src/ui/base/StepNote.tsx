@@ -25,7 +25,7 @@ export interface StepNoteProps extends Omit<SentenceProps, 'under' | 'children'>
   part?: 'words' | 'presses';
 }
 
-const press = (kind: 'filled' | 'quiet' | 'link', { press: id, label, icon, ...p }: StepPress, small = false): ReactNode => <Button kind={kind} start={kind === 'link' && !small} beside={small} icon={icon ?? undefined} press={id} {...p}>{label}</Button>;
+const press = (kind: 'filled' | 'quiet' | 'link', { press: id, label, icon, ...p }: StepPress, small = false): ReactNode => <Button kind={kind} start={kind === 'link' && !small} beside={small} icon={icon ?? undefined} press={id} key={`${id} ${label}`} {...p}>{label}</Button>;
 
 const name = (r: StepRow) => <span className="wl-step-note__small">{r.name}</span>, text = (r: StepRow) => <span className={`wl-step-note__text${r.quiet ? ' wl-step-note__small' : ''}`}>{r.text}</span>;
 /** Whether its presses take a place of their own: on a phone the links stand there too. */
@@ -36,7 +36,7 @@ export const hasPresses = ({ filled, quiet, outs }: Pick<StepNoteProps, 'filled'
  * the right on a PC, with the links under the words; on a phone it stands under the words, and the links under it.
  */
 export function StepNote({ filled, quiet, outs = {}, rows = [], part, children = '', ...said }: StepNoteProps) {
-  const phone = usePhone(), links = [...(outs.on ?? []), ...(outs.without ?? []), ...(outs.stop ?? [])], ways = links.length > 0 && <span className="wl-step-note__outs">{links.map((p, i) => <span className="wl-step-note__out" key={i}>{press('link', p, phone)}</span>)}</span>;
+  const phone = usePhone(), links = [...(outs.on ?? []), ...(outs.without ?? []), ...(outs.stop ?? [])], ways = links.length > 0 && <span className="wl-step-note__outs">{links.map((p) => <span className="wl-step-note__out" key={`${p.press} ${p.label}`}>{press('link', p, phone)}</span>)}</span>;
   // A lone link of a note that stands whole takes the place the button would have.
   const beside = !part && !filled && !quiet && links.length === 1, pair = [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2;
   const words = (

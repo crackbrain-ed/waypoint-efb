@@ -4,7 +4,7 @@ import { rowOf } from '../stage/asks.ts';
 import { stepOfAsk } from '../stage/stepNote.ts';
 import type { PlanAsk, Snapshot, StepId, StepState } from '../state.ts';
 
-/** `word`: the state's own name at the core. `limit`: in seconds. */
+/** `word`: the state's own name at the core. `limit`: in seconds; of what is tried again the wait before the second try. */
 export interface TableRow { step: StepId; word: string; state: StepState['state']; on: StepState['on'] | null; why: StepState['why'] | null; outs: StepState['outs']; limit: number | null; tries: number | null; once: boolean }
 export const stepTable: readonly TableRow[] = JSON.parse(readFileSync(new URL('../../../../tests/fixtures/steps/table.json', import.meta.url), 'utf8'));
 

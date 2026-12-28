@@ -236,11 +236,12 @@ test('a booking the pilot has already: "I\'ve booked it" is the first link besid
   const offered = now(dispatchViews.planOffered()[0]);
   assert.equal(offered.sentence!.text, 'SimBrief has an older plan.');
   assert.match(offered.sentence!.second!, /before you stopped Dispatch at 08:01Z\. If it is your booking's, press Use this plan\./);
-  assert.deepEqual([offered.buttons.filled!.press, offered.step!.ways.map((w) => w.press), offered.buttons.filled!.args], ['dis.usePlan', ['dis.open', 'dis.read', 'dis.skip'], { flight: 'example', requestId: 'example-2' }]);
+  assert.deepEqual([offered.buttons.filled!.press, offered.step!.ways.map((w) => w.press), offered.buttons.filled!.args], ['dis.usePlan', ['dis.read', 'dis.open', 'dis.skip'], { flight: 'example', requestId: 'example-2' }]);
   const own = asks('plan-make', { offers, line, stalled: true, title: 'SimBrief has an older plan' });
   assert.deepEqual([...beside(own), now(own).step!.ways.find((w) => w.press === 'dis.read')!.label], ['dis.usePlan', 'dis.read', false, "I've generated it"]);
   // Said already: then it reads the plan again. At work, or a press nobody can tell the end of.
-  assert.deepEqual([beside(dispatchViews.bookedSaid()[0]), beside(dispatchViews.book()[0]), beside(dispatchViews.looked()[0])], [['dis.open', 'dis.read', false], [undefined, null, false], ['dis.retry', 'dis.notBooked', false]]);
+  assert.deepEqual([beside(dispatchViews.bookedSaid()[0]), beside(dispatchViews.book()[0]), beside(dispatchViews.looked()[0])], [['dis.open', 'dis.read', false], [undefined, null, false], ['dis.retry', 'dis.read', false]]);
+  assert.deepEqual(now(dispatchViews.looked()[0]).step!.ways.map((w) => w.press).slice(0, 2), ['dis.read', 'dis.notBooked']);
 });
 
 test('a booking the pilot made, with the plan not there yet: that is said, and nothing on the page tells how to book', () => {

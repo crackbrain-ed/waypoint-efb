@@ -89,12 +89,12 @@ test('the signs stand under Start while something else is asked, and never besid
   }
 });
 
-test('on a phone the apps the sentence names are not named again under Start, and what is in More or in Settings too is left out', async () => {
+test('on a phone the apps the sentence names are not named again under Start, and only the report, which is in Settings too, is left out', async () => {
   for (const phone of [false, true]) {
     media.phone = phone;
     const { end } = await openLine(view('many')[0]), steps = document.querySelector('.wl-steps-under')?.textContent ?? '';
     assert.equal(/vPilot/.test(steps), !phone);
-    assert.equal(all('.wl-app-shell__stage [data-press="more.bring"]').length, phone ? 0 : 3);
+    assert.equal(all('.wl-app-shell__stage [data-press="more.bring"]').length, 3);
     end();
     const failed = await openLine(view('failed')[0]);
     assert.equal(all('.wl-app-shell__stage [data-press="report.open"]').length, phone ? 0 : 1);

@@ -99,7 +99,7 @@ const nothing = () => {};
 /** A press that does nothing here. `stop`: the last way out. */
 const noted = ({ filled, quiet, outs }: Note, phone: boolean, stop?: NotePress | false) => {
   const all = (list: NotePress[]) => list.map((b) => ({ ...b, onPress: nothing }));
-  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], outs: { on: all(outs.on.filter((b) => !phone || !['report.open', 'more.bring'].includes(b.press))), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
+  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], outs: { on: all(outs.on.filter((b) => !phone || b.press !== 'report.open')), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
 };
 const pressed = ({ label, icon, ...b }: Omit<Drawn['buttons'][number], 'icon'> & { icon?: string | null }) => <Button key={b.kind + b.press} {...b} icon={icon ?? undefined} start={b.kind === 'link'} onPress={nothing}>{label}</Button>;
 

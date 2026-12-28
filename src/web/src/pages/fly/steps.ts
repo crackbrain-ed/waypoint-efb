@@ -39,8 +39,8 @@ export function underStop(step: Pick<StageAsk, 'under' | 'steps' | 'act' | 'work
   return { under: step.under, steps: phone ? shown.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : shown, work: step.work, ...(hidden.done > 0 && { before: apps ? `${hidden.done} more running` : `${hidden.done} ${wordsOf(step.act).states.done}` }), ...(after && { after }) };
 }
 
-/** A phone has no room for these: the report is in Settings too, and the other asks are in More. */
-export const NOT_ON_A_PHONE: readonly string[] = ['report.open', 'more.bring'];
+/** A phone has no room for it, and it is in Settings too. */
+export const NOT_ON_A_PHONE: readonly string[] = ['report.open'];
 const button = (press: PressId, label: string, icon: string, disabled = false): StageButton => ({ press, label, icon, args: {}, disabled });
 /** The link that opens the values a form needs. */
 export const VALUES = button('dis.values', 'Values to copy', 'copy');

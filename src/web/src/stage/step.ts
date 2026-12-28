@@ -13,7 +13,7 @@ import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
 import { kindOf, kinds, noteOf as noteOfStep, readAtText, stepOfAsk, twoLines, waitText } from './stepNote.ts';
-import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
+import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, waysOut, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
@@ -92,7 +92,7 @@ function offPress(s: Snapshot, stop: StopId | null, lost: boolean): AskPress[] {
 function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight: string): StageStep {
   const { ask } = item, row = rowOf(s, ask), map = (act: ActivityId | null) => (act ? page.acts?.[act] : undefined), mine = byItself(s, ask), st = stepOfAsk(s, ask.id, row.stop === 'book'), soon = begins(s, ask, st, mine), kind = st && kindOf(st), again = kind === 'again';
   const look = soon || again ? 'work' as const : lookOf(s, ask, map(row.act)), works = look === 'work', c: AskCase = { s, ask, flight, lost: page.lost, works };
-  const { filled: main = null, ways, copies = [] } = row.presses(c), rest = ways.filter((w): w is AskPress => !!w), at = ask.activity?.at ?? null;
+  const { filled: main = null, ways, copies = [] } = row.presses(c), own = ways.filter((w): w is AskPress => !!w), quiet = ask.countdown ? own[0] : null, rest = waysOut(c, st, main, own.filter((w) => w !== quiet)), at = ask.activity?.at ?? null;
   const checking = ask.id === 'makePlan' && live.planReadAt(s) === 'checking', booked = ask.window === 'booked', act = works && (checking || booked) ? 'act.read' : row.act;
   // The plan was asked for and did not come: that is said, and what to do about it after it. The words of a plan that is not there hold the reason themselves.
   const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null, missing = !works && notThere(c) && (!unread || ask.line.includes(unread));
@@ -107,8 +107,8 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   // Where it stopped and only the pilot goes on, it is their turn.
   const turn = !waits && (stands === 'turn' || (stands === 'stopped' && !!filled)), its = works || waits ? kinds.waits : turn ? kinds.needs : stands === 'failed' ? kinds.failed : { tone: 'caution' as const, icon: 'stopped' };
   // Where the core has no words for a state the step's own are said.
-  const own = st && (soon || again || (turn && st.why === 'signInExpired')) ? noteOfStep(soon ? { ...st, state: 'working', why: undefined } : st, { now: live.now(s), lost: page.lost, mine }) : null;
-  const drawn = !own ? null : soon ? { ...kinds.waits, text: own.text, second: joined('wayPoint does it by itself. It has not begun yet.', read) } : own;
+  const told = st && (soon || again || (turn && st.why === 'signInExpired')) ? noteOfStep(soon ? { ...st, state: 'working', why: undefined } : st, { now: live.now(s), lost: page.lost, mine }) : null;
+  const drawn = !told ? null : soon ? { ...kinds.waits, text: told.text, second: joined('wayPoint does it by itself. It has not begun yet.', read) } : told;
   const sentence: StageSentence = drawn ? { ...drawn, ...(drawn.second === undefined && { second: undefined }) } : {
     ...its, ...(turn && ask.anyway && { icon: 'users' }), text, ...(second && { second }), ...(second && row.stop && second === closes(c) && { ends: true as const }),
     ...(works && !counts && workedFor(since, live.now(s)) && { time: workedFor(since, live.now(s))! }),
@@ -117,11 +117,11 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const seen = live.filingState(s) === 'seen' ? 'done' : at === 'pressed' ? 'work' : undefined;
   const activity = act && works && !soon ? activityOf(map(act) ?? NO_STEPS, act === 'act.read' ? 'checking' : at, act === 'act.file' ? { 'live.filingState': seen } : {}) : null;
   const names = namesOf(s, act), all = activity?.steps.length ? [...activity.steps.map((x, i): SmallStep => ({ name: names[i] ?? x.name, state: x.state })), ...names.slice(activity.steps.length).map((name): SmallStep => ({ name, state: 'toCome' }))] : [];
-  const quiet = ask.countdown ? rest[0] : null, stand = again && st?.try ? `try ${st.try}` : waits ? 'waits' : soon ? 'next' : null;
+  const stand = again && st?.try ? `try ${st.try}` : waits ? 'waits' : soon ? 'next' : null;
   return {
     key: ask.id, stop: row.stop, act, look: turn && stands === 'stopped' ? 'turn' : stands, sentence, activity: activity ?? (act ? { state: works ? 'work' : stands as 'turn' | 'failed' | 'stopped', steps: [], moves: 'nothing' } : null),
     steps: works ? all : [],
-    filled, quiet, ways: [...(holds && main ? [main] : []), ...rest.filter((w) => w !== quiet), ...offPress(s, row.stop, page.lost)], copies, ...((stands === 'failed' || stands === 'stopped') && !waits && { wrong: true as const }), ...(stand && { stand }),
+    filled, quiet, ways: [...(holds && main ? [main] : []), ...rest, ...offPress(s, row.stop, page.lost)], copies, ...((stands === 'failed' || stands === 'stopped') && !waits && { wrong: true as const }), ...(stand && { stand }),
   };
 }
 

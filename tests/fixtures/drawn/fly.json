@@ -110,7 +110,6 @@
   "dis.useAirports",
   "dis.usePlan",
   "dis.values",
-  "dis.ways",
   "fly.openTracker",
   "head.time",
   "lock.input",
@@ -142,8 +141,8 @@
   "": []
  },
  "scenes": {
-  "pc": 763,
-  "device": 797,
+  "pc": 729,
+  "device": 792,
   "book": 0
  }
 }

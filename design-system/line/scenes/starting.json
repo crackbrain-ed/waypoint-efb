@@ -12823,7 +12823,14 @@
     "disabled": false
    },
    "outs": {
-    "on": [],
+    "on": [
+     {
+      "press": "dis.filingRead",
+      "label": "Look again",
+      "icon": "refresh",
+      "disabled": false
+     }
+    ],
     "without": [
      {
       "press": "dis.skip",

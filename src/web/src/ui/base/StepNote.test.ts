@@ -35,6 +35,21 @@ test('its words and its presses can stand in two places, and nothing is in both'
   }
 });
 
+test('a button with the focus never becomes another press when the presses change', () => {
+  for (const phone of [false, true]) {
+    wide(phone);
+    const [a, b, c] = ['A', 'B', 'C'].map((x) => press(x));
+    for (const [before, now, on] of [
+      [{ filled: a, outs: { on: [b, c] } }, { filled: a, outs: { on: [c] } }, 'B'], [{ filled: a, outs: { on: [b] } }, { filled: b, outs: { on: [c] } }, 'A'], [{ quiet: a, outs: { on: [b, c] } }, { quiet: c, outs: { on: [b, a] } }, 'A'],
+    ] as const) {
+      const { place, again } = draw(h(StepNote, before, 'Not found.')), its = place.querySelector<HTMLButtonElement>(`[data-press="x.${on}"]`)!;
+      its.focus();
+      again(h(StepNote, now, 'Not found.'));
+      assert.ok(!its.isConnected || its.dataset.press === `x.${on}`, `${on} became ${its.dataset.press}`);
+    }
+  }
+});
+
 test('a row says what was looked at, what is there and when it was read', () => {
   wide(false);
   const { place } = draw(h(StepNote, { rows: [{ name: 'Example Air', text: 'XAMPLE1', at: 'read 10:01Z' }, { name: 'Tracker', text: 'Nothing', quiet: true }] }, 'You have a booking.'));

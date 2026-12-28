@@ -127,7 +127,8 @@ export function twoLines(words: string): { text: string; second?: string } {
 /** The step an ask is of; `booking`: the airline's half of the plan. */
 export function stepOfAsk(s: Snapshot, id: AskId, booking: boolean): StepState | null {
   const all = (live.steps(s) ?? []).filter((x) => asks[x.step] === id && (id !== 'makePlan' || (x.step === 'book') === booking));
-  return all.find((x) => kindOf(x) !== 'over') ?? null;
+  // Two steps can share an ask: one that is left out does not speak for the other.
+  return all.find((x) => !['over', 'skipped'].includes(kindOf(x))) ?? all.find((x) => kindOf(x) !== 'over') ?? null;
 }
 
 // ---- The presses
@@ -147,7 +148,7 @@ const asks: Partial<Record<StepId, AskId>> = {
 const startAsks: readonly AskId[] = ['startMsfs', ASK.startWeather, ASK.startClient, ASK.startTracker];
 
 /** What a press of a way out needs beside the step. */
-export interface OutCase { flight: string; lost: boolean; scenario?: string | null; /** The round of the closing, for "Leave them open". */ round?: number; /** The core can start what is missing now. */ rest?: boolean; question?: Interruption; /** The open press of the booking. */ press?: string | null }
+export interface OutCase { flight: string; lost: boolean; scenario?: string | null; /** The round of the closing, for "Leave them open". */ round?: number; /** The core can start what is missing now. */ rest?: boolean; question?: Interruption; /** The open press of the booking. */ press?: string | null; /** Whether the core takes the press now. */ takes?: (p: NotePress) => boolean }
 /**
  * The press of a way out, in the state its step is in. Null: the core takes none there, so nothing is drawn; a button that is refused is worse
  * than none. The test over the core's own table holds the list of those.
@@ -188,6 +189,6 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
 }
 /** The presses of a step: the first is filled where it is the pilot's turn, and the others are links in their order. */
 export function noteOuts(st: StepState, c: OutCase): { filled: NotePress | null; outs: NoteOuts } {
-  const kind = kindOf(st), all = st.outs.map((o) => outPress(o, st, c)).filter((p) => p !== null), { on } = inOrder(all), filled = (kind === 'needs' || kind === 'failed') && on[0] ? on[0] : null;
+  const kind = kindOf(st), all = st.outs.map((o) => outPress(o, st, c)).filter((p): p is NotePress => p !== null && (c.takes?.(p) ?? true)), { on } = inOrder(all), filled = (kind === 'needs' || kind === 'failed') && on[0] ? on[0] : null;
   return { filled, outs: inOrder(all.filter((p) => p !== filled)) };
 }

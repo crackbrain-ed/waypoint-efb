@@ -82,6 +82,24 @@ test('a sentence that tells what a press does names the button that does it', ()
 
 // ---- V1-R1: what a state lost it can still do
 
+/** What the pilot does in another program, with nothing here to press for it: by the ask, the sim's own having none in the state. */
+const elsewhere = (s: Snapshot): boolean => { const ask = s.flight!.asks!.find((a) => a.state === 'current'); return !ask || ask.id === 'loadAtOrigin' || (ask.id === 'connect' && !ask.canRetry && !ask.anyway) || (ask.id === 'submitFiling' && !s.flight!.network?.filing.canOpen); };
+test('what is asked before the flight and at its end has exactly one filled button, and what waits, is tried again or has not begun has none', () => {
+  let asked = 0, rests = 0;
+  for (const [name, s, lost] of scenes.filter(([n]) => !/^(away|awayOthers|missing)\//.test(n))) {
+    const m = model(s, lost);
+    if (!m.built || !m.step || s.flight?.away) continue;
+    const all = (m.step.questions ?? [{ key: 'one', sentence: m.sentence!, filled: m.buttons.filled }]).filter((q) => q.sentence && !['stage', 'call', 'trouble'].includes(q.key));
+    for (const { key, sentence, filled } of all) {
+      const turn = sentence.tag === 'Your turn' || sentence.tone === 'failed';
+      if (turn && !filled) assert.ok(elsewhere(s), `${name}, ${key}: ${sentence.text}`);
+      else assert.equal(!!filled, turn, `${name}, ${key}: ${sentence.text}`);
+      if (turn) asked++; else rests++;
+    }
+  }
+  assert.ok(asked > 30 && rests > 20, `${asked} asked, ${rests} at rest`);
+});
+
 const ways = (m: Built) => seenOf(m).presses.map((b) => b.press);
 test('V1-R1: a step under the line has no press of its own, and one filled button at most stands over it', () => {
   let filled = 0;

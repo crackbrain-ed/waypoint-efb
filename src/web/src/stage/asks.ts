@@ -4,7 +4,7 @@ import { asksAgain } from '../askPlace.ts';
 import { askWorks, withoutPress } from '../dispatchRun.ts';
 import { ASK } from '../oldNames.ts';
 import { clock } from '../startFields.ts';
-import type { PlanAsk, Snapshot } from '../state.ts';
+import type { PlanAsk, Snapshot, StepState } from '../state.ts';
 import { toolOfAsk, withRole, type Role } from '../tools.ts';
 import { isAirline, isOnline } from '../viewModel.ts';
 import { formatTime, shortDate } from '../wire/format.ts';
@@ -15,6 +15,7 @@ import type { ActivityMap } from './activity.ts';
 import type { StageButton } from './buttons.ts';
 import type { StopId } from './linePlace.ts';
 import { missingNames, restLabel, withoutLabel } from './starting.ts';
+import { inOrder, noteOuts } from './stepNote.ts';
 
 /** `again`: it can't be taken back, so a phone asks once more. */
 export interface AskPress extends StageButton { again?: true }
@@ -123,6 +124,30 @@ function connectSays({ s, ask }: AskCase) {
   if (ask.said || ask.anyway !== undefined || ask.window) return null;
   const { callsign, type } = live.connect(s) ?? {};
   return { text: say(callsign && type ? 'Paste the callsign and the type in {client}, then press Connect.' : callsign ? 'Paste the callsign in {client}, then press Connect.' : type ? 'Paste the type in {client} with your callsign, then press Connect.' : 'Press Connect in {client}.') };
+}
+
+/** The same press: it does the same, or it has the same words. */
+const same = (a: AskPress, b: AskPress): boolean => a.press === b.press && (a.label === b.label || JSON.stringify(a.args) === JSON.stringify(b.args));
+/** What the core takes at this moment of the ways out of a step. */
+const takes = ({ s, ask }: AskCase) => (p: AskPress): boolean => {
+  switch (p.press) {
+    case 'dis.retry': case 'dis.connectAgain': return !!ask.canRetry;
+    case 'dis.notBooked': return !!ask.openPress?.mayEnd;
+    case 'dis.connectAnyway': return ask.anyway === true;
+    case 'dis.done': return !!ask.canDone || unseen(ask);
+    case 'dis.read': return live.planReadAt(s) !== 'checking';
+    case 'dis.filingRead': return !unseen(ask) && !!live.filing(s) && !live.filing(s)!.reading;
+    // Filed already, or perhaps: nothing opens a page to file it once more.
+    case 'dis.filingOpen': return !!live.filing(s)?.canOpen && !ask.mayBeFiled;
+    default: return true;
+  }
+};
+/** The ways on from an ask: those of its step by the core's table, in its order, then what only the ask itself knows. Where both have a press it has the ask's words. */
+export function waysOut(c: AskCase, st: StepState | null, main: AskPress | null, own: AskPress[]): AskPress[] {
+  const { filled, outs } = st ? noteOuts(st, { flight: c.flight, lost: c.lost, scenario: scenario(c.s), press: c.ask.openPress?.at ?? null, takes: takes(c) }) : { filled: null, outs: inOrder<AskPress>([]) };
+  const table = [filled, ...outs.on, ...outs.without, ...outs.stop].filter((p) => p !== null).map((p) => own.find((o) => same(o, p)) ?? { ...p, ...((p.press === 'dis.skip' || p.press === 'dis.done') && asksAgain({ type: p.press === 'dis.skip' ? 'skip' : 'done', ask: c.ask.id }) && { again: true as const }) });
+  const all = [...table, ...own], { on, without, stop } = inOrder(all.filter((p, i) => !(main && same(main, p)) && all.findIndex((x) => same(x, p)) === i));
+  return [...on, ...without, ...stop];
 }
 
 /** One that has only the pilot's word, and the asks to start a program. */
