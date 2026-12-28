@@ -19,17 +19,17 @@ const filled = (b: Open) => b.page.all<HTMLButtonElement>(`${STAGE} .wl-button:n
 const links = (b: Open) => b.page.all<HTMLButtonElement>('.wl-step-note__outs button');
 const words = (b: Open) => said(b.page.find(`${STAGE} .wl-sentence__words`)).replace(new RegExp(` ?${links(b).map(said).join(' ?')}$`), '').trim();
 const posts = (b: Open) => b.sent.filter((x) => !['/api/sessions/check', '/api/airline/read'].includes(x.url)).map((x) => [x.url, x.body && Object.keys(x.body as object).length ? x.body : null]);
-const HAVE = 'You have a booking, XEXA to XEXB.', ANOTHER = 'Another flight', FLY = ['/api/found/fly', { scenario: 'vamsysVatsim' }], LOOK = ['/api/found/look', null], OTHER = ['/api/found/other', null], OPEN = ['/api/airline/open', null], ON = ['/api/found/go-on', null], SIGN = ['/api/found/sign-in', null], LEAVE = ['/api/found/leave', null];
+const HAVE = 'You have a booking, XEXA to XEXB.', ANOTHER = 'Another flight', FLY = ['/api/found/fly', { scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB' }], LOOK = ['/api/found/look', null], OTHER = ['/api/found/other', null], OPEN = ['/api/airline/open', null], ON = ['/api/found/go-on', null], SIGN = ['/api/found/sign-in', null], LEAVE = ['/api/found/leave', null];
 const cases: Record<Name, [string, [string, unknown][]]> = {
   looking: ['wayPoint looks at what you have. 90 seconds at most. Nothing is booked meanwhile.', []],
   signsIn: ['You are signed out of vAMSYS. Answer it there. wayPoint goes on by itself.', [['Sign in', SIGN], ['Go on', ON], ['Fly without the airline', LEAVE]]],
   proven: [`${HAVE} Its plan is ready, made 09:12Z.`, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
-  asked: [`${HAVE} SimBrief's latest plan is XEXA to XEXB, made 09:12Z. Is it this booking's?`, [['Yes, fly it', ['/api/found/fly', { scenario: 'vamsysVatsim', plan: 'plan-1' }]], ['No, it is not', ['/api/found/not-its-plan', { plan: 'plan-1' }]], [ANOTHER, OTHER]]],
+  asked: [`${HAVE} SimBrief's latest plan is XEXA to XEXB, made 09:12Z. Is it this booking's?`, [['Yes, fly it', ['/api/found/fly', { scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB', plan: 'plan-1' }]], ['No, it is not', ['/api/found/not-its-plan', { plan: 'plan-1' }]], [ANOTHER, OTHER]]],
   noPlan: [`${HAVE} Its plan is not in SimBrief.`, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
   otherOne: [`${HAVE} Its plan is not in SimBrief. SimBrief's latest plan is XEXA to XEXC.`, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
   planUnread: [HAVE, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
   stays: ['XEXA to XEXB stays booked. Pegasus takes your oldest booking first, so it will show that flight. To fly something else, change the booking in vAMSYS yourself.', [['Open bookings', OPEN], ['Fly this booking', FLY], ['Look again', LOOK]]],
-  routeUnread: ["You have a booking in vAMSYS. wayPoint can't read which.", [['Open bookings', OPEN], ['Look again', LOOK], [ANOTHER, OTHER]]],
+  routeUnread: ["You have a booking in vAMSYS. wayPoint can't read which.", [['Open bookings', OPEN], ['Go on', ON], ['Look again', LOOK], [ANOTHER, OTHER]]],
   flownBefore: ['This booking was flown on 9 Jun and its report was sent. vAMSYS still shows it.', [['Open bookings', OPEN], [ANOTHER, OTHER]]],
   tracked: ['Pegasus is tracking XEXA to XEXB.', [['Fly this one', FLY], [ANOTHER, OTHER]]],
   trackedOther: ['Pegasus is tracking a flight.', [['Look again', LOOK], [ANOTHER, OTHER]]],

@@ -19,10 +19,11 @@ const presses: Record<FoundPress, FormLink> = {
   goOn: { press: 'found.goOn', text: 'Go on', icon: 'arrow-right' }, signIn: { press: 'found.signIn', text: 'Sign in', icon: 'external' }, withoutAirline: { press: 'found.leave', text: 'Fly without the airline', icon: 'skipped' },
   answerEnd: { press: 'found.answer', text: 'Answer it', icon: 'arrow-right' }, endAsItIs: { press: 'dis.skip', text: 'End it as it is, no report', icon: 'skipped' },
 };
-/** The press of the core's word for it, with what it is about: the plan that is shown, or the last flight. */
+/** The press of the core's word for it, with what it is about: the booking and the plan that are shown, or the last flight. */
 function pressOf(id: FoundPress, row?: FoundRow): FormLink {
   const plan = id === 'itsPlan' || id === 'notItsPlan' ? row?.plan?.id : undefined, flight = id === 'endAsItIs' ? row?.flight : undefined;
-  return { ...presses[id], ...(id === 'flyBooking' && row?.case === 'tracked' && { text: 'Fly this one' }), ...((plan || flight) && { args: { ...(plan && { plan }), ...(flight && { flight }) } }) };
+  const route = (id === 'flyBooking' || id === 'itsPlan') && row?.from && row.to ? { from: row.from, to: row.to } : null;
+  return { ...presses[id], ...(id === 'flyBooking' && row?.case === 'tracked' && { text: 'Fly this one' }), ...((plan || flight || route) && { args: { ...route, ...(plan && { plan }), ...(flight && { flight }) } }) };
 }
 
 const DOUBT = "wayPoint doesn't know";

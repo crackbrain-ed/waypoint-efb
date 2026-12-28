@@ -78,7 +78,7 @@ export interface FormBox {
   again?: { text?: string; link?: string; press: string; name: string };
 }
 /** `args`: what goes with the press, where the page does not know it by itself. */
-export interface FormLink { press: string; text: string; icon?: string; args?: { airline?: true; icao?: string; notThrough?: true; plugin?: string; flight?: string; plan?: string; use?: boolean; page?: PcPage }; disabled?: true; /** An address of the web: the browser follows it by itself. */ href?: string; /** What is said of it where the words around it are not heard. */ name?: string }
+export interface FormLink { press: string; text: string; icon?: string; args?: { airline?: true; icao?: string; notThrough?: true; plugin?: string; flight?: string; plan?: string; from?: string; to?: string; use?: boolean; page?: PcPage }; disabled?: true; /** An address of the web: the browser follows it by itself. */ href?: string; /** What is said of it where the words around it are not heard. */ name?: string }
 export interface FormLine { key: string; text: string; wire?: string; act?: 'act.sessions'; work?: true; tone?: 'caution'; /** Who controls there now: it stands under the network where that is beside the boxes. */ atc?: true; links: FormLink[] }
 export interface Form {
   /** Nothing is chosen yet: the field stands in the place of where to. */

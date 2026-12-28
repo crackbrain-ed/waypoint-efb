@@ -6,7 +6,7 @@ import type { PressRow } from '../rows.ts';
 export const found = {
   'found.fly': {
     on: 'Button "Fly this booking"; "Yes, fly it" with the plan that was shown', does: 'start the flight with the booking that is open, once it was seen to be the same', who: 'all', snapshot: true, works: 'act.book',
-    send: ({ scenario, plan }: { scenario: ScenarioId; plan?: string }) => foundCalls.fly(scenario, plan),
+    send: ({ scenario, from, to, plan }: { scenario: ScenarioId; from: string; to: string; plan?: string }) => foundCalls.fly(scenario, { from, to }, plan),
   },
   'found.notItsPlan': { on: 'Link "No, it is not"', does: "not take that plan for the booking's", who: 'all', snapshot: true, send: ({ plan }: { plan: string }) => foundCalls.notItsPlan(plan) },
   'found.other': { on: 'Link "Another flight"', does: 'say what stays booked; start nothing beside it', who: 'all', snapshot: true, send: () => foundCalls.other() },
