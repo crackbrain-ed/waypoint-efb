@@ -456,7 +456,7 @@ public sealed class SwitchedOffTests
     {
         await using var run = await HandledRun.Start();
         await Tick(run.Host, without: "pegasus");
-        await run.Fly(() => false);
+        await run.Fly(() => false, everySecond: true);
         await run.Run(20);
         Assert.Equal((0, 0), (run.Window.Looks, run.Window.Attempts.Count));
         Assert.DoesNotContain((await run.Flight()).GetProperty("asks").EnumerateArray(), a => a.GetProperty("id").GetString()!.EndsWith("Pegasus", StringComparison.Ordinal));

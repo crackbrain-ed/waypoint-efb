@@ -200,16 +200,20 @@ internal sealed class HandledRun : IAsyncDisposable
     /// <summary>A countdown for Complete Flight or Submit shows.</summary>
     public bool StandCountdown => Host.Latest.Tracker is { Step: "complete" or "submit" };
 
+    /// <summary>Between take-off and landing nothing is due in Pegasus, so a flight there waits only for every so many samples.</summary>
+    internal const int CruiseStep = 15;
+
     /// <summary>Flies until the test says so, given the seconds of the replay so far.</summary>
-    public Task<VamsysRunTests.Flown> FlyTo(Func<bool> stop, out Func<double> seconds)
+    public Task<VamsysRunTests.Flown> FlyTo(Func<bool> stop, out Func<double> seconds, bool everySecond = false)
     {
         var at = 0.0;
         seconds = () => at;
-        return VamsysRunTests.Fly(Host, Source, "vamsysVatsim", (_, now) => { at = now; return stop() || now > 3000; }, Turn);
+        return VamsysRunTests.Fly(Host, Source, "vamsysVatsim", (_, now) => { at = now; return stop() || now > 3000; }, Turn, everySecond ? 1 : CruiseStep);
     }
 
-    public Task<VamsysRunTests.Flown> Fly(Func<bool> stop) =>
-        VamsysRunTests.Fly(Host, Source, "vamsysVatsim", (_, seconds) => stop() || seconds > 3000, Turn);
+    /// <param name="everySecond">For what must hold at every second of the cruise too.</param>
+    public Task<VamsysRunTests.Flown> Fly(Func<bool> stop, bool everySecond = false) =>
+        VamsysRunTests.Fly(Host, Source, "vamsysVatsim", (_, seconds) => stop() || seconds > 3000, Turn, everySecond ? 1 : CruiseStep);
 
     /// <summary>Seconds more of the last sample's time, a turn each.</summary>
     public async Task Run(int seconds, Func<bool>? stop = null)
@@ -277,7 +281,7 @@ public sealed class PegasusHandlingHostTests
     {
         await using (var off = await HandledRun.Start(on: false))
         {
-            await off.Fly(() => false);
+            await off.Fly(() => false, everySecond: true);
             await off.Run(30);
             Assert.Equal((0, 0), (off.Window.Looks, off.Window.Attempts.Count));
         }
@@ -324,7 +328,7 @@ public sealed class PegasusHandlingHostTests
         tools.Pegasus.Verdict = PegasusVerdict.SendUnproven;
         await using var run = await HandledRun.Start(closing: tools.Parts);
         await run.Host.Setup("closing", new { on = true });
-        var flown = await run.Fly(() => run.Pressed.Count == 2);
+        var flown = await run.Fly(() => run.Pressed.Count == 2, everySecond: true);
         await run.Run(15, () => false);
 
         var complete = await run.Ask("completePegasus");
