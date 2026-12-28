@@ -13,7 +13,7 @@ const WEB = join(ROOT, 'src/web');
 export const TESTS = join(ROOT, 'tests/WayPoint.Tests');
 const DLL = join(TESTS, 'bin/x64/Release/net10.0-windows/win-x64/WayPoint.Tests.dll');
 
-/** The slow tests and those on the desktop, each with the areas it drives. A changed file that is in no area may touch them all. */
+/** The slow tests and those on the desktop, each with the areas it drives. A changed file is in every area with a path it starts with, the short and the long; one in no area may touch them all. */
 export const DEAR = JSON.parse(readFileSync(new URL('./dear.json', import.meta.url), 'utf8'));
 export const areasOf = (name) => {
   const member = DEAR.net[name] ?? DEAR.desktop[name] ?? DEAR.page[name] ?? [];
@@ -41,7 +41,7 @@ export const LONG_PAGE = ['pages/onceInAView', 'pages/fly/before', 'pages/debrie
 /** The fewest cases that make a green run of the whole, a little under what there is: a filter or a list that drops too much is red. Lower one only with tests that were removed. */
 export const LEAST_NET = 9200, LEAST_PAGE = 2500;
 
-const WINDOW = /\[Runtime(Fact|Theory)|new UiThread\(|\bUiThread \w+.*= new\(|HeadlessEdge|DesktopRig|OwnTestWindow\./;
+const WINDOW = /\bRuntime(Fact|Theory)\b|\bnew ([\w.]+\.)?UiThread\(|\bUiThread \w+.*= new\(|HeadlessEdge|DesktopRig|OwnTestWindow\./;
 
 /** The classes of one source file by their full names, a nested one as Outer+Inner, whether a mark puts it on the desktop, and whether its own lines open a window. */
 export function classesIn(source) {

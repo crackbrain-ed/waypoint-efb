@@ -346,20 +346,37 @@ test('a class that opens a window has a mark or a reason', () => {
   assert.deepEqual(unmarked(texts), []);
   for (const name of Object.keys(NO_WINDOW)) assert.ok(texts.flatMap(classesIn).some((c) => c.name === name && c.opens), `${name} no longer needs a word here`);
   // Each way to a window is found, and belongs to the class it stands in.
-  for (const line of ['[RuntimeFact]', '[RuntimeTheory(Skip = "x")]', 'using var ui = new UiThread();', 'private readonly UiThread _ui = new();', 'await using var edge = await HeadlessEdge.Open();', 'DesktopRig rig;', 'OwnTestWindow.Show();']) {
+  for (const line of ['[RuntimeFact]', '[RuntimeTheory(Skip = "x")]', '[Trait("a", "b"), RuntimeFact]', '[Fact, RuntimeTheory]', 'using var ui = new UiThread();', 'var ui = new WayPoint.Tests.UiThread();', 'private readonly UiThread _ui = new();', 'await using var edge = await HeadlessEdge.Open();', 'DesktopRig rig;', 'OwnTestWindow.Show();']) {
     const source = (outer, inner) => `namespace A;\npublic class Outer\n{\n    private class Inner\n    {\n        ${inner}\n    }\n    ${outer}\n}\n`;
     assert.deepEqual([unmarked([source('', line)]), unmarked([source(line, '')])], [['A.Outer+Inner'], ['A.Outer']], line);
   }
 });
 
+/** docs/ is the website: the tools' own tests look at it. */
+const DOCUMENT = /^docs\/|\.md$|(^|\/)LICENSE$/;
+
 test('each area on the list has its paths, and each path is there and in one area', () => {
-  const members = [DEAR.net, DEAR.desktop, DEAR.page].flatMap(Object.keys);
-  assert.deepEqual(members.filter((name) => !areasOf(name).length || areasOf(name).some((area) => !DEAR.areas[area]?.length)), []);
+  const used = new Set();
+  for (const name of [DEAR.net, DEAR.desktop, DEAR.page].flatMap(Object.keys)) {
+    assert.ok(areasOf(name).length, `${name} has no area`);
+    for (const area of areasOf(name)) assert.ok(used.add(area) && DEAR.areas[area]?.length, `${name}: ${area}`);
+  }
   const files = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', maxBuffer: 1 << 26 }).stdout.split('\0');
   assert.ok(files.length > 1000);
   const paths = Object.values(DEAR.areas).flat();
   assert.deepEqual(paths.filter((path) => !path || !files.some((file) => file.startsWith(path))), []);
   assert.deepEqual(paths.filter((path, i) => paths.indexOf(path) !== i), []);
+  // As wide as a whole project, a file nobody thought of would be in an area.
+  const wide = [...files.filter((file) => file.endsWith('.csproj')).map((file) => file.slice(0, file.lastIndexOf('/') + 1)), 'src/web/src/', 'tests/fixtures/', 'tools/', 'design-system/'];
+  assert.ok(wide.length > 8);
+  assert.deepEqual(paths.filter((path) => wide.some((folder) => folder.startsWith(path))), []);
+  // What a build is made of touches every test.
+  const builds = files.filter((file) => /\.(csproj|slnx|props|targets)$|(^|\/)(package(-lock)?\.json|(vite\.config|tsconfig)[^/]*)$/.test(file));
+  assert.ok(builds.length > 10);
+  assert.deepEqual(builds.filter((file) => paths.some((path) => file.startsWith(path))), []);
+  // An area without a member runs nothing slow: it may hold only what no test drives.
+  const idle = Object.entries(DEAR.areas).filter(([area]) => !used.has(area)).flatMap(([, held]) => held);
+  assert.deepEqual(files.filter((file) => idle.some((path) => file.startsWith(path)) && !DOCUMENT.test(file)), []);
 });
 
 test('each page test on the list is there, and each that draws a page is on it', () => {
@@ -377,14 +394,17 @@ test('what the parts share out first is on the list', () => {
 
 test('the classes that watch over every change are never on the list', () => {
   const classes = new Set(sources().flatMap(classesIn).map((c) => c.name));
-  for (const name of ['Plugins.ProductWordTests', 'OutsideCallsTests', 'WordsTests', 'PinnedFilesTests', 'TestRunShapeTests']) {
+  for (const name of ['Plugins.ProductWordTests', 'OutsideCallsTests', 'WordsTests', 'PinnedFilesTests', 'TestRunShapeTests', 'FramingHeaderTests', 'OnlyOnAPressTests', 'WiringTests', 'PcOpenTests']) {
     assert.ok(classes.has(`WayPoint.Tests.${name}`), `${name} is gone`);
-    assert.deepEqual(areasOf(name), [], name);
+    for (const list of [DEAR.net, DEAR.desktop]) assert.ok(!Object.hasOwn(list, name), name);
   }
 });
 
 test('the list and its scripts name no place on a computer', () => {
-  const place = /\b[A-Za-z]:[\\/]|\bUsers[\\/]/;
+  const place = /\b[A-Za-z]:[\\/]|\bUsers[\\/]|(?<![\w.])\/home\/|(?<![\w.:/\\*)\]])\/[A-Za-z]\/\w|%[A-Za-z]\w*%|(?<!\\)(\\\\){1,2}[A-Za-z][\w.-]*\\{1,2}[\w$]/;
   for (const name of readdirSync(new URL('.', import.meta.url))) assert.doesNotMatch(readFileSync(new URL(name, import.meta.url), 'utf8'), place, name);
   for (const path of [['C:', 'dev'], ['', 'Users', 'someone']]) for (const by of ['/', '\\']) assert.match(path.join(by), place);
+  const by = '\\', name = 'PROFILE';
+  for (const path of [['', 'c', 'dev'].join('/'), `"${['', 'd', 'x'].join('/')}"`, `%${name}%${by}x`, ['', '', 'server', 'share'].join(by), ['', '', 'server', 'share'].join(by + by)]) assert.match(path, place, path);
+  for (const text of ['https://example.org/a/b', 'src/web/a/b.ts', '/\\w+\\.cs$/', '100 % of 5 %']) assert.doesNotMatch(text, place, text);
 });

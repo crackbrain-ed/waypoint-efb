@@ -6,28 +6,40 @@
       "tests/fixtures/example-flight", "tests/fixtures/returned-flight"
     ],
     "plan": [
-      "src/WayPoint.Core/Plans/", "src/WayPoint.Core/Booking/", "src/WayPoint.Core/Events/", "src/WayPoint.Core/Session/FlightSession.Airline",
-      "src/WayPoint.Core/Session/FlightSession.Booking", "src/WayPoint.Core/Session/FlightSession.Making", "src/WayPoint.Core/Session/FlightSession.Offer",
-      "src/WayPoint.Core/Session/FlightSession.Plan", "src/WayPoint.Core/Session/FlightSession.Descent", "src/WayPoint.App/SessionWorker.Booking",
-      "src/WayPoint.App/SessionWorker.Jumpseat", "src/WayPoint.App/SessionWorker.Lists", "src/WayPoint.App/SessionWorker.Offer",
-      "src/WayPoint.App/SessionWorker.Sessions", "src/WayPoint.App/SessionWorker.Window", "src/WayPoint.App/FakeBookingPages", "src/WayPoint.App/FakePlanPage",
-      "src/WayPoint.App/EventsService", "src/WayPoint.Plugins/SimBrief/", "src/WayPoint.Plugins/Vamsys/", "tests/fixtures/simbrief/",
+      "src/WayPoint.Core/Plans/", "src/WayPoint.Core/Booking/", "src/WayPoint.Core/Events/", "src/WayPoint.Core/Aircraft/AircraftMemory",
+      "src/WayPoint.Core/Aircraft/AircraftTypes", "src/WayPoint.Core/Aircraft/AirframeProfiles", "src/WayPoint.Core/Aircraft/FlightPick",
+      "src/WayPoint.Core/Aircraft/StartOffer", "src/WayPoint.Core/Setup/AirlineSite", "src/WayPoint.Core/Setup/MemberId", "src/WayPoint.Core/Setup/PlannerId",
+      "src/WayPoint.Core/Plugins/Contracts/Airline", "src/WayPoint.Core/Plugins/Contracts/HandOvers", "src/WayPoint.Core/Plugins/Contracts/Plan",
+      "src/WayPoint.Core/Plugins/Contracts/SignIn", "src/WayPoint.Core/Session/FlightSession.Airline", "src/WayPoint.Core/Session/FlightSession.Booking",
+      "src/WayPoint.Core/Session/FlightSession.Making", "src/WayPoint.Core/Session/FlightSession.Offer", "src/WayPoint.Core/Session/FlightSession.Plan",
+      "src/WayPoint.Core/Session/FlightSession.Descent", "src/WayPoint.App/SessionWorker.Booking", "src/WayPoint.App/SessionWorker.Jumpseat",
+      "src/WayPoint.App/SessionWorker.Lists", "src/WayPoint.App/SessionWorker.Offer", "src/WayPoint.App/SessionWorker.Sessions",
+      "src/WayPoint.App/SessionWorker.Window", "src/WayPoint.App/FakeBookingPages", "src/WayPoint.App/FakePlanPage", "src/WayPoint.App/EventsService",
+      "src/WayPoint.Plugins/SimBrief/", "src/WayPoint.Plugins/Vamsys/", "src/WayPoint.Plugins/Vatsim/Events", "tests/fixtures/simbrief/",
       "tests/fixtures/simbrief-page/", "tests/fixtures/vamsys-page/"
     ],
     "pegasus": [
-      "src/WayPoint.Core/Tracking/", "src/WayPoint.Core/Session/FlightSession.Report", "src/WayPoint.Core/Session/FlightSession.Tracker",
+      "src/WayPoint.Core/Tracking/", "src/WayPoint.Core/Plans/PlanFlow.", "src/WayPoint.Core/Plans/ServiceWatch", "src/WayPoint.Core/Plans/StandWatch",
+      "src/WayPoint.Core/Plugins/Contracts/FlightTracker", "src/WayPoint.Core/Plugins/Contracts/GroundHandling",
+      "src/WayPoint.Core/Plugins/Contracts/LoadingStatus", "src/WayPoint.Core/Session/FlightSession.Airline.cs",
+      "src/WayPoint.Core/Session/FlightSession.Report", "src/WayPoint.Core/Session/FlightSession.Stand", "src/WayPoint.Core/Session/FlightSession.Tracker",
       "src/WayPoint.App/SessionWorker.Tracker", "src/WayPoint.Plugins/Pegasus/", "src/WayPoint.Plugins/Gsx/", "src/WayPoint.Plugins/Any2Gsx/",
       "tests/fixtures/pegasus/", "tests/fixtures/any2gsx/"
     ],
     "network": [
-      "src/WayPoint.Core/Network/", "src/WayPoint.Core/NetworkClient/", "src/WayPoint.Core/Session/FlightSession.Atc",
-      "src/WayPoint.Core/Session/FlightSession.Away", "src/WayPoint.Core/Session/FlightSession.Client", "src/WayPoint.Core/Session/FlightSession.Filing",
-      "src/WayPoint.Core/Session/FlightSession.Network", "src/WayPoint.App/SessionWorker.Client", "src/WayPoint.App/SessionWorker.Filing",
-      "src/WayPoint.App/ClientPipe", "src/WayPoint.App/CompanionFolder", "src/WayPoint.App/FakeFilingPage", "src/WayPoint.Plugins/Vatsim/",
-      "src/WayPoint.Plugins/VPilot/", "src/WayPoint.VPilotPlugin/", "tests/fixtures/vatsim/", "tests/fixtures/vatsim-page/"
+      "src/WayPoint.Core/Network/", "src/WayPoint.Core/NetworkClient/", "src/WayPoint.Core/Plans/PlanFlow", "src/WayPoint.Core/Events/NetworkEvents",
+      "src/WayPoint.Core/Setup/AirlineSite.cs", "src/WayPoint.Core/Setup/MemberId.cs", "src/WayPoint.Core/Setup/PlannerId.cs",
+      "src/WayPoint.Core/Plugins/Contracts/CompanionAccess", "src/WayPoint.Core/Plugins/Contracts/Filing", "src/WayPoint.Core/Plugins/Contracts/FlyingNetwork",
+      "src/WayPoint.Core/Plugins/Contracts/Network", "src/WayPoint.Core/Plugins/Contracts/Outline", "src/WayPoint.Core/Plugins/Contracts/SignIn.cs",
+      "src/WayPoint.Core/Session/FlightSession.Atc", "src/WayPoint.Core/Session/FlightSession.Away", "src/WayPoint.Core/Session/FlightSession.Client",
+      "src/WayPoint.Core/Session/FlightSession.Filing", "src/WayPoint.Core/Session/FlightSession.Network", "src/WayPoint.App/SessionWorker.Client",
+      "src/WayPoint.App/SessionWorker.Filing", "src/WayPoint.App/SessionWorker.Sessions.cs", "src/WayPoint.App/ClientPipe", "src/WayPoint.App/CompanionFolder",
+      "src/WayPoint.App/FakeFilingPage", "src/WayPoint.Plugins/Vatsim/", "src/WayPoint.Plugins/VPilot/", "src/WayPoint.VPilotPlugin/PipeLink.cs",
+      "src/WayPoint.VPilotPlugin/Plugin.cs", "tests/fixtures/vatsim/", "tests/fixtures/vatsim-page/"
     ],
     "plugins": [
-      "src/WayPoint.Core/Plugins/", "src/WayPoint.Core/Session/FlightSession.Roles", "src/WayPoint.App/Plugin", "src/WayPoint.Plugins/Aircraft/",
+      "src/WayPoint.Core/Plugins/", "src/WayPoint.Core/Session/FlightSession.Roles", "src/WayPoint.Core/Setup/FlowLines",
+      "src/WayPoint.Core/Setup/PluginValues", "src/WayPoint.Core/Setup/Scenarios", "src/WayPoint.App/Plugin", "src/WayPoint.Plugins/Aircraft/",
       "src/WayPoint.Plugins/BuiltIn.cs", "src/WayPoint.Plugins/ProgramNames.cs", "src/WayPoint.Plugins/Scenarios.cs", "tests/fixtures/example-services/",
       "tests/fixtures/exampletool/", "tools/example-services/"
     ],
@@ -44,6 +56,8 @@
       "src/WayPoint.App/Backup", "tests/fixtures/insights-sets/", "tests/fixtures/logbook/", "tests/fixtures/scores/", "tests/fixtures/metrics-before.jsonl"
     ],
     "weather": [
+      "src/WayPoint.Core/Plans/ChartsLink", "src/WayPoint.Core/Plans/FlightBrief", "src/WayPoint.Core/Plugins/Contracts/Charts",
+      "src/WayPoint.Core/Plugins/Contracts/Real", "src/WayPoint.Core/Plugins/Contracts/SimWeather", "src/WayPoint.Core/Plugins/Contracts/Weather",
       "src/WayPoint.Core/Weather/", "src/WayPoint.Core/Airports/", "src/WayPoint.Core/RealWorld/", "src/WayPoint.Core/Recording/RealAnswers",
       "src/WayPoint.Core/Session/RealViews", "src/WayPoint.Core/Session/FlightSession.Brief", "src/WayPoint.Core/Session/FlightSession.RealWorld",
       "src/WayPoint.Core/Session/FlightSession.Weather", "src/WayPoint.App/RealWorldService", "src/WayPoint.App/AirportView",
@@ -52,11 +66,11 @@
       "tools/airports/"
     ],
     "start": [
-      "src/WayPoint.Core/Starting/", "src/WayPoint.Core/Closing/", "src/WayPoint.Core/Setup/", "src/WayPoint.Core/Apps/", "src/WayPoint.Core/Updates/",
-      "src/WayPoint.Core/Reset/", "src/WayPoint.Core/Lock/", "src/WayPoint.Core/Notifications/", "src/WayPoint.Core/Session/FlightAlerts",
-      "src/WayPoint.Core/Session/KeepAwakeRule", "src/WayPoint.Core/Session/FlightSession.Closing", "src/WayPoint.Core/Session/FlightSession.Starting",
-      "src/WayPoint.App/SessionWorker.Apps", "src/WayPoint.App/SessionWorker.Starting", "src/WayPoint.App/Program.cs", "src/WayPoint.App/Phone",
-      "src/WayPoint.App/Lock", "src/WayPoint.App/AppRestart", "src/WayPoint.App/AppUpdatesService", "src/WayPoint.App/AppsService",
+      "src/WayPoint.Core/Plugins/Contracts/ClosingGuard", "src/WayPoint.Core/Starting/", "src/WayPoint.Core/Closing/", "src/WayPoint.Core/Setup/",
+      "src/WayPoint.Core/Apps/", "src/WayPoint.Core/Updates/", "src/WayPoint.Core/Reset/", "src/WayPoint.Core/Lock/", "src/WayPoint.Core/Notifications/",
+      "src/WayPoint.Core/Session/FlightAlerts", "src/WayPoint.Core/Session/KeepAwakeRule", "src/WayPoint.Core/Session/FlightSession.Closing",
+      "src/WayPoint.Core/Session/FlightSession.Starting", "src/WayPoint.App/SessionWorker.Apps", "src/WayPoint.App/SessionWorker.Starting",
+      "src/WayPoint.App/Phone", "src/WayPoint.App/Lock", "src/WayPoint.App/AppRestart", "src/WayPoint.App/AppUpdatesService", "src/WayPoint.App/AppsService",
       "src/WayPoint.App/DesktopWindow", "src/WayPoint.App/KeepAwake", "src/WayPoint.App/Notify", "src/WayPoint.App/ProcessWatch",
       "src/WayPoint.App/ResetService", "src/WayPoint.App/SecondStart", "src/WayPoint.App/SetupAnswers", "src/WayPoint.App/SetupService",
       "src/WayPoint.App/SimCards", "src/WayPoint.App/Splash", "src/WayPoint.App/StartFailure", "src/WayPoint.App/StartMoments",
@@ -68,13 +82,17 @@
       "tools/app-versions/"
     ],
     "tablet": [
-      "tablet/", "src/web/tablet/", "src/WayPoint.App/Tablet", "src/web/src/aroundTablet", "src/web/src/lineTablet", "src/web/src/tabletRules",
-      "src/web/src/tablet.d.ts", "src/web/src/pages/keptTablet", "src/web/src/pages/first/firstTablet", "src/web/src/pages/flows/flowsTablet",
-      "src/web/src/pages/fly/eventsTablet", "src/web/src/pages/settings/settingsTablet", "src/web/src/stage/setTablet", "tests/fixtures/packages/"
+      "tablet/app/", "tablet/build", "tablet/package-files.json", "tablet/panel/", "tablet/shared/", "tablet/testing/", "tablet/vendor/efb-api/dist/",
+      "src/web/tablet/built", "src/web/tablet/buttons", "src/web/tablet/check", "src/web/tablet/convert", "src/web/tablet/filler", "src/web/tablet/fonts",
+      "src/web/tablet/helper", "src/web/tablet/kinds", "src/web/tablet/known", "src/web/tablet/leftOut", "src/web/tablet/line", "src/web/tablet/old",
+      "src/web/tablet/startPicture", "src/web/tablet/tablet.css", "src/WayPoint.Core/Aircraft/PackageScan", "src/WayPoint.App/Tablet",
+      "src/web/src/aroundTablet", "src/web/src/lineTablet", "src/web/src/tabletRules", "src/web/src/tablet.d.ts", "src/web/src/pages/keptTablet",
+      "src/web/src/pages/first/firstTablet", "src/web/src/pages/flows/flowsTablet", "src/web/src/pages/fly/eventsTablet",
+      "src/web/src/pages/settings/settingsTablet", "src/web/src/stage/setTablet", "tests/fixtures/packages/"
     ],
     "answers": [
       "tests/fixtures/snapshots/", "tests/fixtures/pin/", "tests/fixtures/setup/", "tests/fixtures/airline/", "tests/fixtures/insights/",
-      "tests/fixtures/debriefs/", "tests/fixtures/insights-pages/", "tests/fixtures/page/", "src/WayPoint.Core/OldNames.cs",
+      "tests/fixtures/debriefs/", "tests/fixtures/insights-pages/", "tests/fixtures/page/", "src/WayPoint.Core/Session/FlightSession.Activity",
       "src/WayPoint.Core/Aircraft/StartOffer.cs", "src/WayPoint.Core/Apps/AppUpdates.cs", "src/WayPoint.Core/Booking/AirlineIdentity.cs",
       "src/WayPoint.Core/Booking/AirlineLists.cs", "src/WayPoint.Core/Booking/BookingSteps.cs", "src/WayPoint.Core/Booking/JumpseatSteps.cs",
       "src/WayPoint.Core/Closing/ClosingView.cs", "src/WayPoint.Core/Events/AirlineEvents.cs", "src/WayPoint.Core/Events/EventsView.cs",
@@ -84,24 +102,24 @@
       "src/WayPoint.Core/Insights/InsightsRules.cs", "src/WayPoint.Core/Insights/InsightsView.cs", "src/WayPoint.Core/Insights/Split.cs",
       "src/WayPoint.Core/Insights/ToldAndMet.cs", "src/WayPoint.Core/Network/AtcAhead.cs", "src/WayPoint.Core/Network/FilingSteps.cs",
       "src/WayPoint.Core/NetworkClient/AwayRule.cs", "src/WayPoint.Core/NetworkClient/ClientHandling.cs", "src/WayPoint.Core/Notifications/Places.cs",
-      "src/WayPoint.Core/Pages/SessionState.cs", "src/WayPoint.Core/Plans/IPlanHandOver.cs", "src/WayPoint.Core/Plans/PlanFlow.cs",
-      "src/WayPoint.Core/Plans/PlanFlow.Tracker.cs", "src/WayPoint.Core/Plans/PlanViews.cs", "src/WayPoint.Core/Plugins/CataloguePage.cs",
-      "src/WayPoint.Core/Plugins/PluginCatalogue.cs", "src/WayPoint.Core/RealWorld/RealComparison.cs", "src/WayPoint.Core/Session/FlightSession.Away.cs",
-      "src/WayPoint.Core/Session/RealViews.cs", "src/WayPoint.Core/Session/Snapshot.cs", "src/WayPoint.Core/Setup/ProgramList.cs",
-      "src/WayPoint.Core/Stages/FlightStage.cs", "src/WayPoint.Core/Starting/StartingView.cs", "src/WayPoint.Core/Tracking/TrackerHandling.cs",
-      "src/WayPoint.Core/Updates/Updater.cs", "src/WayPoint.Core/Weather/AirportWeather.cs", "src/WayPoint.Core/Weather/WeatherReport.cs",
-      "src/WayPoint.App/AirportView.cs", "src/WayPoint.App/BackupRoutes.cs", "src/WayPoint.App/BackupService.cs", "src/WayPoint.App/HistoryService.cs",
-      "src/WayPoint.App/LockRoutes.cs", "src/WayPoint.App/NotifyRoutes.cs", "src/WayPoint.App/PhoneAccess.cs", "src/WayPoint.App/ResetService.cs",
-      "src/WayPoint.App/SessionWorker.cs", "src/WayPoint.App/SessionWorker.Tracker.cs", "src/WayPoint.App/SetupService.cs",
-      "src/WayPoint.App/TabletService.cs", "src/WayPoint.App/ToastService.cs", "src/web/src/answer.ts", "src/web/src/state.ts"
+      "src/WayPoint.Core/Plans/IPlanHandOver.cs", "src/WayPoint.Core/Plans/PlanFlow.cs", "src/WayPoint.Core/Plans/PlanFlow.Tracker.cs",
+      "src/WayPoint.Core/Plans/PlanViews.cs", "src/WayPoint.Core/Plugins/CataloguePage.cs", "src/WayPoint.Core/Plugins/PluginCatalogue.cs",
+      "src/WayPoint.Core/RealWorld/RealComparison.cs", "src/WayPoint.Core/Session/FlightSession.Away.cs", "src/WayPoint.Core/Session/RealViews.cs",
+      "src/WayPoint.Core/Session/Snapshot.cs", "src/WayPoint.Core/Setup/ProgramList.cs", "src/WayPoint.Core/Stages/FlightStage.cs",
+      "src/WayPoint.Core/Starting/StartingView.cs", "src/WayPoint.Core/Tracking/TrackerHandling.cs", "src/WayPoint.Core/Updates/Updater.cs",
+      "src/WayPoint.Core/Weather/AirportWeather.cs", "src/WayPoint.Core/Weather/WeatherReport.cs", "src/WayPoint.App/AirportView.cs",
+      "src/WayPoint.App/BackupRoutes.cs", "src/WayPoint.App/BackupService.cs", "src/WayPoint.App/HistoryService.cs", "src/WayPoint.App/LockRoutes.cs",
+      "src/WayPoint.App/NotifyRoutes.cs", "src/WayPoint.App/PhoneAccess.cs", "src/WayPoint.App/ResetService.cs", "src/WayPoint.App/SessionWorker.cs",
+      "src/WayPoint.App/SessionWorker.Tracker.cs", "src/WayPoint.App/SetupService.cs", "src/WayPoint.App/TabletService.cs", "src/WayPoint.App/ToastService.cs",
+      "src/web/src/answer.ts", "src/web/src/state.ts"
     ],
     "page-around": [
       "src/web/src/pages/around/", "src/web/src/alertToast", "src/web/src/lockContext", "src/web/src/lockWords", "src/web/src/report", "src/web/src/useReport",
       "src/web/src/useSecond", "src/web/src/useToast", "src/web/src/stage/around", "src/web/src/stage/dialogs", "tests/fixtures/drawn/around.json"
     ],
     "page-debrief": [
-      "src/web/src/pages/debrief/", "src/web/src/approachWords", "src/web/src/debrief", "src/web/src/realFlight", "src/web/src/storedFlight",
-      "src/web/src/stage/debrief", "tests/fixtures/drawn/after.json"
+      "src/web/src/pages/debrief/", "src/web/src/approachWords", "src/web/src/debrief", "src/web/src/flightPage", "src/web/src/realFlight",
+      "src/web/src/storedFlight", "src/web/src/stage/debrief", "tests/fixtures/drawn/after.json"
     ],
     "page-first": [
       "src/web/src/pages/first/", "src/web/src/setup.ts", "src/web/src/stage/first"
@@ -160,7 +178,7 @@
       "design-system/skylines.js"
     ],
     "text": [
-      "README.md", "src/README.md", "docs/", "design-system/README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "tools/site/"
+      "README.md", "src/README.md", "docs/", "design-system/README.md", "LICENSE", "THIRD-PARTY-NOTICES.md"
     ]
   },
   "net": {
@@ -172,6 +190,7 @@
     "AirlineSwitchRoutesTests+WithoutBrowser": "plan",
     "AltimeterSessionTests": "flight",
     "AnswersTests": "logbook",
+    "AppProjectTests": "start",
     "AppUpdatesTests": "start",
     "ApproachesTests": ["logbook", "answers"],
     "AppsHostTests": "start",
@@ -338,7 +357,7 @@
     "src/fonts.test.ts": "page-shared",
     "src/inputReports.test.ts": "page-shared",
     "src/lineCost.test.ts": ["page-shared", "page-fly"],
-    "src/lineIcons.test.ts": "page-shared",
+    "src/lineIcons.test.ts": ["tablet", "page-shared"],
     "src/lineMotion.test.ts": "page-shared",
     "src/lineRules.test.ts": "page-shared",
     "src/lineTablet.test.ts": ["tablet", "page-shared"],
@@ -432,11 +451,11 @@
     "src/pages/settings/Others.test.ts": "page-settings",
     "src/pages/settings/Plugins.test.ts": "page-settings",
     "src/pages/settings/lookScene.test.ts": "page-settings",
-    "src/pages/settings/namedPlaces.test.ts": ["page-settings", "page-flows", "page-logbook"],
+    "src/pages/settings/namedPlaces.test.ts": ["page-settings", "page-flows", "page-logbook", "report"],
     "src/pages/settings/sections.test.ts": "page-settings",
     "src/pages/settings/settingsScene.test.ts": ["page-settings", "page-shared"],
     "src/pages/settings/settingsTablet.test.ts": ["tablet", "page-settings"],
-    "src/scriptText.test.ts": "page-shared",
+    "src/scriptText.test.ts": ["tablet", "page-shared"],
     "src/smallCores.test.ts": "page-shared",
     "src/stage/around.test.ts": "page-around",
     "src/stage/behind.test.ts": ["page-settings", "page-shared"],
@@ -456,7 +475,7 @@
     "src/stage/onceOnly.test.ts": ["page-fly", "page-debrief"],
     "src/stage/settings.test.ts": ["page-settings", "page-shared"],
     "src/stage/tracking.test.ts": "page-fly",
-    "src/startReads.test.ts": ["page-fly", "page-shared"],
+    "src/startReads.test.ts": "page-fly",
     "src/themeRules.test.ts": "page-shared",
     "src/ui/data/Globe.test.ts": "page-shared",
     "src/ui/data/RunwayView.test.ts": "page-shared",
