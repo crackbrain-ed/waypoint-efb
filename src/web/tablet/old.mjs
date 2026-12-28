@@ -24,6 +24,8 @@ export function makeOld(window) {
   without(H.prototype, 'showPopover', 'hidePopover', 'togglePopover', 'popover', 'inert', 'onpointerdown');
   without(window.HTMLDialogElement?.prototype, 'show', 'showModal', 'close');
   without(MediaQueryList?.prototype, 'addEventListener', 'removeEventListener');
+  // That engine gives the lists of matchMedia and has no name for their interface.
+  without(window, 'MediaQueryList');
   without(window.CSS, 'escape');
   without(window.navigator, 'clipboard');
   without(window, 'queueMicrotask', 'Intl', 'PointerEvent', 'onpointerdown', 'ResizeObserver', 'IntersectionObserver', 'AbortController', 'AbortSignal',
