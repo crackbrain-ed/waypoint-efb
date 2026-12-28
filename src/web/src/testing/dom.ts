@@ -23,6 +23,18 @@ for (const name of ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLE
 const tablet = process.env.WAYPOINT_PAGE === 'tablet';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, __TABLET__: tablet });
 
+// A timer of 0 ms comes with the next turn, in its order: Windows would let the page wait 15 ms for each.
+const { setTimeout: later, clearTimeout: dropLater } = globalThis, soon = new WeakSet<object>();
+Object.assign(globalThis, {
+  setTimeout: (run: () => void, ms?: number, ...rest: []) => {
+    if (ms! > 0) return later(run, ms, ...rest);
+    const next = setImmediate(run, ...rest);
+    soon.add(next);
+    return next;
+  },
+  clearTimeout: (timer?: NodeJS.Timeout | NodeJS.Immediate) => { if (soon.has(timer as object)) clearImmediate(timer as NodeJS.Immediate); else dropLater(timer as NodeJS.Timeout); },
+});
+
 export const clipboard = { text: null as string | null, refuse: false };
 Object.defineProperty(window.navigator, 'clipboard', {
   value: {

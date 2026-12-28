@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { answerTo } from '../../scripts/held.mjs';
 import { act, close, document, source, window } from '../testing/dom.ts';
-import { openLine, tick } from '../testing/line.ts';
+import { openLine, tick, until } from '../testing/line.ts';
 import { pageViews, type Press } from '../testing/pageViews.ts';
 
 after(close);
@@ -43,7 +43,7 @@ async function drawn(here: 'device' | 'pc', only: (scene: string) => boolean = (
     const { page, end } = await openLine(held.told, { lock: { ...held.lock, here }, gets: answered(here === 'pc' ? held.answers : unnamed(held.answers), new Map()) });
     await go(held.presses);
     // What stands there while a page is on its way has no page's own part.
-    for (const end = Date.now() + 15000; page.all('.wl-page-around').length && Date.now() < end;) await tick();
+    await until(() => !page.all('.wl-page-around').length);
     for (let i = 0; i < 6; i++) await tick();
     assert.equal(page.all('.wl-page-around').length, 0, `${scene}/${view}: the page is there`);
     all.set(`${scene}/${view}`, page.all('[data-press]').map((e) => e.getAttribute('data-press')!));

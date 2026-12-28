@@ -5,6 +5,7 @@ import { after, test } from 'node:test';
 import type { Plugin, PluginCatalogue, PluginSetting, Snapshot } from '../../state.ts';
 import { act, close, document, shownSection, source, window } from '../../testing/dom.ts';
 import { catalogueFor, ownProfiles } from '../../testing/plugins.ts';
+import { until } from '../../testing/line.ts';
 import { allOpen, core, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
 
@@ -371,7 +372,7 @@ test('an empty list, one that fails and one that is slow each say so', async () 
   let answer: (c: PluginCatalogue) => void = () => {};
   const holds = core(full());
   Object.defineProperty(holds, 'catalogue', { get: () => new Promise((ok) => { answer = ok; }) });
-  const slow = await openSettings({ holds });
+  const slow = await openSettings({ holds, waits: true });
   assert.match(slow.page.text('.wl-page-settings'), /Reading your settings/);
   answer(of(plugin({ id: 'late' })));
   await tick();
@@ -417,10 +418,10 @@ test('Account at each step of Flows opens that account with the focus on its nam
   for (const [line, id] of [['book', 'vamsys'], ['plan', 'simbrief'], ['file', 'vatsim'], [null, 'fr24']] as const) {
     page.click(page.button('Flows'));
     const at = line ? `[data-step="${line}"]` : '.wl-page-flows > ul', opener = line ? `${at} > [aria-expanded]` : '#flow-real';
-    for (let i = 0; i < 300 && !page.all(at).length; i++) await tick();
+    await until(() => page.all(at).length);
     if (line && page.find(opener).getAttribute('aria-expanded') === 'false') page.click(page.find(opener));
     page.click(page.find(`${at} [data-press="plg.toAccount"]`));
-    for (let i = 0; i < 40 && document.activeElement!.id !== `account-${id}`; i++) await tick();
+    await until(() => document.activeElement!.id === `account-${id}`);
     assert.deepEqual([document.activeElement!.id, shownSection(page)], [`account-${id}`, 'Accounts']);
     assert.ok(row(`account-${id}`).querySelector('.wl-row__under'), id);
     for (const s of sent.splice(0)) await s.answer(holds.view);
@@ -431,7 +432,7 @@ test('Account at each step of Flows opens that account with the focus on its nam
     });
     await tick();
     assert.equal(page.find('.wl-nav-rail__place[aria-current="page"]').textContent, 'Flows');
-    for (let i = 0; i < 300 && !document.activeElement!.matches(opener); i++) await tick();
+    await until(() => document.activeElement!.matches(opener));
     assert.equal(document.activeElement, page.find(opener), id);
   }
   end();

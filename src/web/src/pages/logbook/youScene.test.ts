@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, source } from '../../testing/dom.ts';
-import { openLogbook, settle } from '../../testing/logbook.ts';
+import { until } from '../../testing/line.ts';
+import { openLogbook } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load } from '../../testing/snapshots.ts';
 import { drawnYear, drawnYou } from '../../testing/youScene.ts';
@@ -24,7 +25,7 @@ test('the scene has the data of the page, and draws what the page draws', async 
   for (const [name, view] of Object.entries({ ...youViews, ...yearViews })) {
     const { page, end } = await openLogbook({ told: load('vatsim-cruise'), insights: view(), history: historyAt() }, 'You');
     if (name in yearViews) page.click(page.find('[data-press="you.year"]'));
-    for (const until = Date.now() + 20_000; name in yearViews && Date.now() < until && !page.all('#year').length;) await settle();
+    if (name in yearViews) await until(() => page.all('#year').length);
     const drawn = parts();
     end();
     document.body.innerHTML = '';

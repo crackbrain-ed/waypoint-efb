@@ -5,6 +5,7 @@ import type { Snapshot } from '../../state.ts';
 import { before, beforeViews } from '../../testing/beforeViews.ts';
 import { act, close, document, media, pageTools, shownSection, window } from '../../testing/dom.ts';
 import { eventsView, eventsViews, flying, flightEvents, net, own, type EventsCase } from '../../testing/eventsViews.ts';
+import { until } from '../../testing/line.ts';
 import { openEvents as open, steady, wait } from '../../testing/openEvents.ts';
 import { headOf } from '../../stage/head.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
@@ -184,7 +185,7 @@ test('E13.5: a sign-in made here reads the events; each other press does what it
   assert.equal(off.posts().filter((u) => /events/.test(u)).length, 0, 'nothing is read for a plugin that is off');
   await off.press('plg.toPlugins');
   assert.equal(off.page.find('.wl-nav-rail__place[aria-current]').textContent, 'Settings');
-  for (let i = 0; i < 300 && !shownSection(off.page); i++) await wait(10);
+  await until(() => shownSection(off.page));
   assert.equal(shownSection(off.page), 'Plugins');
   off.end();
   const none = eventsViews.none();
@@ -193,7 +194,7 @@ test('E13.5: a sign-in made here reads the events; each other press does what it
   assert.match(connect.main(), /Connect vAMSYS to see your airline's events\./);
   await connect.press('plg.toAccount');
   assert.equal(connect.page.find('.wl-nav-rail__place[aria-current]').textContent, 'Settings');
-  for (let i = 0; i < 300 && !shownSection(connect.page); i++) await wait(10);
+  await until(() => shownSection(connect.page));
   assert.equal(shownSection(connect.page), 'Accounts');
   connect.end();
   // No answer of wayPoint itself, and another try.

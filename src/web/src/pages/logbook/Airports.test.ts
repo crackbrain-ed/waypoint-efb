@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { airportsViews } from '../../testing/airportsViews.ts';
+import { until } from '../../testing/line.ts';
 import { openAirports } from '../../testing/openBook.ts';
 import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { settle } from '../../testing/logbook.ts';
@@ -20,7 +21,6 @@ const key = (e: Element, name: string) => act(() => { e.dispatchEvent(new window
 const chosen = (page: Page) => page.all('[data-press="ap.pick"][aria-pressed="true"] b').map((b) => b.textContent);
 
 /** The page of an airport is a file of its own, read at the first press. */
-const until = async (there: () => boolean) => { for (const end = Date.now() + 20_000; Date.now() < end && !there();) await settle(); };
 
 test('risk 4: a press on a row chooses its airport and says it, and only the arrow opens the page', async () => {
   const { page, end } = await openAirports(airportsViews.full());

@@ -4,7 +4,7 @@ import { after, test } from 'node:test';
 import { act, close, document, media, pageTools, source, window, type Page } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews, whole } from '../../testing/debriefViews.ts';
-import { openLine, tick } from '../../testing/line.ts';
+import { openLine, tick, until } from '../../testing/line.ts';
 import { settle } from '../../testing/logbook.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load, loadDebrief } from '../../testing/snapshots.ts';
@@ -177,7 +177,7 @@ test('risk 6: a recent flight on the page before a flight opens the same page, a
   page.click(page.button('Fly'));
   await settle();
   page.click(press(page, 'log.open')[0]);
-  for (let i = 0; i < 100 && !press(page, 'deb.back').length; i++) await settle();
+  await until(() => press(page, 'deb.back').length);
   for (const id of ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop']) assert.equal(press(page, id).length, 0, id);
   page.click(press(page, 'deb.back')[0]);
   await settle();
@@ -192,7 +192,7 @@ test('the flight that has just ended is the own one also after a restart: the qu
   const view = debriefViews['your turn']();
   view.told.flight!.report = { canSend: true, mayBeSent: false, afterRestart: true };
   const { page, sent, end } = await openLine(view.told, { debrief: async () => whole() });
-  for (let i = 0; i < 100 && !page.all('[data-v="deb.say"]').length; i++) await settle();
+  await until(() => page.all('[data-v="deb.say"]').length);
   assert.match(say(page), /^The Pegasus report for XAMPLE1 is not sent yet\./);
   assert.deepEqual([press(page, 'deb.back').length, press(page, 'deb.reportSend').length, press(page, 'deb.done').length], [0, 1, 1]);
   assert.equal(page.find('.wl-nav-rail__place[aria-current]').textContent, 'Fly');
