@@ -280,14 +280,14 @@ public sealed class WebViewPageHostTests : IDisposable
         lock (answered) Assert.Equal([200], answered);
     }
 
-    /// <summary>A window whose sign-in is on another host than its start. A page there named by a number answers with it.</summary>
+    // A window whose sign-in is on another host than its start. A page there named by a number answers with it.
     private sealed class SigningIn(LocalPages site, LocalPages signIn, WebViewPageHost host) : IAsyncDisposable
     {
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> Log = [];
         public IPageWindow Window = null!;
         public required Func<int> Starts;
         public int Turns;
-        /// <summary>An address the window may load, where nothing listens.</summary>
+        // An address the window may load, where nothing listens.
         public required Uri Gone;
         public Func<Task<bool>> Turn = () => Task.FromResult(true);
 
@@ -296,7 +296,7 @@ public sealed class WebViewPageHostTests : IDisposable
             SigningIn made = null!;
             var starts = 0;
             var signIn = await LocalPages.Start(status: path => int.TryParse(path, out var status) ? status : 404);
-            var site = await LocalPages.Start(path => { if (path == "form") Interlocked.Increment(ref starts); return form?.Invoke(signIn.Origin) ?? "<!doctype html><p>form</p>"; }, status: _ => start);
+            var site = await LocalPages.Start(path => { if (path != "form") return ""; Interlocked.Increment(ref starts); return form?.Invoke(signIn.Origin) ?? "<!doctype html><p>form</p>"; }, status: _ => start);
             var gone = await LocalPages.Start();
             await gone.DisposeAsync();
             made = new(site, signIn, new(of._folder.Path, of._ui.Post, of._opener, localOnly: true, line => made.Log.Enqueue(line))) { Starts = () => Volatile.Read(ref starts), Gone = gone.Origin };
@@ -308,11 +308,11 @@ public sealed class WebViewPageHostTests : IDisposable
         public WebViewPageHost Host => host;
         public Uri Address(string path) => new(signIn.Origin, path);
 
-        /// <summary>Waits until the page stands. Its answer was judged by then: an ask is answered only once it has loaded.</summary>
+        // Waits until the page stands. Its answer was judged by then: an ask is answered only once it has loaded.
         public Task At(string path) => Until(() => Window.AskAsync("""{"js":"1"}""", acts: false).Result is { } a && (a.Json is not null || a.Check)
             && a.Address.AbsolutePath == path);
 
-        /// <summary>Waits until the start was loaded so often, and stands.</summary>
+        // Waits until the start was loaded so often, and stands.
         public async Task Started(int times)
         {
             await Until(() => Starts() >= times);
@@ -324,7 +324,7 @@ public sealed class WebViewPageHostTests : IDisposable
 
         public Task Send(string path) => Js(Window, $"location.href = '{Address(path)}'; 1");
 
-        /// <summary>The page moves on by itself, as a form that is sent does.</summary>
+        // The page moves on by itself, as a form that is sent does.
         public async Task Go(string path)
         {
             await Send(path);
@@ -390,7 +390,7 @@ public sealed class WebViewPageHostTests : IDisposable
         Assert.Equal(1, w.Turns);
     }
 
-    /// <summary>The start moves on to an expired page by itself, for ever.</summary>
+    // The start moves on to an expired page by itself, for ever.
     [RuntimeTheory]
     [InlineData(false, 1)]
     [InlineData(true, WebViewPageHost.MostReopens)]
@@ -429,7 +429,7 @@ public sealed class WebViewPageHostTests : IDisposable
         Assert.Equal("The window opens its start again: the page did not load.", Assert.Single(w.Log));
     }
 
-    /// <summary>An answer with no page leaves the one before it standing, good or bad.</summary>
+    // An answer with no page leaves the one before it standing, good or bad.
     [RuntimeTheory]
     [InlineData("/200", 0)]
     [InlineData("/500", 1)]

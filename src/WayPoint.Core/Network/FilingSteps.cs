@@ -109,7 +109,6 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
 
     public FilingStep Step { get; private set; } = new(FilingAt.Working);
 
-    /// <summary>A press may still be asked for.</summary>
     public bool MayPress => !_over && _pressedAt is null;
 
     /// <summary>The click was made, or the press is used up: no other is ever asked for.</summary>
@@ -133,7 +132,6 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
         Step = new(FilingAt.NoLongerFits);
     }
 
-    /// <param name="shown">The window is on the screen for the pilot.</param>
     public FilingNext Look(FilingLook? look, Uri? address, int document, DateTimeOffset now, bool shown = true)
     {
         // After the press only time is judged, whatever the page does.

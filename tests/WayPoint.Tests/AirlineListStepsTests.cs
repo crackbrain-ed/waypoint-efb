@@ -684,11 +684,12 @@ public sealed class AirlineListStepsTests
         Assert.True(steps.ChangedElsewhere);
     }
 
-    /// <summary>The flight's page was an error, and the pilot's button opened the list again long after.</summary>
+    // The flight's page was an error, and the pilot's button opened the list again long after.
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void The_flight_is_opened_once_more_on_a_list_the_pilots_button_opened_again(bool button)
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void The_flight_is_opened_once_more_on_a_list_the_pilots_button_opened_again(bool button, bool stood)
     {
         var steps = new AirlineListSteps(new BookingLimits(), new("XEXB", "XAMPLEB", "10:05"));
         var routes = new Uri(Base + "routes");
@@ -698,10 +699,10 @@ public sealed class AirlineListStepsTests
         Assert.Equal(1, Opened(1));
         now += TimeSpan.FromMinutes(5);
         if (button) steps.Again();
-        // The same list still there opens nothing twice.
-        Assert.Equal(0, Opened(1));
-        Assert.Equal(button ? 1 : 0, Opened(2));
-        Assert.Equal(button ? ListsAt.Reading : ListsAt.NoAnswer, steps.At);
+        // The list still stood, so that press opened nothing again.
+        if (stood) Assert.Equal(0, Opened(1));
+        Assert.Equal(button && !stood ? 1 : 0, Opened(2));
+        Assert.Equal(button && !stood ? ListsAt.Reading : ListsAt.NoAnswer, steps.At);
     }
 
     private static string ListAnswer(string airlines) => $$"""
@@ -757,6 +758,24 @@ public sealed class AirlineListStepsTests
         reading.Clock.Now += AirlineListWindow.Kept;
         reading.Lists.ReadAircraft(reading.Site, key, () => told++);
         Assert.Equal((opened + 1, 1), (reading.Pages.Opened.Count, told));
+    }
+
+    [Fact]
+    public async Task The_button_on_the_error_page_of_a_flight_opens_the_flight_again_from_the_list()
+    {
+        var reading = await new Reading().Read();
+        reading.Lists.ReadAircraft(reading.Site, First(reading));
+        var window = reading.Window;
+        var list = window.Address;
+        await reading.Look();
+        window.Move("an-error");
+        await reading.Look(90);
+        Assert.True(reading.Lists.Show());
+        window.Move("");
+        window.Address = list;
+        await reading.Look();
+        Assert.Equal(["dispatch", "dispatch"], window.Acts);
+        Assert.Equal(ListsAt.Reading, reading.Lists.View.Fleet!.At);
     }
 
     [Fact]
