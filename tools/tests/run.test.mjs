@@ -179,6 +179,7 @@ test('R3: what is too slow on GitHub is left out there only, counted and named',
   assert.deepEqual(asked[0].filter((name) => !asked[1].includes(name)).sort(), [...SLOW].sort());
   const summary = readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8').split('### ').at(-1);
   assert.match(summary, new RegExp(`\\| ${1 + SLOW.length} in ${AWAY.length + SLOW.length} classes \\|`));
+  for (const reason of [NEEDS_DESKTOP, TOO_SLOW_ON_GITHUB].flatMap(Object.values)) assert.match(reason, /\w+ \w+ \w+/);
   for (const [name, reason] of Object.entries(TOO_SLOW_ON_GITHUB)) assert.ok(summary.includes(`- ${name}: ${reason}\n`));
 });
 
