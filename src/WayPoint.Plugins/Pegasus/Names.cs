@@ -18,6 +18,11 @@ public sealed record PegasusNames(IReadOnlyList<PegasusName> Controls, string Ca
     /// <summary>The last line of the flight view's events once the flight can be ended (integrations.md 29).</summary>
     public string MayEnd { get; init; } = "The flight may now be ended";
     public IReadOnlyList<string> StepBar { get; init; } = ["Pilot", "Booking", "Flight", "PIREP"];
+    /// <summary>The two of the booking page, each beside an airport. They are counted and never pressed.</summary>
+    public string AirportInfo { get; init; } = "Airport Info";
+    public string ScrollBar { get; init; } = "ScrollBar";
+    /// <summary>What Windows calls the buttons of a <see cref="ScrollBar"/>: they come and go with the length of a table.</summary>
+    public IReadOnlyList<string> ScrollButtons { get; init; } = ["Line up", "Page up", "Page down", "Line down"];
     public string Header { get; init; } = "HeaderControl";
     public string UserInfo { get; init; } = "UserInfoControl";
     public string FlightView { get; init; } = "FlightView";

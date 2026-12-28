@@ -24,7 +24,9 @@ public sealed class ReportKeptTests : IDisposable
     private PluginRegistry _plugins = SimBriefPlugged.QuietWithTracker;
     private readonly List<string> _log = [];
     private readonly ManualClock _clock = new();
-    private readonly SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
+    /// <summary>What becomes of the plan's text before it is read.</summary>
+    private Func<string, string> _planned = raw => raw;
+    private SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
     private SetupSettings _setup = Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse("9000001"),
@@ -75,7 +77,7 @@ public sealed class ReportKeptTests : IDisposable
             Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), sampled.At));
             id = _session.FlightId!;
             // A flown plan, or one made before, is no later flight's.
-            var raw = Plans.Text("vamsys.json").Replace("900000002", $"{900000002 + from}").Replace("2026-01-10T10:00:30Z", $"{At(from + 30):yyyy-MM-ddTHH:mm:ssZ}");
+            var raw = _planned(Plans.Text("vamsys.json")).Replace("900000002", $"{900000002 + from}").Replace("2026-01-10T10:00:30Z", $"{At(from + 30):yyyy-MM-ddTHH:mm:ssZ}");
             _session.SkipAsk(id, AskId.Jumpseat, sampled.At);
             _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new Core.Plans.PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), sampled.At);
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
@@ -490,6 +492,44 @@ public sealed class ReportKeptTests : IDisposable
         Restart();
         Assert.Equal((id, null), (Snap().UnsentReportFlight, Snap().UnsentReportTracker));
         Assert.Equal((true, null), (_session.TrackerToOpen(id).Known, _session.TrackerToOpen(id).Tracker));
+    }
+
+    /// <summary>
+    /// Risk 4: the flight ended about 10 nm from its planned airport, or that can't be told. Whatever then comes, a "Completed" in the log, the
+    /// summary the pilot opened, "Send it", a restart, an aircraft loaded at the destination since, wayPoint presses nothing and says why.
+    /// </summary>
+    [Theory]
+    [InlineData("-20.765000", "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.")]
+    [InlineData("", "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.")]
+    public void No_way_sends_the_report_of_a_flight_not_known_to_have_ended_as_planned(string destination, string why)
+    {
+        _planned = raw => raw.Replace("-20.965000", destination);
+        var id = Fly();
+        void Tried()
+        {
+            Log(TrackerSign.Completed);
+            foreach (var page in new[] { End(), Looks.Summary, End() })
+            {
+                Assert.Null(Turns(page, 80));
+                Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+                Assert.Null(Turns(page, 80));
+                Assert.Equal((false, why), (Snap().Flight!.Report!.CanSend, Snap().Flight!.Report!.Held));
+            }
+            Assert.Equal(why, Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
+            Assert.Equal(0, _presses);
+        }
+        Tried();
+        for (var i = 0; i < 2; i++)
+        {
+            Restart();
+            _parked = _parked with { Longitude = -20.765 };
+            SimAgain();
+            Assert.Equal(id, Snap().Flight!.Id);
+            Tried();
+        }
+        // The pilot's own press in Pegasus still ends it.
+        Log(TrackerSign.ReportSending);
+        Assert.Null(Snap().Flight!.Report);
     }
 
     /// <summary>X9.</summary>

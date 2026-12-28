@@ -131,7 +131,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
     : asking ? { filled: may.canSend ? press('deb.reportSend', 'Send it', null) : openTracker, quiet: counts ? finish : null, link: counts ?? finish }
       : trackers ? { filled: openTracker, quiet: on, link: done } : yours && !counts ? { filled: null, quiet: on, link: done } : { filled: done, quiet: on, link: counts };
 
-  const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say('Your report may already be sent. Look in {tracker} before you press anything.') : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.') } : null;
+  const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say('Your report may already be sent. Look in {tracker} before you press anything.') : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.'), ...(may.held && { second: may.held }) } : null;
   const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('wayPoint is sending the report in {tracker}. Press Done once it is sent.') } : null;
   const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief can't be read.", second: unread } : null;
   const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);

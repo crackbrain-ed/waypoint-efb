@@ -1,0 +1,66 @@
+# Pages of Pegasus 2.0.19 Beta 12 as wayPoint reads them, taken 28 Dec 2026: the kind and class of each element, with what holds it
+# by the indent. Only names that wayPoint declares are real. The flight, the news and the event lines are made up.
+# A name of the header's font is written as U+ and its code. "~" is a button without a name.
+
+== pilot
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button ~
+  button ~
+  button ~
+  button ~
+  other FlightPilotView
+    other ScrollViewer
+      list ItemsControl
+        text TextBlock | Example news of an example airline
+    button Cancel
+    button Next
+
+== booking
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button ~
+  button ~
+  button ~
+  button ~
+  other FlightBookingView
+    text TextBlock | EXA001
+    text TextBlock | XEXA Example Airport
+    button Airport Info
+    text TextBlock | XEXB Another Example Airport
+    button Airport Info
+    button Cancel
+    button Start Flight
+
+== flight
+other HeaderControl
+  button U+F6A8
+  button U+F0EB
+  button U+F013
+other UserInfoControl
+  text TextBlock | EXA001 — XEXA-XEXB
+other FlightView
+  button ~
+  button ~
+  button ~
+  button ~
+  other FlightActiveFlightView
+    other DataGrid
+      text TextBlock | Example event line
+      other ScrollBar
+        button Line up
+        button Page up
+        button Page down
+        button Line down
+    button Cancel
+    button Complete Flight | disabled

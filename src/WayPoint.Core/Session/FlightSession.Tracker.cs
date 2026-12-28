@@ -104,7 +104,41 @@ public sealed partial class FlightSession
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
+            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked),
         };
+    }
+
+    /// <summary>Two places nearer to each other than this are not told apart by how far the stand is from each.</summary>
+    private const double SameDistanceNm = 0.5;
+    private ((string Flight, double Lat, double Lon, PlanAirport From, PlanAirport To) Of, bool? Is)? _endedAsPlanned;
+
+    /// <summary>
+    /// Whether the flight ended at its plan's destination, by the last place of its own recording: that also holds after a restart
+    /// and with another aircraft loaded. Null: it can't be told.
+    /// </summary>
+    private bool? EndedAsPlanned(StoredFlight flight, PlanSummary? plan)
+    {
+        if (flight is not { Status: FlightStatus.Completed, State.Detector: { Grounded: true, Latitude: { } lat, Longitude: { } lon } } || plan is null) return null;
+        var asked = (flight.Id, lat, lon, plan.Origin, plan.Destination);
+        // Asked at every look, and it may go through all airports.
+        if (_endedAsPlanned is not { } known || known.Of != asked) _endedAsPlanned = known = (asked, EndedAt(lat, lon, plan.Origin, plan.Destination));
+        return known.Is;
+    }
+
+    private bool? EndedAt(double lat, double lon, PlanAirport from, PlanAirport to)
+    {
+        double? Off(PlanAirport airport) => airport is { Lat: { } y, Lon: { } x } ? Geo.DistanceNm(lat, lon, y, x) : null;
+        if (Off(to) is not { } off) return null;
+        if (off > PlanFlow.AtOriginNm) return false;
+        if (from.Icao != to.Icao)
+        {
+            // A neighbour of the destination: back at the departure airport is near both.
+            if (Off(from) is not { } back || Math.Abs(back - off) <= SameDistanceNm) return null;
+            if (back < off) return false;
+        }
+        var nearer = off - SameDistanceNm;
+        return nearer <= 0 || !((Directory?.Near(lat, lon, nearer) ?? []).Any(code => code != to.Icao)
+            || _airports.Near(lat, lon).Any(code => code != to.Icao && _airports.PositionOf(code) is { } at && Geo.DistanceNm(lat, lon, at.Lat, at.Lon) < nearer));
     }
 
     /// <summary>Whether a look at the tracker is due. False means no process, log or window call.</summary>

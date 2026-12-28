@@ -1108,8 +1108,9 @@ export interface Snapshot {
     /** "Fly on from here" also disconnects this flight's callsign from VATSIM. */
     disconnectsOnNext?: boolean;
     /** The Pegasus report of a finished flight, while it was not seen as sent. `canSend`: wayPoint presses it, or would on
-     *  "Send it". `mayBeSent`: whether it went through can't be seen. `afterRestart`: nothing is pressed before "Send it". */
-    report?: { canSend: boolean; mayBeSent: boolean; afterRestart: boolean };
+     *  "Send it". `mayBeSent`: whether it went through can't be seen. `afterRestart`: nothing is pressed before "Send it".
+     *  `held`: the core's sentence on why it sends nothing of a flight that did not end as planned. */
+    report?: { canSend: boolean; mayBeSent: boolean; afterRestart: boolean; held?: string };
     staticId?: string | null;
     /** What Open SimBrief passes on, slot by slot. */
     values?: FlightValues;
