@@ -158,7 +158,7 @@ test('risk 1: git tells of a change in every form, and one it can\'t tell of is 
 });
 
 test('risk 2: no word takes a test out, and a change of the list or of these scripts runs everything', () => {
-  for (const words of [['--skip', 'a'], ['net'], ['--add'], ['--add', '--print'], ['--base'], ['--base', '--output=x'], ['--base', 'origin/a b'], ['--base', 'origin/a;b'], ['--base', 'origin/'], ['--base', 'HEAD'], ['--base', 'dev'], ['--base', 'c0ffee'], ['--again']]) assert.equal(wordsOf(words), null, words.join(' '));
+  for (const words of [['--skip', 'a'], ['net'], ['--add'], ['--add', '--print'], ['--base'], ['--base', '--output=x'], ['--base', '--output=origin/x'], ['--base', 'origin/a b'], ['--base', 'origin/a;b'], ['--base', 'origin/'], ['--base', 'HEAD'], ['--base', 'dev'], ['--base', 'c0ffee'], ['--again']]) assert.equal(wordsOf(words), null, words.join(' '));
   assert.deepEqual(wordsOf(['--base', 'origin/x-1.0', '--add', 'a,b', '--add', 'c', '--desktop']), { base: 'origin/x-1.0', add: ['a', 'b', 'c'], desktop: true });
   for (const files of [null, [], ['src/Sky/Wind.cs'], ['src/Gate/A.cs', 'docs/a.md']]) for (const add of [['SkyTests'], ['gate'], ['QuickTests'], ['page-sky', 'src/kept.test.ts']]) {
     const more = names(chosen(files, { add }));
