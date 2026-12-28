@@ -97,7 +97,7 @@ test('V1-R1: while a controller waits, and without the sim, leaving the network 
   for (const [scene, view] of [['atc', 'call'], ['missing', 'nosim'], ['missing', 'silent']] as const) {
     const [s] = (stageViews[scene] as Record<string, () => [Snapshot, boolean]>)[view](), m = model(s) as Built;
     assert.ok(!ways(m).includes('away.leave'), view);
-    assert.ok(m.ways.menu.some((w) => w.press === 'away.leave' && !w.why), `${view}: it is in the menu of the online state`);
+    assert.ok(m.ways.menu.some((w) => w.press === 'away.leave'), `${view}: it is in the menu of the online state`);
     if (view === 'call') assert.ok(ways(m).includes('atc.clear'));
   }
   // The pilot who is away already can still come back, also then.

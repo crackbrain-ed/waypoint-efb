@@ -262,12 +262,14 @@ test('risk 2: a caution lies over the wind arrows and the marks of the line', as
 const key = (k: string, from: Element = document.activeElement!) => act(() => { from.dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); });
 const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
 
-test('risk 10: the online state opens its menu, arrows and Enter use it, and Escape gives the focus back', async () => {
+test('risk 10: the online state opens its menu, arrows and Enter use it, and Escape gives the focus back', async (t) => {
+  media.width = 1000;
+  t.after(() => { media.width = Infinity; });
   const { page, sent, end } = await openLine(stageViews.cruise.flying()[0]), state = page.find('[data-press="net.menu"]');
   state.focus();
   page.click(state);
   assert.equal(state.getAttribute('aria-expanded'), 'true');
-  assert.deepEqual(menuItems().map((e) => e.dataset.press), ['net.track', 'out.charts', 'away.leave']);
+  assert.deepEqual(menuItems().map((e) => e.dataset.press), ['out.charts', 'net.track']);
   key('ArrowDown');
   const second = document.activeElement;
   key('ArrowUp');
@@ -275,10 +277,27 @@ test('risk 10: the online state opens its menu, arrows and Enter use it, and Esc
   page.key('Escape');
   assert.deepEqual([menuItems().length, document.activeElement], [0, state]);
   page.click(state);
-  page.click(menuItems()[0]);
+  page.click(menuItems()[1]);
   await tick();
   assert.match(sent[0].url, /\/network\/track$/);
   end();
+});
+
+test('each way out is there once at 1000 and at 1001 px, says where it leads, and with nothing in its menu the online state is no button', async (t) => {
+  t.after(() => { media.width = Infinity; });
+  for (const [width, view, menu] of [[1000, stageViews.cruise.flying, true], [1001, stageViews.cruise.flying, false], [1000, stageViews.stages.taxiOut, true], [1001, stageViews.stages.taxiOut, false]] as const) {
+    media.width = width;
+    const { page, end } = await openLine(view()[0]), opens = page.all('[data-press="net.menu"]'), at = `${view.name} at ${width}`;
+    assert.equal(opens.length > 0, menu, at);
+    assert.ok(page.find('[data-v="head.net"]').textContent, at);
+    if (menu) page.click(opens[0]);
+    for (const [press, words, leads] of [['out.charts', 'Charts', 'Opens in Navigraph Charts'], ['net.track', 'Radar', 'Opens VATSIM Radar']]) {
+      const all = [...document.querySelectorAll(`[data-press="${press}"]`)];
+      assert.deepEqual(all.map((e) => [e.textContent, e.querySelector('svg[role="img"]')?.getAttribute('aria-label')]), [[words, leads]], `${press}, ${at}`);
+    }
+    assert.equal(document.querySelectorAll('[data-press="away.leave"]').length, view === stageViews.cruise.flying ? 1 : 0, at);
+    end();
+  }
 });
 
 test('risk 9: nothing is opened without a press, Charts is a plain link, and what the core refuses is said', async () => {

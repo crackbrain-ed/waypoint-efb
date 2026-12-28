@@ -6,13 +6,14 @@ import { oldText } from '../stage/old.ts';
 import type { StageList } from '../stage/more.ts';
 import type { StageSentence } from '../stage/sentence.ts';
 import type { StageValue } from '../stage/values.ts';
-import type { StageWay } from '../stage/ways.ts';
+import type { StageWay, StageWays } from '../stage/ways.ts';
 import { Button } from '../ui/base/Button.tsx';
 import { MoreList, type MoreRow } from '../ui/base/MoreList.tsx';
 import { Sentence } from '../ui/base/Sentence.tsx';
 import type { ValueProps } from '../ui/base/Value.tsx';
 import type { LineStop } from '../ui/line/geometry.ts';
 import { Menu, type MenuItem } from '../ui/overlay/Menu.tsx';
+import { useOutsInMenu } from '../ui/lib/phone.ts';
 import { Popover } from '../ui/overlay/Popover.tsx';
 import type { Out } from '../ui/shell/Header.tsx';
 import { NetState } from '../ui/shell/NetState.tsx';
@@ -66,17 +67,17 @@ export function Press({ button, kind, actions }: { button: StageButton; kind: 'f
 }
 
 /** The ways that may be used here: a link that the device's own browser follows, and in the tablet, which follows none, the press for it. */
-function useWays(all: StageWay[], place: Place, actions: Actions) {
+function useWays<W extends StageWay>(all: W[], place: Place, actions: Actions) {
   const press = actions.press as (id: SentId, args: unknown) => Promise<unknown>;
   return all.filter((w) => may(w.press as SentId, place)).map((w) => ({ way: w, goes: w.href && !__TABLET__ ? { href: w.href } : { onPress: () => void press(w.press as SentId, w.args) } }));
 }
-/** Those in the head. */
-export const useOuts = (outs: StageWay[], place: Place, actions: Actions): Out[] => useWays(outs, place, actions).map(({ way, goes }) => ({ text: way.text, press: way.press, ...goes }));
+/** Those in the head, while it is wide enough to draw them. */
+export const useOuts = (outs: StageWays['outs'], place: Place, actions: Actions): Out[] => useWays(outs, place, actions).map(({ way, goes }) => ({ text: way.text, press: way.press, outside: way.opens, ...goes }));
 
 /** The online state beside the callsign, and the menu it opens. With nothing to press it is only told. */
-export function useNet({ net, ways: { menu } }: StageDrawing, place: Place, actions: Actions): { state: ReactNode; menu: ReactNode } {
-  const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), close = () => setOpen(false);
-  const items = useWays(menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...(way.why && { note: way.why, disabled: true }), ...goes })), there = items.length > 0;
+export function useNet({ net, ways: { outs, menu } }: Pick<StageDrawing, 'net' | 'ways'>, place: Place, actions: Actions): { state: ReactNode; menu: ReactNode } {
+  const [open, setOpen] = useState(false), opener = useRef<HTMLElement>(null), close = () => setOpen(false), narrow = useOutsInMenu();
+  const items = useWays<StageWay>(narrow ? [...outs, ...menu] : menu, place, actions).map(({ way, goes }): MenuItem => ({ icon: way.icon, text: way.text, press: way.press, ...(way.opens && { outside: way.opens }), ...goes })), there = items.length > 0;
   useEffect(() => { if (!there) close(); }, [there]);
   return {
     state: <NetState state={net.state} text={net.text} short={net.short} old={net.stale} work={!net.stale} {...(there && { open, press: 'net.menu', onPress: (from) => { opener.current = from; setOpen(true); } })} />,
