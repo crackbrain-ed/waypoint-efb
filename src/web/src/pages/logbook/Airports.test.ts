@@ -20,8 +20,6 @@ const said = (page: Page) => page.text('[data-v="ap.map"] [role="status"]');
 const key = (e: Element, name: string) => act(() => { e.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
 const chosen = (page: Page) => page.all('[data-press="ap.pick"][aria-pressed="true"] b').map((b) => b.textContent);
 
-/** The page of an airport is a file of its own, read at the first press. */
-
 test('risk 4: a press on a row chooses its airport and says it, and only the arrow opens the page', async () => {
   const { page, end } = await openAirports(airportsViews.full());
   assert.deepEqual(chosen(page), ['XEXA'], 'home is chosen first');
