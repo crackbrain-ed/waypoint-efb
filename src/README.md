@@ -493,7 +493,7 @@ Every request and every page wayPoint opens by itself goes through `OutsideCalls
 
 ## Your airline's lists
 
-With **Book for me in vAMSYS** on (the vAMSYS sheet in **Flows**, on from the start), `AirlinePages.Automatic` in `src/WayPoint.Core/Booking` lets wayPoint read and book. vAMSYS's Acceptable Use Policy, section 8 (https://vamsys.co.uk/legal/acceptable-use), forbids automated access without their agreement, and wayPoint has none yet: the switch says that your account could be affected. Off, wayPoint does not see whether you have a booking open: on **Dispatch** Fly says so and offers **Go on** and **Open bookings**. Fly then shows **Pick your flight in vAMSYS** with **Open vAMSYS**, and From is the airport the page last showed, with its time.
+With **Book for me in vAMSYS** on (the vAMSYS sheet in **Flows**, on from the start), `AirlinePages.Automatic` in `src/WayPoint.Core/Booking` lets wayPoint read and book. vAMSYS's Acceptable Use Policy, section 8 (https://vamsys.co.uk/legal/acceptable-use), forbids automated access without their agreement, and wayPoint has none yet: the switch says that your account could be affected. Off, wayPoint reads your airline only when you press **Dispatch**, to see whether you have a booking open, and books nothing. Without one Fly shows **Pick your flight in vAMSYS** with **Open vAMSYS**, and From is the airport the page last showed, with its time.
 
 The lists are read when Fly is open in front of you with vAMSYS chosen (a reading of the last 10 minutes serves again) or when you press **Read again**, and the aircraft when you pick a flight; never behind another window, on a timer or after a sleep.
 

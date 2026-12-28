@@ -109,7 +109,7 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 
 **vAMSYS's [Acceptable Use Policy](https://vamsys.co.uk/legal/acceptable-use), section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your vAMSYS account could be affected.**
 
-**Book the flight** is on at first. To keep wayPoint from booking for you, switch it off in **Flows**: you then book yourself, and wayPoint only looks at the page you have open, to see your airport and that a booking was made. With it off there is no jumpseat, and your airline's events are not read. With it on, wayPoint reads the events page after your flights, and when you open **Events**.
+**Book the flight** is on at first. To keep wayPoint from booking for you, switch it off in **Flows**: you then book yourself, and wayPoint only looks whether you have a booking open when you press **Dispatch**, and at the page you have open, to see your airport and that a booking was made. With it off there is no jumpseat, and your airline's events are not read. With it on, wayPoint reads the events page after your flights, and when you open **Events**.
 
 ## Requirements
 
