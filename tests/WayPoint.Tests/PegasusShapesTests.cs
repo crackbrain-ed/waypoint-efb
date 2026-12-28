@@ -90,7 +90,7 @@ internal static class RealPages
 
     private static readonly OwnWindow Declared = PegasusNames.Shipped.Window;
 
-    /// <summary>As the service gives it: its control by the service's own rule, and its state for a declared one alone.</summary>
+    // As the service gives it: its control by the service's own rule, and its state for a declared one alone.
     private static WindowElement Button(IReadOnlyList<WindowElement> page, string name, int into, bool enabled = true)
     {
         List<string> holders = [];
@@ -110,7 +110,7 @@ internal static class RealPages
         [.. Of("flight").Select(e => e.Name == "Complete Flight" ? e with { Enabled = true, Shown = true } : e),
             new(ElementKind.Text, PegasusNames.Shipped.MayEnd, "TextBlock", Of("flight").FindIndex(e => e.Class == "DataGrid"), null, true)];
 
-    /// <summary>The box Pegasus opens over the page after Cancel, with these buttons.</summary>
+    // The box Pegasus opens over the page after Cancel, with these buttons.
     public static ImmutableList<WindowElement> Asking(this ImmutableList<WindowElement> page, params string[] buttons)
     {
         var box = Of("question");
