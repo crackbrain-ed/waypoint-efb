@@ -1,0 +1,33 @@
+{
+  "fixture": "returned-flight.jsonl",
+  "record": "an example flight",
+  "holds": [
+    "off blocks long after the planned time, and a fast taxi",
+    "a first roll from an intersection, rejected at high speed on the ground; a second one from the other end",
+    "a short level-off low in the climb that looks like a cruise, then back down",
+    "a firm landing at the departure, parked there; the sim closes about a minute later"
+  ],
+  "invented": [
+    "the airports, every position, the aircraft, the callsign, fuel and weather"
+  ],
+  "plan": {
+    "callsign": "XAMPLE1",
+    "offBlocksUtc": "2026-03-10T09:51:00Z",
+    "airMinutes": 141,
+    "departure": { "airport": "XEXA", "runway": "27" },
+    "destination": { "airport": "XEXB", "runway": "09" }
+  },
+  "airports": [
+    { "airport": "XEXA", "lat": -35, "lon": -25, "elevationFt": 1120, "runways": [ { "name": "09", "lat": -35, "lon": -25.018312 }, { "name": "27", "lat": -35, "lon": -24.981688 } ] },
+    { "airport": "XEXB", "lat": -35, "lon": -7.226111, "elevationFt": 410, "runways": [ { "name": "09", "lat": -35, "lon": -7.244422 }, { "name": "27", "lat": -35, "lon": -7.207799 } ] }
+  ],
+  "truth": {
+    "stages": [ "prepare", "taxiOut", "climb", "descent", "approach", "taxiIn", "onStand" ],
+    "offBlocksUtc": "2026-03-10T10:19:25Z",
+    "rejected": { "runway": "27", "fromUtc": "2026-03-10T10:26:00Z", "peakKt": 143 },
+    "takeOff": { "airport": "XEXA", "runway": "09", "atUtc": "2026-03-10T10:29:18Z" },
+    "landing": { "seen": true, "airport": "XEXA", "runway": "27", "atUtc": "2026-03-10T10:34:11Z" },
+    "parked": { "airport": "XEXA", "enginesOffUtc": "2026-03-10T10:36:50Z" },
+    "simClosedUtc": "2026-03-10T10:37:57Z"
+  }
+}
