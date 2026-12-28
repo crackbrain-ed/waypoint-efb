@@ -6,6 +6,7 @@ using System.Diagnostics.Tracing;
 using System.Globalization;
 using System.Net;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using WayPoint.App;
 using WayPoint.Core.Apps;
@@ -69,7 +70,7 @@ public sealed class NothingRealTests
         // It did have to do with all of them, or this shows nothing.
         Assert.Superset(new HashSet<string> { "airline", "network", "planner", "weather", "client", "msfs", "progClient", "progTracker", "pegasus" }, run.World.Ledger.All.Select(e => e.On).ToHashSet());
         // This stands for a count of windows too: whatever could open one is a class of the program, and none of them is held.
-        Assert.Empty(strangers);
+        Assert.True(strangers.Count == 0, string.Join(' ', strangers));
         Assert.Contains(places, p => In(p, own));
         Assert.DoesNotContain(places, p => In(p, real.FullName));
         Assert.Contains($"127.0.0.1:{core!.Port}", wire.Asked);
@@ -94,6 +95,8 @@ public sealed class NothingRealTests
     public static TheoryData<string, string> Real => new()
     {
         { "a tool", nameof(ProcessWatch) }, { "a web client", "HttpClient" + "Handler" }, { "a method", $"{nameof(BackupService)}.{nameof(BackupService.OpenInExplorer)}" },
+        { "a program", nameof(Process) }, { "a start", $"{nameof(Process)}.{nameof(Process.Start)}" }, { "a window", nameof(DesktopWindow) }, { "the tray", nameof(TrayIcon) },
+        { "the phone", nameof(PhoneListener) }, { "the pages", nameof(OwnWindows) }, { "a way to the start list", nameof(WindowsStartList) }, { "a way to a start", nameof(Process) + " " }, { "a way that waits", nameof(WindowsStartList) + " " },
         { "the registry", nameof(WindowsRegistry) }, { "the apps", nameof(WindowsAppSources) }, { "the versions", nameof(WindowsAppVersions) }, { "the start of the sim", nameof(WindowsSimStart) },
     };
 
@@ -105,9 +108,12 @@ public sealed class NothingRealTests
         object tool = what switch
         {
             "a tool" => new ProcessWatch(_ => null), "a web client" => web, "a method" => (Action<string>)BackupService.OpenInExplorer,
+            "a program" => Process.GetCurrentProcess(), "a start" => (Func<ProcessStartInfo, Process?>)Process.Start,
+            "a way to the start list" => () => new WindowsStartList(), "a way to a start" => () => Process.Start("example"),
+            "a way that waits" => async () => { await Task.Yield(); return new WindowsStartList(); },
             _ => RuntimeHelpers.GetUninitializedObject(typeof(BackupService).Assembly.GetType($"WayPoint.App.{seen}")!),
         };
-        Assert.Contains(seen, new Held(new { Deep = new List<object> { new { Tool = tool } } }).Strangers);
+        Assert.Contains(seen.TrimEnd(), new Held(new { Deep = new List<object> { new { Tool = tool } } }).Strangers);
     }
 
     [Fact]
@@ -117,6 +123,7 @@ public sealed class NothingRealTests
         Assert.Equal([path], new Held(new { Deep = new List<object> { new { File = path } } }).Places);
         Assert.Equal([path], new Held(new { Deep = new Func<string>(() => path) }).Places);
         Assert.Equal([path], new Held(new { Deep = new FileInfo(path) }).Places);
+        Assert.Contains(new Held(new { Deep = new AppOptions { Sim = SimSourceKind.Real } }).Places, p => In(p, Installed));
     }
 
     [Fact]
@@ -136,10 +143,12 @@ public sealed class NothingRealTests
     /// <summary>All that a core holds, however deep: what could reach out of it, and every place on the disk.</summary>
     private sealed class Held
     {
-        /// <summary>The program's own that reach nothing: they pass on what another one does, hold what they were told, or have all they reach by from outside.</summary>
+        /// <summary>The program's own that reach nothing, each with the classes inside it: they pass on what another one does, hold what they were told, or have all they reach by from outside.</summary>
         private static readonly HashSet<Type> Harmless =
         [
             typeof(OutsidePages), typeof(OutsideHandler), typeof(FixedApps), typeof(FixedProgramDetector), typeof(ScriptedClient), typeof(SessionWorker), typeof(AppsService), typeof(BackupService),
+            typeof(SetupService), typeof(SnapshotHub), typeof(ToastService), typeof(WallpaperStore), typeof(OwnAircraft), typeof(PcOpening), typeof(PcHold), typeof(WebServer), typeof(AppOptions), typeof(WorkerPlans),
+            typeof(AppsParts), typeof(ClientParts), typeof(ClosingParts), typeof(HandlingParts), typeof(StartingParts), typeof(WayPoint.App.Services),
         ];
 
         /// <summary>What a class outside the app's own assembly reaches the PC, a site or the sim by.</summary>
@@ -175,15 +184,19 @@ public sealed class NothingRealTests
                     foreach (var one in act.GetInvocationList())
                     {
                         next.Enqueue(one.Target);
+                        if (one.Method.DeclaringType is not { } its) continue;
                         // It has no object that could be looked at.
-                        if (one is { Target: null, Method.DeclaringType: { } its } && its.Assembly == App) _strangers.Add($"{its.Name}.{one.Method.Name}");
+                        if (one.Target is null && its.Assembly == App || its == typeof(Process)) _strangers.Add($"{its.Name}.{one.Method.Name}");
+                        // One of these tests, or of where the program is put together, may still make what is real once it is called. An object it has already is looked at by itself.
+                        if (its.Assembly == typeof(NothingRealTests).Assembly || Outer(its) == typeof(WayPoint.App.Services)) _strangers.UnionWith(Used(one.Method).Where(m => m.IsStatic || m.IsConstructor).Select(m => m.DeclaringType).OfType<Type>().Where(Real).Select(t => Outer(t).Name));
                     }
                     continue;
                 }
                 if (of is FileSystemInfo file) next.Enqueue(file.FullName);
                 if (of is DbConnection store) next.Enqueue(store.ConnectionString);
                 if (of is IEnumerable many and (Array or IList or IDictionary)) foreach (var one in many) next.Enqueue(one is DictionaryEntry e ? e.Value : one);
-                if (Reaches(type) && !Harmless.Contains(type) && type.DeclaringType != typeof(SessionWorker)) _strangers.Add(type.Name);
+                if (of is AppOptions) foreach (var path in type.GetProperties().Where(p => p.PropertyType == typeof(string) && p.GetIndexParameters().Length == 0)) next.Enqueue(path.GetValue(of));
+                if (Real(type)) _strangers.Add(Outer(type).Name);
                 if (type.Assembly.GetName().Name?.StartsWith("WayPoint", StringComparison.Ordinal) != true && !type.IsGenericType && of is not HttpMessageInvoker) continue;
                 for (var t = type; t is not null; t = t.BaseType)
                     foreach (var field in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
@@ -191,9 +204,31 @@ public sealed class NothingRealTests
             }
         }
 
-        /// <summary>In the app's assembly every class that stands behind an interface of the program is taken for one, so a new one is seen before anybody names it here.</summary>
-        private static bool Reaches(Type type) => type.Assembly != typeof(NothingRealTests).Assembly
-            && (Hands.Any(h => h.IsAssignableFrom(type)) || type.Assembly == App && type.GetInterfaces().Any(i => i.Assembly.GetName().Name!.StartsWith("WayPoint", StringComparison.Ordinal)));
+        private static Type Outer(Type type) => type.DeclaringType is { } around ? Outer(around) : type;
+
+        /// <summary>Every class of the app's assembly is taken for one that reaches out, so a new one is seen before anybody names it here.</summary>
+        private static bool Real(Type type) => !Harmless.Contains(Outer(type)) && type.Assembly != typeof(NothingRealTests).Assembly
+            && (type == typeof(Process) || type.Assembly == App && !type.IsEnum && !type.IsArray && !Outer(type).Name.StartsWith('<') || Hands.Any(h => h.IsAssignableFrom(type)));
+
+        private static readonly Dictionary<short, OpCode> Codes = typeof(OpCodes).GetFields().Select(f => f.GetValue(null)).OfType<OpCode>().ToDictionary(c => c.Value);
+
+        /// <summary>What the code of a method calls and makes.</summary>
+        private static IEnumerable<MethodBase> Used(MethodBase method)
+        {
+            if (method.GetCustomAttribute<AsyncStateMachineAttribute>() is { } waits) method = waits.StateMachineType.GetMethod("MoveNext", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var code = method.GetMethodBody()?.GetILAsByteArray() ?? [];
+            for (var i = 0; i < code.Length;)
+            {
+                var one = Codes[code[i] == 0xFE ? (short)(0xFE00 | code[++i]) : code[i]];
+                i++;
+                if (one.OperandType == OperandType.InlineMethod && method.Module.ResolveMethod(BitConverter.ToInt32(code, i), method.DeclaringType!.GetGenericArguments(), method.IsGenericMethod ? method.GetGenericArguments() : null) is { } used) yield return used;
+                i += one.OperandType switch
+                {
+                    OperandType.InlineNone => 0, OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1, OperandType.InlineVar => 2,
+                    OperandType.InlineI8 or OperandType.InlineR => 8, OperandType.InlineSwitch => 4 + 4 * BitConverter.ToInt32(code, i), _ => 4,
+                };
+            }
+        }
     }
 
     /// <summary>What this test's own work asks the network for. Other tests run beside it.</summary>

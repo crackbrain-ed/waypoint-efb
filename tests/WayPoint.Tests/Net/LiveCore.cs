@@ -49,6 +49,8 @@ internal sealed class LiveCore : IAsyncDisposable
     private readonly ReopeningStore _store;
     private FlightStore? _file;
     private readonly WebApplication _web;
+    private readonly AppOptions _options;
+    private readonly WebServer.WebParts _parts;
     private readonly Backups _backups;
     private readonly Updater _updater;
     private readonly ToastService _toasts;
@@ -162,11 +164,13 @@ internal sealed class LiveCore : IAsyncDisposable
         {
             Clock = clock, Sender = seat.Pc, CardSender = seat.Pc, SimInFront = () => world.Sim.Up, CardPossible = s => s.AircraftLoaded,
         };
-        _web = WebServer.Build(new AppOptions { Port = 0, Sim = SimSourceKind.Real, Data = folder }, new(_worker, _hub, TimeSpan.FromSeconds(1), "none", pin, _setup, apps)
+        _options = new() { Port = 0, Sim = SimSourceKind.Real, Data = folder };
+        _parts = new(_worker, _hub, TimeSpan.FromSeconds(1), "none", pin, _setup, apps)
         {
             Airports = airports, Backups = _backups.Service, Updates = (_updater, () => { }), Plugins = plugins, Log = Note, Own = new(new(folder, plugins), plugins, _setup, _worker, _ => { }, Note),
             Opening = new(seat.Pc, Note, clock),
-        });
+        };
+        _web = WebServer.Build(_options, _parts);
         Hands = [seat.Pages, seat.Web, seat.Tracker, seat.Client, seat.Programs, seat.Pc, seat.Loader, world.Sim, its, world.Pc.Pins];
     }
 

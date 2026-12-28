@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using WayPoint.App;
 
 namespace WayPoint.Tests.Net;
@@ -50,19 +51,51 @@ public sealed class RunnerTests
         Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "end", Step: 100 });
     }
 
-    /// <summary>A core that catches it goes on, and its state may show nothing of it.</summary>
+    /// <summary>A core that catches a fault goes on, and its state may show nothing of it.</summary>
     [Theory]
-    [InlineData("NullReferenceException", "", "the core went on over an exception, 2 times: Connecting Example failed: NullReferenceException")]
-    [InlineData("IOException", "expect  throws IOException", null)]
-    [InlineData(null, "expect  throws IOException", "no IOException came, and the script expects it")]
-    public async Task An_exception_the_core_only_writes_down_makes_the_run_wrong_unless_its_script_expects_it(string? thrown, string line, string? wrong)
+    [InlineData("Connecting Example failed: NullReferenceException", "", "the core said that something failed, 2 times: Connecting Example failed: NullReferenceException")]
+    [InlineData("The example could not be worked out: Object reference", "", "the core said that something failed, 2 times: The example could not be worked out: Object reference")]
+    [InlineData("Connecting Example failed: IOException", "expect  line \"Connecting Example failed\"", null)]
+    [InlineData(null, "expect  line \"Connecting Example failed\"", "the core never said \"Connecting Example failed\", and the script expects it")]
+    public async Task What_the_core_only_writes_down_as_failed_makes_the_run_wrong_unless_its_script_expects_it(string? said, string line, string? wrong)
     {
         var run = await EveningRun.Play(Script.Read($"{Short}\n{line}", "it"), (evening, step) =>
         {
-            if (thrown is not null && step is 8 or 9) evening.Copies[0].Core!.Log.Enqueue($"10:00:0{step} Connecting Example failed: {thrown}");
+            if (said is not null && step is 8 or 9) evening.Copies[0].Core!.Log.Enqueue($"10:00:0{step} {said}");
             return Task.CompletedTask;
         });
         Assert.Equal(wrong is null ? [] : [wrong], run.Wrong);
+    }
+
+    /// <summary>A new line with the words of an exception is known as one that says so, or this names it.</summary>
+    [Fact]
+    public void Every_line_the_program_logs_of_an_exception_says_that_something_failed()
+    {
+        var sources = new[] { "WayPoint.Core", "WayPoint.App", "WayPoint.Plugins" }.Select(p => Path.Combine(BuildOutputTests.Root(), "src", p))
+            .SelectMany(p => Directory.GetFiles(p, "*.cs", SearchOption.AllDirectories)).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
+        // Without what stands in braces: only the words that are always there count.
+        var lines = sources.SelectMany(File.ReadLines).SelectMany(l => Regex.Matches(l, "\\$\"([^\"]*\\{(?:e|ex|exception|read|lost)(?:\\.Message|\\.Code|\\.Why)\\}[^\"]*)\"").Select(m => Regex.Replace(m.Groups[1].Value, "\\{[^}]*\\}", "x"))).ToList();
+        Assert.True(lines.Count > 15);
+        Assert.Empty(lines.Where(l => !EveningRun.SaysFailed(l)));
+    }
+
+    /// <summary>The first wayPoint is done; the flight is the second one's, and it still waits when all is over.</summary>
+    [Fact]
+    public async Task What_a_second_wayPoint_still_waits_for_at_the_end_is_a_break_and_a_press_is_that_ones()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     two-of-them
+            start   scenario=airlineOnline airline=out
+            flight  none
+            pilot   script
+            limit   100
+            at 3    core second
+            at 5    pilot press Dispatch on=second from=XEXA to=XEXB
+            end     done by 20
+            """, "two-of-them"));
+        Assert.Equal("second", Assert.Single(run.World.Ledger.All, e => e.Act == Act.Press && e.Who == Ledger.Pilot).Pressed);
+        Assert.Empty(run.Wrong);
+        Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "ask makePlan", Says: "it still waits when the evening ends" });
     }
 
     [Fact]

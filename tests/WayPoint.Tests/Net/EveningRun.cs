@@ -83,7 +83,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
         _step = Math.Min(_step - (hung is null ? 1 : 0), _script.Limit);
         foreach (var copy in _copies) _log.AddRange(copy.Core?.Log ?? []);
         var log = Ledger.InOrder(_log, l => AtOnce().IsMatch(l) ? l.Split(' ')[0] : null, l => l).ToList();
-        _wrong.AddRange(Swallowed());
+        _wrong.AddRange(Failures());
         List<Break> breaks = [];
         if (hung is null)
         {
@@ -97,16 +97,23 @@ internal sealed partial class EveningRun : IAsyncDisposable
         return new(_script, _step, [.. breaks.OrderBy(b => b.Step)], _wrong, hung, World, _moments, log);
     }
 
-    /// <summary>What a core caught and only wrote down: none of it belongs to an evening that went well, but what its script names.</summary>
-    private IEnumerable<string> Swallowed()
+    /// <summary>What a core wrote down of its own that failed, and went on: none of it belongs to an evening that went well, but what its script names.</summary>
+    private IEnumerable<string> Failures()
     {
-        var thrown = _log.Select(l => (Line: l[(l.IndexOf(' ') + 1)..], Name: Thrown().Match(l) is { Success: true } m ? m.Value : null)).Where(l => l.Name is not null).ToList();
-        return thrown.Where(l => !_script.Throws.Contains(l.Name!)).GroupBy(l => l.Line, (line, all) => $"the core went on over an exception, {all.Count()} times: {line}")
-            .Concat(_script.Throws.Except(thrown.Select(l => l.Name!)).Select(name => $"no {name} came, and the script expects it"));
+        var said = _log.Select(l => l[(l.IndexOf(' ') + 1)..]).ToList();
+        return said.Where(l => SaysFailed(l) && !_script.Fails.Any(f => l.Contains(f, StringComparison.Ordinal))).GroupBy(l => l, (line, all) => $"the core said that something failed, {all.Count()} times: {line}")
+            .Concat(_script.Fails.Where(f => !said.Any(l => l.Contains(f, StringComparison.Ordinal))).Select(f => $"the core never said \"{f}\", and the script expects it"));
     }
 
-    [GeneratedRegex(@"\b[A-Z]\w*Exception\b")]
-    private static partial Regex Thrown();
+    /// <summary>Whether a line of the program's log says that something did not work. Any "not" does, but for the two that tell of its own rules.</summary>
+    internal static bool SaysFailed(string line) => Failed().IsMatch(line) && !Meant().IsMatch(line);
+
+    [GeneratedRegex(@"Exception\b|\bnot\b|\bcan't\b|\b(?:fail(?:s|ed)?|errors?|broke|refused|rejected|unreadable|stuck|crashed|lost)\b|\bno (?:answer|press was made|flight is told|runway is known)\b|\bstopped:|\b(?:is|was|were) (?:empty|full|dropped)\b|\banswer(?:ed)? \d|\bstatus \d|\bended (?:early|with)\b|HRESULT|0x[0-9A-F]{8}", RegexOptions.IgnoreCase)]
+    private static partial Regex Failed();
+
+    /// <summary>A route left out for a plugin the core has no use for, and a call that waits for its turn.</summary>
+    [GeneratedRegex(@"^The route \S+ of plugin \S+ is not used: wayPoint has nothing to do there\.$|: not asked, the next turn is at ")]
+    private static partial Regex Meant();
 
     /// <summary>What a core writes of the programs it starts and closes all at once.</summary>
     [GeneratedRegex(@"^\S+ (Asking \S+ to close\.|\S+ is left open|Starting \S+[.:])")]

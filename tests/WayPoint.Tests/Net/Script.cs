@@ -21,8 +21,8 @@ internal sealed record Ends(string Kind, int By, string? Question = null);
 /// <summary>One evening as it stands in its file. One that says too little, or a thing the table does not know, is refused whole.</summary>
 internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnlyList<string> Start, string Flight, string Pilot, int Limit, IReadOnlyList<Scene> Scenes, IReadOnlyList<(int By, IReadOnlyList<string> Words)> Expects, Ends End)
 {
-    /// <summary>The exceptions the core is to go on over, "IOException".</summary>
-    public IReadOnlyList<string> Throws { get; init; } = [];
+    /// <summary>Of what the core's log is to say that failed, a part each: "Reading the network failed".</summary>
+    public IReadOnlyList<string> Fails { get; init; } = [];
     public static readonly IReadOnlyList<string> Pilots = ["script", "willing", "absent", "refusing"];
     /// <summary>Of the path as it is flown.</summary>
     public static readonly IReadOnlyDictionary<string, string> Marks = new Dictionary<string, string> { ["airborne"] = "flight", ["parked"] = "parked" };
@@ -34,7 +34,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
         var (name, flight, pilot) = ("", "", "");
         int? limit = null;
         Ends? end = null;
-        List<string> cases = [], start = [], throws = [];
+        List<string> cases = [], start = [], fails = [];
         List<Scene> scenes = [];
         List<(int, IReadOnlyList<string>)> expects = [];
         List<string>? when = null;
@@ -62,7 +62,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
                     when = words[1..];
                     break;
                 case "expect" when words is ["expect", "by", _, _, ..] && Number(2) is { } by: expects.Add((by, words[3..])); break;
-                case "expect" when words is ["expect", "throws", var thrown]: throws.Add(thrown); break;
+                case "expect" when words is ["expect", "line", { Length: > 0 } said]: fails.Add(said); break;
                 case "end":
                     if (words is ["end", "done" or "skipped", "by", _] && Number(3) is { } last) end = new(words[1], last);
                     else if (words is ["end", "question", _]) end = new("question", int.MaxValue, words[2]);
@@ -90,7 +90,7 @@ internal sealed record Script(string Name, IReadOnlyList<string> Cases, IReadOnl
         if (end?.By is { } to && to != int.MaxValue && to > limit) wrong.Add("its end is later than its limit");
         if (when is not null) wrong.Add("its last \"when\" holds nothing");
         if (scenes.Any(a => a.Deed == Deed.Fly) != (flight != "none")) wrong.Add("a flight is named and never flown, or flown and not named");
-        return wrong.Count == 0 ? new(name, cases, start, flight, pilot, limit!.Value, scenes, expects, end!) { Throws = throws }
+        return wrong.Count == 0 ? new(name, cases, start, flight, pilot, limit!.Value, scenes, expects, end!) { Fails = fails }
             : throw new InvalidDataException($"{file} is no evening:\n{string.Join("\n", wrong)}");
     }
 

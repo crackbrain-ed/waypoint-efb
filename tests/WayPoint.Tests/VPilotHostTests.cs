@@ -128,7 +128,8 @@ public sealed class VPilotHostTests
         public async Task LimitIsOver(Task answer, int before)
         {
             await Until(() => Task.FromResult(Waits > before));
-            _clock.Advance(ClientHandling.AnswerLimit + TimeSpan.FromSeconds(3));
+            // Not the program's own limit: one that grew there must be seen here.
+            _clock.Advance(TimeSpan.FromSeconds(8));
             await answer.WaitAsync(Support.Hung);
         }
 

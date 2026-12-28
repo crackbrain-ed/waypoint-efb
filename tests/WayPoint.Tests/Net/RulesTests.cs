@@ -772,6 +772,9 @@ public sealed class RulesTests
         Assert.Equal((false, false), Now());
         world.Pass(3);
         Assert.Equal((true, false), Now());
+        // The network has the pilot by then, and its feed still tells of a moment before.
+        world.Pass(12);
+        Assert.Equal((true, false), Now());
         world.Pass(60);
         Assert.Equal((true, true), Now());
     }
