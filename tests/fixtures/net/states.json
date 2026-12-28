@@ -843,6 +843,7 @@
     "WayPoint.Core.Plugins.Contracts.ControlState": { "Missing": "pegasus.unknown", "Several": "pegasus.unknown", "Disabled": "pegasus.startOff", "Enabled": "pegasus.booking" },
     "WayPoint.Core.Tracking.PressResult": { "NotPressed": "pegasus.question", "CantTell": "pegasus.sendFails", "Pressed": "passes" },
     "WayPoint.Core.Tracking.TrackerHandling.State": { "Held": "pilot.absent", "Stopped": "pegasus.unknown", "Waiting": "passes", "Counting": "passes", "Pressed": "passes", "Done": "passes" },
+    "WayPoint.Core.Tracking.StillTracks": { "CantTell": "pegasus.cantRead", "Nothing": "pegasus.lost", "OtherFlight": "pegasus.trackingOther", "Asks": "pegasus.kept", "NotRunning": "progTracker.closed", "Yes": "pegasus.tracking" },
     "WayPoint.Core.Pages.SessionState": { "SignedIn": "airline.in", "SignedOut": "airline.out", "CantTell": "airline.changed", "Checking": "passes" },
     "WayPoint.Core.Pages.PageEnd": { "NotAvailable": "airline.down", "Crashed": "airline.down", "Limited": "airline.limited" },
     "WayPoint.Core.Outside.OutsideWhy": { "Gap": "airline.limited", "Count": "airline.limited", "Refused": "airline.limited", "NotDeclared": "plugin.off" },

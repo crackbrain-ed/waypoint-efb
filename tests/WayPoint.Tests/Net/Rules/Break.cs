@@ -110,8 +110,9 @@ internal sealed class Evening(Truth truth, IReadOnlyList<Entry> ledger, IReadOnl
     public IReadOnlyList<Moment> Moments => moments;
     /// <summary>The presses that no store had written down when they were made.</summary>
     public IReadOnlyList<Entry> Unwritten { get; init; } = [];
-    /// <summary>What a person read from the record of the path; null for one without a head file.</summary>
-    public PathTruth? Head { get; init; }
+    /// <summary>What a person read from the record of each path, and from when on it was flown; null for one without a head file.</summary>
+    public IReadOnlyList<(DateTimeOffset From, PathTruth? Head)> Paths { get; init; } = [];
+    public PathTruth? Head(DateTimeOffset at) => Paths.LastOrDefault(p => p.From <= at).Head;
 
     public IEnumerable<Entry> Cores => ledger.Where(e => e.Who != Net.Ledger.Pilot);
     public IEnumerable<Entry> Before(Entry e) => ledger.Take(_place[e]);

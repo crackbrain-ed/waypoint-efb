@@ -44,6 +44,8 @@ internal static class Rule5
                     : Limit(w) is not { } limit ? last > first ? $"\"{string.Join(", ", w.Limits)}\" has no limit" : null
                     : last - first > limit || last > end ? "it stands longer than its limit, and nothing came of it" : null;
                 if (w.End > end) says ??= "its end is put off, and nothing came of it";
+                if (says is not null) says = $"it waits on {(string.IsNullOrWhiteSpace(w.On) ? "something" : w.On)}: {says}";
+                // A circle is of the place, whatever it waits on in between.
                 if (turns > Turns || w.Counts is not null && rounds[place].Count > Turns) says ??= "it goes round and round, and nothing comes of it";
                 if (says is not null && told.Add($"{m.Core} {w.At} {says}")) yield return new("5a", m.Step, w.At, says);
             }

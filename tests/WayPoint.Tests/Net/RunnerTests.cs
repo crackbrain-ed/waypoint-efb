@@ -30,6 +30,8 @@ public sealed class RunnerTests
     [InlineData("scenario=justFly", "the table has no scenario=justfly", "scenario=justfly")]
     [InlineData("pilot press Dispatch from=XEXA to=XEXB", "nothing does \"pilot pres Dispatch\"", "pilot pres Dispatch")]
     [InlineData("end     skipped by 30", "its end is later than its limit", "end     skipped by 101")]
+    [InlineData("pilot   script", "no state shows offers=Launch", "pilot   script\nwhen    offers=Launch")]
+    [InlineData("pilot   script", "no state shows act=press:nowhere", "pilot   script\nwhen    act=press:nowhere")]
     public void A_script_that_says_too_little_or_what_nobody_knows_is_refused(string line, string why, string? instead = null)
     {
         Assert.Equal(100, Script.Read(Short, "it").Limit);
@@ -96,6 +98,155 @@ public sealed class RunnerTests
         Assert.Equal("second", Assert.Single(run.World.Ledger.All, e => e.Act == Act.Press && e.Who == Ledger.Pilot).Pressed);
         Assert.Empty(run.Wrong);
         Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "ask makePlan", Says: "it still waits when the evening ends" });
+    }
+
+    /// <summary>What it did before that line does not count again.</summary>
+    [Fact]
+    public async Task A_line_waits_for_what_a_core_did_since_the_line_before_it()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     once
+            start   booking=none auto=on
+            flight  none
+            pilot   script
+            limit   40
+            at 5    pilot press Dispatch from=XEXA to=XEXB
+            when    act=open:airline offers="Stop Dispatch"
+            pilot press "Stop Dispatch"
+            when    act=open:airline
+            pilot press Dispatch from=XEXA to=XEXB
+            end     skipped by 40
+            """, "once"));
+        Assert.Equal(["Dispatch", "Stop Dispatch"], run.World.Ledger.All.Where(e => e.Who == Ledger.Pilot).Select(e => e.What));
+        Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "end" } && b.Says.Contains("line 10 was never played", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("at 5    pilot press Dispatch from=XEXA to=XEXB", "at 8    world msfs=loading", true)]
+    [InlineData("at 5    pilot press Dispatch from=XEXA to=XEXB", "", false)]
+    [InlineData("", "at 8    world msfs=loading", false)]
+    public async Task An_evening_ends_at_the_gate_only_with_a_dispatched_flight_that_stands_there(string press, string sim, bool ends)
+    {
+        var run = await EveningRun.Play(Script.Read($"""
+            run     stands
+            start   scenario=justFly startTools=off
+            flight  none
+            pilot   script
+            limit   160
+            {press}
+            {sim}
+            end     gate by 160
+            """, "stands"));
+        Assert.Empty(run.Wrong);
+        Assert.Equal(!ends, run.Breaks.Any(b => b is { Rule: "5b", At: "end" }));
+    }
+
+    [Fact]
+    public async Task With_the_first_wayPoint_gone_for_good_the_pilot_is_at_the_second()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     takes-over
+            start   scenario=justFly startTools=off
+            flight  none
+            pilot   script
+            limit   100
+            at 3    core second
+            at 5    core gone
+            at 8    pilot press Dispatch on=second from=XEXA to=XEXB
+            when    offers="Stop Dispatch"
+            at +2   pilot press "Stop Dispatch" on=second
+            end     skipped by 90
+            """, "takes-over"));
+        Assert.Empty(run.Wrong);
+        Assert.DoesNotContain(run.Breaks, b => b is { Rule: "5b", At: "end" });
+        Assert.Equal(5, run.Moments.Last(m => m.Core == "core").Step);
+    }
+
+    [Fact]
+    public async Task A_second_try_is_flown_on_the_path_its_line_names()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     other-path
+            start   scenario=justFly startTools=off msfs=gate
+            flight  hop
+            pilot   script
+            limit   60
+            at 5    pilot flies with=returned-flight
+            end     done by 60
+            """, "other-path"));
+        // The hop leaves its gate within the minute, and the other one stands.
+        Assert.DoesNotContain(run.World.Truth.Readings, r => r.Sample.GroundSpeedKt >= 1);
+    }
+
+    /// <summary>A page may be opened again in the window that is there.</summary>
+    [Fact]
+    public async Task The_sign_in_is_offered_where_a_step_waits_for_it_and_a_page_opened_again_counts()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     signs-in
+            start   auto=on airline=in
+            flight  none
+            pilot   script
+            limit   120
+            at 5    pilot press Dispatch from=XEXA to=XEXB
+            when    act=open:airline
+            at +2   world airline=expired
+            when    offers="Sign in"
+            pilot   press "Sign in"
+            at +2   world airline=in
+            when    act=open:airline
+            pilot   press "Stop Dispatch"
+            end     skipped by 110
+            """, "signs-in"), (evening, step) =>
+        {
+            if (step == 40) evening.World.Ledger.Add("core", Act.Go, "airline", "/");
+            return Task.CompletedTask;
+        });
+        Assert.Empty(run.Wrong);
+        Assert.Equal(["Dispatch", "Sign in", "Stop Dispatch"], run.World.Ledger.All.Where(e => e.Who == Ledger.Pilot).Select(e => e.What));
+    }
+
+    /// <summary>What was right for a while counts at its end again.</summary>
+    [Theory]
+    [InlineData("0", true)]
+    [InlineData("1", false)]
+    public async Task What_a_script_expects_at_the_end_is_counted_there(string bookings, bool wrong)
+    {
+        var run = await EveningRun.Play(Script.Read(Short.Replace("end     skipped", $"expect  by 100 0 bookings\nexpect  end {bookings} bookings\nend     skipped"), "it"),
+            (evening, step) =>
+            {
+                if (step == 15) evening.World.Truth.Bookings.Add(new("900001", "XEXA", "XEXB", "WPT101", "X-EXMP", ""));
+                return Task.CompletedTask;
+            });
+        Assert.Equal(wrong ? ["at its end it was not so: 0 bookings"] : [], run.Wrong);
+    }
+
+    [Fact]
+    public async Task A_page_and_a_late_filing_are_given_beside_a_state()
+    {
+        var run = await EveningRun.Play(Script.Read(Short.Replace("at 20 ", "at 8    world pegasus=unknown page=extraCancel\nat 9    world filing=none late=90\nat 20 "), "it"));
+        Assert.Equal("extraCancel", run.World.Tracker.Page);
+        Assert.Equal(TimeSpan.FromSeconds(90), run.World.Network.Late);
+    }
+
+    /// <summary>Two evenings that stop at different places are no one fault.</summary>
+    [Fact]
+    public async Task An_evening_that_does_not_end_says_where_it_stands()
+    {
+        async Task<string> Says(string script) => (await EveningRun.Play(Script.Read(script, "it"))).Breaks.Single(b => b is { Rule: "5b", At: "end" }).Says;
+        var open = Short.Replace("at 20   pilot press \"Stop Dispatch\"", "");
+        Assert.Contains("msfs closed, flight Open, asked: ask ", await Says(open));
+        Assert.Contains("msfs closed, flight none, asked: nothing, waits: nothing", await Says(open.Replace("at 5    pilot press Dispatch from=XEXA to=XEXB", "").Replace("skipped by 30", "gate by 30")));
+    }
+
+    [Fact]
+    public void A_file_that_goes_while_the_folder_is_taken_is_left_out()
+    {
+        using var from = new TempFolder();
+        using var to = new TempFolder();
+        File.WriteAllText(Path.Combine(from.Path, "kept"), "text");
+        EveningRun.Take([Path.Combine(from.Path, "gone"), Path.Combine(from.Path, "kept")], from.Path, to.Path);
+        Assert.Equal("kept", Path.GetFileName(Assert.Single(Directory.GetFiles(to.Path))));
     }
 
     [Fact]

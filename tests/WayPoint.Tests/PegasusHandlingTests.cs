@@ -1460,6 +1460,31 @@ public sealed class PegasusHandlingTests
         Assert.Equal(recorded == TrackerStep.Complete ? [] : [TrackerStep.Complete], presses);
     }
 
+    /// <summary>The look after a restart leaves the end as it was: what was pressed before is not pressed again, and nothing is pressed in flight.</summary>
+    [Theory]
+    [InlineData(TrackerStep.Complete)]
+    [InlineData(TrackerStep.Submit)]
+    public void A_flight_looked_at_again_makes_no_press_of_its_end_twice(TrackerStep recorded)
+    {
+        var handling = new TrackerHandling(Id, "Pegasus", Proven.Steps(), step => step == TrackerStep.Start || step == recorded);
+        var presses = new List<TrackerStep>();
+        void Turns(TrackerFacts facts, PegasusLook look, int from)
+        {
+            for (var i = 0; i < 20; i++)
+                if (handling.Step(facts with { Look = look.Told(), LogAtLook = facts.Log }, TimeSpan.FromSeconds(from + i)) is { } press)
+                {
+                    presses.Add(press.Step);
+                    handling.Answered(press.Step, new(PressResult.Pressed), TimeSpan.FromSeconds(from + i));
+                }
+        }
+        var flying = Prepare with { Unmoved = false, OnGround = false, LooksAgain = true };
+        foreach (var page in new[] { Empty, Completed, Summary }) Turns(flying, page, 0);
+        Assert.Empty(presses);
+        Turns(Stand with { Submits = true }, Completed, 100);
+        Turns(Stand with { Submits = true }, Summary, 200);
+        Assert.Equal(recorded == TrackerStep.Complete ? [] : [TrackerStep.Complete], presses);
+    }
+
     [Fact]
     public void The_second_switch_off_in_mid_countdown_ends_it()
     {

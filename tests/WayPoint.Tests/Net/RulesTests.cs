@@ -55,7 +55,7 @@ internal sealed class Tale
     /// <summary>A Dispatch brings no flight.</summary>
     public bool NoFlight { get; set; }
 
-    public Evening Evening => new(Truth, [.. _ledger], [.. _moments]) { Unwritten = Unwritten, Head = Head };
+    public Evening Evening => new(Truth, [.. _ledger], [.. _moments]) { Unwritten = Unwritten, Paths = [(DateTimeOffset.MinValue, Head)] };
     public Break[] Breaks() => Evening.Breaks(over: true);
 
     public Tale Do(string who, Act act, string on, string what)
@@ -221,6 +221,7 @@ public sealed class RulesTests
     private static Tale Files(Tale t) => Reads(t).Core("network", "file").Filed().Wait();
     private static Tale Looks(Tale t, string on = "airline") => t.Do("core", Act.Go, on, AirlineStand.Held).Wait();
     private static Tale Reads(Tale t) => Looks(Asked(t.Asks(null).Wait(), Feed, "network"), "network").Wait(15);
+    private static Tale OnLine(Tale t, string line) => t.Asks(AskId.TrackerRefresh, a => Tale.Works(a, "waiting") with { Line = line }).Wait(3);
     private static Tale Stops(Tale t) => t.Do("core", Act.Stop, "progTracker", "pegasus");
     private static Tale Asked(Tale t, string what, string on) => t.Do("core", Act.Ask, on, what).Wait();
     private static Tale Kept(Tale t, Func<KeptFlight, KeptFlight> next, KeptFlight? was = null) => t.Dispatched().Keeps(was ?? Tale.Kept_()).Keeps(next(was ?? Tale.Kept_()));
@@ -357,6 +358,8 @@ public sealed class RulesTests
             t => t.Booked().Dispatched().Core("pegasus", "Start").Reads(Tale.Ground()).Cancels().Pilot(Words.FlyAgain).Wait().Core("pegasus", "Start").Wait().Keeps(Tale.Kept_())),
 
         ["4a nothing to do at the gate"] = ("4a state", t => t.Dispatched().Reads(Tale.Ground()).Shows(Idle).Wait(), t => t.Dispatched().Reads(Tale.Ground(-25, 10, true)).Shows(Idle).Wait()),
+        ["4a nothing to do, in one stage and in the next"] = ("4a state, 4a state prepare", t => t.Dispatched().Reads(Tale.Ground()).Shows(Idle).Wait().Shows(f => Idle(Had(f, FlightStage.Prepare))).Wait(),
+            t => t.Dispatched().Reads(Tale.Ground(-25, 10, true)).Shows(f => Idle(Had(f, FlightStage.Prepare))).Wait()),
         ["4a nothing to do, and nothing is heard of the sim"] = ("4a state, 8a sim", t => { t.Dispatched().Off().Shows(Idle).Tells = s => s with { Sim = s.Sim with { State = SimState.Running } }; t.Wait(12); }, t => t.Dispatched().Off().Shows(Idle).Wait(8)),
         ["4a the report is not sent"] = ("4a state", t => t.Flown().Shows(Idle).Wait(), t => t.Flown().Sent().Shows(Idle).Wait()),
         ["4a still online"] = ("4a state", t => { t.Flown().Sent().Online = true; t.Shows(Idle).Wait(); }, t => t.Flown().Sent().Shows(Idle).Wait()),
@@ -403,6 +406,7 @@ public sealed class RulesTests
         ["5a a countdown again and again"] = ("5a ask connect", t => Recounts(t, 5), t => Recounts(t, 4)),
         ["5a a countdown the pilot let begin again"] = ("5a ask connect", t => Recounts(Recounts(t, 3), 6, 4), t => Recounts(Recounts(t, 3).Pilot(Words.Resume), 6, 4)),
         ["5a no limit"] = ("4d ask submitFiling, 5a ask submitFiling", t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "stillConnected", null, "waiting")).Wait(3).Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a, "cantTell", null, "stopped")).Wait(3)),
+        ["5a two waits at one place, each without a limit"] = ("5a ask refreshPegasus, 5a ask refreshPegasus", t => OnLine(OnLine(t.Dispatched(), "Waiting for one."), "Waiting for another.").Asks(null), t => OnLine(t.Dispatched(), "wayPoint needs you: look.").Asks(null)),
         ["5a a word nobody knows"] = ("5a ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a, "example")).Wait(3).Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a, "pressed")).Wait(3).Asks(null)),
         ["5a past the time it gave"] = ("5a ask submitFiling", t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "limited", null, "limited") with { Until = Support.At(5) }).Wait(7).Asks(null), t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "limited", null, "limited") with { Until = Support.At(5) }).Wait(6).Asks(null)),
         ["5b"] = ("5b ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a)).Wait(), t => t.Dispatched().Asks(AskId.MakePlan).Wait(200)),
@@ -637,6 +641,14 @@ public sealed class RulesTests
 
         // The count of the locked page has evenings of its own.
         IEnumerable<Break> Of(Tale t) => t.Wait().Breaks().Where(b => b.Rule != "7c" || name.StartsWith("7c", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Each_path_is_judged_by_its_own_record()
+    {
+        PathTruth first = new(["prepare"], "XEXA"), next = new(["climb"], "XEXB");
+        var evening = new Evening(new(), [], []) { Paths = [(Support.At(5), first), (Support.At(10), null), (Support.At(20), next)] };
+        Assert.Equal([null, first, first, null, next], new[] { 4, 5, 9, 10, 20 }.Select(s => evening.Head(Support.At(s))));
     }
 
     [Fact]
