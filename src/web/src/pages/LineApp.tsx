@@ -80,10 +80,10 @@ export interface LineAppProps {
   onPage?: () => void;
 }
 
-/** What lies over a page has no place in it: it is said over the page as well. */
-function Fallen() {
-  const [there, setThere] = useState(true);
-  return <Toast text={there ? CANT_SHOW.part : null} icon="failed" close="Dismiss" onDismiss={() => setThere(false)} />;
+/** Stands where a part fell, and tells the page so: what is read out stood there empty before. */
+function Fallen({ tell, children }: { tell: (there: boolean) => void; children?: ReactNode }) {
+  useEffect(() => { tell(true); return () => tell(false); }, [tell]);
+  return children;
 }
 
 /** Without the places where the fault is in what stands around a page. */
@@ -118,6 +118,8 @@ function Framed({ told, lost, lock, page: at, fromLogbook, go, actions, still: a
     shown.current = page;
   }, [page, actions]);
 
+  // What lies over a page has no place in it: that it fell is said over the page as well.
+  const [noneOver, setNoneOver] = useState(false), [noLines, setNoLines] = useState(false);
   const [ending, onEnding] = useState<Ending | null>(null);
   const front = useFront(told), [formFlow, setFormFlow] = useState<ScenarioId | null>(null);
   const more = useMoreEntry({ front, onBring: (ask) => { front.bring(ask); go(null); }, told: page === 'firstRun' ? null : told, lost, place: placeOf(lock), pinSet: !!lock?.pinSet, actions, onFlows: () => go('flows'), onEnding, setupVersion });
@@ -131,9 +133,11 @@ function Framed({ told, lost, lock, page: at, fromLogbook, go, actions, still: a
   const without = (why: 'failed' | 'late' | 'fault') => <NoPage why={why} place={common.place} nav={nav} head={<Head told={told} lost={lost} />} />;
   const props: PageProps = { ...common, nav, last, front, onEnding, instead: without('failed') };
   return (
-    <Behind told={told} pictures={pictures}><Ground.Provider value={<Safe part="sky" instead={null}><PageSky told={told} last={last} /></Safe>}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Safe part="lines" on={page} instead={<Banner tone="caution" icon="failed" wire="page.part" text={CANT_SHOW.part} />}><Lines told={told} lost={lost} place={common.place} page={page} scenario={formFlow} actions={actions} /></Safe>}>
+    <Behind told={told} pictures={pictures}><Ground.Provider value={<Safe part="sky" instead={null}><PageSky told={told} last={last} /></Safe>}><Lost.Provider value={lost}><HeadMore.Provider value={more?.button}><HeadLines.Provider value={<Safe part="lines" on={page} instead={<Fallen tell={setNoLines}><Banner tone="caution" icon="failed" wire="page.part" text={CANT_SHOW.part} /></Fallen>}><Lines told={told} lost={lost} place={common.place} page={page} scenario={formFlow} actions={actions} /></Safe>}>
       <FormFlowContext.Provider value={setFormFlow}><Safe part={`page.${entry.id}`} on={`${page} ${flight} ${screenStage(told)}`} instead={without('fault')}><Loaded load={entry.load} props={props} waiting={waits} instead={without} onDrawn={onPage} /></Safe></FormFlowContext.Provider>
-      {around.map(({ id, load }) => <Safe part={`around.${id}`} on={page} instead={<Fallen />} key={id}><Loaded load={load} props={{ ...common, over: { ...over, ending, onEnding } }} /></Safe>)}
+      {around.map(({ id, load }) => <Safe part={`around.${id}`} on={page} instead={<Fallen tell={setNoneOver} />} key={id}><Loaded load={load} props={{ ...common, over: { ...over, ending, onEnding } }} /></Safe>)}
+      <Toast text={noneOver ? CANT_SHOW.part : null} icon="failed" close="Dismiss" onDismiss={() => setNoneOver(false)} />
+      <p className="wl-said" role="alert" aria-live="assertive">{noLines ? CANT_SHOW.part : ''}</p>
       {more?.panel}
     </HeadLines.Provider></HeadMore.Provider></Lost.Provider></Ground.Provider></Behind>
   );

@@ -72,6 +72,10 @@ export function groupsOf(view: Insights): AnswerGroup[] {
 export const changedRule = '"Changed" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer.';
 const canChange: readonly Question[] = ['landing', 'runway', 'descent', 'plan', 'evening'];
 
+/** The pages with a first ten beside the last ten. */
+const hasTens: readonly Question[] = ['landing', 'stable', 'descent', 'plan', 'evening'];
+export const tensRule = 'Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all.';
+
 /** A number and its unit stay on one line. */
 const together = (title: string) => title.replace(/(\d) (?=(ft|kt|G|min)\b)/g, '$1\u00a0');
 /** The numbers of the title that open their flights: each by the words its question has before it. */
@@ -97,7 +101,7 @@ function titleWays(answer: Answer, all: boolean): Way[] {
 /** Its name, its answer and how it is measured. `all`: the answer is of every flight on the type. */
 export const pageOf = (id: Question, view: Insights, all = false) => ({
   question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view, all)), ways: titleWays(answerIn(view, id)!, all),
-  how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...(canChange.includes(id) ? [changedRule] : [])].join(' '), { footer: true }) },
+  how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...(hasTens.includes(id) ? [tensRule] : []), ...(canChange.includes(id) ? [changedRule] : [])].join(' '), { footer: true }) },
 });
 export const questionOf = (id: Question): string => wordsFor(id).question;
 

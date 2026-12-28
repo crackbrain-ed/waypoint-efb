@@ -111,6 +111,27 @@ test('what lies over a page throws: the page stands, and it is said over it', as
   end();
 });
 
+test('what is read out of a fall stands on the page before it, empty, and is filled', async () => {
+  const region = (where: string, role: string) => [...document.querySelectorAll(`${where}[role="${role}"]`)].filter((e) => e.textContent === '');
+  let fall = () => {};
+  const [over] = around, real = over.load;
+  over.load = () => new Promise((_, no) => { fall = () => no(new TypeError(SECRET)); }).catch(() => ({ default: () => { throw new TypeError(SECRET); } })) as never;
+  mend.push(() => { over.load = real; });
+  const told = load('start-recent'), { page, end } = await openLine(told, { fault });
+  const toasts = region('[data-message]', 'status'), alerts = region('p.wl-said', 'alert');
+  assert.equal(alerts.length, 1);
+  fall();
+  for (let i = 0; i < 4; i++) await settle();
+  assert.equal(toasts.filter((e) => e.isConnected && e.textContent!.includes(PART)).length, 1);
+  assert.equal(alerts[0].textContent, '');
+  page.update({ ...told, closing: { state: 'left' } } as never);
+  await settle();
+  assert.equal(page.all('.wl-banner[data-v="page.part"]').length, 1);
+  assert.ok(alerts[0].isConnected);
+  assert.equal(alerts[0].textContent, PART);
+  end();
+});
+
 test('where nobody takes the fault, as in the tests and the gallery, it is a failure', async () => {
   broken(homeFor('answers')!);
   await assert.rejects(async () => { const { end } = await openLogbook(book(), 'Insights'); for (let i = 0; i < 4; i++) await settle(); end(); }, new RegExp(SECRET));

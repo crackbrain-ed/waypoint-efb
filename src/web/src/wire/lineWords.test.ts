@@ -11,7 +11,7 @@ import { stageModel, type StageModel } from '../stage/model.ts';
 import type { Page } from '../stage/values.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { wordFaults } from '../testing/banned.ts';
-import { appCopies, bare, besidePages, componentWords, copyFrom, inventory, jobIn, newSources, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
+import { appCopies, bare, besidePages, componentWords, copyFrom, inventory, jobIn, newSources, saidBy, saidIn, stages, wrongWords, type Copy, type Files } from '../testing/copy.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { awayOthers, awayViews } from '../testing/awayViews.ts';
@@ -22,6 +22,7 @@ import { activities } from './activities.ts';
 import { calledFor, say } from './names.ts';
 import type { ValueRow } from './rows.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
+import { landings } from './values/logbook.you.ts';
 
 const guide = file('design-system/line/content-guide.md');
 
@@ -36,16 +37,39 @@ test('the new pages keep the rules, and their sentences are those of the copy in
   assert.deepEqual(wrongWords(sources, inventory()), []);
 });
 
-/** The files of the insights with words in them, each with the rows of the map that name it as what shapes them. */
-const sourcesOf = (files: Files) => files.filter(([path, text]) => /^stage\/(insights\/|logbook\.ts|history\.ts)/.test(path) && saidIn(path, text).length > 0).map(([path]) => ({
-  path, rows: Object.entries(values as Record<string, ValueRow>).filter(([, row]) => row.shape.includes(path) && (row.reads.length > 0 || row.page)).map(([id]) => id),
-}));
+interface Source { in: string; at: string; value: string; says: string[] }
+const kept = JSON.parse(file('tests/fixtures/pin/insights-sentences.json')) as Source[], rows: Record<string, ValueRow> = { ...values, ...landings };
+/** What is wrong between the sentences of the insights and the list of the values they come from. */
+function sourceFaults(files: Files, list: Source[]): string[] {
+  const said = files.filter(([path]) => /^(stage\/(insights\/|logbook\.ts|history\.ts)|app\/insights)/.test(path)).flatMap(([path, text]) => saidBy(path, text).flatMap(({ at, says }) => says.map((s) => `${path} ${at}: ${s}`)));
+  const listed = list.flatMap((l) => l.says.map((s) => `${l.in} ${l.at}: ${s}`)), has = new Set(listed), now = new Set(said);
+  return [
+    ...said.filter((s) => !has.has(s)).map((s) => `no value: ${s}`), ...listed.filter((s) => !now.has(s)).map((s) => `not said any more: ${s}`),
+    ...list.filter((l) => { const row = rows[l.value]; return !row || !(row.reads.length || row.page) || (l.in.startsWith('stage/') && !row.shape.includes(l.in)); }).map((l) => `${l.in} ${l.at}: ${l.value} doesn't come through it`),
+  ];
+}
 
 test('risk 2: every sentence of the insights has a value it comes from', () => {
-  const files = newSources(), found = sourcesOf(files);
-  assert.ok(found.length > 40, `${found.length} files`);
-  assert.deepEqual(found.filter((f) => !f.rows.length).map((f) => f.path), []);
-  assert.deepEqual(sourcesOf([['stage/insights/planted.ts', "export const say = 'Nobody knows where this comes from.';"]]), [{ path: 'stage/insights/planted.ts', rows: [] }]);
+  const files = newSources();
+  assert.ok(kept.flatMap((l) => l.says).length > 1500);
+  assert.deepEqual(sourceFaults(files, kept), []);
+  const more = (path: string, code: string): Files => files.map(([p, text]) => [p, p === path ? text + code : text]), you = 'stage/insights/you.ts';
+  assert.deepEqual(sourceFaults(more(you, "\nexport const planted = 'You are softer than most pilots.';"), kept), [`no value: ${you} planted: You are softer than most pilots.`]);
+  assert.deepEqual(sourceFaults(files.map(([p, text]) => [p, p === you ? text.replace("const LOGBOOK = 'Counted", "const LOGBOOK = 'Nobody knows. Counted") : text]), kept).length, 2);
+  assert.deepEqual(sourceFaults(files, kept.map((l, i) => (i ? l : { ...l, value: 'log.rows' }))).length, 1);
+});
+
+/** Any word of pilots but the pilot's own, or of being better than somebody. */
+const PILOTS = /\bpilots\b|\b(most|other|average|typical|any|every) pilot\b|\b(better|worse) than (?!good:)|\bthan (most|others|anyone|everyone|(the )?average|the rest of)\b|\bpercentile\b|\b(top|best) \d+ ?%/i;
+const PROMISE = /never compared with (other pilots|the airline's points or with other pilots)/i;
+const ofPilots = (files: Files) => files.flatMap(([path, text]) => saidIn(path, text).filter((s) => PILOTS.test(s.text.replace(PROMISE, ''))).map((s) => `${path}: ${s.text}`));
+
+test('risk 3: no sentence of the pages compares the pilot with other pilots', () => {
+  const files = newSources();
+  assert.equal(files.flatMap(([path, text]) => saidIn(path, text)).filter((s) => PROMISE.test(s.text)).length, 2);
+  assert.deepEqual(ofPilots(files), []);
+  const planted = ['You are softer than most pilots.', 'Other pilots land harder.', 'The average pilot needs longer.', 'Better than last year.', 'Steadier than others.'];
+  assert.equal(ofPilots([['stage/insights/planted.ts', `export const a = ${JSON.stringify(planted)};`]]).length, planted.length);
 });
 
 /** A place among others, a run that is over, and what is made to be passed on. */

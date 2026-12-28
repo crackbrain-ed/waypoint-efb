@@ -83,7 +83,11 @@ public sealed class FailedRouteLogTests
         Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = $"answer {Sent}", kind = "TypeError" }));
         Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = "answer.evening\nPage", kind = "TypeError" }));
         Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = "answer.evening", kind = $"{Sent} was not found" }));
-        Assert.Equal(["Page: answer.evening can't be shown: TypeError at Answer-Ab1_x.js:1:2345.", "Page: flight.score can't be shown: TypeError."], log);
+        // A name with a line break behind it is no name either.
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = "answer.night\n", kind = "TypeError" }));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(new { part = "answer.night", kind = "TypeError\n" }));
+        Assert.Equal(HttpStatusCode.OK, await Send(new { part = "answer.night", kind = "TypeError", at = "Answer-Ab1_x.js:1:2345\n" }));
+        Assert.Equal(["Page: answer.evening can't be shown: TypeError at Answer-Ab1_x.js:1:2345.", "Page: flight.score can't be shown: TypeError.", "Page: answer.night can't be shown: TypeError."], log);
 
         for (var i = 0; i < 2 * PageFaults.Most; i++) await Send(new { part = $"answer.x{i}", kind = "TypeError" });
         Assert.Equal(PageFaults.Most, log.Count);

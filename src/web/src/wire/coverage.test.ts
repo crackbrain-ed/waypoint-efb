@@ -124,19 +124,21 @@ test('risk 1: every row is drawn, and none waits for a task or for the core', ()
 });
 
 /** What a pilot of 1.0.14 had in the Logbook: each value and press with the tabs it stands on now, and the ids of today where it has others. A dialog has no tab. */
-interface Kept { was: string; what: string; on: string[] | null; now?: string[] }
+interface Kept { was: string; what: string; on: string[] | null; now?: string[]; /** Why it is not there any more. */ gone?: string }
 const tabOf = (markup: string) => /role="tab"[^>]*aria-selected="true"[^>]*>(?:<[^>]*>)*([^<]*)/.exec(markup)?.[1] ?? null;
 const lostOf = (kept: Kept[], drawn: Scene[]): string[] => {
   const places = drawn.map(({ markup }) => ({ tab: tabOf(markup), ids: new Set([...markup.matchAll(/\bdata-(?:v|press)="([^"]*)"/g)].map((m) => m[1])) }));
-  return kept.flatMap(({ was, what, on, now = [was] }) => {
+  return kept.flatMap(({ was, what, on, now = [was], gone }) => {
+    if (gone) return places.some((p) => p.ids.has(was)) ? [`${was} (${what}): is drawn, and listed as gone`] : [];
     const there = (id: string, tab?: string) => places.some((p) => p.ids.has(id) && (!on || (tab ? p.tab === tab : on.includes(p.tab ?? ''))));
     return [...now.filter((id) => !there(id)).map((id) => `${was} (${what}): ${id} is not drawn`), ...(on ?? []).filter((tab) => !now.some((id) => there(id, tab))).map((tab) => `${was} (${what}): not on ${tab}`)];
   });
 };
 
-test('nothing of the insights of 1.0.14 is lost: each value and press stands on its tab, by its own id or by that of its new place', () => {
+test('nothing of the insights of 1.0.14 is lost: each value and press stands on its tab, by its own id or by that of its new place, but for the one listed as gone', () => {
   const kept = JSON.parse(file('tests/fixtures/pin/insights-1.0.14.json')) as Kept[];
   assert.equal(new Set(kept.map((k) => k.was)).size, 113);
+  assert.deepEqual(kept.filter((k) => k.gone).map((k) => k.was), ['ins.pass.all']);
   assert.deepEqual(lostOf(kept, scenes), []);
   const drawn = (tab: string, id: string): Scene[] => [{ name: 'sample', place: 'pc', markup: `<button role="tab" aria-selected="true">${tab}</button><b data-v="${id}"></b>` }];
   const one: Kept = { was: 'a.one', what: 'One', on: ['You'] };

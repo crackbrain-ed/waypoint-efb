@@ -14,7 +14,7 @@ import { load, loadInsights } from '../../testing/snapshots.ts';
 import type { AnswerProps } from './answerPart.ts';
 
 const { counted } = await source('/src/stage/insights/answers/told.ts') as typeof import('../../stage/insights/answers/told.ts');
-const { answerSay } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
+const { answerSay, pageOf } = await source('/src/stage/insights/answers.ts') as typeof import('../../stage/insights/answers.ts');
 let end = () => {};
 after(close);
 afterEach(async () => { end(); end = () => {}; await settle(); window.history.replaceState(null, '', '/'); });
@@ -99,6 +99,11 @@ test('E4.3: a page that can not be read says so and is read again', async () => 
   page.click(page.find('[data-v="ins.answer.how"] button'));
   await settle();
   assert.match(page.app.ownerDocument.body.textContent!, /Only ever your own flights\. Never compared with other pilots or with the airline's points\./);
+});
+
+test('a page with a first ten beside the last ten says from how many flights', () => {
+  const saying = questions.filter((id) => /first 10 flights stand beside the last 10 from 60 flights/.test(pageOf(id, loadInsights('full')).how.measure.method));
+  assert.deepEqual([...saying].sort(), ['descent', 'evening', 'landing', 'plan', 'stable']);
 });
 
 test('every answer of the core has its sentence', () => {

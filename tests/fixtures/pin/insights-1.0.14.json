@@ -90,7 +90,7 @@
   {"was":"ins.last.open","what":"\"Open debrief\": open the last flight's debrief, which reads itself","on":["Insights"]},
   {"was":"ins.20.pick","what":"A flight in the chart: choose it; a second press opens its debrief, which reads itself","on":["Flights"],"now":["log.pick"]},
   {"was":"ins.20.depth","what":"\"Approach in depth\": show the last approaches in depth","on":["Flights"]},
-  {"was":"ins.pass.all","what":"\"All airports\": show the airports","on":["Aircraft","Airports","Insights","Evenings","Flights","You"],"now":["log.tab"]},
+  {"was":"ins.pass.all","what":"\"All airports\": show the airports","on":null,"gone":"The passport stands on Airports itself: there is no way left to show"},
   {"was":"ins.rhythm.evenings","what":"\"Evenings\": show the evenings","on":["Evenings"],"now":["ins.rhythm"]},
   {"was":"log.tab","what":"Tabs: Insights, Flights, You, Aircraft, Airports, Evenings: show that part of the Logbook","on":["Insights","Flights","You","Aircraft","Airports","Evenings"]},
   {"was":"log.again","what":"\"Try again\" at the flights: read them again","on":["Flights"]},
