@@ -101,13 +101,15 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
 
     private readonly FilingLimits _limits = limits ?? new FilingLimits();
     private DateTimeOffset? _pressedAt, _loadingSince, _lostSince, _sameSince, _robotSince;
-    private bool _signedOut, _reopened, _refused;
+    // Over: the press is the pilot's for good, also on a form opened again: they may have sent the one before.
+    private bool _signedOut, _reopened, _over;
     private string? _same;
-    /// <summary>The document a trouble was said in: wayPoint never presses there.</summary>
-    private double? _held;
-    private FilingStep? _heldStep;
+    // The document of a form the pilot could send, and the one these steps have left.
+    private double? _form, _left;
 
     public FilingStep Step { get; private set; } = new(FilingAt.Working);
+
+    public bool MayPress => !_over && _pressedAt is null;
 
     /// <summary>The click was made, or the press is used up: no other is ever asked for.</summary>
     public void PressMade(DateTimeOffset now)
@@ -119,18 +121,18 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
     /// <summary>The press is used up, and nothing went to the page: whether a plan is filed, only the feed tells. No other is asked for.</summary>
     public void NotMade()
     {
-        _refused = true;
+        _over = true;
         Step = new(FilingAt.CantTell);
     }
 
     /// <summary>The flight refused the press and has said why.</summary>
     public void Refused()
     {
-        _refused = true;
+        _over = true;
         Step = new(FilingAt.NoLongerFits);
     }
 
-    public FilingNext Look(FilingLook? look, Uri? address, int document, DateTimeOffset now)
+    public FilingNext Look(FilingLook? look, Uri? address, int document, DateTimeOffset now, bool shown = true)
     {
         // After the press only time is judged, whatever the page does.
         if (_pressedAt is { } pressed)
@@ -138,7 +140,7 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
             if (now - pressed >= _limits.Confirm) Say(FilingAt.CantTell);
             return Wait;
         }
-        if (_refused) return Wait;
+        if (_over) return Wait;
         if (look is null || !look.Ready || address is null)
         {
             _loadingSince ??= now;
@@ -147,6 +149,12 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
             return Wait;
         }
         _loadingSince = null;
+        // The form the pilot had before them is gone with no press of wayPoint's: they may have sent it.
+        if (_form is { } form && form != look.Origin)
+        {
+            NotMade();
+            return Wait;
+        }
 
         if (look.SignIn || signInHosts?.Contains(address.Host) == true)
         {
@@ -176,6 +184,7 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
         if (differs is null)
             differs = FilingFields.More.FirstOrDefault(f => values.GetValueOrDefault(f.Key) is { } v && Planned(f.Key) is { } p && !Agrees(f.Key, v, p));
         var matching = missing.Count == 0 && differs is null;
+        if (shown && missing.Count < FilingFields.Required.Count && look.Origin != _left) _form = look.Origin;
 
         // Still signing in (a code, a forgotten password): never taken away from it.
         if (_signedOut && !matching && SignInPages.Is(address, look.SignIn, signInHosts))
@@ -188,7 +197,7 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
         {
             _lostSince ??= now;
             if (now - _lostSince < _limits.LostAfterSignIn) return Wait;
-            (_reopened, _lostSince, _same) = (true, null, null);
+            (_reopened, _lostSince, _same, _form, _left) = (true, null, null, null, look.Origin);
             Say(FilingAt.Working);
             return new FilingNext.Reopen();
         }
@@ -201,18 +210,6 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
         if (seen != _same) (_same, _sameSince) = (seen, now);
         var unchanged = now - _sameSince!.Value;
 
-        if (_held == look.Origin)
-        {
-            if (Step.Works && _heldStep is { } stop) Step = stop;
-            return Wait;
-        }
-        // A new document is checked afresh.
-        if (_held is not null)
-        {
-            _held = null;
-            Say(FilingAt.Working);
-        }
-
         if (matching && look is { Errors: 0, Buttons: 1, Usable: 1 })
         {
             Say(FilingAt.Working);
@@ -222,11 +219,11 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
         if (unchanged < _limits.Trouble) return Wait;
 
         if (missing.Count == FilingFields.Required.Count) Say(FilingAt.PageChanged);
-        else if (look.Errors > 0) Trouble(look, new(FilingAt.PageError));
-        else if (differs is not null) Trouble(look, new(FilingAt.Differs, differs.Name, Cut(Planned(differs.Key) ?? ""), Cut(values[differs.Key]!)));
-        else if (missing.Count > 0) Trouble(look, new(FilingAt.Missing, missing[0].Name));
-        else if (look.Buttons != 1) Trouble(look, new(FilingAt.NoButton));
-        else Trouble(look, new(FilingAt.ButtonOff));
+        else if (look.Errors > 0) Trouble(new(FilingAt.PageError));
+        else if (differs is not null) Trouble(new(FilingAt.Differs, differs.Name, Cut(Planned(differs.Key) ?? ""), Cut(values[differs.Key]!)));
+        else if (missing.Count > 0) Trouble(new(FilingAt.Missing, missing[0].Name));
+        else if (look.Buttons != 1) Trouble(new(FilingAt.NoButton));
+        else Trouble(new(FilingAt.ButtonOff));
         return Wait;
     }
 
@@ -274,11 +271,7 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
         return Same(address, start) && address.AbsolutePath == start.AbsolutePath && look.Buttons > 0 ? SessionState.SignedIn : null;
     }
 
-    private void Trouble(FilingLook look, FilingStep step)
-    {
-        _held = look.Origin;
-        Step = _heldStep = step;
-    }
+    private void Trouble(FilingStep step) => (_over, Step) = (true, step);
 
     private void Say(FilingAt at)
     {

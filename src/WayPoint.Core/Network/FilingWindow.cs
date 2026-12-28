@@ -47,6 +47,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         public SessionState? Session;
         /// <summary>The press is asked for and not handed to the page yet; and the pilot took it back before it was.</summary>
         public bool Asking, TakenBack;
+        public bool Sent;
     }
 
     private const string Look = """{"do":"look"}""";
@@ -69,19 +70,29 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
             return;
         }
         var start = to.Start;
+        var mayOpen = host.Until(start) is null;
         Running running;
         lock (_gate)
         {
-            // The held window of the flight is shown as it stands: nothing is opened again over a filled form.
             if (_running is { } open && open.Job.FlightId == job.FlightId && (open.Start == start || job.LookOnly))
             {
                 // While wayPoint works there is nothing to look at.
-                if (open.Steps is null || !(open.Told ?? open.Steps.Step).Works)
+                if (open.Steps is not null && (open.Told ?? open.Steps.Step).Works) return;
+                // The page after a press may be an error, and that window opens nothing again: the pilot looks in one that can't press.
+                if (!(open.Sent && job.LookOnly && mayOpen))
                 {
                     open.Shown = true;
-                    open.Window?.Front();
+                    // Its address may hold an older plan: opened afresh for a job at another one only when nothing is pressed there any more.
+                    if (open.Start == start || open.Steps is { MayPress: false }) open.Window?.Again();
+                    else open.Window?.Front();
+                    return;
                 }
-                return;
+                // The filled form again would invite a second filing.
+                if (open.Start == start)
+                {
+                    start = new UriBuilder(start) { Query = "" }.Uri;
+                    to = to with { Start = start };
+                }
             }
             End(_running);
             _running = null;
@@ -184,6 +195,8 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         try
         {
             if (!Current(running)) return;
+            bool shown;
+            lock (_gate) shown = running.Shown;
             var answer = await window.AskAsync(Look, acts: false);
             // The page was so at this time, however long the plugin takes to read it.
             var seen = clock.GetUtcNow();
@@ -196,7 +209,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 running.Session = state;
                 session?.Invoke(running.Job.On.Plugin, state);
             }
-            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen);
+            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, shown);
             switch (next)
             {
                 case FilingNext.Press press:
@@ -275,7 +288,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
             lock (of._gate)
             {
                 if (_went || _over || of._running != running || running.TakenBack || of.Clock.GetElapsedTime(_yes) > YesLasts) return No("the press is not wanted now");
-                (_went, running.Asking) = (true, false);
+                (_went, running.Sent, running.Asking) = (true, true, false);
             }
             return await window.AskAsync(command, acts: true, press.Document).WaitAsync(ct) switch
             {

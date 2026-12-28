@@ -28,10 +28,10 @@ GitHub
 I'm
 I've
 ID
+Info
 Install
 Journal
 Leaving
-Load
 Lock
 Logged
 MSFS
@@ -532,6 +532,7 @@ icao
 icaocode
 ice
 icon
+icons
 id
 idea
 ident
@@ -620,6 +621,7 @@ lists
 live
 liveries
 livery
+load
 loaded
 loading
 local
@@ -926,6 +928,7 @@ scenario
 scored
 screen
 script
+scrolls
 search
 second
 seconds

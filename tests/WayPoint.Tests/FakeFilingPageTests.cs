@@ -87,6 +87,54 @@ public sealed class FakeFilingPageTests
         Assert.Equal(["file"], real.Page.Presses);
     }
 
+    [RuntimeFact]
+    public async Task A_sign_in_sent_twice_ends_signed_in_on_the_form_which_is_pressed_once()
+    {
+        await using var real = new Real("signed-in-twice");
+        await Run(real, s => s.At == FilingAt.Pressed, real.Page.NextPress);
+        // The second one's answer is an expired page. The window left it for its start, and sent the form no third time.
+        Assert.Equal(2, real.Page.SignIns);
+        Assert.Equal(["file"], real.Page.Presses);
+    }
+
+    // The form had no usable button, the pilot sent it, and the site answered with an error. The form is opened again with its button.
+    [RuntimeTheory]
+    [InlineData("by-hand-419", false)]
+    [InlineData("by-hand-500", true)]
+    public async Task A_form_the_pilot_sent_is_not_filed_a_second_time_when_it_is_opened_again(string mode, bool button)
+    {
+        await using var real = new Real(mode);
+        var (told, clock) = (new Told(), new ManualClock());
+        var window = new FilingWindow(real.Host, clock, job => real.Site(job.Address));
+        void File() => window.File(new("f", "p", Link, Text, false, told) { On = VatsimForm.On });
+        async Task Looks(Func<bool> done)
+        {
+            var until = DateTime.UtcNow.AddSeconds(60);
+            while (!done())
+            {
+                Assert.True(DateTime.UtcNow < until, "timed out: " + string.Join(", ", told.Steps.Select(s => s.At)));
+                clock.Advance(TimeSpan.FromMilliseconds(100));
+                await window.LookAsync();
+            }
+        }
+        File();
+        await real.Page.Served.WaitAsync(TimeSpan.FromSeconds(30));
+        await Looks(() => told.Steps.Any(s => s.At == FilingAt.ButtonOff));
+        real.Page.SendByHand();
+        Assert.Equal("pilot", await real.Page.NextPress.WaitAsync(TimeSpan.FromSeconds(20)));
+        await Looks(() =>
+        {
+            // Before the error stands, the button finds nothing to open again.
+            if (button) File();
+            return real.Page.FormAgain.IsCompleted;
+        });
+        var looks = 0;
+        await Looks(() => ++looks > 100);
+        Assert.Equal(["pilot"], real.Page.Presses);
+        Assert.Equal([FilingAt.Working, FilingAt.ButtonOff], told.Steps.Select(s => s.At));
+        window.Stop();
+    }
+
     [RuntimeTheory]
     [InlineData("differs-route", FilingAt.Differs)]
     [InlineData("differs-level", FilingAt.Differs)]

@@ -327,7 +327,7 @@ public sealed class FilingWindowHostTests
         var ask = await run.Ask(a => Window(a) == "waiting");
         Assert.Equal("Sign in to VATSIM", ask.GetProperty("open").GetString());
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
-        Assert.Equal(1, window.Fronts);
+        Assert.Equal((1, 1), (window.Fronts, window.Agains));
         window.SignIn = false;
         window.Shown.Clear();
         window.Load(window.Address);
@@ -350,6 +350,141 @@ public sealed class FilingWindowHostTests
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
         Assert.Equal(1, run.Pages.Window.Fronts);
         Assert.DoesNotContain(run.Host.Log, l => l.Contains("XMARKER99"));
+    }
+
+    private sealed class NotTold(bool may = false) : IFilingJobTold
+    {
+        public FilingAt? At;
+        public int Asked;
+        public void Step(FilingStep step) => At = step.At;
+        public Task<bool> MayPressAsync()
+        {
+            Asked++;
+            return Task.FromResult(may);
+        }
+        public bool SwitchedOn => true;
+        public void NoWindow() { }
+    }
+
+    // With the press used the job's address has no values: the held window, whose address has them, is never opened afresh.
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public async Task A_held_window_is_opened_afresh_only_for_a_job_at_its_own_address(bool pressed, int again)
+    {
+        var (pages, clock) = (new ScriptedPages(), new ManualClock());
+        var address = new Uri("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString("(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
+        var place = new WayPoint.Core.Plugins.PluginPages(null, () => VatsimForm.Plugins);
+        var window = new FilingWindow(pages, clock, job => place.Filing(VatsimForm.On, job.Address));
+        FilingJob Job(bool look) => new("f", "p", look && pressed ? new UriBuilder(address) { Query = "" }.Uri : address, look ? null : VatsimForm.Text(address), look, new NotTold()) { On = VatsimForm.On };
+        window.File(Job(look: false));
+        pages.Window.SignIn = true;
+        await window.LookAsync();
+        window.File(Job(look: true));
+        Assert.Equal((1, 1, again), (pages.Windows.Count, pages.Window.Fronts, pages.Window.Agains));
+        window.Stop();
+    }
+
+    [Fact]
+    public async Task A_form_that_was_on_the_screen_and_is_opened_again_is_not_filed_by_wayPoint()
+    {
+        var (pages, clock, told) = (new ScriptedPages(), new ManualClock(), new NotTold(may: true));
+        var address = new Uri("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString("(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
+        var place = new WayPoint.Core.Plugins.PluginPages(null, () => VatsimForm.Plugins);
+        var window = new FilingWindow(pages, clock, job => place.Filing(VatsimForm.On, job.Address));
+        void File() => window.File(new("f", "p", address, VatsimForm.Text(address), false, told) { On = VatsimForm.On });
+        async Task Looks(int looks)
+        {
+            for (var i = 0; i < looks; i++)
+            {
+                clock.Advance(FilingWindow.Every);
+                await window.LookAsync();
+            }
+        }
+        File();
+        pages.Window.SignIn = true;
+        await Looks(1);
+        File();
+        pages.Window.SignIn = false;
+        pages.Window.Load(address);
+        await Looks(1);
+        pages.Window.Load(address);
+        await Looks(10);
+        Assert.Equal((1, 0, 0), (pages.Window.Fronts, pages.Window.Clicks, told.Asked));
+        Assert.Equal(FilingAt.CantTell, told.At);
+        window.Stop();
+    }
+
+    // The flight has the press as used and nothing went to the page: the button leaves an error there, and nothing is pressed after it.
+    [Fact]
+    public async Task A_window_whose_press_was_never_sent_is_opened_afresh_and_can_not_press()
+    {
+        var (pages, clock, told) = (new ScriptedPages(), new ManualClock(), new NotTold(may: false));
+        var address = new Uri("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString("(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
+        var place = new WayPoint.Core.Plugins.PluginPages(null, () => VatsimForm.Plugins);
+        var window = new FilingWindow(pages, clock, job => place.Filing(VatsimForm.On, job.Address));
+        window.File(new("f", "p", address, VatsimForm.Text(address), false, told) { On = VatsimForm.On });
+        async Task Looks()
+        {
+            for (var i = 0; i < 10; i++)
+            {
+                clock.Advance(FilingWindow.Every);
+                await window.LookAsync();
+            }
+        }
+        await Looks();
+        Assert.Equal(1, told.Asked);
+        window.File(new("f", "p", new UriBuilder(address) { Query = "" }.Uri, null, true, new NotTold()) { On = VatsimForm.On });
+        Assert.Equal((1, 1), (pages.Windows.Count, pages.Window.Agains));
+        pages.Window.Load(address);
+        await Looks();
+        Assert.Equal((1, 0), (told.Asked, pages.Window.Clicks));
+        window.Stop();
+    }
+
+    // The page after the press may be an error, on which the window that pressed opens nothing again.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task After_the_press_the_button_opens_a_window_that_can_not_press_and_has_none_of_the_plans_values(bool sameAddress)
+    {
+        var (pages, clock, told) = (new ScriptedPages(), new ManualClock(), new NotTold(may: true));
+        var address = new Uri("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString("(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
+        var place = new WayPoint.Core.Plugins.PluginPages(null, () => VatsimForm.Plugins);
+        var window = new FilingWindow(pages, clock, job => place.Filing(VatsimForm.On, job.Address));
+        var look = new FilingJob("f", "p", sameAddress ? address : new UriBuilder(address) { Query = "" }.Uri, null, true, new NotTold()) { On = VatsimForm.On };
+        window.File(new("f", "p", address, VatsimForm.Text(address), false, told) { On = VatsimForm.On });
+        var first = pages.Window;
+        async Task Looks(TimeSpan time)
+        {
+            for (var t = TimeSpan.Zero; t < time; t += FilingWindow.Every)
+            {
+                clock.Advance(FilingWindow.Every);
+                await window.LookAsync();
+            }
+        }
+        await Looks(new FilingLimits().Settled + TimeSpan.FromSeconds(1));
+        Assert.Equal((1, FilingAt.Pressed), (first.Clicks, told.At));
+        // The press may still be on its way: its window stays.
+        window.File(look);
+        Assert.Equal((1, false, 0), (pages.Windows.Count, first.Closed, first.Fronts));
+        await Looks(new FilingLimits().Confirm);
+        Assert.Equal(FilingAt.CantTell, told.At);
+        // With no turn at the site the window there is stays.
+        pages.Limit = new(OutsideWhy.Count, clock.GetUtcNow().AddMinutes(5), TimeSpan.FromMinutes(5), "Invented limit.");
+        window.File(look);
+        Assert.Equal((1, false, 1), (pages.Windows.Count, first.Closed, first.Fronts));
+        pages.Limit = null;
+        window.File(look);
+        var second = pages.Window;
+        Assert.Equal((2, true, 1, ""), (pages.Windows.Count, first.Closed, second.Fronts, second.Request.Start.Query));
+        Assert.Equal("function () { return null; }", second.Request.Script);
+        await Looks(new FilingLimits().Settled + TimeSpan.FromSeconds(1));
+        Assert.Empty(second.Commands);
+        // From then on it is a window as any other.
+        window.File(look);
+        Assert.Equal((2, 2), (pages.Windows.Count, second.Fronts));
+        window.Stop();
     }
 
     /// <summary>The one value that differs is there as data, both sides, so the page need not read the sentence.</summary>

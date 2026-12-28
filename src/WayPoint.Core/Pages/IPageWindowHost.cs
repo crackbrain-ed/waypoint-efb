@@ -17,6 +17,10 @@ public sealed record PageRequest(string Title, Uri Start, PageRules Rules, strin
     public string? Account { get; init; }
     /// <summary>Told the status each page of the start address's own site answered with.</summary>
     public Action<int>? Answered { get; init; }
+    // Asked before the host opens the start again by itself: true once it may, after any wait. Null: it always may.
+    public Func<Task<bool>>? Turn { get; init; }
+    // Nothing done in the window files or books: the pilot's button may open the start again after it.
+    public bool OnlyTurnsPages { get; init; }
 }
 
 /// <summary>Limited: it was never opened, and <see cref="IPageWindowHost.Until"/> says why.</summary>
@@ -58,6 +62,8 @@ public interface IPageWindow
     void Go(Uri address);
     /// <summary>The window is wanted on the screen, and in front. A new window is not wanted.</summary>
     void Front();
+    // Front on a press of the pilot's: a window that stands on an error opens its start afresh.
+    void Again() => Front();
     /// <summary>The window is not wanted on the screen. Nothing happens to a hidden one.</summary>
     void Hide();
     void Close();
