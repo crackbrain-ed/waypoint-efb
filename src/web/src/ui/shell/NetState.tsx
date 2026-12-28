@@ -1,3 +1,5 @@
+import type { Ref } from 'react';
+
 export type NetStateName = 'notYet' | 'connecting' | 'online' | 'lost' | 'away' | 'offline' | 'unknown';
 export interface NetStateProps {
   state: NetStateName;
@@ -13,10 +15,12 @@ export interface NetStateProps {
   press?: string;
   /** The menu is open. */
   open?: boolean;
+  /** The state while it is only told: it can take the focus of a menu that is gone. */
+  plain?: Ref<HTMLSpanElement>;
 }
 
 /** The online state beside the callsign. Each state has its words and its own mark, so none is told by colour alone. */
-export function NetState({ state, text, short, old = false, work = false, onPress, press, open = false }: NetStateProps) {
+export function NetState({ state, text, short, old = false, work = false, onPress, press, open = false, plain }: NetStateProps) {
   const said = {
     className: 'wl-net-state', 'data-v': 'head.net', 'data-state': state, 'data-old': old || undefined, 'data-work': state === 'connecting' && work && !old ? 'on' : 'off',
     children: <>
@@ -24,5 +28,5 @@ export function NetState({ state, text, short, old = false, work = false, onPres
       {short ? <><span className="wl-net-state__long">{text}</span><span className="wl-net-state__short">{short}</span></> : text}
     </>,
   };
-  return onPress ? <button type="button" {...said} data-press={press} aria-haspopup="menu" aria-expanded={open} onClick={(e) => onPress(e.currentTarget)} /> : <span {...said} />;
+  return onPress ? <button type="button" {...said} data-press={press} aria-haspopup="menu" aria-expanded={open} onClick={(e) => onPress(e.currentTarget)} /> : <span {...said} ref={plain} tabIndex={-1} />;
 }

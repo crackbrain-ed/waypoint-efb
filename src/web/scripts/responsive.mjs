@@ -8,6 +8,8 @@
 //   npm run test:responsive -- --only flows,logbook --widths 390,1280 --shots <folder>
 //   npm run test:responsive -- --scheme light            the light theme
 //
+// Beside them it looks that each way out of a flight is there once on both sides of the width at which the head gives them to the menu.
+//
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -47,6 +49,15 @@ const settled = `(async () => {
   return !document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity && a instanceof CSSAnimation);
 })()`;
 
+/** What is wrong with the ways out as they are drawn: each stands once, in the head or in the menu that the online state opens. */
+const waysOnce = `(async () => {
+  const seen = (inside) => [...document.querySelectorAll(inside + ' :is([data-press="out.charts"], [data-press="net.track"])')].filter((e) => e.checkVisibility()).map((e) => e.dataset.press), head = seen('.wl-header');
+  document.querySelector('[data-press="net.menu"]')?.click();
+  await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
+  const menu = seen('[role="menu"]');
+  return ['out.charts', 'net.track'].filter((press) => [...head, ...menu].filter((one) => one === press).length !== 1).map((press) => press + ' is not there once: head ' + head.join(' ') + ', menu ' + menu.join(' '));
+})()`;
+
 /** The places on Fly before a flight. */
 const onFly = /^((before|dispatch|starting)\/|live\/fly$)/;
 
@@ -77,8 +88,15 @@ try {
       } else console.log(`ok   ${name} at ${w}`);
     }
   }
+  page.url = program.url;
+  for (const w of [1000, 1001]) {
+    await page.size(w, 800, false);
+    await one('cruise/flying')(page);
+    const problems = await page.evaluate(waysOnce);
+    if (problems.length) failed++;
+    console.log(`${problems.length ? 'FAIL' : 'ok  '} each way out once at ${w}${problems.map((p) => `\n  ${p}`).join('')}`);
+  }
   if (!given) {
-    page.url = program.url;
     const say = (ok, name, problems = []) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) for (const p of problems) console.log(`  ${p}`); };
     await page.size(390, 844, true);
     await tryPlanted(page, ['small', 'sideways', 'taller', 'words', 'column', 'covered', 'stops', 'steps', 'twice', 'dispatch', 'barred'], one('before/ready'), () => all(true), say);
