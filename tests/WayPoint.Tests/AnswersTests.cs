@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WayPoint.Core.Aircraft;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -136,8 +137,18 @@ public sealed class AnswersTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal((Answers.CantTell, Reasons.NotRecorded, null), Unknown(8, 0));
         // No landing before 1.0.16 has the sim's time: the night waits for those to come.
         var older = One(id, Book(30, d => Flight(d, (key, null)) with { Before1016 = d < 23 }));
-        Assert.Equal(id == "wind" ? (Answers.CantTell, null) : (Answers.Waiting, 0), (older.State, older.Count));
+        Assert.Equal((id == "wind" ? Answers.CantTell : Answers.Waiting, 0), (older.State, older.Count));
         Assert.All([Unknown(7, 0), Unknown(8, 1)], w => Assert.Equal((Answers.Waiting, null, 8), w));
+    }
+
+    [Fact]
+    public void A_flight_is_from_before_1_0_16_until_the_moment_the_book_came_to_it()
+    {
+        var flights = Book(3).Select(r => r.Flight).ToList();
+        bool[] Before(DateTimeOffset? since) => BookRow.Of(flights.Select(f => new EarlierFlight(f.Id, null, f.Type)).ToList(), flights.ToDictionary(f => f.Id), new KnownAirports(),
+            TimeZoneInfo.Utc, ScoreDraft.Current, since).Select(r => r.Before1016).ToArray();
+        Assert.Equal([true, false, false], Before(flights[1].FirstSampleAt));
+        Assert.Equal([true, true, true], Before(null));
     }
 
     [Fact]
