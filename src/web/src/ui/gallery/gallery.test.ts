@@ -147,8 +147,8 @@ function strayed(kind: string, good: string[], shown: string): string[] {
   return [...good.filter((text) => !all.includes(plainly(text))).map((text) => `lacks: ${text}`), ...(rest.trim() ? [`more: ${rest.trim()}`] : [])];
 }
 test('the scene "words" has a view for each kind of wording.md, and each says the good texts of its kind and nothing else', async () => {
-  const kinds = kindsOf(readFileSync(join(web, '../../design-system/line/wording.md'), 'utf8')), Scene = await part<{ view: string }>('gallery/scenes/words', 'default');
-  assert.equal(kinds.length, 16);
+  const guide = readFileSync(join(web, '../../design-system/line/wording.md'), 'utf8'), kinds = kindsOf(guide), Scene = await part<{ view: string }>('gallery/scenes/words', 'default');
+  assert.equal(kinds.length, guide.split('## 3.')[1].split(/\n## /)[0].match(/^- \*\*/gm)!.length, 'a kind is written otherwise than "- **Name** `id`: pattern"');
   assert.deepEqual(await part('gallery/scenes/words', 'views'), kinds.map(({ id }) => id));
   for (const { id, good } of kinds) {
     assert.ok(good.length, id);
