@@ -201,6 +201,10 @@ test('a pushback is said once: in the sentence where the handling does it, under
   assert.equal(at('taxiOut', (s) => part(s, 'pushback', 'handling')).sentence!.text, 'The ground handling pushes you back.');
   assert.deepEqual([said('pushback', 'handling'), said('pushback'), said(undefined), said('unknown' as never), said('taxiOut')], [[true, null], [false, 'pushback'], [false, null], [false, null], [false, null]]);
   assert.doesNotMatch(at('taxiOut', (s) => part(s, 'pushback')).sentence?.text ?? '', /Taxi/);
+  for (const width of [360, 390, 1304]) {
+    const [still, told] = ([undefined, 'pushback'] as const).map((now) => { const { model } = at('taxiOut', (s) => part(s, now)).picture; return viewOf(model, drawnOf(model), { width, height: 364 }).x(0); });
+    assert.equal(told, still, `the word does not move the line at ${width}`);
+  }
 });
 
 test('a landing that still rolls out is on its wheels at the landing, and nothing says to taxi yet', () => {
@@ -215,6 +219,27 @@ test('on the ground the aircraft goes only forward, and a silent sim leaves it w
   part(s, undefined);
   silence(s);
   assert.deepEqual([placed(null), placed(-0.7), placed(0), placed(0.5)], [0.5, 0.5, 0, 0.5]);
+});
+
+test('from the taxi the aircraft moves on by the planned taxi less the pushback, and never past four fifths of the way', () => {
+  for (const [view, now, from, next, key, a, b] of [['taxiOut', 'taxiOut', 0.5, 1, 'offBlocksAt', 'offBlocks', 'takeOff'], ['taxiIn', 'taxiIn', 12.05, 12.6, 'landedAt', 'landing', 'onBlocks']] as const) for (const late of [30, 0, -10]) {
+    const drawn = (minutes: number, before = 2, planned = 12, change: (s: Snapshot) => void = () => {}) => at(view, (s) => {
+      const { times } = s.flight!.plan!, gate = later(times[a]!, late), since = later(gate, before);
+      times[b] = later(times[a]!, planned);
+      s.flight!.figures[key] = gate;
+      part(s, now, 'movement', since);
+      s.now = s.sim.lastSampleAt = later(since, minutes);
+      change(s);
+    });
+    const share = (...how: Parameters<typeof drawn>) => Math.round(((drawn(...how).line.aircraft.at - from) / (next - from)) * 1000) / 1000;
+    assert.deepEqual([share(0), share(1), share(3.5), share(6), share(9), share(90)], [0, 0, 0.25, 0.5, 0.8, 0.8], `${view}, ${late} min late`);
+    assert.equal(share(6, 7), 0.8, 'a longer pushback leaves less');
+    assert.deepEqual([share(6, 12), share(6, 2, 12, noPlan), share(6, 2, 12, (s) => { s.flight!.ground!.since = null; }), share(6, 2, 12, (s) => { s.flight!.figures[key] = null; })], [0, 0, 0, 0], 'nothing to go by');
+    assert.equal(share(6, 2, 12, (s) => { s.sim.state = 'paused'; s.sim.since = later(s.now, -2.5); }), 0.25, 'paused it stands');
+    const d = drawn(6), [here, ahead] = view === 'taxiOut' ? ['taxiOut', 'to'] : ['taxiIn', 'on'];
+    assert.deepEqual([node(d, here).state, node(d, ahead).state, d.picture.list[0]], ['done', 'ahead', `The aircraft is between ${node(d, here).label} and ${node(d, ahead).label}`]);
+    for (const width of [1304, 390]) { const { model } = d.picture, v = drawnOf(model), stops = layoutOf(model, v, viewOf(model, v, { width, height: 364 })).stops; assert.ok(stops.some((x) => x.stop.id === here && x.look !== 'dot'), `${here} at ${width}`); }
+  }
 });
 
 test('without its beginning seen the aircraft is not said to be at a gate', () => {
