@@ -43,7 +43,10 @@ const HOLE = '\uFFFC';
  * Every string literal of a C# source, those inside the holes of an interpolated one too. The raw ones are left out:
  * they hold scripts and SQL, no sentences.
  */
-export function literals(source) {
+export const literals = (source) => literalsAt(source).map((l) => l.text);
+
+/** The same with the place each one begins at. */
+export function literalsAt(source) {
   const found = [];
   /** Reads code from i up to the closing brace of a hole, or to the end. Returns where it stopped. */
   function code(i, inHole) {
@@ -69,6 +72,7 @@ export function literals(source) {
   }
   /** Reads a literal from behind its opening quotes. Returns where the code goes on. */
   function text(i, quotes, dollars, verbatim) {
+    const from = i;
     const raw = quotes.length > 2;
     const braces = raw ? dollars : 1;
     let said = '';
@@ -84,7 +88,7 @@ export function literals(source) {
       else if (dollars && source.startsWith('{'.repeat(braces), i)) { said += HOLE; i = code(i + braces, true) + braces; }
       else said += source[i++];
     }
-    if (!raw) found.push(said);
+    if (!raw) found.push({ text: said, from });
     return i;
   }
   code(0, false);
