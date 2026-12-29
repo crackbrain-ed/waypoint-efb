@@ -4218,7 +4218,7 @@
    "tone": "working",
    "icon": "hourglass",
    "words": "Sent. wayPoint checks that it is filed.",
-   "second": "If it doesn't show, wayPoint says so here.",
+   "second": "If your plan doesn't show, wayPoint says so here.",
    "state": "Waits.",
    "time": "0:12",
    "work": true
@@ -22209,7 +22209,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "File it on the form. wayPoint will see it.",
+   "second": "Look over the form, then file it there. wayPoint will see it.",
    "state": "Went wrong.",
    "work": true
   },
@@ -31741,7 +31741,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "File your flight plan.",
-     "second": "The form on myVATSIM is filled in from your plan. Press File Plan there. wayPoint will see it, about 2 min after you file it.",
+     "second": "myVATSIM opens filled in from your plan. Press File Plan there. wayPoint will see it, about 2 min after you file it.",
      "tag": "Your turn",
      "work": true
     },
@@ -34265,7 +34265,7 @@
     "note": {
      "filled": {
       "press": "dis.filingRead",
-      "label": "Check again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -36463,7 +36463,7 @@
     "note": {
      "filled": {
       "press": "dis.filingRead",
-      "label": "Check again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -38866,7 +38866,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "File it on the form. wayPoint will see it.",
+   "second": "Look over the form, then file it there. wayPoint will see it.",
    "state": "Went wrong.",
    "work": true
   },
@@ -38877,7 +38877,7 @@
      "tone": "failed",
      "icon": "failed",
      "words": "wayPoint did not file: the page is not the form it knows.",
-     "second": "File it on the form. wayPoint will see it.",
+     "second": "Look over the form, then file it there. wayPoint will see it.",
      "state": "Went wrong.",
      "work": true
     },

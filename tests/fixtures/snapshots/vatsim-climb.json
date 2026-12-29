@@ -702,7 +702,7 @@
         "state": "seen",
         "kind": "seen",
         "title": "File your flight plan",
-        "line": "The form on myVATSIM is filled in from your plan. Press File Plan there.",
+        "line": "myVATSIM opens filled in from your plan. Press File Plan there.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": "2026-01-10T10:00:00\u002B00:00",
         "fact": "Filed on VATSIM as XAMPLE1, 10:00Z",

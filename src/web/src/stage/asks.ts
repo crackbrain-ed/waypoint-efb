@@ -271,7 +271,7 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (unseen(ask)) return ask.amber ? "wayPoint can't check this." : ask.canDone ? UNSEEN : null;
   // The network's data can't be read now, and nobody knows when it can.
   if ((ask.id === 'submitFiling' || ask.id === 'connect' || ask.id === 'disconnect') && live.networkWhy(s)) return null;
-  // It may be filed already: nothing promises that it will show.
-  if (ask.id === 'submitFiling' && ask.mayBeFiled) return say('{network} does not show it yet. wayPoint keeps looking.');
+  // It may be filed already: nothing promises that it will show. Once the aircraft moves the filings are not read any more.
+  if (ask.id === 'submitFiling' && ask.mayBeFiled) return live.active(s) ? say("{network} doesn't show it yet.") : say("{network} doesn't show it yet. wayPoint keeps looking.");
   return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after you file it.' : SEES;
 }

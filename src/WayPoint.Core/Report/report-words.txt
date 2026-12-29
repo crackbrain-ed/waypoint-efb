@@ -922,6 +922,7 @@ removes
 rename
 renamed
 reopen
+replace
 replacing
 replay
 report

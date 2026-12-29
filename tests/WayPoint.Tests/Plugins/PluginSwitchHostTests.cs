@@ -388,7 +388,7 @@ public sealed class PluginSwitchHostTests
         await run.Host.Command((_, _) => true);
         await Use(run.Host, "vatsim", true);
         var ask = FilingWindowHostTests.Run.Filing(await run.Host.State());
-        Assert.Equal(("stopped", "wayPoint doesn't know if the plan was filed."), (ask.GetProperty("window").GetString(), ask.GetProperty("line").GetString()));
+        Assert.Equal(("stopped", "wayPoint doesn't know if the plan was filed. Look on myVATSIM first."), (ask.GetProperty("window").GetString(), ask.GetProperty("line").GetString()));
         await run.Quiet();
         await run.Feed();
         await run.Quiet();

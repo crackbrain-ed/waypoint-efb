@@ -53,11 +53,11 @@ public sealed partial class PlanFlow
         };
 
     private AskDifference Filed(string field, string here, string there) => new(
-        $"wayPoint did not file: the {field} is not the same.", $"wayPoint doesn't know which is right. {OnceCorrect}",
-        new(here, Filing!.Sent), new(there, Filing!.Shown));
+        $"wayPoint did not file: the {field} is not the same.", $"wayPoint doesn't know {(Filing!.At == FilingAt.ChecksDiffer ? "if your plan or your booking" : "which")} is right. {OnceCorrect(field)}",
+        new(here, Filing.Sent), new(there, Filing.Shown));
 
     private const string CheckWords = "Do the security check", FormWords = "Look at the form", FileItMyselfWords = "File it myself";
-    private const string OnTheForm = "File it on the form.", OnceCorrect = "Correct the form if it is wrong, then file it there.";
+    private static string OnceCorrect(string field) => $"Correct the {field} on the form if it is wrong, then file it there.";
     private string FilingSignInWords => $"Sign in to {_names.Network}";
     private string FilingLookWords => $"Look at {FilingSite}";
 
@@ -85,7 +85,7 @@ public sealed partial class PlanFlow
 
     /// <summary>How the pilot files it: on the booking only at an airline that said it has the button for it. A network without a filing page wayPoint knows is only named.</summary>
     private string FileYourself => _site.SendsPlans ? $"Press Send to {_names.Network} on your booking at your airline's site."
-        : _filesOn is not null ? $"The form on {FilingSite} is filled in from your plan. Press {FilingPress} there."
+        : _filesOn is not null ? $"{FilingSite} opens filled in from your plan. Press {FilingPress} there."
         : $"File it on {_names.Network} yourself.";
 
     private static string Field(string field) => field switch { "from" => "departure", "to" or "arrival" => "destination", _ => field };
@@ -98,12 +98,12 @@ public sealed partial class PlanFlow
     {
         if (!open || Filing is not { } step) return usual;
         var (network, first) = (_names.Network, NetworkClient.ClientNames.First(_names.Network));
-        const string cantTell = "wayPoint doesn't know if the plan was filed.";
+        var cantTell = $"wayPoint doesn't know if the plan was filed. Look on {FilingSite} first.";
         var said = step.At switch
         {
             FilingAt.Checking => $"Checking your plan and {network} before filing.",
             FilingAt.Working => $"wayPoint files your plan on {network}.",
-            FilingAt.Pressed => $"Sent. Waiting for {network} to show your plan. If it doesn't show, wayPoint says so here.",
+            FilingAt.Pressed => "Sent. If your plan doesn't show, wayPoint says so here.",
             FilingAt.CantTell => cantTell,
             FilingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. File your plan on {FilingSite} yourself.",
             _ when FilingPressed => cantTell,
@@ -140,10 +140,13 @@ public sealed partial class PlanFlow
         return $"{said} " + step.At switch
         {
             // Another filing could replace the one that is there.
-            FilingAt.OtherFiling => "If you want this one instead, file it on the form.",
+            FilingAt.OtherFiling => "To replace it with this flight's plan, file on the form.",
             FilingAt.ChecksDiffer when step.Label is null => "If it is the right plan, file it on the form.",
-            FilingAt.ChecksDiffer or FilingAt.TextDiffers or FilingAt.Differs => OnceCorrect,
-            _ => OnTheForm,
+            FilingAt.ChecksDiffer or FilingAt.TextDiffers or FilingAt.Differs => OnceCorrect(Field(step.Label!.TrimStart('?'))),
+            FilingAt.Missing or FilingAt.PageChanged or FilingAt.PageError => "Look over the form, then file it there.",
+            // The plan may stand on the network already.
+            FilingAt.NoLongerFits => $"Look on {FilingSite} first. File your plan on the form only if none is there.",
+            _ => "File it on the form.",
         };
     }
 }

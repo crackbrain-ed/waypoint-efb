@@ -11,6 +11,7 @@ import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { stageModel, type StageDrawing } from './model.ts';
+import { closes } from './asks.ts';
 import { inOrder } from './stepNote.ts';
 import type { Page } from './values.ts';
 
@@ -32,7 +33,7 @@ const stop = (d: StageDrawing, id: string) => Object.fromEntries((d.stops[id]?.r
 test('F3: each ask says how it ends', () => {
   const cases: [string, Snapshot, RegExp][] = [
     ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after you file it\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after you file it\.$/],
-    ['filing stopped', dispatchViews.failed()[0], /^File it on the form\. wayPoint will see it\.$/], ['filed, perhaps', asks('vatsim-file-pressed', { window: 'stopped', mayBeFiled: true, open: 'Look at myVATSIM', line: "wayPoint doesn't know if the plan was filed.", activity: { at: 'cantTell', since: '2026-01-10T10:00:00+00:00' } }), /^VATSIM does not show it yet\. wayPoint keeps looking\.$/],
+    ['filing stopped', dispatchViews.failed()[0], /^Look over the form, then file it there\. wayPoint will see it\.$/], ['filed, perhaps', asks('vatsim-file-pressed', { window: 'stopped', mayBeFiled: true, open: 'Look at myVATSIM', line: "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", activity: { at: 'cantTell', since: '2026-01-10T10:00:00+00:00' } }), /^Look on myVATSIM first\. VATSIM doesn't show it yet\. wayPoint keeps looking\.$/],
     ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
     ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /Press I've booked it here after that: wayPoint then reads the plan\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /Nothing is read until you press\.$/],
@@ -41,6 +42,11 @@ test('F3: each ask says how it ends', () => {
     ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't check this\.$/],
   ];
   for (const [name, s, says] of cases) assert.match(second(s), says, name);
+});
+
+test('a filing that may be made is looked for only until the aircraft moves', () => {
+  const says = (moved: boolean) => { const s = asks('vatsim-file-pressed', { window: 'stopped', mayBeFiled: true, line: 'Example line.' }, (x) => { x.flight!.active = moved; }); return closes({ s, ask: current(s), flight: s.flight!.id, lost: false, works: false }); };
+  assert.deepEqual([says(false), says(true)], ["VATSIM doesn't show it yet. wayPoint keeps looking.", "VATSIM doesn't show it yet."]);
 });
 
 const NOT_PRESSED = { line: 'Example line.', activity: { at: 'pageChanged', since: '2026-01-10T10:00:00+00:00' } };
