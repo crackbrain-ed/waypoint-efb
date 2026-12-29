@@ -8,7 +8,7 @@ export function storedFlight(s: Snapshot, d: Debrief): Snapshot {
   const p = d.plan, { figures: f } = d, none = { value: null, source: null, reason: null };
   const plan = p && {
     from: d.start?.from ?? '', to: d.start?.to ?? '', callsign: p.callsign, times: p.times, fixes: p.fixes, initialAltitudeFt: p.initialAltitudeFt, landingFuelKg: p.fuel.landingKg, blockFuelKg: p.fuel.blockKg, takeoffFuelKg: null,
-    aircraftIcao: null, registration: null, alternate: null, converted: false,
+    aircraftIcao: null, registration: null, alternate: null, converted: p.fuel.converted,
   };
   return {
     setup: s.setup, tools: s.tools, look: s.look, wallpaper: s.wallpaper, now: f.onBlocksAt ?? d.endedAt ?? f.landedAt ?? d.startedAt, source: d.source, sim: { ...s.sim, state: 'off', lastSampleAt: d.endedAt },

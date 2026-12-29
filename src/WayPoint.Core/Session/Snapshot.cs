@@ -400,7 +400,8 @@ public sealed record SectorWeatherView(string Gate, IReadOnlyList<PlanWind> Wind
 public sealed record SectorWarningView(string Kind, string? Near, double AheadNm, DateTimeOffset? From, DateTimeOffset Until, double? TopFt, bool LevelTold);
 
 public sealed record PlanDurations(int? TaxiOutMin, int? AirMin, int? TaxiInMin, int? BlockMin);
-public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? LandingKg);
+/// <param name="Converted">The plan was made in pounds.</param>
+public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? LandingKg, bool Converted);
 
 public sealed record DebriefPlan(
     PlannedTimes Times, PlanDurations Durations, double? InitialAltitudeFt, string? Callsign, DebriefFuel Fuel,

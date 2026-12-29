@@ -14,7 +14,7 @@ export default function Scene({ view }: { view?: string }) {
     return (
       <div className="g-states">
         <State name="long words">
-          <Panel><MoreList title="Fuel" rows={[{ label: 'Read from', text: 'the plan at the last waypoint passed, because the aircraft does not report its own figure' }, { label: 'How it is measured', text: 'Weights converted from pounds.' }]} /></Panel>
+          <Panel><MoreList title="Fuel" rows={[{ label: 'Read from', text: 'the plan at the last waypoint passed, because the aircraft does not report its own figure' }, { label: 'How it is measured', text: "The plan's fuel at the last waypoint passed." }]} /></Panel>
         </State>
         <State name="all steps, scrolling inside"><Panel height={240}><MoreList title="Plan" rows={STEPS.map((label, i) => ({ label, text: i < 6 ? 'done' : i === 6 ? 'at work' : undefined }))} /></Panel></State>
       </div>

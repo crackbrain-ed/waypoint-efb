@@ -4,6 +4,9 @@ import { asksAgain, askPlace } from './askPlace.ts';
 import { flightBand, gateRows } from './flightBand.ts';
 import { atcBox, flapsText, machText, openLeg, runwayDeg, runwayOf, services } from './openLeg.ts';
 import type { AskId, Snapshot, WeatherReport } from './state.ts';
+import { askQueue } from './asks.ts';
+import { inPounds } from './testing/stageViews.ts';
+import { ticketView } from './ticket.ts';
 import { load, names, planNames, twinNames, vamsysNames, vatsimNames, type Name } from './testing/snapshots.ts';
 import { codeWords, noseWords, roughly, weatherCard } from './weatherWords.ts';
 
@@ -160,6 +163,28 @@ test('the fuel never says more than is loaded, and its bar is full only once the
   const fuel = (now: number, plan: number) => { Object.assign(s.flight!.loading!, { fuelNowKg: now, fuelPlanKg: plan }); const [f] = services(s); return [f.count!.now, f.share === 1]; };
   assert.deepEqual([fuel(6499, 6500), fuel(6500, 6500), fuel(6509, 6500), fuel(6519, 6500)], [['6,490', false], ['6,500', true], ['6,500', true], ['6,510', true]]);
   assert.deepEqual([fuel(6494, 6495), fuel(6495, 6495), fuel(6499, 6495)], [['6,490', false], ['6,495', true], ['6,495', true]]);
+});
+
+test('with a plan in pounds the fuel counts in pounds, and what is reached is still judged in kilograms', () => {
+  const s = inPounds(load('plan-loading')), loading = s.flight!.loading!, kg = (lb: number) => lb * 0.45359237;
+  const fuel = (now: number, plan = 14325) => { Object.assign(loading, { fuelNowKg: now, fuelPlanKg: kg(plan) }); const [f] = services(s); return [f.count!.now, f.count!.unit, f.count!.plan, f.share === 1]; };
+  assert.deepEqual(fuel(kg(14324)), ['14,320', 'lb', '14,325', false]);
+  assert.deepEqual(fuel(kg(14325)), ['14,325', 'lb', '14,325', true]);
+  // 14,325 in kilograms is far over the plan's 6,498.
+  assert.deepEqual(fuel(14325), ['31,580', 'lb', '14,325', true]);
+  for (let lb = 10; lb < 9000; lb += 10) assert.equal(fuel(kg(lb))[0], lb.toLocaleString('en-US'), 'a whole ten stays one');
+  Object.assign(loading, { fuelNowKg: kg(11796.4) });
+  assert.equal(services(s)[0].spoken, 'Fuel: 11,790 of the 14,325 lb on the plan.');
+});
+
+test('the plan at the stand and in Dispatch is told in its own unit', () => {
+  for (const name of flights) for (const pounds of [false, true]) {
+    const s = load(name);
+    if (!s.flight!.plan) continue;
+    const said = JSON.stringify([openLeg(pounds ? inPounds(s) : s, false), ticketView(s, askQueue(s, null), null)]);
+    assert.doesNotMatch(said, pounds ? /\bkg\b/ : /\blb\b/, name);
+    if (!pounds) assert.doesNotMatch(said, /pounds/, name);
+  }
 });
 
 test('the cargo goes with the boarding, and its figure is there only when a percent was read', () => {

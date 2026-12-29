@@ -46,7 +46,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   // While still or again connected in a time away a controller can call too: the call stands beside the step (dispatch.ts), its frequency for the one of the station here.
   const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
   const list: StageList = { title: stage.title, rows: [
-    ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(shows ? [] : atc?.value.more.rows ?? []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
+    ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(shows ? [] : atc?.value.more.rows ?? []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} ${fuel.unit}`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ], ...underRows(stage) };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
   // Where a value has the time of a stop, or the name under it, the stop has none. A countdown is no time.

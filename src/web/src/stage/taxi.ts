@@ -10,7 +10,7 @@ import { drawingOf } from './drawing.ts';
 import { gateAt, IN, OUT, takeOffAhead, taxiPlace } from './linePlace.ts';
 import { onBlocks, timeOf } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
-import { aboutTime, flaps, from, measured, ofPlan, planKilos, planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import { aboutTime, flaps, from, measured, ofPlan, planFigure, planRow, planWeight, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, runway, runwayAside } from './runway.ts';
 import { groundSpeed, placedNow, windOnGround, type Page, type StageValue } from './values.ts';
 
@@ -45,7 +45,7 @@ export function taxiOut(s: Snapshot, page: Page): StageDrawing {
     says: [!pushed ? { tone: 'plain', icon: 'stage-taxi-out', text: 'Taxi to the runway.' } : live.ground(s)!.from === 'handling' ? { tone: 'plain', icon: 'off-blocks', text: say('{handling} pushes you back.') } : null], none: NO_SPEED,
     list: { title: 'Taxi out', rows: [
       ...(off ? [simRow(s, page, 'more.taxi', 'Taxi time', durationText(runsUntil(s) - Date.parse(off)))] : []), ...flaps(s, page), ...(name ? [] : runwayAside(s, page, 'from')),
-      ...planRow('more.cruise', 'Cruise level', levelText(plan?.initialAltitudeFt)), ...planRow('more.fuel.tow', 'Take-off fuel', planKilos(plan?.takeoffFuelKg)), ...planRow('more.first', 'First waypoint', firstPoint(s)),
+      ...planRow('more.cruise', 'Cruise level', levelText(plan?.initialAltitudeFt)), ...planRow('more.fuel.tow', 'Take-off fuel', planWeight(s, plan?.takeoffFuelKg)), ...planRow('more.first', 'First waypoint', firstPoint(s)),
     ] },
     values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), altimeter(s, page), squawk(s), takeOffValue(s, page)],
     place, shape: { camera: OUT, own: waits ? 'off' : 'taxiOut', ground: true, along: runwayDeg(name) },
@@ -79,8 +79,8 @@ export function touchdown(s: Snapshot, wire: 'txi.land' | 'deb.land' = 'txi.land
 function fuelLeft(s: Snapshot): StageValue | null {
   const kg = live.planLandingFuel(s), plan = live.plan(s);
   if (!plan && !hasPlan(live.start(s)?.scenario)) return null;
-  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), measured(`The plan's fuel at the landing. The sim's figure may not be the aircraft's own.${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`)] };
-  return kg == null ? { wire: 'txi.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more } : { wire: 'txi.fuel', label: 'Fuel, plan', figure: formatNumber(kg), unit: 'kg', state: 'ok', more };
+  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), measured("The plan's fuel at the landing. The sim's figure may not be the aircraft's own.")] };
+  return kg == null ? { wire: 'txi.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more } : { wire: 'txi.fuel', label: 'Fuel, plan', ...planFigure(s, kg), state: 'ok', more };
 }
 
 export function taxiIn(s: Snapshot, page: Page): StageDrawing {
@@ -92,7 +92,7 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
     f?.takeOffAt && f.landedAt ? row('more.airTime', 'Air time', lasted(f.takeOffAt, f.landedAt)) : row('more.why', 'Air time, not recorded', "wayPoint didn't see both ends of it."),
     ...planRow('more.airTime', 'Air time', takeOff && landing && lasted(takeOff, landing)),
     ...(f?.landedAt ? [simRow(s, page, 'more.taxi', 'Taxi time', `${lasted(f.landedAt, until)} so far`)] : []), ...flaps(s, page),
-    ...planRow('more.fuel.trip', 'Trip fuel', planKilos(trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)] : []),
+    ...planRow('more.fuel.trip', 'Trip fuel', planWeight(s, trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)] : []),
   ];
   return drawingOf(s, page, {
     says: [rolls ? null : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
