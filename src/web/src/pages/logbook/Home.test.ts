@@ -102,7 +102,7 @@ test('the places of the sections: their order', () => {
 test("when the newest flight can't be read the head, its sentence and the rest of the page stand", async () => {
   const { page, end } = await open(homeViews.unread().insights as ReturnType<typeof latest>);
   assert.match(text(page, 'ins.last.head'), /^Last flight, 10 Jan/);
-  assert.equal(text(page, 'ins.last.profile'), "The recording of this flight can't be read.");
+  assert.equal(text(page, 'ins.last.profile'), "The recording of this flight was not read.");
   assert.equal(page.all('#answers, [data-v="ins.how"]').length, 2);
   end();
 });

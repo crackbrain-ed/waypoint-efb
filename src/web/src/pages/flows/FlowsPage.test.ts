@@ -507,7 +507,7 @@ test('with a flight open the page says so and leads back to it', async () => {
 test('a setup that could not be read is told, and is read again; without the core nothing is drawn as known', async () => {
   const told = await openFlowsPage(flowsViews.line(), { fails: { setup: new Response('', { status: 500 }) } }), { page, holds, press } = told;
   assert.deepEqual([page.all('.wl-step-list__step').length, page.all('[data-v="flows.count"]').length], [0, 0]);
-  assert.match(page.find('.wl-page-flows__problem').textContent!, /Your flows could not be read\./);
+  assert.match(page.find('.wl-page-flows__problem').textContent!, /Your flows were not read\./);
   holds.fails = undefined;
   await press('.wl-page-flows__problem [data-press="set.read"]');
   await tick();

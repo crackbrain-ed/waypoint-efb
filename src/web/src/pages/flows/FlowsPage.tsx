@@ -59,8 +59,8 @@ export default function FlowsPage(props: PageProps) {
     <div className="wl-root">
       <AppShell title="Flows" about={placeLine(told, 'flows')} place={place} nav={nav} header={<Head told={told} lost={lost} />}>
         <div className="wl-page-flows">
-          {problem.setup && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your flows could not be read.</Sentence>{again('setup', 'set.read')}</div>}
-          {problem.plugins && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The plugins could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}
+          {problem.setup && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your flows were not read.</Sentence>{again('setup', 'set.read')}</div>}
+          {problem.plugins && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The plugins were not read.</Sentence>{again('plugins', 'plg.read')}</div>}
           {flight && <div className="wl-page-flows__problem"><Sentence icon="flight" second="It is shown on Fly.">{flight}</Sentence><Button kind="quiet" press="nav.place" onPress={() => go(null)}>Open Fly</Button></div>}
           <div className="wl-page-flows__head">
             {flow && <ValueGrid lead={<LeadValue wire="flows.count" label="wayPoint does" figure={flow.does} unit={flow.of} />} />}

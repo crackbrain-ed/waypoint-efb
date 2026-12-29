@@ -794,7 +794,7 @@
   "sentence": {
    "tone": "plain",
    "icon": "stale",
-   "words": "No data from MSFS for 2 min.",
+   "words": "No reading from MSFS for 2 min.",
    "second": "The flight is kept, and wayPoint keeps listening for the sim.",
    "work": true
   },

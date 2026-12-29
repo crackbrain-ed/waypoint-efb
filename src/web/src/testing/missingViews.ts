@@ -32,7 +32,7 @@ export function unsaved(s: Snapshot, problem: string = 'store-unreadable'): Snap
 }
 /** The core says it of each service it does not ask. */
 export function settingsGone(s: Snapshot): Snapshot {
-  s.plugins = [{ id: 'own.1', reason: "Example Tracker is not used while your settings can't be read." }] as unknown as Snapshot['plugins'];
+  s.plugins = [{ id: 'own.1', reason: "Example Tracker is not used while your settings are not read." }] as unknown as Snapshot['plugins'];
   return s;
 }
 function noFuel(s: Snapshot): Snapshot {

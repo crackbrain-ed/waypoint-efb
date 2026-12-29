@@ -98,7 +98,7 @@ const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Turn them on
 test('N4: the line under Where is what the core says of MSFS, and the tablet is added from there', async () => {
   const says = {
     ready: 'MSFS: ready', settling: 'MSFS: ready in a few seconds', silent: "MSFS: wayPoint's app in the tablet is not answering", noFlight: 'MSFS: waiting for a flight', notRunning: 'MSFS: not running',
-    cantTell: "MSFS: can't tell whether it can show one now", add: 'MSFS: add wayPoint to the tablet first', missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
+    cantTell: "MSFS: not known whether it can show one now", add: 'MSFS: add wayPoint to the tablet first', missing: 'MSFS: wayPoint is not in the tablet. Phone and tablet says why.',
     adds: 'MSFS: close MSFS once, wayPoint then adds its app', updates: 'MSFS: close MSFS once, wayPoint then replaces its app',
   };
   for (const [state, words] of Object.entries(says)) {
@@ -122,7 +122,7 @@ test('N4: the line under Where is what the core says of MSFS, and the tablet is 
   end();
   // It could not be read: no guess, and no press that may not fit.
   const none = await open({}, { fails: { notify: new Response(JSON.stringify(refusal('x', 'No.')), { status: 503 }) } });
-  assert.deepEqual([note(none.row('notify-where')), !!none.control('notify-where', 'set.tablet.add'), !!none.control('notify-where', 'set.notify.read')], ["MSFS: can't tell whether it can show one now", false, true]);
+  assert.deepEqual([note(none.row('notify-where')), !!none.control('notify-where', 'set.tablet.add'), !!none.control('notify-where', 'set.notify.read')], ["MSFS: not known whether it can show one now", false, true]);
   none.end();
 });
 
@@ -314,9 +314,9 @@ test('a second press of the same group while the first is on its way says so at 
 /** The sentence and the presses of each state of the tablet's app. */
 const tabletSays: Record<TabletView['state'], (v: TabletView) => [words: string, presses: string[]]> = {
   off: () => ["Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.", ['Add to the tablet']],
-  adds: ({ unsure }) => [unsure ? "wayPoint can't tell whether MSFS is running. It adds the app when MSFS is closed." : 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Cancel']],
-  updates: ({ unsure }) => [unsure ? "wayPoint can't tell whether MSFS is running. It updates the app when MSFS is closed." : 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
-  removes: ({ unsure }) => [unsure ? "wayPoint can't tell whether MSFS is running. It removes the app when MSFS is closed." : 'MSFS is running. wayPoint removes the app when MSFS is closed.', []],
+  adds: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint adds the app when MSFS is closed." : 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Cancel']],
+  updates: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint updates the app when MSFS is closed." : 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
+  removes: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint removes the app when MSFS is closed." : 'MSFS is running. wayPoint removes the app when MSFS is closed.', []],
   added: () => ['Added. MSFS shows it after its next start.', ['Remove']],
   notFound: ({ removing }) => [`wayPoint can't find your Community folder.${removing ? ' It removes the app once the folder is there.' : ''}`, ['Choose the folder']],
   foreign: ({ wanted }) => ["A folder named waypoint-efb is there and is not wayPoint's. wayPoint leaves it alone.", wanted ? ['Remove'] : []],
@@ -488,7 +488,7 @@ test('K5-R2: a phone sees how the newer versions of the apps stand, and has no s
 test('what can\'t be read says so at its row with the reason, and Read again reads it', async () => {
   const failed = () => Response.json(refusal('x', 'The file is locked.'), { status: 500 }), fails: Record<string, Response> = Object.fromEntries(['phone', 'pin', 'backup', 'tablet', 'reset'].map((k) => [k, failed()]));
   const { text, press, on, end } = await open({}, { fails });
-  for (const key of ['phone-on', 'pin', 'backup-on', 'tablet-app', 'reset']) assert.match(text(key), /Could not be read.*The file is locked\./, key);
+  for (const key of ['phone-on', 'pin', 'backup-on', 'tablet-app', 'reset']) assert.match(text(key), /Not read.*The file is locked\./, key);
   delete fails.backup;
   await press('backup-on', 'set.backup.read');
   await tick();

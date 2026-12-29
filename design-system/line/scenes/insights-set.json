@@ -2,7 +2,7 @@
  "words": {
   "back": "Flights",
   "all": "Show all flights",
-  "unread": "These flights can't be read now.",
+  "unread": "These flights were not read.",
   "again": "Try again",
   "show": "Show",
   "open": "Open this flight",

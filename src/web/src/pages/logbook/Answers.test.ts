@@ -90,7 +90,7 @@ test('E4.1, E4.4: what waits or can not be told is no press, says why, and its a
 test('E4.3: a page that can not be read says so and is read again', async () => {
   let ready = false;
   const insights = latest(), { answers: { answers } } = insights, page = await open(insights, 'landing', { answerPage: <Id extends Question>(id: Id): Promise<AnswerPageOf<Id>> => (ready ? pageFor(insights)(id) : Promise.reject(new Error('Gone.'))) });
-  assert.match(page.text('#logbook-part'), /This answer can't be read now\..*Gone\./);
+  assert.match(page.text('#logbook-part'), /This answer was not read\..*Gone\./);
   ready = true;
   page.click(page.find('[data-press="ins.answer.again"]'));
   await settle(); await settle();

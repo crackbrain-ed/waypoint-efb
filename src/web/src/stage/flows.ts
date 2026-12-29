@@ -86,7 +86,7 @@ const words: Record<StepId, [icon: string, name: string]> = {
 const jobs = { book: 'airline', plan: 'planner', file: 'network', connect: 'client', report: 'tracker' } as const satisfies Partial<Record<StepId, Role>>;
 const signed: Record<SessionState, string> = { checking: 'Checking the sign-in', signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: 'Sign-in not checked' };
 const running: Record<AppRow['state'], string> = {
-  running: 'It runs now.', notRunning: 'It is not running.', cantTell: "wayPoint can't tell if it runs.", startedBySim: 'The sim starts it.', missing: "wayPoint can't find its file.",
+  running: 'It runs now.', notRunning: 'It is not running.', cantTell: "Not known if it runs.", startedBySim: 'The sim starts it.', missing: "wayPoint can't find its file.",
 };
 const moments: { id: AppMoment; text: string }[] = [
   { id: 'withWayPoint', text: 'With wayPoint' }, { id: 'beforeSim', text: 'Before MSFS' }, { id: 'simRuns', text: 'After MSFS is ready' },
@@ -224,7 +224,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
       // The plan of an airline's flight is made at its site, or by the pilot.
       if (switchesOf(scenario).kind === 'airline') return { ...drawn, on: line.byWayPoint, word: line.byWayPoint ? 'By itself' : 'Yours', says: [ended(line.does)] };
       if (setup.plannerInBrowser(view)) return { ...drawn, link: toAccount(line.id, 'Your browser'), says: [ended(line.does), 'That is set in its account.'] };
-      return { ...drawn, on: saved, says: [say('On: wayPoint fills in {planner}, checks the values and presses Generate Flight once. Off: you press it there.')] };
+      return { ...drawn, on: saved, says: [say('On: wayPoint fills in {planner}, checks the values and generates the plan once. Off: you generate it there.')] };
     case 'file':
       return { ...drawn, on: saved, does, says: [ended(line.does), say('On: when you press Dispatch, wayPoint files your plan on {network}. Off: wayPoint does not file, and you file on {network} yourself.')] };
   }
@@ -341,7 +341,7 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
   const says = [
     ...((starting.on && !starting.tools.length) || (closing.on && !closing.tools.length) ? ['None of your apps was found and ticked at the first start.'] : []),
     ...(both.every((name) => name) ? [`${both[0]} and ${both[1]} are both on. They drive the same hardware, so one is usually enough.`] : []),
-    ...(setup.simListRead(view) === false ? ["wayPoint can't tell which apps the sim starts itself: the sim's start list could not be read."] : []),
+    ...(setup.simListRead(view) === false ? ["wayPoint can't tell which apps the sim starts itself: the sim's start list was not read."] : []),
   ];
   const orders = lines.filter((l) => l.place).length > 1, own = setup.suggestedOrder(view) === false;
   // An app of the pilot's own list goes by its own switch alone. The core's own tools go by both, and theirs is not shown while this one is off.

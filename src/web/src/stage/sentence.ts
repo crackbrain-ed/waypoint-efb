@@ -50,7 +50,7 @@ const listens = (s: Snapshot): string => (screenStage(s) !== 'prepare' && live.r
 export function withPause(s: Snapshot, page: Page, said: StageSentence | null, keep = false): StageSentence | null {
   if (page.lost || !stands(s)) return said;
   const at = allOldSince(s, page), quiet = silent(s), age = at && oldText(at, live.now(s), false), long = quiet ? sinceText(live.simReadAt(s)!, live.now(s)) : null, second = quiet ? listens(s) : undefined;
-  const text = quiet ? `No data from MSFS for ${long}.` : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
+  const text = quiet ? `No reading from MSFS for ${long}.` : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
   if (!said || (said.tone === 'plain' && !keep)) return { tone: 'plain', icon: quiet ? 'stale' : 'paused', text, ...(second && { second }) };
   return { ...said, second: [said.second, text, second].filter(Boolean).join(' ') };
 }

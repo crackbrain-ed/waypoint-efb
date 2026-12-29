@@ -38,7 +38,7 @@ export interface LastFlight {
   ends: { from: string | null; to: string | null };
 }
 
-export const lastWords = { open: 'Open debrief', flight: 'Open this flight', unread: "The recording of this flight can't be read." };
+export const lastWords = { open: 'Open debrief', flight: 'Open this flight', unread: "The recording of this flight was not read." };
 export const stripWords = { label: 'The values of this flight', signs: { usual: 'your usual', flight: 'this flight', beyond: 'Beyond the strip:', earlier: ['an earlier flight', 'earlier flights'] as [string, string] } };
 
 /** The landing, where nothing else leads. */

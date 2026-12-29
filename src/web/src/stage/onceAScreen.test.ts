@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { NEVER } from '../testing/banned.ts';
 import { besideRows } from '../ui/line/geometry.ts';
 
 interface Said { words: string; second?: string }
@@ -12,8 +13,6 @@ interface View {
 }
 interface Value { label?: string; figure?: string | null; unit?: string; under?: { text: string }; sign?: string }
 
-/** The phrases that another one stands for, whole. */
-const NEVER = [/can't see ATC/i, /no ATC seen online/i, /nobody is online/i, /can't be read/i, /\bunavailable\b/i, /\bno data\b/i, /\bapprox\b/i, /\best\.\s/i, /nothing to press/i, /\bcountdown\b/i, /\bpress in\b/i];
 /** A report that is read as a whole keeps its values, and a sentence may name one of the rows: neither is looked at here. */
 const folder = new URL('../../../../design-system/line/scenes/', import.meta.url);
 const scenes = readdirSync(folder).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), JSON.parse(readFileSync(new URL(f, folder), 'utf8')) as Record<string, View>] as const);
@@ -42,9 +41,7 @@ function faultsOf(v: View): string[] {
 const ALLOWED = [/\b\w+ asks for a security check\./g, /\bSend to \w+/g, /\bLoad the \w+/g, /\bset network \w+/g, /\bcontact me on [\d.]+/g];
 
 /** What a scene still says twice, in its words. One that is mended is taken out; a scene that is not named has none. */
-const OPEN: Record<string, string[]> = {
-  missing: ['No data from MSFS for 2 min'],
-};
+const OPEN: Record<string, string[]> = {};
 
 test('no figure, time or name stands twice on a drawn screen, and no text has a word another one stands for', () => {
   assert.ok(drawn.length > 10);

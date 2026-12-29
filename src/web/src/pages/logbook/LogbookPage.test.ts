@@ -302,12 +302,12 @@ test('without a line the list stands alone; no flight at all has its sentence an
 
 test('a flight that can\'t be read is said, and how it is measured has the limits of the types', async () => {
   const { page, end } = await openLogbook(at(twenty()));
-  assert.equal(page.text('[data-v="log.left"]'), "1 flight can't be read and is left out.");
+  assert.equal(page.text('[data-v="log.left"]'), "1 flight not read and left out.");
   page.click(page.find('[data-v="log.how"] [data-press="log.measured"]'));
   assert.match(document.body.textContent!, /No score: none of its parts could be measured\..*XTWN: hard from/);
   end();
   const none = await openLogbook(at({ ...loadInsights('none'), unreadable: 2 }));
-  assert.equal(none.page.text('[data-v="log.left"]'), "2 flights can't be read and are left out.");
+  assert.equal(none.page.text('[data-v="log.left"]'), "2 flights not read and left out.");
   none.end();
 });
 
@@ -470,7 +470,7 @@ test('how the imported history was measured says what counts and what does not',
   const { page, end } = await openLogbook(at(loadInsights('imported')));
   page.click(page.find('[data-v="hist.in"] [data-press="log.measured"]'));
   const said = document.querySelector('[role="dialog"]')!.textContent!;
-  for (const words of ["VATSIM's public history", 'time connected, not block time', 'Unclear is not matched', 'from the flight plan', 'never used for landing or fuel notes']) assert.ok(said.includes(words), words);
+  for (const words of ["VATSIM's public history", 'time connected, not block time', 'If that is not clear, it counts as a flight of its own', 'from the flight plan', 'never used for landing or fuel notes']) assert.ok(said.includes(words), words);
   end();
 });
 

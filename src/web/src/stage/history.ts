@@ -36,7 +36,7 @@ function previewLines(preview: HistoryPreview): string[] {
   if (preview.sessions === 0) return [told('{network} publishes no past sessions for this ID.')];
   const total = preview.pilotHours === null ? told("not in {network}'s history") : `${Math.round(preview.pilotHours)} h`;
   const left = [
-    preview.controllers > 0 && plural(preview.controllers, 'controller session'), preview.unfinished > 0 && `${preview.unfinished} not finished`, preview.unreadable > 0 && `${preview.unreadable} that can't be read`,
+    preview.controllers > 0 && plural(preview.controllers, 'controller session'), preview.unfinished > 0 && `${preview.unfinished} not finished`, preview.unreadable > 0 && `${preview.unreadable} not read`,
   ].filter(Boolean).join(', ');
   return [
     [preview.last && `Last session ${dayText(preview.last.slice(0, 10), preview.readAt.slice(0, 10))}.`, told(`{network}'s total for you: ${total}.`)].filter(Boolean).join(' '), left && `Left out: ${left}.`,
@@ -83,7 +83,7 @@ export function broughtIn(view: ImportedView, now: string, state: HistoryState |
       title: 'Imported history',
       measure: {
         source: told("{network}'s public history for the {network} ID in your {network} connection"), age: `Brought in ${at}`,
-        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 flight plans.')} Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method ${view.method}.`,
+        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 flight plans.')} Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. If that is not clear, it counts as a flight of its own. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method ${view.method}.`,
         footer: 'Imported history has routes, dates and hours only. It is never used for landing or fuel notes.',
       },
     },

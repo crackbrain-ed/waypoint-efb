@@ -52,6 +52,6 @@
   "What stood out",
   "Block",
   "Landing score",
-  "{} can't be read and {} left out.",
+  "{} not read and left out.",
   "One row per flight, with what stood out on it, judged by the flights before it. {} With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. {} {} {}"
 ]

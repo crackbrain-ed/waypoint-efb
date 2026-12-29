@@ -85,8 +85,8 @@ function phoneRows(told: PhoneTold): SettingRow[] {
   });
   if (phone.firewall && phone.firewall !== 'open' && phone.fix) rows.push({
     key: 'phone-firewall', label: 'Windows Firewall',
-    note: phone.firewall === 'likely-blocked' ? 'Windows Firewall will probably stop phones. In an administrator terminal, run:'
-      : "wayPoint can't tell whether Windows Firewall lets phones in. If the phone can't open the address, run this in an administrator terminal:",
+    note: phone.firewall === 'likely-blocked' ? 'Windows Firewall likely stops phones. In an administrator terminal, run:'
+      : "Not known whether Windows Firewall lets phones in. If the phone can't open the address, run this in an administrator terminal:",
     ...copy('command', phone.fix, 'Copy the command'),
     under: [{ key: 'phone-command', label: '', text: phone.fix }, { key: 'phone-private', label: '', text: 'If this Wi-Fi is a public network in Windows, set it as a private network too.' }],
   });

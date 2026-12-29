@@ -80,7 +80,7 @@ export const debriefViews = {
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
-/** The debrief can't be read while something is left to do, and with nothing left. */
+/** The debrief was not read while something is left to do, and with nothing left. */
 export const unreadViews = {
   'unread, report': () => ({ told: ended('pegasus-send'), debrief: null, own: true, unread: 'No answer.' }),
   'unread, by hand': () => ({ told: ended('pegasus-send', byHand), debrief: null, own: true, unread: 'No answer.' }),

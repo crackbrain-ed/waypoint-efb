@@ -302,7 +302,7 @@ test('risk 8: every sentence has the names of the catalogue, a plain word where 
     assert.equal(document.querySelectorAll('img[onerror]').length, 0);
     p.end();
   }
-  for (const word of ['<img onerror> Crew is read again after this flight.', "You're signed out of <img onerror> Crew.", "Example Net's events could not be read.", 'Example Net needed', 'Event on Example Net']) assert.ok(all.some((t) => t.includes(word) || t.includes(word.replace("You're", "you're"))), word);
+  for (const word of ['<img onerror> Crew is read again after this flight.', "You're signed out of <img onerror> Crew.", "Example Net's events were not read.", 'Example Net needed', 'Event on Example Net']) assert.ok(all.some((t) => t.includes(word) || t.includes(word.replace("You're", "you're"))), word);
   // The catalogue comes after the page.
   act(() => pageTools.learn(null as never));
   const p = await openEvents(eventsViews.full());

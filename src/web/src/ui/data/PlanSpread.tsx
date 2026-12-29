@@ -22,7 +22,7 @@ interface Data {
   words: { plan: string; unit: string };
   /** The columns of its table: the measure, the last flight, the middle, every flight. */
   head: readonly [string, string, string, string];
-  /** What can't be told: "can't tell". */
+  /** What can't be told: "not known". */
   none: string;
 }
 export interface PlanSpreadProps extends Data {

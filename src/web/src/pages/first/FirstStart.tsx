@@ -247,7 +247,7 @@ export default function FirstStart(props: PageProps) {
     <div className="wl-root">
       <AppShell title="First start" place={place} nav={nav} header={<Head told={told} lost={lost} />}>
         <div className="wl-page-first">
-          {problem.setup && <div className="wl-page-first__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your setup could not be read.</Sentence>{again('setup', 'set.read')}</div>}
+          {problem.setup && <div className="wl-page-first__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your setup was not read.</Sentence>{again('setup', 'set.read')}</div>}
           {!view && !problem.setup && <Sentence tone={lost ? 'plain' : 'working'} work={!lost}>{lost ? 'Your setup is read when wayPoint is back.' : 'Reading your setup'}</Sentence>}
           {view && asked && (
             <>
@@ -258,7 +258,7 @@ export default function FirstStart(props: PageProps) {
                   <h2 className="wl-page-first__title" id={id} ref={title} tabIndex={-1} style={{ ...atEdge(asked.title), marginRight: atEdge(asked.title).left }}>{asked.title}</h2>
                   {asked.says && <p className="wl-page-first__says" id={`${id}says`}>{asked.says}</p>}
                 </div>
-                {at === 'apps' && problem.plugins && !catalogue && <div className="wl-page-first__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The apps could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}
+                {at === 'apps' && problem.plugins && !catalogue && <div className="wl-page-first__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The apps were not read.</Sentence>{again('plugins', 'plg.read')}</div>}
                 {fields(view)}
                 {refused && <Sentence tone="failed" icon="failed">{refused}</Sentence>}
                 <div className="wl-page-first__go">

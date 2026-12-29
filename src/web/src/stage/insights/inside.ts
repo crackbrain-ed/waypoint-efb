@@ -9,7 +9,7 @@ import { lateBy, measures, signed } from './measures.ts';
 import { NAMES, partsOf, whyNot, type PartId } from './slip.ts';
 import { having, wayTo, type Way } from './ways.ts';
 
-export const insideWords = { unread: "The flights beside it can't be read now.", again: 'Try again', few: 'too few to say', all: 'Over all aircraft.' };
+export const insideWords = { unread: "The flights beside it were not read.", again: 'Try again', few: 'too few to say', all: 'Over all aircraft.' };
 /** From so many evenings on a step has its middle, and from so many flights a taxi (Insights/InsightsRules.cs). */
 const MIDDLE_FROM = 8;
 

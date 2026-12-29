@@ -102,4 +102,4 @@ export function positionText(latitude: number, longitude: number): string {
 }
 
 /** The short sign of a value that can't be read. Why stands beside it: never this alone. */
-export const CANT_TELL = "can't tell";
+export const NOT_KNOWN = 'not known';

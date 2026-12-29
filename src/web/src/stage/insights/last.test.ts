@@ -162,7 +162,7 @@ test('what was not recorded is said, and nothing is drawn over it', () => {
   const blind = slip(latest((d: Debrief) => { d.profile.points.forEach((p) => { p.heightFt = null; p.altitudeFt = null; }); }));
   assert.deepEqual([blind.flown, blind.mark, blind.notes], [[], undefined, ['The altitude of this flight was not recorded.']]);
   const last = lastFlight(unread())!;
-  assert.deepEqual([last.lead.figure, last.slip, last.noSlip], ['1.24', null, "The recording of this flight can't be read."]);
+  assert.deepEqual([last.lead.figure, last.slip, last.noSlip], ['1.24', null, "The recording of this flight was not read."]);
   assert.equal(lastFlight(latest((d) => { d.figures.readable = false; }))!.noSlip, lastWords.unread);
   assert.equal(lastFlight(loadInsights('none')), null);
 });

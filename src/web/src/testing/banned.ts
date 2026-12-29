@@ -44,6 +44,9 @@ export const FILLER = new RegExp(String.raw`\b(${[
   'simply', 'successful(ly)?', 'congrat(s|ulations)', 'well done', 'good job', 'please', 'sorry', 'oops', 'whoops', 'enjoy', 'discover', 'elevate', 'supercharge',
   'your journey', 'all set', 'get started', "let['’]s", 'we', "we['’](re|ll|ve)", 'our', 'us',
 ].join('|')})\b`, 'i');
+/** The phrases that another one stands for, whole: "not read", "not known", "no reading", "about", "likely". That a press could not be made is no step. */
+export const NEVER = [/can['’]t see ATC/i, /no ATC seen online/i, /nobody is online/i, /(can['’]?t|cannot|could( not|n['’]t)) be read/i, /\bunavailable\b/i, /\bno data\b/i, /\bapprox\b/i, /\best\.\s/i, /nothing to press/i,
+  /nothing for you now/i, /\bcountdown\b/i, /(?<!\bcould not make the )\bpress in\b/i, /\bunclear\b/i, /\b(probably|maybe)\b/i];
 /** Openers and whole texts that say nothing of what happens, or to what. */
 const EMPTY = /^(hello|processing|working on it|something went wrong|an error occurred|get ready|ready to (go|fly|explore|roll)\b|ready to [^.]*\?$|sit back|here['’]s|(loading|error|success|unknown error)[.…]*$|failed[.…]+$)/i;
 /** The only greeting there is, with a name and without. */

@@ -76,7 +76,7 @@ test('a slow answer leaves what stood and says of what it is, a late one never r
   await act(async () => waiting.shift()!.no(new Error('Gone.')));
   await long();
   assert.deepEqual([title(page), of(page)], ['1.25 G in the middle of your last 50.', 'These are still your last 50 flights with the XTWN.']);
-  assert.match(page.text('#logbook-part'), /This answer can't be read now\..*Gone\./);
+  assert.match(page.text('#logbook-part'), /This answer was not read\..*Gone\./);
   page.click(page.find('[data-press="ins.answer.again"]'));
   await act(async () => waiting.shift()!.ok());
   await long();

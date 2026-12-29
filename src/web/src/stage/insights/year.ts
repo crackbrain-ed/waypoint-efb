@@ -21,7 +21,7 @@ const clock = (minutes: number) => { const all = Math.round(minutes); return `${
 /** "Exampleton (XEXA)", or the code alone until its name is there. */
 const placeOf = (code: string, nameOf: NameOf) => { const name = nameOf(code)?.split(' · ')[0]; return name ? `${name} (${code})` : code; };
 const overOf = ({ counted, of }: Pick<Figure, 'counted' | 'of'>) => (counted < of ? `over ${counted} of ${plural(of, 'flight')}` : null);
-const leftOut = (unreadable: number, of: 'month' | 'year') => unreadable > 0 && `${plural(unreadable, 'flight')} can't be read and ${unreadable === 1 ? 'is' : 'are'} in no ${of}.`;
+const leftOut = (unreadable: number, of: 'month' | 'year') => unreadable > 0 && `${plural(unreadable, 'flight')} not read: in no ${of}.`;
 const some = (notes: (string | false | null)[]): string[] => notes.filter((n): n is string => !!n);
 
 /** A line of the marks and of a year: its name, what it was, and beside that the day. `flight`: the one it was. */
@@ -88,7 +88,7 @@ export function marksOf(view: Insights): Fact[] | null {
     factOf('longest', 'Longest flight', longest, today), factOf('across', 'Most wind across', across, today, true), factOf('ahead', 'Most wind ahead', ahead, today),
     // It is the longest there ever was. How a run goes now, and that one ended, is not said.
     ...(run !== null || view.withoutValues ? [{ id: 'run', name: 'Longest run', value: run === null ? NOT_WORKED_OUT : `Soft or good ${run} times in a row` }] : []),
-    { id: 'next', name: 'Next round number', value: `${plural(next.flights, 'flight')}, ${next.toGo} to go`, ...(unreadable > 0 && { note: `${plural(unreadable, 'flight')} that can't be read ${unreadable === 1 ? 'is' : 'are'} not counted` }) },
+    { id: 'next', name: 'Next round number', value: `${plural(next.flights, 'flight')}, ${next.toGo} to go`, ...(unreadable > 0 && { note: `${plural(unreadable, 'flight')} not read, not counted` }) },
   ];
 }
 

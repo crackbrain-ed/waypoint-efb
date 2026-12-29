@@ -241,7 +241,7 @@
        "on": true
       },
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you."
+      "more": "It stopped answering. Its values are not known."
      }
     ]
    },
@@ -1705,7 +1705,7 @@
        "on": true
       },
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you."
+      "more": "It stopped answering. Its values are not known."
      }
     ]
    },
@@ -2110,7 +2110,7 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "more": "It stopped answering. Its values are not known.",
       "elsewhere": "Changed on the PC only."
      }
     ]
@@ -3105,7 +3105,7 @@
        "on": true
       },
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you."
+      "more": "It stopped answering. Its values are not known."
      }
     ]
    },
@@ -3424,7 +3424,7 @@
        "on": true
       },
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you."
+      "more": "It stopped answering. Its values are not known."
      }
     ]
    },
@@ -3807,7 +3807,7 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "more": "It stopped answering. Its values are not known.",
       "elsewhere": "Changed on the PC only."
      }
     ]
@@ -5038,7 +5038,7 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "more": "It stopped answering. Its values are not known.",
       "elsewhere": "Changed on the PC only."
      }
     ]
@@ -6288,7 +6288,7 @@
    {
     "key": "phone-firewall",
     "label": "Windows Firewall",
-    "note": "Windows Firewall will probably stop phones. In an administrator terminal, run:",
+    "note": "Windows Firewall likely stops phones. In an administrator terminal, run:",
     "control": {
      "kind": "button",
      "press": "set.copy",
@@ -7202,7 +7202,7 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "more": "It stopped answering. Its values are not known.",
       "elsewhere": "Changed on the PC only."
      }
     ]
@@ -8146,7 +8146,7 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "more": "It stopped answering. Its values are not known.",
       "elsewhere": "Changed on the PC only."
      }
     ]
@@ -9117,7 +9117,7 @@
       "state": "Failed",
       "tone": "caution",
       "links": [],
-      "more": "It stopped answering. Its values say can't tell; its step asks you.",
+      "more": "It stopped answering. Its values are not known.",
       "elsewhere": "Changed on the PC only."
      }
     ]

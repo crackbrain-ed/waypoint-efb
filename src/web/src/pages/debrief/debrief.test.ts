@@ -130,7 +130,7 @@ test('the reading of the profile goes in steps and leaves with Escape', async ()
 test('a recording that can\'t be read says why, and the flight can still be closed', async () => {
   const { page, end } = await openDebrief(debriefViews.done(), { debrief: () => Promise.reject(new Error('No answer.')) });
   await settle();
-  assert.match(say(page), /The debrief can't be read\..*No answer\./);
+  assert.match(say(page), /The debrief was not read\..*No answer\./);
   assert.equal(press(page, 'deb.done').length, 1);
   end();
 });

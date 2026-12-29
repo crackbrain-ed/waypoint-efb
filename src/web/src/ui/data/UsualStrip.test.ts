@@ -41,7 +41,7 @@ test('risk 2: all values equal, one value, none and one that can\'t be told draw
   assert.deepEqual([ends(alike, 'flight'), ends(alike, 'usual'), ends(alike, 'end')], [[50, 50], [50, 50], [50, 50]]);
   assert.deepEqual(ends(show([{ ...first, value: 3, before: [3], usual: null }]), 'tick'), [50, 50]);
   assert.equal(show([{ ...first, before: [], usual: null }]).querySelectorAll('li svg').length, 0);
-  const unknown = show([{ ...first, value: null, figure: "can't tell", before: [3], usual: null }]);
+  const unknown = show([{ ...first, value: null, figure: 'not known', before: [3], usual: null }]);
   assert.deepEqual([count(unknown, 'flight'), count(unknown, 'tick')], [0, 1]);
   for (const place of [alike, unknown]) assert.doesNotMatch(place.innerHTML, /NaN|Infinity/);
   assert.equal(show([]).querySelectorAll('li').length, 0);

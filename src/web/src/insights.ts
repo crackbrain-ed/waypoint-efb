@@ -77,7 +77,7 @@ export function milestoneText(m: InsightMilestone, today: string): MilestoneText
 
 /** What a run of landings counts, for "How measured". */
 export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can\'t be judged, whatever its rate, and ends a run. '
-  + "So does a flight that can't be read. "
+  + "So does a flight that was not read. "
   + 'Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G.';
 
 const CAUGHT: Record<string, string> = {
@@ -102,7 +102,7 @@ export const FOOTER = "Only ever your own flights. Never compared with other pil
 export function measure(view: Insights, method: string, options: { age?: string; footer?: boolean; imported?: boolean } = {}) {
   const through = view.through ? `Through ${dayText(view.through, view.today)}`
     : view.imported ? `Imported ${dayText(view.imported.broughtInAt.slice(0, 10), view.today)}` : 'No flights yet';
-  const left = view.unreadable ? ` ${plural(view.unreadable, 'flight')} can't be read and ${view.unreadable === 1 ? 'is' : 'are'} left out.` : '';
+  const left = view.unreadable ? ` ${plural(view.unreadable, 'flight')} not read and left out.` : '';
   return {
     source: options.imported && view.imported ? `${SOURCE}, and VATSIM's public history, imported` : SOURCE, age: options.age ? `${options.age}, ${lower(through)}` : through,
     method: `${method}${left} Method ${view.method}, scores ${view.scoreMethod}.`, stale: false, footer: options.footer ? FOOTER : undefined,

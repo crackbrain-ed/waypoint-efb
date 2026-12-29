@@ -2,9 +2,13 @@
 // core said last and nothing else.
 import { doesIt } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
+import { roleOf } from '../tools.ts';
 import { live, plugins as read, setup } from '../wire/select.ts';
 import { fields, hasAccount, missing } from './accounts.ts';
 import { NEEDS, NOT_READ, overRows, PC_ONLY, saidOnce, settingsUnread, type RowControl, type RowPress, type SettingRow, type Told } from './settings.ts';
+
+/** Its work is a step of a flight, which the pilot does while it has failed. */
+const asks = (id: string) => ['airline', 'planner', 'network', 'client', 'tracker'].includes(roleOf(id) ?? '');
 
 export interface PluginGroup { id: string; title: string; note?: string; end?: RowPress; rows: SettingRow[] }
 
@@ -79,7 +83,7 @@ function row(p: Plugin, told: Told): SettingRow {
     // The switch says it. Without one its word does.
     : control ? undefined : p.state === 'on' ? 'On' : p.reason ?? 'Off';
   const whose = p.yours ? ['Yours', state && state[0].toLowerCase() + state.slice(1)].filter(Boolean).join(', ') : state;
-  const why = p.state === 'failed' ? `${p.reason ?? ''} Its values say can't tell; its step asks you.`.trim() : p.state === 'notUsed' ? p.reason ?? undefined : undefined;
+  const why = p.state === 'failed' ? [p.reason, asks(p.id) ? 'Its values are not known; its step asks you.' : 'Its values are not known.'].filter(Boolean).join(' ') : p.state === 'notUsed' ? p.reason ?? undefined : undefined;
   // A switch that is not here is on the PC; a file that is not used and one without a description have none anywhere.
   const elsewhere = !control && told.place === 'device' && p.ticked === undefined && p.state !== 'notUsed' ? PC_ONLY : undefined;
   return {

@@ -24,8 +24,8 @@ export const muted = (topic: MuteTopic, forGood: boolean) => ({ title: `${MUTE_L
 const NOT_RECORDED = 'Not recorded', NOT_KNOWN = 'Not known';
 const MINUTE = 60_000;
 const APPROACH = {
-  sub: "The two gates with a verdict each. Speed is judged by its trend: the aircraft's approach speed can't be read.",
-  method: "One sample a second: height above the touchdown point, speed, sink rate, the gear, the flaps as the handle's position number, and the NAV 1 needles where they are received. At 1,000 ft and 500 ft wayPoint looks at speed, sink rate, configuration and path. Speed is judged by its trend and spread, because the aircraft's approach speed can't be read.",
+  sub: "The two gates with a verdict each. Speed is judged by its trend: the sim gives no approach speed.",
+  method: "One sample a second: height above the touchdown point, speed, sink rate, the gear, the flaps as the handle's position number, and the NAV 1 needles where they are received. At 1,000 ft and 500 ft wayPoint looks at speed, sink rate, configuration and path. Speed is judged by its trend and spread, because the sim gives no approach speed.",
 };
 
 function score(d: Debrief, s: Score): ScoreView {
