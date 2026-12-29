@@ -16,11 +16,11 @@ public sealed class WindowAskTests
         return flow.Asks().Single(x => x.Id == "makePlan");
     }
 
-    private static AskView Booking(BookingAt at, bool pressed = false)
+    private static AskView Booking(BookingAt at, bool pressed = false, bool noPart = false, bool mine = true)
     {
         var flow = new PlanFlow("flight", new(Tools.VamsysOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet)
         {
-            BooksInWindow = true, Booking = new(at), BookPressed = pressed,
+            BooksInWindow = mine, Booking = new(at) { NoPart = noPart }, BookPressed = pressed,
         };
         return flow.Asks().Single(x => x.Id == "makePlan");
     }
@@ -71,31 +71,31 @@ public sealed class WindowAskTests
             (Making(MakingAt.Working).Title, Making(MakingAt.Working).Line));
         Assert.Equal(("Booking your flight", "Finding the flight."),
             (Booking(BookingAt.Finding).Title, Booking(BookingAt.Finding).Line));
-        Assert.Equal("You are not signed in to SimBrief. Press Sign in to SimBrief: wayPoint goes on by itself after that.", Making(MakingAt.SignedOut).Line);
-        Assert.Equal("You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint goes on by itself after that.", Booking(BookingAt.SignedOut).Line);
-        Assert.Equal("SimBrief asks for a security check. Press Do the security check: wayPoint goes on by itself after that.", Making(MakingAt.RobotCheck).Line);
-        Assert.Equal("vAMSYS asks for a security check. Press Do the security check: wayPoint goes on by itself after that.", Booking(BookingAt.RobotCheck).Line);
-        Assert.Equal("vAMSYS asks which airline. Press Choose the airline: wayPoint goes on by itself after that.", Booking(BookingAt.ChooseAirline).Line);
+        Assert.Equal("You're signed out of SimBrief. Once you are signed in, wayPoint goes on by itself.", Making(MakingAt.SignedOut).Line);
+        Assert.Equal("You're signed out of vAMSYS. Once you are signed in, wayPoint goes on by itself.", Booking(BookingAt.SignedOut).Line);
+        Assert.Equal("SimBrief asks for a security check. Once it is done, wayPoint goes on by itself.", Making(MakingAt.RobotCheck).Line);
+        Assert.Equal("vAMSYS asks for a security check. Once it is done, wayPoint goes on by itself.", Booking(BookingAt.RobotCheck).Line);
+        Assert.Equal("vAMSYS asks which airline. Once it is chosen, wayPoint goes on by itself.", Booking(BookingAt.ChooseAirline).Line);
         Assert.Equal("Press Fill in SimBrief: wayPoint fills in its form with this flight.",
             Making(null).Line);
         // The press of this flight was not made: another try is offered.
-        Assert.Equal("vAMSYS is open at another airline than the one you picked this flight from, so wayPoint did not press. Press Look at vAMSYS, change the airline there, then press Try again.",
+        Assert.Equal("vAMSYS is open at another airline, so wayPoint did not press. Change to this flight's airline there, then press Try again.",
             Booking(BookingAt.OtherAirline).Line);
-        Assert.Equal("vAMSYS's page is closed. Press Open vAMSYS again to go on.", Booking(BookingAt.Closed).Line);
+        Assert.Equal("vAMSYS's page is closed.", Booking(BookingAt.Closed).Line);
         Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made.", Making(MakingAt.Closed).Line);
     }
 
-    /// <summary>A stop or a wait names its own button in its line; while wayPoint works there is no button and nothing to press.</summary>
+    /// <summary>A stop has a way on beside "I've booked it" or "I've generated it", and its line names no button that is not there. While wayPoint works nothing is to be pressed.</summary>
     [Fact]
-    public void The_line_names_the_button()
+    public void A_stop_has_its_button_and_names_no_other()
     {
         foreach (var at in Enum.GetValues<BookingAt>())
-            foreach (var pressed in new[] { false, true })
-                Names(Booking(at, pressed), new BookingStep(at).Works);
+            for (var i = 0; i < 8; i++)
+                Names(Booking(at, (i & 1) > 0, (i & 2) > 0, (i & 4) > 0), new BookingStep(at).Works, at is BookingAt.NoRuntime or BookingAt.NoPlanYet);
         foreach (var at in Enum.GetValues<MakingAt>())
-            if (at != MakingAt.Working) Names(Making(at), new MakingStep(at).Works);
+            if (at != MakingAt.Working) Names(Making(at), new MakingStep(at).Works, at is MakingAt.NoRuntime or MakingAt.InBrowser or MakingAt.NotFound);
 
-        static void Names(AskView ask, bool works)
+        static void Names(AskView ask, bool works, bool pilots)
         {
             Assert.DoesNotContain("the window", ask.Line);
             if (works)
@@ -103,7 +103,12 @@ public sealed class WindowAskTests
                 Assert.Null(ask.Open);
                 Assert.DoesNotMatch("\\b[Pp]ress \\w", ask.Line);
             }
-            else if (ask.Open is { } words) Assert.Contains(words, ask.Line);
+            else
+            {
+                Assert.True(ask.Open is not null || ask.CanRetry || pilots, ask.Line);
+                foreach (var name in new[] { "Try again", "Look at the form", "Look at vAMSYS", "Open vAMSYS again", "Choose the ", "Do the security check", "Sign in to ", "Book it" })
+                    if (ask.Line.Contains("ress " + name)) Assert.True(name == "Try again" ? ask.CanRetry : ask.Open?.StartsWith(name) == true, ask.Line);
+            }
         }
     }
 
@@ -114,7 +119,7 @@ public sealed class WindowAskTests
         {
             BooksInWindow = true, Booking = new(BookingAt.Differs, "Network", "Offline", "VATSIM"), BookPressed = pressed,
         }.Asks().Single(x => x.Id == "makePlan").Differs;
-        Assert.Equal(new AskDifference("wayPoint did not book: Network is not the same.", "Check the form, correct it and press Create Booking there.",
+        Assert.Equal(new AskDifference("wayPoint did not book: Network is not the same.", "Correct it on the form, then press Create Booking there.",
             new("This flight", "Offline"), new("The vAMSYS form", "VATSIM")), Of(false));
         Assert.Null(Of(true));
         Assert.Null(Booking(BookingAt.Missing).Differs);
@@ -135,7 +140,7 @@ public sealed class WindowAskTests
     {
         var ask = Booking(BookingAt.RobotCheck, pressed: true);
         Assert.True(ask.MayBeBooked);
-        Assert.EndsWith(": wayPoint looks for the booking after that.", ask.Line);
+        Assert.EndsWith(", wayPoint looks for the booking.", ask.Line);
         Assert.False(Booking(BookingAt.RobotCheck).MayBeBooked);
     }
 }

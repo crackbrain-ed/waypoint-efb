@@ -149,9 +149,9 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
     ['cantTell', 'vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.', 'Book it for me'],
     ['cantTell', `vAMSYS shows no booking yet. Check its airline, then press ${LOOK} in a few minutes: wayPoint only looks.`, LOOK],
     ['limited', `wayPoint opens vAMSYS again at 10:20. Press ${LOOK} then: wayPoint only looks for the booking.`, LOOK],
-    ['signedOut', 'You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.', 'Sign in to vAMSYS'],
-    ['chooseAirline', 'vAMSYS asks which airline. Press Choose the airline: wayPoint looks for the booking after that.', 'Choose the airline'],
-    ['robotCheck', 'vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.', 'Do the security check'],
+    ['signedOut', "You're signed out of vAMSYS. Once you are signed in, wayPoint looks for the booking.", 'Sign in to vAMSYS'],
+    ['chooseAirline', 'vAMSYS asks which airline. Once it is chosen, wayPoint looks for the booking.', 'Choose the airline'],
+    ['robotCheck', 'vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', 'Do the security check'],
     ['listUnread', `wayPoint can't read the flight list, so it can't tell if the booking is there. Press ${LOOK} to see.`, LOOK],
     ['pageChanged', `wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there. Press ${LOOK} to see.`, LOOK],
     ['noAnswer', `vAMSYS has not answered in time. Press ${LOOK} to see why.`, LOOK],
@@ -194,9 +194,9 @@ test('a plan that differs is joined with the ask that opens it too, and with non
   assert.doesNotMatch(unread[0].said, /Open SimBrief/, 'its sentence goes with the button');
   const out = seen('bookDiffersSignedOut');
   assert.equal(out.length, 2);
-  assert.match(out[1].said, /^You are not signed in to vAMSYS\. Press Sign in to vAMSYS:/);
+  assert.match(out[1].said, /^You're signed out of vAMSYS\. Once you are signed in/);
   assert.ok(out[1].presses.includes('Sign in to vAMSYS') && !out.flatMap((q) => q.presses).includes('Open vAMSYS'));
-  assert.match(seen('bookDiffersSignedOut', (ask) => Object.assign(ask, { open: 'Do the security check', line: 'vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.', activity: { ...ask.activity!, at: 'robotCheck' } }))[1].said, /security check/);
+  assert.match(seen('bookDiffersSignedOut', (ask) => Object.assign(ask, { open: 'Do the security check', line: 'vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', activity: { ...ask.activity!, at: 'robotCheck' } }))[1].said, /security check/);
   // After a restart no window stands, and that the pilot said it is booked is still told.
   const said = seen('bookDiffers', (ask) => Object.assign(ask, { mayBeBooked: true, title: 'Check your booking in vAMSYS', open: 'Look at vAMSYS', line: "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking." }));
   assert.equal(said.length, 2);
@@ -214,7 +214,7 @@ test('what is waited for after a press says what comes if nothing does, where th
   const second = (name: string, change: (s: Snapshot) => void = () => {}) => { const s = load(name as never); change(s); return (model(s) as Built).sentence!.second; };
   assert.equal(second('plan-window-pressed'), 'If no plan comes, wayPoint says so here.');
   assert.equal(second('vatsim-file-pressed'), 'If it does not show, wayPoint says so here.');
-  assert.match(second('vamsys-window-pressed')!, /^If no booking shows within a minute, wayPoint says so here\./);
+  assert.match(second('vamsys-window-pressed')!, /^Waiting for vAMSYS to show your booking\. If none shows within a minute, wayPoint says so here\./);
   // With the plugin off the core promises nothing, and neither does the page.
   assert.equal(second('plan-window-pressed', (s) => { const ask = s.flight!.asks!.find((a) => a.state === 'current')!; ask.line = ask.line.replace(/ If no plan.*/, ''); }), undefined);
 });

@@ -106,8 +106,8 @@ public sealed partial class PlanFlow
             FilingAt.CantTell => cantTell,
             FilingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. Press {FilingLookWords} to see the site.",
             _ when FilingPressed => cantTell,
-            FilingAt.SignedOut => $"You are not signed in to {network}. Press {FilingSignInWords}: wayPoint goes on by itself after that.",
-            FilingAt.RobotCheck => $"{first} asks for a security check. Press {CheckWords}: wayPoint goes on by itself after that.",
+            FilingAt.SignedOut => Core.Words.SignedOut(network),
+            FilingAt.RobotCheck => Core.Words.SecurityCheck(first),
             FilingAt.StillConnected => $"You are still connected as {step.Label}. Disconnect in {_names.Client}: wayPoint files after that.",
             FilingAt.OtherFiling => $"{first} already shows a plan of yours for these airports, so wayPoint filed nothing.",
             FilingAt.ChecksDiffer when step.Label is { } field =>
@@ -132,7 +132,7 @@ public sealed partial class PlanFlow
             FilingAt.Limited when FilingUntil is not null => $"{step.Shown} Then wayPoint files by itself.",
             FilingAt.Limited => $"wayPoint did not file. {step.Shown} Press {FileItMyselfWords} to file it now, or {FormWords} after that time.",
             FilingAt.Closed => "The window was closed before wayPoint filed.",
-            FilingAt.NoRuntime => $"wayPoint can't open its own window on this PC. {FileYourself}",
+            FilingAt.NoRuntime => $"{Core.Words.NoWindow} {FileYourself}",
             _ => usual,
         };
         // Every other stop has the form to look at.

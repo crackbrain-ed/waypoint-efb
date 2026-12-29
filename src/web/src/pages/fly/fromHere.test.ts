@@ -137,7 +137,7 @@ test('the list of the airline could not be read: the page says that, why, and ne
   const unread = { readAt: null, from: null };
   // No list comes by itself: the pilot picks the flight in the airline's window, so there is no box, and the line that says how says why.
   for (const [lists, says] of [
-    [{ at: 'noAnswer' }, 'vAMSYS did not answer.'], [{ at: 'unreadable' }, "wayPoint doesn't know this page of vAMSYS."], [{ at: 'noWindow' }, "wayPoint can't open its window on this PC."],
+    [{ at: 'noAnswer' }, "vAMSYS didn't answer."], [{ at: 'unreadable' }, "wayPoint doesn't know this page of vAMSYS."], [{ at: 'noWindow' }, "wayPoint can't open its window on this PC."],
     [{ at: 'notInUse', off: 'Its plugin does not work.' }, 'Its plugin does not work.'], [{ at: 'limited', limit: 'Ask again at 10:05Z.', limitSeconds: 600 }, 'Ask again at 10:05Z.'],
   ] as const) {
     const view: BeforeView = { ...beforeViews.unsent(), lists: airlineLists({ flights: [], fleet: null, ...unread, ...lists }) };

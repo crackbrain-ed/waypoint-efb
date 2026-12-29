@@ -27,7 +27,7 @@ const open = (line: string, press: Partial<NonNullable<PlanAsk['openPress']>> = 
 /** What the core says of a plan that was looked for and is not there. */
 const NOT_THERE = "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made.";
 /** The network's own check of who is there: the core opens the place, the pilot answers. */
-const human = (): Snapshot => rests('vatsim-file-working', 'robotCheck', 'VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that.', { open: 'Do the security check' });
+const human = (): Snapshot => rests('vatsim-file-working', 'robotCheck', 'VATSIM asks for a security check. Once it is done, wayPoint goes on by itself.', { open: 'Do the security check' });
 /** The plan that is there goes to another airport than the flight. */
 const otherPlan = (s: Snapshot): Snapshot => { const { plan, checks, planRead } = load('plan-differs').flight!; Object.assign(s.flight!, { plan, checks, planRead }); return s; };
 /** The countdown to a press in the tracker. */
@@ -51,7 +51,7 @@ export const dispatchViews = {
   // The same of a booking the pilot made in the browser: nothing tells how to book.
   bookedNotThere: () => [rests('vamsys-window-working', 'noRuntime', "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment.", { title: "The new plan isn't there yet", stalled: true, mayBeBooked: true }), false],
   // The pilot books there, or has booked already. And a plan that is there from before a stopped Dispatch.
-  bookYours: () => [rests('vamsys-window-working', 'yours', "Press Book it in vAMSYS. Pick your flight, set network VATSIM and SimBrief on, then press Create Booking there. wayPoint reads the plan after that. Booked already? Then press I've booked it.", { title: 'Book your flight in vAMSYS', open: 'Book it in vAMSYS' }), false],
+  bookYours: () => [rests('vamsys-window-working', 'yours', "Choose your flight in vAMSYS, set network VATSIM and SimBrief on, then press Create Booking. wayPoint reads the plan after that.", { title: 'Book your flight in vAMSYS', open: 'Book it in vAMSYS' }), false],
   planOffered: () => [rests('vamsys-window-working', 'yours', "This plan, XEXA to XEXB, was made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.", {
     title: 'SimBrief has an older plan', stalled: true, mayBeBooked: true, offers: { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' } }), false],
   // After "I've booked it" wayPoint only looks: before that look, as after a restart, and once it found no booking.
@@ -67,7 +67,7 @@ export const dispatchViews = {
   lookedAt: () => [open(`vAMSYS shows no booking yet. Check its airline, then press Look at vAMSYS in a few minutes: wayPoint only looks. ${NONE_COMES}`, {}, LOOK), false],
   pageUnknown: () => [open("wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there. Press Look at vAMSYS to see. Press No booking there only if it shows none.", {}, { ...LOOK, canRetry: true, at: 'pageChanged' }), false],
   refused: () => [open('vAMSYS says: This aircraft is in maintenance. wayPoint pressed Create Booking once and does not press again. Press Look at vAMSYS to see it there. Press No booking there only if vAMSYS shows no booking.', {}, { ...LOOK, canRetry: true, at: 'refused' }), false],
-  lookHeld: () => [open('vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.', {}, { open: 'Do the security check', at: 'robotCheck' }), false],
+  lookHeld: () => [open('vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', {}, { open: 'Do the security check', at: 'robotCheck' }), false],
   // The same for a press of an earlier flight, which is named by its route and time.
   earlier: () => [open('wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC. Press Try again: wayPoint only looks for the booking.', { of: 'earlier', mayEnd: false }), false],
   earlierLooked: () => [open(`Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC. Check its airline, then press Try again: wayPoint only looks. ${NONE_COMES}`, { of: 'earlier' }), false],
@@ -78,7 +78,7 @@ export const dispatchViews = {
   locked: () => [open("wayPoint can't open its note of earlier presses right now, so it does not press. Press Try again.", { of: 'note', at: null, mayEnd: false }), false],
   unread: () => [open("wayPoint can't read its note of earlier presses, so it does not press. Look in vAMSYS. Press No booking there only if it shows no booking.", { of: 'note', at: null }, { ...LOOK, canRetry: true }), false],
   failed: () => [failed(), false],
-  stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed. Press Open vAMSYS again to go on.", { open: 'Open vAMSYS again' }), false],
+  stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed.", { open: 'Open vAMSYS again' }), false],
   // The tracker holds another flight: what to do there, and that wayPoint goes on.
   // The tracker's turn: its list is to be read again, the flight is to be started there. And a booking that is sent.
   refresh: () => [load('vamsys-refresh'), false], startThere: () => [load('vamsys-pegasus-start'), false], bookSent: () => [after('vamsys-window-pressed', 9), false],
@@ -87,8 +87,8 @@ export const dispatchViews = {
   planDiffers: () => [load('plan-differs'), false],
   // The same where the ask has more to say: that the plan couldn't be read, that the pilot is not signed in, and beside the press that books.
   planDiffersUnread: () => { const s = load('plan-differs'); Object.assign(s.flight!.planRead!, { state: 'failed', message: 'SimBrief has not answered. Your flight goes on without its plan.' }); return [s, false]; },
-  bookDiffersSignedOut: () => [otherPlan(rests('vamsys-window-working', 'signedOut', 'You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.', { title: 'Looking for your booking', mayBeBooked: true, open: 'Sign in to vAMSYS' })), false],
-  bookDiffers: () => [otherPlan(after('vamsys-window-working', 0, (_, ask) => { delete ask.window; delete ask.activity; Object.assign(ask, { title: 'Book your flight in vAMSYS', open: 'Book it for me', line: "Press Book it for me: wayPoint fills in vAMSYS's form and presses Create Booking once." }); })), false],
+  bookDiffersSignedOut: () => [otherPlan(rests('vamsys-window-working', 'signedOut', "You're signed out of vAMSYS. Once you are signed in, wayPoint looks for the booking.", { title: 'Looking for your booking', mayBeBooked: true, open: 'Sign in to vAMSYS' })), false],
+  bookDiffers: () => [otherPlan(after('vamsys-window-working', 0, (_, ask) => { delete ask.window; delete ask.activity; Object.assign(ask, { title: 'Book your flight in vAMSYS', open: 'Book it for me', line: "wayPoint will fill in vAMSYS's form and press Create Booking once." }); })), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.
   count: () => [counting(load('vatsim-submit')), false], counts: () => [counting(load('vatsim-connect-countdown')), false], filed: () => [load('vatsim-differs'), false], place: () => [load('plan-wrong-airport'), false],
   three: () => [counting(load('vatsim-differs')), false], talks: () => [talking(load('vatsim-connect')), false],

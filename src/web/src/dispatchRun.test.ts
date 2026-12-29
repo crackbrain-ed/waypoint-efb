@@ -69,7 +69,7 @@ test('no run with something missing has a tick or says it is done', () => {
 
 test("the ask's line does not name the button that stands under it", () => {
   for (const [line, words, said] of [
-    ['You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.', 'Sign in to VATSIM', 'You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.'],
+    ["You're signed out of VATSIM. Once you are signed in, wayPoint goes on by itself.", 'Sign in to VATSIM', "You're signed out of VATSIM. Once you are signed in, wayPoint goes on by itself."],
     ['SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing.', 'Look at SimBrief', 'SimBrief has not answered in time. Make the plan there if it is missing.'],
     ['The form differs. Press Look at the form to check it and file it there.', 'Look at the form', 'The form differs. Check it and file it there.'],
     ['It stopped. Press Choose the flight and open the one you want.', 'Choose the flight', 'It stopped. Open the one you want.'],
@@ -112,5 +112,5 @@ test('B2: with the name of its button taken out, no line of the core is left wit
     // Nothing after it names the button that is not named any more, as in "or Look at the form after that time".
     assert.doesNotMatch(after, /\bor (?!press\b)[A-Z]/, line);
   }
-  assert.ok(cut > 60 && whole > 10, `${cut} cut, ${whole} whole`);
+  assert.ok(cut > 40 && whole > 10, `${cut} cut, ${whole} whole`);
 });

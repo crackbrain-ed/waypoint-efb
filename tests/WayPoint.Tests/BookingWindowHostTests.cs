@@ -44,7 +44,7 @@ public sealed class BookingWindowHostTests
         var state = await host.Ok($"/api/flights/{id}/plan/open");
         Assert.Single(pages.Windows);
         Assert.Empty(host.Opener.Opened);
-        Assert.StartsWith("Press Book it in vAMSYS. Pick your flight, set network Offline and SimBrief on", Ask(state, "makePlan").GetProperty("line").GetString());
+        Assert.StartsWith("Choose your flight in vAMSYS, set network Offline and SimBrief on", Ask(state, "makePlan").GetProperty("line").GetString());
         Assert.Equal("stopped", Ask(state, "makePlan").GetProperty("window").GetString());
         Assert.False(state.GetProperty("setup").TryGetProperty("bookForMe", out _));
         Assert.False(Ask(state, "makePlan").TryGetProperty("canRetry", out var retry) && retry.GetBoolean());
