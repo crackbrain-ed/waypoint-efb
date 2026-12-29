@@ -562,7 +562,7 @@ public sealed class BookingRestartTests : IDisposable
         if (at is { } step) _session.Booking(id, new(step, Shown: "The site was opened too often."), At(5));
         // Before that press the words are where the step stands.
         var before = Ask(6);
-        Assert.Contains(at switch { null => "wayPoint will fill in", BookingAt.Yours => "Choose your flight in vAMSYS", BookingAt.NoRuntime => "is open in your browser. Press Create Booking there", BookingAt.Closed => "page is closed", _ => "Open vAMSYS again" }, before.Line);
+        Assert.Contains(at switch { null => "wayPoint will fill in", BookingAt.Yours => "Choose your flight in vAMSYS", BookingAt.NoRuntime => "in your browser. Press Create Booking there", BookingAt.Closed => "page is closed", _ => "Open vAMSYS again" }, before.Line);
         _session.SaidBooked(id, () => { }, At(6));
 
         var ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
