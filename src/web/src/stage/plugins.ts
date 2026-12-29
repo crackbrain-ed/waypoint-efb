@@ -79,7 +79,7 @@ function row(p: Plugin, told: Told): SettingRow {
     // The switch says it. Without one its word does.
     : control ? undefined : p.state === 'on' ? 'On' : p.reason ?? 'Off';
   const whose = p.yours ? ['Yours', state && state[0].toLowerCase() + state.slice(1)].filter(Boolean).join(', ') : state;
-  const why = p.state === 'failed' ? `${p.reason ?? ''} Its values say can't tell; its step asks you.`.trim() : p.state === 'notUsed' ? p.reason ?? undefined : undefined;
+  const why = p.state === 'failed' ? `${p.reason ?? ''} Its values say not known; its step asks you.`.trim() : p.state === 'notUsed' ? p.reason ?? undefined : undefined;
   // A switch that is not here is on the PC; a file that is not used and one without a description have none anywhere.
   const elsewhere = !control && told.place === 'device' && p.ticked === undefined && p.state !== 'notUsed' ? PC_ONLY : undefined;
   return {

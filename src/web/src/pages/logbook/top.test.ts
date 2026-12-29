@@ -129,7 +129,7 @@ test('a gap in the minutes is told, and no aircraft flies over it', async () => 
   page.click(page.find('[data-press="ins.last.value"][value="airTime"]'));
   assert.equal(minute(page), '129');
   assert.equal(page.all('.wl-evening-slip__aircraft').length, 0);
-  assert.match(page.text('[data-v="ins.last.now"]'), /Heightcan't tell.*Windcan't tell.*Nothing was recorded at this minute\./);
+  assert.match(page.text('[data-v="ins.last.now"]'), /Heightnot known.*Windnot known.*Nothing was recorded at this minute\./);
   // Risk 4: the band is open there, as the line is.
   const line = page.find('.wl-evening-slip__flown[data-rail]').getAttribute('d')!.match(/[\d.]+/g)!.map(Number), x = (m: number) => line[0] + (m / 185) * (line[2] - line[0]);
   const piecesOf = (path: string) => page.find(path).getAttribute('d')!.split('M').slice(1).map((p) => { const xs = p.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 0); return [Math.min(...xs), Math.max(...xs)]; }), pieces = piecesOf('.wl-wind-stream__band'), way = piecesOf('.wl-evening-slip__flown:not([data-rail])').filter(([from, to]) => to - from > 1);

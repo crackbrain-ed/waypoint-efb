@@ -42,7 +42,7 @@ test('each state has its word, and one that failed says why and what wayPoint do
   const { text, row, end } = await show(...(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'] as const).map((state) => plugin({ id: state, state, reason: state === 'failed' ? 'It stopped answering.' : state === 'notUsed' ? 'Its file can not be read.' : null })));
   const word = (id: string) => row(`plugin-${id}`).querySelector('.wl-row__state')!.textContent;
   assert.deepEqual(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'].map(word), ['On', 'Off', 'Not found on this PC', 'Not set up', 'Sign-in needed', 'Failed', 'Not used']);
-  assert.match(text('plugin-failed'), /It stopped answering\. Its values say can't tell; its step asks you\./);
+  assert.match(text('plugin-failed'), /It stopped answering\. Its values say not known; its step asks you\./);
   assert.match(text('plugin-notUsed'), /Its file can not be read\./);
   end();
 });

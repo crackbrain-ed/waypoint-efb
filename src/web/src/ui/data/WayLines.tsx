@@ -9,7 +9,7 @@ export interface WayPoint {
   nm: number;
   /** Plus lies in the upper half. Null: it can't be told, and no line is drawn over it. */
   told: number | null; met: number | null;
-  /** Both in words for the table: "18 kt ahead", "can't tell". */
+  /** Both in words for the table: "18 kt ahead", "not known". */
   toldText: string; metText: string;
 }
 interface Data {

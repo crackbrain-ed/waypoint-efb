@@ -459,7 +459,7 @@
        "id": "services",
        "name": "Services at the stand",
        "under": "Not kept before 1.0.16.",
-       "figure": "can't tell"
+       "figure": "not known"
       },
       {
        "id": "pilot",
@@ -792,7 +792,7 @@
       {
        "id": "services",
        "name": "Services at the stand",
-       "under": "Boarding 18 min, fuel can't tell (1 of 2 runs read to the end), catering can't tell.",
+       "under": "Boarding 18 min, fuel not known (1 of 2 runs read to the end), catering not known.",
        "figure": "31 min",
        "bar": 1
       },

@@ -98,7 +98,7 @@ test('a landing without a place is not drawn, no older one is called the newest,
   const { place } = show([landing(0, 1500, 0, 1.2), landing(1, null, null, 1.3)]);
   assert.deepEqual(dots(place).map((d) => d.newest), [false]);
   assert.deepEqual(signs(place), ['soft or good']);
-  assert.deepEqual([...place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent)), [['1 Dec, XEXB to XEXA', 'about 1,500 ft past the threshold, on the centreline', '1.20 G'], ['2 Dec, XEXB to XEXA', "can't tell", '1.30 G']]);
+  assert.deepEqual([...place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent)), [['1 Dec, XEXB to XEXA', 'about 1,500 ft past the threshold, on the centreline', '1.20 G'], ['2 Dec, XEXB to XEXA', 'not known', '1.30 G']]);
 });
 
 test('risk 2: all on one place, one landing and none draw without a fault, and the same landings draw nothing again', () => {

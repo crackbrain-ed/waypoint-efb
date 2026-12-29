@@ -6,7 +6,7 @@ const alike = usualRows(12).map((r): UsualRow => ({ ...r, before: r.before.map((
 const VIEWS: Record<string, [name: string, rows: UsualRow[], note?: string]> = {
   usual: ['three values outside their usual', usualRows(20)],
   few: ['three flights before this one: only ticks', usualRows(3), FEW_NOTE],
-  alone: ['one flight before this one, none, and one that can\'t be told', [{ ...usualRows(1)[0] }, { ...usualRows(1)[1], before: [] }, { ...usualRows(1)[2], figure: "can't tell", value: null }], FEW_NOTE],
+  alone: ['one flight before this one, none, and one that can\'t be told', [{ ...usualRows(1)[0] }, { ...usualRows(1)[1], before: [] }, { ...usualRows(1)[2], figure: 'not known', value: null }], FEW_NOTE],
   alike: ['all values the same', alike],
   narrow: ['a narrow usual, with this flight on it and just outside', narrowRows],
   pressed: ['one of them is pressed: a bar at its side', usualRows(20)],

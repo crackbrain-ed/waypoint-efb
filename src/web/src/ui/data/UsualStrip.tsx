@@ -8,7 +8,7 @@ export interface UsualRow {
   id: string;
   /** "Past the threshold". */
   name: string;
-  /** What this flight has: "about 2,100 ft", or "can't tell". */
+  /** What this flight has: "about 2,100 ft", or "not known". */
   figure: string;
   /** This flight; null: it can't be told, so there is no mark. */
   value: number | null;

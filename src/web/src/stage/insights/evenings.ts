@@ -2,7 +2,7 @@
 // the median are the core's, the words are today's (insights.ts). None of it is a score, and nothing here praises or warns.
 import { blockText, caughtText, dayName, dayText, PIECE_WORDS, plural, routeText, untold } from '../../insights.ts';
 import type { Account, AccountPart, EveningOn, Insights, Piece, StepMiddle } from '../../state.ts';
-import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
+import { NOT_KNOWN, formatNumber, formatTime } from '../../wire/format.ts';
 import { answerIn, answerSay, isAnswered } from './answers.ts';
 import { CHANGED_FROM } from './answers/words.ts';
 import { changedOf } from './changed.ts';
@@ -34,7 +34,7 @@ const SERVICES: Record<string, string> = { boarding: 'boarding', fuel: 'fuel', c
 function servicesSay({ services, servicesOverlap }: Account): string {
   let unit = ' min';
   const each = services.map(({ service, minutes, runs, whole }) => {
-    if (minutes === null) return `${SERVICES[service]} ${CANT_TELL}${whole && runs ? ` (${whole} of ${runs} runs read to the end)` : ''}`;
+    if (minutes === null) return `${SERVICES[service]} ${NOT_KNOWN}${whole && runs ? ` (${whole} of ${runs} runs read to the end)` : ''}`;
     const text = `${SERVICES[service]} ${formatNumber(minutes)}${unit}`;
     unit = '';
     return text;
@@ -55,7 +55,7 @@ export function stepsOf(account: Account, middles: readonly StepMiddle[]) {
     rows: all.map(({ id, shown, reason }) => {
       const middle = shown === null ? null : middleOf(id), under = id !== 'services' ? null : shown !== null ? servicesSay(account) : whyNone(reason);
       return {
-        id, name: STEP_NAMES[id] ?? PIECE_WORDS.unknown, ...(under && { under }), figure: shown === null ? CANT_TELL : `${formatNumber(shown)} min`,
+        id, name: STEP_NAMES[id] ?? PIECE_WORDS.unknown, ...(under && { under }), figure: shown === null ? NOT_KNOWN : `${formatNumber(shown)} min`,
         ...(middle !== null && { beside: `, the middle ${formatNumber(middle)}`, mark: middle / most }), ...(shown !== null && { bar: shown / most }),
       };
     }),
