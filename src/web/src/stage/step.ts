@@ -69,7 +69,7 @@ function working(s: Snapshot, row: ActivityMap | undefined, act: ActivityId | nu
   if (act === 'act.read') return say('wayPoint reads the plan from {planner}.');
   if (at === null || !act || !row?.steps.some((x) => x.at.includes(at))) return line;
   switch (act) {
-    case 'act.book': return from && to ? say(`wayPoint books ${from} to ${to} in {airline}.`) : say('wayPoint books your flight in {airline}.');
+    case 'act.book': return at === 'pressed' ? line : from && to ? say(`wayPoint books ${from} to ${to} in {airline}.`) : say('wayPoint books your flight in {airline}.');
     case 'act.plan': return say(at === 'pressed' ? 'Waiting for {planner}.' : at === 'reading' ? 'wayPoint reads the plan from {planner}.' : '{planner} makes the plan.');
     case 'act.file': return at === 'pressed' ? 'Sent. wayPoint checks that it is filed.' : at === 'working' ? 'wayPoint fills in the flight plan.' : line;
     case 'act.connect': return at === 'sent' ? say(as ? `{client} connects as ${as}.` : '{client} connects.') : line;

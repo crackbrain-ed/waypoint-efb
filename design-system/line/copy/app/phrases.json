@@ -6,7 +6,7 @@
   "wayPoint can't read your flights file.",
   "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it.",
   "wayPoint isn't answering. Nothing was changed.",
-  {"says":"{airline} did not answer.","reads":"vAMSYS did not answer."},
+  {"says":"{airline} didn't answer.","reads":"vAMSYS didn't answer."},
   "wayPoint can't open its window on this PC.",
   {"says":"wayPoint doesn't know this page of {airline}.","reads":"wayPoint doesn't know this page of vAMSYS."}
 ]
