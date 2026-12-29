@@ -1072,7 +1072,7 @@ public sealed partial class FlightSession
         }
 
         var unnamed = _detector!.Stage is null;
-        var changes = _detector.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample));
+        var changes = _detector.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample), open ? Plan?.Pushing : null);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         foreach (var change in changes)
@@ -1726,6 +1726,7 @@ public sealed partial class FlightSession
             Messages = _messages.View(quiet),
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,
+            Ground = GroundOf(flight, now),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
@@ -1740,6 +1741,11 @@ public sealed partial class FlightSession
         var (brief, warning) = BriefView(view, flight, Plan, now);
         return WithStarts(view with { Brief = brief, Warning = warning, Sector = SectorOf(flight, now) }, flight);
     }
+
+    /// <summary>Only while the sim is read: a silent one may have moved the aircraft on.</summary>
+    private GroundView? GroundOf(StoredFlight flight, DateTimeOffset now) =>
+        flight.Status == FlightStatus.Open && StateAt(now) is SimState.Running or SimState.Paused
+            && flight.State.Detector.Ground is { } ground && ground.Stage == _detector?.Stage ? ground.Now : null;
 
     internal static StartView? StartOf(StartInfo? s) => s is null ? null : new(s.Scenario, s.From, s.To, s.At);
 
