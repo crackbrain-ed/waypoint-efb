@@ -1705,7 +1705,7 @@ public sealed partial class FlightSession
     private FlightView View(StoredFlight flight, DateTimeOffset now)
     {
         var entries = new List<StageEntry>();
-        foreach (var row in flight.Stages)
+        foreach (var row in flight.Stages.Standing())
         {
             if (row.Stage is not { } stage) continue;
             var repeat = entries.RemoveAll(e => e.Id == stage) > 0;

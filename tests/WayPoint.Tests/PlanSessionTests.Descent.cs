@@ -65,6 +65,63 @@ public sealed partial class PlanSessionTests
         Assert.Null(DescentAlert);
     }
 
+    /// <summary>High ground makes the first steps down the descent. Past it the aircraft is high again, and still far away.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void A_change_of_level_told_as_the_descent_is_taken_back_and_the_real_one_has_its_all(int changes)
+    {
+        CruiseOffline(until: 1000, change: Far);
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)true));
+        Forecasts(1);
+        var id = _session.FlightId!;
+        var feet = 25000d;
+        void Down(int seconds)
+        {
+            _session.SkyRead(new(At(_t), new Dictionary<string, string> { ["XEXB"] = "XEXB 100950Z 22012KT 9999 07/04 Q1001" }), At(_t));
+            var (from, start) = (_t, feet);
+            Go(seconds, t => Air(feet = start - (t - from + 1) * 30, t, 9000));
+        }
+        FlightStage[] Shown() => [.. Flight(_t).Stages.Select(s => s.Id)];
+        FlightStage[] before = [FlightStage.Prepare, FlightStage.TaxiOut, FlightStage.Climb, FlightStage.Cruise];
+        void Arrives()
+        {
+            Assert.Equal([.. before, FlightStage.Descent], Shown());
+            Assert.Equal("arrival", Flight(_t).Brief!.Kind);
+            Assert.NotNull(_store.LoadBriefing(id)!.Report);
+        }
+        for (var i = 1; i <= changes; i++)
+        {
+            Down(50);
+            Arrives();
+            Forecasts(1);
+            var level = _t;
+            Go(125, t => Air(feet, t));
+            Assert.Equal(before, Shown());
+            Assert.InRange((At_(_t).Stage.Since!.Value - At(level)).TotalSeconds, -15, 5);
+            Assert.Null(Flight(_t).Brief);
+            Assert.NotNull(Flight(_t).Sector);
+            Assert.Null(_store.LoadBriefing(id)!.Report);
+            Forecasts(0);
+        }
+        Assert.Equal(changes, _store.Load(id)!.Stages.Count(s => s.Stage == FlightStage.Descent));
+        var rules = new ToastRules();
+        var told = 0;
+        while (_t < 2480)
+        {
+            Go(10, t => Air(feet, t));
+            told += rules.Look(At_(_t), new(), inFront: false).OfType<ToastChange.Show>().Count(c => c.Toast.Kind == ToastKind.TopOfDescent);
+        }
+        Assert.Equal(1, told);
+        var leaving = _t;
+        Down(120);
+        Arrives();
+        Assert.Null(DescentAlert);
+        Assert.InRange((Flight(_t).Stages[^1].At!.Value - At(leaving)).TotalSeconds, -5, 5);
+        // At two descents and no more.
+        Forecasts(changes == 1 ? 1 : 0);
+    }
+
     /// <summary>105 miles to go are not far for 25,000 ft. Without the route the first 2,000 ft down could still be a level change.</summary>
     [Fact]
     public void The_plans_route_tells_a_first_step_down_near_the_airport_as_the_descent()

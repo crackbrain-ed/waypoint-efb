@@ -137,6 +137,32 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Equal((InterruptionCause.CoreRestart, At(rig.T - 60), S.Cruise, EndEffect.Nothing), (i.Cause, i.At, i.StageBefore, i.OnEnd));
     }
 
+    /// <summary>The version before kept the last level of the cruise alone.</summary>
+    [Fact]
+    public void A_flight_saved_in_a_descent_that_was_a_change_of_level_is_in_cruise_again_and_keeps_its_rows()
+    {
+        var first = new Rig(_folder);
+        first.Connect().Parked().Taxi().Climb(560).Level(200, 20000);
+        var from = first.T;
+        first.Run(60, t => Air(20000 - (t - from) * 35, t, 5000)).Level(60, 18000);
+        Assert.Equal(S.Descent, first.Now.Stage.Id);
+        first.Session.Shutdown(At(first.T));
+        first.Dispose();
+        Value("UPDATE flights SET detector_state = json_remove(detector_state, '$.Detector.Held', '$.Detector.Top', '$.Detector.Below', '$.Detector.Leaving') RETURNING 1");
+
+        var rig = Start(first.T + 60);
+        var before = rig.Store.Load(rig.Id)!.Stages;
+        rig.Connect().Level(100, 18000);
+        Assert.Equal(CommandResult.Ok, rig.Session.Resume(rig.Id, At(rig.T)));
+        Assert.Equal(S.Descent, rig.Now.Stage.Id);
+        rig.Level(30, 18000);
+        Assert.Equal(new StageView(S.Cruise, null, null), rig.Now.Stage);
+        Assert.Equal([S.Prepare, S.TaxiOut, S.Climb, S.Cruise], rig.Now.Flight!.Stages.Select(s => s.Id));
+        var after = rig.Store.Load(rig.Id)!.Stages;
+        Assert.Equal(before, after.SkipLast(1));
+        Assert.Equal((S.Descent, S.Cruise), (after[^2].Stage, after[^1].Stage));
+    }
+
     [Fact]
     public void Resume_keeps_the_samples_since_and_the_flight_completes()
     {

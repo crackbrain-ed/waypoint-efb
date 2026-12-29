@@ -32,6 +32,7 @@ public static class FlightTops
     internal static (DateTimeOffset? Climb, DateTimeOffset? Descent, double? FlownLevelFt) Work(IReadOnlyList<Row> rows,
         IReadOnlyList<StageRow> stages, DateTimeOffset? takeOff, DateTimeOffset? landed)
     {
+        stages = [.. stages.Standing()];
         var levels = Levels(rows);
         var approach = stages.FirstOrDefault(s => s.Stage == FlightStage.Approach);
         var anchor = approach is not null ? approach.At ?? approach.NoticedAt
@@ -39,7 +40,12 @@ public static class FlightTops
 
         // The last level part near the highest one: a level-off well below it is part of the climb or descent.
         var highest = levels.Count == 0 ? 0 : levels.Max(l => l.Median);
-        var cruise = levels.LastOrDefault(l => l.Points[0].At < anchor && l.Median >= highest - Rules.CruiseToClimbFt);
+        // Up to the descent so is the level the last step climb began at. On the way down it is one on the way.
+        var first = levels.FindIndex(l => l.Median >= highest - Rules.LevelRangeFt);
+        var below = first > 0 && levels[first].Median - levels[first - 1].Median <= Rules.StepClimbFt ? levels[first - 1].Median - Rules.LevelRangeFt / 2 : highest;
+        var descent = stages.Where(s => s.Stage == FlightStage.Descent).Select(s => s.At ?? s.NoticedAt).LastOrDefault(at => at <= anchor, DateTimeOffset.MaxValue);
+        var cruise = levels.LastOrDefault(l => l.Points[0].At < anchor
+            && (l.Median >= highest - Rules.CruiseToClimbFt || l.Median >= below && l.Points[0].At < descent));
 
         return (cruise is null ? null : TopOfClimb(levels, cruise, takeOff),
             cruise is null ? null : TopOfDescent(stages, rows, cruise, anchor),

@@ -74,6 +74,39 @@ public class FlightTopsTests
         Assert.InRange((now.Stage.Since!.Value - Support.At(level)).TotalSeconds, -30, 30);
     }
 
+    /// <summary>A level held above the cruise for some minutes does not become the cruise. On the way down the level of before is one on the way.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void After_a_higher_level_the_top_of_descent_is_the_last_leaving_of_a_level_in_cruise(bool descends)
+    {
+        var (rig, level) = Cruising();
+        using var _r = rig;
+        rig.Run(125, Climbing(rig.T, Cruise));
+        var high = Cruise + 125 * 35;
+        rig.Level(150, high);
+        var higher = rig.T;
+        // Low over the ground a way down is the descent at once.
+        rig.Run(125, t => Air(high - (t - higher + 1) * 35, t, descends ? 5000 : 20000));
+        rig.Run(300, t => Air(Cruise, t, descends ? 5000 : 20000));
+        var leaving = rig.T;
+        rig.Run(200, t => Air(Cruise - (t - leaving + 1) * 30, t, 5000));
+
+        Assert.Equal(S.Descent, rig.Now.Stage.Id);
+        Assert.InRange((At(rig.Now, S.Descent)!.Value - Support.At(descends ? higher : leaving)).TotalSeconds, -2, 5);
+        var stages = rig.Store.Load(rig.Id)!.Stages;
+        var top = FlightTops.From(rig.Store.LoadTrack(rig.Id), stages, FlightFigures.Times(stages).TakeOff, null);
+        Assert.InRange((top.Climb!.Value - Support.At(descends ? higher - 150 : level)).TotalSeconds, -15, 5);
+
+        // A descent whose start was not seen takes the top away, unless it was a change of level.
+        var told = stages[^1];
+        StageRow unseen = told with { At = null, Basis = StageBasis.Inferred, NoticedAt = Support.At(higher) }, cruise = unseen with { Stage = S.Cruise, NoticedAt = Support.At(higher + 100) };
+        DateTimeOffset? With(params StageRow[] more) => FlightTops.From(rig.Store.LoadTrack(rig.Id), [.. stages.SkipLast(1), .. more, told], FlightFigures.Times(stages).TakeOff, null).Descent;
+        Assert.Null(With(unseen));
+        Assert.Equal(top.Descent, With(unseen, cruise));
+        Assert.Equal(S.Cruise, WayPoint.Core.Insights.Gaps.StageAt([.. stages.SkipLast(1), unseen, cruise], Support.At(higher + 50)));
+    }
+
     private static Func<int, WayPoint.Core.Sim.SimSample> Climbing(int start, double from) => t => Air(from + (t - start + 1) * 35, t);
 
     [Fact]

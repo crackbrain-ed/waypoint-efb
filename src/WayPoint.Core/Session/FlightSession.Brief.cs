@@ -17,6 +17,8 @@ public sealed partial class FlightSession
     /// <summary>A read that failed is tried again after this, and so often.</summary>
     private static readonly TimeSpan ReadAgain = TimeSpan.FromMinutes(5);
     private const int MostTries = 3;
+    /// <summary>However many descents there are: the first can be a change of level.</summary>
+    private const int MostDescents = 2;
     private static readonly TimeSpan KeepAgain = TimeSpan.FromMinutes(1);
     /// <summary>Without a height this long before the landing is the approach.</summary>
     private static readonly TimeSpan NearLanding = TimeSpan.FromMinutes(10);
@@ -37,7 +39,7 @@ public sealed partial class FlightSession
         public IReadOnlyList<AreaWarning> Touching = [];
         public IReadOnlyList<LyingWarning> Lying = [];
         public (int Count, DateTimeOffset? TakeOff, IReadOnlyList<RouteWarning>? Planned)? Holding;
-        public (bool AtDescent, int Tries, DateTimeOffset Last, bool Over) Reading;
+        public (bool AtDescent, int Descents, int Tries, DateTimeOffset Last, bool Over) Reading;
         /// <summary>The last arrival brief, and the report its wind came from.</summary>
         public BriefView? Arrival;
         public (AirportWeatherView Weather, BriefRunway? Runway)? Wind;
@@ -62,14 +64,15 @@ public sealed partial class FlightSession
 
     private static bool Reached(StoredFlight flight, params FlightStage[] stages) => flight.Stages.Any(s => s.Stage is { } at && stages.Contains(at));
 
-    /// <summary>Once when the plan is in, and once at the top of descent; null in between. Only the destination's code is sent.</summary>
+    /// <summary>Once when the plan is in, and at the top of descent, once more at another one after a change of level or a go-around; null in between. Only the destination's code is sent.</summary>
     public RealWeatherTicket? RealWeatherRequest(DateTimeOffset now)
     {
         if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight) || KeptOut(ForecastId)) return null;
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Touching, state.Lying, state.Holding, state.Reading, state.Arrival) = (plan.RequestId, null, null, [], [], null, default, null);
-        var descent = Reached(flight, FlightStage.Descent, FlightStage.Approach);
-        if (descent && !state.Reading.AtDescent) state.Reading = (true, 0, default, false);
+        var descent = flight.Stages.Descends();
+        if (!descent) state.Reading.AtDescent = false;
+        else if (!state.Reading.AtDescent && state.Reading.Descents < MostDescents) state.Reading = (true, state.Reading.Descents + 1, 0, default, false);
         if (state.Reading.Over || state.Reading.Tries >= MostTries || state.Reading.Tries > 0 && now - state.Reading.Last < ReadAgain) return null;
         // A code that can't be asked for leaves the warnings, which need none.
         return new(flight.Id, plan.RequestId, descent, RealWeatherRead.Code(plan.Destination.Icao) ? [plan.Destination.Icao] : []);
@@ -79,8 +82,8 @@ public sealed partial class FlightSession
     {
         if (_flight is not { } flight || flight.Id != ticket.FlightId || Plan?.Picked is not { } plan || plan.RequestId != ticket.RequestId) return;
         var state = BriefOf(flight);
-        if (state.RequestId != ticket.RequestId || state.Reading.AtDescent != ticket.AtDescent) return;
-        state.Reading = (ticket.AtDescent, state.Reading.Tries + 1, now, read is { Forecasts: not null, AllWarnings: true });
+        if (state.RequestId != ticket.RequestId || state.Reading.AtDescent && !ticket.AtDescent) return;
+        state.Reading = state.Reading with { Tries = state.Reading.Tries + 1, Last = now, Over = read is { Forecasts: not null, AllWarnings: true } };
         // What could not be read this time stays as it was read before.
         state.Read = state.Read is not { } before ? read : new(
             read.Forecasts ?? before.Forecasts, read.AllWarnings || before.Warnings is null ? read.Warnings : before.Warnings,
@@ -161,7 +164,9 @@ public sealed partial class FlightSession
             if (kept.Rough is null) kept = kept with { Rough = new(rough.Near!, minute, minute.AddMinutes(1)) { On = plan.RequestId, FromNm = rough.FromNm, ToNm = rough.ToNm } };
             else if (kept.Rough.Near == rough.Near) kept = kept with { Rough = Longer(kept.Rough, rough, plan.RequestId) with { To = minute.AddMinutes(1) } };
         }
-        if (Reached(flight, FlightStage.Descent, FlightStage.Approach) && WeatherOf(flight, now)?.Arrival is { Given: true, Report: { } report } weather)
+        // Told far out, at a change of level: no word on the landing.
+        if (flight.Stages.LevelChanged()) (state.LastReport, kept) = (null, kept with { Report = null });
+        if (flight.Stages.Descends() && WeatherOf(flight, now)?.Arrival is { Given: true, Report: { } report } weather)
         {
             state.LastReport = weather;
             if (report.WeatherTold)
@@ -250,6 +255,7 @@ public sealed partial class FlightSession
             case null or FlightStage.Prepare:
                 return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read, ForBrief(flight, plan, now)), null);
             case FlightStage.Cruise:
+                (state.Arrival, state.Wind) = (null, null);
                 return (null, read is not null && PlannedOn(state, flight, plan, now) is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
             case FlightStage.Descent or FlightStage.Approach:
                 // Close to the ground nothing changes under the pilot's eyes; a height that can't be read holds the whole approach.
