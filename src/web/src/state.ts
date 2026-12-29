@@ -1079,6 +1079,10 @@ export interface Found {
   places: FoundPlaceView[]; rows: FoundRow[]; since?: string; until?: string;
   /** A flight waits for the look and starts by itself when nothing stands against it. */
   starts: boolean;
+  /** The way to fly that was asked for, while a press still waits for the look or for the pilot's answer. */
+  scenario?: ScenarioId;
+  /** "Go on" is taken now. */
+  goesOn?: boolean;
   /** No booking is open, read then. */
   noBooking?: string;
 }

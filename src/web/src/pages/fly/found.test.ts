@@ -133,6 +133,56 @@ test("the page tells the core that the pilot is back, only where the bookings ca
   ready.end();
 });
 
+test("a tracker that follows the booking asks about its plan too, with the booking's own presses", async () => {
+  const asked = foundViews.asked().snapshot.found!.rows[0], tracked = (): BeforeView => foundView([{ ...asked, case: 'tracked' }, asked]);
+  const b = await openBefore(tracked());
+  assert.equal(words(b), "Pegasus is tracking XEXA to XEXB. SimBrief's latest plan is XEXA to XEXB, made 09:12Z. Is it this booking's?");
+  b.end();
+  for (const [label, want] of cases.asked[1]) {
+    const p = await openBefore(tracked());
+    p.page.click(presses(p).find((e) => said(e) === label)!);
+    await tick();
+    assert.deepEqual(posts(p), [want], label);
+    p.end();
+  }
+});
+
+test('what waits for the question is shown as it was asked, and another choice takes it back', async () => {
+  const net = (b: Open) => said(b.page.find('[data-v="pre.net"] [aria-checked="true"]')), waiting = () => { const v = foundViews.routeUnread(); Object.assign(v.snapshot.found!, { scenario: 'vamsysVatsim' }); return v; };
+  const b = await openBefore(waiting());
+  assert.equal(net(b), 'VATSIM');
+  b.page.click(b.page.all<HTMLButtonElement>('[data-v="pre.net"] button').find((e) => said(e) === 'Offline')!);
+  await tick();
+  assert.deepEqual(posts(b), [LEAVE]);
+  assert.equal(net(b), 'VATSIM', 'until the core has let it go it is what "Go on" starts');
+  b.page.update({ ...waiting().snapshot, found: { places: [], rows: [], starts: false } } as Snapshot);
+  await tick();
+  assert.equal(net(b), 'Offline');
+  b.end();
+  // A page with a choice of its own, such as the phone's.
+  const other = await openBefore({ ...before('simbriefVatsim'), snapshot: { ...before('simbriefVatsim').snapshot, found: { ...foundViews.proven().snapshot.found!, scenario: 'vamsysOffline' } } });
+  assert.equal(net(other), 'Offline');
+  other.page.click(filled(other)[0]);
+  await tick();
+  assert.deepEqual(posts(other), [['/api/found/fly', { scenario: 'vamsysOffline', from: 'XEXA', to: 'XEXB' }]]);
+  other.end();
+});
+
+test('"Go on" is drawn while the look waits for the pilot only where the core takes it, and a phone does not use up the look for coming back', async () => {
+  for (const goesOn of [true, false]) for (const starts of [true, false]) {
+    const view = foundViews.signsIn();
+    Object.assign(view.snapshot.found!, { goesOn, starts });
+    const b = await openBefore(view);
+    assert.equal(presses(b).some((e) => said(e) === 'Go on'), goesOn);
+    b.end();
+  }
+  const b = await openBefore({ ...foundViews.stays(), device: true });
+  act(() => { window.dispatchEvent(new window.Event('focus')); });
+  await tick();
+  assert.deepEqual(posts(b).filter(([url]) => url === '/api/found/back'), []);
+  b.end();
+});
+
 test('another way to fly takes the waiting Dispatch with it, and a look begun elsewhere is asked here too', async () => {
   const b = await openBefore(foundViews.unread());
   await b.take('fly.pick.way', 'My own route');

@@ -64,7 +64,7 @@ function says({ case: id, from, to, plan, flownAt }: FoundRow, f: FormFly, now: 
   switch (id) {
     case 'endNotOver': return [to ? `One thing first: the report for ${to}.` : 'The last report was not seen as sent.'];
     case 'endInTracker': return ['End it in {tracker} first.', 'wayPoint presses nothing there.'];
-    case 'tracked': return [from && to ? `{tracker} is tracking ${from} to ${to}.` : '{tracker} is tracking a flight.'];
+    case 'tracked': return [from && to ? `{tracker} is tracking ${from} to ${to}.` : '{tracker} is tracking a flight.', plan && `${latest}, made ${madeAt(plan.madeAt, now)}. Is it this booking's?`];
     case 'staysBooked': return [`${from} to ${to} stays booked.`, joined(tracks && '{tracker} takes your oldest booking first, so it will show that flight.', 'To fly something else, change the booking in {airline} yourself.')];
     case 'routeUnread': return ['You have a booking in {airline}.', "wayPoint can't read which."];
     case 'flown': return [flownAt ? `This booking was flown on ${shortDate(flownAt)} and its report was sent.` : have, '{airline} still shows it.'];
@@ -88,7 +88,7 @@ export function foundCase(s: Snapshot, f: FormFly): BeforeCase | null {
     const why = found.until ? undefined : found.places.find((p) => p.place === 'airline')?.why, ask = why && asks[why];
     const shown: FoundShown = { rows: found.places.map((p) => placeLine(p, !!found.noBooking)), looks: true, booked: false, planned: false }, sentence: StageSentence = ask
       ? { tone: 'turn', icon: 'hand', tag: 'Your turn', text: say(ask), second: 'Answer it there. wayPoint goes on by itself.' } : { tone: 'working', icon: 'hourglass', text: 'wayPoint looks at what you have.', second: '90 seconds at most. Nothing is booked meanwhile.' };
-    return { ...all, holds: true, title: 'Looking', route: { from: f.leaves, to: null }, sentence, press: ask ? { ...pressOf('signIn'), ...(why !== 'signedOut' && { text: 'Open the window' }) } : null, links: ask ? [...(found.starts ? [pressOf('goOn')] : []), pressOf('withoutAirline')] : [], found: shown };
+    return { ...all, holds: true, title: 'Looking', route: { from: f.leaves, to: null }, sentence, press: ask ? { ...pressOf('signIn'), ...(why !== 'signedOut' && { text: 'Open the window' }) } : null, links: ask ? [...(found.goesOn ? [pressOf('goOn')] : []), pressOf('withoutAirline')] : [], found: shown };
   }
   const [row] = found.rows;
   if (!row) return null;

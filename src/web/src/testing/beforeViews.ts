@@ -111,7 +111,7 @@ const blind = (why: ListsAt): Partial<Found> => ({ places: [{ place: 'airline', 
 /** Every case the core can find, with its presses as the core gives them. */
 export const foundViews = {
   looking: () => foundView([], { since: '2026-06-10T10:00:40Z', until: '2026-06-10T10:02:10Z', places: [{ place: 'airline', at: 'reading' }, { place: 'tracker', at: 'read', readAt: T.read }, { place: 'planner', at: 'waiting' }] }, { at: 'reading', fleet: null }),
-  signsIn: () => foundView([], { since: '2026-06-10T10:00:40Z', places: [{ place: 'airline', at: 'reading', why: 'signedOut' }] }, { at: 'signedOut', fleet: null }),
+  signsIn: () => foundView([], { goesOn: true, since: '2026-06-10T10:00:40Z', places: [{ place: 'airline', at: 'reading', why: 'signedOut' }] }, { at: 'signedOut', fleet: null }),
   proven: () => foundView([{ case: 'planProven', main: 'flyBooking', links: another, ...route, plan: made(), readAt: T.read }]),
   asked: () => foundView([{ case: 'planAsked', main: 'itsPlan', links: ['notItsPlan', 'anotherFlight'], ...route, plan: made(), readAt: T.read }]),
   noPlan: () => foundView([{ case: 'planMissing', main: 'flyBooking', links: another, ...route, readAt: T.read }]),

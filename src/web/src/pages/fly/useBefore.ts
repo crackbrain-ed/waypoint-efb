@@ -46,8 +46,10 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
       readEvents: (again: boolean) => answered<unknown>(press('fly.events.read.airline', { again }), async () => undefined), readNetworkEvents: () => answered<unknown>(press('fly.events.read.network'), async () => undefined),
     };
   }, [press]);
+  // What a press still waits for is shown as it was asked, on every page: "Go on" starts that and nothing else.
+  const waits = told.found?.scenario;
   const set = told.setup, has = accountsOf(set), fly = useFly({
-    snapshot: told, lost, lists: { ...lists, events: reads.events }, draft: neverByItself(draft, set.featured, { airline: has.airline, planned: has.planner }), change,
+    snapshot: told, lost, lists: { ...lists, events: reads.events }, draft: neverByItself(waits ? { ...draft, scenario: waits } : draft, set.featured, { airline: has.airline, planned: has.planner }), change,
     start: (typed) => done(press('fly.dispatch', typed)), signIn: (site) => done(press('fly.signIn', { site })), checkSessions: () => done(press('fly.sessions')), checkPlan: () => done(press('fly.checkPlan')),
   });
 
@@ -88,13 +90,14 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   // The pilot comes back from the airline's site. The core looks once for each opening, and not where none was opened.
   // On the sim's tablet that look would ask "Open on the PC?" without a press: "Look again" is there.
   useEffect(() => {
-    if (!opens || __TABLET__) return undefined;
+    // Nor from a phone: the pages were opened on the PC, and there the pilot comes back.
+    if (!opens || __TABLET__ || place !== 'pc') return undefined;
     const back = () => { if (document.visibilityState !== 'hidden') void press('found.back'); };
     window.addEventListener('focus', back);
     document.addEventListener('visibilitychange', back);
     return () => { window.removeEventListener('focus', back); document.removeEventListener('visibilitychange', back); };
-  }, [opens, press]);
-  /** Another way to fly was chosen: a Dispatch that waits for the look goes with it, so that it can't start beside. */
+  }, [opens, press, place]);
+  /** Another way to fly, or the other network, was chosen: a Dispatch that waits for the look goes with it, so that it can't start beside. */
   const leave = () => { if (told.found?.places.length) fly.tell(done(press('found.leave'))); };
 
   useEffect(() => {
@@ -204,7 +207,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.checkPlan': fly.checkPlan, 'fly.plan.use': ({ use }) => fly.usePlan(!!use), 'fly.swap': fly.swap,
     'plg.toPlugins': ({ plugin }) => go('settings', { plugin, ...(form.case?.id !== 'account' && { switched: true }) }),
     'fly.airline.open': fly.openAirline, 'found.answer': () => go(null), 'dis.skip': ({ flight }) => { if (flight) fly.tell(done(press('dis.skip', { flight, ask: ASK.complete }))); },
-    'found.fly': ({ from, to, plan }) => { if (from && to) fly.tell(done(press('found.fly', { scenario: scenarioFor('airline', fly.netOf('airline')), from, to, plan }))); }, 'found.notItsPlan': ({ plan }) => { if (plan) fly.tell(done(press('found.notItsPlan', { plan }))); },
+    'found.fly': ({ from, to, plan }) => { if (from && to) fly.tell(done(press('found.fly', { scenario: fly.airline ? fly.scenario : scenarioFor('airline', fly.netOf('airline')), from, to, plan }))); }, 'found.notItsPlan': ({ plan }) => { if (plan) fly.tell(done(press('found.notItsPlan', { plan }))); },
     'found.other': () => fly.tell(done(press('found.other'))), 'found.look': () => fly.tell(done(press('found.look'))), 'found.goOn': () => fly.tell(done(press('found.goOn'))), 'found.signIn': () => fly.tell(done(press('found.signIn'))),
     'found.leave': () => { leave(); const kind = fly.accounts.planner && !wayOff(told, 'planned') ? 'planned' : 'free'; fly.pickScenario(scenarioFor(kind, fly.netOf(kind))); },
     'fly.recent.all': () => go('logbook'),
@@ -219,7 +222,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     /** Over the flights: pressed again it is off. */
     first: (id: string) => (id === 'airport' ? fly.setEventAirport(null) : fly.setEventFilter(fly.eventFilter === id ? null : id as EventFilter)),
     form, fly, checks, apps, looking, names, asking, recent: recentOf(told, (code) => names(code).town), open: (id: string) => book?.open(id), pick, take, where, airports, again,
-    typed: (text: string) => setKept({ text, at: 'short', kind: fly.kind }), network: (id: string) => fly.pickScenario(scenarioFor(fly.kind, id === 'online')), // While a Dispatch runs nothing else of this page is sent. The Logbook only opens.
+    typed: (text: string) => setKept({ text, at: 'short', kind: fly.kind }), network: (id: string) => { if ((id === 'online') !== fly.online) leave(); fly.pickScenario(scenarioFor(fly.kind, id === 'online')); }, // While a Dispatch runs nothing else of this page is sent. The Logbook only opens.
     press: ({ press: id, args = {} }: FormLink) => { if ((!fly.busy && !(its && (lost || asking))) || id === 'fly.recent.all') presses[id]?.(args); },
     /** Quiet, it opens the box that is missing. Else it sends the form as it is shown, once. */
     dispatch: () => { if (form.dispatch?.opens) document.querySelector<HTMLElement>(NEED)?.click(); else if (form.dispatch && !form.dispatch.disabled) void send(); },

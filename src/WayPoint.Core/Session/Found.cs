@@ -76,6 +76,11 @@ public sealed record FoundView(IReadOnlyList<FoundPlaceView> Places, IReadOnlyLi
     public DateTimeOffset? Until { get; init; }
     /// <summary>A flight waits for the look, and starts by itself when nothing stands against it.</summary>
     public bool Starts { get; init; }
+    /// <summary>The way to fly that was asked for, while a press still waits for the look or for the pilot's answer.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Scenario { get; init; }
+    /// <summary>"Go on" is taken now.</summary>
+    public bool GoesOn { get; init; }
     /// <summary>No booking is open, read then.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? NoBooking { get; init; }

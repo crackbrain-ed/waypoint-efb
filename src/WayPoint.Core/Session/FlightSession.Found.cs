@@ -137,7 +137,7 @@ public sealed partial class FlightSession
         if (scenario is null || !Scenarios.Has(scenario) || !Scenarios.Of(scenario).Booked) return CommandResult.UnknownScenario;
         if (!CanStart) return CommandResult.FlightOpen;
         if (Rows(now) is not { } rows || Open is not { From: { } from, To: { } to } || (from, to) != shown || FlownBooking() is not null
-            || rows.Any(r => r.Case is FoundCase.EndNotOver or FoundCase.EndInTracker || (r.Case == FoundCase.Tracked && r.Main != FoundPress.FlyBooking))) return CommandResult.QuestionChanged;
+            || rows.Any(r => r.Case is FoundCase.EndNotOver or FoundCase.EndInTracker || (r.Case == FoundCase.Tracked && r.Main is not (FoundPress.FlyBooking or FoundPress.ItsPlan)))) return CommandResult.QuestionChanged;
         if (its is not null)
         {
             if (_planGot?.Got?.Plan is not { } plan || plan.RequestId != its || Proof(plan) != PlanOfBooking.NotProven) return CommandResult.QuestionChanged;
@@ -270,14 +270,10 @@ public sealed partial class FlightSession
             rows.Add(new(FoundCase.EndNotOver, FoundPress.AnswerEnd, [FoundPress.EndAsItIs]) { Flight = open.FlightId, From = _flight?.Start?.From, To = _flight?.Start?.To });
         var (from, to) = (Open?.From, Open?.To);
         var readAt = _airlineSeen?.ReadAt;
-        if (look?.Tracker is { Tracks: true } tracker)
-        {
-            var same = tracker.Match == FlightMatch.Same && BookingCounts;
-            rows.Add(_anotherFlight ? new(FoundCase.EndInTracker, FoundPress.LookAgain, []) { ReadAt = tracker.At }
-                : new(FoundCase.Tracked, same ? FoundPress.FlyBooking : FoundPress.LookAgain, [FoundPress.AnotherFlight]) { From = same ? from : null, To = same ? to : null, ReadAt = tracker.At });
-        }
+        var second = rows.Count;
         // A Dispatch that waits is never held by a booking: what it starts books nothing.
         FoundPress[] goesOn = look?.Asked is null || OpenReport() is not null ? [] : [FoundPress.GoOn];
+        FoundRow? its = null;
         if (Open is not null && (look is null || BookingCounts))
         {
             var flown = FlownBooking();
@@ -294,7 +290,7 @@ public sealed partial class FlightSession
                 // A plan that was flown is not named either.
                 : proof is not null || _planGot is { None: true } ? new(FoundCase.PlanMissing, FoundPress.FlyBooking, [FoundPress.AnotherFlight]) { Plan = proof == PlanOfBooking.Flown ? null : shown }
                 : new(FoundCase.PlanUnread, FoundPress.FlyBooking, [FoundPress.AnotherFlight]);
-            rows.Add(row with { From = from, To = to, FlownAt = flown, ReadAt = readAt, Again = look?.Held });
+            rows.Add(its = row with { From = from, To = to, FlownAt = flown, ReadAt = readAt, Again = look?.Held });
         }
         else if (look is not null && !AirlineReads(now) && !AirlineRead)
         {
@@ -304,6 +300,15 @@ public sealed partial class FlightSession
             rows.Add(_airlineSeen?.At == ListsAt.NotInUse ? new(FoundCase.Unread, goesOn is [var press] ? press : null, [FoundPress.OpenBookings])
                 : signedOut ? new(FoundCase.SignedOut, FoundPress.SignIn, [FoundPress.WithoutAirline, FoundPress.LookAgain]) { ReadAt = readAt }
                 : new(FoundCase.Unread, FoundPress.LookAgain, [.. _airlineSeen?.At is ListsAt.ChooseAirline or ListsAt.RobotCheck ? new[] { FoundPress.SignIn } : [], .. goesOn]) { ReadAt = readAt, Again = look.Held ?? _airlineSeen?.Again });
+        }
+        // What the tracker follows is asked before the booking. Is it that booking, its presses and its plan are the booking's own.
+        if (look?.Tracker is { Tracks: true } tracker)
+        {
+            var same = tracker.Match == FlightMatch.Same && from is not null ? its : null;
+            var flies = same?.Main is FoundPress.FlyBooking or FoundPress.ItsPlan;
+            rows.Insert(second, _anotherFlight ? new(FoundCase.EndInTracker, FoundPress.LookAgain, []) { ReadAt = tracker.At }
+                : new(FoundCase.Tracked, flies ? same!.Main : FoundPress.LookAgain, flies ? same!.Links : [FoundPress.AnotherFlight])
+                    { From = same?.From, To = same?.To, Plan = same?.Main == FoundPress.ItsPlan ? same.Plan : null, ReadAt = tracker.At });
         }
         return rows;
     }
@@ -332,6 +337,7 @@ public sealed partial class FlightSession
         return new(PlacesOf(look, now), rows)
         {
             Since = reading ? look.Since : null, Until = reading && stands == LookAt.Reading ? look.Since + LookLimit : null, Starts = look.StartsByItself(now) && (look.Asked is not null || look.Flies is not null), NoBooking = none,
+            Scenario = look.Asked?.Scenario ?? look.Flies, GoesOn = GoesOn(now) is not null,
         };
     }
 

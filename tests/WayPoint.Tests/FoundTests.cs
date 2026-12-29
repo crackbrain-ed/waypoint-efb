@@ -305,6 +305,104 @@ public sealed class FoundTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.StartFound(Tools.VamsysOffline, At(t)));
     }
 
+    /// <summary>
+    /// Every question the look can raise, by what the tracker follows, what the airline shows and what plan there is: each press drawn is
+    /// taken, and it starts the flight or raises another question.
+    /// </summary>
+    [Fact]
+    public void Each_press_that_is_drawn_leads_on()
+    {
+        FlightMatch?[] trackers = [null, FlightMatch.Same, FlightMatch.Differs, FlightMatch.Unknown];
+        string[] bookings = ["route", "noNumber", "unread", "flown", "none", "held", "signedOut", "robotCheck", "unreadable", "notInUse"], plans = ["proven", "asked", "other", "none"];
+        HashSet<FoundCase> met = [];
+        foreach (var match in trackers) foreach (var booking in bookings) foreach (var plan in plans) foreach (var another in new[] { false, true })
+        {
+            var at = $"{match}, {booking}, {plan}, {another}";
+            foreach (var press in Raised().Presses)
+            {
+                using var its = new FoundTests();
+                var (row, _) = its.Raise(match, booking, plan, another);
+                var (key, went) = (Key(row), its.Does(press, row, plan, match));
+                Assert.True(went, $"{at}: {press} is not taken");
+                if (press is FoundPress.LookAgain or FoundPress.OpenBookings or FoundPress.SignIn) continue;
+                Assert.True(its._session.FlightId is not null || its.Found(4)?.Rows is not [var next, ..] || Key(next) != key, $"{at}: {press} leads back to {key}");
+            }
+
+            (FoundRow? Row, IReadOnlyList<FoundPress> Presses) Raised()
+            {
+                using var its = new FoundTests();
+                var raised = its.Raise(match, booking, plan, another);
+                if (raised.Row is { } row) met.Add(row.Case);
+                return raised;
+            }
+        }
+        Assert.Equal(Enum.GetValues<FoundCase>().Except([FoundCase.EndNotOver, FoundCase.PlanUnread]).Order(), met.Except([FoundCase.PlanUnread]).Order());
+
+        static string Key(FoundRow row) => $"{row.Case} {row.Main} {string.Join(' ', row.Links)}";
+    }
+
+    private static TrackerSeen? Follows(FlightMatch? match) => match is { } its ? new(true, its, true, At(1)) : null;
+    private static PlanAnswer.Got? PlanOf(string plan) => plan switch { "proven" => Plan("vamsys-" + Number), "asked" => Plan("vamsys-1"), "other" => Plan("vamsys-1", "differs.json"), _ => null };
+
+    private (FoundRow Row, IReadOnlyList<FoundPress> Presses) Raise(FlightMatch? match, string booking, string plan, bool another)
+    {
+        if (booking == "flown") Flown(said: true);
+        var shows = booking is "route" or "noNumber" or "unread" or "flown" or "held";
+        List(booking == "unread" ? new(null, null, null, null) : shows ? Route : null, booking == "noNumber" ? null : Number,
+            at: booking switch { "signedOut" => ListsAt.SignedOut, "robotCheck" => ListsAt.RobotCheck, "unreadable" => ListsAt.Unreadable, "notInUse" => ListsAt.NotInUse, _ => ListsAt.Ready });
+        _session.LookFirst(Asked(), At(1));
+        if (booking == "held") _session.LookHeld(At(90));
+        if (Go(PlanOf(plan), 1, Follows(match)) is not null) return (null!, []);
+        if (another && _session.AnotherFlight(At(2)) != CommandResult.Ok) return (null!, []);
+        return _session.Snapshot(At(2)).Found?.Rows is [var row, ..] ? (row, row.Main is { } main ? [main, .. row.Links] : row.Links) : (null!, []);
+    }
+
+    /// <summary>As the page sends it, with what the row shows.</summary>
+    private bool Does(FoundPress press, FoundRow row, string plan, FlightMatch? match)
+    {
+        switch (press)
+        {
+            case FoundPress.FlyBooking or FoundPress.ItsPlan:
+                if (_session.FlyBooking(Tools.VamsysOffline, press == FoundPress.ItsPlan ? row.Plan?.Id : null, (row.From, row.To), At(3)) != CommandResult.Ok) return false;
+                return Go(PlanOf(plan), 3, Follows(match)) is not LookNext.Fly || _session.StartFound(Tools.VamsysOffline, At(3)) == CommandResult.Ok;
+            case FoundPress.NotItsPlan: return row.Plan is { } shown && _session.NotItsPlan(shown.Id) == CommandResult.Ok;
+            case FoundPress.AnotherFlight: return _session.AnotherFlight(At(3)) == CommandResult.Ok;
+            case FoundPress.GoOn: return _session.GoesOn(At(3)) is { } asked && _session.StartUnseen(asked, At(3)) == CommandResult.Ok;
+            case FoundPress.WithoutAirline: _session.LeaveLook(); return true;
+            default: return true;
+        }
+    }
+
+    [Fact]
+    public void A_flown_booking_the_tracker_follows_is_not_offered()
+    {
+        Flown(said: true);
+        List(Route);
+        Dispatch(tracker: Follows(FlightMatch.Same));
+        Assert.Equal((FoundCase.Tracked, FoundPress.LookAgain), (Question().Case, Question().Main));
+        Assert.DoesNotContain(FoundPress.FlyBooking, Question().Links);
+    }
+
+    /// <summary>The page draws "Go on" by it, and shows the way to fly that waits.</summary>
+    [Fact]
+    public void While_the_look_reads_only_a_Dispatch_goes_on_and_says_what_it_starts()
+    {
+        void SignIn() => _session.AirlineSeen(new(ListsAt.SignedOut, true, true, null, null, null));
+        List(Route);
+        Dispatch(Plan("vamsys-" + Number));
+        SignIn();
+        Assert.Equal((true, true, Tools.VamsysOffline), (Found().Starts, Found().GoesOn, Found().Scenario));
+        // The Dispatch still goes on after it starts nothing by itself any more.
+        Assert.Equal((false, true), (Found(700).Starts, Found(700).GoesOn));
+        List(Route);
+        Assert.Equal(CommandResult.Ok, Press(null, 3));
+        SignIn();
+        Assert.Equal((true, false, Tools.VamsysOffline), (Found(4).Starts, Found(4).GoesOn, Found(4).Scenario));
+        Assert.Null(_session.GoesOn(At(4)));
+        _session.LeaveLook();
+        Assert.Null(Found(5)?.Scenario);
+    }
+
     /// <summary>A press starts a flight by itself for ten minutes, however often it is looked again, and not after the pilot went to the bookings.</summary>
     [Theory]
     [InlineData(600, false, true)]
