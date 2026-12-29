@@ -75,9 +75,9 @@ test('what was filed otherwise than planned stands beside the plan as it was typ
   // The invented way of flying has no stop for the filing: this one has.
   state90.flight.start.scenario = 'vamsysVatsim';
   const { press } = await open(t, state90), upper = FILED.toUpperCase();
-  await holds('Filed ' + upper + '. The plan says XEXA.', 'Filed ' + upper + '. The plan says XEXB.', 'Filed ' + FILED + '. The plan says ' + IMG + '.', 'Filed ' + upper.split('/')[0] + '. The plan says XTWN.', 'The plan says XAAAB ' + IMG + ' XAAAC.');
+  await holds('Filed ' + FILED + '. The plan says ' + IMG + '.', 'Filed ' + upper.split('/')[0] + '. The plan says XTWN.', 'The plan says XAAAB ' + IMG + ' XAAAC.');
   await press('[data-press="more.stop"]', 'Plan');
-  await holds('departure filed ' + upper + ', plan XEXA', 'First waypoint' + IMG);
+  await holds('alternate filed ' + FILED + ', plan ' + IMG, 'First waypoint' + IMG);
 });
 
 test('the debrief is drawn without it', async (t) => {

@@ -206,6 +206,31 @@ public sealed class RunnerTests
         Assert.Equal(["Dispatch", "Sign in", "Stop Dispatch"], run.World.Ledger.All.Where(e => e.Who == Ledger.Pilot).Select(e => e.What));
     }
 
+    /// <summary>The window came while the pilot was signed out, and its page was read once they had signed in: that reading counts.</summary>
+    [Fact]
+    public async Task A_page_that_is_read_after_the_sign_in_is_one_that_was_read_before_the_press()
+    {
+        var run = await EveningRun.Play(Script.Read("""
+            run     read-after-sign-in
+            start   auto=on airline=in
+            flight  none
+            pilot   script
+            limit   220
+            at 5    pilot press Dispatch from=XEXA to=XEXB
+            when    act=open:airline
+            at +2   world airline=expired
+            at +60  world airline=in
+            when    act=press:airline:book
+            at +3   pilot press "Stop Dispatch"
+            end     skipped by 210
+            """, "read-after-sign-in"));
+        Assert.Empty(run.Wrong);
+        var acts = run.World.Ledger.All.Where(e => e.On == "airline").ToList();
+        var opened = acts.FindLastIndex(acts.FindIndex(e => e.Act == Act.Press), e => e.Act is Act.Open or Act.Go);
+        Assert.Equal([Ledger.NoPage, Ledger.Page], acts.Skip(opened).Where(e => e.Act == Act.Read).Select(e => e.What).Take(2));
+        Assert.DoesNotContain(run.Breaks, b => b.Rule == "6c");
+    }
+
     /// <summary>The list still shows the booking whose report went out after it was read.</summary>
     [Fact]
     public async Task A_booking_flown_a_moment_ago_is_not_offered_and_nothing_is_booked_beside_it()
@@ -442,7 +467,7 @@ public sealed class RunnerTests
             evening.Guard = TimeSpan.Zero;
             return new TaskCompletionSource().Task;
         });
-        Assert.Equal(("hung at step 3", true), (run.Hung, run.Red));
+        Assert.Equal(("hung at step 3: The operation has timed out.", true), (run.Hung, run.Red));
         Assert.Contains("HANGS hung at step 3", RunReport.Of(run));
     }
 }

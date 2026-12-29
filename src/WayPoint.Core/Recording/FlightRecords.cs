@@ -120,9 +120,17 @@ public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt)
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FiledFlight? Of { get; init; }
 
-    /// <summary>The press was made for a stopped flight, and this one takes its plan: it is not made again.</summary>
+    /// <summary>The press was made for a flight that was stopped or has ended, and this one takes its plan: it is not made again.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Before { get; init; }
+
+    /// <summary>The pilot opened the filing page themselves: whether it was filed is not known, and wayPoint never presses.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ByHand { get; init; }
+
+    /// <summary>The plan may be filed, by wayPoint's press or by the pilot.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool MayBeFiled => PressedAt is not null || ByHand;
 }
 
 /// <summary>The flight a press filed.</summary>

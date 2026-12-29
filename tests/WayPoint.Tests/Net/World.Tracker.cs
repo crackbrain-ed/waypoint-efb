@@ -103,7 +103,9 @@ internal sealed class TrackerStand(World world)
         {
             "listed" => RealPages.Of("select"),
             "pilot" or "booking" or "flight" => RealPages.Of(Page),
-            "bookingNoSim" => Off(RealPages.Of("booking")),
+            // The program looks for the sim all the time, and the page goes on by itself once one is loaded.
+            "bookingNoSim" when !world.Sim.Loaded => Off(RealPages.Of("booking")),
+            "bookingNoSim" => RealPages.Of("booking"),
             "completed" => RealPages.End,
             _ => RealPages.Read(Page, "fixtures", "net", "tracker", "pages.txt"),
         };

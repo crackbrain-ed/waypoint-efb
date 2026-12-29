@@ -79,7 +79,7 @@ public static class VatsimDocument
     public static ImmutableList<FiledPlan>? Filings(string json) => Read(json, root => Array(root) is { } list
         ? List(list, f => f.ValueKind == JsonValueKind.Object
             ? new FiledPlan(Text(f, "callsign"), Text(f, "dep"), Text(f, "arr"), Text(f, "alt") ?? "", Text(f, "altitude"), Text(f, "aircraft"),
-                Text(f, "route"), Time(Text(f, "filed")))
+                Text(f, "route"), Time(Text(f, "filed"))) { OffBlock = Text(f, "deptime") }
             : null).ToImmutableList()
         : null);
 
@@ -109,7 +109,7 @@ public static class VatsimDocument
     /// <summary>One filed without an alternate has none, whichever way VATSIM leaves it out.</summary>
     private static FiledPlan FeedPlan(JsonElement plan, string? callsign, string? updated) => new(
         callsign, Text(plan, "departure"), Text(plan, "arrival"), Text(plan, "alternate") ?? "", Text(plan, "altitude"),
-        Text(plan, "aircraft_short") ?? Text(plan, "aircraft"), Text(plan, "route"), Time(updated));
+        Text(plan, "aircraft_short") ?? Text(plan, "aircraft"), Text(plan, "route"), Time(updated)) { OffBlock = Text(plan, "deptime") };
 
     /// <summary>Whatever is odd in the text, it is the text that can't be read: no fault of the plugin's.</summary>
     internal static T? Read<T>(string json, Func<JsonElement, T?> read) where T : class

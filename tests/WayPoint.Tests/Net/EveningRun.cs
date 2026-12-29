@@ -70,7 +70,8 @@ internal sealed partial class EveningRun : IAsyncDisposable
     {
         // It is still looked at once the run is over.
         var world = new World();
-        await using var run = new EveningRun(script, world, Support.Hung);
+        // Longer than what waits inside a step, so that this one gets to say what it waited for.
+        await using var run = new EveningRun(script, world, 2 * Support.Hung);
         return await run.Go(each);
     }
 
@@ -87,7 +88,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
                 over = Ended();
             }
         }
-        catch (TimeoutException) { hung = $"hung at step {_step}"; }
+        catch (TimeoutException e) { hung = $"hung at step {_step}: {e.Message}"; }
         _step = Math.Min(_step - (hung is null ? 1 : 0), _script.Limit);
         foreach (var copy in _copies) _log.AddRange(copy.Core?.Log ?? []);
         var log = Ledger.InOrder(_log, l => AtOnce().IsMatch(l) ? l.Split(' ')[0] : null, l => l).ToList();
