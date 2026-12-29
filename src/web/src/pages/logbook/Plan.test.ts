@@ -22,7 +22,7 @@ test('risk 1: where the weather of the sim may not be that of the plan the pages
     const page = await open(planCases[name]());
     page.click(page.find('[data-v="ins.answer.how"] button'));
     await settle();
-    assert.match(page.app.ownerDocument.body.textContent!, /with live weather off, or a preset, it is not the weather the .*wayPoint can't tell which was set, so those flights count too\./, name);
+    assert.match(page.app.ownerDocument.body.textContent!, /With live weather off or a preset, the (plan was made for|briefing told of) other weather\. wayPoint doesn't know which was set, so those flights count too\./, name);
     end();
   }
 });

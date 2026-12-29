@@ -47,7 +47,7 @@ export function answerSay(answer: Answer, view: Insights, all = false): string {
   if (state === 'answered') return say(answer as Parameters<typeof say>[0], view, all);
   if (state === 'cantTell') {
     // The question's own reason says by itself that it can't be told.
-    const why = cantTell ?? `Can't tell. ${WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`, there = allTheSame?.(answer as AnswerOf<Question>, view);
+    const why = cantTell ?? `Not known. ${WHY[reason ?? 'notRecorded'] ?? whyNot(reason!)}`, there = allTheSame?.(answer as AnswerOf<Question>, view);
     return there ? `${why} ${there}` : why;
   }
   if (toGo) return `Your older flights are being worked out: ${plural(toGo, 'flight')} to go.`;
@@ -70,12 +70,14 @@ export function groupsOf(view: Insights): AnswerGroup[] {
 }
 
 /** When "changed" stands. */
-export const changedRule = '"Changed" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer.';
+export const changedRule = '"Changed" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer.';
 const canChange: readonly Question[] = ['landing', 'runway', 'descent', 'plan', 'evening'];
 
 /** The pages with a first ten beside the last ten. */
 const hasTens: readonly Question[] = ['landing', 'stable', 'descent', 'plan', 'evening'];
-export const tensRule = 'Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all.';
+export const tensRule = 'Your first 10 flights stand beside your last 10.';
+/** What both of them need, said once where both stand. */
+export const sixtyRule = (both: boolean) => `${both ? 'Both take' : 'It takes'} 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all.`;
 
 /** A number and its unit stay on one line. */
 const together = (title: string) => title.replace(/(\d) (?=(ft|kt|G|min)\b)/g, '$1\u00a0');
@@ -99,10 +101,11 @@ function titleWays(answer: Answer, all: boolean): Way[] {
   return [];
 }
 
+const rulesOf = (id: Question) => { const tens = hasTens.includes(id), change = canChange.includes(id); return [...(tens ? [tensRule] : []), ...(change ? [changedRule] : []), ...(tens || change ? [sixtyRule(tens && change)] : [])]; };
 /** Its name, its answer and how it is measured. `all`: the answer is of every flight on the type. */
 export const pageOf = (id: Question, view: Insights, all = false) => ({
   question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view, all)), ways: titleWays(answerIn(view, id)!, all),
-  how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...(hasTens.includes(id) ? [tensRule] : []), ...(canChange.includes(id) ? [changedRule] : [])].join(' '), { footer: true }) },
+  how: { title: wordsFor(id).question, measure: measuredBy(view, [wordsFor(id).measure, ...rulesOf(id)].join(' '), { footer: true }) },
 });
 export const questionOf = (id: Question): string => wordsFor(id).question;
 

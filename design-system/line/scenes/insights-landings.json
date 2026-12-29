@@ -14,7 +14,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. A real recorder takes 8 to 16 values a second. It can be off by up to 0.4 G, so the two can differ. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -2626,7 +2626,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. A real recorder takes 8 to 16 values a second. It can be off by up to 0.4 G, so the two can differ. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3023,7 +3023,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. A real recorder takes 8 to 16 values a second. It can be off by up to 0.4 G, so the two can differ. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3131,7 +3131,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. A real recorder takes 8 to 16 values a second. It can be off by up to 0.4 G, so the two can differ. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3169,7 +3169,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. The place is \"about\" before 1.0.16, and where the sim gave none itself. It then gave one position a second: at 140 kt that is 240 ft. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. It takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3581,7 +3581,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. The place is \"about\" before 1.0.16, and where the sim gave none itself. It then gave one position a second: at 140 kt that is 240 ft. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. It takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3995,7 +3995,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. The place is \"about\" before 1.0.16, and where the sim gave none itself. It then gave one position a second: at 140 kt that is 240 ft. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. It takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -6495,7 +6495,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores 3.",
+     "method": "Night: the sun is more than 6° under the horizon at the airport. It goes by the sim's date and time, never by your PC's clock. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -6983,7 +6983,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores 3.",
+     "method": "Night: the sun is more than 6° under the horizon at the airport. It goes by the sim's date and time, never by your PC's clock. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }

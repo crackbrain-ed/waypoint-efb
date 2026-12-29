@@ -81,7 +81,7 @@ test('risk 3: a type named as markup is drawn as letters, in the list and in a t
 test('E4.1, E4.4: what waits or can not be told is no press, says why, and its address opens Insights', async () => {
   const insights = withOne(latest(), answer('runway', { state: 'cantTell', count: 0, reason: 'sceneryBeside' })), page = await open(insights, 'landing');
   await back(page);
-  for (const [id, says] of [['night', 'After 8 landings at night in the sim. 7 so far, counted from version 1.0.16.'], ['fuel', "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight."], ['runway', "Can't tell. The scenery where you landed doesn't fit wayPoint's data."]] as const) {
+  for (const [id, says] of [['night', 'After 8 landings at night in the sim. 7 so far, counted from version 1.0.16.'], ['fuel', "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight."], ['runway', "Not known. The scenery where you landed doesn't fit wayPoint's data."]] as const) {
     assert.equal(said(page, insights, id), says);
     assert.equal(row(page, insights, id).querySelectorAll('button, svg').length, 0, id);
   }
@@ -102,7 +102,7 @@ test('E4.3: a page that can not be read says so and is read again', async () => 
 });
 
 test('a page with a first ten beside the last ten says from how many flights', () => {
-  const saying = questions.filter((id) => /first 10 flights stand beside the last 10 from 60 flights/.test(pageOf(id, loadInsights('full')).how.measure.method));
+  const saying = questions.filter((id) => /first 10 flights stand beside your last 10\. .*take 60 flights|first 10 flights stand beside your last 10\. It takes 60 flights/.test(pageOf(id, loadInsights('full')).how.measure.method));
   assert.deepEqual([...saying].sort(), ['descent', 'evening', 'landing', 'plan', 'stable']);
 });
 

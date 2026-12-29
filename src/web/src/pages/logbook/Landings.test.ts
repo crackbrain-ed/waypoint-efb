@@ -97,7 +97,7 @@ test('few landings stand alone: no range and no counts under five, the first ten
   const long = bookOf(179), { landings } = runwayPage(long), placed = Array.from({ length: 150 }, (_, i) => ({ ...landings[i % landings.length], id: `p${i}` }));
   assert.equal(runwayDrawn({ ...runwayPage(long), landings: placed }, answered(long), askedOf('runway', 'XTWN', 179, 'all', 'wind', [])).sub, '150 of all 179 landings on this type, each in its own landing direction.');
   const { insights } = landingCases['touchdown odd'](), none = { ...insights.answers.answers.find((a) => a.id === 'landing')!, state: 'cantTell', reason: 'notRecorded', values: null } as Parameters<typeof answerSay>[0];
-  assert.equal(answerSay(none, insights), "Can't tell. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
+  assert.equal(answerSay(none, insights), "Not known. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
   const { page, end } = await openLanding(landingCases['runway one'](), flightCalls(flightViews.last()));
   assert.match(page.text('[data-v="ins.landing.drawing"]'), /10 Jan, XEXB to XEXA, runway 24: about 2,100 ft past the threshold, 10 ft right, 1\.24 G/);
   assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
