@@ -446,6 +446,7 @@ public sealed partial class FlightSession
         }
         _generation++;
         _booking = null;
+        _flight!.State.TrackedBefore = _beforeStart is { Tracker.Tracks: true };
         LeaveLook();
         // What Fly looked up was for this Start: the next one is asked for again.
         PlanLooked(null, null);
@@ -697,7 +698,7 @@ public sealed partial class FlightSession
         _recorder.Touch();
         _recorder.Flush(saved, stamp: false);
         RebuildFigures();
-        _beforeRestart = (flight.State.Detector.LastAt, _figures?.LastFuelKg);
+        _beforeRestart = (flight.State.SimStartedAt, _figures?.LastFuelKg);
         RestorePlan(flight);
         KeepPress();
         // A run still held must not be let go after Resume: the flight was under way without it.
@@ -883,6 +884,7 @@ public sealed partial class FlightSession
             {
                 Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking,
                 Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
+                TrackedBefore = flight.State.TrackedBefore,
             },
             Plan = flight.Plan, External = flight.External, Checks = flight.Checks, Asks = flight.Asks,
             // A list of its own is written, also an empty one: it clears the rows in the file where they are not deleted.
@@ -1087,7 +1089,7 @@ public sealed partial class FlightSession
             saveNow = true;
         }
         flight.State.Detector = _detector.Save();
-        flight.State.SilentInAir = false;
+        (flight.State.SilentInAir, flight.State.SimStartedAt) = (false, _simStartedAt);
         if (_afterSilence || AnotherSim(sample)) flight.State.OnlyRestartHid = false;
         if (flight.State.Detector.Grounded == false) flight.State.LandingUnknown = false;
         if (open && flight.State.Detector.Grounded == false) flight.State.OnlyRestartHid = false;
@@ -1130,20 +1132,21 @@ public sealed partial class FlightSession
     }
 
     /// <summary>What was last read before the restart the flight was taken up in.</summary>
-    private (DateTimeOffset? At, double? FuelKg) _beforeRestart;
+    private (DateTimeOffset? SimStartedAt, double? FuelKg) _beforeRestart;
     private DateTimeOffset? _simStartedAt;
     private bool _afterSilence;
     /// <summary>More than what a tank's reading swings by.</summary>
     private const double FuelAddedKg = 50;
 
-    /// <summary>The sim was started, or has more fuel, since what was read before the restart: not the flight that was left there.</summary>
-    private bool AnotherSim(SimSample sample) => _simStartedAt > _beforeRestart.At || sample.FuelKg > _beforeRestart.FuelKg + FuelAddedKg;
+    /// <summary>Not known to be the sim of before the restart, or it has more fuel: not the flight that was left there.</summary>
+    private bool AnotherSim(SimSample sample) => _simStartedAt is null || _simStartedAt != _beforeRestart.SimStartedAt || sample.FuelKg > _beforeRestart.FuelKg + FuelAddedKg;
 
     /// <summary>In the file, so that a restart that follows is not taken for all that hid the flight.</summary>
     private void KeepSilence(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Open, State: { SilentInAir: false, Detector.Grounded: false } state } || StateAt(now) != SimState.NoData || _lastSampleAt is null) return;
-        state.SilentInAir = true;
+        if (_flight is not { Status: FlightStatus.Open or FlightStatus.Interrupted, State: { SilentInAir: false, Detector.Grounded: false } state }
+            || StateAt(now) != SimState.NoData || !(now - (_lastSampleAt ?? _since) > _rules.NoDataAfter)) return;
+        (state.SilentInAir, state.OnlyRestartHid) = (true, false);
         _recorder.Touch();
         // Not stamped: the time of the last save is that of the last reading.
         _recorder.Flush(now, stamp: false);
@@ -1419,7 +1422,8 @@ public sealed partial class FlightSession
             State = new SavedState
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
-                Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown, Starts = flight.State.Starts,
+                Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
+                SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
             },
         };

@@ -1700,20 +1700,27 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     /// <summary>Booked and flown to the stand, with Pegasus's "Completed" read. Gives the last sample.</summary>
     private SimSampled Stand(double destinationMovedDeg) => Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + destinationMovedDeg } });
 
-    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880, bool logged = true)
+    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880, bool logged = true, Action? atTheGate = null)
     {
         var example = Support.Example();
         var signals = example.Signals().TakeWhile(s => s.At <= example.StartUtc.AddSeconds(seconds)).ToList();
         var started = false;
         SimSampled? last = null;
-        foreach (var signal in signals)
+        foreach (var given in signals)
         {
+            var signal = given is SimConnected there ? there with { StartedAt = _simBegan } : given;
             if (!started && signal.At >= example.StartUtc.AddSeconds(20))
             {
                 started = true;
                 var found = Support.Programs.All.ToDictionary(t => t, _ => true);
                 _session.ToolsFound(found);
                 _session.ToolsSeen(found.ToDictionary(t => t.Key, _ => (bool?)false));
+                if (_foundTracking)
+                {
+                    _session.LookFirst(Plans.Start(Tools.VamsysOffline) with { Asks = true }, signal.At);
+                    Assert.IsType<LookNext.ReadTracker>(_session.NextOfLook(signal.At));
+                    _session.TrackerFound(new(true, FlightMatch.Same, true, signal.At));
+                }
                 Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), signal.At));
                 _session.BeginStarts(signal.At, TimeSpan.Zero);
                 var id = _session.FlightId!;
@@ -1721,6 +1728,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
                 var got = Plans.Read("vamsys.json", SimBriefAddress.StaticId(id));
                 _session.PlanArrived(ticket, got with { Plan = plan(got.Plan), Raw = raw?.Invoke(got.Raw) ?? got.Raw }, signal.At);
                 _session.SkipAsk(id, AskId.LoadAtOrigin, signal.At);
+                _now = signal.At;
+                atTheGate?.Invoke();
             }
             _session.Handle(signal);
             _session.Tick(signal.At);
@@ -1788,7 +1797,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
         var yours = at == "another airport"
             ? "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself."
-            : "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
+            : "wayPoint didn't see the landing, so it sends no report. Send it in Pegasus yourself.";
         Assert.Equal((false, yours), (Flight().Report!.CanSend, Flight().Report!.Held));
         Assert.Equal(yours, Flight().Asks.Single(a => a.Id == "completePegasus" && a.ClosedAt is null).Line);
         if (at == "another airport") return;
@@ -1808,6 +1817,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     private static readonly PegasusLook TheEnd = Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same) with { MayEnd = true };
     private readonly ManualClock _clock = new();
+    private DateTimeOffset? _simBegan = DateTimeOffset.UnixEpoch;
+    private bool _foundTracking;
 
     private Core.Session.FlightView Flight() => _session.Snapshot(_now).Flight!;
 
@@ -1826,9 +1837,9 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         _session.ToolsSeen(found.ToDictionary(t => t.Key, _ => (bool?)false));
     }
 
-    private void SimThere(DateTimeOffset? started = null)
+    private void SimThere()
     {
-        _session.Handle(new SimConnected(_now, "Example sim") { StartedAt = started });
+        _session.Handle(new SimConnected(_now, "Example sim") { StartedAt = _simBegan });
         _session.Handle(new SimFlightLoaded(_now, false, true));
         _session.Handle(new SimRunning(_now, true));
     }
@@ -1848,9 +1859,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         return null;
     }
 
-    private void StillYours()
+    private void StillYours(string yours)
     {
-        const string yours = "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
         Assert.Equal((false, yours), (Flight().Report!.CanSend, Flight().Report!.Held));
         Assert.Equal(yours, Flight().Asks.Single(a => a.Id == "completePegasus" && a.ClosedAt is null).Line);
     }
@@ -1862,12 +1872,18 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("silent from the touchdown on", true)]
     [InlineData("connected anew", false)]
     [InlineData("restarted", true)]
-    [InlineData("restarted, the sim is the old one", true)]
+    [InlineData("restarted, the sim's start can't be read now", false)]
+    [InlineData("restarted, the sim's start could not be read before", false)]
+    [InlineData("restarted, the sim's start is never read", false)]
     [InlineData("restarted, and so was the sim", false)]
     [InlineData("restarted, with more fuel", false)]
     [InlineData("restarted in a silence", false)]
     [InlineData("restarted, then a silence", false)]
     [InlineData("restarted, silent until Resume", false)]
+    [InlineData("restarted, silent, restarted again", false)]
+    [InlineData("restarted, nothing read, restarted again", false)]
+    [InlineData("seen, the sim's start is never read", true)]
+    [InlineData("seen, then a long silence", true)]
     public void A_landing_hidden_by_the_sim_leaves_the_report_to_the_pilot(string how, bool sent)
     {
         _setup = _setup with { SubmitReport = true };
@@ -1876,27 +1892,38 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         void Quiet(int seconds) => _session.Tick(_now = _now.AddSeconds(seconds));
         _now = example.StartUtc.AddSeconds(-90);
         OpenAgain();
-        var last = Stand(p => p, seconds: 2600);
-        var (id, read) = (_session.FlightId!, _now);
-        Assert.Equal((FlightStage.Approach, false), (_session.Snapshot(_now).Stage.Id, last.Sample.OnGround));
+        var began = _simBegan;
+        if (how.EndsWith("never read", StringComparison.Ordinal) || how.EndsWith("read before", StringComparison.Ordinal)) _simBegan = null;
+        var seen = how.StartsWith("seen", StringComparison.Ordinal);
+        var last = Stand(p => p, seconds: seen ? 2700 : 2600);
+        var id = _session.FlightId!;
+        _simBegan = how switch { "restarted, and so was the sim" => _now.AddSeconds(30), "restarted, the sim's start can't be read now" => null, "restarted, the sim's start could not be read before" => began, _ => _simBegan };
+        Assert.Equal((seen ? FlightStage.TaxiIn : FlightStage.Approach, seen), (_session.Snapshot(_now).Stage.Id, last.Sample.OnGround));
         if (how == "silent from the touchdown on") Feed(last, s => s with { OnGround = true });
         if (how == "restarted in a silence") Quiet(15);
         if (how.StartsWith("restarted", StringComparison.Ordinal))
         {
             OpenAgain();
-            var waits = how != "restarted, silent until Resume";
+            var again = how.EndsWith("restarted again", StringComparison.Ordinal);
+            var waits = !again && how != "restarted, silent until Resume";
             if (waits) Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
-            SimThere(how switch { "restarted, and so was the sim" => read.AddSeconds(30), "restarted, the sim is the old one" => example.StartUtc.AddHours(-1), _ => null });
+            SimThere();
             if (how == "restarted, then a silence") Quiet(15);
             if (!waits)
             {
-                Feed(last, s => s);
+                if (how != "restarted, nothing read, restarted again") Feed(last, s => s);
                 Quiet(30);
+                if (again)
+                {
+                    OpenAgain();
+                    SimThere();
+                }
                 Seconds(parked, 2);
                 Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
             }
         }
-        else Quiet(90);
+        else if (!seen) Quiet(90);
+        if (how == "seen, then a long silence") Quiet(40 * 60);
         if (how == "connected anew") SimThere();
         if (how == "silent until it taxis") for (var i = 0; i < 10; i++) Feed(parked, s => s with { GroundSpeedKt = 12, EnginesRunning = [true, true, null, null] });
         if (how == "restarted, with more fuel") parked = parked with { Sample = parked.Sample with { FuelKg = last.Sample.FuelKg + 100 } };
@@ -1907,10 +1934,64 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal(sent ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
         Assert.Equal(sent ? TrackerStep.Submit : null, PressOn(parked, Summary));
         if (sent) return;
-        StillYours();
+        StillYours("wayPoint didn't see the landing, so it sends no report. Send it in Pegasus yourself.");
         // The press on the phone and on the PC is the same one.
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
         Assert.Null(PressOn(parked, TheEnd));
+    }
+
+    /// <summary>The flight is resumed on the approach, so that what was seen at Dispatch has to come from the file.</summary>
+    private SimSampled FlownWithTheTrackerOn(Action? atTheGate = null)
+    {
+        (_setup, _foundTracking) = (_setup with { SubmitReport = true }, true);
+        var example = Support.Example();
+        _now = example.StartUtc.AddSeconds(-90);
+        OpenAgain();
+        Stand(p => p, seconds: 2600, atTheGate: atTheGate);
+        OpenAgain();
+        Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
+        SimThere();
+        var parked = example.Signals().OfType<SimSampled>().Last(s => s.At <= example.StartUtc.AddSeconds(2880));
+        Seconds(parked, 15);
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        Log(TrackerSign.Completed);
+        return parked;
+    }
+
+    [Theory]
+    [InlineData("nothing")]
+    [InlineData("the sim loads again")]
+    [InlineData("the tracker is started anew")]
+    public void A_flight_tracked_since_before_Dispatch_is_the_pilots_to_report_unless_it_is_started_anew(string atTheGate)
+    {
+        var anew = atTheGate == "the tracker is started anew";
+        var parked = FlownWithTheTrackerOn(() =>
+        {
+            if (anew) Log(TrackerSign.TrackingStarted);
+            if (atTheGate == "the sim loads again") _session.Handle(new SimFlightLoaded(_now, false, false));
+        });
+        Assert.Equal(anew ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
+        if (!anew) StillYours("Pegasus tracked before Dispatch, so wayPoint sends no report. Send it in Pegasus yourself.");
+    }
+
+    // Closing Pegasus waits for this proof: a report that is still in its window would be lost.
+    [Theory]
+    [InlineData("the same window, empty", true)]
+    [InlineData("said to be done, then the same window, empty", true)]
+    [InlineData("another window, empty", false)]
+    [InlineData("the summary still", false)]
+    [InlineData("no line in the log", false)]
+    public void A_report_the_pilot_sent_is_proven_by_the_logs_line_and_then_no_flight_left(string then, bool proven)
+    {
+        var parked = FlownWithTheTrackerOn();
+        Assert.Null(PressOn(parked, TheEnd));
+        if (then.StartsWith("said", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
+        if (then != "no line in the log") Log(TrackerSign.ReportSending);
+        Assert.Equal(then == "no line in the log", Flight().Report is not null);
+        Assert.False(_session.TrackerReportProven);
+        Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 60)));
+        Assert.Null(PressOn(parked, then switch { "the summary still" => Summary, "another window, empty" => Looks.Empty with { Window = "w2" }, _ => Looks.Empty }));
+        Assert.Equal(proven, _session.TrackerReportProven);
     }
 
     [Fact]

@@ -117,7 +117,8 @@ public sealed partial class FlightSession
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
-            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked),
+            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), LandingUnseen = flight.State.LandingUnknown, TrackedBefore = flight.State.TrackedBefore,
+            SentByPilot = plan.ReportSending && plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" && !plan.TrackerPressed(TrackerStep.Submit),
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
     }
@@ -132,7 +133,7 @@ public sealed partial class FlightSession
             || plan is not { Origin: var from, Destination: { Lat: { } toLat, Lon: { } toLon } to }) return null;
         var off = Geo.DistanceNm(lat, lon, toLat, toLon);
         if (off > PlanFlow.AtOriginNm) return false;
-        if (flight.State.LandingUnknown) return null;
+        if (flight.State.LandingUnknown || flight.State.TrackedBefore) return null;
         // A stand far out at the destination and a landing at its neighbour look the same from here.
         if (from.Icao != to.Icao && (from is not { Lat: { } fromLat, Lon: { } fromLon } || Geo.DistanceNm(lat, lon, fromLat, fromLon) <= off + SameDistanceNm)) return null;
         var nearer = off - SameDistanceNm;
