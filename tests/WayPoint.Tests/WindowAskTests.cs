@@ -67,7 +67,7 @@ public sealed class WindowAskTests
     [Fact]
     public void The_words()
     {
-        Assert.Equal(("Making your plan", "wayPoint fills in SimBrief's form and generates the plan once."),
+        Assert.Equal(("Generating your plan", "wayPoint fills in SimBrief's form and generates the plan once."),
             (Making(MakingAt.Working).Title, Making(MakingAt.Working).Line));
         Assert.Equal(("Booking your flight", "Finding the flight."),
             (Booking(BookingAt.Finding).Title, Booking(BookingAt.Finding).Line));
@@ -76,13 +76,13 @@ public sealed class WindowAskTests
         Assert.Equal("SimBrief asks for a security check. Once it is done, wayPoint goes on by itself.", Making(MakingAt.RobotCheck).Line);
         Assert.Equal("vAMSYS asks for a security check. Once it is done, wayPoint goes on by itself.", Booking(BookingAt.RobotCheck).Line);
         Assert.Equal("vAMSYS asks which airline. Once it is chosen, wayPoint goes on by itself.", Booking(BookingAt.ChooseAirline).Line);
-        Assert.Equal("Press Fill in SimBrief: wayPoint fills in its form with this flight.",
+        Assert.Equal("wayPoint will fill in SimBrief's form with this flight.",
             Making(null).Line);
         // The press of this flight was not made: another try is offered.
         Assert.Equal("vAMSYS is open at another airline, so wayPoint did not press. Change to this flight's airline there, then press Try again.",
             Booking(BookingAt.OtherAirline).Line);
         Assert.Equal("vAMSYS's page is closed.", Booking(BookingAt.Closed).Line);
-        Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made.", Making(MakingAt.Closed).Line);
+        Assert.Equal("SimBrief's page is closed.", Making(MakingAt.Closed).Line);
     }
 
     /// <summary>A stop has a way on beside "I've booked it" or "I've generated it", and its line names no button that is not there. While wayPoint works nothing is to be pressed.</summary>
@@ -101,12 +101,13 @@ public sealed class WindowAskTests
             if (works)
             {
                 Assert.Null(ask.Open);
-                Assert.DoesNotMatch("\\b[Pp]ress \\w", ask.Line);
+                // Only what is pressed at the planner when its plan does not come.
+                Assert.DoesNotMatch("\\b[Pp]ress \\w", ask.Line.Replace("If none comes, press Generate Flight in SimBrief.", ""));
             }
             else
             {
                 Assert.True(ask.Open is not null || ask.CanRetry || pilots, ask.Line);
-                foreach (var name in new[] { "Try again", "Look at the form", "Look at vAMSYS", "Open vAMSYS again", "Choose the ", "Do the security check", "Sign in to ", "Book it" })
+                foreach (var name in new[] { "Try again", "Look at the form", "Look at vAMSYS", "Look at SimBrief", "Open SimBrief again", "Fill in SimBrief", "Generate it in SimBrief", "Open vAMSYS again", "Choose the ", "Do the security check", "Sign in to ", "Book it" })
                     if (ask.Line.Contains("ress " + name)) Assert.True(name == "Try again" ? ask.CanRetry : ask.Open?.StartsWith(name) == true, ask.Line);
             }
         }

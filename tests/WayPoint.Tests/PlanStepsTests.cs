@@ -66,16 +66,15 @@ public class PlanStepsTests
         Assert.Equal(MakingAt.NoAnswer, run.At);
     }
 
-    /// <summary>The wait says that wayPoint says so here when no plan comes: past its limit the same ask does, for a press of this run and one of before.</summary>
+    /// <summary>The wait says what to do when no plan comes: past its limit the same ask says that none did, for a press of this run and one of before.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void B5_R1_A_plan_that_does_not_come_is_said_where_the_wait_promised_it(bool pressedBefore)
+    public void B5_R1_A_plan_that_does_not_come_is_said_where_it_was_waited_for(bool pressedBefore)
     {
         var run = new Run(pressedBefore);
         var flow = new PlanFlow("f1", new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet) { OpensWindow = true };
         flow.Press(Support.T0);
-        flow.PressedInThisRun = !pressedBefore;
         string Line()
         {
             flow.Making = run.Steps.Step;
@@ -87,12 +86,12 @@ public class PlanStepsTests
             run.Pressed();
         }
         run.For(5, Look());
-        Assert.EndsWith("Nothing to press. If no plan comes, wayPoint says so here.", Line());
+        Assert.Equal("Waiting for SimBrief's plan. If none comes, press Generate Flight in SimBrief.", Line());
         run.For(120, Look());
-        Assert.StartsWith("SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing", Line());
-        // Switched off meanwhile, the ask says nothing more of the planner's plan: then it promises nothing.
+        Assert.Equal("SimBrief didn't answer. If the plan is missing there, generate it, then press I've generated it. wayPoint does not press Generate Flight again for this Dispatch.", Line());
+        // Switched off meanwhile, wayPoint has nothing more to say of the plan: the line promises nothing of its own.
         (run, flow.PlannerOff) = (new Run(pressed: true), true);
-        Assert.EndsWith("waits for SimBrief's plan. Nothing to press.", Line());
+        Assert.Equal("Waiting for SimBrief's plan. If none comes, press Generate Flight in SimBrief.", Line());
     }
 
     [Fact]

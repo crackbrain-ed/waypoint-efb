@@ -52,8 +52,8 @@ function namesOf(s: Snapshot, act: ActivityId | null): string[] {
     default: return [];
   }
 }
-/** What the core promises for a press that gets no answer. It says it only where it keeps it. */
-const promise = (at: string | null, line: string): string | null => (at === 'pressed' ? /If [^.]*, wayPoint says so here\./.exec(line)?.[0] ?? null : null);
+/** What the core says of a press that gets no answer: that it says so, or what to press then. */
+const promise = (at: string | null, line: string): string | null => (at === 'pressed' ? /If [^.]*, (?:wayPoint says so here|press [^.]*)\./.exec(line)?.[0] ?? null : null);
 
 /** So long a step may stand where wayPoint has not begun it yet: after a restart it presses nothing for half a minute. */
 const BEGINS_MS = 60000;
@@ -70,7 +70,7 @@ function working(s: Snapshot, row: ActivityMap | undefined, act: ActivityId | nu
   if (at === null || !act || !row?.steps.some((x) => x.at.includes(at))) return line;
   switch (act) {
     case 'act.book': return at === 'pressed' ? line : from && to ? say(`wayPoint books ${from} to ${to} in {airline}.`) : say('wayPoint books your flight in {airline}.');
-    case 'act.plan': return say(at === 'pressed' ? 'Waiting for {planner}.' : at === 'reading' ? 'wayPoint reads the plan from {planner}.' : '{planner} makes the plan.');
+    case 'act.plan': return say(at === 'pressed' ? "Waiting for {planner}'s plan." : at === 'reading' ? 'wayPoint reads the plan from {planner}.' : '{planner} generates the plan.');
     case 'act.file': return at === 'pressed' ? 'Sent. wayPoint checks that it is filed.' : at === 'working' ? 'wayPoint fills in the flight plan.' : line;
     case 'act.connect': return at === 'sent' ? say(as ? `{client} connects as ${as}.` : '{client} connects.') : line;
     default: return line;

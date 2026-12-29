@@ -206,7 +206,7 @@ public sealed class SwitchedOffWordsTests
     {
         var flow = Flow(Tools.SimBriefOffline);
         flow.Press(Support.T0);
-        (flow.PressedInThisRun, flow.Making) = (true, new(MakingAt.Pressed));
-        Assert.Equal(("working", "wayPoint pressed Generate and waits for SimBrief's plan. Nothing to press."), (Ask(flow).Window, Ask(flow).Line.Replace("Generate Flight", "Generate", StringComparison.Ordinal)));
+        flow.Making = new(MakingAt.Pressed);
+        Assert.Equal(("working", "Waiting for SimBrief's plan. If none comes, press Generate Flight in SimBrief."), (Ask(flow).Window, Ask(flow).Line));
     }
 }

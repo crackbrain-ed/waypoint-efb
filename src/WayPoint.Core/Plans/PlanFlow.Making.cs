@@ -11,9 +11,6 @@ public sealed partial class PlanFlow
     /// <summary>That press never went to the page: nothing was pressed. Known in the run it was allowed in only.</summary>
     public bool GivenBack { get; set; }
 
-    /// <summary>It was allowed in this run, and what came of it is known here. One that is only in the file may have been pressed or not.</summary>
-    public bool PressedInThisRun { get; set; }
-
     /// <summary>The button was pressed, as far as wayPoint can tell: a plan may be there.</summary>
     private bool PressMade => Pressed && !GivenBack;
 
@@ -26,7 +23,7 @@ public sealed partial class PlanFlow
     public PlanEffects Press(DateTimeOffset now)
     {
         List<PlanEvent> events = [];
-        Pressed = PressedInThisRun = true;
+        Pressed = true;
         Add(events, now, EventKind.PlanPressed, new { at = now });
         return new(events);
     }
@@ -66,56 +63,54 @@ public sealed partial class PlanFlow
 
     /// <summary>The one value that stopped it, both sides.</summary>
     private AskDifference? MakingDifference => MakingOver || Making is not { At: MakingAt.Differs } step ? null : new(
-        $"wayPoint did not press {_planner.Making?.Button}: {step.Label} is not the same.", $"Check the form, correct it and press {_planner.Making?.Button} there.",
+        $"wayPoint did not press {_planner.Making?.Button}: {step.Label} is not the same.", $"Correct it on the form, then press {_planner.Making?.Button} there.",
         new("This flight", step.Sent), new($"The {_planner.Planner} form", step.Shown));
-
-    private string FillLine => $"Press {FillWords}: wayPoint fills in its form with this flight.";
 
     /// <summary>wayPoint pressed and has no window to see what came of it, as after a restart: a plan may be there, so it is looked for first.</summary>
     private string PressedWords(string line)
     {
         if (_read == "checking" && NoPlanWindow) return line;
-        var button = _planner.Making?.Button ?? "it";
-        var once = PressedInThisRun ? $"wayPoint pressed {button} once for this Dispatch and does not press again" : MayHavePressed(button);
-        return NotThere && NoPlanWindow ? $"{line} {once}: look in {_planner.Planner} before you make another."
-            : $"The plan may already be in {_planner.Planner}: look there first and make it there if it is missing, then press I've generated it. {once}.";
+        return NotThere && NoPlanWindow ? $"{line} {NotAgain}: look in {_planner.Planner} before you generate another."
+            : $"The plan may already be in {_planner.Planner}. Generate it there only if it is missing, then press I've generated it. {NotAgain}.";
     }
 
-    private static string MayHavePressed(string button) => $"wayPoint may have pressed {button} for this Dispatch and does not press again";
+    /// <summary>Of a press that was made and of one that may have been: which of them it was, the pilot can't use.</summary>
+    private string NotAgain => $"wayPoint does not press {_planner.Making?.Button ?? "it"} again for this Dispatch";
 
     private (string Title, string Line) MakingWords(bool open, string title, string line)
     {
         if (open && MakingOver) return (title, line);
         if (open && PressMade && Making is null or { At: MakingAt.InBrowser or MakingAt.NoRuntime }) return (title, PressedWords(line));
-        if (Making is not { } step) return (title, open && MakingIdle ? FillLine : line);
-        if (open && step.At is MakingAt.Working or MakingAt.Pressed or MakingAt.Reading) title = "Making your plan";
+        if (Making is not { } step) return (title, open && MakingIdle ? $"wayPoint will fill in {_planner.Planner}'s form with this flight." : line);
+        if (open && step.At is MakingAt.Working or MakingAt.Pressed) title = "Generating your plan";
+        else if (open && step.At == MakingAt.Reading) title = "Reading your plan";
         var (planner, button) = (_planner.Planner, _planner.Making?.Button);
         line = step.At switch
         {
             MakingAt.Working => $"wayPoint fills in {planner}'s form and generates the plan once.",
-            MakingAt.Yours => $"{planner} is filled in. Press {GenerateWords}, then {button} there; wayPoint reads the plan after that.",
-            // With the planner switched off nothing more is said of its plan once the wait is over, so that is not promised.
-            MakingAt.Pressed => $"wayPoint {(PressedInThisRun ? "" : "may have ")}pressed {button} and waits for {planner}'s plan. Nothing to press.{(PlannerOff ? "" : " If no plan comes, wayPoint says so here.")}",
+            MakingAt.Yours => $"{planner} is filled in. Press {button} there: wayPoint reads the plan after that.",
+            // What comes once the wait is over is not promised: with the planner switched off nothing more is said of its plan.
+            MakingAt.Pressed => $"Waiting for {planner}'s plan. If none comes, press {button} in {planner}.",
             MakingAt.SignedOut => Core.Words.SignedOut(planner),
             MakingAt.RobotCheck => Core.Words.SecurityCheck(planner),
-            MakingAt.Differs => $"{step.Label} is {Or(step.Shown)} on {planner}'s page, and wayPoint sent {Or(step.Sent)}. Press {FormWords}, correct it, then press {button} there.",
-            MakingAt.Missing => $"wayPoint can't find {step.Label} on {planner}'s page. Press {FormWords}, check it, then press {button} there.",
-            MakingAt.NoButton => $"wayPoint can't find {button} on {planner}'s page. Press {FormWords} and generate the plan there.",
-            MakingAt.PageChanged => $"wayPoint doesn't know the page {planner} shows. Press {MakingLookWords} and make the plan there, then press I've generated it.",
+            MakingAt.Differs => $"{step.Label} is {Or(step.Shown)} on {planner}'s page, and wayPoint sent {Or(step.Sent)}. Correct it, then press {button} there.",
+            MakingAt.Missing => $"wayPoint can't find {step.Label} on {planner}'s page. Set it, then press {button} there.",
+            MakingAt.NoButton => $"wayPoint can't find {button} on {planner}'s page. Generate the plan there.",
+            MakingAt.PageChanged => $"wayPoint doesn't know the page {planner} shows. Generate the plan there, then press I've generated it.",
             // The plan is being read, or it was not there: that is said, not where to make it.
             MakingAt.NoRuntime when _read == "checking" || NotThere => line,
-            MakingAt.NoRuntime => $"wayPoint's own browser can't run on this PC, so {planner} is in your browser. Press Generate there, then come back and press I've generated it.",
-            MakingAt.NoAnswer => $"{planner} has not answered in time. Press {MakingLookWords}: make the plan there if it is missing, then press I've generated it.",
-            MakingAt.Closed => $"{planner}'s page is closed. Press {MakingAgainWords} to go on, or I've generated it if the plan is made.",
-            MakingAt.Limited => $"{step.Shown} Press {MakingAgainWords} then, or make the plan in your browser and press I've generated it.",
-            MakingAt.NotRecorded => $"wayPoint can't save right now, so it did not press. Press Look at the form, then {button} there.",
-            MakingAt.Reading => $"{planner} made the plan. Reading it.",
-            MakingAt.Changed => $"This flight or your {planner} ID changed after wayPoint filled in the form, so it did not press {button}. {FillLine}",
+            MakingAt.NoRuntime => $"{Core.Words.NoWindow} {planner} is open in your browser, filled in. Press {button} there, then I've generated it here.",
+            MakingAt.NoAnswer => $"{planner} didn't answer. If the plan is missing there, generate it, then press I've generated it.",
+            MakingAt.Closed => $"{planner}'s page is closed.",
+            MakingAt.Limited => $"{step.Shown} {MakingAgainWords} then, or generate the plan in your browser.",
+            MakingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. Press {button} on the form.",
+            MakingAt.Reading => $"Reading {planner}'s plan.",
+            MakingAt.Changed => $"This flight or your {planner} ID changed, so wayPoint did not press {button}. Once you press, wayPoint fills in the form again.",
             MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",
             _ => line,
         };
         if (PressMade && step.At is not (MakingAt.Working or MakingAt.Yours or MakingAt.Pressed or MakingAt.Reading or MakingAt.NotRecorded))
-            line += PressedInThisRun ? " wayPoint pressed it once for this Dispatch and does not press again." : $" {MayHavePressed(button ?? "it")}.";
+            line += $" {NotAgain}.";
         return (title, line);
 
         static string Or(string? value) => string.IsNullOrEmpty(value) ? "empty" : value;

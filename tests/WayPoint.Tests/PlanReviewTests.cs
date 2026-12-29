@@ -341,11 +341,11 @@ public sealed class PlanRaceTests : IDisposable
         await Until(() => w.Source.Count == 1);
 
         held.Job!.Told.BriefingSeen();
-        Assert.Equal("SimBrief made the plan. Reading it.", (await MakeAsk(w)).Line);
+        Assert.Equal("Reading SimBrief's plan.", (await MakeAsk(w)).Line);
         w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => w.Source.Count == 2);
         // The earlier read's answer says nothing about the plan just made.
-        Assert.Equal("SimBrief made the plan. Reading it.", (await MakeAsk(w)).Line);
+        Assert.Equal("Reading SimBrief's plan.", (await MakeAsk(w)).Line);
 
         w.Source.Asked[1].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => MakeAsk(w).GetAwaiter().GetResult().Line.StartsWith("SimBrief showed a plan, but"));
@@ -367,7 +367,7 @@ public sealed class PlanRaceTests : IDisposable
         sink.TryWrite(new SimConnected(sim.Hand.GetUtcNow(), "MSFS 2024"));
         sink.TryWrite(new SimFlightLoaded(sim.Hand.GetUtcNow(), false, false));
         await Until(() => w.Source.Count == 2);
-        Assert.Equal((0, "SimBrief made the plan. Reading it."), (held.Stops, (await MakeAsk(w)).Line));
+        Assert.Equal((0, "Reading SimBrief's plan."), (held.Stops, (await MakeAsk(w)).Line));
     }
 
     [Fact]
@@ -397,7 +397,7 @@ public sealed class PlanRaceTests : IDisposable
         Assert.Empty(opener.Opened);
 
         held.Job!.Told.NoWindow();
-        Assert.StartsWith("wayPoint's own browser can't run on this PC", (await MakeAsk(w)).Line);
+        Assert.StartsWith("wayPoint can't open its own window on this PC. SimBrief is open in your browser", (await MakeAsk(w)).Line);
         Assert.Equal(held.Job.Address, Assert.Single(opener.Opened));
 
         await w.Worker.SkipAskAsync(started.Flight!.Id, AskId.MakePlan);
