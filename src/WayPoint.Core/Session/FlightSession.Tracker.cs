@@ -118,7 +118,7 @@ public sealed partial class FlightSession
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
             EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), LandingUnseen = flight.State.LandingUnknown, TrackedBefore = flight.State.TrackedBefore,
-            SentByPilot = plan.ReportSending && plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" && !plan.TrackerPressed(TrackerStep.Submit),
+            ReportSent = plan.ReportSending && plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done",
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
     }

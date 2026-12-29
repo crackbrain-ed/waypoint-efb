@@ -30,8 +30,8 @@ public sealed record TrackerFacts(
     /// <summary>Why that can't be told, where it is known.</summary>
     public bool LandingUnseen { get; init; }
     public bool TrackedBefore { get; init; }
-    /// <summary>The ask is closed and the log has its line of a report, though wayPoint did not press Submit.</summary>
-    public bool SentByPilot { get; init; }
+    /// <summary>The ask is closed and the log has its line of a report, whoever sent it.</summary>
+    public bool ReportSent { get; init; }
 
     /// <summary>The start is of before wayPoint was closed: whether the tracker still records this flight is looked at anew.</summary>
     public bool LooksAgain { get; init; }
@@ -540,7 +540,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     /// <summary>The pilot sent the report: for a while the window is looked at for what proves that it went through.</summary>
-    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true, SentByPilot: true } && ProvenLog is null && _shownIn is not null
+    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true, ReportSent: true } && !Of(TrackerStep.Submit).Made && ProvenLog is null && _shownIn is not null
         && !(_at - _sentSince >= TrackerRules.SendWait);
 
     /// <summary>The window that showed this flight on stand, before its report was sent.</summary>
@@ -550,14 +550,14 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>The same proof as of wayPoint's own Submit: the log's line, then no flight left in that window.</summary>
     private void PilotsReport(TrackerFacts facts, TimeSpan at)
     {
-        if (!facts.OnStand) return;
-        if (!facts.SentByPilot)
+        if (!facts.OnStand || Of(TrackerStep.Submit).Made) return;
+        if (!facts.ReportSent)
         {
             if (facts.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false } its) _shownIn = its.Window;
             return;
         }
         _sentSince ??= at;
-        if (AwaitsProof(facts) && facts.Look is { } look && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) ProvenLog = facts.Log;
+        if (AwaitsProof(facts) && facts.Look is { SignedOut: false } look && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) ProvenLog = facts.Log;
     }
 
     /// <summary>Takes one look and gives at most one press.</summary>

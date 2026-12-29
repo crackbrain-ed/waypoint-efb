@@ -1846,14 +1846,14 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     private void Seconds(SimSampled stands, int count) { for (var i = 0; i < count; i++) Feed(stands, s => s); }
 
-    private TrackerStep? PressOn(SimSampled stands, PegasusLook page)
+    private TrackerStep? PressOn(SimSampled stands, PegasusLook page, PressResult answer = PressResult.Pressed)
     {
         for (var i = 0; i < 40; i++)
         {
             Seconds(stands, 1);
             var turn = TimeSpan.FromSeconds(++_turns);
             if (_session.TrackerTurn(_now, turn, true, true, page.Told(), _session.TrackerLogNow()) is not { } press) continue;
-            _session.TrackerAnswered(press.FlightId, press.Step, new(PressResult.Pressed), turn);
+            _session.TrackerAnswered(press.FlightId, press.Step, new(answer), turn);
             return press.Step;
         }
         return null;
@@ -1980,17 +1980,36 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("said to be done, then the same window, empty", true)]
     [InlineData("another window, empty", false)]
     [InlineData("the summary still", false)]
+    [InlineData("the same window, signed out", false)]
+    [InlineData("the same window, empty before too", false)]
     [InlineData("no line in the log", false)]
     public void A_report_the_pilot_sent_is_proven_by_the_logs_line_and_then_no_flight_left(string then, bool proven)
     {
         var parked = FlownWithTheTrackerOn();
-        Assert.Null(PressOn(parked, TheEnd));
+        var shown = then != "the same window, empty before too";
+        Assert.Null(PressOn(parked, shown ? TheEnd : Looks.Empty));
         if (then.StartsWith("said", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
         if (then != "no line in the log") Log(TrackerSign.ReportSending);
         Assert.Equal(then == "no line in the log", Flight().Report is not null);
         Assert.False(_session.TrackerReportProven);
-        Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 60)));
-        Assert.Null(PressOn(parked, then switch { "the summary still" => Summary, "another window, empty" => Looks.Empty with { Window = "w2" }, _ => Looks.Empty }));
+        Assert.Equal(shown, _session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 60)));
+        Assert.Null(PressOn(parked, then switch { "the summary still" => Summary, "the same window, signed out" => Looks.Empty with { NotLoggedIn = true }, "another window, empty" => Looks.Empty with { Window = "w2" }, _ => Looks.Empty }));
+        Assert.Equal(proven, _session.TrackerReportProven);
+    }
+
+    [Theory]
+    [InlineData(PressResult.NotPressed, true)]
+    [InlineData(PressResult.Pressed, false)]
+    public void Where_wayPoints_own_Submit_was_not_made_the_pilots_report_is_proven_too(PressResult answer, bool proven)
+    {
+        var parked = FlownWithTheTrackerOn(() => Log(TrackerSign.TrackingStarted));
+        Assert.Equal(TrackerStep.Complete, PressOn(parked, TheEnd));
+        Assert.Equal(TrackerStep.Submit, PressOn(parked, Summary, answer));
+        // Longer than wayPoint waits for the proof of its own press.
+        Assert.Null(PressOn(parked, Summary));
+        Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
+        Log(TrackerSign.ReportSending);
+        Assert.Null(PressOn(parked, Looks.Empty));
         Assert.Equal(proven, _session.TrackerReportProven);
     }
 
