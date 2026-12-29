@@ -11,7 +11,7 @@ import type { StageButton } from './buttons.ts';
 import { nameFor, pluginOff, readPress } from './asks.ts';
 import type { LineNode, StopId } from './linePlace.ts';
 import { roleOf } from '../tools.ts';
-import { from, measured, planRow, row, type StageList, type StageRow } from './more.ts';
+import { from, planRow, row, type StageList, type StageRow } from './more.ts';
 import { planFacts } from './planFacts.ts';
 import { appRows, asRead, startFailed, trackerAt } from './starting.ts';
 import { renamed, stepOf, stepsOf, type StageStep } from './step.ts';
@@ -74,7 +74,7 @@ const sources: Record<NonNullable<FlightValue['source']>, string> = { plan: 'the
 /** Who named a value that Dispatch passes on; null while nobody is known to have. */
 export const sourceOf = (v: FlightValue | null | undefined): string | null => (v?.source ? say(sources[v.source]) : null);
 /** The same as rows of its list. */
-export const passedOn = (source: string | null): StageRow[] => (source ? [from(source.replace(/^./, (c) => c.toUpperCase()), null), measured('As Dispatch passes it on.', 'How it is used')] : []);
+export const passedOn = (source: string | null): StageRow[] => (source ? [from(source.replace(/^./, (c) => c.toUpperCase()), null)] : []);
 export const typeOf = (s: Snapshot): string | null => text(live.aircraftType(s)) ?? live.planType(s) ?? null;
 /** The aircraft's profile at the planner, as it stands before the plan is there. */
 const profileOf = (s: Snapshot) => ticketView(s, askQueue(s, null), null).open.values.find((v) => v.key === 'profile')?.value?.[0].text;

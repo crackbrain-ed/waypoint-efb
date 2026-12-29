@@ -133,6 +133,8 @@ test('off the plan\'s route the runway stands by itself with the wind against it
 test('a runway that only the plan names is tagged so in a list too', () => {
   const s = stageViews.stages.stand()[0], rows = runwayAside(s, here, 'from');
   assert.deepEqual([rows[0].text, rows[0].tag], ['16', 'plan']);
+  const why = (view: View) => at(view).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.flatMap((r) => (/^(Runway read from|How the runway is read)$/.test(r.label) ? [r.label] : []));
+  assert.deepEqual([why('stand'), why('approach')], [['Runway read from', 'How the runway is read'], ['Runway read from']], 'one an ATIS names needs no more');
 });
 
 test('the limit the word of the G goes by is in the list, with its source', () => {
@@ -150,8 +152,11 @@ test('loaded, each service has its value; one not read has the plan\'s, marked s
   assert.deepEqual(shown('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: null, fuelPlanKg: null })), [['On board', 'no reading', undefined], ['Fuel', 'no reading', undefined], ['Cargo', 'no reading', undefined]]);
   const rows = (view: View, label: string) => drawn(view).map((v) => v.more.rows.find((r) => r.label === label)).map((r) => r && [r.text.split(',')[0], r.tag]);
   assert.deepEqual(rows('loaded', 'State'), Array(3).fill(['Done', undefined]));
-  assert.deepEqual(rows('loaded', 'Read from'), [['GSX', undefined], ['the sim', undefined], ['GSX', undefined]]);
-  assert.deepEqual(rows('unread', 'Read from'), [['the plan from SimBrief', 'plan'], ['the plan from SimBrief', 'plan'], ['GSX', undefined]]);
+  const explained = (view: View, change?: (s: Snapshot) => void) => drawn(view, change).map((v) => v.more.rows.find((r) => r.wire === 'more.method')?.text);
+  assert.deepEqual(rows('loaded', 'Read from'), Array(3).fill(undefined));
+  assert.deepEqual(explained('loaded'), [undefined, "The sim's fuel, which rose with the refuelling.", 'A percentage: nothing gives the weight.']);
+  assert.deepEqual(rows('unread', 'Read from'), [['the plan from SimBrief', 'plan'], ['the plan from SimBrief', 'plan'], undefined]);
+  assert.deepEqual(explained('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: null, fuelPlanKg: null })), Array(3).fill(undefined), 'without a figure nothing explains one');
   assert.deepEqual(rows('unread', 'State'), Array(3).fill(['Done', undefined]));
   // A flight without passengers misses no count.
   const empty = (more: object) => drawn('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: 0 }, more))[0], how = empty({}).more.rows.find((r) => r.label === 'How it is measured')!.text;
