@@ -51,12 +51,14 @@ public sealed partial class FlightSession
         _sky = kept is { Count: > 0 } ? sky with { WrittenAt = before!.WrittenAt, Metars = sky.Metars.Concat(kept).ToDictionary(StringComparer.OrdinalIgnoreCase) } : sky;
     }
 
-    /// <summary>The warnings that are not over, at the time the plan has the aircraft there; null when the plan can't time them.</summary>
-    private static IReadOnlyList<RouteWarning>? PlannedOn(BriefState state, PlanSummary plan, DateTimeOffset now)
+    /// <summary>The warnings that are not over, at the time the aircraft is there; null when nothing can time them.</summary>
+    private static IReadOnlyList<RouteWarning>? PlannedOn(BriefState state, StoredFlight flight, PlanSummary plan, DateTimeOffset now)
     {
-        // Made anew only when one has ended: then there is one less.
+        // Made anew only when one has ended, so that there is one less, or with another take-off.
+        var takeOff = TakeOffOf(flight, plan, now);
         var holding = state.Touching.Where(w => w.To > now).ToList();
-        if (state.Holding is not { } made || made.Count != holding.Count) state.Holding = made = (holding.Count, RouteWarnings.On(plan, holding));
+        if (state.Holding is not { } made || made.Count != holding.Count || made.TakeOff != takeOff)
+            state.Holding = made = (holding.Count, takeOff, RouteWarnings.On(plan, holding, takeOff));
         return made.Planned;
     }
 

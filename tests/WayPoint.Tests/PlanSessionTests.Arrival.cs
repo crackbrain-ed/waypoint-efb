@@ -1,8 +1,10 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Stages;
+using WayPoint.Core.Weather;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -55,6 +57,67 @@ public sealed partial class PlanSessionTests
         Go(10, _ => Ground(30, true, lon: lon));
         Assert.Equal(FlightStage.TaxiIn, At_(_t).Stage.Id);
         Assert.Null(ArrivalAlert);
+    }
+
+    private LandingForecast ForLanding => Flight(_t).Weather!.Arrival!.AtLanding!;
+
+    private void Forecasts(int read)
+    {
+        var times = 0;
+        while (_session.RealWeatherRequest(At(_t)) is { } due && times++ < 5)
+            _session.ApplyRealWeather(due, new([new("XEXB", null, [new("main", At(0), At(0).AddHours(12), [], null)])], [], true, At(_t)), At(_t));
+        Assert.Equal(read, times);
+    }
+
+    /// <summary>The plan leaves at 10:03 and lands at 10:43. This one leaves 40 minutes late and taxis longer than planned.</summary>
+    [Fact]
+    public void Late_on_the_ground_the_landing_moves_in_steps_and_nothing_more_is_asked_or_told()
+    {
+        OnTheProgramsFile();
+        Connect(0);
+        var id = Picked();
+        _t = 2;
+        Go(10, _ => Ground());
+        Forecasts(1);
+        List<DateTimeOffset> asked = [ForLanding.For];
+        void Look(TimeSpan ahead)
+        {
+            Assert.InRange(ForLanding.For, At(_t).Add(ahead - LandingForecast.Same), At(_t).Add(ahead + LandingForecast.Same));
+            if (asked[^1] != ForLanding.For) asked.Add(ForLanding.For);
+            Forecasts(0);
+            Assert.DoesNotContain(Flight(_t).Alerts ?? [], a => a.Kind is ToastKind.Landing or ToastKind.TopOfDescent or ToastKind.ArrivalChanged);
+        }
+        string Landing() => Flight(_t).Brief!.Lines.Single(l => l.Id == "arrival").Text;
+        Assert.EndsWith(" Landing 10:43Z.", Landing());
+        while (_t < 180 + 40 * 60)
+        {
+            Go(60, _ => Ground());
+            if (_t <= 180) continue;
+            Look(TimeSpan.FromMinutes(40));
+            Assert.Equal("flight", Flight(_t).Brief!.Kind);
+            Assert.EndsWith($" Landing about {ForLanding.For:HH:mm}Z.", Landing());
+        }
+        Go(720, t => Ground(10, true, lon: -25 + t * 1e-6));
+        Assert.Equal(FlightStage.TaxiOut, At_(_t).Stage.Id);
+        Look(TimeSpan.FromMinutes(35));
+        // The roll is as fast as what is placed on the route in the air.
+        Go(5, _ => Ground(60, true));
+        Look(TimeSpan.FromMinutes(35));
+        Assert.InRange(asked.Count, 8, 11);
+        Assert.All(asked.Zip(asked.Skip(1)), p => Assert.True(p.Second - p.First >= TimeSpan.FromMinutes(4.5)));
+
+        _session.Shutdown(At(_t));
+        Reopen();
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Connect(_t);
+        Go(5, _ => Ground(10, true));
+        Forecasts(1);
+        Look(TimeSpan.FromMinutes(35));
+
+        var from = _t;
+        Go(120, t => Air(500 + (t - from) * 34, t - from, 2000));
+        var place = Assert.IsType<RoutePlace>(PlanRoute.Place(Plans.Read("matching.json").Plan, -35, -25 + 119 * 0.001, 300, At(_t - 1)));
+        Assert.True((ForLanding.For - place.LandingAbout!.Value).Duration() <= LandingForecast.Same, $"{ForLanding.For:HH:mm}, {place.LandingAbout:HH:mm}");
     }
 
     /// <summary>A notification is shown once for each id: a letter that comes back has another.</summary>
