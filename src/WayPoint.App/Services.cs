@@ -302,7 +302,7 @@ public sealed record Services(
         var sources = new WindowsAppSources(o.Sim);
         var ownProfiles = new OwnProfiles(o.DataFolder, plugins);
         return new(
-            new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. ownProfiles.Variables]), TimeProvider.System, new SimLinkTiming(), log) { Counts = plugins.Reads },
+            new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. ownProfiles.Variables]), TimeProvider.System, new SimLinkTiming(), log) { Counts = plugins.Reads, SimStarted = () => processes.StartedAt(ProgramList.Sim) },
             reads, loopback,
             detector, processes, shell, settings,
             networks, new AskConnector(),

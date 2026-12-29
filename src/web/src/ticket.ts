@@ -10,7 +10,7 @@ import { readingWords } from './reading.ts';
 import { runHalted } from './startRun.ts';
 import type { FlightValue, Snapshot } from './state.ts';
 import { isAirline, isOnline, networkOf } from './viewModel.ts';
-import { altitudeText, durationText, formatNumber, formatTime } from './wire/format.ts';
+import { altitudeText, durationText, formatTime, weight, weightText } from './wire/format.ts';
 
 const before: ChainId[] = ['book', 'plan', 'file', 'start'];
 const open = (a: { state: string } | undefined) => a?.state === 'current' || a?.state === 'waiting';
@@ -100,7 +100,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
   const tile = (key: string, label: string, icon: string, value: Text[] | null, measure: Measure, more: Partial<Vital> = {}): Vital => ({
     key, label, icon, value, state: value ? 'ok' : 'unknown', flag: value ? undefined : 'Not known', measure, ...more,
   });
-  const fromPlan = (method: string): Measure => ({ source: 'SimBrief plan', age: plan ? `Plan read ${formatTime(plan.pickedAt)}` : undefined, stale: false, method: plan?.converted ? `${method} Weights converted from pounds.` : method });
+  const fromPlan = (method: string): Measure => ({ source: 'SimBrief plan', age: plan ? `Plan read ${formatTime(plan.pickedAt)}` : undefined, stale: false, method });
   /** A value Dispatch passes on, with where it came from; left out while nobody named it. */
   const passed = (key: string, label: string, icon: string, v: FlightValue | undefined, shown: string | null, line?: string): Vital[] => (!v?.value || !shown ? [] : [tile(key, label, icon, [{ text: shown }], {
     source: { plan: 'SimBrief plan', booking: 'vAMSYS booking', sim: 'MSFS', pilot: 'Your choice on Fly' }[v.source ?? 'pilot'], stale: false, method: 'As Dispatch passes it on.',
@@ -146,7 +146,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
         return {
           values: [
             tile('cruiseLevel', 'Cruise level', 'altitude', cruise === null ? null : asText(altitudeText(cruise, cruise)), fromPlan("The plan's first cruise level.")),
-            tile('blockFuel', 'Block fuel', 'fuel', plan.blockFuelKg === null ? null : [{ text: formatNumber(plan.blockFuelKg), unit: 'kg' }], fromPlan("The plan's block fuel."), { plan: trip === null ? undefined : `Trip ${formatNumber(trip)} kg` }),
+            tile('blockFuel', 'Block fuel', 'fuel', plan.blockFuelKg === null ? null : [weight(plan.blockFuelKg, plan.converted)], fromPlan("The plan's block fuel."), { plan: trip === null ? undefined : `Trip ${weightText(trip, plan.converted)}` }),
             tile('flightTime', 'Air time', 'timer', times?.takeOff && times.landing ? lasting(times.takeOff, times.landing) : null, fromPlan('From take-off to landing in the plan.'), { plan: plan.alternate ? `Alternate ${plan.alternate}` : undefined }),
             ...ofStand('runway'),
           ], group: stand.group, next,
@@ -207,7 +207,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
     const filing = asks.find((a) => a.id === 'submitFiling');
     switch (id) {
       case 'book': return isTime(off) ? formatTime(off) : null;
-      case 'plan': return plan ? [level(cruise), plan.blockFuelKg === null ? null : `${formatNumber(plan.blockFuelKg)} kg`].filter(Boolean).join(' · ') || 'Plan read' : null;
+      case 'plan': return plan ? [level(cruise), plan.blockFuelKg === null ? null : weightText(plan.blockFuelKg, plan.converted)].filter(Boolean).join(' · ') || 'Plan read' : null;
       case 'file': return network?.filing.filedAt ? `Filed ${formatTime(network.filing.filedAt)}` : filing?.state === 'skipped' ? null : 'Filed';
       case 'start': return run ? (run.up ? `${run.up} running` : null) : 'Sim running';
       case 'connect': return 'Connected';

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { debriefText } from './debrief.ts';
-import { loadDebrief } from './testing/snapshots.ts';
+import { debriefTop } from './stage/debrief/debrief.ts';
+import { storedFlight } from './storedFlight.ts';
+import { activities } from './wire/activities.ts';
+import { load, loadDebrief } from './testing/snapshots.ts';
 
 const vital = (name: 'example' | 'cant-tell', key: string) => debriefText(loadDebrief(name)).touchdown.vitals.find((v) => v.key === key)!;
 const value = (key: string) => vital('example', key).value!.map((p) => `${p.text}${p.unit ?? ''}`).join('');
@@ -48,4 +51,15 @@ test('G is the highest reading at the touchdown, with its method', () => {
   const g = debriefText(loadDebrief('scored')).touchdown.vitals.find((v) => v.key === 'g')!;
   assert.deepEqual([g.state, g.value, g.measure.source], ['ok', [{ text: '1.21', unit: 'g' }], 'MSFS, recorded by wayPoint at touchdown']);
   assert.match(g.measure.method, /G is the highest the sim reported from just before the contact to 2 seconds after it\.$/);
+});
+
+test('the plan of a flown flight stands in its own unit, and an old answer without one in kilograms', () => {
+  const said = (converted?: boolean) => {
+    const d = loadDebrief('example-plan'), kg = (n: number) => (converted ? n * 0.45359237 : n);
+    d.plan!.fuel = { blockKg: kg(14320), burnKg: kg(6830), landingKg: kg(7490), converted: converted! };
+    const told = storedFlight(load('cruise'), d), top = debriefTop(told, d, false, { lost: false, asked: false, sent: false, unread: null, maps: activities })!;
+    return [debriefText(d).fuel.planned.map((p) => p.value), top.values.flatMap((v) => v.more.rows).find((r) => r.wire === 'more.fuel.landing')?.text];
+  };
+  assert.deepEqual(said(true), [['14,320 lb', '6,830 lb', '7,490 lb'], '7,490 lb']);
+  for (const kg of [false, undefined]) assert.deepEqual(said(kg), [['14,320 kg', '6,830 kg', '7,490 kg'], '7,490 kg']);
 });

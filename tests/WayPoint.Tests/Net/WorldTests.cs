@@ -288,13 +288,14 @@ public sealed partial class WorldTests : IDisposable
     [Fact]
     public async Task A_core_that_comes_hears_first_what_a_new_connection_tells()
     {
+        var began = _world.Now;
         _world.Set("msfs.gate");
         _world.Pass(3);
         var (heard, stop) = (Channel.CreateUnbounded<SimSignal>(), new CancellationTokenSource());
         var runs = _core.Sim.RunAsync(heard.Writer, stop.Token);
         await stop.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => runs);
-        Assert.Equal([new SimConnected(_world.Now, "Example sim"), new SimFlightLoaded(_world.Now, false, true), new SimRunning(_world.Now, true)], Told(heard.Reader));
+        Assert.Equal([new SimConnected(_world.Now, "Example sim") { StartedAt = began }, new SimFlightLoaded(_world.Now, false, true), new SimRunning(_world.Now, true)], Told(heard.Reader));
     }
 
     [Fact]

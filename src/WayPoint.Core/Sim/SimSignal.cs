@@ -2,7 +2,11 @@ namespace WayPoint.Core.Sim;
 
 public abstract record SimSignal(DateTimeOffset At);
 
-public sealed record SimConnected(DateTimeOffset At, string SimName) : SimSignal(At);
+public sealed record SimConnected(DateTimeOffset At, string SimName) : SimSignal(At)
+{
+    /// <summary>When the sim's program was started; null when that can't be told.</summary>
+    public DateTimeOffset? StartedAt { get; init; }
+}
 
 /// <summary>The sim quit, or the link to it broke.</summary>
 public sealed record SimClosed(DateTimeOffset At) : SimSignal(At);

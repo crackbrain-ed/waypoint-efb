@@ -64,7 +64,7 @@ public sealed class KeptPlansTests : IDisposable
     }
 
     /// <summary>Start, tonight's plan, and the example flight up to <paramref name="until"/>.</summary>
-    private static string Fly(FlightSession session, double until = double.MaxValue, Action? picked = null)
+    private static string Fly(FlightSession session, double until = double.MaxValue, Action? picked = null, bool pounds = false)
     {
         string? id = null;
         foreach (var signal in Example().Signals().TakeWhile(s => until == double.MaxValue || s.At <= At(until)))
@@ -76,7 +76,9 @@ public sealed class KeptPlansTests : IDisposable
             Assert.Equal(CommandResult.Ok, session.Start(Plans.Start(Tools.SimBriefOffline), sampled.At));
             var ticket = session.PressedTicket();
             id = ticket.FlightId;
-            session.PlanArrived(ticket, Plans.Read("matching.json", SimBriefAddress.StaticId(id)), sampled.At);
+            var raw = Plans.Text("matching.json", SimBriefAddress.StaticId(id));
+            if (pounds) raw = InPounds(raw);
+            session.PlanArrived(ticket, new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), sampled.At);
             Assert.Equal(CommandResult.Ok, session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
             picked?.Invoke();
         }
@@ -134,6 +136,25 @@ public sealed class KeptPlansTests : IDisposable
         Assert.Single(_store.LoadEvents(id), e => e.Kind == EventKind.AskSkipped);
         Assert.NotNull(Debrief(session, "last").Plan);
         Assert.NotNull(_store.LoadMetrics("last").Single(m => m.Key == "flight.airTimePlan").Value);
+    }
+
+    private static string InPounds(string plan) => plan.Replace("\"units\": \"kgs\"", "\"units\": \"lbs\"");
+
+    [Fact]
+    public void A_flight_keeps_the_unit_of_its_own_plan_through_a_restart_and_in_its_debrief()
+    {
+        Flown("kilograms", 2);
+        DebriefSessionTests.Store(_store, "pounds", 1);
+        _store.SavePlan("pounds", new("pounds", null, At(-800), At(-750), InPounds(Plans.Text("matching.json"))));
+        var before = New();
+        Fly(before, 600, pounds: true);
+        before.Shutdown(At(601));
+
+        var session = Reopen();
+        var plan = session.Snapshot(At(630)).Flight!.Plan!;
+        Assert.Equal((true, "6,500 lb"), (plan.Converted, Weight.Text(plan.BlockFuelKg!.Value, plan.Converted)));
+        string Burned(string id) => Debrief(session, id).Plan!.Fuel is var fuel ? Weight.Text(fuel.BurnKg!.Value, fuel.Converted) : "";
+        Assert.Equal(("3,100 lb", "3,100 kg"), (Burned("pounds"), Burned("kilograms")));
     }
 
     /// <summary>The flight that comes back with an unread plan gets it, with its asks, once the planner answers.</summary>
