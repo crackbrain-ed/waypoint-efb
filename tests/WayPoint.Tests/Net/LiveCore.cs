@@ -231,7 +231,13 @@ internal sealed class LiveCore : IAsyncDisposable
         await Turn("client", _worker.PollClientAsync);
         await Turn("closing", _worker.PollClosingAsync);
         await Turn("tracker", async () => { using (OnTurn.Open()) await _worker.PollTrackerAsync(); });
-        for (var i = 0; i < _windows.Count; i++) await Turn($"window {i}", _windows[i]);
+        // A window's look is seen by the core at once: work that is still under way would see it before the core is told of it, or after.
+        await Settle();
+        for (var i = 0; i < _windows.Count; i++)
+        {
+            await Turn($"window {i}", _windows[i]);
+            await Idle();
+        }
         await Settle();
         _toasts.Look(State);
     }
@@ -271,12 +277,21 @@ internal sealed class LiveCore : IAsyncDisposable
             var quiet = await Quiet();
             // The state goes to the hub after a command has answered, and a read that is over may have left one more to be made: the second one finds both.
             if (!await Quiet() || !quiet || !turnFree) continue;
+            await Idle();
             _waiting = _waitsClock.Waits;
             return;
         }
 
         // A read that waits for its time is none that is under way.
         Task<bool> Quiet() => _worker.Command((_, _) => Field<List<Task>>("_reads").Count(t => !t.IsCompleted) == _waitsClock.Waits && Field<Task?>("_look") is null or { IsCompleted: true });
+    }
+
+    /// <summary>Until the core stands still. A command is answered before the steps that follow all work are over; the state is told at their end.</summary>
+    private async Task Idle()
+    {
+        var before = await _worker.Command((_, _) => State);
+        // Steps that broke off tell no state, and their line makes the run wrong.
+        while (ReferenceEquals(State, before) && !Log.Any(l => l.Contains("Session error", StringComparison.Ordinal))) await Task.Yield();
     }
 
     /// <summary>A press as a page sends it.</summary>
