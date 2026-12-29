@@ -185,7 +185,7 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
     case 'connectNow': return st.why === 'callsignTaken' ? go('dis.connectAnyway', 'Connect anyway', 'headset') : st.state === 'needsYou' && (st.why === 'refused' || st.why === 'simNotReady') ? go('dis.connectAgain', TRY_AGAIN, 'refresh') : null;
     case 'flyOffline': return skip('Not this time');
     case 'resume': return go('int.resume', 'Resume flight', 'play', { question });
-    case 'endFlight': return step === 'recording' && st.state === 'needsYou' && st.why !== 'notSaved' ? go('int.ask', 'End as incomplete…', 'x', { question }) : go('more.end', 'End this flight', 'x');
+    case 'endFlight': return step === 'recording' && st.state === 'needsYou' && st.why !== 'notSaved' ? go('int.ask', 'End as incomplete', 'x', { question }) : go('more.end', 'End this flight', 'x');
     case 'itsSent': return done("It's sent");
     case 'noReport': return tracker ? skip('Not this time') : null;
     case 'leaveIt': return step === 'disconnect' ? skip('Not this time') : st.state === 'needsYou' || round === undefined ? null : go('close.keep', 'Keep them open', 'x', { round });

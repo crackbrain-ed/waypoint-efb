@@ -22,6 +22,7 @@ export interface AwayBar {
 }
 
 const AIRLINE = (net: string) => `Your airline may not count time off ${net}.`;
+const BY_HAND = 'Disconnect in vPilot', TO_PASTE = 'what to paste in vPilot.';
 const MYSELF = 'File it myself', LOOK = 'Look at myVATSIM';
 const press = (words: string, name: Extract<PlanPost, { type: 'away' }>['press']): AwayPressed => ({ words, what: { type: 'away', press: name } });
 const stayConnected = [press('Stay connected', 'stay')];
@@ -64,12 +65,12 @@ function unaskedBar(away: AwayView, airline: string | false, net: string): AwayB
   if (other) return {
     title: other,
     line: sentences(unsaved, 'wayPoint does not count that as this flight.', away.noPlugin
-      ? 'Reconnect shows what to paste in vPilot.' : 'Reconnect asks again before it ends that connection.'), ...asks,
+      ? `Reconnect shows ${TO_PASTE}` : 'Reconnect asks again before it ends that connection.'), ...asks,
   };
   return {
     title: away.sinceUnknown ? `Off ${net}. Not known since when: wayPoint was not watching.` : off,
     line: sentences(unsaved, "wayPoint doesn't know why the connection ended.", ...(away.noPlugin
-      ? [away.why, 'Reconnect checks who is online, then shows what to paste in vPilot.']
+      ? [away.why, `Reconnect checks who is online, then shows ${TO_PASTE}`]
       : [`Reconnect connects vPilot as ${away.callsign} and looks for your flight plan.`,
         away.ifGone && ifGone[away.ifGone]]), airline),
     ...asks,
@@ -89,14 +90,14 @@ export function awayBar(s: Snapshot): AwayBar | null {
   switch (away.step) {
     case 'askLeave': return {
       title: away.here ? 'Tell the controller before you leave' : `Step away from ${net}`,
-      line: away.notSaved ? `wayPoint can't save this, so it did not disconnect. ${away.here ? 'Disconnect in vPilot once they agree.' : 'If a controller covers you, tell them first. Then disconnect in vPilot.'}`
+      line: away.notSaved ? `wayPoint can't save this, so it did not disconnect. ${away.here ? `${BY_HAND} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in vPilot.'}`
         : sentences(away.here ? `${away.here.callsign} · ${away.here.frequency} is online here. VATSIM asks for their permission first.`
           : "wayPoint doesn't know if a controller covers you. If one does, tell them first.", airline),
       main: press('Disconnect now', 'now'), others: stayConnected,
     };
     case 'leaving': return { title: `Leaving ${net}`, line: 'wayPoint asked vPilot to disconnect.' };
     case 'leaveByHand': return {
-      title: 'Disconnect in vPilot', line: 'vPilot did not disconnect. wayPoint will see it when you have.', others: stayConnected,
+      title: BY_HAND, line: 'vPilot did not disconnect. wayPoint will see it when you have.', others: stayConnected,
     };
     case 'away': return away.unasked ? unaskedBar(away, airline, net) : {
       title: `Away, offline since ${formatTime(away.since)}`,

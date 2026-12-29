@@ -29,7 +29,7 @@ test('risk 1: every station from an outline is "likely", here, next, in the list
   assert.deepEqual(next, { figure: '124.200', icon: 'atc-approach', text: 'XEXB Approach, likely in 9 min' });
   const rows = value.more.rows.filter((r) => /^\d{3}\.\d{3}/.test(r.text));
   assert.deepEqual([rows.length, rows.every((r) => /likely/.test(r.text))], [3, true]);
-  assert.match(says(d), /only likely the one to call/);
+  assert.match(says(d), /The station to call is only likely\./);
   const marks = d.line.marks.filter((m) => m.kind === 'sector');
   assert.deepEqual(marks.map((m) => [m.label, m.frequency, m.station, m.likely]), [['XEXB Approach', '124.200', 'approach', true], ['XEXB Tower', '122.100', 'tower', true]]);
   const far = cruise((s) => { s.flight!.atc!.next[0].minutes = null; });

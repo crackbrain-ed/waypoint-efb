@@ -201,7 +201,7 @@ test('an opened value says where it is read from only while it is old, and then 
   const untimed = (s: Snapshot) => { old(s); s.sim.lastSampleAt = null; for (const v of Object.values(s.values) as Value[]) v.at = null; return s; };
   for (const name of stagesOf) {
     for (const [v, said] of from(load(name))) assert.deepEqual(said, [], `${name}: ${v.label}`);
-    for (const [s, page, ends] of [[old(load(name)), here, /, last read \d\d:\d\dZ$/], [load(name), gone, /, last read \d\d:\d\dZ$/], [untimed(load(name)), here, /, old reading$/]] as const) for (const [v, said] of from(s, page)) {
+    for (const [s, page, ends] of [[old(load(name)), here, /, last read \d\d:\d\dZ$/], [untimed(load(name)), here, /, old reading$/]] as const) for (const [v, said] of from(s, page)) {
       if (v.tag?.text === 'plan' && v.wire.startsWith('std.')) continue;
       assert.equal(v.state, 'stale', `${name}: ${v.label}`);
       assert.equal(said.length, 1, `${name}: ${v.label}`);
@@ -210,6 +210,17 @@ test('an opened value says where it is read from only while it is old, and then 
     }
   }
   assert.deepEqual(READ.filter((w) => !seen.has(w)), []);
+});
+
+test('while wayPoint isn\'t answering the sentence alone has the time of the values, and one that was old before keeps its own', () => {
+  const times = (s: Snapshot) => draw(s, gone).values.flatMap((v) => v.more.rows).map((r) => r.text).filter((t) => /last read|old reading/.test(t));
+  const s = flight(), wind = s.values.windFrom!;
+  assert.match(text(draw(s, gone)), /^wayPoint isn't answering\. The values were read at \d\d:\d\dZ\./);
+  assert.deepEqual(times(s), []);
+  Object.assign(wind, { state: 'stale', at: '2026-01-02T03:04:00Z' });
+  assert.deepEqual(times(s), ['the sim, last read 03:04Z']);
+  s.sim.lastSampleAt = null;
+  assert.ok(times(s).includes('the sim, old reading') || times(s).some((t) => /old reading$/.test(t)), 'without a time it says so');
 });
 
 test('a value made of two readings has the age of the old one in its list', () => {

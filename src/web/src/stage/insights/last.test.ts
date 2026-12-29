@@ -193,7 +193,7 @@ test('risk M: the notes keep every figure', () => {
     [how('night'), ['the sun is more than 6° under the horizon', 'Landings before 1.0.16 have no sim time and are left out.']],
     [how('told'), ['Before 1.0.16 only what was told was kept.', 'Before 1.0.9 nothing was kept.']], [how('atc'), ['Counted from version 1.0.16 on.']],
     [howHome(latest()).measure.method, ['from the 10 to 20 values before this flight. The one or two highest and lowest are left out.', both, 'Over all types, first and last 10 need 20 landings.', 'in your last 20 flights. It needs at least 3 misses.', 'Under 10 flights on that type',
-      "G is the highest from just before main wheel contact to 2 seconds after.", 'With more than 2° of bank it reads low.', 'Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G.', 'Under 1.2 G is soft, up to 1.5 G good, over it firm.']],
+      "G is the highest from just before main wheel contact to 2 seconds after.", 'With more than 2° of bank it reads low.', 'Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one.', 'Under 1.2 G is soft, up to 1.5 G good, over it firm.']],
   ];
   for (const [said, figures] of held) for (const figure of figures) assert.ok(said.includes(figure), `${figure} is not in: ${said}`);
 });

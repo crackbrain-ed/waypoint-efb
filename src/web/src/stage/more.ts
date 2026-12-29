@@ -12,7 +12,7 @@ import { altimeterRows } from './altimeter.ts';
 import type { StageButton } from './buttons.ts';
 import { lastRead } from './old.ts';
 import { sectorRows } from './sector.ts';
-import { offPlan, ON_PLAN, type Page } from './values.ts';
+import { offPlan, ON_PLAN, timeSaid, type Page } from './values.ts';
 import type { Ofp } from './ways.ts';
 
 /** One that comes from the plan and not from a reading carries its tag, so that nobody takes it for one. */
@@ -36,30 +36,32 @@ export const aboutTime = (text: string): StageRow => ({ ...measured(text), about
 type Read = { at: string | null; good: { state: string } };
 /** Where a value is from is said only while it is old, with the time it was read. */
 export const fromOld = (s: Snapshot, source: string, at: string | null, stale: boolean): StageRow[] => (stale ? [from(source, lastRead(at, live.now(s)))] : []);
+/** "wayPoint isn't answering. The values were read at ..." has the time already. */
+const saidAbove = (s: Snapshot, page: Page, at: string | null): boolean => page.lost && timeSaid(at, live.simReadAt(s));
 /** What is made of several readings is as old as the first old one of them. */
-const ofSim = (s: Snapshot, ...all: Read[]): StageRow[] => { const r = all.find((x) => x.good.state === 'stale'); return r ? fromOld(s, 'the sim', r.at, true) : []; };
+const ofSim = (s: Snapshot, page: Page, ...all: Read[]): StageRow[] => { const r = all.find((x) => x.good.state === 'stale' && !saidAbove(s, page, x.at)); return r ? fromOld(s, 'the sim', r.at, true) : []; };
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';
-const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, "the planned route and the sim's position", live.simReadAt(s), old(s, page));
+const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, "the planned route and the sim's position", live.simReadAt(s), old(s, page) && !saidAbove(s, page, live.simReadAt(s)));
 
 /** The facts behind each value: what belongs to it, how it is worked out, and when it was read if that is old. */
 export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
-    title: 'To go', rows: [...ofPlace(s, page), measured("Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.")],
+    title: 'To go', rows: [...ofPlace(s, page), measured("Along the planned route, from where you are.")],
   }),
   level: (s: Snapshot, page: Page, read: Read, down: boolean): StageList => ({
-    title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ...ofSim(s, read)],
+    title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ...ofSim(s, page, read)],
   }),
-  airspeed: (s: Snapshot, ...read: Read[]): StageList => ({ title: 'IAS', rows: ofSim(s, ...read) }),
-  groundSpeed: (s: Snapshot, read: Read): StageList => ({ title: 'Ground speed', rows: ofSim(s, read) }),
+  airspeed: (s: Snapshot, page: Page, ...read: Read[]): StageList => ({ title: 'IAS', rows: ofSim(s, page, ...read) }),
+  groundSpeed: (s: Snapshot, page: Page, read: Read): StageList => ({ title: 'Ground speed', rows: ofSim(s, page, read) }),
   verticalSpeed: (s: Snapshot, page: Page, read: Read, three: boolean): StageList => ({
-    title: 'Vertical speed', rows: [...(three ? threeDegrees(s, page) : []), ...ofSim(s, read)],
+    title: 'Vertical speed', rows: [...(three ? threeDegrees(s, page) : []), ...ofSim(s, page, read)],
   }),
   /** Against the track only while it is read now. */
   wind: (s: Snapshot, page: Page, deg: Read & { n: number }, kt: Read & { n: number }, track: number | null, wire: 'air.wind' | 'txo.wind' = 'air.wind'): StageList => ({
     title: 'Wind', rows: [
       row(wire, 'Direction, true', degreesText(deg.n)),
       ...(track === null || old(s, page) || kt.good.state === 'stale' || deg.good.state === 'stale' ? [] : [row('more.wind.nose', 'Against the track', noseWords(deg.n, kt.n, track))]),
-      ...ofSim(s, deg, kt),
+      ...ofSim(s, page, deg, kt),
       // On the ground it is not the wind of the airport's report.
       ...(wire === 'txo.wind' ? [measured('The wind the sim has at the aircraft.')] : []),
     ],
@@ -76,12 +78,12 @@ export const ownList = {
     };
   },
   landing: (s: Snapshot, page: Page): StageList => ({
-    title: 'Landing', rows: [...ofPlace(s, page), measured('An estimate from the distance to go and the speed over the ground.')],
+    title: 'Landing', rows: ofPlace(s, page),
   }),
 };
 
 /** The plan, and when it was read. */
-export const ofPlan = (s: Snapshot): StageRow[] => { const taken = live.planTakenAt(s); return taken ? [{ ...from(say('the plan from {planner}'), `read ${formatTime(taken)}`), tag: 'plan', source: true }] : []; };
+export const ofPlan = (s: Snapshot): StageRow[] => { const taken = live.planTakenAt(s); return taken ? [{ ...row('more.source', 'From the plan', `${say('{planner}')}, read ${formatTime(taken)}`), source: true }] : []; };
 /** How far the aircraft is above or below the plan. Of an old reading nothing is compared. */
 function againstPlan(s: Snapshot, page: Page): StageRow[] {
   const off = old(s, page) ? null : offPlan(s, page);
@@ -101,8 +103,8 @@ const whyNot = (s: Snapshot, v: Value | undefined): string => (v?.reason === 'si
 
 /** A row of the sim's: its text, and when it was read last if that is old. */
 export const simRow = (s: Snapshot, page: Page, wire: string, label: string, text: string, v?: Value): StageRow => {
-  const stale = old(s, page) || v?.state === 'stale';
-  return row(wire, label, stale ? `${text}, ${lastRead(v?.at ?? live.simReadAt(s), live.now(s))}` : text);
+  const at = v?.at ?? live.simReadAt(s) ?? null, stale = (old(s, page) || v?.state === 'stale') && !saidAbove(s, page, at);
+  return row(wire, label, stale ? `${text}, ${lastRead(at, live.now(s))}` : text);
 };
 
 function autopilot(s: Snapshot, page: Page): StageRow[] {
