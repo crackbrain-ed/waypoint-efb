@@ -17,7 +17,7 @@ export function planFacts(s: Snapshot): StageRow[] {
   if (!plan) return [];
   const { takeoffFuelKg: off, landingFuelKg: left } = plan, first = plan.fixes.find((f) => !['TOC', 'TOD'].includes(f.ident) && (f.minutesFromTakeOff ?? 0) > 0);
   return [
-    ...(last?.state === 'failed' ? [row('more.planStatus', 'Read last', `${(last.message ?? say("{planner} can't be read")).replace(/\.$/, '')}.`)] : []),
+    ...(last?.state === 'failed' ? [row('more.planStatus', 'Read last', `${(last.message ?? say("{planner} was not read")).replace(/\.$/, '')}.`)] : []),
     ...planRow('more.planRead', 'From your flight plan', `read ${formatTime(plan.pickedAt)}`).map((r) => ({ ...r, source: true as const })),
     ...planRow('more.planRead', 'Weights', plan.converted && 'converted from pounds'),
     ...planRow('more.flightTime', 'Air time', flightTime(s)), ...planRow('more.pax', 'Passengers', aboard == null ? null : formatNumber(aboard)), ...planRow('more.cruise', 'Cruise level', level(plan.initialAltitudeFt)), ...planRow('more.fuel.block', 'Block fuel', planKilos(plan.blockFuelKg)),

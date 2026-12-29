@@ -445,7 +445,7 @@ test('the last flights stand under the first screen: three rows, a finished one 
   assert.match(rows[1].textContent!, /XEXC to XEXB.*Ended incomplete/);
   b.end();
   // Without flights the words stand in the empty part under the line, and nothing is under the page: it does not scroll.
-  for (const [value, says] of [[[], 'No flights yet.'], [null, "wayPoint can't read the flight file."]] as const) {
+  for (const [value, says] of [[[], 'No flights yet.'], [null, 'The flight file was not read.']] as const) {
     const view = before('vamsysVatsim');
     view.snapshot.recent = value as never;
     const one = await openBefore(view);

@@ -54,7 +54,7 @@ function moreLine(s: SectorWeather): string | null {
 /** What is said beside the warnings, or in their place. "None" only when all of them were read. */
 function readLine(s: SectorWeather): string | null {
   if (s.read === 'none') return 'SIGMETs not read';
-  if (s.read === 'over') return "Can't tell the SIGMETs: those read are over";
+  if (s.read === 'over') return "SIGMETs not known: those read are over";
   if (s.read === 'part') return 'SIGMETs not read in full';
   return s.warnings.length ? null : 'No thunderstorm or turbulence SIGMETs on this stretch';
 }
@@ -74,7 +74,7 @@ export function sectorCard(here: Vital[], sector: SectorWeather | 'noPlan' | nul
   return {
     until: `Until ${gates[sector.gate]}`, rows: [...rows, ...winds], more: moreLine(sector),
     lines: [
-      ...(lost ? [say("Can't tell the SIGMETs now")] : [...sector.warnings.map(warningLine), ...(read ? [{ ...say(read), ...(sector.read === 'whole' && { icon: 'info' }) }] : [])]),
+      ...(lost ? [say("SIGMETs not known now")] : [...sector.warnings.map(warningLine), ...(read ? [{ ...say(read), ...(sector.read === 'whole' && { icon: 'info' }) }] : [])]),
     ],
     foot: sector.readAt && !lost ? `Real-world SIGMETs, read ${formatTime(sector.readAt)}` : null,
   };

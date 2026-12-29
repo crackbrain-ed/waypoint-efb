@@ -32,7 +32,7 @@
   "MSFS was not ready in time.",
   "MSFS closed.",
   "{names} changed.",
-  "Can't tell if {names} {run}.",
+  "wayPoint doesn't know if {names} {run}.",
   "wayPoint started nothing.",
   "wayPoint can't tell if it is running, so it started nothing.",
   "Not all your apps are seen running.",

@@ -53,6 +53,7 @@
   "more.cruise",
   "more.first",
   "more.flightTime",
+  "more.flown",
   "more.fuel.block",
   "more.fuel.landing",
   "more.fuel.trip",
@@ -121,8 +122,8 @@
   "": []
  },
  "scenes": {
-  "pc": 287,
-  "device": 279,
+  "pc": 329,
+  "device": 319,
   "book": 0
  }
 }

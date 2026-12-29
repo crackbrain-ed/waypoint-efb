@@ -105,7 +105,7 @@
   "{landedAt} so far",
   "MSFS, recorded by wayPoint at touchdown",
   "Not recorded",
-  "wayPoint can't read the recorded track.",
+  "The recorded track was not read.",
   "wayPoint, from the recorded track",
   "The time between the two gates.",
   "wayPoint didn't see both ends of it.",
@@ -198,7 +198,7 @@
   "likely next",
   "at destination",
   "Next ATC: not known. {why}",
-  "Nobody is online at {icao}.",
-  "No ATC seen online ahead.",
+  "No ATC online at {icao}",
+  "No ATC online ahead",
   "{net} read {read}"
 ]

@@ -28,7 +28,7 @@
   "lanes": {
    "signs": {
     "online": "ATC online where you were",
-    "noneSeen": "none seen",
+    "noneSeen": "none online",
     "unknown": "not known"
    },
    "ends": [
@@ -38,7 +38,7 @@
    "head": [
     "Flight",
     "ATC online",
-    "None seen",
+    "None online",
     "Not known"
    ],
    "empty": "No flight with an ATC record yet."
@@ -1663,7 +1663,7 @@
     "last": {
      "title": "2 Jan, XEXA to XEXC",
      "rows": [],
-     "none": "None seen on this flight."
+     "none": "None online on this flight."
     }
    }
   }

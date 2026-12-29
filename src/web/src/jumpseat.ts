@@ -42,7 +42,7 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
       as: view.says && ` ${view.says}`, presses: [read, look],
     },
     noAirport: { words: 'vAMSYS does not say where you are. Look there before you jumpseat again.', presses: [look, { does: 'notThrough', words: 'It did not go through' }] },
-    otherAirline: { words: "vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.", presses: [look] },
+    otherAirline: { words: "vAMSYS is open at another airline, or wayPoint doesn't know which, so it pressed nothing. It reads your flights again.", presses: [look] },
     openedAnew: { words: 'vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.', presses: [] },
     elsewhere: { words: '', as: view.says, presses: [] },
     alreadyThere: { words: `vAMSYS has you at ${to} already.`, presses: [] },
@@ -95,7 +95,7 @@ export function hereRow({ ready, unsure, here, live, near = [], simFlight = fals
   const offer = ready && live && !there ? { icao: live, source: 'sim' as const } : null;
   const field = (ready && opened) || (opened && !unsure && (after === 'notOffered' || after === 'refused'));
   const opener = offer ? 'Another airport' : ready && !live ? 'Jumpseat to another airport' : null;
-  const cantTell = field && !live ? (simOff ? 'MSFS is not running yet.' : "wayPoint can't tell where your aircraft stands.") : null;
+  const cantTell = field && !live ? (simOff ? 'MSFS is not running yet.' : "wayPoint doesn't know where your aircraft stands.") : null;
   // While the sim has a flight loaded, the last landing is not even a hint.
   return { offer, field, opener, cantTell, landed: ready && !live && !simFlight && landed && landed !== here ? landed : null };
 }

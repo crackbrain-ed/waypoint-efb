@@ -330,7 +330,7 @@ test("R9: a list of profiles that can't be read: Default is sent, it is said, an
   };
   const cant = await sentWith({ state: 'cantRead', listed: [], saved: [], remembered: null, readAt: null });
   assert.match(cant.shown, /Default/);
-  assert.match(cant.shown, /profiles can't be read now\./);
+  assert.match(cant.shown, /profiles were not read\./);
   assert.deepEqual([cant.airframe, cant.keepProfile], [undefined, undefined]);
   const none = await sentWith(null);
   assert.match(none.shown, /Default/);

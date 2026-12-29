@@ -39,7 +39,7 @@ function faultsOf(v: View): string[] {
 /** What a scene still says twice, in its words. One that is mended is taken out; a scene that is not named has none. */
 const OPEN: Record<string, string[]> = {
   atc: ['10:39 stands twice', '16 stands twice'], carried: ['10:39 stands twice', '16 stands twice'], cruise: ['10:39 stands twice'], light: ['10:39 stands twice'],
-  away: ['10:26 stands twice', '10:28 stands twice', '10:39 stands twice', '10:42 stands twice', "The network's data can't be read"],
+  away: ['10:26 stands twice', '10:28 stands twice', '10:39 stands twice', '10:42 stands twice'],
   dispatch: ['120 stands twice', '16 stands twice', 'VATSIM stands twice', 'XTWN stands twice'], foot: ['10:39 stands twice', '16 stands twice'],
   missing: ['10:03 stands twice', '10:28 stands twice', '10:39 stands twice', 'No data from MSFS for 2 min'],
   stages: ['10 stands twice', '10:39 stands twice', '10:41 stands twice', '10:42 stands twice', '10:44 stands twice', '16 stands twice'], starting: ['16 stands twice', 'VATSIM stands twice'],

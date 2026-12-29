@@ -858,7 +858,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2091,7 +2091,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2101,7 +2101,7 @@
   "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -3259,7 +3259,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3270,7 +3270,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -4429,7 +4429,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4440,7 +4440,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -5691,7 +5691,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5702,7 +5702,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -6910,7 +6910,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -6921,7 +6921,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -8124,7 +8124,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8135,7 +8135,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -9337,7 +9337,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10550,7 +10550,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10561,7 +10561,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -11812,7 +11812,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -11823,7 +11823,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -13028,7 +13028,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -13039,7 +13039,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -14281,7 +14281,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -14292,7 +14292,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -15541,7 +15541,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15552,7 +15552,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -16807,7 +16807,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -16818,7 +16818,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -18075,7 +18075,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -18086,7 +18086,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -18599,7 +18599,7 @@
    "wire": "atc.here",
    "label": "",
    "state": "sign",
-   "sign": "You are between sectors",
+   "sign": "No ATC online here",
    "more": {
     "press": "more.value",
     "open": false
@@ -19328,7 +19328,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -19339,7 +19339,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -20616,7 +20616,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -20627,7 +20627,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -20999,8 +20999,8 @@
   "sentence": {
    "tone": "caution",
    "icon": "unknown",
-   "words": "wayPoint can't tell when to call you back.",
-   "second": "How far top of descent and next ATC are is not known. The aircraft is more than 50 NM from the planned route. The network's data can't be read.",
+   "words": "wayPoint doesn't know when to call you back.",
+   "second": "Top of descent and next ATC: not known. The aircraft is more than 50 NM from the planned route. No connection to the network.",
    "work": true
   },
   "note": {
@@ -21119,7 +21119,7 @@
      {
       "wire": "atc.none",
       "label": "Next ATC",
-      "text": "not known. The network's data can't be read."
+      "text": "not known. No connection to the network."
      },
      {
       "wire": "more.source",
@@ -21631,7 +21631,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -22889,7 +22889,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -22900,7 +22900,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -24104,7 +24104,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -24115,7 +24115,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -25319,7 +25319,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -25330,7 +25330,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",
@@ -26544,7 +26544,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -26555,7 +26555,7 @@
   "list": [
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
-   "No ATC seen online between Top of climb and Landing",
+   "No ATC online between Top of climb and Landing",
    "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -27735,7 +27735,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -28196,26 +28196,6 @@
       "text": "since 10:21Z"
      },
      {
-      "wire": "atc.next",
-      "label": "XEXB Approach",
-      "text": "124.200, likely in 9 min"
-     },
-     {
-      "wire": "txi.freq",
-      "label": "XEXB Tower",
-      "text": "122.100, at destination"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "VATSIM, last read 10:24Z"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
-     },
-     {
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in 15 min, last read 10:24Z"
@@ -28223,7 +28203,7 @@
      {
       "wire": "more.sector",
       "label": "On this sector",
-      "text": "Until top of descent. Can't tell the SIGMETs now."
+      "text": "Until top of descent. SIGMETs not known now."
      },
      {
       "wire": "air.autopilot",
@@ -28791,7 +28771,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

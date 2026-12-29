@@ -28,7 +28,7 @@ export function sectorRows(s: Snapshot, page: Page): StageRow[] {
   ];
 }
 
-const untold = { none: 'SIGMETs not read', part: 'SIGMETs not read in full', over: "can't tell the SIGMETs" } as const;
+const untold = { none: 'SIGMETs not read', part: 'SIGMETs not read in full', over: "SIGMETs not known" } as const;
 /** The same on the line, up to the gate, where not all of them were read. Of what was read whole nothing is said there. */
 export function untoldStretch(s: Snapshot, from: number, gate: number): LineStretch[] {
   const read = live.sectorRead(s);

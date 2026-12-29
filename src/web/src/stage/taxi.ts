@@ -66,7 +66,7 @@ function judgedBy(s: Snapshot): StageRow[] {
 export function touchdown(s: Snapshot, wire: 'txi.land' | 'deb.land' = 'txi.land'): StageValue | null {
   const figures = live.figures(s), t = figures?.touchdown, g = live.touchdownG(s) ?? null, rate = live.touchdownRate(s) ?? null, word = live.touchdownWord(s);
   const wind = t?.windFromDeg == null || t.windSpeedKt == null ? [] : [row('more.touch.wind', 'Wind at touchdown', `${degreesText(t.windFromDeg)}, ${formatNumber(t.windSpeedKt)} kt`)];
-  const why = figures && !figures.readable ? "wayPoint can't read the recorded track." : null;
+  const why = figures && !figures.readable ? "The recorded track was not read." : null;
   const more: StageList = { title: 'Landing', rows: [
     ...(rate === null ? [row('more.why', 'Landing rate, not recorded', why ?? "wayPoint didn't see the sim's touchdown values change.")] : []), ...(g === null ? [row('more.why', 'G, not recorded', why ?? 'This flight has no G reading.')] : []),
     ...(g === null ? [] : judgedBy(s)), ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), measured(TOUCH), row('more.method', 'Beside other tools', OTHER),

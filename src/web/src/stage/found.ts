@@ -29,7 +29,7 @@ function pressOf(id: FoundPress, row?: FoundRow): FormLink {
 const DOUBT = "wayPoint doesn't know";
 const asks: Partial<Record<ListsAt, string>> = { signedOut: 'You are signed out of {airline}.', chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
 /** Why the bookings were not read. */
-const unread = (why?: ListsAt): string => say(({ ...asks, noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint can't read this page of {airline}." } as Partial<Record<ListsAt, string>>)[why!] ?? DOUBT).replace(/\.$/, '');
+const unread = (why?: ListsAt): string => say(({ ...asks, noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}." } as Partial<Record<ListsAt, string>>)[why!] ?? DOUBT).replace(/\.$/, '');
 const readAt = (at?: string) => (at ? `read ${formatTime(at)}` : undefined);
 const joined = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ') || undefined;
 /** A plan of another day has its day. */
@@ -66,14 +66,14 @@ function says({ case: id, from, to, plan, flownAt }: FoundRow, f: FormFly, now: 
     case 'endInTracker': return ['End it in {tracker} first.', 'wayPoint presses nothing there.'];
     case 'tracked': return [from && to ? `{tracker} is tracking ${from} to ${to}.` : '{tracker} is tracking a flight.', plan && `${latest}, made ${madeAt(plan.madeAt, now)}. Is it this booking's?`];
     case 'staysBooked': return [`${from} to ${to} stays booked.`, joined(tracks && '{tracker} takes your oldest booking first, so it will show that flight.', 'To fly something else, change the booking in {airline} yourself.')];
-    case 'routeUnread': return ['You have a booking in {airline}.', "wayPoint can't read which."];
+    case 'routeUnread': return ['You have a booking in {airline}.', "wayPoint doesn't know which."];
     case 'flown': return [flownAt ? `This booking was flown on ${shortDate(flownAt)} and its report was sent.` : have, '{airline} still shows it.'];
     case 'planProven': return [have, plan && `Its plan is ready, made ${madeAt(plan.madeAt, now)}.`];
     case 'planAsked': return [have, plan && `${latest}, made ${madeAt(plan.madeAt, now)}. Is it this booking's?`];
     case 'planMissing': return [have, joined('Its plan is not in {planner}.', plan && `${latest}.`)];
     case 'planUnread': return [have];
-    case 'signedOut': return ["You are signed out of {airline}, so wayPoint can't see your bookings."];
-    case 'unread': return ["wayPoint can't see whether you have a booking."];
+    case 'signedOut': return ["You are signed out of {airline}. Your bookings were not read."];
+    case 'unread': return ["wayPoint doesn't know if you have a booking."];
   }
 }
 const icons: Partial<Record<FoundCase, string>> = { endNotOver: 'info', tracked: 'flight', endInTracker: 'flight', signedOut: 'needs-you', unread: 'unknown' };

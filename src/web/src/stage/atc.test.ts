@@ -42,36 +42,47 @@ test('the spans are the line ahead, without a gap, and a stretch where nobody is
   assert.equal(all[0].from, d.line.aircraft.at);
   assert.equal(all.at(-1)!.to, d.line.nodes.at(-1)!.at);
   all.slice(1).forEach((s, i) => assert.equal(s.from, all[i].to));
-  assert.equal(d.picture.model.words.stretches.aheadNoAtc, 'No ATC seen online');
-  assert.ok(d.picture.list.some((t) => /^No ATC seen online between /.test(t)));
+  assert.equal(d.picture.model.words.stretches.aheadNoAtc, 'No ATC online');
+  assert.ok(d.picture.list.some((t) => /^No ATC online between /.test(t)));
   assert.ok(d.picture.list.some((t) => /^Sector ahead: XEXB Approach, 124\.200, likely/.test(t)));
 });
 
 test('risks 2 and 7: with an old feed, an unplaced station, no outlines, or a span not known, nothing says that nobody is there', () => {
-  const cases: [string, (s: Snapshot) => void, boolean][] = [
-    ['an old feed', (s) => { s.flight!.network!.state = 'unknown'; }, true],
-    ['can\'t tell', (s) => { s.flight!.atc = { state: 'cantTell', why: 'No outlines.', hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] }; }, true],
-    ['a span not known', (s) => { for (const x of s.flight!.atc!.spans) if (x.kind === 'noneSeen') x.kind = 'unknown'; }, false],
-    ['one unplaced', (s) => { s.flight!.atc!.nearUnplaced = ['XEXD_CTR']; }, false],
-    ['one unplaced, and nobody listed', (s) => { none(s); s.flight!.atc!.state = 'none'; s.flight!.atc!.spans = [{ ...s.flight!.atc!.spans[1], fromNm: 0, toNm: 200, here: true }]; s.flight!.atc!.nearUnplaced = ['XEXD_CTR']; }, true],
+  const off = /PlanRoute\.OffRoute => "([^"]+)"/.exec(file('src/WayPoint.Core/Network/AtcAhead.cs'))![1], lost = (why: string) => (s: Snapshot) => { s.flight!.atc = { state: 'cantTell', why, hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] }; };
+  const cases: [string, (s: Snapshot) => void, string | null][] = [
+    ['no places from the network, and Tower listed', (s) => { delete s.flight!.atc; s.flight!.network!.arrival.online = [{ name: 'XEXB Tower', frequency: '122.100' }]; }, 'ATC not known'],
+    ['an old feed', (s) => { s.flight!.network!.state = 'unknown'; }, 'No connection to VATSIM'],
+    ['can\'t tell', lost('No outlines.'), 'ATC not known'], ['off the route', lost(off), 'ATC not known: off the planned route'],
+    ['a span not known', (s) => { for (const x of s.flight!.atc!.spans) if (x.kind === 'noneSeen') x.kind = 'unknown'; }, null],
+    ['one unplaced', (s) => { s.flight!.atc!.nearUnplaced = ['XEXD_CTR']; }, null],
+    ['one unplaced, and nobody listed', (s) => { none(s); s.flight!.atc!.state = 'none'; s.flight!.atc!.spans = [{ ...s.flight!.atc!.spans[1], fromNm: 0, toNm: 200, here: true }]; s.flight!.atc!.nearUnplaced = ['XEXD_CTR']; }, 'ATC online near you, sector not known'],
   ];
-  for (const [name, change, all] of cases) {
+  for (const [name, change, sign] of cases) {
     const d = cruise(change);
-    assert.doesNotMatch(says(d), /No ATC seen|between sectors/, name);
+    assert.doesNotMatch(says(d), /No ATC online/, name);
     assert.ok(!ahead(d).some((s) => s.kind === 'aheadNoAtc'), name);
-    if (all) assert.deepEqual([ahead(d).map((s) => s.kind), d.line.marks.filter((m) => m.kind === 'sector').length, d.atc!.value.sign], [['aheadUnknown'], 0, "Can't see ATC"], name);
+    if (sign) assert.deepEqual([ahead(d).map((s) => s.kind), d.line.marks.filter((m) => m.kind === 'sector').length, d.atc!.value.sign], [['aheadUnknown'], 0, sign], name);
   }
-  assert.equal(cruise((s) => { s.flight!.network!.state = 'unknown'; }).net.text, 'VATSIM?');
+  // Every sentence of the core that holds a call back comes first: it says when the pilot may count on it again.
+  const holds = [...file('src/WayPoint.Core/Outside/OutsideCalls.cs').matchAll(/\$"([^\n]* at )\{(?:clock|(?:OutsideCalls\.)?Clock\([^\n]*\))\}\."/g)].map((m) => `${m[1].replace(/\{[^}]*\}/g, 'x')}10:04Z.`);
+  assert.ok(holds.length >= 3 && holds.some((x) => /read the rest at/.test(x)), `${holds.length}`);
+  for (const why of holds) for (const change of [(s: Snapshot) => s, droppedOut]) {
+    const d = cruise((s) => { change(s); Object.assign(s.flight!.network!, { state: 'unknown', why }); }), rows = [...(d.atc?.value.more.rows ?? []), ...d.list.rows];
+    assert.ok(rows.some((r) => r.text === `${why} No connection to VATSIM. wayPoint keeps trying.`), why);
+  }
+  const old = cruise((s) => { s.flight!.network!.state = 'unknown'; });
+  assert.equal(old.net.text, 'VATSIM?');
+  assert.deepEqual(old.atc!.value.more.rows.map((r) => [r.label, r.text.replace(/\d\d:\d\dZ/, 'then')]), [['Who is online', 'no connection to VATSIM. wayPoint keeps trying.'], ['Last read', 'then']]);
   assert.deepEqual(ahead(cruise(undefined, { lost: true })).map((s) => s.kind), ['aheadUnknown']);
   for (const f of ['atc', 'sectors', 'picture']) assert.doesNotMatch(file(`src/web/src/stage/${f}.ts`), /'No ATC (here|ahead)/, f);
 });
 
-test('between two sectors and with nobody seen, the words are of what is seen and never a fact', () => {
+test('between two sectors and with nobody online, the words tell the two apart', () => {
   const between = drawn(stageViews.atc.between()[0]);
-  assert.deepEqual([between.atc!.value.sign, between.atc!.next!.figure], ['You are between sectors', '124.200']);
+  assert.deepEqual([between.atc!.value.sign, between.atc!.next!.figure], ['No ATC online here', '124.200']);
   const alone = cruise((s) => { none(s); Object.assign(s.flight!.atc!, { state: 'none', spans: [{ ...s.flight!.atc!.spans[1], fromNm: 0, toNm: 500, here: true }] }); s.flight!.network!.arrival.online = []; });
-  assert.deepEqual([alone.atc!.value.sign, alone.atc!.value.icon, alone.atc!.next], ['No ATC seen online here', undefined, null]);
-  assert.ok(alone.atc!.value.more.rows.some((r) => r.text === 'No ATC seen online ahead.'));
+  assert.deepEqual([alone.atc!.value.sign, alone.atc!.value.icon, alone.atc!.next], ['No ATC online', undefined, null]);
+  assert.ok(alone.atc!.value.more.rows.some((r) => r.text === 'No ATC online ahead.'));
 });
 
 test('an offline flight has no word about ATC and no mark', () => {
@@ -89,7 +100,15 @@ test('risk 8: a station of the airport without an outline is shown at the stand,
     const { value } = drawn(s).atc!;
     assert.deepEqual([value.label, value.figure, value.icon], [`${icao} Tower`, '118.300', 'tower'], name);
     s.flight!.network![end].online = [];
-    assert.equal(drawn(s).atc!.value.sign, `Nobody is online at ${icao}.`, name);
+    assert.equal(drawn(s).atc!.value.sign, `No ATC online at ${icao}`, name);
+    const nobody = `No ATC online at ${icao}.`, there = (d: StageDrawing) => [...(d.atc?.value.more.rows ?? []), ...d.list.rows].filter((r) => r.text === nobody).length;
+    assert.equal(there(drawn(s)), 0, 'said once');
+    // Where another station leads, or the sign gives way, the list says it.
+    s.flight!.atc = { ...s.flight!.atc!, state: 'ok', here: [control] };
+    assert.deepEqual([drawn(s).atc!.value.figure, there(drawn(s))], [control.frequency, 1], name);
+    s.flight!.atc = { ...s.flight!.atc!, state: 'none', here: [] };
+    const called = drawn(calling(structuredClone(s)));
+    assert.deepEqual([called.atc, there(called)], [null, 1], name);
   }
   // With all of them online its Ground is first where Delivery is not, then its Tower.
   const { value, next } = drawn(stageViews.atc.stand()[0]).atc!;
@@ -257,9 +276,7 @@ test('E3.10a: at 8 NM the Tower takes over once and stays, without a distance th
   assert.deepEqual([step(7, last, again).leads, step(12, { ...last!, flight: 'other', near: 1 }).leads], ['Tower', 'Approach']);
 });
 
-test('without the core the next station and its minutes are gone, and the one here is old', () => {
-  const { value, next } = cruise(undefined, { lost: true }).atc!;
-  assert.deepEqual([value.state, value.figure, next], ['stale', '126.700', null]);
-  // Nor does anybody know that nobody is there.
-  for (const there of [[], ['Delivery']] as At[][]) assert.equal(drawn(manned('taxiOut', there), { lost: true }).atc!.value.sign, "Can't see ATC");
+test('without the core nothing is said of ATC, neither a frequency nor that nobody is there', () => {
+  assert.equal(cruise(undefined, { lost: true }).atc, null);
+  for (const there of [[], ['Delivery']] as At[][]) assert.equal(drawn(manned('taxiOut', there), { lost: true }).atc, null);
 });

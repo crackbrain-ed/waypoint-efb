@@ -28,7 +28,7 @@ Short, plain, second person. These are the rules for every sentence of the pages
 1. A value of the plan carries the tag "plan".
 2. An estimate says "about". What is probable and not told by anyone says "likely".
 3. An old reading keeps its last figure, muted.
-4. Nothing is guessed, and a missing thing is never told as a fact: "No ATC seen online", not "no ATC".
+4. Nothing is guessed, and a missing thing is never told as a fact: "No ATC online" only after a fresh answer, else "No connection to {network}".
 
 ## What can't be read
 
@@ -39,7 +39,7 @@ A value that can't be read is not shown, or has its short sign. It never has a f
 | A value nothing depends on: Mach, wind, vertical speed, passengers | Not shown. Its place closes. |
 | Fuel | "no reading" beside "Fuel", muted |
 | Altimeter setting, also one that does not follow the aircraft | "not read" beside the level, muted, never amber |
-| ATC that can't be placed | "Can't see ATC" where the frequency stands. The line ahead claims nothing about ATC. The reason is one press away. |
+| ATC that is not read | "No connection to {network}" where the frequency stands. The line ahead claims nothing about ATC. The reason is one press away. |
 | Network state | "{network}?" beside the callsign, neither online nor offline |
 | Squawk, while it is checked | "Squawk: ask ATC" |
 | A live value where the plan has one | The plan's value with the tag "plan" |

@@ -30,7 +30,7 @@ export const REASON_WORDS: Record<Reason, string> = {
   noTimes: "The times weren't recorded.",
   goAroundTime: "wayPoint doesn't know when the go-around was.",
   fuelUnproven: "wayPoint can't read fuel yet.",
-  unreadable: "wayPoint can't read the recorded track.",
+  unreadable: "The recorded track was not read.",
   planUnread: "wayPoint can't read this flight's plan now.",
   noRunwayMatch: "wayPoint can't tell the runway of this landing.",
   noPlaceHere: 'The place is not told on grass, on water or for a helicopter.',

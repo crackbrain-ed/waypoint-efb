@@ -6,7 +6,7 @@ import { State } from '../State.tsx';
 const flat = { width: 300, x: (at: number) => at * 300, y: () => 44 } as unknown as View;
 const word = (text: string) => ({ x: 150, y: 24, text, anchor: 'middle' as const });
 /** The looks of the line, each with its second sign: thick or thin, solid or dotted, and a word. */
-const LOOKS = [['flown', 'flown'], ['away', 'flown offline', 'offline'], ['ahead', 'ahead, ATC online there'], ['none', 'ahead, no ATC seen there', 'No ATC seen online'], ['unknown', 'ahead, not known']];
+const LOOKS = [['flown', 'flown'], ['away', 'flown offline', 'offline'], ['ahead', 'ahead, ATC online there'], ['none', 'ahead, no ATC online there', 'No ATC online'], ['unknown', 'ahead, not known']];
 
 export default function Scene() {
   return (
