@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Reset;
 using WayPoint.Core.Session;
 
 namespace WayPoint.Tests.Net;
@@ -274,6 +275,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
                 if (settings != World.Pc.Settings && First.Core is { } first) await first.Saved(World.Pc.Settings);
                 break;
             case Deed.Core when scene.What == "second": await Add("second", new()); break;
+            case Deed.Core when scene.What == "copy": World.Pc.KeepCopy(); break;
             case Deed.Core:
                 if (copy?.Core is null) { _wrong.Add($"line {scene.Line}: no such core runs"); break; }
                 if (scene.What is "crash" or "gone") await Crash(copy); else await Down(copy);
@@ -300,8 +302,23 @@ internal sealed partial class EveningRun : IAsyncDisposable
         // A new flight has no name yet.
         _pressedOn = offer.Word is Words.Dispatch or Words.FlyBooking or Words.ItsPlan ? null : core.State.Flight?.Id;
         World.Ledger.Add(Ledger.Pilot, Act.Press, Words.On, offer.Word, core.Seat.Name);
+        if (word == Words.Reset)
+        {
+            await Erase(_copies.Single(c => c.Core == core));
+            return;
+        }
         if (await core.Post(offer.Path, offer.Body) is { } refused) _wrong.Add($"{by}: \"{word}\" was refused: {refused}");
         await core.Settle();
+    }
+
+    /// <summary>"Erase everything": the folder is emptied between two starts, as the program does it before it opens a file.</summary>
+    private async Task Erase(Copy copy)
+    {
+        await Down(copy);
+        copy.Eye.Dispose();
+        if (new FolderReset(copy.Folder.Path).Run(ResetKind.Everything).Failed is { Count: > 0 } stayed) _wrong.Add($"not erased: {string.Join(", ", stayed)}");
+        copy.Eye = new(copy.Folder.Path);
+        await Up(copy);
     }
 
     /// <summary>One moment for each core.</summary>

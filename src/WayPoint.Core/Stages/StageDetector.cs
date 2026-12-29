@@ -8,6 +8,9 @@ public sealed record Confirmation(double Held, DateTimeOffset? Since);
 /// <param name="Seen">False for the first point after a gap: the level part may have begun earlier.</param>
 public sealed record AltitudePoint(double Time, double Feet, DateTimeOffset At, bool Seen);
 
+/// <summary>What the plan's route says about the place of the aircraft.</summary>
+public sealed record RouteAhead(double ToGoNm, bool TopOfDescentAhead, bool TopOfClimbBehind);
+
 /// <summary>Everything the detector remembers, as plain data.</summary>
 public sealed record DetectorState
 {
@@ -31,9 +34,20 @@ public sealed record DetectorState
     public DateTimeOffset? EnginesOffSince { get; set; }
     public bool EnginesWereOn { get; set; }
     public bool? PressureSource { get; set; }
+    /// <summary>Pressure altitude less altitude, when both were last read.</summary>
+    public double? PressureOffsetFt { get; set; }
     public double? LevelAltitude { get; set; }
+    /// <summary>Since the climb began, in cruise since the last level held.</summary>
     public double? Highest { get; set; }
     public double? Lowest { get; set; }
+
+    /// <summary>The middle of the last level held in cruise; <see cref="LevelAltitude"/> follows the aircraft some feet out of it.</summary>
+    public double? Held { get; set; }
+    /// <summary>The highest level held in cruise, and the one the step climb to it began at.</summary>
+    public double? Top { get; set; }
+    public double? Below { get; set; }
+    /// <summary>Since when it goes down from its level without a word yet whether that is the descent.</summary>
+    public DateTimeOffset? Leaving { get; set; }
     public Dictionary<string, Confirmation> Confirmations { get; set; } = [];
     public List<AltitudePoint> Trend { get; set; } = [];
     public List<AltitudePoint> Level { get; set; } = [];
@@ -43,6 +57,7 @@ public sealed record DetectorState
     public void Correct(FlightStage? stage)
     {
         Stage = stage;
+        Leaving = null;
         Confirmations.Clear();
     }
 
@@ -52,7 +67,7 @@ public sealed record DetectorState
     };
 }
 
-/// <summary>Works out the flight stage from the sim alone.</summary>
+/// <summary>Works out the flight stage from the sim; the plan's route only helps to tell a level change from the descent.</summary>
 public sealed class StageDetector
 {
     private readonly StageRules _rules;
@@ -66,6 +81,8 @@ public sealed class StageDetector
         (_rules, _s, _hints) = (rules, state, hints ?? []);
 
     public FlightStage? Stage => _s.Stage;
+    /// <summary>On its way down from the level it held; far out that may still be a change of level, so the stage stays.</summary>
+    public bool Leaving => _s.Leaving is not null;
 
     public DetectorState Save() => _s.Copy();
 
@@ -74,6 +91,9 @@ public sealed class StageDetector
     {
         var copy = state.Copy();
         copy.Restarted = true;
+        // Saved by a version that kept only the last cruise level.
+        copy.Top ??= copy.LevelAltitude;
+        copy.Held ??= copy.LevelAltitude;
         return new(rules, copy, hints);
     }
 
@@ -98,7 +118,8 @@ public sealed class StageDetector
 
     /// <param name="flewHere">The aircraft is where only a flight can have brought it, so a landing nobody saw may be concluded.</param>
     /// <param name="pushing">Whether the ground handling says that it pushes; null without an answer. It tells no stage.</param>
-    public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused, bool flewHere = false, bool? pushing = null)
+    /// <param name="ahead">Null when the aircraft can't be placed on a plan's route.</param>
+    public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused, bool flewHere = false, bool? pushing = null, RouteAhead? ahead = null)
     {
         var changes = new List<StageChange>();
         var gapStarted = _s.LastAt is { } last && ((at - last).TotalSeconds > _rules.GapSeconds || _s.Restarted);
@@ -128,7 +149,8 @@ public sealed class StageDetector
         var altitude = TrackAltitude(at, sample, first);
 
         if (ground == true && _s.Grounded == true) GroundRules(at, sample, engines, flewHere, dt, first, changes);
-        else if (ground == false && _s.Grounded == false) AirRules(at, sample, altitude, dt, first, changes);
+        else if (ground == false && _s.Grounded == false) AirRules(at, sample, altitude, ahead, dt, first, changes);
+        if (_s.Grounded == true) ForgetLevels();
 
         if (_s.Stage is null) UseHint(ground, changes);
         _s.Ground = GroundState.Next(_s.Ground, _s.Stage, changes.LastOrDefault(c => c.Stage == _s.Stage)?.At, at, sample, engines, pushing, dt, first, _rules);
@@ -142,12 +164,15 @@ public sealed class StageDetector
     {
         if (_s.Stage == stage) return;
         _s.Stage = stage;
+        _s.Leaving = null;
         _s.Confirmations.Clear();
         if (stage is FlightStage.Climb) _s.Highest = null;
         if (stage is FlightStage.Descent or FlightStage.Approach) _s.Lowest = null;
         if (stage is FlightStage.TaxiOut) _s.RanInTaxiOut = false;
         changes.Add(new(stage, at, basis));
     }
+
+    private void ForgetLevels() => (_s.LevelAltitude, _s.Held, _s.Top, _s.Below, _s.Leaving) = (null, null, null, null, null);
 
     private void AcrossGap(DateTimeOffset at, SimSample sample, bool? grounded, List<StageChange> changes)
     {
@@ -166,7 +191,8 @@ public sealed class StageDetector
         if (length > _rules.LongGapSeconds)
         {
             _s.Grounded = null;
-            (_s.LevelAltitude, _s.Highest, _s.Lowest) = (null, null, null);
+            (_s.LevelAltitude, _s.Highest, _s.Lowest, _s.PressureOffsetFt) = (null, null, null, null);
+            ForgetLevels();
             Enter(null, null, StageBasis.Inferred, changes);
             return;
         }
@@ -226,13 +252,17 @@ public sealed class StageDetector
 
     private double? TrackAltitude(DateTimeOffset at, SimSample sample, bool first)
     {
-        var pressure = sample.PressureAltitudeFt is not null;
-        if ((sample.PressureAltitudeFt ?? sample.AltitudeFt) is not { } feet) return null;
+        if (sample.PressureAltitudeFt - sample.AltitudeFt is { } offset) _s.PressureOffsetFt = offset;
+        // Without its pressure altitude the aircraft is followed by the other one, however long: the two drift apart by far less than a descent.
+        var read = sample.PressureAltitudeFt ?? sample.AltitudeFt + _s.PressureOffsetFt;
+        var pressure = read is not null;
+        if ((read ?? sample.AltitudeFt) is not { } feet) return null;
         if (_s.PressureSource is { } source && source != pressure)
         {
             _s.Trend.Clear();
             _s.Level.Clear();
             (_s.LevelAltitude, _s.Highest, _s.Lowest) = (null, null, null);
+            (_s.Held, _s.Top, _s.Below) = (null, null, null);
         }
         _s.PressureSource = pressure;
 
@@ -294,7 +324,24 @@ public sealed class StageDetector
         }
     }
 
-    private void AirRules(DateTimeOffset at, SimSample sample, double? altitude, double dt, bool first, List<StageChange> changes)
+    /// <summary>From this altitude up a level counts as cruise.</summary>
+    private double CruiseFrom()
+    {
+        var highest = _s.Highest!.Value;
+        // A climb far above the last level held says that this level was not the cruise.
+        if (_s.Top is not { } top || highest - top > _rules.StepClimbFt) return highest - _rules.CruiseBandFt;
+        return Math.Max(Math.Min(_s.Below ?? top, top - _rules.CruiseBandFt), highest - _rules.StepClimbFt);
+    }
+
+    private void Hold(double feet, double held)
+    {
+        if (_s.Top is { } top && held - top > _rules.LevelRangeFt)
+            _s.Below = held - _s.Held <= _rules.StepClimbFt ? _s.Held : null;
+        _s.Top = Math.Max(_s.Top ?? held, held);
+        (_s.Held, _s.LevelAltitude, _s.Highest, _s.Leaving) = (held, feet, feet, null);
+    }
+
+    private void AirRules(DateTimeOffset at, SimSample sample, double? altitude, RouteAhead? ahead, double dt, bool first, List<StageChange> changes)
     {
         if (altitude is not { } feet) return;
         var trend = Trend();
@@ -303,8 +350,29 @@ public sealed class StageDetector
         var level = _s.Level[^1].Time - _s.Level[0].Time >= _rules.LevelSeconds;
         var levelSince = _s.Level[0].Seen ? _s.Level[0].At : (DateTimeOffset?)null;
 
+        // With another source of the altitude, and no word on how the two differ, the level it left is gone, and nothing tells the way down from the descent.
+        var lost = _s.Leaving is not null && _s.Highest is null;
         _s.Highest = Math.Max(_s.Highest ?? feet, feet);
         _s.Lowest = Math.Min(_s.Lowest ?? feet, feet);
+
+        var held = _s.Level.Average(p => p.Feet);
+        var cruiseFrom = CruiseFrom();
+        // One level is held some feet higher or lower the next time.
+        var inBand = held >= cruiseFrom - _rules.LevelRangeFt / 2;
+        var slew = sample.Slew == true;
+        var far = ahead is null || (ahead.TopOfDescentAhead && ahead.ToGoNm > _rules.FarNmPer1000Ft * feet / 1000);
+        // Low, near, past the plan's top of descent or with a height that can't be read, every way down is the descent.
+        var mayChangeLevel = !slew && far && sample.HeightAboveGroundFt >= _rules.InferCruiseHeightFt;
+
+        bool Descends(double from)
+        {
+            if (lost) return true;
+            if (from - feet < _rules.DescentDropFt) _s.Leaving = null;
+            else if (descending) _s.Leaving ??= at;
+            if (_s.Leaving is null) return false;
+            if (level) return !(mayChangeLevel && inBand);
+            return trend <= _rules.StillTrendFpm && (!mayChangeLevel || feet <= cruiseFrom - _rules.DescentDropFt);
+        }
 
         switch (_s.Stage)
         {
@@ -313,31 +381,38 @@ public sealed class StageDetector
                 else if (trend <= -_rules.InferTrendFpm) Enter(FlightStage.Descent, null, StageBasis.Inferred, changes);
                 else if (level && sample.HeightAboveGroundFt >= _rules.InferCruiseHeightFt)
                 {
-                    _s.LevelAltitude = feet;
+                    Hold(feet, held);
                     Enter(FlightStage.Cruise, null, StageBasis.Inferred, changes);
                 }
                 break;
             case FlightStage.Climb:
-                if (_s.Highest - feet >= _rules.DescentDropFt && descending)
-                    Enter(FlightStage.Descent, at, StageBasis.Observed, changes);
-                else if (level)
+                if (Descends(_s.Highest.Value))
+                    Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
+                // Under the band it is a circuit, or a level on the way back up.
+                else if (level && (slew || _s.Top is null || inBand))
                 {
-                    _s.LevelAltitude = feet;
+                    Hold(feet, held);
                     Enter(FlightStage.Cruise, levelSince, StageBasis.Observed, changes);
                 }
                 break;
             case FlightStage.Cruise:
-                if (level) _s.LevelAltitude = feet;
+                if (level && (_s.Leaving is null || inBand)) Hold(feet, held);
                 _s.LevelAltitude ??= feet;
-                if (feet - _s.LevelAltitude > _rules.CruiseToClimbFt && climbing)
+                if (feet - _s.LevelAltitude > _rules.CruiseToClimbFt && climbing && (slew || ahead is not { TopOfClimbBehind: true }))
                     Enter(FlightStage.Climb, at, StageBasis.Observed, changes);
-                else if (_s.LevelAltitude - feet >= _rules.DescentDropFt && descending)
-                    Enter(FlightStage.Descent, at, StageBasis.Observed, changes);
+                // After a large climb that held no level, down is counted from its highest point.
+                else if (Descends(_s.Highest - _s.LevelAltitude > _rules.CruiseToClimbFt ? _s.Highest.Value : _s.LevelAltitude.Value))
+                    Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 break;
             case FlightStage.Descent:
             case FlightStage.Approach:
                 if (feet - _s.Lowest >= _rules.GoAroundGainFt && climbing)
                     Enter(FlightStage.Climb, at, StageBasis.Observed, changes);
+                else if (_s.Stage == FlightStage.Descent && level && _s.Top is not null && inBand && mayChangeLevel)
+                {
+                    Hold(feet, held);
+                    Enter(FlightStage.Cruise, levelSince, StageBasis.Observed, changes);
+                }
                 else if (_s.Stage == FlightStage.Descent)
                 {
                     bool? low = sample.HeightAboveGroundFt is { } h ? h < _rules.ApproachHeightFt && descending : null;

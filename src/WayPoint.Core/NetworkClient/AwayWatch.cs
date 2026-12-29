@@ -14,6 +14,9 @@ public sealed class AwayWatch(FlightAlerts alerts, DateTimeOffset leftAt, bool r
     private readonly HashSet<string> _told = [];
     private readonly HashSet<string> _stations = [];
     private bool _looked, _atcLooked, _todLooked, _placed;
+    private DateTimeOffset? _upSince;
+    /// <summary>An aircraft that sways about the limit is not called for each time.</summary>
+    private static readonly TimeSpan LevelAgain = TimeSpan.FromMinutes(2);
 
     /// <param name="placed">The aircraft's position is known.</param>
     public void Look(bool placed, double? topOfDescentMinutes, AtcAheadView? atc, FlightStage? stage, DateTimeOffset now)
@@ -41,8 +44,16 @@ public sealed class AwayWatch(FlightAlerts alerts, DateTimeOffset leftAt, bool r
         }
         if (placed && stage is FlightStage.Descent or FlightStage.Approach)
         {
+            _upSince = null;
             alerts.Drop(Id("tod"));
             Tell("down", "Your aircraft has started down", Off, restarted && !_placed);
+        }
+        // It was a change of level: the real descent calls again.
+        else if (placed && stage is FlightStage.Cruise or FlightStage.Climb && _told.Contains("down") && now - (_upSince ??= now) >= LevelAgain)
+        {
+            _upSince = null;
+            _told.Remove("down");
+            alerts.Drop(Id("down"));
         }
         _placed |= placed;
         _looked = true;

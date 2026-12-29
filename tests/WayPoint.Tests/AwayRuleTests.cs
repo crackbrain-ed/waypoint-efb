@@ -61,9 +61,28 @@ public sealed class AwayRuleTests
     {
         private readonly FlightAlerts _alerts = new();
         private AwayWatch? _watch;
-        public void Look(double? tod, AtcAheadView? atc, FlightStage stage = FlightStage.Cruise, bool placed = true) =>
-            (_watch ??= new(_alerts, At(0), restarted, "VATSIM")).Look(placed, tod, atc, stage, At(1));
+        public void Look(double? tod, AtcAheadView? atc, FlightStage stage = FlightStage.Cruise, bool placed = true, int at = 1) =>
+            (_watch ??= new(_alerts, At(0), restarted, "VATSIM")).Look(placed, tod, atc, stage, At(at));
         public string[] Titles => [.. (_alerts.View(false) ?? []).Select(a => a.Title)];
+    }
+
+    [Fact]
+    public void A_change_of_level_calls_once_and_the_descent_after_it_calls_again()
+    {
+        var w = new Watched(false);
+        void Fly(FlightStage stage, int at) => w.Look(null, null, stage, at: at);
+        const string down = "Your aircraft has started down";
+        Fly(FlightStage.Cruise, 0);
+        Fly(FlightStage.Descent, 10);
+        Fly(FlightStage.Cruise, 20);
+        Fly(FlightStage.Descent, 139);
+        Fly(FlightStage.Cruise, 150);
+        Fly(FlightStage.Cruise, 269);
+        Assert.Equal([down], w.Titles);
+        Fly(FlightStage.Cruise, 270);
+        Assert.Empty(w.Titles);
+        Fly(FlightStage.Descent, 300);
+        Assert.Equal([down], w.Titles);
     }
 
     private static AtcAheadView Next(double minutes) => new("ok", null, true, [], [Station with { Minutes = minutes }], [], []);

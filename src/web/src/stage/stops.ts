@@ -44,7 +44,7 @@ export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[], here: number
     const g = gates.find((x) => x.id === n.id);
     const rows = n.id === 'gateOut' || n.id === 'gateIn' ? end(s, n) : !g ? taxi(s, page, n) : [
       ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
-      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state === 'done' ? [] : distance(s, page, g.id)),
+      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state !== 'ahead' ? [] : distance(s, page, g.id)),
     ];
     return [n.id, { title: n.label, rows }];
   }));
