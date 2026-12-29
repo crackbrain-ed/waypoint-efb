@@ -165,10 +165,10 @@ test('F19: each value of Dispatch says whose it is, and the network what becomes
   assert.equal(list(now(load('plan-make')), 'dis.net')['Flight plan'], 'Nothing is filed');
   const at = (state: 'seen' | 'skipped') => { const x = dispatchViews.fill()[0]; x.flight!.network!.filing.state = state; return list(now(x), 'dis.net')['Flight plan']; };
   assert.deepEqual([at('seen'), at('skipped')], ['Filed', 'Nothing is filed']);
-  assert.deepEqual([stop(d, 'book').From, stop(d, 'book').To], ['XEXA, where your airline has you', 'XEXB, from the flight you picked']);
+  assert.deepEqual([stop(d, 'book').From, stop(d, 'book').To], ['XEXA, where your airline has you', 'XEXB, from the flight you chose']);
   // The question says the pilot is elsewhere.
   const seat = stop(now(asks('vamsys-jumpseat')), 'book');
-  assert.deepEqual([seat.From, seat.To], [undefined, `${asks('vamsys-jumpseat').flight!.start!.to}, from the flight you picked`]);
+  assert.deepEqual([seat.From, seat.To], [undefined, `${asks('vamsys-jumpseat').flight!.start!.to}, from the flight you chose`]);
 });
 
 test('F20: the stop that comes next says what happens there, and no other does', () => {

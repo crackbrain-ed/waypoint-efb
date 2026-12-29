@@ -576,7 +576,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "note": "Tips stand under a page's name, under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -627,7 +627,7 @@
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
-    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.",
     "control": {
      "kind": "switch",
      "press": "set.window.closeToTray",
@@ -707,7 +707,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -715,21 +715,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -792,7 +792,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -862,7 +862,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -904,7 +904,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -947,15 +947,15 @@
      "on": false
     },
     "still": true,
-    "more": "Set a PIN first: phones and tablets need it.",
+    "more": "Phones and tablets need a PIN first.",
     "links": [
      {
       "press": "set.pin.open",
       "args": {
        "area": "phone"
       },
-      "text": "Set PIN and turn on",
-      "name": "Set PIN and turn on",
+      "text": "Set a PIN",
+      "name": "Set a PIN",
       "opens": false
      }
     ]
@@ -964,7 +964,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "control": {
      "kind": "button",
      "press": "set.pin.open",
@@ -1037,7 +1037,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "control": {
      "kind": "switch",
      "press": "set.appVersions",
@@ -2403,7 +2403,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "note": "Tips stand under a page's name, under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -2450,7 +2450,7 @@
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
-    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -2478,7 +2478,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -2486,21 +2486,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -2558,7 +2558,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2628,7 +2628,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2670,7 +2670,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2718,7 +2718,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "elsewhere": "Changed on the PC only."
    }
   ],
@@ -2763,7 +2763,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -4101,7 +4101,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "note": "Tips stand under a page's name, under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -4148,7 +4148,7 @@
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
-    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -4176,7 +4176,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -4184,21 +4184,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -4256,7 +4256,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4326,7 +4326,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4368,7 +4368,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4416,7 +4416,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "elsewhere": "Changed on the PC only."
    }
   ],
@@ -4461,7 +4461,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -4631,7 +4631,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -4639,21 +4639,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -4716,7 +4716,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4786,7 +4786,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4828,7 +4828,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5332,7 +5332,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "note": "Tips stand under a page's name, under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -5379,7 +5379,7 @@
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
-    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -5407,7 +5407,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -5415,21 +5415,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -5487,7 +5487,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5557,7 +5557,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5599,7 +5599,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5647,7 +5647,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "elsewhere": "Changed on the PC only."
    }
   ],
@@ -5692,7 +5692,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -5864,7 +5864,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -5872,21 +5872,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -5949,7 +5949,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6019,7 +6019,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6061,7 +6061,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6090,13 +6090,13 @@
        "samples": [
         {
          "app": "wayPoint",
-         "title": "wayPoint needs you",
-         "body": "Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows.",
+         "title": "Refresh Example Tracker, your booking is ready",
+         "body": "In Example Tracker press refresh, so your booking shows.",
          "when": "19:21",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: wayPoint needs you. Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows."
+         "label": "Windows notification: Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows."
         },
         {
          "app": "wayPoint",
@@ -6157,7 +6157,7 @@
      "on": false
     },
     "still": true,
-    "more": "Set a PIN first: phones and tablets need it.",
+    "more": "Phones and tablets need a PIN first.",
     "links": [
      {
       "press": "set.pin.open",
@@ -6165,7 +6165,7 @@
        "area": "phone"
       },
       "text": "Close",
-      "name": "Close: Set PIN and turn on",
+      "name": "Close: Set a PIN",
       "opens": true
      }
     ],
@@ -6186,7 +6186,7 @@
          "label": "Repeat the PIN"
         }
        ],
-       "text": "Save PIN and turn on",
+       "text": "Save and switch on",
        "keys": {
         "label": "Keys for the PIN",
         "clear": "Clear",
@@ -6201,7 +6201,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away."
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it."
    },
    {
     "key": "tablet-app",
@@ -6269,7 +6269,7 @@
      "press": "set.phone.on",
      "args": {},
      "value": "192.168.0.20",
-     "hint": "Pick an address",
+     "hint": "Choose an address",
      "explain": "The address your phone opens wayPoint at.",
      "options": [
       {
@@ -6308,7 +6308,7 @@
      {
       "key": "phone-private",
       "label": "",
-      "text": "If this Wi-Fi is a public network in Windows, set it as a private network too."
+      "text": "If Windows has this Wi-Fi as a public network, set it to private too."
      }
     ]
    },
@@ -6328,7 +6328,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "On",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "control": {
      "kind": "button",
      "press": "set.pin.open",
@@ -6423,13 +6423,13 @@
      "name": "Open wayPoint on my phone or tablet",
      "on": true
     },
-    "more": "wayPoint found no address for your phone. Is this PC on your network?"
+    "more": "wayPoint found no address for your phone. Connect this PC to your network, then switch this off and on again."
    },
    {
     "key": "pin",
     "label": "PIN",
     "state": "On",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "control": {
      "kind": "button",
      "press": "set.pin.open",
@@ -6561,15 +6561,15 @@
      "on": false
     },
     "still": true,
-    "more": "Set a PIN first: phones and tablets need it.",
+    "more": "Phones and tablets need a PIN first.",
     "links": [
      {
       "press": "set.pin.open",
       "args": {
        "area": "phone"
       },
-      "text": "Set PIN and turn on",
-      "name": "Set PIN and turn on",
+      "text": "Set a PIN",
+      "name": "Set a PIN",
       "opens": false
      }
     ]
@@ -6578,7 +6578,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "control": {
      "kind": "button",
      "press": "set.pin.open",
@@ -6714,7 +6714,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "control": {
      "kind": "switch",
      "press": "set.appVersions",
@@ -6887,7 +6887,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. GitHub is asked only about the projects you named in Flows.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. GitHub is asked only about the projects you named in Flows.",
     "control": {
      "kind": "switch",
      "press": "set.appVersions",
@@ -7496,7 +7496,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "note": "Tips stand under a page's name, under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -7543,7 +7543,7 @@
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
-    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -7571,7 +7571,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -7579,21 +7579,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -7651,7 +7651,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -7721,7 +7721,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -7763,7 +7763,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -7811,7 +7811,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "elsewhere": "Changed on the PC only."
    }
   ],
@@ -7856,7 +7856,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -8440,7 +8440,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "note": "Tips stand under a page's name, under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -8487,7 +8487,7 @@
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
-    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -8515,7 +8515,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -8523,21 +8523,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -8595,7 +8595,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -8665,7 +8665,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -8707,7 +8707,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -8770,7 +8770,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "On",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "elsewhere": "Changed on the PC only."
    },
    {
@@ -8821,7 +8821,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -9411,7 +9411,7 @@
    {
     "key": "look-tips",
     "label": "Show tips",
-    "note": "The line under a page's name, and the explanations under the controls and in their lists.",
+    "note": "Tips stand under a page's name, under the controls and in their lists.",
     "control": {
      "kind": "switch",
      "press": "set.look.tips",
@@ -9458,7 +9458,7 @@
    {
     "key": "window-closeToTray",
     "label": "Close to the tray",
-    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.",
+    "note": "On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.",
     "state": "On",
     "elsewhere": "Changed on the PC only."
    },
@@ -9486,7 +9486,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -9494,21 +9494,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -9566,7 +9566,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -9636,7 +9636,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -9678,7 +9678,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -9726,7 +9726,7 @@
     "key": "pin",
     "label": "PIN",
     "state": "Off",
-    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+    "note": "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
     "elsewhere": "Changed on the PC only."
    }
   ],
@@ -9774,7 +9774,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "state": "Off",
     "elsewhere": "Changed on the PC only.",
     "more": "List of 1 Jan."
@@ -9900,7 +9900,7 @@
    {
     "key": "waypoint-appVersions",
     "label": "Tell me about newer versions of my apps",
-    "note": "wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. Nothing about your apps is sent.",
+    "note": "Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. Nothing about your apps is sent.",
     "control": {
      "kind": "switch",
      "press": "set.appVersions",

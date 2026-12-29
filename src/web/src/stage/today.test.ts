@@ -216,7 +216,7 @@ test('the stage\'s list goes with the large value, and stays where no value is l
   const explains = (v: (typeof whole.values)[number]) => v.more.rows.flatMap((r) => (r.wire === 'more.source' || r.wire === 'more.method' ? [r.label] : []));
   assert.deepEqual(whole.values.map((v) => [v.label, explains(v)]), [
     ['To go', ['How the autopilot is read', 'How it is measured']], ['Level', ['How the altimeter is read']], ['IAS', []], ['Ground speed', []], ['Wind', []],
-    ['Fuel, plan', ['Read from', 'How it is measured']], ['Landing', ['How it is measured']],
+    ['Fuel, plan', ['From the plan', 'How it is measured']], ['Landing', []],
   ]);
 
   s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };

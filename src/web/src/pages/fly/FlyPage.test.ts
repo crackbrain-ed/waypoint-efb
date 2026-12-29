@@ -28,8 +28,8 @@ test('cruise: the sentence, the values, the line and the button', async () => {
   assert.ok(page.all('.wl-aircraft path').length > 0);
   // Each value with something behind it opens its list, and says so; none is open.
   const values = page.all('.wl-lead-value, .wl-value');
-  assert.deepEqual([values.length, values.filter((e) => e.matches('button[aria-haspopup="dialog"][aria-expanded="false"]')).length, page.all('.wl-value__opens, .wl-lead-value__opens').length], [8, 6, 6]);
-  assert.deepEqual(values.filter((e) => !e.matches('button')).map((e) => e.dataset.v), ['air.ias', 'air.gs']);
+  assert.deepEqual([values.length, values.filter((e) => e.matches('button[aria-haspopup="dialog"][aria-expanded="false"]')).length, page.all('.wl-value__opens, .wl-lead-value__opens').length], [8, 5, 5]);
+  assert.deepEqual(values.filter((e) => !e.matches('button')).map((e) => e.dataset.v), ['air.ias', 'air.gs', 'air.eta']);
   assert.equal(document.querySelector('.wl-more-list'), null);
   end();
 });
@@ -48,7 +48,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
   assert.match(stage['Track, true'], /^\d{3}°$/);
   assert.match(stage['In the air'], /\d/);
   assert.match(stage['OAT'], /\d+ °C/);
-  assert.match(stage['How it is measured'], /^Computed by wayPoint on the planned route/);
+  assert.match(stage['How it is measured'], /^Along the planned route, from where you are\.$/);
   assert.equal(stage['Read from'], undefined);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   assert.match(readable(page, 'air.fuel')['Landing fuel'], /^[\d,]+ kg plan$/);
@@ -64,7 +64,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
 });
 
 test('a list closes by Escape, by a press beside it and by its own value, and the focus is back on the value; its readings go on', async () => {
-  const s = load('vatsim-cruise'), { page, end } = await openLine(s), value = valueOf(page, 'air.eta');
+  const s = load('vatsim-cruise'), { page, end } = await openLine(s), value = valueOf(page, 'air.fuel');
   for (const close of [() => page.key('Escape'), () => page.click(document.querySelector<HTMLElement>('.wl-scrim')!)]) {
     value.focus();
     page.click(value);

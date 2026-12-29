@@ -71,6 +71,15 @@ test('what stops the return promises nothing that does not happen', () => {
   assert.deepEqual([other.title, other.line, other.main!.words], ['vPilot is connected as WPT205', 'Connect now ends that and connects WPT101.', 'Connect now']);
 });
 
+test('a disconnect that was not saved says what to do in vPilot, and a connection that ended what is known of it', () => {
+  const kept = "wayPoint can't save this, so it did not disconnect.";
+  assert.equal(line('askLeave', { here, notSaved: true }), `${kept} Disconnect in vPilot once they agree.`);
+  assert.equal(line('askLeave', { notSaved: true }), `${kept} If a controller covers you, tell them first. Then disconnect in vPilot.`);
+  const ended = (more: Partial<AwayView>) => line('away', { unasked: true, ifGone: 'files', ...more });
+  assert.equal(ended({}), "wayPoint doesn't know why the connection ended. Reconnect connects vPilot as WPT101 and looks for your flight plan. If it is gone, wayPoint files SimBrief's plan once.");
+  assert.equal(ended({ noPlugin: true, why: 'Example reason.' }), "wayPoint doesn't know why the connection ended. Example reason. Reconnect checks who is online, then shows what to paste in vPilot.");
+});
+
 test('away says top of descent and the next ATC, each as far as it can be told', () => {
   const next = { callsign: 'LOVV_CTR', name: 'Wien', frequency: '134.350', distanceNm: 180.4, minutes: 25.2, atArrival: false };
   const atc = { state: 'ok' as const, why: null, hereKnown: true, here: [], next: [next], nearUnplaced: [], spans: [] };

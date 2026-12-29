@@ -48,7 +48,7 @@ export function AddApp({ actions, onPick, onClose }: { actions: Actions; onPick:
         {wrong && from !== 'browse' && <Button kind="quiet" press="flows.add.list" onPress={read}>{READ_AGAIN}</Button>}
         {from === 'browse' ? (
           <>
-            <p>The file window of Windows opens on the PC. Pick the .exe file of the app.</p>
+            <p>The file window of Windows opens on the PC. Choose the .exe file of the app.</p>
             <Button kind="quiet" press="flows.add.browse" busy={browsing} onPress={() => void browse()}>Open the file window</Button>
           </>
         ) : list === null ? !wrong && <Sentence tone="working" icon="search">Reading the apps on this PC.</Sentence>

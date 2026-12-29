@@ -122,11 +122,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -188,7 +184,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      },
      {
       "wire": "air.fuel",
@@ -282,7 +278,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      }
     ]
    },
@@ -342,13 +338,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    }
   },
   "stops": {
@@ -1284,11 +1274,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -1318,7 +1304,7 @@
      {
       "wire": "atc.lost",
       "label": "Why",
-      "text": "wayPoint doesn't see why the connection ended."
+      "text": "wayPoint doesn't know why the connection ended."
      },
      {
       "wire": "atc.lost",
@@ -1348,7 +1334,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      },
      {
       "wire": "more.togo.in",
@@ -1400,7 +1386,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -1500,9 +1486,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -1514,13 +1499,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    }
   },
   "stops": {
@@ -2449,11 +2428,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -2525,7 +2500,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -2625,9 +2600,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -2639,13 +2613,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    }
   },
   "stops": {
@@ -3373,11 +3341,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -3468,7 +3432,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -3568,9 +3532,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -3582,13 +3545,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -3611,7 +3568,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -4537,11 +4494,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -4622,7 +4575,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -4722,9 +4675,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -4736,13 +4688,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -5833,7 +5779,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -6897,11 +6843,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -6988,7 +6930,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -7088,9 +7030,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -7102,13 +7043,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -8172,9 +8107,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {

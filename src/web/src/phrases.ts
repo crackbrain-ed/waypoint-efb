@@ -7,9 +7,11 @@ export const READ_AGAIN = 'Read again';
 export const UNREAD_STATE = 'Not read';
 export const UNANSWERED = "wayPoint isn't answering.";
 /** Why nothing of the flights was read, when it is the file itself. */
-export const FILE_UNREAD = "wayPoint can't read your flights file.";
+export const FILE_UNREAD = "Your flights file was not read.";
 /** What was not read, with its reason; when the file is the reason, that alone says it. */
 export const unreadSay = (what: string, why: string) => (why === FILE_UNREAD ? { says: why } : { says: what, why });
+/** How the figures of a touchdown are read. */
+export const TOUCH_METHOD = "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it.";
 /** After a press that did not reach wayPoint. */
 export const UNCHANGED = "wayPoint isn't answering. Nothing was changed.";
 /** Why the airline's site was not read, by how the reading ended. */

@@ -11,7 +11,7 @@ const two = () => fixture('airlines');
 test('a switch says how it went: a booking open, can not tell, not confirmed, not listed', () => {
   const switched = (at: NonNullable<AirlineIdentity['switch']>['at'], name = 'Sample Air') =>
     airlineSays({ ...two().airline!, switch: { at, name } }).words;
-  assert.equal(switched('working'), 'Switching to Sample Air…');
+  assert.equal(switched('working'), 'Switching to Sample Air');
   assert.equal(switched('done'), 'vAMSYS now has you at Sample Air.');
   assert.equal(switched('bookingOpen'), 'You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.');
   assert.equal(switched('bookingUnknown'), "wayPoint doesn't know if a booking is open in vAMSYS. It did not switch your airline.");

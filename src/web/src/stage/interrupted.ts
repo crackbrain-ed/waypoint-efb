@@ -68,8 +68,8 @@ function flownSoFar(s: Snapshot, i: Interruption): StageRow[] {
 }
 
 /** The first thing to do while the sim is not there. */
-const load = (s: Snapshot): string => (live.sim(s) !== 'off' ? 'In MSFS, on the world map. wayPoint will see it.'
-  : `${simNotLinkedYet(s) ? "MSFS isn't connected yet" : 'Start MSFS'}, wayPoint keeps listening for it. Then do it on the world map.`);
+const load = (s: Snapshot): string => (live.sim(s) !== 'off' ? 'Use the World Map in MSFS. wayPoint will see it.'
+  : simNotLinkedYet(s) ? 'Waiting for MSFS to connect. Then use the World Map. wayPoint will see it.' : 'Start MSFS, then use the World Map. wayPoint will see it.');
 
 export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | null {
   const i = live.interruption(s), flight = live.flightId(s), asked = ask(s);
@@ -81,7 +81,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
     row('int.board', what, why), row('int.board', 'Resume flight', resumeNote(i)),
   ] };
   const shape = lastStage(i.stageBefore), last = page.last?.flight === flight ? page.last : null, place: Place = { at: last?.at ?? shape.at, placed: false };
-  const line = lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), end = { label: 'End as incomplete…', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
+  const line = lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), end = { label: 'End as incomplete', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
   // The core refuses an answer to a question that is another one by now, so the one that is shown goes with it.
   return {
     key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting}`,

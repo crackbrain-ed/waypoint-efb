@@ -25,7 +25,7 @@ test('every help has steps, a can\'t-find-it line, and a link that is https on a
 
 test('V1b: the PIN is asked on the PC too, and the way without it is the one at the tray, by the words that stand there', () => {
   const { steps, cant } = findHelp('pin')!, tray = readFileSync(new URL('../../WayPoint.App/TrayMenu.cs', import.meta.url), 'utf8');
-  assert.match(steps[1], /on this PC when wayPoint starts/);
+  assert.match(steps[1], /This PC asks when wayPoint starts/);
   assert.match(tray, /items\.Add\(\("Remove PIN"/);
   assert.match(cant, /Remove PIN/);
   // A new PIN wants the old one: that is no way for who forgot it.

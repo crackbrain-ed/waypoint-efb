@@ -196,8 +196,8 @@ test('what can not be done or changes nothing is not offered: a swap of the same
   assert.equal(b.page.all('[data-v="pre.mid"]').length, 0, 'no distance to itself');
   b.end();
   const account = await shows(beforeViews.accountPlan());
-  assert.ok(!account.can.includes('Plan already made?') && account.can.includes('Add it in Settings'));
-  assert.ok((await shows(before('simbriefVatsim'))).can.includes('Plan already made?'));
+  assert.ok(!account.can.includes('Look for my plan') && account.can.includes('Add it in Settings'));
+  assert.ok((await shows(before('simbriefVatsim'))).can.includes('Look for my plan'));
   const off = await openBefore(beforeViews.offAirline());
   assert.ok(!/142 passengers/.test(document.body.textContent!) && labels().includes('Go to Plugins'));
   off.end();
