@@ -65,6 +65,16 @@ public sealed partial class PlanSessionTests
         Assert.Null(DescentAlert);
     }
 
+    /// <summary>105 miles to go are not far for 25,000 ft. Without the route the first 2,000 ft down could still be a level change.</summary>
+    [Fact]
+    public void The_plans_route_tells_a_first_step_down_near_the_airport_as_the_descent()
+    {
+        CruiseOffline();
+        var from = _t;
+        Go(60, t => Air(25000 - (t - from) * 34, t));
+        Assert.Equal(FlightStage.Descent, At_(_t).Stage.Id);
+    }
+
     [Fact]
     public void Risk_1_without_a_plan_a_position_or_the_route_near_no_top_of_descent_is_told()
     {
