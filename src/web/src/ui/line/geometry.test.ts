@@ -37,6 +37,13 @@ test('the picture stands still when a time gets other words, or goes', () => {
   }
 });
 
+test('the room kept for a time brings no further stop into the picture of a phone', () => {
+  for (const width of [360, 390]) for (const at of [5, 6.2, 6.9, 7.6]) {
+    const { all } = laid({ ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at } }, { width, height: 364 });
+    assert.deepEqual(all.stops.map((s) => s.stop.id), ['toc', 'tod', 'ld'], `${at} at ${width}`);
+  }
+});
+
 test('risk 1: on its way to a reading the aircraft is never ahead of the newest one, and ends on it exactly', () => {
   const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), now = drawnOf(flight(6.9, [4.5, 12, 0.7], { pitch: 1.1 }));
   let last = was.at;
@@ -208,7 +215,7 @@ test('on a phone the word of a warning stands as near to its wave as the aircraf
   const p = { ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at: 6.9 } }, now = drawnOf(p), v = viewOf(p, now, { width: 390, height: 424 });
   const i = p.stretches.findIndex((s) => s.kind === 'turbulence'), word = layoutOf(p, now, v).stretches.get(i)!, wave = v.y((p.stretches[i].from + p.stretches[i].to) / 2);
   assert.ok(Math.abs(word.y - wave) <= 40, `${word.y - wave} px`);
-  assert.deepEqual(layoutOf(p, now, v).stops.filter((s) => s.look !== 'dot').map((s) => s.stop.id), ['toc', 'tod', 'ld', 'on'], 'and takes no stop its name');
+  assert.deepEqual(layoutOf(p, now, v).stops.filter((s) => s.look !== 'dot').map((s) => s.stop.id), ['toc', 'tod', 'ld'], 'and takes no stop its name');
 });
 
 test('a warning is a wave that begins and ends on the line; the line itself is not', () => {
