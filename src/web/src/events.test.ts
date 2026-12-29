@@ -110,12 +110,12 @@ test('the words of the airline’s events are the plan’s', () => {
     ['ready', 'Example Air has no events on now.', []],
     ['none', 'Not read yet.', ['read']],
     ['signedOut', "You're signed out of vAMSYS.", ['signIn']],
-    ['unreadable', "wayPoint couldn't read the events page of vAMSYS.", ['again', 'open']],
+    ['unreadable', "vAMSYS's events were not read.", ['again', 'open']],
     ['noAnswer', "vAMSYS didn't answer.", ['again']],
     ['chooseAirline', 'vAMSYS asks which airline.', ['window']],
     ['robotCheck', 'vAMSYS asks whether you are a person.', ['window']],
-    ['noWindow', "wayPoint can't open its window on this PC, so it can't read your airline's events.", ['open']],
-    ['notInUse', "Your airline's plugin does not work.", ['open']],
+    ['noWindow', "wayPoint can't open its own window on this PC.", ['open']],
+    ['notInUse', "Your airline's plugin is not working.", ['open']],
   ];
   for (const [at, words, presses] of all) assert.deepEqual(state({ at, ...none }), { words, presses, ...(at === 'reading' ? { reads: true } : {}) }, at);
   assert.equal(state({ at: 'ready', ...none }, { name: null })!.words, 'Your airline has no events on now.');
@@ -127,14 +127,16 @@ test('the words of the airline’s events are the plan’s', () => {
   assert.equal(state({}), null);
   // Held, and the new reading failed.
   assert.deepEqual(state({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z' }),
-    { words: "Couldn't read again: vAMSYS didn't answer.", presses: ['again'] });
+    { words: "Not read again: vAMSYS didn't answer.", presses: ['again'] });
   assert.deepEqual(state({ at: 'signedOut', readAt: '2026-01-09T22:10:00Z' }),
-    { words: "Couldn't read again: you're signed out of vAMSYS.", presses: ['signIn'] });
+    { words: "Not read again: you're signed out of vAMSYS.", presses: ['signIn'] });
+  assert.deepEqual(state({ at: 'unreadable', readAt: '2026-01-10T09:02:00Z' }),
+    { words: "vAMSYS's events were not read again.", presses: ['again', 'open'] });
   // Its plugin is off: the core's sentence, and nothing that reads.
   const off = 'Example Air stopped answering. It is off until wayPoint restarts.';
   assert.deepEqual(state({ at: 'notInUse', off, ...none }), { words: off, presses: ['open'] });
   assert.deepEqual(state({ at: 'notInUse', off, readAt: '2026-01-10T09:02:00Z' }),
-    { words: `Couldn't read again: ${off}`, presses: ['open'] });
+    { words: `Not read again: ${off}`, presses: ['open'] });
   // Signed in since.
   assert.deepEqual(state({ at: 'signedOut', ...none }, { signedIn: true })!.presses, ['read']);
   const limit = 'wayPoint stopped at its own limit for vAMSYS. It can read the rest at 11:00Z.';

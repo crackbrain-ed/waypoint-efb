@@ -2,7 +2,7 @@
 // run before it has its place at one of the stops.
 import { findHelp, PIN } from '../findHelp.ts';
 import { SCENARIO } from '../oldNames.ts';
-import { doneRows, proofLine, waitingWords } from '../setup.ts';
+import { doneRows, proofLine } from '../setup.ts';
 import type { PluginCatalogue, SetupView, Snapshot } from '../state.ts';
 import { roleOf, SIM, toolNames, toolOf, toolsOf, withRole, type Role } from '../tools.ts';
 import { hasPlan, isAirline, isOnline, scenarioName } from '../viewModel.ts';
@@ -110,7 +110,7 @@ export function appsOf(at: FirstTold): FlowApp[] {
 // ---- The questions
 
 export interface Asked { title: string; says?: string; hint?: string; under: string[] }
-const without = (view: SetupView, needs: (id: string) => boolean) => `${waitingWords(setup.scenarios(view).filter(needs))} ask for it before the first flight. You can add it any time in Settings, under Accounts.`;
+const WITHOUT = 'Your first flight that needs it asks for it. You can add it later in Settings, Accounts.';
 
 const countOf = (apps: number) => (apps === 1 ? '1 app found' : `${apps} apps found`);
 
@@ -128,13 +128,13 @@ export function askedOf(question: Question, view: SetupView, at: { apps: number;
       says: at.apps ? 'Which ones should wayPoint start for you?' : at.looking ? 'You can go on while wayPoint looks.' : at.here ? 'Add one here, or go on without it. Flows has this list too.' : 'Apps are added on the PC, in Flows.', under: loaderOf(view),
     };
     case 'name': return { title: 'What should wayPoint call you?', says: 'It says hello with it. It stays on this PC.', hint: 'a first name, or nothing', under: [] };
-    case 'ways': return { title: 'How do you fly?', says: 'Pick any. wayPoint asks next only for what they need.', under: [] };
+    case 'ways': return { title: 'How do you fly?', says: 'Choose any that fit. wayPoint asks next only for what they need.', under: [] };
     case 'airline': return {
       title: "Your airline's site", says: say('Its address, from the address bar of your browser.'), hint: 'https://',
-      under: ['You sign in once, in a window of wayPoint. wayPoint never sees your password. If you fly for several airlines, Settings lists them once you are signed in.', ...brings('airline'), without(view, isAirline)],
+      under: ['You sign in once, in a window of wayPoint. wayPoint never sees your password. Several airlines: Settings lists them once you are signed in.', ...brings('airline'), WITHOUT],
     };
-    case 'planner': return { title: told('Your {planner} name'), says: 'Or the pilot ID of your account there. No password.', hint: 'as you sign in there', under: ['wayPoint reads your latest plan once, to show it is yours.', ...brings('planner'), without(view, hasPlan)] };
-    case 'network': return { title: told('Your {network} ID'), says: say('The number you sign in to {network} with. No password.'), hint: 'a number', under: ['wayPoint reads public data for it.', ...brings('network'), without(view, isOnline)] };
+    case 'planner': return { title: told('Your {planner} name'), says: 'Or the pilot ID of your account there. No password.', hint: 'as you sign in there', under: ['wayPoint reads your latest plan once, to show it is yours.', ...brings('planner'), WITHOUT] };
+    case 'network': return { title: told('Your {network} ID'), says: say('The number you sign in to {network} with. No password.'), hint: 'a number', under: ['wayPoint reads public data for it.', ...brings('network'), WITHOUT] };
     case 'history': return { title: 'Your past flights', under: [] };
     case 'pin': return !at.here ? { title: 'A PIN', says: 'It is set on the PC, in Settings, under Phone and tablet.', under: [] }
       : at.pinSet ? { title: 'The PIN is on', says: 'Change it any time in Settings, under Phone and tablet.', under: [] }
@@ -176,7 +176,7 @@ export const turned = (ways: readonly string[], id: string, on: boolean): string
 /** What becomes of the picks. */
 export const waysSay = (ways: readonly string[]) => [
   `Fly opens with ${scenarioName(ways[0] ?? 'justFly')}.`,
-  'When you press Dispatch, wayPoint books, plans and files in windows of its own, starts your apps and connects. You sign in there once. Any of it can be switched off in Flows.',
+  'When you press Dispatch, wayPoint books, plans and files in windows of its own. You sign in there once. wayPoint also starts your apps and connects. Any of it can be switched off in Flows.',
 ];
 
 export const bookSays = () => ({

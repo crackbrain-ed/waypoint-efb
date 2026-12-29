@@ -200,7 +200,7 @@ test('E13.5: a sign-in made here reads the events; each other press does what it
   // No answer of wayPoint itself, and another try.
   let answers = 0;
   const gone = await openEvents(eventsViews.gone());
-  assert.match(gone.main(), /Couldn't read events\./);
+  assert.match(gone.main(), /The events were not read\./);
   await gone.press('evt.again');
   answers++;
   assert.ok(answers && gone.page.all('[data-v="evt.state"]').length > 0);
