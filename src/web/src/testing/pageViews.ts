@@ -103,9 +103,10 @@ const valueList = (wire: string) => `[data-press="more.value"][data-v="${wire}"]
 /** The page before a flight. */
 export const beforeOne = (view: BeforeView): Held => {
   // A core that can read the airline's lists, as the page is drawn in its tests.
-  const says = beforeGets(view), typed = view.where ?? '', told: Snapshot = { ...view.snapshot, lists: { version: 'v1', at: null } }, names = calledNames(view);
+  const says = beforeGets(view), typed = view.where ?? '', told: Snapshot = { ...view.snapshot, lists: { version: 'v1', at: null } }, names = calledNames(view), { found } = view.snapshot;
   return {
-    told, lock: { here: view.device ? 'device' : 'pc' }, until: '.wl-select-box',
+    // While wayPoint looks for a booking nothing is chosen: the places it looks at stand there without the boxes.
+    told, lock: { here: view.device ? 'device' : 'pc' }, until: found && !found.rows.length ? '.wl-step-note__row' : '.wl-select-box',
     answers: { ...(names && { 'plugins?with=page': names }), 'airline/': view.lists!, events: says['/api/events']() as object, setup: view.setup, 'sessions/check': told, 'airports/names': says['/api/airports/names?XEXA,XEXB,XEXC,XEXD,XEXE']() as object, 'airports?': says[`/api/airports?q=${typed}`]() as object, 'simbrief/profiles': says['/api/simbrief/profiles']() as object },
     // Which flights come first is pressed in the list, and stays as the list closes: it is opened again as it is in the gallery.
     presses: view.first ? [`.wl-select-box[data-press="${view.open}"]`, { press: '[data-press="fly.events.first"]', text: FIRST[view.first] }, '.wl-scrim'] : view.where ? [{ press: '[data-press="fly.pick.where"]', type: view.where }] : view.press ? [`[data-press="${view.press}"]`] : undefined, opens: view.open ? [`.wl-select-box[data-press="${view.open}"]`] : undefined,
