@@ -324,7 +324,7 @@ test('a help link is drawn only over https to a host its plugin declares', async
   }
 });
 
-test('"Enter a new key" opens the account with the focus in the field for it; a device, where no key is entered, says where to do it', async () => {
+test('"Paste a new key" opens the account with the focus in the field for it; a device, where no key is entered, says where to do it', async () => {
   const snapshot = refusedKey();
   for (const here of ['pc', 'device'] as const) {
     const { page, row, end } = await openSettings({ snapshot, holds: core(full(withKey), undefined, snapshot, here === 'device'), lock: { here } });
@@ -333,7 +333,7 @@ test('"Enter a new key" opens the account with the focus in the field for it; a 
     openMore(page);
     if (here === 'device') {
       assert.equal(document.querySelectorAll('[data-press="more.key"]').length, 0);
-      assert.match(document.body.textContent!, /did not accept your key\. Enter a new key on the PC\./);
+      assert.match(document.body.textContent!, /did not accept your key\. Paste a new key on the PC\./);
       end();
       continue;
     }

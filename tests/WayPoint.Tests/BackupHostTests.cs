@@ -300,7 +300,7 @@ public sealed class BackupHostTests : IDisposable
         await using var host = await Start();
         var said = Notice(await host.Until(s => Notice(s) is not null))!.Value;
         Assert.Equal(("damaged", 2, At(0)), (said.GetProperty("state").GetString(), said.GetProperty("flights").GetInt32(), said.GetProperty("at").GetDateTimeOffset()));
-        // Leave it: nothing is changed, and Settings still has it.
+        // Close: nothing is changed, and Settings still has it.
         await host.Ok("/api/backup/leave");
         Assert.Null(Notice(await host.State()));
         Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));

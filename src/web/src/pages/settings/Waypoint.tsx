@@ -58,7 +58,7 @@ export function Waypoint(group: GroupProps) {
         <ResetAsk title={`${resetTitle(asks)}?`} says={resetSays(asks)} lists={[{ title: 'Goes', lines: outline.goes }, { title: 'Stays', lines: outline.stays }, { title: 'Never touched', lines: outline.untouched }]}
           copy={{ on: copy, label: 'Save a copy first', note: "A zip of wayPoint's data folder, in a place you choose. Window sign-ins and the logbook's backups are left out.", press: 'set.reset.copy', onPress: setCopy }}
           word={erase ? { label: `Type ${view.eraseWord} to confirm`, press: 'set.reset', onType: setWord } : undefined}
-          fault={says ?? (view.allowed ? undefined : view.reason ?? undefined)} note={at === 'restarting' ? 'wayPoint is restarting and opens its first start.' : undefined} busy={at === 'sent'} over={at === 'restarting'}
+          fault={says ?? (view.allowed ? undefined : view.reason ?? undefined)} note={at === 'restarting' ? 'wayPoint restarts and opens its first start.' : undefined} busy={at === 'sent'} over={at === 'restarting'}
           keep={{ text: 'Keep everything', press: 'set.reset.keep', onPress: () => setAsks(null) }}
           go={{ text: resetTitle(asks), press: 'set.reset', disabled: !view.allowed || (erase && word.trim().toLowerCase() !== view.eraseWord), onPress: () => void reset(asks) }} />
       )}

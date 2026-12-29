@@ -940,7 +940,7 @@
    "title": "A PIN",
    "says": "Only if you want wayPoint on a phone or tablet.",
    "under": [
-    "It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks."
+    "Phones and tablets ask for it. This PC asks when wayPoint starts and after it locks."
    ]
   },
   "rows": [],

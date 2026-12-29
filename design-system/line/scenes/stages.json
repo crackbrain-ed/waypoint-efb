@@ -246,9 +246,9 @@
      {
       "wire": "more.source",
       "label": "Runway read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
-      "source": true
+      "text": "SimBrief, read 10:00Z",
+      "source": true,
+      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -1233,9 +1233,9 @@
      {
       "wire": "more.source",
       "label": "Runway read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
-      "source": true
+      "text": "SimBrief, read 10:00Z",
+      "source": true,
+      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -2215,9 +2215,9 @@
      {
       "wire": "more.source",
       "label": "Runway read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
-      "source": true
+      "text": "SimBrief, read 10:00Z",
+      "source": true,
+      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -3148,9 +3148,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -3170,9 +3169,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -3203,9 +3201,9 @@
      {
       "wire": "more.source",
       "label": "Runway read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
-      "source": true
+      "text": "SimBrief, read 10:00Z",
+      "source": true,
+      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -4185,9 +4183,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      }
     ]
@@ -4228,7 +4225,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -5089,11 +5086,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:41",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -5256,9 +5249,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -5270,13 +5262,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -5304,7 +5290,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -6357,9 +6343,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      }
     ]
@@ -6400,7 +6385,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -7261,11 +7246,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:42",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -7369,7 +7350,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -7449,13 +7430,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -7483,7 +7458,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -8378,11 +8353,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:44",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -8482,7 +8453,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -8547,13 +8518,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "txi.freq": {
     "title": "ATC",
@@ -8581,7 +8546,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -9493,9 +9458,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -9531,11 +9495,11 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it."
+      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
      },
      {
       "wire": "more.method",
-      "label": "Beside other tools",
+      "label": "Beside other apps",
       "text": "Your airline's tracker may show a different figure: it measures in its own way."
      }
     ]
@@ -9545,9 +9509,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -9583,7 +9546,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -10394,11 +10357,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:42",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -10502,7 +10461,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -10582,13 +10541,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -10616,7 +10569,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -11521,11 +11474,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:41",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -11698,9 +11647,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -11712,13 +11660,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -11746,7 +11688,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -12667,11 +12609,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:39",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -12762,7 +12700,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -12872,9 +12810,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -12886,13 +12823,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -12920,7 +12851,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -13846,11 +13777,7 @@
     "wire": "air.eta",
     "label": "Landing",
     "figure": "about 10:44",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "Z"
    }
   ],
   "buttons": [],
@@ -13982,9 +13909,8 @@
      },
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -13996,13 +13922,7 @@
    },
    "air.eta": {
     "title": "Landing",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
+    "rows": []
    },
    "atc.here": {
     "title": "ATC",
@@ -14020,7 +13940,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
+      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -15012,9 +14932,9 @@
      {
       "wire": "more.source",
       "label": "Runway read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
-      "source": true
+      "text": "SimBrief, read 10:00Z",
+      "source": true,
+      "tag": "plan"
      },
      {
       "wire": "more.method",

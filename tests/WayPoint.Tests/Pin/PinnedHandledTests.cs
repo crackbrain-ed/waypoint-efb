@@ -37,7 +37,7 @@ public sealed class PinnedHandledTests
 /// <summary>K1.1, for what did not go through: the report that may not be sent and the backup without room.</summary>
 public sealed class PinnedUnsentReportTests
 {
-    /// <summary>A report whose Submit was not seen to go through and a backup without room, up to "It's sent" and "Leave it".</summary>
+    /// <summary>A report whose Submit was not seen to go through and a backup without room, up to "It's sent" and "Not now".</summary>
     [Fact]
     public async Task What_is_said_of_a_report_and_a_backup_that_did_not_go_through()
     {

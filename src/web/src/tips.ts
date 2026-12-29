@@ -28,7 +28,7 @@ export const tips = {
   countdown: 'Counts down to the plan\'s off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.',
   import: "wayPoint reads your past sessions from VATSIM's public data for your VATSIM ID. They are marked Imported and never used for landing or fuel notes.",
   tablet: 'A phone or tablet asks for the PIN before it shows anything.',
-  pin: 'The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.',
+  pin: 'The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.',
 } as const;
 
 /** Settings › Notifications. */

@@ -1,6 +1,7 @@
 // The two taxis: to the runway, and from it to the stand, with the landing that is just behind.
 import { level as levelText, runwayDeg } from '../openLeg.ts';
 import type { Snapshot } from '../state.ts';
+import { TOUCH_METHOD } from '../phrases.ts';
 import { hasPlan } from '../viewModel.ts';
 import { degreesText, durationText, formatAge, formatNumber } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
@@ -52,7 +53,6 @@ export function taxiOut(s: Snapshot, page: Page): StageDrawing {
   });
 }
 
-const TOUCH = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
 const OTHER = "Your airline's tracker may show a different figure: it measures in its own way.";
 /** From where on a landing is hard, and who says so: the G's word goes by it. */
 function judgedBy(s: Snapshot): StageRow[] {
@@ -68,7 +68,7 @@ export function touchdown(s: Snapshot, wire: 'txi.land' | 'deb.land' = 'txi.land
   const why = figures && !figures.readable ? "The recorded track was not read." : null;
   const more: StageList = { title: 'Landing', rows: [
     ...(rate === null ? [row('more.why', 'Landing rate, not recorded', why ?? "wayPoint didn't see the sim's touchdown values change.")] : []), ...(g === null ? [row('more.why', 'G, not recorded', why ?? 'This flight has no G reading.')] : []),
-    ...(g === null ? [] : judgedBy(s)), ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), measured(TOUCH), row('more.method', 'Beside other tools', OTHER),
+    ...(g === null ? [] : judgedBy(s)), ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), measured(TOUCH_METHOD), row('more.method', 'Beside other apps', OTHER),
   ] };
   const base = { wire, label: 'Landing', more } as const, fpm = rate === null ? null : formatNumber(rate);
   if (g !== null) return { ...base, figure: g.toFixed(2), unit: fpm === null ? 'G' : `G, ${fpm} ft/min`, ...(word && { tag: { wire, text: word, muted: false } }), state: 'ok' };

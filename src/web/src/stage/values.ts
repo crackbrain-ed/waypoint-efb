@@ -105,13 +105,13 @@ export function airspeed(s: Snapshot, page: Page): StageValue | null {
   const text = pressure && Math.round(pressure.n / 100) * 100 >= MACH_FROM ? machText(mach?.n) : null;
   return {
     wire: 'air.ias', label: 'IAS', figure: formatNumber(ias.n), unit: text ? `kt, ${text}` : 'kt', ...(text ? oldest(ias.good, mach!.good) : ias.good),
-    more: ownList.airspeed(s, ias, ...(text ? [mach!] : [])),
+    more: ownList.airspeed(s, page, ias, ...(text ? [mach!] : [])),
   };
 }
 
 export function groundSpeed(s: Snapshot, page: Page, wire: 'air.gs' | 'txo.gs' = 'air.gs'): StageValue | null {
   const gs = reading(live.groundSpeed(s), page);
-  return gs && { wire, label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, gs) };
+  return gs && { wire, label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, page, gs) };
 }
 
 /** Where a wind blows to, against a direction: 0 is along it. */
@@ -168,10 +168,11 @@ export function landing(s: Snapshot, page: Page): StageValue | null {
 
 /** A value read so shortly before the others is as old as they are, in milliseconds. */
 const TOGETHER = 60000;
+/** Whether the one time that the sentence gives for all values is that of this one too. */
+export const timeSaid = (at: string | null, since: string | null | undefined): boolean => at !== null && !!since && Math.abs(Date.parse(since) - Date.parse(at)) < TOGETHER;
 /** One that is old with all the others leaves its age to the sentence. One that was old before them keeps its own. */
 function ageOnce(v: StageValue, since: string | null | undefined): StageValue {
-  if (v.state !== 'stale' || v.at === null || !since) return v;
-  return Math.abs(Date.parse(since) - Date.parse(v.at)) < TOGETHER ? { ...v, said: true } : v;
+  return v.state === 'stale' && timeSaid(v.at, since) ? { ...v, said: true } : v;
 }
 
 /** The same for a value beside the others. */

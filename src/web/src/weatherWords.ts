@@ -132,7 +132,7 @@ function trendWords(r: WeatherReport, name: 'METAR' | 'ATIS'): string | null {
   });
   if (r.noChange) parts.unshift('no significant change');
   const twoHours = name === 'METAR' && r.trend.every((p) => !p.at && !p.from && !p.until && p.report.unread.length === 0);
-  return parts.length ? `${twoHours ? 'Next two hours' : 'Expected'}: ${parts.join('; ')}` : null;
+  return parts.length ? `${twoHours ? 'Next two hours' : 'Forecast'}: ${parts.join('; ')}` : null;
 }
 
 /** "Automatic report. Remarks: in the METAR". The remarks differ by country and are not put into words. */

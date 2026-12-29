@@ -614,9 +614,9 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        Assert.Equal(("connectByHand", "wayPoint can't tell the aircraft type: connect in vPilot."), (Step, Flight(_t).Away!.Line));
+        Assert.Equal(("connectByHand", "wayPoint doesn't know the aircraft type."), (Step, Flight(_t).Away!.Line));
         Second(40);
-        Assert.Equal("wayPoint can't tell the aircraft type: connect in vPilot.", Flight(_t).Away!.Line);
+        Assert.Equal("wayPoint doesn't know the aircraft type.", Flight(_t).Away!.Line);
         Assert.Empty(_asked);
     }
 

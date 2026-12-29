@@ -3,6 +3,7 @@
 // says so. Nothing is drawn here.
 import { warningSay } from './brief.ts';
 import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, type Vital } from './flightScreen.ts';
+import { TOUCH_METHOD } from './phrases.ts';
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import { hasPlan, networkOf, reasonText, waitingForFlight } from './viewModel.ts';
@@ -141,7 +142,6 @@ export function flapsText(index: unknown, name: unknown, positions: unknown): st
   return `Position ${index}${Number.isInteger(positions) && (positions as number) >= (index as number) ? ` of ${positions}` : ''}`;
 }
 
-const TOUCH = "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it.";
 const TOUCH_FOOT = "Your airline's tracker may show a different figure: it measures in its own way.";
 
 function runwayWords({ runway, from, note }: RunwayInUse, landing: boolean, wind: string | null, aloft: boolean): string {
@@ -317,8 +317,8 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   // The landing report.
   const touched = (key: string, label: string, icon: string, shown: Text[] | null, missing: string): Vital => {
     const touch = figures?.touchdown;
-    return shown ? tile(key, label, icon, shown, { source: 'MSFS, recorded by wayPoint at touchdown', age: formatAge(touch!.at, s.now), stale: false, method: TOUCH, footer: TOUCH_FOOT })
-      : tile(key, label, icon, null, { ...none(TOUCH), footer: TOUCH_FOOT }, { flag: 'Not recorded', plan: figures && !figures.readable ? "The recorded track was not read." : missing });
+    return shown ? tile(key, label, icon, shown, { source: 'MSFS, recorded by wayPoint at touchdown', age: formatAge(touch!.at, s.now), stale: false, method: TOUCH_METHOD, footer: TOUCH_FOOT })
+      : tile(key, label, icon, null, { ...none(TOUCH_METHOD), footer: TOUCH_FOOT }, { flag: 'Not recorded', plan: figures && !figures.readable ? "The recorded track was not read." : missing });
   };
   const between = (key: string, label: string, icon: string, a: string | null | undefined, b: string | null | undefined, planA: string | null | undefined, planB: string | null | undefined): Vital => {
     const measure: Measure = { source: 'wayPoint, from the recorded track', stale: false, method: 'The time between the two gates.' };
@@ -441,7 +441,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const route = planless ? 'No plan, so no route to draw.' : !place ? unplaced
         : `The route ahead, track up: ${[...marks.map((m, i) => `${m.ident} in ${formatNumber(m.nm)}${i ? '' : ' nautical miles'}`), ...(end ? ['then top of descent'] : [])].join(', ')}.`;
       const toGo = tile('toGo', 'To go', 'route', place && [{ text: formatNumber(place.toGoNm), unit: 'NM' }], {
-        source: "Planned route and the sim's position", stale, method: "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.",
+        source: "Planned route and the sim's position", stale, method: "Along the planned route, from where you are.",
       }, place ? { plan: toGoIn, ...(stale && { state: 'stale', flag: staleFlag }) } : { plan: unplaced });
       const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${weightText(plan.landingFuelKg, plan.converted)}`;
       // Beside the title until it is passed; what stopped the flight comes first.
