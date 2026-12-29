@@ -35,7 +35,7 @@ test('F3: each ask says how it ends', () => {
     ['filing stopped', dispatchViews.failed()[0], /wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
     ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /Press I've booked it here after that: wayPoint then reads the plan\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /Nothing is read until you press\.$/],
-    ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint sees the booking\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
+    ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint will see a booking you make\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
     ['the tracker', asks('vamsys-refresh'), /wayPoint can't check this\. Press Done when it is done\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
     ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't check this\.$/],
   ];
@@ -44,7 +44,7 @@ test('F3: each ask says how it ends', () => {
 
 const NOT_PRESSED = { line: 'Example line.', activity: { at: 'pageChanged', since: '2026-01-10T10:00:00+00:00' } };
 test('risk 1: no line says that wayPoint sees what it can\'t', () => {
-  const sees = /wayPoint (will see it|sees the booking)/;
+  const sees = /wayPoint will see (it|a booking)/;
   // The plugin of the network is off: the pilot says that it is done.
   for (const name of ['vatsim-submit', 'vatsim-connect'] as const) assert.match(second(asks(name, { kind: 'done', canDone: true })), /wayPoint can't check this\. Press Done when it is done\.$/, name);
   // Nobody has the data of the network now.
@@ -102,7 +102,7 @@ test('F5: what the tracker does with an older booking stands where one is open, 
 test('the lines of a wait keep the words by which the page knows that wayPoint goes on', () => {
   for (const view of ['file', 'bookYours'] as const) assert.doesNotMatch(second(dispatchViews[view]()[0]), /wayPoint (will see|sees)|Nothing is read/, view);
   const sent = now(dispatchViews.bookSent()[0]).sentence!;
-  assert.deepEqual([sent.text, sent.second], ['Waiting for vAMSYS to show your booking.', 'If none shows within a minute, wayPoint says so here.']);
+  assert.deepEqual([sent.text, sent.second], ['wayPoint pressed Create Booking.', 'Waiting for vAMSYS to show your booking. If none shows within a minute, wayPoint says so here.']);
   assert.doesNotMatch(now(dispatchViews.book()[0]).sentence!.text, /^Waiting/);
 });
 

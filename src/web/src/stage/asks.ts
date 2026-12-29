@@ -261,7 +261,7 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (ask.id === 'makePlan') {
     if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.line) ? null : 'Nothing is read until you press.';
     const at = ask.activity?.at;
-    return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint sees the booking.' : null;
+    return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint will see a booking you make.' : null;
   }
   if (unseen(ask)) return ask.amber ? "wayPoint can't check this." : ask.canDone ? UNSEEN : null;
   // The network's data can't be read now, and nobody knows when it can.

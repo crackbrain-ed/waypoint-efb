@@ -106,7 +106,7 @@ public sealed class WindowAskTests
             else
             {
                 Assert.True(ask.Open is not null || ask.CanRetry || pilots, ask.Line);
-                foreach (var name in new[] { "Try again", "Look at the form", "Look at vAMSYS", "Open vAMSYS again", "Choose the ", "Do the security check" })
+                foreach (var name in new[] { "Try again", "Look at the form", "Look at vAMSYS", "Open vAMSYS again", "Choose the ", "Do the security check", "Sign in to ", "Book it" })
                     if (ask.Line.Contains("ress " + name)) Assert.True(name == "Try again" ? ask.CanRetry : ask.Open?.StartsWith(name) == true, ask.Line);
             }
         }

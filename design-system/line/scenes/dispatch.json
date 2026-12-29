@@ -12841,7 +12841,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "The page changed, so wayPoint did not press.",
-   "second": "Press Try again: wayPoint looks for a booking first. wayPoint sees the booking.",
+   "second": "Press Try again: wayPoint looks for a booking first. wayPoint will see a booking you make.",
    "state": "Went wrong.",
    "work": true
   },
@@ -26147,8 +26147,8 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "Waiting for vAMSYS to show your booking.",
-   "second": "If none shows within a minute, wayPoint says so here.",
+   "words": "wayPoint pressed Create Booking.",
+   "second": "Waiting for vAMSYS to show your booking. If none shows within a minute, wayPoint says so here.",
    "state": "Waits.",
    "time": "0:09",
    "work": true
@@ -30686,7 +30686,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Book your flight in vAMSYS.",
-     "second": "On your press, wayPoint fills in vAMSYS's form and presses Create Booking once. Nothing is read until you press.",
+     "second": "wayPoint will fill in vAMSYS's form and press Create Booking once. Nothing is read until you press.",
      "tag": "Your turn",
      "work": true
     },
@@ -44286,7 +44286,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Book your flight in vAMSYS.",
-   "second": "Choose it in your browser, set network Offline and SimBrief on, then press Create Booking. Press I've booked it here after that: wayPoint then reads the plan.",
+   "second": "In your browser, choose your flight. Set network Offline and SimBrief on, then press Create Booking. Press I've booked it here after that: wayPoint then reads the plan.",
    "tag": "Your turn",
    "work": true
   },

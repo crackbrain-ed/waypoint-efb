@@ -375,7 +375,7 @@ public sealed class BookingRestartTests : IDisposable
             else Assert.True(ask.Open is not null || ask.CanRetry, what);
             foreach (System.Text.RegularExpressions.Match named in System.Text.RegularExpressions.Regex.Matches(ask.Line, "\\b[Pp]ress ([A-Z][A-Za-z ]*?)(?=[:.,]| in a few| only if| to see)"))
                 Assert.True(buttons.Contains(named.Groups[1].Value), $"{what}: {named.Groups[1].Value}");
-            foreach (var word in new[] { "press Create Booking", "Press Create Booking", "Book it for me", "Choose the flight", "Finish the booking", "goes on from its form", "Book your flight" })
+            foreach (var word in new[] { "press Create Booking", "Press Create Booking", "Book it for me", "Choose the flight", "Finish the booking", "Book it there", "goes on from its form", "Book your flight" })
                 foreach (var said in new[] { ask.Title, ask.Line, ask.Open ?? "" }) Assert.False(said.Contains(word, StringComparison.Ordinal), $"{what}: {word}");
             Assert.False(ask.Line.Contains("does not press again") && ask.Line.Contains("one press for this flight"), what);
         }
@@ -494,7 +494,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal((null, new BookingRecord(null, null, null, At(21))), (_session.OpenPress, _store.Load(id)!.State.Booking));
         Assert.Null(Ask(22).OpenPress);
         _setup = _setup with { PluginsOff = [], BookForMe = true };
-        Assert.Equal(("On your press, wayPoint fills in vAMSYS's form and presses Create Booking once.", "Book it for me", false), (Ask(22).Line, Ask(22).Open, Ask(22).MayBeBooked));
+        Assert.Equal(("wayPoint will fill in vAMSYS's form and press Create Booking once.", "Book it for me", false), (Ask(22).Line, Ask(22).Open, Ask(22).MayBeBooked));
         if (how.Contains("unread")) Assert.Equal(("[]", "{"), (File.ReadAllText(Note), File.ReadAllText(Path.Combine(_folder.Path, "booking-presses.unreadable.json"))));
         if (restart)
         {
@@ -532,7 +532,7 @@ public sealed class BookingRestartTests : IDisposable
         if (at is { } step) _session.Booking(id, new(step, Shown: "The site was opened too often."), At(5));
         // Before that press the words are where the step stands.
         var before = Ask(6);
-        Assert.Contains(at switch { null => "On your press", BookingAt.Yours => "Choose your flight in vAMSYS", BookingAt.NoRuntime => "Press Create Booking in your browser", BookingAt.Closed => "page is closed", _ => "Open vAMSYS again" }, before.Line);
+        Assert.Contains(at switch { null => "wayPoint will fill in", BookingAt.Yours => "Choose your flight in vAMSYS", BookingAt.NoRuntime => "is open in your browser. Press Create Booking there", BookingAt.Closed => "page is closed", _ => "Open vAMSYS again" }, before.Line);
         _session.SaidBooked(id, () => { }, At(6));
 
         var ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
@@ -1156,7 +1156,7 @@ public sealed class BookingRestartTests : IDisposable
             _session.Booking(id, step, At(3));
             return (Ask().Title, Ask().Line);
         }
-        Assert.Equal(("Booking your flight", "Waiting for vAMSYS to show your booking. If none shows within a minute, wayPoint says so here."), Said(new(BookingAt.Pressed)));
+        Assert.Equal(("Booking your flight", "wayPoint pressed Create Booking. Waiting for vAMSYS to show your booking. If none shows within a minute, wayPoint says so here."), Said(new(BookingAt.Pressed)));
         Assert.Equal(("Looking for your booking", "Looking in vAMSYS."), Said(new(BookingAt.Opening)));
         Assert.Equal(("Looking for your booking", "Looking in vAMSYS."), Said(new(BookingAt.Finding)));
         Assert.Equal("You're signed out of vAMSYS. Once you are signed in, wayPoint looks for the booking.", Said(new(BookingAt.SignedOut)).Line);
@@ -1654,6 +1654,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Ask().MayBeBooked);
         Assert.DoesNotContain("press Create Booking", Ask().Line);
         Assert.DoesNotContain("Finish the booking", Ask().Line);
+        Assert.DoesNotContain("Book it there", Ask().Line);
     }
 
     /// <summary>"Not made" is of one press, by its own time: late word of an old one leaves a newer one open.</summary>

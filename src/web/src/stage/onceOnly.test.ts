@@ -214,7 +214,7 @@ test('what is waited for after a press says what comes if nothing does, where th
   const second = (name: string, change: (s: Snapshot) => void = () => {}) => { const s = load(name as never); change(s); return (model(s) as Built).sentence!.second; };
   assert.equal(second('plan-window-pressed'), 'If no plan comes, wayPoint says so here.');
   assert.equal(second('vatsim-file-pressed'), 'If it does not show, wayPoint says so here.');
-  assert.match(second('vamsys-window-pressed')!, /^If none shows within a minute, wayPoint says so here\./);
+  assert.match(second('vamsys-window-pressed')!, /^Waiting for vAMSYS to show your booking\. If none shows within a minute, wayPoint says so here\./);
   // With the plugin off the core promises nothing, and neither does the page.
   assert.equal(second('plan-window-pressed', (s) => { const ask = s.flight!.asks!.find((a) => a.state === 'current')!; ask.line = ask.line.replace(/ If no plan.*/, ''); }), undefined);
 });

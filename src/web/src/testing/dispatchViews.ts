@@ -88,7 +88,7 @@ export const dispatchViews = {
   // The same where the ask has more to say: that the plan couldn't be read, that the pilot is not signed in, and beside the press that books.
   planDiffersUnread: () => { const s = load('plan-differs'); Object.assign(s.flight!.planRead!, { state: 'failed', message: 'SimBrief has not answered. Your flight goes on without its plan.' }); return [s, false]; },
   bookDiffersSignedOut: () => [otherPlan(rests('vamsys-window-working', 'signedOut', "You're signed out of vAMSYS. Once you are signed in, wayPoint looks for the booking.", { title: 'Looking for your booking', mayBeBooked: true, open: 'Sign in to vAMSYS' })), false],
-  bookDiffers: () => [otherPlan(after('vamsys-window-working', 0, (_, ask) => { delete ask.window; delete ask.activity; Object.assign(ask, { title: 'Book your flight in vAMSYS', open: 'Book it for me', line: "On your press, wayPoint fills in vAMSYS's form and presses Create Booking once." }); })), false],
+  bookDiffers: () => [otherPlan(after('vamsys-window-working', 0, (_, ask) => { delete ask.window; delete ask.activity; Object.assign(ask, { title: 'Book your flight in vAMSYS', open: 'Book it for me', line: "wayPoint will fill in vAMSYS's form and press Create Booking once." }); })), false],
   // Several at once: a countdown over an ask, both countdowns, what differs beside the ask, all three, and a controller who wants to talk.
   count: () => [counting(load('vatsim-submit')), false], counts: () => [counting(load('vatsim-connect-countdown')), false], filed: () => [load('vatsim-differs'), false], place: () => [load('plan-wrong-airport'), false],
   three: () => [counting(load('vatsim-differs')), false], talks: () => [talking(load('vatsim-connect')), false],

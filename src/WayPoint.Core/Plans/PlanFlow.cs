@@ -943,9 +943,9 @@ public sealed partial class PlanFlow
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
                 $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and generate its plan in {_planner.Planner}" : "")}. {BackWords}"),
             AskId.MakePlan when BooksInBrowser => ($"Book your flight in {_site.Name}",
-                $"Choose it in your browser, set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton}. {BackWords}"),
+                $"In your browser, choose your flight. Set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton}. {BackWords}"),
             AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in {_site.Name}",
-                $"Set network {NetworkWord}{(PlannerOff ? "" : $", {_planner.Planner} on")} and the departure time, then press {BookButton}."),
+                $"Set network {NetworkWord} and the departure time{(PlannerOff ? "" : $". Turn {_planner.Planner} on")}, then press {BookButton}."),
             // It takes no flight from wayPoint: no page was filled in.
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
