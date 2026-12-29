@@ -1,5 +1,5 @@
 // The words of the pages, as a test sees them: every text of a source that a pilot may read, the copy inventory
-// (design-system/line/copy) and what is wrong between the two. The rules are those of design-system/line/content-guide.md.
+// (design-system/line/copy) and what is wrong between the two. The rules are those of design-system/line/wording.md.
 import { parseSync } from 'vite';
 import { plain } from '../wire/names.ts';
 import { EMOJI, FILLER, UNTOLD, wordFaults } from './banned.ts';

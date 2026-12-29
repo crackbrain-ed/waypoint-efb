@@ -1,4 +1,4 @@
-// The words of the new pages: every text of stage/ and pages/ keeps the rules of design-system/line/content-guide.md and stands in the
+// The words of the new pages: every text of stage/ and pages/ keeps the rules of design-system/line/wording.md and stands in the
 // copy inventory (design-system/line/copy), what a stage draws stands there too, a sentence with a name in it reads as today under the
 // shipped catalogue, and what can't be read has its short sign and never a figure.
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ import { calledFor, say } from './names.ts';
 import type { ValueRow } from './rows.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
 
-const guide = file('design-system/line/content-guide.md');
+const guide = file('design-system/line/wording.md');
 
 // The sentences of the sources beside the pages (src/brief.ts) are listed by a run, and the difference is read:
 //   UPDATE_COPY=1 node --test src/wire/lineWords.test.ts
