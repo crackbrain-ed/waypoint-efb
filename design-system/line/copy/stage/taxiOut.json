@@ -1,6 +1,7 @@
 [
   "Taxi to runway {runway}.",
   "Taxi to the runway.",
+  { "says": "{handling} pushes you back.", "reads": "GSX pushes you back." },
   "Altimeter",
   "QFE",
   "Squawk",
@@ -8,7 +9,6 @@
   "the same",
   "sent {code}",
   "The code a controller assigned, and the one the network sees.",
-  "Take-off in",
   "Take-off fuel",
   "First waypoint"
 ]

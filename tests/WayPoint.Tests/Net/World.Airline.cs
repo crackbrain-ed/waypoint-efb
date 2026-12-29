@@ -31,7 +31,12 @@ internal sealed class AirlineStand(World world)
 
     private Truth Truth => world.Truth;
     public IReadOnlyList<Booking> Open => [.. Truth.Bookings.Where(b => !b.Gone)];
-    public AirlineForm Page() => new(Open, Truth.PilotAt);
+    /// <summary>How long its pages do not show a booking that was made.</summary>
+    public TimeSpan ShowsAfter { get; set; }
+    private IReadOnlyList<Booking> Shown => [.. Open.Where(b => !(world.Now - b.At < ShowsAfter))];
+    /// <summary>The address of the bookings leads to the one that is open, by its number.</summary>
+    public Uri Leads(Uri to) => to.AbsolutePath == Held && Shown is [var one] ? new(to, $"{Held}/{one.Number}") : to;
+    public AirlineForm Page() => new(Shown, Truth.PilotAt);
     private string Today => world.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     public void Set(string part, string id)
@@ -206,7 +211,7 @@ internal sealed class AirlineStand(World world)
             // The cards write in lower case what the head of a page has in upper case.
             airlines = list && path == Choice ? new { cards = new[] { new { id = "901", name = "Example Air", prefix = "exa", pilot = Pilot.ToLowerInvariant() }, new { id = "902", name = "Other Example", prefix = "oex", pilot = "oex0000" } } } : null,
             changed = world.Is("airline", "other"), pilot = list && Known(page) && path != Choice ? Pilot : null, open = list && open, listName = open ? "Example Harbour" : null,
-            bookedFrom = one?.From, bookedTo = one?.To,
+            bookedFrom = one?.From, bookedTo = one?.To, bookedPlan = one?.Plan,
         };
     }
 

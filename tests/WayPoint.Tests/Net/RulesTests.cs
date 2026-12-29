@@ -217,9 +217,19 @@ public sealed class RulesTests
     private const string Feed = "GET data.vatsim.net/v3/vatsim-data.json", PlanRead = "GET www.simbrief.com/api/xml.fetcher.php";
 
     private static Tale Books(Tale t) => t.Core("airline", "book").Booked().Wait();
+    /// <summary>The question before a flight stands.</summary>
+    private static Snapshot Looked(Snapshot s) => s with
+    {
+        Found = new([new(FoundPlace.Airline, FoundPlaceAt.Read)], [new(FoundCase.PlanMissing, FoundPress.FlyBooking, [FoundPress.AnotherFlight]) { From = "XEXA", To = "XEXB" }]) { Starts = true },
+    };
+
+    private static Snapshot NotOver(Snapshot s) => s with { Found = s.Found! with { Rows = [new(FoundCase.EndNotOver, FoundPress.AnswerEnd, [FoundPress.EndAsItIs])] } };
+
     private static Tale Book(Tale t) => Books(Looks(t));
     private static Tale Files(Tale t) => Reads(t).Core("network", "file").Filed().Wait();
-    private static Tale Looks(Tale t, string on = "airline") => t.Do("core", Act.Go, on, AirlineStand.Held).Wait();
+    private static Tale Looks(Tale t, string on = "airline") => Look(Opens(t, on), on).Wait();
+    private static Tale Opens(Tale t, string on = "airline") => t.Do("core", Act.Go, on, AirlineStand.Held);
+    private static Tale Look(Tale t, string on = "airline") => t.Do("core", Act.Read, on, t.Unread.Contains($"page {on}") ? Ledger.NoPage : Ledger.Page);
     private static Tale Reads(Tale t) => Looks(Asked(t.Asks(null).Wait(), Feed, "network"), "network").Wait(15);
     private static Tale OnLine(Tale t, string line) => t.Asks(AskId.TrackerRefresh, a => Tale.Works(a, "waiting") with { Line = line }).Wait(3);
     private static Tale Stops(Tale t) => t.Do("core", Act.Stop, "progTracker", "pegasus");
@@ -311,6 +321,10 @@ public sealed class RulesTests
         ["6b asked to start the tracker"] = ($"6b ask {AskIds.Shown(AskId.TrackerStart)}", t => t.Booked().Tracks().Wait().Dispatched().Asks(AskId.TrackerStart).Wait(), t => t.Booked().Dispatched().Tracks().Asks(AskId.TrackerStart).Wait()),
         ["6b a page"] = ("6b page MakePlan", t => t.Booked().Wait().Dispatched().Asks(null).Wait().Do("core", Act.Browser, "pc", $"https://{AirlineStand.Host}{AirlineStand.Routes}"), t => t.Booked().Wait().Dispatched().Asks(null).Wait().Do("core", Act.Open, "airline", AirlineStand.Routes)),
         ["6c a page"] = ("6c airline book", t => { t.Dispatched().Unread = ["page airline"]; Looks(t).Unread = []; Books(t); }, t => { t.Dispatched().Unread = ["page airline"]; Looks(t).Unread = []; Book(t.Wait(2)); }),
+        ["6c a page opened again"] = ("6c airline book", t => Books(Opens(Looks(t.Dispatched()).Wait()).Wait()), t => Books(Look(Opens(Looks(t.Dispatched()).Wait()).Wait()).Wait())),
+        ["6c a page that could be read later"] = ("6c airline book", t => { t.Dispatched().Unread = ["page airline"]; Looks(Looks(t).Wait()).Unread = []; Books(t.Wait()); }, t => { t.Dispatched().Unread = ["page airline"]; Looks(t).Unread = []; Books(Look(t).Wait()); }),
+        ["6c a page that could be read no more"] = ("6c airline book", t => { Looks(t.Dispatched()).Unread = ["page airline"]; Books(Look(t).Wait()); }, t => { Looks(t.Dispatched()).Unread = ["page airline"]; Look(t).Wait().Unread = []; Books(Look(t).Wait()); }),
+        ["6c a page only another core read"] = ("6c airline book", t => Books(Opens(t.Dispatched()).Do("second", Act.Read, "airline", Ledger.Page).Wait()), t => Books(Look(Opens(t.Dispatched()).Do("second", Act.Read, "airline", Ledger.NoPage)).Wait())),
         ["6c no look"] = ("6c airline book", t => { t.Flight = null; Looks(t).Flight = "flight-1"; Books(t.Dispatched()); }, t => Books(Looks(t.Dispatched()))),
         ["6c the feed"] = ("6c network file", t => { t.Planned().Dispatched().Unread = ["call network"]; Files(t); }, t => { t.Planned().Dispatched().Unread = ["page airline"]; Files(t); }),
         ["6c the page beside the feed"] = ("6c network file", t => { t.Planned().Dispatched().Unread = ["page network"]; Files(t); }, t => { t.Planned().Dispatched().Unread = ["call airline"]; Files(t); }),
@@ -365,12 +379,15 @@ public sealed class RulesTests
         ["4a still online"] = ("4a state", t => { t.Flown().Sent().Online = true; t.Shows(Idle).Wait(); }, t => t.Flown().Sent().Shows(Idle).Wait()),
         ["4a without a word"] = ("4a ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => a with { Title = " " }).Wait(), t => t.Dispatched().Asks(AskId.MakePlan).Wait()),
         ["4a Dispatch, and nothing comes"] = ("4a state", t => { t.NoFlight = true; t.Pilot(Words.Dispatch).Wait(4); }, t => { t.NoFlight = true; t.Pilot(Words.Dispatch).Wait(2).Pilot(Words.StopDispatch).Wait(5); }),
+        ["4a Dispatch, and nothing comes after the look"] = ("4a state", t => { t.NoFlight = true; t.Tells = Looked; t.Pilot(Words.Dispatch).Wait(4).Tells = s => s; t.Wait(); },
+            t => { t.NoFlight = true; t.Tells = Looked; t.Pilot(Words.Dispatch).Wait(4).Pilot(Words.OpenBookings).Tells = s => s; t.Wait(); }),
         ["4a Dispatch, and the other wayPoint shows a flight"] = ("4a state", t => { t.NoFlight = true; t.Pilot(Words.Dispatch).Wait().Name = "second"; t.NoFlight = false; t.Wait().Name = "core"; t.NoFlight = true; t.Wait(4); },
             t => { t.Pilot(Words.Dispatch).Wait().Name = "second"; t.NoFlight = true; t.Wait(5).Name = "core"; t.NoFlight = false; }),
         ["4a ended by a press alone"] = ("4a state", t => t.Dispatched().Shows(Idle).Pilot(Words.EndFlight).Wait(), t => t.Dispatched().Pilot(Words.EndFlight).Shows(f => Idle(f) with { Status = FlightStatus.Incomplete }).Wait()),
         ["4a holding short"] = ("4a state", t => t.Dispatched().Reads(Tale.Ground(-25, 10, true), Tale.Ground()).Shows(Idle).Wait(), t => t.Dispatched().Reads(Tale.Ground(-25, 10, true), Tale.Ground(-25, 0, true)).Shows(Idle).Wait()),
         ["4a an open booking without a report"] = ("4a state", t => t.Booked().Dispatched().Reads(Tale.Ground()).Off().Down().Shows(Idle).Wait(), t => t.Booked().Dispatched().Reads(Tale.Ground()).Off().Down().Reported().Wait().Shows(Idle).Wait()),
         ["4b two first"] = ("4b state", t => t.Dispatched().Shows(f => f with { Asks = [Tale.Ask(AskId.Connect), Tale.Ask(AskId.LoadAtOrigin)] }).Wait(), t => t.Dispatched().Shows(f => f with { Asks = [Tale.Ask(AskId.Connect), Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }] }).Wait()),
+        ["4b the look beside the end"] = ("4b state", t => { t.Flown().Asks(AskId.TrackerComplete).Tells = Looked; t.Wait(); }, t => { t.Flown().Asks(AskId.TrackerComplete).Tells = s => NotOver(Looked(s)); t.Wait(); }),
         ["4b none first"] = ("4b state", t => t.Dispatched().Shows(f => f with { Asks = [Tale.Ask(AskId.Connect) with { State = "waiting" }, Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }] }).Wait(),
             t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan)), Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }] }).Wait().Asks(null)),
         ["4b what is first asks nothing"] = ("4b state", t => t.Dispatched().Shows(f => f with { Asks = [Tale.Works(Tale.Ask(AskId.MakePlan)), Tale.Ask(AskId.LoadAtOrigin) with { State = "waiting" }, Tale.Ask(AskId.Connect) with { State = "waiting" }] }).Wait().Asks(null),

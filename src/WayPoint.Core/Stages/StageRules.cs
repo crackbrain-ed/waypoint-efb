@@ -24,8 +24,16 @@ public sealed record StageRules
     public double InferCruiseHeightFt { get; init; } = 10_000;
     public double CruiseToClimbFt { get; init; } = 4_000;
     public double DescentDropFt { get; init; } = 1_000;
+    /// <summary>How far under the highest level held a level still counts as cruise.</summary>
+    public double CruiseBandFt { get; init; } = 4_000;
+    /// <summary>The largest step climb whose lower level still counts as cruise.</summary>
+    public double StepClimbFt { get; init; } = 8_000;
+    /// <summary>Twice a normal descent: with more miles to go for each 1,000 ft a way down need not be the descent.</summary>
+    public double FarNmPer1000Ft { get; init; } = 6;
     public double ApproachHeightFt { get; init; } = 3_000;
     /// <summary>A placeholder: the ground speed from which the take-off roll counts as a critical phase.</summary>
     public double TakeOffRollKt { get; init; } = 40;
+    /// <summary>At or above this ground speed after the landing the aircraft rolls out, below it it taxis.</summary>
+    public double RollOutKt { get; init; } = 40;
     public double GoAroundGainFt { get; init; } = 1_000;
 }

@@ -4,16 +4,17 @@ import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
 import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
-import { knownTool, roleOf, toolsOf, withRole } from '../tools.ts';
-import { knowsWay, scenarioFor } from '../viewModel.ts';
+import { knownTool, roleOf, withRole } from '../tools.ts';
+import { knowsWay } from '../viewModel.ts';
 import { calledOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type ActivityMap } from './activity.ts';
 import type { FormFly, FormLink } from './form.ts';
+import { foundCase, type FoundShown } from './found.ts';
 import type { StageSentence } from './sentence.ts';
 import type { SmallStep } from './step.ts';
 
-export type CaseId = 'unknownWay' | 'account' | 'signedOut' | 'asks' | 'jumpseat' | 'booked' | 'otherPlan' | 'unsent' | 'jump' | 'stillConnected' | 'byHand';
+export type CaseId = 'unknownWay' | 'account' | 'signedOut' | 'asks' | 'jumpseat' | 'found' | 'otherPlan' | 'unsent' | 'jump' | 'stillConnected' | 'byHand';
 export interface BeforeCase {
   id: CaseId;
   /** Its row in the map of the values. */
@@ -30,8 +31,10 @@ export interface BeforeCase {
   line?: true;
   /** The route it is about, in place of the one that was chosen. */
   route?: { from: string | null; to: string | null };
-  /** What it says under another case, where that needs more words. */
-  under?: string;
+  /** The large words over it, in place of the route. */
+  title?: string;
+  /** What was found before the flight, with the lines under the question. */
+  found?: FoundShown;
 }
 
 /** The airport for a jumpseat, while the pilot chooses another one than wayPoint offers. */
@@ -155,12 +158,6 @@ function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | n
   };
 }
 
-/** How a booking that is there already is flown: wayPoint goes on only from one made after Dispatch, so the way is a route of the pilot's own, where wayPoint can make its plan. It starts no tracker there. */
-function howBooked(s: Snapshot, f: FormFly): string {
-  const plans = !live.needs(s)?.[scenarioFor('planned', false)]?.includes(withRole('planner')), tracker = toolsOf(f.scenario).find((id) => roleOf(id) === 'tracker');
-  return ["wayPoint can't go on from a booking yet.", plans && 'To fly it, choose My own route with the same airports.', tracker && `Start ${calledOf(tracker)} yourself.`].filter(Boolean).join(' ');
-}
-
 /** What is left of the last flight. While its report was not seen as sent, looking in its tracker is the button and Dispatch the quiet one beside it. It stands whatever is chosen for the next one. */
 function ofLast(s: Snapshot): BeforeCase[] {
   const out: BeforeCase[] = [], unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s), tracker = live.unsentReportTracker(s);
@@ -183,24 +180,17 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
     // The box under the sentence is lit and holds the ways it knows: a button that opens it too would be the same press twice.
     return [{ id: 'unknownWay', holds: true, bare: true, route: { from: null, to: null }, sentence: caution("wayPoint doesn't know this way of flying yet.", 'Choose one it knows.'), press: null, links: [] }, ...ofLast(s)];
   }
-  const out: BeforeCase[] = [], add = (c: BeforeCase | null | false) => { if (c) out.push(c); }, account = ofAccount(f), jumpseat = ofJumpseat(s, f, act);
+  const out: BeforeCase[] = [], add = (c: BeforeCase | null | false) => { if (c) out.push(c); }, account = ofAccount(f), jumpseat = ofJumpseat(s, f, act), found = account ? null : foundCase(s, f);
   add(account);
   if (jumpseat?.holds) add(jumpseat);
-  if (!account && f.airline) {
-    const asks = asksOf(f), signedOut = signedOutOf(f), { openBooking: open } = f, from = open?.from ?? null, to = open?.to ?? null;
+  // While a jumpseat has the airline's window the core takes none of its presses.
+  add(found && jumpseat?.holds ? { ...found, press: null, links: [] } : found);
+  if (!account && f.airline && !found) {
+    const asks = asksOf(f), signedOut = signedOutOf(f);
     // A jumpseat that waits for the same answer has said so already, with its press.
     const said = jumpseat?.holds ? live.jumpseat(s)?.at : null;
     if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say('You are signed out of {airline}.')), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
     else if (f.listed && asks) add(!(said && said in ASKS) && { id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
-    if (open) {
-      add({
-        id: 'booked', wire: 'pre.case.booked', holds: true, bare: true, route: { from: from && to ? from : f.leaves, to: from && to }, press: { press: 'fly.airline.open', text: say('Change it in {airline}') }, links: flightsReadable(s, f) && !offers([jumpseat], 'fly.lists.read') ? [{ press: 'fly.lists.read', text: 'Read again' }] : [],
-        ...(from && to && { under: say(`${from} to ${to} is booked in {airline} already.`) }),
-        sentence: { tone: 'plain', icon: 'ticket', text: say(from && to ? 'This flight is booked in {airline} already.' : 'A flight is booked in {airline} already.') },
-      });
-      // Under a sign-in or a question it is only named: that comes first, and then this stands in front.
-      if (out.length === 1) out[0].sentence.second = howBooked(s, f);
-    }
   }
   const plan = f.otherFlight && f.madePlan;
   if (plan && !account) {
@@ -213,7 +203,7 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
   ofLast(s).forEach(add);
   // What became of a jumpseat is said also to who is signed out by now.
   if (!jumpseat?.holds) add(jumpseat);
-  if (!account && !f.airlineOut) add(ofElsewhere(s, f, pick));
+  if (!account && !f.airlineOut && !found?.holds) add(ofElsewhere(s, f, pick));
   // It says to press Dispatch, which is not there while a case holds.
   if (!out.some((c) => c.holds)) add(ofByHand(s, f, out));
   return [...out.filter((c) => c.holds), ...out.filter((c) => !c.holds)];

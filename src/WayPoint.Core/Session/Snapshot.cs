@@ -94,7 +94,11 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
 
-    /// <summary>Where each step of the flight stands; null without a flight.</summary>
+    /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FoundView? Found { get; init; }
+
+    /// <summary>Where each step of the flight stands, or of the look before one; null without either.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<StepState>? Steps { get; init; }
 
@@ -279,6 +283,9 @@ public sealed record FlightView(
     /// <summary>The altimeter setting of an open flight; null while it is not read, or not seen to follow the aircraft.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Sim.AltimeterView? Altimeter { get; init; }
+    /// <summary>The part of the ground the aircraft is in; null while wayPoint doesn't know, at the stand and in the air.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GroundView? Ground { get; init; }
     /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on a network.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Network.AtcAheadView? Atc { get; init; }

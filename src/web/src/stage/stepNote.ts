@@ -39,6 +39,7 @@ export const kinds: Record<Exclude<StepKind, 'over'>, Pick<StageSentence, 'tone'
 /** `now`: wayPoint is at it. `then`: what it does once the way is free. `todo`: what the pilot does. `left`: it is skipped. `less`: what will not happen then. */
 interface Words { now: string; then: string; todo: string; left: string; less: string }
 const steps: Record<StepId, Words> = {
+  look: { now: 'wayPoint looks for a booking of yours.', then: 'wayPoint looks for your booking', todo: 'Look at your bookings in {airline}.', left: 'The look is skipped.', less: 'wayPoint books nothing before it has looked.' },
   book: { now: 'wayPoint books your flight in {airline}.', then: 'wayPoint books your flight', todo: 'Book your flight in {airline}.', left: 'Booking is skipped.', less: 'wayPoint books nothing for this flight.' },
   plan: { now: 'wayPoint gets your plan from {planner}.', then: 'wayPoint reads the plan', todo: 'Make your plan in {planner}.', left: 'The plan is skipped.', less: 'The flight goes on without its route, level and fuel.' },
   file: { now: 'wayPoint files your plan on {network}.', then: 'wayPoint files the plan', todo: 'File your plan on {network}.', left: 'Filing is skipped.', less: 'Controllers see no plan of this flight.' },
@@ -66,6 +67,8 @@ const waitsOn: Record<StepOn, string> = {
 };
 /** What only the connection waits for in another way: the others speak of the apps and of the tracker. */
 const atConnect: Partial<Record<StepOn, string>> = { filing: 'Waiting for your plan to be filed.', screen: 'Open wayPoint, or connect in {client} yourself.' };
+/** Before a flight the question is another one than at its end. */
+const atLook: Partial<Record<StepOn, string>> = { yourAnswer: 'wayPoint found something and asks you first.' };
 
 const because: Record<StepWhy, string> = {
   notBegun: 'wayPoint does not do this one by itself.', yours: 'This one is yours.', youStopped: 'You stopped wayPoint here.', youLeftOut: 'You left it out.', stepLeftOut: 'You skipped the step before it.', switchedOff: 'It is switched off.',
@@ -82,7 +85,7 @@ const because: Record<StepWhy, string> = {
 };
 
 const places: Partial<Record<StepId, string>> = {
-  book: '{airline}', plan: '{planner}', file: '{network}', connect: '{client}', disconnect: '{client}', trackerRefresh: '{tracker}', trackerStart: '{tracker}', trackerComplete: '{tracker}', report: '{tracker}',
+  look: '{airline}', book: '{airline}', plan: '{planner}', file: '{network}', connect: '{client}', disconnect: '{client}', trackerRefresh: '{tracker}', trackerStart: '{tracker}', trackerComplete: '{tracker}', report: '{tracker}',
 };
 const big = (word: string) => word.replace(/^./, (c) => c.toUpperCase());
 /** The names of what the step is about. A name that begins a sentence as a plain word gets a capital. */
@@ -111,7 +114,7 @@ export function noteOf(st: StepState, { now, lost, mine }: NoteCase): StageSente
   const [text, second] = ((): [string, string | undefined] => {
     if (kind === 'again') return [joined(why, againText(st))!, goes && `Then ${words.then}.`];
     if (kind === 'skipped') return [words.left, joined(st.why !== 'youLeftOut' && why, words.less)];
-    if (st.on) return st.on === 'signIn' || st.on === 'airlineChoice' || st.on === 'securityCheck' ? [waitsOn[st.on], goes] : [(st.step === 'connect' && atConnect[st.on]) || waitsOn[st.on], joined(why, kind === 'waits' && mine && st.on !== 'flightEnd' && `Then ${words.then}.`, kind === 'waits' && waitText(st))];
+    if (st.on) return st.on === 'signIn' || st.on === 'airlineChoice' || st.on === 'securityCheck' ? [waitsOn[st.on], goes] : [(st.step === 'connect' && atConnect[st.on]) || (st.step === 'look' && atLook[st.on]) || waitsOn[st.on], joined(why, kind === 'waits' && mine && st.on !== 'flightEnd' && `Then ${words.then}.`, kind === 'waits' && waitText(st))];
     if (kind === 'waits') return [words.now, undefined];
     if (st.why === 'signInExpired') return ['Sign in to {place} again.', joined(why, goes)];
     if (kind === 'failed') return [why!, st.why === 'pressUnknown' ? 'Look there first: wayPoint does not press again.' : words.todo];
@@ -160,13 +163,13 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
   const go = (id: string, label: string, icon: string, args: object = {}): NotePress => ({ press: id, label: fill(label, st), icon, args: { flight, ...args }, disabled: lost });
   const skip = (label: string) => (ask ? go('dis.skip', label, 'skipped', { ask }) : null), done = (label: string) => (ask ? go('dis.done', label, 'check', { ask }) : null);
   switch (out) {
-    case 'lookAgain': return step === 'book' ? go('dis.retry', 'Look again', 'refresh') : step === 'file' ? go('dis.filingRead', 'Look again', 'refresh') : null;
+    case 'lookAgain': return step === 'look' ? go('found.look', 'Look again', 'refresh') : step === 'book' ? go('dis.retry', 'Look again', 'refresh') : step === 'file' ? go('dis.filingRead', 'Look again', 'refresh') : null;
     // With the network's plugin on only its data closes the filing and the connection.
     case 'didItMyself': return step === 'book' ? go('dis.read', "I've booked it", 'check') : step === 'plan' ? go('dis.read', "I've generated it", 'check') : tracker ? done('Done') : null;
     case 'notThere': return step === 'book' ? go('dis.notBooked', 'No booking there', 'eye-off', { press }) : null;
     // An app has an ask of its own only once its start is over.
     case 'notThisTime': return step === 'program' && st.state !== 'needsYou' ? null : skip(step === 'book' ? 'Skip booking' : step === 'plan' ? 'Skip the plan' : step === 'program' ? 'Go on without {it}' : 'Not this time');
-    case 'signIn': return go(step === 'file' ? 'dis.filingOpen' : 'dis.open', 'Sign in to {place}', 'external');
+    case 'signIn': return step === 'look' ? go('found.signIn', 'Sign in', 'external') : go(step === 'file' ? 'dis.filingOpen' : 'dis.open', 'Sign in to {place}', 'external');
     case 'makeAgain': return go('dis.open', 'Open {place}', 'external');
     case 'readAgain': return go('dis.read', 'Read plan again', 'refresh');
     case 'fileMyself': return go('dis.filingOpen', 'File it myself', 'external', { site: true });
@@ -185,6 +188,7 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
     case 'itsSent': return done("It's sent");
     case 'noReport': return tracker ? skip('Not this time') : null;
     case 'leaveIt': return step === 'disconnect' ? skip('Not this time') : st.state === 'needsYou' || round === undefined ? null : go('close.keep', 'Keep them open', 'x', { round });
+    case 'goOn': return step === 'look' ? go('found.goOn', 'Go on', 'arrow-right') : null;
     // The steps that take these come with their own screens.
     case 'connected': case 'startAppsNow': case 'keepWaiting': case 'crashed': case 'sendAsItIs': case 'later': case 'doIt': return null;
   }

@@ -349,6 +349,102 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Equal(FlightStatus.Completed, rig.Now.Flight!.Status);
     }
 
+    private static SimSample Landed(double lon, double speed = 0) =>
+        Ground(speed, speed > 0, lon: lon) with { TouchdownVelocityFps = 5, TouchdownPitchDeg = 3, TouchdownBankDeg = 1, PeakG = 1.6 };
+
+    /// <summary>In the cruise, then either stopped with Resume pressed before the sim is read again, or put elsewhere at once.</summary>
+    private Rig LandingUnseen(bool restart, Func<int, SimSample> then)
+    {
+        if (restart)
+        {
+            var rig = StopInCruise();
+            Assert.Equal(CommandResult.Ok, rig.Session.Resume(rig.Id, At(rig.T)));
+            return rig.Connect().Run(1, then);
+        }
+        _rig = new Rig(_folder);
+        _rig.Connect().Parked().Taxi().Climb(200).Level(200, 7500).Run(10, then);
+        Assert.Equal(CommandResult.Ok, _rig.Session.Resume(_rig.Id, At(_rig.T)));
+        return _rig;
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void A_flight_whose_landing_nobody_saw_ends_and_nothing_is_made_up_about_it(bool restart, bool taxis)
+    {
+        const double there = -23;
+        var rig = LandingUnseen(restart, _ => Landed(there, taxis ? 10 : 0));
+        Assert.Equal((FlightStatus.Open, null), (rig.Now.Flight!.Status, rig.Now.Stage.Id));
+        if (taxis)
+        {
+            rig.Run(6, _ => Landed(there, 10));
+            Assert.Equal((S.TaxiIn, null), (rig.Now.Stage.Id, rig.Now.Stage.Since));
+        }
+        var parkedFrom = rig.T;
+        rig.Run(8, _ => Landed(there));
+
+        var flight = rig.Now.Flight!;
+        Assert.Equal((FlightStatus.Completed, S.OnStand), (flight.Status, rig.Now.Stage.Id));
+        Assert.Equal((null, null), (flight.Figures.LandedAt, flight.Figures.Touchdown));
+        Assert.Equal(taxis ? At(parkedFrom) : null, flight.Figures.OnBlocksAt);
+        Assert.Equal([["inferred", DBNull.Value]], rig.Query("SELECT basis, at FROM stage_changes WHERE stage = 'taxiIn'"));
+        Assert.DoesNotContain(flight.Alerts ?? [], a => a.Kind == WayPoint.Core.Notifications.ToastKind.Landing);
+
+        var debrief = rig.Session.Debrief(flight.Id, At(rig.T)).Debrief!;
+        var landing = debrief.Metrics.Where(m => m.Key.StartsWith("landing.", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(landing);
+        Assert.All(landing, m => Assert.Null(m.Value.Value));
+        Assert.Null(debrief.Landing?.Number);
+        Assert.Equal((CommandResult.Ok, false), rig.Session.FillBook(10));
+        var row = Assert.Single(rig.Session.Insights(At(rig.T), TimeZoneInfo.Utc).View!.Logbook);
+        Assert.Equal((null, null, null), (row.Rate, row.G, row.Word));
+    }
+
+    [Theory]
+    [InlineData("back at the departure")]
+    [InlineData("still in the air")]
+    [InlineData("paused")]
+    [InlineData("another load")]
+    [InlineData("where the sim holds it while it loads")]
+    [InlineData("no position")]
+    public void What_shows_no_landing_does_not_end_a_flight_taken_up_again(string what)
+    {
+        const double there = -23;
+        var rig = LandingUnseen(true, t => what switch
+        {
+            "back at the departure" => Ground(),
+            "still in the air" => Air(3000, t, 3000) with { Longitude = there + t * 0.001 },
+            _ => Ground(lon: there),
+        });
+        switch (what)
+        {
+            case "back at the departure": rig.Parked(60).Run(60, _ => Ground(10, true)); break;
+            case "still in the air": rig.Run(60, t => Air(3000, t, 3000) with { Longitude = there + t * 0.001 }); break;
+            case "paused": rig.Pause(1).Run(60, _ => Ground(lon: there)); break;
+            case "another load": rig.Load().Run(60, _ => Ground(lon: there)); break;
+            case "no position": rig.Run(60, _ => Ground() with { Latitude = null, Longitude = null }); break;
+            default: rig.Run(60, _ => Ground(lat: 0, lon: 90.0003)); break;
+        }
+        Assert.NotEqual(FlightStatus.Completed, rig.Now.Flight!.Status);
+        Assert.Equal(0, rig.Count("stage_changes WHERE stage IN ('taxiIn', 'onStand')"));
+    }
+
+    [Fact]
+    public void A_flight_that_never_flew_is_not_landed_by_standing_elsewhere_after_a_restart()
+    {
+        var first = new Rig(_folder);
+        first.Connect().Parked().Taxi(30);
+        first.Session.Shutdown(At(first.T));
+        first.Dispose();
+        var rig = Start(first.T + 60);
+        Assert.Equal(CommandResult.Ok, rig.Session.Resume(rig.Id, At(rig.T)));
+        rig.Connect().Run(60, _ => Ground(lon: -23));
+        Assert.NotEqual(FlightStatus.Completed, rig.Now.Flight!.Status);
+        Assert.Equal(0, rig.Count("stage_changes WHERE stage IN ('taxiIn', 'onStand')"));
+    }
+
     [Fact]
     public void Resume_is_complete_in_the_file_as_soon_as_the_store_call_returns()
     {

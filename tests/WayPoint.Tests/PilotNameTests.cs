@@ -194,7 +194,7 @@ public sealed class PilotNameTests : IDisposable
         await host.Setup("simbrief/make", new { on = true });
         Assert.Equal(HttpStatusCode.OK, (await Save(host, Marker)).Status);
         await pages.ForgetChecks(host);
-        await host.Ok("/api/flights", new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" });
+        await host.Dispatched(new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" });
         var until = DateTime.UtcNow.AddSeconds(20);
         while (!pages.Windows.Any(w => w.Sent.Count > 0))
         {

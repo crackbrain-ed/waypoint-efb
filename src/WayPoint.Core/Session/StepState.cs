@@ -4,7 +4,7 @@ namespace WayPoint.Core.Session;
 
 public enum StepId
 {
-    Book, Plan, File, AppsHeld, Program, SimReady, TrackerRefresh, TrackerStart, Connect, Recording,
+    Look, Book, Plan, File, AppsHeld, Program, SimReady, TrackerRefresh, TrackerStart, Connect, Recording,
     EndQuestion, TrackerComplete, Report, Disconnect, ClosePrograms,
 }
 
@@ -39,7 +39,7 @@ public enum StepWhy
 /// <summary>The presses that lead on from a step.</summary>
 public enum StepOut
 {
-    LookAgain, DidItMyself, NotThere, NotThisTime, SignIn, MakeAgain, ReadAgain, FileMyself, SkipFiling,
+    LookAgain, GoOn, DidItMyself, NotThere, NotThisTime, SignIn, MakeAgain, ReadAgain, FileMyself, SkipFiling,
     StartWithout, StartNow, StartedIt, StartAppsNow, KeepWaiting, OpenTracker, GoOnWithoutTracker, ConnectNow, Connected, FlyOffline,
     Crashed, Resume, EndFlight, SendAsItIs, NoReport, Later, ItsSent, DoIt, LeaveIt,
 }

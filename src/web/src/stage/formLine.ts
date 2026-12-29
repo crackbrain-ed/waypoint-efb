@@ -72,17 +72,18 @@ function momentOf(s: Snapshot, hhmm: string | null): string | null {
 
 /** All that stands around the form, from what is chosen in it. */
 export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot; fly: FormFly; form: Form; apps: number | null; ends: Ends; town: (code: string) => string | null }) {
-  const { steps } = form, at = steps?.look, book = form.case?.id === 'booked' ? 'done' : !at || at === 'done' ? 'ahead' : at === 'stopped' ? 'turn' : at;
-  const planned = f.kind !== 'free', off = f.airline && f.row ? f.departureAt : momentOf(s, f.hhmm), type = (f.airline ? f.fleetEntry?.typeName : f.type) || null;
-  const line = lineBefore({ s, book, kind: f.kind, online: f.online, scenario: f.scenario, type, hhmm: f.hhmm, planMade: !!f.plan, apps });
+  const { steps } = form, at = steps?.look, held = form.dispatch ? null : form.case?.found, book = held?.booked ? 'done' : !at || at === 'done' ? 'ahead' : at === 'stopped' ? 'turn' : at;
+  // Nothing of the flight that is chosen in the form is told of the one that was found.
+  const planned = f.kind !== 'free', hhmm = held ? null : f.hhmm, off = held ? null : f.airline && f.row ? f.departureAt : momentOf(s, hhmm), type = held ? null : (f.airline ? f.fleetEntry?.typeName : f.type) || null;
+  const line = lineBefore({ s, book, kind: held ? 'airline' : f.kind, online: f.online, scenario: f.scenario, type, hhmm, planMade: held ? held.planned : !!f.plan, apps });
   return {
     // Dots run to the stop only while wayPoint is at it.
     activity: steps?.work ? { kind: 'run' as const, work: true, from: line.start, to: stopAt.book, doneAt: null } : null, steps: steps && steps.steps.length > 0 ? { under: form.steps!.stop, act: 'act.jumpseat', steps: steps.steps, work: steps.work } : null,
-    type, line, head: headBefore(form, { callsign: planned && form.to ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), 
+    type, line, head: headBefore(form, { callsign: planned && form.to && !held ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), 
     // The last callsign is online still: that this flight is not would say the opposite.
     net: live.stillConnected(s) ? null : netBefore(form.nets),
     picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
-    ...wayBefore(s, ends, form.minutes, off), ...(f.same && { between: null }),
+    ...wayBefore(s, ends, held ? null : form.minutes, off), ...(f.same && { between: null }),
     // What an event is held against: the time that is chosen, and how long the flight takes.
     flight: form.to ? { from: form.from, to: form.to, departs: off, lands: off && form.minutes !== null ? new Date(Date.parse(off) + form.minutes * 60_000).toISOString() : null, online: f.online, left: false, landed: false } satisfies EventsFlight : null,
   };

@@ -78,11 +78,17 @@ internal static class Waits
         return waits;
     }
 
+    /// <summary>The look before a flight. What the airline's list shows without a press of the pilot asks nothing.</summary>
+    public static FoundView? Looks(Snapshot s) => s.Found is { Places.Count: > 0 } look ? look : null;
+
     /// <summary>All that asks the pilot for something.</summary>
     public static IReadOnlyList<Asked> Questions(Snapshot s)
     {
-        if (s.Flight is not { } flight) return [];
         List<Asked> all = [];
+        // Before a flight: what the look found, once the pilot asked for one.
+        // The flight that is not over is one question with its own ask: the press leads there.
+        if (Looks(s) is { Rows: [var row, ..] } && !(row.Case == FoundCase.EndNotOver && s.Flight is { } ending && Open(ending).Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete)))) all.Add(new("found", true, true, row.Links.Count > 0));
+        if (s.Flight is not { } flight) return all;
         // Going on with it and ending it are one beside the other.
         if (flight is { Status: FlightStatus.Interrupted, Interruption: null or { ResumeWaiting: false } }) all.Add(new("interruption", true, true, true));
         foreach (var ask in Open(flight).Where(a => Of(s, flight, a) is null))
@@ -112,6 +118,8 @@ internal static class Waits
     {
         List<Waiting> all = [];
         if (s.Closing is { } closing) all.AddRange(Of(closing));
+        if (Looks(s) is { Since: not null } look)
+            all.Add(look.Until is null ? new("found", "the pilot at the airline's page", false, Books) { Pilot = true, First = true } : new("found", "what is there already", true, "found, the look") { End = look.Until });
         if (s.Flight is not { } flight) return all;
         all.AddRange(Open(flight).Select(a => Of(s, flight, a)).OfType<Waiting>());
         if (flight.Status == FlightStatus.Open)

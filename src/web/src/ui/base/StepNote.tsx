@@ -39,6 +39,8 @@ export function StepNote({ filled, quiet, outs = {}, rows = [], part, children =
   const phone = usePhone(), links = [...(outs.on ?? []), ...(outs.without ?? []), ...(outs.stop ?? [])], ways = links.length > 0 && <span className="wl-step-note__outs">{links.map((p) => <span className="wl-step-note__out" key={`${p.press} ${p.label}`}>{press('link', p, phone)}</span>)}</span>;
   // A lone link of a note that stands whole takes the place the button would have.
   const beside = !part && !filled && !quiet && links.length === 1, pair = [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2;
+  // The line can begin right under them: they keep their whole height, where another row may move up to them.
+  const last = phone && !pair && (part === 'presses' || !!outs.stop?.length);
   const words = (
     <>
       <Sentence {...said} under={phone || beside ? undefined : ways || undefined}>{children}</Sentence>
@@ -55,7 +57,7 @@ export function StepNote({ filled, quiet, outs = {}, rows = [], part, children =
     </>
   );
   const presses = (beside || hasPresses({ filled, quiet, outs }, phone)) && (
-    <div className="wl-step-note__presses" data-pair={(phone && pair) || undefined}>{filled && press('filled', filled)}{quiet && press('quiet', quiet)}{(phone || beside) && ways}</div>
+    <div className="wl-step-note__presses" data-pair={(phone && pair) || undefined} data-last={last || undefined}>{filled && press('filled', filled)}{quiet && press('quiet', quiet)}{(phone || beside) && ways}</div>
   );
   if (part) return part === 'words' ? words : presses || null;
   return <div className="wl-step-note"><div>{words}</div>{presses}</div>;

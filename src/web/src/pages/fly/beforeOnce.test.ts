@@ -30,8 +30,9 @@ const twice = (all: string[]) => all.filter((x, i) => all.indexOf(x) !== i);
 const own = (e: Element) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim().replace(/\s+/g, ' ');
 /** The sentences that are seen, one by one. The foot says the same of both airports, the steps under the line are no sentences, and a box with its open list is one control. */
 const sentences = () => [...document.querySelectorAll('.wl-app-shell__stage *, .wl-popover *, .wl-bottom-sheet *')]
-  .filter((e) => !e.closest('.wl-app-shell__foot, .wl-line, .wl-line__steps, .wl-said, .wl-select-box__value, .wl-select-box__group, [role="option"], svg'))
-  .flatMap((e) => own(e).split(/(?<=[.?])\s+/)).filter((x) => x.split(' ').length > 2);
+  // A line under a question is read with its name in front.
+  .filter((e) => !e.closest('.wl-app-shell__foot, .wl-step-note__row, .wl-line, .wl-line__steps, .wl-said, .wl-select-box__value, .wl-select-box__group, [role="option"], svg'))
+  .flatMap((e) => own(e).split(/(?<=[.?])\s+/)).concat([...document.querySelectorAll('.wl-step-note__row')].map(said)).filter((x) => x.split(' ').length > 2);
 
 const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse'];
 const JUMPS: JumpseatAt[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer', 'done', 'notDone', 'refused', 'unknown', 'noAirport', 'alreadyThere', 'notOffered', 'several', 'bookingOpen', 'noButton', 'unknownPage', 'notPressed', 'notLoaded', 'notSaved', 'limited', 'noWindow', 'otherAirline', 'openedAnew', 'elsewhere'];
@@ -182,16 +183,11 @@ test('a jumpseat the pilot makes in the window has the way to it first, and read
   b.end();
 });
 
-test('an open booking is told from another flight also where a case stands in front, and no other flight is picked beside it', async () => {
-  const b = await openBefore(beforeViews.bookedSignedOut());
-  assert.match(b.page.find('.wl-page-before__under').textContent!, /XEXA to XEXB is booked in vAMSYS already\./);
-  assert.doesNotMatch(b.said(), /My own route/, 'how it is flown waits until it stands in front');
+test('an open booking is asked about before a sign-in, and no other flight is picked beside it', async () => {
+  const view = beforeViews.planUnread(), b = await openBefore({ ...view, lists: { ...view.lists!, at: 'signedOut' } });
   assert.deepEqual(b.page.all<HTMLElement>('.wl-select-box').map((e) => e.dataset.press), ['fly.pick.way']);
-  assert.ok(labels().includes('Sign in') && labels().includes('Change it in vAMSYS'));
+  assert.ok(labels().includes('Fly this booking') && !labels().includes('Sign in'));
   b.end();
-  const limit = await shows(beforeViews.bookedLimit());
-  assert.match(limit.said, /Ask again at 10:05Z\./);
-  assert.doesNotMatch(limit.said, /flights from before/);
 });
 
 test('what can not be done or changes nothing is not offered: a swap of the same airport, a plan without its planner, values of an airline that is off', async () => {

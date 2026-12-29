@@ -28,7 +28,11 @@ public sealed partial class WorldTests
     {
         ["plan"] = ["booking.open"], ["away"] = ["filing.filed", "progClient.running", "client.connected"], ["client"] = ["progClient.running"],
         ["pegasus"] = ["msfs.gate", "progTracker.running", "booking.open"], ["handling"] = ["msfs.gate", "loader.same"], ["loader"] = ["plan.new"], ["plugin"] = ["loader.same"],
+        // With a sim the start comes on by itself.
+        ["pegasus.startOff"] = ["progTracker.running", "booking.open"],
     };
+
+    private static string[] Needs(string state) => Before.GetValueOrDefault(state, Before.GetValueOrDefault(state.Split('.')[0], []));
 
     /// <summary>By part, each of its modes with what a core gets to see of it.</summary>
     private static readonly Dictionary<string, string> Seen = new()
@@ -48,7 +52,7 @@ public sealed partial class WorldTests
         ["file"] = "on: True | off: False",
         ["filing"] =
             "none: 0, feed False | filed: 2 at 25000 of 09:58, feed True | differs: 2 at 24000 of 09:58, feed True | earlier: 2 at 25000 of 09:10, feed True | old: 2 at 25000 of 05:00, feed False | " +
-            "pressed: 0, feed False | stillConnected: 2 at 25000 of 09:58, feed True",
+            "pressed: 0, feed False | stillConnected: 2 at 25000 of 09:58, feed True | foreign: 2 at 25000 of 10:00, feed False",
         ["flight"] = "interrupted: off, 1 at -35/-25.0, 300 kt in the air x Example Twinjet, told Connected load runs True Closed",
         ["handle"] = "on: True True | noSubmit: True False | off: False False",
         ["handling"] =
@@ -112,7 +116,7 @@ public sealed partial class WorldTests
         List<string> seen = [];
         foreach (var state in World.Table.Parts.Single(p => p.Id == part).States.Where(World.Makes))
         {
-            With([.. Before.GetValueOrDefault(part, [])]);
+            With(Needs(state.Key));
             (_heard, _stop) = (Channel.CreateUnbounded<SimSignal>(), new());
             _ = _core.Sim.RunAsync(_heard.Writer, _stop.Token);
             _world.Set(state.Key);

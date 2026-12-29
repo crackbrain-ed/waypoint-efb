@@ -2,17 +2,17 @@
 import { level as levelText, runwayDeg } from '../openLeg.ts';
 import type { Snapshot } from '../state.ts';
 import { hasPlan } from '../viewModel.ts';
-import { degreesText, durationText, formatAge, formatNumber } from '../wire/format.ts';
+import { degreesText, durationText, formatAge, formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeter } from './altimeter.ts';
 import { drawingOf } from './drawing.ts';
-import { taxiPlace } from './linePlace.ts';
+import { gateAt, takeOffAhead, taxiPlace } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { flaps, from, measured, ofPlan, planKilos, planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, runway, runwayAside } from './runway.ts';
-import { groundSpeed, windOnGround, type Page, type StageValue } from './values.ts';
+import { groundSpeed, placedNow, windOnGround, type Page, type StageValue } from './values.ts';
 
 const NO_SPEED = { wire: 'txo.gs', label: 'Ground speed', sign: 'no reading' };
 const lasted = (a: string, b: string) => durationText(Date.parse(b) - Date.parse(a));
@@ -31,16 +31,25 @@ function squawk(s: Snapshot): StageValue | null {
 /** The first point of the route after the take-off, without the plan's tops. */
 const firstPoint = (s: Snapshot) => live.planFixes(s)?.find((f) => f.ident !== 'TOC' && f.ident !== 'TOD' && (f.minutesFromTakeOff ?? 0) > 0)?.ident;
 
+/** An estimate with the plan's time under it, or the plan's alone. Where the sim gives nothing now its place closes. */
+function takeOffValue(s: Snapshot, page: Page): StageValue | null {
+  const next = takeOffAhead(s), plan = live.plan(s)?.times.takeOff, wire = 'txo.toff';
+  if (!next || !plan || placedNow(s, page).state === 'stale') return null;
+  const figure = formatTime(next.at).slice(0, -1), kind = next.kind === 'plan' ? { figure, tag: { wire, text: 'plan', muted: false } } : { figure: `about ${figure}`, under: { wire, text: `plan ${formatTime(plan).slice(0, -1)}` } };
+  return { wire, label: 'Take-off', ...kind, unit: 'Z', state: 'ok', more: { title: 'Take-off', rows: ofPlan(s) } };
+}
+
 export function taxiOut(s: Snapshot, page: Page): StageDrawing {
-  const off = live.figures(s)?.offBlocksAt, { runway: name } = inUse(s, 'from'), plan = live.plan(s), place = taxiPlace(s, page, 'out');
+  const off = live.figures(s)?.offBlocksAt, { runway: name } = inUse(s, 'from'), plan = live.plan(s), place = taxiPlace(s, page, 'out'), waits = place.at === gateAt.off, pushed = live.ground(s)?.part === 'pushback';
   return drawingOf(s, page, {
-    says: [{ tone: 'plain', icon: 'stage-taxi-out', text: name ? `Taxi to runway ${name}.` : 'Taxi to the runway.' }], none: NO_SPEED,
+    // Told by the movement alone, the pushback stands under its stop.
+    says: [!pushed ? { tone: 'plain', icon: 'stage-taxi-out', text: name ? `Taxi to runway ${name}.` : 'Taxi to the runway.' } : live.ground(s)!.from === 'handling' ? { tone: 'plain', icon: 'off-blocks', text: say('{handling} pushes you back.') } : null], none: NO_SPEED,
     list: { title: 'Taxi out', rows: [
       ...(off ? [simRow(s, page, 'more.taxi', 'Taxi time', durationText(runsUntil(s) - Date.parse(off)))] : []), ...flaps(s, page), ...(name ? [] : runwayAside(s, page, 'from')),
       ...planRow('more.cruise', 'Cruise level', levelText(plan?.initialAltitudeFt)), ...planRow('more.fuel.tow', 'Take-off fuel', planKilos(plan?.takeoffFuelKg)), ...planRow('more.first', 'First waypoint', firstPoint(s)),
     ] },
-    values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), altimeter(s, page), squawk(s), untilGate(s, page, 'to', 'txo.toff', { title: 'Take-off', rows: ofPlan(s) })],
-    place, shape: { camera: [-1.2, 3.2], own: 'taxiOut', ground: true, along: runwayDeg(name) },
+    values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), altimeter(s, page), squawk(s), takeOffValue(s, page)],
+    place, shape: { camera: [-1.2, 3.2], own: waits ? 'off' : 'taxiOut', ground: true, along: runwayDeg(name) },
   });
 }
 
@@ -78,6 +87,7 @@ function fuelLeft(s: Snapshot): StageValue | null {
 export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   const f = live.figures(s), plan = live.plan(s), until = new Date(runsUntil(s)).toISOString(), trip = plan?.takeoffFuelKg != null && plan.landingFuelKg !== null ? plan.takeoffFuelKg - plan.landingFuelKg : null;
   const { takeOff, landing } = plan?.times ?? {}, flown = live.flown(s), free = !plan || !hasPlan(live.start(s)?.scenario);
+  const place = taxiPlace(s, page, 'in'), rolls = place.at === gateAt.ld;
   const rows: StageRow[] = [
     f?.offBlocksAt ? simRow(s, page, 'more.block', 'Block time', `${lasted(f.offBlocksAt, until)} so far`) : row('more.why', 'Block time, not recorded', "wayPoint didn't see both ends of it."),
     f?.takeOffAt && f.landedAt ? row('more.airTime', 'Air time', lasted(f.takeOffAt, f.landedAt)) : row('more.why', 'Air time, not recorded', "wayPoint didn't see both ends of it."),
@@ -86,8 +96,8 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
     ...planRow('more.fuel.trip', 'Trip fuel', planKilos(trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)] : []),
   ];
   return drawingOf(s, page, {
-    says: [{ tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
+    says: [rolls ? null : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
     values: [untilGate(s, page, 'on', 'txi.onb', { title: 'On blocks', rows: [...ofPlan(s), measured("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
-    place: taxiPlace(s, page, 'in'), shape: { camera: [10.6, 14.1], own: 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
+    place, shape: { camera: [10.6, 14.1], own: rolls ? 'ld' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
 }

@@ -5,7 +5,7 @@ using S = WayPoint.Core.Stages.FlightStage;
 
 namespace WayPoint.Tests;
 
-public class StageDetectorTests
+public partial class StageDetectorTests
 {
     private sealed class Hint(StageHint value) : IStageHintSource
     {
@@ -134,6 +134,9 @@ public class StageDetectorTests
         Assert.Equal(S.Cruise, f.Stage);
         f.Change(22000, 27000);
         Assert.Equal(S.Climb, f.Stage);
+
+        var planned = new Evening("far 200 =150 220 =150 270");
+        Assert.Equal(S.Cruise, planned.Detector.Stage);
     }
 
     [Fact]
@@ -148,7 +151,7 @@ public class StageDetectorTests
     [Fact]
     public void Flight_without_cruise_goes_from_climb_to_descent()
     {
-        var f = new Flyer().TakeOff(8000).Change(8000, 4000);
+        var f = new Flyer().TakeOff(8000).Change(8000, 4000, agl: 5000);
         Assert.Equal(S.Descent, f.Stage);
         Assert.DoesNotContain(S.Cruise, f.Stages.Select(s => s!.Value));
     }
@@ -255,6 +258,57 @@ public class StageDetectorTests
         Assert.Null(f.Stage);
     }
 
+    /// <summary>Picked up without a stage, in a flight known to have flown.</summary>
+    private static Flyer PickedUp()
+    {
+        var f = new Flyer();
+        f.Detector.MarkAirborne();
+        return f;
+    }
+
+    [Fact]
+    public void A_landing_nobody_saw_is_concluded_without_a_time()
+    {
+        StageChange taxiIn = new(S.TaxiIn, null, StageBasis.Inferred), onStand = new(S.OnStand, null, StageBasis.Inferred);
+        var parked = PickedUp().Run(5, _ => Ground(), flewHere: true);
+        Assert.Null(parked.Stage);
+        Assert.Equal([taxiIn, onStand], parked.Run(1, _ => Ground(), flewHere: true).Changes);
+
+        var taxis = PickedUp().Run(5, _ => Ground(10, true), flewHere: true);
+        Assert.Null(taxis.Stage);
+        Assert.Equal([taxiIn], taxis.Run(1, _ => Ground(10, true), flewHere: true).Changes);
+
+        // Here the moment itself was seen.
+        var stopsHere = PickedUp().Run(3, _ => Ground(0, true), flewHere: true).Run(6, _ => Ground(), flewHere: true);
+        Assert.Equal([taxiIn, onStand with { At = At(3) }], stopsHere.Changes);
+    }
+
+    [Theory]
+    [InlineData("at the departure")]
+    [InlineData("paused")]
+    [InlineData("engines run")]
+    [InlineData("engines not read")]
+    [InlineData("speed not read")]
+    [InlineData("ground not read")]
+    [InlineData("in the air")]
+    [InlineData("moved by hand for a moment")]
+    public void A_landing_nobody_saw_is_not_concluded_from_less(string what)
+    {
+        var f = PickedUp();
+        _ = what switch
+        {
+            "at the departure" => f.Run(60, _ => Ground()).Run(60, _ => Ground(10, true)),
+            "paused" => f.Run(60, _ => Ground(), paused: true, flewHere: true),
+            "engines run" => f.Run(60, _ => Ground(0, true), flewHere: true),
+            "engines not read" => f.Run(60, _ => Ground() with { EnginesRunning = new bool?[4] }, flewHere: true),
+            "speed not read" => f.Run(60, _ => Ground() with { GroundSpeedKt = null }, flewHere: true),
+            "ground not read" => f.Run(60, _ => Ground() with { OnGround = null }, flewHere: true),
+            "in the air" => f.Run(60, t => Air(3000, t, 3000), flewHere: true),
+            _ => f.Run(4, _ => Ground(30, true), flewHere: true).Run(60, t => Air(3000, t, 3000), flewHere: true),
+        };
+        Assert.DoesNotContain(f.Stages, s => s is S.TaxiIn or S.OnStand);
+    }
+
     [Theory]
     [InlineData("parked", S.Prepare)]
     [InlineData("taxiing", null)]
@@ -281,12 +335,12 @@ public class StageDetectorTests
     [Fact]
     public void Save_and_restore_in_mid_flight_gives_the_same_result()
     {
-        var whole = new Flyer().TakeOff(20000).Level(150, 20000).Change(20000, 15000);
+        var whole = new Flyer().TakeOff(20000).Level(150, 20000).Change(20000, 14000);
 
         var split = new Flyer().TakeOff(20000).Level(60, 20000);
         var json = System.Text.Json.JsonSerializer.Serialize(split.Detector.Save());
         split.Detector = StageDetector.Restore(System.Text.Json.JsonSerializer.Deserialize<DetectorState>(json)!, new StageRules());
-        split.Level(150, 20000).Change(20000, 15000);
+        split.Level(150, 20000).Change(20000, 14000);
 
         Assert.Equal(whole.Stages, split.Stages);
     }

@@ -369,6 +369,8 @@ public sealed class ServiceTimesTests : IDisposable
         return from;
     }
 
+    private GroundView? Part() => _session.Snapshot(At(_t)).Flight!.Ground;
+
     private static SimSample Rolls(int t) => Ground(10, true, lon: -25 + t * 1e-5);
 
     private IReadOnlyList<ServiceRow> Kept(string id)
@@ -427,11 +429,13 @@ public sealed class ServiceTimesTests : IDisposable
         Connect();
         var id = Start();
         HashSet<string> told = [];
+        List<(int, GroundView?)> parts = [];
         for (var end = S("10:22:10"); _t < end;)
         {
             Run(1, t => seen.Where(s => s.At <= t).Aggregate(t < S("10:19:15") ? Ground() : t < S("10:21:36") ? Rolls(t) : Ground(0, true, lon: -24.99),
                 (sample, s) => sample.Own($"gsx.{s.Part}", s.State)));
             foreach (var alert in _session.Snapshot(At(_t)).Flight!.Alerts ?? []) told.Add($"{alert.Id}: {alert.Body}");
+            if (Part() != parts.LastOrDefault().Item2) parts.Add((_t - 1, Part()));
         }
         Assert.Equal(
             [
@@ -439,6 +443,12 @@ public sealed class ServiceTimesTests : IDisposable
                 Row(StandService.Catering, S("10:05:57"), S("10:09:35")), Row(StandService.Pushback, S("10:18:54"), S("10:21:36")),
             ], Kept(id));
         Assert.EndsWith(": Boarding and fuelling are done.", Assert.Single(told));
+        // Told from off blocks, 5 s after it, until the handling is back at its start.
+        (int, GroundView?)[] pushed = [(S("10:19:20"), new GroundView(GroundPart.Pushback, At(S("10:19:15")), GroundSource.Handling)), (S("10:21:36"), null)];
+        Assert.Equal(pushed, parts);
+        // Back on the stand, with the handling's pushback running once more before the aircraft moves.
+        Run(40, _ => Ground(0, false, lon: -24.99).Own("gsx.pushback", 5));
+        Assert.Equal((FlightStage.Prepare, null), (_session.Snapshot(At(_t)).Stage.Id, Part()));
     }
 
     [Fact]
@@ -520,14 +530,21 @@ public sealed class ServiceTimesTests : IDisposable
         var id = Start();
         Run(5);
         var from = Says(20, s => s with { Pushback = Running }, Rolls);
+        Assert.Equal(new GroundView(GroundPart.Pushback, At(from), GroundSource.Handling), Part());
+        // A silent sim tells no part.
+        Assert.Null(_session.Snapshot(At(_t + 30)).Flight!.Ground);
         _session.Shutdown(At(_t));
         _t += 5;
         Open();
         Connect();
         Run(5, Rolls);
+        // Under the question no part is told.
+        Assert.Null(Part());
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
         Run(5, Rolls);
+        Assert.Equal(new GroundView(GroundPart.Pushback, null, GroundSource.Handling), Part());
         var to = Says(3, s => s with { Pushback = Done }, Rolls);
+        Assert.Null(Part());
         Assert.Equal([Row(StandService.Pushback, from, to)], Kept(id));
 
         // The sim closes with the catering under way and the pushback done.

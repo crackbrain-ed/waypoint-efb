@@ -35,7 +35,7 @@ public class FlightTopsTests
         var (rig, _) = Cruising();
         using var _r = rig;
         var leaving = rig.T - 1;
-        Down(rig, Cruise, Cruise - 3000);
+        Down(rig, Cruise, Cruise - 6000);
 
         var now = rig.Now;
         Assert.Equal(S.Descent, now.Stage.Id);

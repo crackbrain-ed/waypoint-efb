@@ -364,9 +364,12 @@ public sealed partial class FlightSession
         return n.FeedAt > _away.AbsentSince;
     }
 
+    /// <summary>Nobody is at the controls: whoever is away is called at the first way down, not when it is sure to be the descent.</summary>
+    private FlightStage? StageAway => _detector is { Leaving: true } ? FlightStage.Descent : _detector?.Stage;
+
     private void WatchAway(AwayRecord away, DateTimeOffset now) =>
         (_away.Watch ??= new(Alerts, away.LeftAt, now - away.GoneAt > TimeSpan.FromSeconds(5), OnNetwork.Names.Network))
-            .Look(LoadedSample(now) is not null, TopOfDescentMinutes(now), AtcView(now), _detector?.Stage, now);
+            .Look(LoadedSample(now) is not null, TopOfDescentMinutes(now), AtcView(now), StageAway, now);
 
     private bool Online(AwayRecord away, DateTimeOffset now) => Online(away.Callsign, away.GoneAt, now);
 
@@ -633,7 +636,7 @@ public sealed partial class FlightSession
         var offline = away.Offline && !_away.On && !Online(away, now);
         return new(Named(step), away.GoneAt ?? away.LeftAt, offline, away.Callsign, away.Type)
         {
-            BackBy = !offline || BeforeOffBlocks(flight) ? null : AwayBackBy.Of(Plan?.Picked, LoadedSample(now), _detector?.Stage,
+            BackBy = !offline || BeforeOffBlocks(flight) ? null : AwayBackBy.Of(Plan?.Picked, LoadedSample(now), StageAway,
                 flight.Stages.Any(s => s.Stage == FlightStage.Cruise), atc, _atcAt, now),
             Here = step is AwayStep.Coordinate or AwayStep.Observer ? _away.StopHere : here, Mine = mine, Theirs = theirs, NotSaved = _away.NotSaved,
             Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? FlightNetwork.IsCallsign(_away.StopAs) ? _away.StopAs : null

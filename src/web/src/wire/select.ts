@@ -52,6 +52,7 @@ export const live = {
   unsentReportFlight: (s: Snapshot) => s.unsentReportFlight,
   unsentReportTracker: (s: Snapshot) => s.unsentReportTracker,
   stillConnected: (s: Snapshot) => s.stillConnected,
+  found: (s: Snapshot) => s.found,
   airlineAirport: (s: Snapshot) => s.airlineAirport,
   jumpseat: (s: Snapshot) => s.jumpseat,
   jumpseatAt: (s: Snapshot) => s.jumpseat?.at,
@@ -217,6 +218,7 @@ export const live = {
   messages: (s: Snapshot) => s.flight?.messages,
   alerts: (s: Snapshot) => s.flight?.alerts,
   altimeter: (s: Snapshot) => s.flight?.altimeter,
+  ground: (s: Snapshot) => s.flight?.ground,
   offSince: (s: Snapshot) => s.flight?.offSince,
 
   away: (s: Snapshot) => s.flight?.away,
