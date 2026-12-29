@@ -156,10 +156,10 @@
           "role": "airline",
           "help": {
             "steps": [
-              "Sign in at vAMSYS, choose your airline, then copy the address in the browser's address bar.",
-              "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly to switch between."
+              "Sign in at vAMSYS and choose your airline. Then copy the address from the browser's address bar.",
+              "Fly for several airlines? Paste any one. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly."
             ],
-            "cant": "Can't find it? The airline list shows only after sign-in, so wayPoint couldn't check it from outside. Your airline's Discord or website links its vAMSYS page.",
+            "cant": "Can't find it? The airline list shows only after sign-in. Your airline's Discord or website links its vAMSYS page.",
             "link": "https://vamsys.io/select",
             "words": "vamsys.io/select",
             "hosts": ["vamsys.io"]
@@ -173,7 +173,7 @@
               "Sign in at SimBrief in your browser and open Account Settings: the Pilot ID is the number shown there. Your username works too.",
               "wayPoint opens SimBrief in a window of its own. Sign in there once, with your Navigraph email and password; wayPoint never sees them. Signed up with Google? Set a password with Forgot your password, or choose Use my browser instead."
             ],
-            "cant": "Can't find it? The page shows it only once you are signed in; wayPoint couldn't check its wording from outside. Type your username instead.",
+            "cant": "Can't find it? The page shows it only once you are signed in. Type your username instead.",
             "link": "https://dispatch.simbrief.com/account",
             "words": "SimBrief Account Settings",
             "hosts": ["www.simbrief.com","dispatch.simbrief.com","identity.api.navigraph.com"]
@@ -198,7 +198,7 @@
               "Sign in at the Flightradar24 API site and open key management. An Explorer plan or higher gives a key.",
               "Copy the key as soon as it is shown: it may be shown only once."
             ],
-            "cant": "No key? It is optional: wayPoint uses adsb.lol, which needs none. The key's page shows only after sign-in, so its exact wording is unchecked.",
+            "cant": "No key? It is optional: wayPoint uses adsb.lol, which needs none.",
             "link": "https://fr24api.flightradar24.com",
             "words": "fr24api.flightradar24.com",
             "hosts": ["fr24api.flightradar24.com"]
@@ -512,7 +512,7 @@
           "state": "seen",
           "kind": "seen",
           "title": "Load the XTWN at XEXA",
-          "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+          "line": "In the World Map pick a gate there, then Fly.",
           "raisedAt": "2026-01-10T10:00:03+00:00",
           "closedAt": "2026-01-10T10:00:10+00:00",
           "fact": "Your aircraft is at XEXA.",
@@ -906,7 +906,7 @@
           "state": "seen",
           "kind": "seen",
           "title": "Load the XTWN at XEXA",
-          "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+          "line": "In the World Map pick a gate there, then Fly.",
           "raisedAt": "2026-01-10T10:00:03+00:00",
           "closedAt": "2026-01-10T10:00:10+00:00",
           "fact": "Your aircraft is at XEXA.",
@@ -1263,7 +1263,7 @@
           "state": "seen",
           "kind": "seen",
           "title": "Load the XTWN at XEXA",
-          "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+          "line": "In the World Map pick a gate there, then Fly.",
           "raisedAt": "2026-01-10T10:00:03+00:00",
           "closedAt": "2026-01-10T10:00:10+00:00",
           "fact": "Your aircraft is at XEXA.",
@@ -1647,7 +1647,7 @@
           "state": "seen",
           "kind": "seen",
           "title": "Load the XTWN at XEXA",
-          "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+          "line": "In the World Map pick a gate there, then Fly.",
           "raisedAt": "2026-01-10T10:00:03+00:00",
           "closedAt": "2026-01-10T10:00:10+00:00",
           "fact": "Your aircraft is at XEXA.",
@@ -3358,7 +3358,7 @@
       }
     },
     "before": null,
-    "flyNext": {"stand":{"code":null,"fromSim":true,"reason":"simUnsure","on":null,"words":"Can't tell at which airport the sim stands."},"offers":[],"toCome":0},
+    "flyNext": {"stand":{"code":null,"fromSim":true,"reason":"simUnsure","on":null,"words":"Not known at which airport the sim stands."},"offers":[],"toCome":0},
     "answers": {
       "type": "XTWN",
       "answers": [

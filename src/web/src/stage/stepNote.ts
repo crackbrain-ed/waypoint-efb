@@ -1,6 +1,7 @@
 // A step of the flight as the core tells it, in two lines: what happened or what to do, then why and what comes next. Its presses stand in one
 // order. It decides nothing: which step stands where, since when and what leads on is the core's.
 import { ASK } from '../oldNames.ts';
+import { TRY_AGAIN } from '../phrases.ts';
 import type { AskId, Interruption, Snapshot, StepId, StepOn, StepOut, StepState, StepWhy } from '../state.ts';
 import { SIM, toolOfAsk } from '../tools.ts';
 import { formatTime } from '../wire/format.ts';
@@ -181,7 +182,7 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
     case 'openTracker': return go('fly.openTracker', 'Open {tracker}', 'external');
     case 'goOnWithoutTracker': return skip('Not this time');
     // Asked for once more only where the client itself refused; over a callsign that is taken there is a press of its own.
-    case 'connectNow': return st.why === 'callsignTaken' ? go('dis.connectAnyway', 'Connect anyway', 'headset') : st.state === 'needsYou' && (st.why === 'refused' || st.why === 'simNotReady') ? go('dis.connectAgain', 'Try again', 'refresh') : null;
+    case 'connectNow': return st.why === 'callsignTaken' ? go('dis.connectAnyway', 'Connect anyway', 'headset') : st.state === 'needsYou' && (st.why === 'refused' || st.why === 'simNotReady') ? go('dis.connectAgain', TRY_AGAIN, 'refresh') : null;
     case 'flyOffline': return skip('Not this time');
     case 'resume': return go('int.resume', 'Resume flight', 'play', { question });
     case 'endFlight': return step === 'recording' && st.state === 'needsYou' && st.why !== 'notSaved' ? go('int.ask', 'End as incomplete…', 'x', { question }) : go('more.end', 'End this flight', 'x');

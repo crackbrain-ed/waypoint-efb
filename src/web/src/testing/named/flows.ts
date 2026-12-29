@@ -2,10 +2,10 @@
 export default {
   copy: 'stage/flows',
   today: [
-    "wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-    'wayPoint connects vPilot when your flight plan is on VATSIM and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.',
+    "wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+    'wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.',
     'On: wayPoint fills in SimBrief, checks the values and generates the plan once. Off: you generate it there.',
-    'On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself.',
+    'Off: you file on VATSIM yourself.',
     "wayPoint's plugin is in vPilot.", "wayPoint can't find vPilot on this PC.", 'wayPoint submits it in Pegasus',
   ],
 };

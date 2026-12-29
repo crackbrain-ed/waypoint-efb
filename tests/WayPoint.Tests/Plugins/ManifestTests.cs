@@ -144,7 +144,7 @@ public sealed class ManifestTests
     {
         var log = new List<string>();
         var registry = Registries.Start([() => new TestPlugin(null!), () => throw new InvalidOperationException(@"C:\Example\marker"), () => null!], log.Add);
-        Assert.Equal(["it has no manifest", "it failed at the start (InvalidOperationException)", "it failed at the start (NullReferenceException)"], registry.All.Select(p => p.Failed));
+        Assert.Equal(["it has no manifest", "it did not start (InvalidOperationException)", "it did not start (NullReferenceException)"], registry.All.Select(p => p.Failed));
         Assert.Equal(["refused.1", "refused.2", "refused.3"], registry.All.Select(p => p.Id));
         Assert.DoesNotContain(log, l => l.Contains("marker"));
     }

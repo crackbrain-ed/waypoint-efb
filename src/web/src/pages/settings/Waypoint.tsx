@@ -1,5 +1,6 @@
 // wayPoint: its version, the report, the resets, and the pages about it.
 import { useContext, useState } from 'react';
+import { UNCHANGED } from '../../phrases.ts';
 import { resetKey, resetSays, resetTitle, VERSION_ROW, waypointRows, type ResetKind } from '../../stage/setWaypoint.ts';
 import { ReportContext } from '../../useReport.ts';
 import { limitOf, useWait, type Wait } from '../../wait.ts';
@@ -46,7 +47,7 @@ export function Waypoint(group: GroupProps) {
     await held.run(resetKey(kind), going.then((out) => (out.end === 'refused' ? { end: 'locked' } : out)));
     const out = withFix(await going);
     if (out.end === 'refused') setSays(out.says);
-    if (out.end === 'lost') setSays("wayPoint isn't answering. Nothing was changed.");
+    if (out.end === 'lost') setSays(UNCHANGED);
     setAt(out.end === 'done' ? 'restarting' : 'asked');
   };
   const erase = asks === 'everything', outline = asks && view?.[asks];

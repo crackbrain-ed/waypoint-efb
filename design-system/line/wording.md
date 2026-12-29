@@ -30,7 +30,7 @@ A stage has one sentence. Of several, the most urgent is said: a fault, your tur
 
 wayPoint speaks like a dispatcher beside the pilot: it does the work around the flight, says what is so, and says plainly what it did not do. It is calm, exact and short. It does not greet, praise, joke, beg or excuse itself: no "Welcome", "Great", "please", "sorry", "Oops". It never guesses and never blames. Words of flying are used as pilots use them; wayPoint makes no words of its own.
 
-Two things are fixed. The one greeting stands on the first screen: "Hi Captain, where do you want to go today?" with the name the pilot gave, "Hi, where do you want to go today?" without one. Soft, good, firm and hard name the class of a landing; the one place for praise is the pair "Went well." and "To try." in Insights.
+Two things are fixed. The one greeting stands on the first screen: "Hi Captain, where do you want to go today?" with the name the pilot gave, "Hi, where do you want to go today?" without one. Of a landing the G comes first, then ft/min. Soft, good, firm and hard name its class; the one place for praise is the pair "Went well." and "To try." in Insights.
 
 | Moment | The pilot | wayPoint | Example |
 |---|---|---|---|
@@ -54,7 +54,7 @@ The levels of an alert are those of the flight deck. Colour is never the only si
 
 Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint.
 
-- **Button** `button`: `{verb} {object}`. A step of an action is named the same way: "Read the plan".
+- **Button** `button`: `{verb} {object}`. A step of an action is named the same way: "Read the plan". It is named after what is done at that moment, never after what comes next.
   - Must: the verb of section 4; what the press does. It may be the pilot's own words: "I've booked it". Never "OK" or "Yes". A dangerous answer is never the filled button.
   - Good: "Open Pegasus" · "Book it for me" **Not:** "Stop the countdown" (names a step inside the app; "Stop" says it)
 - **After a press** `pressed`: `{result in one word}. {what happens next}.`
@@ -93,7 +93,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
 - **Setting with its help** `setting`: label `{thing}`; help `On: {what wayPoint does}. Off: {what you do}.`
   - Must: help only where the pilot would not know what to type, would read a state wrongly, or can't foresee what a switch does elsewhere. A privacy or own-risk note stands word for word.
   - Good: "On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself." **Not:** "Each after a countdown you can stop."
-- **Notification** `notification`: title `{what happened, or what to do}`; body `{the value, or the one step}`; one button `{verb} {object}`.
+- **Notification** `notification`: title `{what happened, or what to do}`; body `{the value, or the one step}`; one button `{verb} {object}`; before wayPoint acts by itself two, "Stop" and "Open wayPoint".
   - Must: it stands alone and says nothing twice. No name of the app in the title: Windows shows it. Nothing private. It goes when its cause goes.
   - Good: "Top of descent in 5 min" with "By your plan and your speed now, about 10:39Z." · "Refresh Pegasus" with "Your booking is ready." **Not:** "wayPoint needs you" with "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows."
 - **Label and heading** `label`: `{noun}`.
@@ -103,7 +103,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Must: every sign has its words. Short forms are spoken as pilots say them. No "button", no "icon".
   - Good: "Read again: Where" · "Altimeter, not read now" **Not:** two buttons "Stop" on one screen that sound the same
 
-The limits, as the tests read them. "Sentences 0" means no full stop. Words are counted up to a full stop, a question mark or a colon, and what is filled in is one word. A sentence has 10 words; 14 only where the column says so: there it must say what wayPoint will not do, give a privacy or own-risk note, or tell how a figure is measured.
+The limits, as the tests read them. "Sentences 0" means no full stop. Words are counted up to a full stop, a question mark or a colon, and what is filled in is one word. The table gives each kind's limit; 14 only where a text must say what wayPoint will not do, give a privacy or own-risk note, or tell how a figure is measured. The tests hold the limits of a button and of a notification's title and body, and for every text 14 words and no three dots. The reviewer holds the rest.
 
 | Kind | Sentences | Words in a sentence | Characters |
 |---|---|---|---|
@@ -274,7 +274,7 @@ For the writer:
 For the reviewer, on each changed screen:
 
 - Every text passes the three questions; what says nothing new is struck.
-- Title, line and buttons read as one: at most two short sentences under a title, a third only for what wayPoint will not do. Nothing the title or a button says is said again. A text that only had words exchanged and still fails this list is rejected.
+- Title, line and buttons read as one: an ask has at most two short sentences under its title, a third only for what wayPoint will not do; a fault and a text before something that can't be taken back may have their three. Nothing the title or a button says is said again. A text that only had words exchanged and still fails this list is rejected.
 - Each text has its kind and keeps its parts and its limits.
 - A fault, a wait and an uncertain result say what to do, or the button beside them does.
 - What books, files, sends or closes still says what wayPoint did and will not do. No warning, privacy note or own-risk note has lost a fact.
@@ -300,20 +300,18 @@ A file is a list, one entry on a line. A change of the page adds its sentences t
 | `names` | A list of what this one sentence writes in capitals as a name or a short form the test doesn't know: `["World Map"]` |
 | `why` | The reason for the wording, where a reviewer would ask |
 
-A component of `src/web/src/ui` has no words of its own: the page gives them, labels for a screen reader too. The gallery's scenes are samples and stay outside the inventory. The test fails on a sentence that is not in the inventory, and on an entry nobody says any more.
+A component of `src/web/src/ui` has no words of its own: the page gives them, labels for a screen reader too. The gallery's scenes are samples and stay outside the inventory. Its scene `words` shows every kind of section 3 on its real component, with the good texts of this document; a new kind gets its view there first. The test fails on a sentence that is not in the inventory, and on an entry nobody says any more.
 
-**The tests.** Each tries itself on a planted fault. A list of what is still open may only get shorter.
+**The tests.** Each tries itself on a planted fault. What is still open stands in `src/web/src/testing/kept/` for the pages and in `tests/WayPoint.Tests/WordsKept/` for the rest, one file for each part. A list may only get shorter.
 
 | Test | Holds |
 |---|---|
 | `src/web/src/wire/lineWords.test.ts` | the inventory; case, signs and filler; the table "What can't be read" |
-| `src/web/src/words.test.ts` | the "Never" phrases of section 5 and the limits of section 3, over every source of the pages |
+| `src/web/src/words.test.ts` | the "Never" phrases of section 5 over every source of the pages and the tablet; 14 words, three dots, the limits of a button; that a "Good" text is one of wayPoint |
 | `src/web/src/stage/onceAScreen.test.ts` | no figure, time, name or phrase twice on a drawn screen |
-| `tests/WayPoint.Tests/WordsTests.cs` | the same phrases and limits for the core, the app and the plugins; a notification's title and body |
+| `tests/WayPoint.Tests/WordsTests.cs` | the same phrases, 14 words and three dots for the core, the app and the plugins; the limits of a notification's title, body and buttons where they are written. One that is put together elsewhere, such as a controller's message, is the reviewer's |
 
 **The script.** `node tools/words/inventory.mjs <folder>` lists every text of the sources by its kind, with its place, and marks what breaks a rule.
-
-**The gallery.** The scene `words` shows every kind of section 3 on its real component, with the "Good" text. A new kind gets its view there first.
 
 ## 10. Taken from
 

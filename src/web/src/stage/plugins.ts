@@ -1,5 +1,6 @@
 // Plugins: what wayPoint may use. The groups, the rows and what is in them come from the catalogue, in its order; a switch shows what the
 // core said last and nothing else.
+import { READ_AGAIN } from '../phrases.ts';
 import { doesIt } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
 import { roleOf } from '../tools.ts';
@@ -79,7 +80,7 @@ function row(p: Plugin, told: Told): SettingRow {
   const lead = leadOf(p, told), control = switchOf(p, told), off = p.state === 'off' || (!!p.isOff && p.state !== 'notFound');
   const infos = (p.settings ?? []).filter((one) => one.kind === 'info'), inside = [...infos.map((one) => info(p, one, told)), ...(hasAccount(p) ? [] : fields({ ...p, settings: p.settings?.filter((one) => one.kind !== 'info') }, key, told))];
   const open = told.open.has(key), text = open ? 'Close' : 'Details';
-  const state = lead ? undefined : p.state === 'notFound' ? 'Not found on this PC' : p.state === 'failed' ? 'Failed' : p.state === 'notUsed' ? 'Not used' : p.state === 'notSetUp' ? 'Not set up' : p.state === 'signInNeeded' ? 'Sign-in needed'
+  const state = lead ? undefined : p.state === 'notFound' ? 'Not found on this PC' : p.state === 'failed' ? 'Not working' : p.state === 'notUsed' ? 'Not used' : p.state === 'notSetUp' ? 'Not set up' : p.state === 'signInNeeded' ? 'Sign-in needed'
     // The switch says it. Without one its word does.
     : control ? undefined : p.state === 'on' ? 'On' : p.reason ?? 'Off';
   const whose = p.yours ? ['Yours', state && state[0].toLowerCase() + state.slice(1)].filter(Boolean).join(', ') : state;
@@ -112,7 +113,7 @@ export function pluginGroups(told: Told): PluginGroup[] {
   const drawn = [...groups].map(([id, all]) => ({
     id, ...(Object.hasOwn(titles, id) ? titles[id] : { title: 'Other plugins' }),
     rows: [...all.map((p) => row(p, told)), ...(id === 'aircraft' && !told.stale ? [folder(told)] : [])],
-    end: id === 'apps' ? { press: 'plg.toFlows', args: {}, text: 'Start and order: Flows' } : id === 'aircraft' && !told.stale ? { press: 'plg.read', args: {}, text: 'Read again', name: 'Read again: aircraft profiles' } : undefined,
+    end: id === 'apps' ? { press: 'plg.toFlows', args: {}, text: 'Start and order: Flows' } : id === 'aircraft' && !told.stale ? { press: 'plg.read', args: {}, text: READ_AGAIN, name: 'Read again: aircraft profiles' } : undefined,
   }));
   if (overPlugins(drawn).length) return drawn;
   // They are one group of the page: at most one row of them all says it.

@@ -52,7 +52,7 @@ public sealed partial class VatsimPlugin : IPlugin
             new("signIn", SettingKind.SignIn, "VATSIM sign-in") { Site = "vatsim" },
             new("fileForMe", SettingKind.Info, "File the plan for me")
             {
-                Help = "wayPoint fills in your flight plan at myVATSIM and presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
+                Help = "wayPoint fills in your flight plan at myVATSIM. It presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
                 Saved = "fileForMe", SavedBy = "fileForMe", Use = SettingUse.File, Link = "flows",
             },
             new("client", SettingKind.Info, "Client") { Words = "vPilot", Link = "plugins/vpilot" },

@@ -2,6 +2,7 @@
 // there are, what was missed and what goes with it is the core's (Insights/FocusGoals.cs, Together.cs): here it becomes words and points.
 import type { Question } from '../../book.ts';
 import { dayText, plural } from '../../insights.ts';
+import { UNCHANGED } from '../../phrases.ts';
 import type { Band, Coaching, GoalChoice, GoalId, GoalView, Insights, LogRow, MeasureId, Pair, PlaceNote, SincePicked } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { isAnswered, questionOf } from './answers.ts';
@@ -15,7 +16,7 @@ export const words = {
   title: 'For the next flight', change: 'Change', make: 'Make it my goal', open: 'Open this flight', back: 'Insights',
   page: 'Your goal', close: 'Close', goals: 'Goal', second: 'Second goal', noSecond: 'No second goal', choose: 'Choose',
   band: 'Band', bandExplain: 'A landing rate in it counts. Softer is not better.', save: 'Save', cancel: 'Cancel',
-  reading: 'Reading the goals.', none: 'Nothing matches.', lost: "wayPoint isn't answering. Nothing was changed.",
+  reading: 'Reading the goals.', none: 'Nothing matches.', lost: UNCHANGED,
   other: 'Another change is still being saved. Nothing was changed.',
 };
 /** In the place of a figure that rests on flights which have no values yet. */

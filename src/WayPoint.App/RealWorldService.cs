@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
@@ -462,6 +463,6 @@ internal static class RealFlightRoutes
         RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),
         RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = outcome.Words ?? "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
         RealResult.DailyLimit => Results.Json(new { error = new { code = $"{free}-daily-limit", message = "The free source's daily limit is reached. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
-        _ => Failure(503, "store-unavailable", "wayPoint can't read the flight file."),
+        _ => Failure(503, "store-unavailable", Words.FlightFileUnread),
     };
 }

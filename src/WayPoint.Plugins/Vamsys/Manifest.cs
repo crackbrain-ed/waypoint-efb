@@ -25,9 +25,9 @@ public sealed partial class VamsysPlugin : IPlugin
         },
         Help = new(
         [
-            "Sign in at vAMSYS, choose your airline, then copy the address in the browser's address bar.",
-            "Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly to switch between.",
-        ], "Can't find it? The airline list shows only after sign-in, so wayPoint couldn't check it from outside. Your airline's Discord or website links its vAMSYS page.")
+            "Sign in at vAMSYS and choose your airline. Then copy the address from the browser's address bar.",
+            "Fly for several airlines? Paste any one. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly.",
+        ], "Can't find it? The airline list shows only after sign-in. Your airline's Discord or website links its vAMSYS page.")
             { Link = "https://vamsys.io/select", Words = "vamsys.io/select" },
         // The airport its page had the pilot at.
         SetupFiles = ["vamsys-airport.json"],
@@ -41,13 +41,13 @@ public sealed partial class VamsysPlugin : IPlugin
         [
             new("site", SettingKind.Account, "Your airline's site address")
             {
-                Help = "Copy it from the address bar. wayPoint opens it in a window of its own, where you sign in. wayPoint never sees your password. If you fly for several airlines, wayPoint lists them here once you are signed in.",
+                Help = "Copy it from the address bar. wayPoint opens it in a window of its own, where you sign in. wayPoint never sees your password. Several airlines: wayPoint lists them here once you are signed in.",
                 Saved = "airline", SavedBy = "site", Shapes = [new(ShapeKind.Address, 1, 300)],
             },
             new("signIn", SettingKind.SignIn, "vAMSYS sign-in") { Site = "vamsys" },
             new("bookForMe", SettingKind.Info, "Book for me in vAMSYS")
             {
-                Help = "wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+                Help = "wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
                 Saved = "bookForMe", SavedBy = "bookForMe", Use = SettingUse.Book, Link = "flows",
             },
             new("tracker", SettingKind.Info, "Tracker") { Words = "Pegasus", Link = "plugins/pegasus" },

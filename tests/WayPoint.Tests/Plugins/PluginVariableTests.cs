@@ -117,7 +117,7 @@ public sealed class PluginVariableTests
             new TestPlugin(With(Good) with { Id = "six" }, start: _ => throw new InvalidOperationException()),
         ]);
         Assert.Equal([null, null, "it claims what another one holds", "it claims what another one holds", "it declares a sim variable that is not valid",
-            "it failed at the start (InvalidOperationException)"], registry.All.Select(p => p.Failed));
+            "it did not start (InvalidOperationException)"], registry.All.Select(p => p.Failed));
         // Two may read the same of the sim, each under its own key.
         Assert.Equal(["one.height", "two.height"], registry.Variables.Select(v => v.Key));
     }

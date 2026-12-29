@@ -57,7 +57,7 @@
       {
         "id": "simbrief",
         "name": "SimBrief",
-        "does": "vAMSYS makes the plan, wayPoint reads it",
+        "does": "vAMSYS generates the plan. wayPoint reads it",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":true,"enabled":true},
@@ -149,7 +149,7 @@
       {
         "id": "simbrief",
         "name": "SimBrief",
-        "does": "vAMSYS makes the plan, wayPoint reads it",
+        "does": "vAMSYS generates the plan. wayPoint reads it",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":true,"enabled":true},
@@ -211,7 +211,7 @@
       {
         "id": "simbrief",
         "name": "SimBrief",
-        "does": "wayPoint makes the plan",
+        "does": "wayPoint generates the plan",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":true,"enabled":true},
@@ -273,7 +273,7 @@
       {
         "id": "simbrief",
         "name": "SimBrief",
-        "does": "wayPoint makes the plan",
+        "does": "wayPoint generates the plan",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":true,"enabled":true},

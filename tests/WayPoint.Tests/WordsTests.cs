@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using WayPoint.Core;
 
 namespace WayPoint.Tests;
 
@@ -6,6 +7,13 @@ namespace WayPoint.Tests;
 /// And none says how often wayPoint looks, saves or asks, or its limit (1.0.11, N3).</summary>
 public sealed partial class WordsTests
 {
+    [Fact]
+    public void An_answer_for_a_press_that_failed_says_that_nothing_was_changed()
+    {
+        Assert.Equal("wayPoint can't save your setup. Nothing was changed.", Words.SetupNotSaved);
+        Assert.Equal("wayPoint didn't understand that. Nothing was changed.", Words.NotUnderstood);
+    }
+
     /// <summary>"Can't tell" as a whole text or as its end, in all three spellings.</summary>
     [GeneratedRegex("(^|[^\\w])can('|’|&apos;)t tell( on either side)?\\.?\"", RegexOptions.IgnoreCase)]
     private static partial Regex Bare();
@@ -89,7 +97,7 @@ public sealed partial class WordsTests
             while (Plus().Match(source, one.To) is { Success: true } plus && starts.TryGetValue(one.To + plus.Length, out var next))
             {
                 joined.Add(next.From);
-                one = new(one.Text + next.Text, one.From, next.To);
+                one = new(one.Text + string.Concat(Enumerable.Repeat("{}", plus.Groups[1].Captures.Count)) + next.Text, one.From, next.To);
             }
             return one;
         }
@@ -129,11 +137,11 @@ public sealed partial class WordsTests
     [GeneratedRegex("\\G([$@]*)(\"{3,}|\")")]
     private static partial Regex Opens();
 
-    [GeneratedRegex("\\G\\s*\\+\\s*")]
+    [GeneratedRegex("\\G\\s*\\+\\s*([\\w.!?]+(?:\\([^()\"]*\\))?\\s*\\+\\s*)*")]
     private static partial Regex Plus();
 
     /// <summary>What stands before a text of the log, of an exception or of a search on its statement: no pilot reads it.</summary>
-    [GeneratedRegex("\\b_?log\\??(\\.\\w+)?\\($|\\b_?log\\??\\.(Invoke|Write)\\(|\\bthrow new \\w+|\\bnew \\w*Exception\\(|Regex\\b|\\.(Contains|StartsWith|EndsWith|IndexOf|Replace|Split|Equals)\\(\\s*[$@]*$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("\\b_?log\\??(\\.\\w+)?\\($|\\b_?log\\??\\.(Invoke|Write)\\(|\\bthrow new \\w+|\\bnew \\w*Exception\\(|Regex(\\.\\w+)?\\(([^()]|\\([^()]*\\))*$|\\.(Contains|StartsWith|EndsWith|IndexOf|Replace|Split|Equals)\\(\\s*[$@]*$", RegexOptions.IgnoreCase)]
     private static partial Regex Unread();
 
     /// <summary>Queries, addresses and what begins as a line of the log does.</summary>
@@ -150,14 +158,14 @@ public sealed partial class WordsTests
         $"{(char.IsLetter(p[0]) ? "\\b" : "")}{Regex.Escape(p).Replace("can't", "(can('|’)?t|cannot)").Replace("could\\ not", "could( not|n('|’)t)")}{(char.IsLetter(p[^1]) ? "\\b" : "")}", RegexOptions.IgnoreCase)))];
 
     /// <summary>An honest text that has such a phrase in it.</summary>
-    private static readonly (string Text, string Why)[] Honest =
-        [("API token", "the source's own name for its key"), ("Example Tool", "the name of an invented app"), ("can retry", "a fact of a report to the maker"), ("^Tools$", "a heading of a report to the maker")];
+    private static readonly (string? File, string Text, string Why)[] Honest =
+        [(null, "API token", "the source's own name for its key"), (null, "Example Tool", "the name of an invented app"), ("ReportFacts.cs", "can retry", "a fact of a report to the maker"), ("ReportFacts.cs", "^Tools$", "a heading of a report to the maker")];
 
     /// <summary>By the kind of a text: how many sentences, words in one, and characters.</summary>
     private static readonly Dictionary<string, int[]> Limits =
         Table("| Kind | Sentences |").ToDictionary(r => r[0], r => r[1..].Select(c => c.Length == 0 ? int.MaxValue : int.Parse(c)).ToArray());
 
-    private static IEnumerable<string> Faults(string text, string? kind)
+    private static IEnumerable<string> Faults(string text, string? kind, string? file)
     {
         // A colon ends the count of words, and no sentence.
         var all = Regex.Split(text, "(?<=[.?:])\\s+").Where(s => s.Length > 0).ToArray();
@@ -165,7 +173,7 @@ public sealed partial class WordsTests
         int Words(string one) => one.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
         foreach (var one in all)
         {
-            var rest = Honest.Aggregate(one, (t, own) => Regex.Replace(t, own.Text, "…"));
+            var rest = Honest.Where(h => h.File is null || h.File == file).Aggregate(one, (t, own) => Regex.Replace(t, own.Text, "…"));
             foreach (var (phrase, _) in Never.Where(n => n.Finds.IsMatch(rest))) yield return $"\"{phrase}\": {one}";
             if (Words(one) > most) yield return $"over {most} words: {one}";
         }
@@ -200,7 +208,7 @@ public sealed partial class WordsTests
         }
     }
 
-    private static IEnumerable<string> FaultsIn(string source)
+    private static IEnumerable<string> FaultsIn(string source, string? file = null)
     {
         var all = SaidIn(source);
         var kindOf = KindIn(source, all);
@@ -210,7 +218,7 @@ public sealed partial class WordsTests
             var begin = Math.Max(source.LastIndexOfAny([';'], one.From), Math.Max(source.LastIndexOf("\n\n", one.From, StringComparison.Ordinal), one.From - 400));
             // One word without a capital is an id of the code.
             if (!Regex.IsMatch(text, "\\p{L}{2}.*\\s|\\s.*\\p{L}{2}|^\\p{Lu}\\p{Ll}+\\P{L}*$") || Technical().IsMatch(text) || Unread().IsMatch(source[Math.Max(begin, 0)..one.From])) continue;
-            foreach (var fault in Faults(text, kindOf(one))) yield return fault;
+            foreach (var fault in Faults(text, kindOf(one), file)) yield return fault;
         }
     }
 
@@ -236,12 +244,19 @@ public sealed partial class WordsTests
         return faults;
     }
 
+    /// <summary>A second copy of a hit is one more: "... (2)".</summary>
+    private static string[] Numbered(IEnumerable<string> hits) =>
+        [.. hits.GroupBy(h => h).SelectMany(g => g.Select((h, i) => i == 0 ? h : $"{h} ({i + 1})")).Order(StringComparer.Ordinal)];
+
+    private static IEnumerable<string> TitlesIn(string json) => Regex.Matches(json, "\"title\": *\"([^\"]*)\"").Select(m => m.Groups[1].Value);
+
     [Fact]
     public void No_text_has_a_phrase_of_Never_or_goes_over_a_limit_but_those_on_the_lists()
     {
         var now = Files("WayPoint.Core", "WayPoint.App", "WayPoint.Plugins", "WayPoint.VPilotPlugin").Where(f => !Path.GetFileName(f).StartsWith("Fake") && !f.Contains("Replay"))
-            .SelectMany(f => FaultsIn(File.ReadAllText(f).ReplaceLineEndings("\n")).Select(hit => (Part: PartOf(f), Hit: $"{Path.GetFileName(f)}: {hit}")))
-            .GroupBy(h => h.Part).ToDictionary(g => g.Key, g => g.Select(h => h.Hit).Distinct().Order(StringComparer.Ordinal).ToArray());
+            .SelectMany(f => FaultsIn(File.ReadAllText(f).ReplaceLineEndings("\n"), Path.GetFileName(f)).Select(hit => (Part: PartOf(f), Hit: $"{Path.GetFileName(f)}: {hit}")))
+            .Concat(Directory.EnumerateFiles(Path.Combine(Root, "src", "WayPoint.Plugins", "Apps"), "*.json").SelectMany(f => TitlesIn(File.ReadAllText(f)).SelectMany(t => Faults(t, null, null)).Select(hit => (Part: PartOf(f), Hit: $"{Path.GetFileName(f)}: {hit}"))))
+            .GroupBy(h => h.Part).ToDictionary(g => g.Key, g => Numbered(g.Select(h => h.Hit)));
         var kept = Directory.EnumerateFiles(Path.Combine(Root, "tests", "WayPoint.Tests", "WordsKept"), "*.txt").ToDictionary(f => Path.GetFileNameWithoutExtension(f), File.ReadAllLines);
         var faults = KeptFaults(now, kept);
         Assert.True(faults.Count == 0, string.Join("\n", faults));
@@ -253,6 +268,9 @@ public sealed partial class WordsTests
     [InlineData("Say($\"{name} is ready. Click {(late ? \"it\" : \"here\")}.\");", "\"click\": Click {}.")]
     [InlineData("Say(\"one two three four five six seven \" + \"eight nine ten eleven twelve thirteen fourteen fifteen.\");", "over 14 words: one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen.")]
     [InlineData("Say(\"one two three four five six seven \" + \"eight nine ten eleven twelve thirteen fourteen.\");", null)]
+    [InlineData("Say(\"one two three four five six seven \" + n + \" eight nine ten eleven twelve thirteen fourteen.\");", "over 14 words: one two three four five six seven {} eight nine ten eleven twelve thirteen fourteen.")]
+    [InlineData("var a = Regex.IsMatch(b, \"maybe it\") ? \"Maybe later\" : null;", "\"maybe\": Maybe later")]
+    [InlineData("Say(\"Tools\", \"It can retry.\");", "\"tools\": Tools", "\"retry\": It can retry.")]
     [InlineData("Say(\"countdown\", \"tool-hidden\", \"/api/setup/tools\");", null)]
     [InlineData("Say(\"Reading your plan...\");", "three dots: Reading your plan...")]
     [InlineData("log?.Invoke($\"The list can't be read: {why}\");", null)]
@@ -263,7 +281,7 @@ public sealed partial class WordsTests
     [InlineData("new(id, ToastKind.Landing, Name(a, b), late ? \"Soft\" : \"One. Two. Three.\", now)", "notification body over 2 sentences: One. Two. Three.")]
     [InlineData("new(id, ToastKind.Landing, \"Your landing\", \"Extraordinarily uncomfortable circumstances notwithstanding, everybody disembarked without injuries.\", now)", "notification body over 90 characters: Extraordinarily uncomfortable circumstances notwithstanding, everybody disembarked without injuries.")]
     [InlineData("new(\"Open it now for me\", ToastPress.OpenAction)", "button over 4 words: Open it now for me")]
-    public void The_search_finds_each_phrase_and_each_limit(string source, string? fault) => Assert.Equal(fault is null ? [] : [fault], FaultsIn(source));
+    public void The_search_finds_each_phrase_and_each_limit(string source, params string?[]? faults) => Assert.Equal(faults ?? [], FaultsIn(source));
 
     [Fact]
     public void A_list_is_held_exactly()
@@ -274,6 +292,8 @@ public sealed partial class WordsTests
         Assert.Equal(["App.txt: new, a"], KeptFaults(Of("a"), []));
         Assert.Equal(["App.txt: mended, take it out: b"], KeptFaults(Of("a"), Of("a", "b")));
         Assert.Equal(["App.txt: sorted, each once"], KeptFaults(Of("a", "b"), Of("b", "a")));
+        Assert.Equal(["a", "a (2)", "b"], Numbered(["a", "b", "a"]));
+        Assert.Equal("\"tool\": A tool", Assert.Single(TitlesIn("{ \"id\": \"tool\", \"title\": \"A tool\" }").SelectMany(t => Faults(t, null, null))));
         Assert.Equal(["App.txt: empty, delete it"], KeptFaults([], Of()));
     }
 

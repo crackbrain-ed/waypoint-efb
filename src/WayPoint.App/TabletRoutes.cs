@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
 using WayPoint.Core.Session;
 
 namespace WayPoint.App;
@@ -21,7 +22,7 @@ internal static class TabletRoutes
             TabletAnswer.DialogOpen => WebServer.Refused(409, "dialog-open", "The folder window is already open on the PC."),
             TabletAnswer.NoDialog => WebServer.Refused(503, "no-dialog", "wayPoint can't open the folder window."),
             TabletAnswer.NotCommunity => WebServer.Refused(400, "not-community", "Choose the folder that is named Community, not a link to it. Nothing was changed."),
-            _ => WebServer.Refused(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
+            _ => WebServer.Refused(503, "settings-unavailable", Words.SetupNotSaved),
         };
         WebServer.PcOnlyRoute(app.MapGet("/api/tablet", () => Answer(TabletAnswer.Ok)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/tablet/add", async () => Answer(await tablet.PressAsync(true))), OnThePc);

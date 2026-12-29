@@ -197,7 +197,7 @@
   "It runs already",
   {"says":"Open {tracker}","reads":"Open Pegasus"},
   "Connect anyway",
-  "Try again",
+  { "says": "Try again", "from": "phrases.ts" },
   "Resume flight",
   "End as incomplete…",
   "End this flight",

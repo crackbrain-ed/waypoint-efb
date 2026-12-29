@@ -210,16 +210,16 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
   reading: (name) => ({ words: readingWords('airlineEvents', name), reads: true, presses: [] }),
   ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
-  unreadable: () => ({ words: "wayPoint couldn't read the events page of vAMSYS.", presses: ['again', 'open'] }),
+  unreadable: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
-  noWindow: () => ({ words: "wayPoint can't open its window on this PC, so it can't read your airline's events.", presses: ['open'] }),
+  noWindow: () => ({ words: "wayPoint can't open its own window on this PC. Your airline's events are not read.", presses: ['open'] }),
   // Once the time has come: until then the core's sentence stands here.
   limited: () => ({ words: 'Not read yet.', presses: ['read'] }),
   // The flights wait for it, and the events with them.
   chooseAirline: () => ({ words: 'vAMSYS asks which airline.', presses: ['window'] }),
   robotCheck: () => ({ words: 'vAMSYS asks whether you are a person.', presses: ['window'] }),
   // The core's sentence of the plugin stands here.
-  notInUse: () => ({ words: "Your airline's plugin does not work.", presses: ['open'] }),
+  notInUse: () => ({ words: "Your airline's plugin is not working.", presses: ['open'] }),
 };
 
 export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
@@ -233,7 +233,7 @@ export interface EventsWords {
 }
 const today: EventsWords = {
   states: eventsStates, after: AFTER_FLIGHT, connect: "Connect vAMSYS to see your airline's events.", flows: "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
-  before: (says) => `Couldn't read again: ${says}`,
+  before: (says) => `Not read again: ${says}`,
 };
 
 /**
@@ -264,7 +264,8 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
-      words: words.before(state.words.replace(/^You're/, "you're")),
+      // These two say already that the events are not read: only "again" is new.
+      words: ['unreadable', 'noWindow'].includes(at) ? state.words.replace(/\.$/, ' again.') : words.before(state.words.replace(/^You're/, "you're")),
       // Signed out nothing can be read: the sign-in is the way on, and wayPoint reads after it.
       presses: waits || at === 'notInUse' || at === 'signedOut' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };

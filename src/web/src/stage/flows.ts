@@ -80,14 +80,16 @@ export interface Flow {
 
 export const accountOf = (step: StepId) => `flow-${step}-account`;
 const words: Record<StepId, [icon: string, name: string]> = {
-  book: ['ticket', 'Book the flight'], plan: ['route-plane', 'Make the plan'], file: ['globe', 'File the plan'], start: ['power', 'Start your apps'],
+  book: ['ticket', 'Book the flight'], plan: ['route-plane', 'Generate the plan'], file: ['globe', 'File the plan'], start: ['power', 'Start your apps'],
   connect: ['headset', 'Connect to the network'], report: ['file', 'Send the report'],
 };
 const jobs = { book: 'airline', plan: 'planner', file: 'network', connect: 'client', report: 'tracker' } as const satisfies Partial<Record<StepId, Role>>;
 const signed: Record<SessionState, string> = { checking: 'Checking the sign-in', signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: 'Sign-in not checked' };
-const running: Record<AppRow['state'], string> = {
-  running: 'It runs now.', notRunning: 'It is not running.', cantTell: "Not known if it runs.", startedBySim: 'The sim starts it.', missing: "wayPoint can't find its file.",
+/** That an app is not running is the usual state, and not said. */
+const running: Record<Exclude<AppRow['state'], 'notRunning'>, string> = {
+  running: 'It is running.', cantTell: 'Not known if it is running.', startedBySim: 'The sim starts it.', missing: "wayPoint can't find its file.",
 };
+const runs = (state: AppRow['state']) => (state === 'notRunning' ? [] : [running[state]]);
 const moments: { id: AppMoment; text: string }[] = [
   { id: 'withWayPoint', text: 'With wayPoint' }, { id: 'beforeSim', text: 'Before MSFS' }, { id: 'simRuns', text: 'After MSFS is ready' },
 ];
@@ -142,7 +144,7 @@ export function help(id: string, key: string, told: Pick<FlowTold, 'open'>, name
 /** Why a plugin does nothing, in a word after its name. */
 function outOf(id: string | undefined, { catalogue }: FlowTold): string {
   const p = read.rows(catalogue).find((one) => one.id === id);
-  return !p ? 'plugin missing' : p.state === 'failed' ? 'plugin failed' : 'plugin off';
+  return !p ? 'no plugin' : p.state === 'failed' ? 'plugin not working' : 'plugin off';
 }
 
 /** An app of a plugin whose tick is off: that tick is its plugin's switch. */
@@ -169,7 +171,7 @@ const clientSays = (view: SetupView): string | null => {
   const said: Record<typeof state, string> = {
     ready: "wayPoint's plugin is in {client}.", nextStart: 'It works from the next start of {client}.', waits: '{client} is running: wayPoint changes its plugin once it has closed.',
     leftOut: 'This build of wayPoint holds no plugin for {client}.', notFound: "wayPoint can't find {client} on this PC.",
-    foreign: 'Another file of that name is in the plugins folder of {client}: wayPoint leaves it alone.', failed: "wayPoint couldn't change the plugins folder of {client}.",
+    foreign: 'Another file of that name is in the plugins folder of {client}: wayPoint leaves it alone.', failed: "The plugins folder of {client} was not changed. wayPoint tries again by itself. If this stays, allow changes to that folder in Windows.",
   };
   return say(said[state]);
 };
@@ -191,7 +193,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   if (id === 'connect' || id === 'report') {
     const missing = line.state === 'missing', state = missing ? NOT_FOUND : undefined;
     if (id === 'connect') {
-      const says = [say('wayPoint connects {client} when your flight plan is on {network} and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
+      const says = [say('wayPoint connects {client} on stand, once your flight plan is on {network}. It disconnects {client} once you are parked. Both times it waits a few seconds, so you can stop it.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
       return { ...base, on: saved, does, state, notes, says: now ? [...says, now] : says, rows: [...toPlanner, ...help(line.id, at, told)] };
     }
     const handles = setup.tracker(view).on;
@@ -216,9 +218,9 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   if (none) return { ...drawn, link: toAccount(line.id, 'Set up'), says: [ended(line.does)] };
   switch (id) {
     case 'book': {
-      const brings = say("wayPoint reads your airport and flights and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.");
+      const brings = say("wayPoint reads your airport and flights, and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.");
       // Read before it is switched on; then it is in the opened step.
-      return { ...drawn, on: saved, does, notes: saved ? notes : [...notes, brings], says: [...(saved ? [brings] : []), 'Off, you pick the flight and book it yourself, in a window of wayPoint.'] };
+      return { ...drawn, on: saved, does, notes: saved ? notes : [...notes, brings], says: [...(saved ? [brings] : []), 'Off: you choose the flight and book it yourself, in a window of wayPoint.'] };
     }
     case 'plan':
       // The plan of an airline's flight is made at its site, or by the pilot.
@@ -226,7 +228,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
       if (setup.plannerInBrowser(view)) return { ...drawn, link: toAccount(line.id, 'Your browser'), says: [ended(line.does), 'That is set in its account.'] };
       return { ...drawn, on: saved, says: [say('On: wayPoint fills in {planner}, checks the values and generates the plan once. Off: you generate it there.')] };
     case 'file':
-      return { ...drawn, on: saved, does, says: [ended(line.does), say('On: when you press Dispatch, wayPoint files your plan on {network}. Off: wayPoint does not file, and you file on {network} yourself.')] };
+      return { ...drawn, on: saved, does, says: [ended(line.does), saved ? say('Off: you file on {network} yourself.') : 'On: wayPoint files it after you press Dispatch, once every value matches.'] };
   }
 }
 
@@ -272,21 +274,21 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
         }),
       }];
     }
-    if (a.unmatched && !live.flightId(s)) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't compare this project's versions with the program's." }];
-    if (verdict === 'cantTell' && a.unread) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't tell if a newer one is out." }];
+    if (a.unmatched && !live.flightId(s)) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't compare this project's versions with the app's." }];
+    if (verdict === 'cantTell' && a.unread) return [{ ...row, state: installed ?? 'not read', note: installed ? 'Not known if a newer version is out.' : undefined }];
     return installed ? [{ ...row, note: verdict === 'same' ? 'No newer version is out.' : undefined }] : [];
   };
   /** One weather app at a time. */
   const swap = (): SettingRow[] => {
     const all = (groups.find((g) => g.id === 'weather')?.apps ?? []).filter((a) => a.state !== 'missing'), sky = starting.on ? starting.tools.find((t) => roleOf(t.id) === 'weather' && t.start)?.id : undefined;
-    return [{ key: 'app-weather', label: 'Weather app', wide: true, note: 'wayPoint starts the one you pick; the others are switched off.', control: {
+    return [{ key: 'app-weather', label: 'Weather app', wide: true, note: 'wayPoint starts the one you choose; the others are switched off.', control: {
       kind: 'box', press: 'flows.swap', args: {}, value: sky ?? all.find((a) => !a.tool && a.on)?.id ?? 'none', hint: 'Choose', close: 'Close', none: 'None fits',
       options: [...all.map((a) => ({ id: a.id, text: a.tool ? nameOf(a.id) : a.name })), { id: 'none', text: 'Start none' }],
     } }];
   };
   const mine = (a: AppRow & { group: string }): FlowApp => {
     const { id, name } = a, at = `app-${id}`, missing = a.state === 'missing';
-    const base: FlowApp = { id, name, on: a.on, state: missing ? NOT_FOUND : outOfApp(a), notes: [], way: null, says: missing && canChange ? [] : [running[a.state]], rows: [] };
+    const base: FlowApp = { id, name, on: a.on, state: missing ? NOT_FOUND : outOfApp(a), notes: [], way: null, says: missing && canChange ? [] : runs(a.state), rows: [] };
     if (!canChange) return { ...base, word: a.on ? 'On' : 'Off', says: [...base.says, ON_THE_PC] };
     return { ...base, press: 'flows.app.on', rows: [
       ...version(a, name),
@@ -300,15 +302,15 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
       ] satisfies SettingRow[] : []),
       // The field never stands without its note: it tells what the request shows. A core before the project says nothing of one.
       ...(a.group === 'own' && a.project !== undefined && !told.noVersions ? [{ key: `${at}-project`, label: 'Its project on GitHub', wide: true,
-        note: 'For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.',
+        note: 'For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.',
         control: { kind: 'field', press: 'flows.app.project', args: { id }, type: 'text', value: a.project, hint: 'owner/project', text: 'Save', name: `Save: project of ${name} on GitHub`, check: (typed: string) => ({ value: typed.trim() }) } }] satisfies SettingRow[] : []),
-      ...(a.group === 'own' ? [{ key: `${at}-forget`, label: 'Added by you', note: a.on ? 'Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.' : undefined,
+      ...(a.group === 'own' ? [{ key: `${at}-forget`, label: 'Added by you', note: a.on ? 'Off: it leaves every flow. wayPoint keeps its options and the file you approved.' : undefined,
         control: { kind: 'button', press: 'flows.app.forget', args: { id, name }, text: 'Forget this app', name: `Forget this app: ${name}` } }] satisfies SettingRow[] : []),
     ] };
   };
   const tool = (line: FlowLine): FlowApp => {
     const { id } = line, name = nameOf(id), role = roleOf(id), missing = line.state === 'missing', found = rowOf.get(id);
-    const base: FlowApp = { id, name, on: false, state: missing ? (line.pluginOut ? undefined : NOT_FOUND) : outOfApp(found), notes: [], way: wayOf(line, name), says: found && !missing ? [running[found.state]] : [], rows: [] };
+    const base: FlowApp = { id, name, on: false, state: missing ? (line.pluginOut ? undefined : NOT_FOUND) : outOfApp(found), notes: [], way: wayOf(line, name), says: found && !missing ? runs(found.state) : [], rows: [] };
     if (line.pluginOut) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: line.does ? [ended(line.does)] : [], rows: [...version(found, name), ...ticks(id, name)] };
     if (!missing && unticked(view, id)) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: [], rows: [...version(found, name), ...ticks(id, name)] };
     if (missing) return { ...base, word: 'Not started', rows: [...locate(id, name), ...ticks(id, name), ...(role === 'client' || role === 'tracker' ? help(id, `app-${id}`, told) : [])] };
@@ -336,7 +338,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
 /** What stands under the list: the order, closing, and what is to know of the apps. */
 function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]; rows: SettingRow[] } {
   const { view, place, tablet } = told, starting = setup.starting(view), closing = setup.closing(view);
-  if (tablet) return { says: ['Which apps wayPoint starts and closes, and in which order, is set on the PC.'], rows: [] };
+  if (tablet) return { says: ['The apps wayPoint starts and closes, and their order, are set on the PC.'], rows: [] };
   const all = (setup.apps(view) ?? []).flatMap((g) => g.apps), both = SAME_HARDWARE.map(([id, name]) => all.find((a) => a.on && (a.id === id || a.name === name))?.name);
   const says = [
     ...((starting.on && !starting.tools.length) || (closing.on && !closing.tools.length) ? ['None of your apps was found and ticked at the first start.'] : []),
@@ -345,7 +347,7 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
   ];
   const orders = lines.filter((l) => l.place).length > 1, own = setup.suggestedOrder(view) === false;
   // An app of the pilot's own list goes by its own switch alone. The core's own tools go by both, and theirs is not shown while this one is off.
-  const byItself = all.some((a) => a.on && !a.tool) ? 'Switched off, apps from your own list still close by their own switch.' : undefined;
+  const byItself = all.some((a) => a.on && !a.tool) ? 'Off: apps from your own list still close by their own switch.' : undefined;
   const rows: SettingRow[] = [{ key: 'flow-closing', label: 'Close my apps when MSFS closes', note: byItself, control: { kind: 'switch', press: 'flows.closing', args: {}, name: 'Close my apps when MSFS closes', on: closing.on } }];
   if (!orders) return { says, rows };
   if (place !== 'pc' || !setup.appsHere(view)) return { says: [...says, 'The start order can be changed only on the PC.'], rows };

@@ -8,6 +8,7 @@ import {
 import type { PcPage } from '../onThePc.ts';
 import type { ScreenStage } from '../flightScreen.ts';
 import { SITE } from '../oldNames.ts';
+import { READ_AGAIN } from '../phrases.ts';
 import type { AirlineLists, Snapshot } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
 import { withRole } from '../tools.ts';
@@ -161,7 +162,7 @@ export function linkWords(view: EventsView | null, served: ReadonlySet<string>, 
 
 export const words = {
   title: 'Events', back: 'Fly', way: 'On your way:', all: 'All events', mine: 'Only my airports', globe: 'On the globe', own: 'Your airline',
-  again: 'Read again', lands: 'on when you land', leaves: 'on when you leave',
+  again: READ_AGAIN, lands: 'on when you land', leaves: 'on when you leave',
 };
 /** What the globe always says. */
 export const globe = {
@@ -175,7 +176,7 @@ export interface EventsLink { does: EventsDo; text: string; press: string; plugi
 export interface EventsSay { text: string; reads: boolean; links: EventsLink[] }
 
 const links: Record<EventsPress, { text: string; press: string }> = {
-  connect: { text: 'Connect {airline}', press: 'plg.toAccount' }, flows: { text: 'Open Flows', press: 'plg.toFlows' }, read: { text: 'Read now', press: 'fly.events.read.airline' }, again: { text: 'Read again', press: 'fly.events.read.airline' },
+  connect: { text: 'Connect {airline}', press: 'plg.toAccount' }, flows: { text: 'Open Flows', press: 'plg.toFlows' }, read: { text: 'Read now', press: 'fly.events.read.airline' }, again: { text: READ_AGAIN, press: 'fly.events.read.airline' },
   signIn: { text: 'Sign in', press: 'fly.signIn' }, open: { text: 'Open {airline}', press: 'fly.airline.open' }, window: { text: 'Open the window', press: 'fly.lists.show' },
 };
 const linkFor = (does: EventsPress): EventsLink => ({ does, ...links[does], text: say(links[does].text), ...(does === 'connect' && { plugin: withRole('airline') }) });
@@ -187,16 +188,16 @@ const airlineWords = (): EventsWords => ({
     reading: (name) => ({ words: say(`Reading ${name ?? 'your airline'}'s events in {airline}`), reads: true, presses: [] }),
     ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
     signedOut: says("You're signed out of {airline}.", { presses: ['signIn'] }),
-    unreadable: says("wayPoint couldn't read the events page of {airline}.", { presses: ['again', 'open'] }),
+    unreadable: says("{airline}'s events were not read.", { presses: ['again', 'open'] }),
     noAnswer: says("{airline} didn't answer.", { presses: ['again'] }),
-    noWindow: says("wayPoint can't open its window on this PC, so it can't read your airline's events.", { presses: ['open'] }),
+    noWindow: says("wayPoint can't open its own window on this PC. Your airline's events are not read.", { presses: ['open'] }),
     limited: says('Not read yet.', { presses: ['read'] }),
     chooseAirline: says('{airline} asks which airline.', { presses: ['window'] }),
     robotCheck: says('{airline} asks whether you are a person.', { presses: ['window'] }),
-    notInUse: says("Your airline's plugin does not work.", { presses: ['open'] }),
+    notInUse: says("Your airline's plugin is not working.", { presses: ['open'] }),
   } satisfies Record<EventsAt, (name: string | null) => EventsState>,
   connect: say("Connect {airline} to see your airline's events."), flows: say("wayPoint reads your airline's events once Book for me in {airline} is on."), after: say('{airline} is read again after this flight.'),
-  before: (text) => `Couldn't read again: ${text}`,
+  before: (text) => `Not read again: ${text}`,
 });
 
 /** Its plugin is switched off: nothing is read for it, and it is switched on in Settings. */
@@ -334,6 +335,6 @@ export function eventsPage(told: EventsTold): EventsPage {
 }
 
 /** What wayPoint itself says of the events before any are there. */
-export const loading = (failed: boolean): EventsSay => (failed ? { text: "Couldn't read events.", reads: false, links: [{ does: 'load', text: words.again, press: 'evt.again' }] } : { text: 'Reading events', reads: true, links: [] });
+export const loading = (failed: boolean): EventsSay => (failed ? { text: "The events were not read.", reads: false, links: [{ does: 'load', text: words.again, press: 'evt.again' }] } : { text: 'Reading events', reads: true, links: [] });
 /** The airline's plugin is off or does not work: nothing is asked of it. */
 export const airlineOff = (s: Snapshot, view: EventsView): boolean => isOff(s, 'airline') || read.airlineAt(view) === 'notInUse';

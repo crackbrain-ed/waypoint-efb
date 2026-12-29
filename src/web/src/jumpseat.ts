@@ -1,4 +1,5 @@
 // The words and the presses of the jumpseat, for every state the core tells (WayPoint.Core/Booking/JumpseatSteps.cs).
+import { TRY_AGAIN } from './phrases.ts';
 import { readingWords } from './reading.ts';
 import type { JumpseatAt, JumpseatView } from './state.ts';
 
@@ -26,7 +27,7 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
   // wayPoint's own limit: the press comes back with its time.
   const may = !view.until || Date.parse(now) >= Date.parse(view.until);
   const jumpseat = may ? [{ does: 'jumpseat' as const, words: `Jumpseat to ${view.icao}` }] : [];
-  const again = { does: 'jumpseat' as const, words: 'Try again' };
+  const again = { does: 'jumpseat' as const, words: TRY_AGAIN };
   const states: Record<JumpseatAt, JumpseatSays> = {
     working: { words: readingWords('jumpseat', to), reads: true, presses: [{ does: 'show', words: 'Show the window' }] },
     signedOut: { words: 'You are not signed in to vAMSYS. Sign in in the window: wayPoint reads your flights again after that.', presses: [{ does: 'show', words: 'Sign in to vAMSYS' }] },

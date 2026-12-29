@@ -60,7 +60,7 @@
       {
         "id": "simbrief",
         "name": "SimBrief",
-        "does": "vAMSYS makes the plan, wayPoint reads it",
+        "does": "vAMSYS generates the plan. wayPoint reads it",
         "byWayPoint": true,
         "state": "account",
         "control": {"kind":"account","on":false,"enabled":true},
@@ -163,7 +163,7 @@
       {
         "id": "simbrief",
         "name": "SimBrief",
-        "does": "vAMSYS makes the plan, wayPoint reads it",
+        "does": "vAMSYS generates the plan. wayPoint reads it",
         "byWayPoint": true,
         "state": "account",
         "control": {"kind":"account","on":false,"enabled":true},

@@ -15,7 +15,7 @@
   "Close",
   "Details",
   "Not found on this PC",
-  "Failed",
+  "Not working",
   "Not used",
   "Yours",
   "Its values are not known; its step asks you.",
@@ -26,6 +26,5 @@
   "Open the folder",
   "Other plugins",
   { "says": "Start and order: Flows", "names": ["Flows"] },
-  "Read again",
   "Read again: aircraft profiles"
 ]

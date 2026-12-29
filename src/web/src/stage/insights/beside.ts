@@ -1,5 +1,6 @@
 // One flight of the same type beside the one that is open: the ones to choose from, both heights on one scale with the landings one above the
 // other, and the values of each. The two are only set side by side: neither is called better, and what one of them lacks says why.
+import { TRY_AGAIN } from '../../phrases.ts';
 import type { BesideFlight, FlightPage, HeightLine } from '../../state.ts';
 import { formatNumber, formatTime } from '../../wire/format.ts';
 import { dayOf, LATER, unknown, whyOf } from './flight.ts';
@@ -7,7 +8,7 @@ import { lateBy, measures } from './measures.ts';
 import { whyNot } from './slip.ts';
 
 export const besideWords = {
-  title: 'Beside another flight', label: 'Beside', explain: 'Flights with the same type, newest first.', close: 'Close', reading: 'Reading the other flight', unread: "The other flight was not read.", again: 'Try again',
+  title: 'Beside another flight', label: 'Beside', explain: 'Flights with the same type, newest first.', close: 'Close', reading: 'Reading the other flight', unread: "The other flight was not read.", again: TRY_AGAIN,
   open: 'Open the other flight', value: 'Value',
 };
 const GROUPS = { sameRoute: 'Same route', sameLanding: 'Same landing' } as const;

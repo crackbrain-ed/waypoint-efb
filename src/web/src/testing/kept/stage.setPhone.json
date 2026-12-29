@@ -3,5 +3,6 @@
   "stage/setPhone.ts: \"pick\": Pick another.",
   "stage/setPhone.ts: \"turn on\": Save PIN and turn on",
   "stage/setPhone.ts: \"turn on\": Set PIN and turn on",
+  "stage/setPhone.ts: \"turn on\": Set PIN and turn on (2)",
   "stage/setPhone.ts: over 14 words: If this Wi-Fi is a public network in Windows, set it as a private network too."
 ]
