@@ -6468,7 +6468,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -6578,7 +6578,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "done",

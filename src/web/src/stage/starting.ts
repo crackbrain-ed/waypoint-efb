@@ -159,7 +159,7 @@ const small = (s: Snapshot, run: Starting, lost: boolean): SmallStep[] =>
     name: a.name, state: a.step, said: asRead(s, lost, a.said), app: { icon: a.icon, state: signs[a.state] },
     ...(a.step === 'failed' && { words: begins(a.said.replace(/^Didn't start(: )?/, '')) || undefined }),
   })).map(({ words, ...x }) => (words ? { ...x, words: `${words}.` } : x));
-const activity = (state: Activity['state']): Activity => ({ state, steps: [], moves: state === 'work' ? { dots: 'Start' } : 'nothing' });
+const activity = (state: Activity['state']): Activity => ({ state, steps: [], moves: state === 'work' ? { dots: 'Launch' } : 'nothing' });
 
 /** The ask for what is missing: the sentence names it, the core's line says why, and what will not happen without it stands before the press. */
 export function ofRest(s: Snapshot, ask: PlanAsk, step: StageStep, lost: boolean): StageStep {

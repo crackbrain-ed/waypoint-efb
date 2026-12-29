@@ -20,7 +20,7 @@ import { workedFor } from './working.ts';
 
 export const stopAt: Record<StopId, number> = { book: -10, plan: -8, file: -6, start: -4, connect: -2 };
 const drawn: Record<StopId, { icon: string; label: string }> = {
-  book: { icon: 'ticket', label: 'Book' }, plan: { icon: 'route-plane', label: 'Plan' }, file: { icon: 'globe', label: 'File' }, start: { icon: 'power', label: 'Start' }, connect: { icon: 'headset', label: 'Connect' },
+  book: { icon: 'ticket', label: 'Book' }, plan: { icon: 'route-plane', label: 'Plan' }, file: { icon: 'globe', label: 'File' }, start: { icon: 'power', label: 'Launch' }, connect: { icon: 'headset', label: 'Connect' },
 };
 /** So far before its first stop the line begins, and the aircraft stands there. */
 const AHEAD = { book: 1.4, plan: 2, file: 2, start: 2, connect: 2 };

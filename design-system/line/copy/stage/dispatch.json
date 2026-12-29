@@ -45,7 +45,7 @@
   { "says": "{tracker} flies your oldest open booking first.", "reads": "Pegasus flies your oldest open booking first." },
   "Book",
   "File",
-  "Start",
+  "Launch",
   "Connect",
   "plugin off",
   "not there",

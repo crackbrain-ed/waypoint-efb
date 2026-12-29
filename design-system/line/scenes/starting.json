@@ -195,7 +195,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -569,7 +569,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -713,7 +713,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "2 of 4",
      "time": null,
      "state": "working",
@@ -1320,7 +1320,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -1699,7 +1699,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -1848,7 +1848,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -2442,7 +2442,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -2816,7 +2816,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -2960,7 +2960,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "2 of 4",
      "time": null,
      "state": "working",
@@ -3509,7 +3509,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      }
     ]
@@ -3567,7 +3567,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -3633,7 +3633,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "3 of 5",
      "time": null,
      "state": "working",
@@ -3988,7 +3988,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -4434,7 +4434,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -4650,7 +4650,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "5 of 12",
      "time": null,
      "state": "working",
@@ -5262,7 +5262,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -5713,7 +5713,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -5934,7 +5934,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -6537,7 +6537,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -6983,7 +6983,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -7199,7 +7199,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "4 of 12",
      "time": null,
      "state": "working",
@@ -7761,7 +7761,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -7819,7 +7819,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -7885,7 +7885,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -8191,7 +8191,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -8254,7 +8254,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -8325,7 +8325,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -8683,7 +8683,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -9062,7 +9062,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -9211,7 +9211,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -9819,7 +9819,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "your turn"
      },
      {
@@ -10204,7 +10204,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -10353,7 +10353,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -10944,7 +10944,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "your turn"
      },
      {
@@ -11323,7 +11323,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -11472,7 +11472,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -12026,7 +12026,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "Waiting for the plan"
      }
     ]
@@ -12149,7 +12149,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -12230,7 +12230,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -12512,7 +12512,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      }
     ]
@@ -12543,7 +12543,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -12582,7 +12582,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "0 of 2",
      "time": null,
      "state": "working",
@@ -12932,7 +12932,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -13253,7 +13253,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -13392,7 +13392,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "2 of 4",
      "time": null,
      "state": "working",
@@ -14275,7 +14275,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -14414,7 +14414,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "4 apps",
      "time": null,
      "state": "done",
@@ -15006,7 +15006,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "Waiting for the booking"
      }
     ]
@@ -15094,7 +15094,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -15203,7 +15203,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "4 apps",
      "time": null,
      "state": "ahead",
@@ -15588,7 +15588,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -15676,7 +15676,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -15780,7 +15780,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -16133,7 +16133,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -16507,7 +16507,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -16651,7 +16651,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": "2 of 4",
      "time": null,
      "state": "working",
