@@ -87,6 +87,8 @@ const aheadIsEmpty = (s: Snapshot, page: Page) => nobodyMissed(s, page) && live.
 const NO_CONNECTION = 'No connection to {network}';
 /** The core tells why in words alone (Network/AtcAhead.cs). */
 const OFF_ROUTE = /from the planned route/;
+/** Only a hold or a limit of a service ends with the time it may be asked again (Outside/OutsideCalls.cs). */
+const HOLD = /\d\d:\d\dZ\.$/;
 /** What stands in place of a frequency. Nothing is said of ATC that is not known. */
 function instead(s: Snapshot, page: Page, { all, airport, online, own }: ReturnType<typeof stationsOf>): { wire: 'atc.here' | 'atc.none'; sign: string } {
   const state = live.atc(s), here = (sign: string) => ({ wire: 'atc.here', sign }) as const;
@@ -97,19 +99,19 @@ function instead(s: Snapshot, page: Page, { all, airport, online, own }: ReturnT
   if (others.length) return { wire: 'atc.none', sign: `Only ${others.join(' and ')} online at ${airport!.icao}` };
   if (!nobodyMissed(s, page)) return here('ATC online near you, sector not known');
   if (state === 'cantTell' && OFF_ROUTE.test(live.atcWhy(s) ?? '')) return here('ATC not known: off the planned route');
-  if (state === 'cantTell' || !inNobodys(s)) return here('ATC not known');
+  if ((state !== 'ok' && state !== 'none') || !inNobodys(s)) return here('ATC not known');
   return state === 'ok' ? here('No ATC online here') : { wire: 'atc.none', sign: 'No ATC online' };
 }
 
-/** Everything that is known of who is online, why something is not, and when it was read. */
-function listOf(s: Snapshot, page: Page, { all, main, airport, online, own }: ReturnType<typeof stationsOf>): StageRow[] {
-  const at = live.onlineReadAt(s) ?? null, unplaced = live.atcUnplaced(s) ?? [], why = live.atcWhy(s);
-  if (!fresh(s)) return [row('atc.none', 'Who is online', say('no connection to {network}. wayPoint keeps trying.')), ...(at ? [row('atc.none', 'Last read', formatTime(at))] : [])];
+/** Everything that is known of who is online, why something is not, and when it was read. `shown`: the sign stands on the page. */
+function listOf(s: Snapshot, page: Page, shown: boolean, { all, main, airport, online, own }: ReturnType<typeof stationsOf>): StageRow[] {
+  const at = live.onlineReadAt(s) ?? null, unplaced = live.atcUnplaced(s) ?? [], why = live.atcWhy(s), hold = live.networkWhy(s);
+  if (!fresh(s)) return [row('atc.none', 'Who is online', hold && HOLD.test(hold) ? `${hold} ${say('No connection to {network}. wayPoint keeps trying.')}` : say('no connection to {network}. wayPoint keeps trying.')), ...(at ? [row('atc.none', 'Last read', formatTime(at))] : [])];
   return [
     ...all.map((x) => row(x.wire, x.name, [x.frequency, x.wire === 'atc.here' && x === main ? 'likely here' : x.note].filter(Boolean).join(', '))),
     ...(airport?.icao && online === null ? [row('atc.none', `Who is online at ${airport.icao}`, 'not read')] : []),
     // Without a station to call the sign has said it already.
-    ...(airport?.icao && online && !online.length && (main || !own) ? [row('atc.none', 'At the airport', `No ATC online at ${airport.icao}.`)] : []),
+    ...(airport?.icao && online && !online.length && (main || !own || !shown) ? [row('atc.none', 'At the airport', `No ATC online at ${airport.icao}.`)] : []),
     ...(live.atc(s) === 'cantTell' ? [row('atc.none', 'Next ATC', ['not known', why].filter(Boolean).join('. '))] : aheadIsEmpty(s, page) ? [row('atc.none', 'Next ATC', 'No ATC online ahead.')] : []),
     ...(unplaced.length ? [row('more.why', 'Near you, not placed', `${unplaced.join(', ')}.`)] : []),
     from(say('{network}'), readText(at, live.now(s), false)),
@@ -120,9 +122,9 @@ function listOf(s: Snapshot, page: Page, { all, main, airport, online, own }: Re
 export interface StageAtc { value: StageValue; /** The station after it. */ next: { figure: string; icon?: string; text: string } | null }
 
 /** The station to call, large, and the next one under it. Null for a flight that is not flown on the network, and without the core, which alone knows who is there. */
-export function atcOf(s: Snapshot, page: Page): StageAtc | null {
+export function atcOf(s: Snapshot, page: Page, shown: boolean): StageAtc | null {
   if (!flownOnline(s) || page.lost) return null;
-  const all = stationsOf(s, page), { main, after } = all, more: StageList = { title: 'ATC', rows: listOf(s, page, all) };
+  const all = stationsOf(s, page), { main, after } = all, more: StageList = { title: 'ATC', rows: listOf(s, page, shown, all) };
   const text = after && (after.wire === 'txi.freq' ? `${wordOf(all.airport?.icao, after.name)}, next` : `${after.name}, ${after.wire === 'atc.here' ? 'likely next' : after.note}`);
   const next = after && !silent(s) ? { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: text! } : null;
   if (!main) return { value: { ...instead(s, page, all), label: '', figure: null, state: 'sign', more }, next };

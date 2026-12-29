@@ -38,12 +38,12 @@ export interface Told {
 const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
-  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, shows = !call && !gone && (!away || away.atc), atc = atcOf(s, page, shows), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
   // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   // While still or again connected in a time away a controller can call too: the call stands beside the step (dispatch.ts), its frequency for the one of the station here.
   const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
   const list: StageList = { title: stage.title, rows: [
-    ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(call || gone || (away && !away.atc) ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
+    ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(shows ? [] : atc?.value.more.rows ?? []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ], ...underRows(stage) };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
   // Where a value has the time of the take-off, or of off blocks, or the name under a stop, the stop has none.
@@ -66,7 +66,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     // Not while a controller waits, nor where nothing of the sim could call the pilot back: it stays in the menu of the online state.
     buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: call || unheard(s) ? null : stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
     list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line: drawn, picture: pictureOf(drawn, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
-    atc: atc && !call && !gone && (!away || away.atc) ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
+    atc: atc && shows ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
   };
 }
 /** In the air nothing is left to read only where the sim gives nothing at all. */

@@ -132,7 +132,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     };
     case 'lookingForPlan': return { title: back, line: readingWords('filedPlan', net), reads: true, main: mine, others: mine && [carryOn], waits: !mine };
     case 'planUnread': return {
-      title: "Can't tell if your flight plan is attached", line: `No connection to ${net}. wayPoint keeps looking.`, main: mine, others: [carryOn], waits: !mine,
+      title: "wayPoint doesn't know if your flight plan is attached", line: `No connection to ${net}. wayPoint keeps looking.`, main: mine, others: [carryOn], waits: !mine,
     };
     case 'planWaits': return { title: back, line: 'A plan is filed, not attached yet.', main: mine, others: [carryOn], waits: true };
     case 'planChanged': return {
@@ -148,9 +148,9 @@ export function awayBar(s: Snapshot): AwayBar | null {
       title: 'Filing your flight plan again', line: away.line ?? '',
       main: !away.button ? undefined : away.button === MYSELF ? myself : { ...look, words: away.button }, others: away.button ? [carryOn] : undefined,
     };
-    case 'filingUnknown': return { title: "Can't tell if the plan was filed.", line: `${net} does not show it yet. wayPoint keeps looking.`, main: look, others: [carryOn] };
+    case 'filingUnknown': return { title: "wayPoint doesn't know if the plan was filed.", line: `${net} does not show it yet. wayPoint keeps looking.`, main: look, others: [carryOn] };
     case 'back': {
-      const online = !away.online ? 'not known' : away.online.length === 0 ? 'no ATC' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
+      const online = !away.online ? 'not known' : away.online.length === 0 ? 'No ATC online' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
       return { title: back, line: `${back}.${away.filed ? ' wayPoint filed your flight plan again.' : ''} Check your squawk${away.squawk ? `: ${away.squawk} as last assigned` : ''}. Online here: ${online}.`, quiet: true };
     }
   }

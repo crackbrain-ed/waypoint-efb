@@ -48,8 +48,9 @@ test('the spans are the line ahead, without a gap, and a stretch where nobody is
 });
 
 test('risks 2 and 7: with an old feed, an unplaced station, no outlines, or a span not known, nothing says that nobody is there', () => {
-  const off = 'You are more than 50 NM from the planned route.', lost = (why: string) => (s: Snapshot) => { s.flight!.atc = { state: 'cantTell', why, hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] }; };
+  const off = /PlanRoute\.OffRoute => "([^"]+)"/.exec(file('src/WayPoint.Core/Network/AtcAhead.cs'))![1], lost = (why: string) => (s: Snapshot) => { s.flight!.atc = { state: 'cantTell', why, hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] }; };
   const cases: [string, (s: Snapshot) => void, string | null][] = [
+    ['no places from the network, and Tower listed', (s) => { delete s.flight!.atc; s.flight!.network!.arrival.online = [{ name: 'XEXB Tower', frequency: '122.100' }]; }, 'ATC not known'],
     ['an old feed', (s) => { s.flight!.network!.state = 'unknown'; }, 'No connection to VATSIM'],
     ['can\'t tell', lost('No outlines.'), 'ATC not known'], ['off the route', lost(off), 'ATC not known: off the planned route'],
     ['a span not known', (s) => { for (const x of s.flight!.atc!.spans) if (x.kind === 'noneSeen') x.kind = 'unknown'; }, null],
@@ -61,6 +62,13 @@ test('risks 2 and 7: with an old feed, an unplaced station, no outlines, or a sp
     assert.doesNotMatch(says(d), /No ATC online/, name);
     assert.ok(!ahead(d).some((s) => s.kind === 'aheadNoAtc'), name);
     if (sign) assert.deepEqual([ahead(d).map((s) => s.kind), d.line.marks.filter((m) => m.kind === 'sector').length, d.atc!.value.sign], [['aheadUnknown'], 0, sign], name);
+  }
+  // Every sentence of the core that holds a call back comes first: it says when the pilot may count on it again.
+  const holds = [...file('src/WayPoint.Core/Outside/OutsideCalls.cs').matchAll(/\$"([^\n]* at )\{(?:clock|(?:OutsideCalls\.)?Clock\([^\n]*\))\}\."/g)].map((m) => `${m[1].replace(/\{[^}]*\}/g, 'x')}10:04Z.`);
+  assert.ok(holds.length >= 3 && holds.some((x) => /read the rest at/.test(x)), `${holds.length}`);
+  for (const why of holds) for (const change of [(s: Snapshot) => s, droppedOut]) {
+    const d = cruise((s) => { change(s); Object.assign(s.flight!.network!, { state: 'unknown', why }); }), rows = [...(d.atc?.value.more.rows ?? []), ...d.list.rows];
+    assert.ok(rows.some((r) => r.text === `${why} No connection to VATSIM. wayPoint keeps trying.`), why);
   }
   const old = cruise((s) => { s.flight!.network!.state = 'unknown'; });
   assert.equal(old.net.text, 'VATSIM?');
@@ -93,7 +101,14 @@ test('risk 8: a station of the airport without an outline is shown at the stand,
     assert.deepEqual([value.label, value.figure, value.icon], [`${icao} Tower`, '118.300', 'tower'], name);
     s.flight!.network![end].online = [];
     assert.equal(drawn(s).atc!.value.sign, `No ATC online at ${icao}`, name);
-    assert.ok(!drawn(s).atc!.value.more.rows.some((r) => r.label === 'At the airport'), 'said once');
+    const nobody = `No ATC online at ${icao}.`, there = (d: StageDrawing) => [...(d.atc?.value.more.rows ?? []), ...d.list.rows].filter((r) => r.text === nobody).length;
+    assert.equal(there(drawn(s)), 0, 'said once');
+    // Where another station leads, or the sign gives way, the list says it.
+    s.flight!.atc = { ...s.flight!.atc!, state: 'ok', here: [control] };
+    assert.deepEqual([drawn(s).atc!.value.figure, there(drawn(s))], [control.frequency, 1], name);
+    s.flight!.atc = { ...s.flight!.atc!, state: 'none', here: [] };
+    const called = drawn(calling(structuredClone(s)));
+    assert.deepEqual([called.atc, there(called)], [null, 1], name);
   }
   // With all of them online its Ground is first where Delivery is not, then its Tower.
   const { value, next } = drawn(stageViews.atc.stand()[0]).atc!;

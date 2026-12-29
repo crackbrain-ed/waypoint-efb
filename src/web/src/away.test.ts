@@ -94,7 +94,7 @@ test('an airline flight is told its airline may not count the time: at the quest
 
 test('back names the squawk and who is online, or that it cannot be told', () => {
   assert.equal(line('back', { squawk: '4521', online: [here] }), 'Back on VATSIM as WPT101. Check your squawk: 4521 as last assigned. Online here: LOVV_CTR 134.350.');
-  assert.equal(line('back', { online: [] }), 'Back on VATSIM as WPT101. Check your squawk. Online here: no ATC.');
+  assert.equal(line('back', { online: [] }), 'Back on VATSIM as WPT101. Check your squawk. Online here: No ATC online.');
   assert.equal(line('back'), "Back on VATSIM as WPT101. Check your squawk. Online here: not known.");
 });
 

@@ -20822,7 +20822,7 @@
   "sentence": {
    "tone": "caution",
    "icon": "unknown",
-   "words": "wayPoint can't tell when to call you back.",
+   "words": "wayPoint doesn't know when to call you back.",
    "second": "Top of descent and next ATC: not known. The aircraft is more than 50 NM from the planned route. No connection to the network.",
    "work": true
   },

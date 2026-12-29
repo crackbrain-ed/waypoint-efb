@@ -295,6 +295,7 @@
   "Who is online at {airport}",
   "Last read",
   { "says": "no connection to {network}. wayPoint keeps trying.", "reads": "no connection to VATSIM. wayPoint keeps trying." },
+  { "says": "No connection to {network}. wayPoint keeps trying.", "reads": "No connection to VATSIM. wayPoint keeps trying." },
   "At the airport",
   "Next ATC",
   "not known",
