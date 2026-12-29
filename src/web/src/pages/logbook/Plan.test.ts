@@ -45,7 +45,7 @@ test('E7.1: the air time is counted within 2 min with the wind and without it, a
 
 test('E7.1: beside the drawing, which is not picked from, stands the way to the last flight, and what can not be told is counted', async () => {
   const page = await open(planCases['plan gaps']());
-  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights wayPoint knows enough about: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.');
+  assert.equal(page.text('[data-v="ins.plan.left"]'), 'Flights compared: Air time 19 of 20; Taxi in 16 of 20; Off blocks 19 of 20; On stand 15 of 20. 1 flight ended at another airport than planned.');
   assert.equal(page.all('[data-v="ins.plan.tens"]').length, 0);
   assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
   assert.equal(page.text('#plan'), 'Against the plan, last 20 flights with this type');
@@ -65,7 +65,7 @@ test('E7.1b: every mix of told, met, not kept and can not be told has its own wo
     ['why', 'yes', `came | What was told is not known. ${WHY} | strong`], ['why', 'kept', `not known | ${WHY} It was not kept with this flight. | quiet`], ['later', 'later', `not known | ${LATER} | quiet`],
   ];
   for (const [told, met, says] of wanted) assert.equal(at(told, met), says, `${told}, ${met}`);
-  assert.equal(weatherDrawn({ newest: 'a', flights: [], of: 1 }, { count: 1 }, three()).sub, 'The last flight is not known to have had a storm or rough air, told or met.');
+  assert.equal(weatherDrawn({ newest: 'a', flights: [], of: 1 }, { count: 1 }, three()).sub, 'No storm or rough air is known for the last flight, told or met.');
   for (const told of Object.keys(sides)) for (const met of Object.keys(sides)) assert.doesNotMatch(at(told as never, met as never), /wrong|undefined|null/);
 });
 
@@ -93,7 +93,7 @@ test('E7.1b: a wind that can not be read is read again, and the flights under it
   ready = true;
   page.click(page.find('[data-press="ins.told.again"]'));
   await settle(); await settle();
-  assert.match(page.text('[data-v="ins.told.gave"]'), /averages of different ways/);
+  assert.match(page.text('[data-v="ins.told.gave"]'), /cover different parts of the way/);
 });
 
 test('E7.1c: the route stands newest first, and one that was planned to another airport has no plan', async () => {

@@ -4,7 +4,7 @@
   "Source",
   "Age",
   "Method",
-  { "says": "{}, and {network}'s public history, imported", "reads": "{}, and VATSIM's public history, imported" },
+  {"says":"{}, and {network}'s public history, imported","reads":"{}, and VATSIM's public history, imported"},
   "G",
   "{} ft/min",
   "ft/min",

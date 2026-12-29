@@ -20,7 +20,7 @@ export const words = {
 export const list = { close: 'Close', reading: '', none: 'Nothing matches.', most: 'More with another letter.', count: (n: number) => plural(n, 'choice') };
 
 /** The book may have changed between the page that was left and this one: both numbers are said. */
-export const pressedSay = (pressed: number, now: number) => (pressed === now ? null : `You pressed ${numberText(pressed)}. Your flights have been read again since then, and now it is ${numberText(now)}.`);
+export const pressedSay = (pressed: number, now: number) => (pressed === now ? null : `You pressed ${numberText(pressed)}. Your flights were read again: now it is ${numberText(now)}.`);
 
 // ---- The six choices
 

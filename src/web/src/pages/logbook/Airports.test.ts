@@ -106,7 +106,7 @@ test('risk 1 and H8.5: imported alone has the globe, the list with "No recorded 
   await until(() => page.all('#one-airport').length === 1);
   assert.match(page.text('[data-v="ap.one"]'), /XEXF.*No recorded visit.*1 session filed, imported from VATSIM/);
   assert.equal(page.all('.wl-value').length, 0);
-  assert.equal(page.text('[data-v="ap.one.taxi"]'), 'A chart starts with two visits whose taxi times wayPoint knows.');
+  assert.equal(page.text('[data-v="ap.one.taxi"]'), 'The chart starts with two visits with a taxi time.');
   end();
 });
 

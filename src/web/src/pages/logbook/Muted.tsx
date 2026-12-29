@@ -1,4 +1,4 @@
-// The notes that are muted, each with its end and "Turn on". A row goes only when the core has said that the note is on again.
+// The notes that are muted, each with its end and "Switch on". A row goes only when the core has said that the note is on again.
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { onAgain, words, type MutedNote } from '../../stage/insights/you.ts';
 import type { MuteTopic } from '../../state.ts';

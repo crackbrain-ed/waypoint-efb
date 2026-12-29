@@ -73,7 +73,7 @@ test("a muted note stands on You, and not on the first page of Insights", async 
   const { page, go, end } = await open(mutedNote());
   assert.equal(page.all('[data-v="you.muted"]').length, 0);
   await go('You');
-  assert.match(text(page, 'you.muted'), /^Approach speed notes ?For good ?Turn on$/);
+  assert.match(text(page, 'you.muted'), /^Approach speed notes ?For good ?Switch on$/);
   end();
 });
 

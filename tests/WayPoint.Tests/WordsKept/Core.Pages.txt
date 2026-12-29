@@ -1,1 +1,0 @@
-EmbeddedSignIn.cs: over 14 words: If your account was made with {}, use 'Forgot your password?' once to set a password; your {} sign-in keeps working too.

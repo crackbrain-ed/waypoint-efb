@@ -29,7 +29,7 @@
   "Forget {name}?",
   "Keep it",
   "Forget it",
-  { "says": "wayPoint forgets its start options, where its file is and the file you approved, on this PC. The app itself is not removed or closed. Flights you have flown keep its name, and a copy you saved earlier with Reset still holds its options.", "names": ["Reset"] },
+  { "says": "wayPoint forgets its start options, where its file is and your approval of it. The app itself stays on this PC and is not closed. Flights you have flown keep its name. A copy you saved with Reset still holds its options.", "names": ["Reset"] },
   "Saving",
   "Saved",
   "Start {name}",

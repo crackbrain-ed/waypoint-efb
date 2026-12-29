@@ -96,8 +96,8 @@ public static class FlowLines
             bool? sent = on.Airline is { } from && programs.PlansOfBookings.TryGetValue(from, out var comes) ? comes : null;
             var (makes, browser) = (its.On(SettingUse.MakePlan), its.On(SettingUse.InBrowser));
             Service(planner,
-                sent == true ? $"{Name(on.Airline)} makes the plan, wayPoint reads it" : sent is null && on.Booked ? "wayPoint reads your plan" : sent == false || control is null ? $"You make the plan in {Name(planner)}, wayPoint reads it"
-                    : browser ? $"You generate it in {Name(planner)}, in your browser" : makes ? "wayPoint makes the plan" : "You press Generate in wayPoint's window",
+                sent == true ? $"{Name(on.Airline)} generates the plan. wayPoint reads it" : sent is null && on.Booked ? "wayPoint reads your plan" : sent == false || control is null ? $"You generate the plan in {Name(planner)}. wayPoint reads it"
+                    : browser ? $"You generate it in {Name(planner)}, in your browser" : makes ? "wayPoint generates the plan" : "You press Generate in wayPoint's window",
                 on.Booked ? sent != false : makes && !browser, control);
         }
         if (on.Network is { } network)

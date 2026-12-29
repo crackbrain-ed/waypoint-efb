@@ -117,7 +117,7 @@ export function useApps({ page: { lost, place, actions }, held, seen, onAdded, s
         {forgets && (
           <Dialog title={`Forget ${forgets.name}?`} onClose={() => setForgets(null)} actions={[
             { text: 'Keep it', press: 'flows.app.keep', onPress: () => setForgets(null) }, { text: 'Forget it', press: 'flows.app.forget', danger: true, onPress: () => forget(forgets) },
-          ]}>wayPoint forgets its start options, where its file is and the file you approved, on this PC. The app itself is not removed or closed. Flights you have flown keep its name, and a copy you saved earlier with Reset still holds its options.</Dialog>
+          ]}>wayPoint forgets its start options, where its file is and your approval of it. The app itself stays on this PC and is not closed. Flights you have flown keep its name. A copy you saved with Reset still holds its options.</Dialog>
         )}
       </>
     ),

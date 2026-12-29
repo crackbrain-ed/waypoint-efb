@@ -101,9 +101,9 @@ public sealed class GuardTests
         // On a busy PC the call may not even begin in 50 ms: that is not held against the plugin.
         var first = At(part, 1);
         for (; first.CantTell == "This PC was too busy to ask."; first = At(part, 1)) Assert.False(part.Plugin.Counts["IReadsSample"].Failures > 0);
-        Assert.Equal("Example one did not answer in time.", first.CantTell);
-        Assert.Equal("Example one did not answer in time.", At(part, 1).CantTell);
-        Assert.Equal("Example one did not answer in time.", At(part, 1).CantTell);
+        Assert.Equal("Example one didn't answer.", first.CantTell);
+        Assert.Equal("Example one didn't answer.", At(part, 1).CantTell);
+        Assert.Equal("Example one didn't answer.", At(part, 1).CantTell);
         Assert.Contains("stopped answering", At(part, 1).CantTell);
         // It hangs on one thread, however often the loop came by.
         Assert.Equal((1, 1L), (Volatile.Read(ref asked), part.Plugin.Counts["IReadsSample"].Calls));
@@ -166,7 +166,7 @@ public sealed class GuardTests
         var (registry, _) = Started([fine[0], hangs, fine[1], new TestPlugin(Manifested("throws"), _ => throw new InvalidOperationException()), fine[2]],
             new() { SimLoop = TimeSpan.FromSeconds(1) });
         var parts = registry.Filling<IReadsSample>();
-        string?[] wanted = [null, "Example hangs did not answer in time.", null, "Example throws could not answer.", null];
+        string?[] wanted = [null, "Example hangs didn't answer.", null, "Example throws could not answer.", null];
         for (var round = 0; round < 3; round++) Assert.Equal(wanted, parts.AskEach(p => p.Height(Support.Ground())).Select(a => a.CantTell));
         Assert.Equal([null, "Example hangs stopped answering. It is off until wayPoint restarts.", null, "Example throws stopped answering. It is off until wayPoint restarts.", null],
             parts.AskEach(p => p.Height(Support.Ground())).Select(a => a.CantTell));
@@ -212,7 +212,7 @@ public sealed class GuardTests
         clock.Advance(TimeSpan.FromSeconds(limit) - TimeSpan.FromMilliseconds(10));
         Assert.False(asked.IsCompleted);
         clock.Advance(TimeSpan.FromMilliseconds(10));
-        Assert.Equal("Example one did not answer in time.", (await asked.WaitAsync(TimeSpan.FromSeconds(30))).CantTell);
+        Assert.Equal("Example one didn't answer.", (await asked.WaitAsync(TimeSpan.FromSeconds(30))).CantTell);
         Assert.Equal("Plugin one: IPlanSource failed (no answer in time).", Assert.Single(log));
         // Until it came back it is not asked again; then it is.
         Assert.False((await Latest(part)).Known);
@@ -230,12 +230,12 @@ public sealed class GuardTests
         var first = Latest(part);
         await Waiting(clock, 1);
         clock.Advance(TimeSpan.FromSeconds(10));
-        Assert.Equal("Example one did not answer in time.", (await first).CantTell);
+        Assert.Equal("Example one didn't answer.", (await first).CantTell);
         for (var i = 0; i < 2; i++)
         {
             clock.Advance(TimeSpan.FromSeconds(0.5));
             var busy = await Latest(part);
-            Assert.Equal(("Example one did not answer in time.", NoAnswerReason.Timeout), (busy.CantTell, busy.Miss!.Why));
+            Assert.Equal(("Example one didn't answer.", NoAnswerReason.Timeout), (busy.CantTell, busy.Miss!.Why));
         }
         Assert.Equal((1L, 1L, false), Counted(part));
         stalled.SetResult(Answer.CantTell<PlanFound>("There is no plan."));
@@ -266,7 +266,7 @@ public sealed class GuardTests
         if (!cancelled) await first;
         for (var past = TimeSpan.FromSeconds(limit); past < TimeSpan.FromSeconds(3 * limit); past += TimeSpan.FromSeconds(0.5), clock.Advance(TimeSpan.FromSeconds(0.5)))
         {
-            Assert.Equal("Example one did not answer in time.", (await Latest(part)).CantTell);
+            Assert.Equal("Example one didn't answer.", (await Latest(part)).CantTell);
             Assert.Equal((1L, (long)(past.TotalSeconds / limit), false), Counted(part));
         }
         await Latest(part);
@@ -314,8 +314,8 @@ public sealed class GuardTests
         // Until the time it had is over its running on is no failure; after that it is, and it is not asked again.
         var again = Latest(registry.Filling<IPlanSource>().Single());
         clock.Advance(TimeSpan.FromSeconds(10));
-        Assert.Equal("Example one did not answer in time.", (await again).CantTell);
-        Assert.Equal("Example one did not answer in time.", (await Latest(registry.Filling<IPlanSource>().Single())).CantTell);
+        Assert.Equal("Example one didn't answer.", (await again).CantTell);
+        Assert.Equal("Example one didn't answer.", (await Latest(registry.Filling<IPlanSource>().Single())).CantTell);
         Assert.Equal((2L, 2L), (registry.All[0].Counts["IPlanSource"].Calls, registry.All[0].Counts["IPlanSource"].Failures));
     }
 
@@ -365,11 +365,11 @@ public sealed class GuardTests
         while (calls.Count < 2) await Task.Delay(1);
         await Waiting(clock, 2);
         clock.Advance(TimeSpan.FromSeconds(1));
-        Assert.Equal("Example one did not answer in time.", (await first).CantTell);
+        Assert.Equal("Example one didn't answer.", (await first).CantTell);
         // The other one coming back does not make the first forgotten.
         Assert.True(calls.TryDequeue(out var hanging) && calls.TryDequeue(out var fine) && fine.TrySetResult(Answer.CantTell<PlanFound>("There is no plan.")));
         Assert.Equal("There is no plan.", (await second).CantTell);
-        Assert.Equal("Example one did not answer in time.", (await Latest(part)).CantTell);
+        Assert.Equal("Example one didn't answer.", (await Latest(part)).CantTell);
         Assert.Equal(2, part.Plugin.Counts["IPlanSource"].Calls);
         Assert.Empty(calls);
         hanging.SetResult(Answer.CantTell<PlanFound>("Late."));

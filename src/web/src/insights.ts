@@ -76,9 +76,7 @@ export function milestoneText(m: InsightMilestone, today: string): MilestoneText
 }
 
 /** What a run of landings counts, for "How measured". */
-export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can\'t be judged, whatever its rate, and ends a run. '
-  + "So does a flight that was not read. "
-  + 'Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G.';
+export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read.';
 
 const CAUGHT: Record<string, string> = {
   tonights: "The plan was not tonight's", filing: 'The filed plan differed from yours', atOrigin: 'The aircraft was not at the departure airport',
@@ -93,9 +91,9 @@ export const caughtText = (item: CaughtItem) => ({
 
 export const MUTE_LABELS: Record<MuteTopic, string> = { slowEarlier: 'Approach speed notes', descentLate: 'Descent timing notes' };
 
-export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for a tool', services: 'Services at the stand', pilot: 'Your own time', unknown: 'Not told apart' } as const;
+export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for an app', services: 'Services at the stand', pilot: 'Your own time', unknown: 'Not told apart' } as const;
 
-export const SOURCE = "wayPoint's own logbook: its recordings of your flights in the sim";
+export const SOURCE = "wayPoint's recordings of your flights in the sim";
 export const FOOTER = "Only ever your own flights. Never compared with other pilots or with the airline's points.";
 
 /** How a number was worked out, with the day the logbook reaches and the method's version. */

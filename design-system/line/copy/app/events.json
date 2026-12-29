@@ -31,14 +31,15 @@
   "{name} has no events on now.",
   "Your airline",
   "You're signed out of vAMSYS.",
-  "wayPoint couldn't read the events page of vAMSYS.",
+  "vAMSYS's events were not read.",
   "vAMSYS didn't answer.",
-  "wayPoint can't open its window on this PC, so it can't read your airline's events.",
+  "wayPoint can't open its own window on this PC. Your airline's events are not read.",
   "vAMSYS asks which airline.",
   "vAMSYS asks whether you are a person.",
-  "Your airline's plugin does not work.",
+  "Your airline's plugin is not working.",
   "vAMSYS is read again after this flight.",
   "Connect vAMSYS to see your airline's events.",
   "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
-  "Couldn't read again: {says}"
+  "Not read again: {says}",
+  "again."
 ]

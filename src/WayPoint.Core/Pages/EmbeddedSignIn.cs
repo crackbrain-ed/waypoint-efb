@@ -73,7 +73,7 @@ public static class EmbeddedSignIn
 
     public static (string Title, string Body) Words(string provider, string site) => (
         $"{provider} doesn't allow signing in from inside other apps.",
-        $"Sign in with your {site} email and password instead. If your account was made with {provider}, use 'Forgot your password?' once to set a password; your {provider} sign-in keeps working too.");
+        $"Sign in with your {site} email and password instead. Made your account with {provider}? Press 'Forgot your password?' once to set a password. Your {provider} sign-in keeps working.");
 
     /// <summary>The notice drawn in the window, in the design system's dark colours; its one button goes back to the sign-in page.</summary>
     /// <param name="browser">Offers to go on in the pilot's own browser.</param>

@@ -3,7 +3,7 @@
   "not known",
   "Pilot ID or username",
   "VATSIM ID",
-  "Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.",
+  "Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The key stays on this PC.",
   "Credits left this month: {left} of your {ceiling}",
   "Credits used in the last 30 days: not read from Flightradar24",
   "Flightradar24 counts {fr24Last30Days} credits used in the last 30 days",
