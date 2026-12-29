@@ -3,6 +3,7 @@
 import { noOffBlockTime } from '../flightBand.ts';
 import { runwayDeg, services, type Service } from '../openLeg.ts';
 import type { Snapshot } from '../state.ts';
+import { FUEL_UNPROVEN } from '../plan.ts';
 import { noseWords } from '../weatherWords.ts';
 import { hasPlan } from '../viewModel.ts';
 import { degreesText, formatNumber } from '../wire/format.ts';
@@ -16,7 +17,7 @@ import type { StageDrawing } from './model.ts';
 import { readText } from './old.ts';
 import { planFacts } from './planFacts.ts';
 import { aboutTime, from, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
-import { inUse, reportAt, runway, runwayAside, windAt } from './runway.ts';
+import { inUse, planTag, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { throughSays } from './starting.ts';
 import { placedNow, reading, type Page, type StageValue } from './values.ts';
@@ -27,17 +28,28 @@ const shown = {
   cargo: { wire: 'std.cargo', label: 'Cargo', icon: 'briefcase', at: 'Loading cargo' },
 } as const;
 
-/** How much is loaded, of how much; without a count its state as a word. */
+/** How the figure is measured: the fuel is the sim's own, the rest the handling counts. */
+function method(s: Snapshot, id: Service['id'], count: Service['count']): string {
+  const planned = count?.planned;
+  if (id === 'cargo') return 'A percentage: nothing gives the weight.';
+  if (id === 'boarding') return planned ? `The plan's passengers.${count!.now === '0' ? '' : ' No count was read.'}` : 'As the ground handling counts it.';
+  return planned ? `The plan's block fuel. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}` : "The sim's fuel, which rose with the refuelling.";
+}
+
+/** Loaded, the fuel is what is on board alone; the plan's stands in its list. */
+const saysWhole = ({ id, state }: Pick<Service, 'id' | 'state'>) => !(id === 'fuel' && state === 'done');
+/** How much is loaded, of how much; while it runs without a count, its state as a word. */
 function service(s: Snapshot, page: Page, { id, state, word, count }: Service): StageValue {
-  const { at: _, ...drawn } = shown[id], good = placedNow(s, page);
+  const { at: _, ...drawn } = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state });
   const more: StageList = { title: drawn.label, rows: [
-    row(drawn.wire, 'State', word),
-    from(say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null), measured(id === 'cargo' ? 'A percentage: nothing gives the weight.' : 'As the ground handling counts it.'),
+    row(drawn.wire, 'State', word), ...(count?.plan && !ofWhole ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
+    ...(planned ? ofPlan(s) : [from(id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null)]), ...(count || state !== 'done' ? [measured(method(s, id, count))] : []),
   ] };
-  if (state === 'cantTell') return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
+  if (state === 'cantTell' || (state === 'done' && !count)) return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
   if (!count) return { ...drawn, figure: word, ...good, more };
-  const unit = [count.plan && `of ${count.plan}`, count.unit].filter(Boolean).join(' ');
-  return { ...drawn, figure: count.now, ...(unit && { unit }), ...good, more };
+  const unit = [count.plan && ofWhole && `of ${count.plan}`, count.unit].filter(Boolean).join(' '), value = { ...drawn, figure: count.now, ...(unit && { unit }), more };
+  if (!planned) return { ...value, ...good };
+  return id === 'fuel' ? { ...value, label: 'Fuel, plan', state: 'ok' } : { ...value, tag: planTag('plan', drawn.wire), state: 'ok' };
 }
 
 const COUNTDOWN = "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.";
@@ -71,7 +83,7 @@ function windHere(s: Snapshot, page: Page): StageRow[] {
 export function prepare(s: Snapshot, page: Page): StageDrawing {
   const loaded = live.sim(s) !== 'off' && live.simHasFlight(s), all = loaded ? services(s) : [], use = runway(s, page), planned = !!live.plan(s), untimed = planned && !live.planOffBlocks(s), of = (id: Service['id']) => { const x = all.find((y) => y.id === id); return x ? service(s, page, x) : null; };
   // "10 of 120" on the page has the plan's figure already.
-  const onTop = new Set(all.flatMap(({ count }) => (count?.plan ? [[count.plan, count.unit].filter(Boolean).join(' ')] : [])));
+  const onTop = new Set(all.flatMap((x) => { const whole = x.count?.planned ? x.count.now : saysWhole(x) && x.count?.plan; return whole ? [[whole, x.count!.unit].filter(Boolean).join(' ')] : []; }));
   const list: StageList = { title: 'On stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s).filter((r) => !(['more.pax', 'more.fuel.block'].includes(r.wire) && onTop.has(r.text)))], ...readAgain(s, page) };
   return drawingOf(s, page, {
     says: [atWork(all) ?? (loaded ? next(s, all) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },

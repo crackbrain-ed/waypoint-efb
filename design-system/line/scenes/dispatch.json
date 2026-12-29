@@ -5553,7 +5553,8 @@
     "wire": "std.pax",
     "label": "On board",
     "icon": "passengers",
-    "figure": "Done",
+    "figure": "120",
+    "unit": "of 120",
     "more": {
      "press": "more.value",
      "open": false
@@ -5563,7 +5564,8 @@
     "wire": "std.fuel",
     "label": "Fuel",
     "icon": "fuel-truck",
-    "figure": "Done",
+    "figure": "6,490",
+    "unit": "kg",
     "more": {
      "press": "more.value",
      "open": false
@@ -5573,7 +5575,8 @@
     "wire": "std.cargo",
     "label": "Cargo",
     "icon": "briefcase",
-    "figure": "Done",
+    "figure": "100",
+    "unit": "%",
     "more": {
      "press": "more.value",
      "open": false
@@ -5706,6 +5709,12 @@
       "text": "Done"
      },
      {
+      "wire": "std.pax",
+      "label": "On the plan",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -5726,14 +5735,20 @@
       "text": "Done"
      },
      {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
-      "text": "GSX"
+      "text": "the sim"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -6828,7 +6843,8 @@
     "wire": "std.pax",
     "label": "On board",
     "icon": "passengers",
-    "figure": "Done",
+    "figure": "120",
+    "unit": "of 120",
     "more": {
      "press": "more.value",
      "open": false
@@ -6838,7 +6854,8 @@
     "wire": "std.fuel",
     "label": "Fuel",
     "icon": "fuel-truck",
-    "figure": "Done",
+    "figure": "6,490",
+    "unit": "kg",
     "more": {
      "press": "more.value",
      "open": false
@@ -6848,7 +6865,8 @@
     "wire": "std.cargo",
     "label": "Cargo",
     "icon": "briefcase",
-    "figure": "Done",
+    "figure": "100",
+    "unit": "%",
     "more": {
      "press": "more.value",
      "open": false
@@ -6986,6 +7004,12 @@
       "text": "Done"
      },
      {
+      "wire": "std.pax",
+      "label": "On the plan",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -7006,14 +7030,20 @@
       "text": "Done"
      },
      {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
-      "text": "GSX"
+      "text": "the sim"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -13815,7 +13845,8 @@
     "wire": "std.pax",
     "label": "On board",
     "icon": "passengers",
-    "figure": "Done",
+    "figure": "120",
+    "unit": "of 120",
     "more": {
      "press": "more.value",
      "open": false
@@ -13825,7 +13856,8 @@
     "wire": "std.fuel",
     "label": "Fuel",
     "icon": "fuel-truck",
-    "figure": "Done",
+    "figure": "6,490",
+    "unit": "kg",
     "more": {
      "press": "more.value",
      "open": false
@@ -13835,7 +13867,8 @@
     "wire": "std.cargo",
     "label": "Cargo",
     "icon": "briefcase",
-    "figure": "Done",
+    "figure": "100",
+    "unit": "%",
     "more": {
      "press": "more.value",
      "open": false
@@ -13968,6 +14001,12 @@
       "text": "Done"
      },
      {
+      "wire": "std.pax",
+      "label": "On the plan",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -13988,14 +14027,20 @@
       "text": "Done"
      },
      {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
-      "text": "GSX"
+      "text": "the sim"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -25759,7 +25804,7 @@
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -33681,7 +33726,8 @@
     "wire": "std.pax",
     "label": "On board",
     "icon": "passengers",
-    "figure": "Done",
+    "figure": "120",
+    "unit": "of 120",
     "more": {
      "press": "more.value",
      "open": false
@@ -33691,7 +33737,8 @@
     "wire": "std.fuel",
     "label": "Fuel",
     "icon": "fuel-truck",
-    "figure": "Done",
+    "figure": "6,490",
+    "unit": "kg",
     "more": {
      "press": "more.value",
      "open": false
@@ -33701,7 +33748,8 @@
     "wire": "std.cargo",
     "label": "Cargo",
     "icon": "briefcase",
-    "figure": "Done",
+    "figure": "100",
+    "unit": "%",
     "more": {
      "press": "more.value",
      "open": false
@@ -33834,6 +33882,12 @@
       "text": "Done"
      },
      {
+      "wire": "std.pax",
+      "label": "On the plan",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -33854,14 +33908,20 @@
       "text": "Done"
      },
      {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
-      "text": "GSX"
+      "text": "the sim"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -38514,7 +38574,8 @@
     "wire": "std.pax",
     "label": "On board",
     "icon": "passengers",
-    "figure": "Done",
+    "figure": "120",
+    "unit": "of 120",
     "more": {
      "press": "more.value",
      "open": false
@@ -38524,7 +38585,8 @@
     "wire": "std.fuel",
     "label": "Fuel",
     "icon": "fuel-truck",
-    "figure": "Done",
+    "figure": "6,490",
+    "unit": "kg",
     "more": {
      "press": "more.value",
      "open": false
@@ -38534,7 +38596,8 @@
     "wire": "std.cargo",
     "label": "Cargo",
     "icon": "briefcase",
-    "figure": "Done",
+    "figure": "100",
+    "unit": "%",
     "more": {
      "press": "more.value",
      "open": false
@@ -38687,6 +38750,12 @@
       "text": "Done"
      },
      {
+      "wire": "std.pax",
+      "label": "On the plan",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -38707,14 +38776,20 @@
       "text": "Done"
      },
      {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
-      "text": "GSX"
+      "text": "the sim"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -40950,7 +41025,8 @@
     "wire": "std.pax",
     "label": "On board",
     "icon": "passengers",
-    "figure": "Done",
+    "figure": "120",
+    "unit": "of 120",
     "more": {
      "press": "more.value",
      "open": false
@@ -40960,7 +41036,8 @@
     "wire": "std.fuel",
     "label": "Fuel",
     "icon": "fuel-truck",
-    "figure": "Done",
+    "figure": "6,490",
+    "unit": "kg",
     "more": {
      "press": "more.value",
      "open": false
@@ -40970,7 +41047,8 @@
     "wire": "std.cargo",
     "label": "Cargo",
     "icon": "briefcase",
-    "figure": "Done",
+    "figure": "100",
+    "unit": "%",
     "more": {
      "press": "more.value",
      "open": false
@@ -41120,6 +41198,12 @@
       "text": "Done"
      },
      {
+      "wire": "std.pax",
+      "label": "On the plan",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -41140,14 +41224,20 @@
       "text": "Done"
      },
      {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
-      "text": "GSX"
+      "text": "the sim"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
