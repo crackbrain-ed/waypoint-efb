@@ -1,0 +1,11 @@
+[
+  "stage/flows.ts: \"countdown\": Each after a countdown you can stop.",
+  "stage/flows.ts: \"make the plan\": Make the plan",
+  "stage/flows.ts: \"pick\": Off, you pick the flight and book it yourself, in a window of wayPoint.",
+  "stage/flows.ts: \"pick\": wayPoint starts the one you pick; the others are switched off.",
+  "stage/flows.ts: over 14 words: Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+  "stage/flows.ts: over 14 words: Which apps wayPoint starts and closes, and in which order, is set on the PC.",
+  "stage/flows.ts: over 14 words: wayPoint connects {client} when your flight plan is on {network} and you are on stand, and disconnects it once you are parked.",
+  "stage/flows.ts: over 14 words: wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it.",
+  "stage/flows.ts: over 14 words: {airline}'s rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected."
+]

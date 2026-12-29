@@ -103,7 +103,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Must: every sign has its words. Short forms are spoken as pilots say them. No "button", no "icon".
   - Good: "Read again: Where" · "Altimeter, not read now" **Not:** two buttons "Stop" on one screen that sound the same
 
-The limits, as the tests read them. "Sentences 0" means no full stop. A sentence has 10 words; 14 only where the column says so: there it must say what wayPoint will not do, give a privacy or own-risk note, or tell how a figure is measured.
+The limits, as the tests read them. "Sentences 0" means no full stop. Words are counted up to a full stop, a question mark or a colon, and what is filled in is one word. A sentence has 10 words; 14 only where the column says so: there it must say what wayPoint will not do, give a privacy or own-risk note, or tell how a figure is measured.
 
 | Kind | Sentences | Words in a sentence | Characters |
 |---|---|---|---|

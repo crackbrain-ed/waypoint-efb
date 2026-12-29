@@ -1,9 +1,9 @@
-// Each fact once on a screen, over every drawn scene of a flight: no figure, time or name stands twice, and no text has a word that another
-// one stands for. The scenes hold what the page draws, so nothing is opened here.
+// Each fact once on a screen, over every drawn scene of a flight: no figure, time, name or phrase stands twice, and no text has a word that
+// another one stands for. The scenes hold what the page draws, so nothing is opened here.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { NEVER } from '../testing/banned.ts';
+import { keptFaults, neverIn, sentencesOf } from '../testing/banned.ts';
 import { besideRows } from '../ui/line/geometry.ts';
 
 interface Said { words: string; second?: string }
@@ -19,6 +19,14 @@ const scenes = readdirSync(folder).filter((f) => f.endsWith('.json')).map((f) =>
 const drawn = scenes.map(([scene, all]) => [scene, Object.entries(all).filter(([, v]) => v?.values && v.line?.nodes && v.header)] as const).filter(([, all]) => all.length > 0);
 
 const texts = (all: (string | null | undefined)[]): string[] => all.filter((t): t is string => !!t);
+/** Three words in a row that stand twice in the sentence and its second line, or there and in a row. A sentence may have the whole name of a row. */
+function phrasesTwice(sentences: string[], rows: { name: string; said?: string; words?: string }[]): string[] {
+  const names = rows.map((x) => x.name.toLowerCase()).sort((a, b) => b.length - a.length);
+  const threes = (text: string) => { const words = text.toLowerCase().match(/[\p{L}\d]+(?:['’.,:][\p{L}\d]+)*|\n/gu) ?? []; return words.slice(2).map((_, i) => words.slice(i, i + 3).join(' ')).filter((three) => !three.includes('\n')); };
+  const said = [...new Set(sentences)].flatMap((text) => [...new Set(threes(names.reduce((t, name) => t.replaceAll(name, '\n'), text.toLowerCase())))]);
+  const below = new Set(rows.flatMap((x) => texts([x.name, x.said, x.words]).flatMap(threes)));
+  return [...new Set(said.filter((three, i) => said.indexOf(three) < i || below.has(three)))];
+}
 function faultsOf(v: View): string[] {
   const top = [...(v.lead ? [v.lead] : []), ...v.values], said = [...(v.sentence ? [v.sentence] : []), ...(v.questions ?? []).map((q) => q.sentence)], rows = v.steps?.wide?.steps ?? [], nodes = besideRows(v.line.nodes, rows);
   const values = top.map((x) => texts([x.figure, x.unit, x.under?.text, x.sign]).join(' ')), sentences = [...new Set(said.map((x) => texts([x.words, x.second]).join(' ')))], notes = nodes.flatMap((n) => texts([n.note, n.time])), head = texts([v.header.meta]);
@@ -33,26 +41,20 @@ function faultsOf(v: View): string[] {
     ...twice.map((n) => `${n} has two rows`),
     ...[...new Set(times)].filter((t) => times.filter((x) => x === t).length > 1).map((t) => `${t} stands twice`),
     ...[...new Set(names)].filter((n) => [...notes, ...head, ...(rows.some((x) => x.name === n) ? values : sentences.map(free))].some((t) => has(t, n))).map((n) => `${n} stands twice`),
-    ...[...places, ...nodes.map((n) => n.label), ...rows.flatMap((x) => texts([x.name, x.said, x.words]))].flatMap((t) => NEVER.filter((x) => x.test(t)).map((x) => `"${t}" has ${x.source}`)),
+    ...[...places, ...nodes.map((n) => n.label), ...rows.flatMap((x) => texts([x.name, x.said, x.words]))].flatMap(sentencesOf).flatMap((one) => neverIn(one).map((phrase) => `"${phrase}": ${one}`)),
+    ...phrasesTwice(said.flatMap((x) => texts([x.words, x.second])), rows).map((p) => `"${p}" stands twice`),
   ];
 }
 
 /** Who asks, a button by its name, what to load or set, and a controller's own words: said again where the pilot acts. */
 const ALLOWED = [/\b\w+ asks for a security check\./g, /\bSend to \w+/g, /\bLoad the \w+/g, /\bset network \w+/g, /\bcontact me on [\d.]+/g];
 
-/** What a scene still says twice, in its words. One that is mended is taken out; a scene that is not named has none. */
-const OPEN: Record<string, string[]> = {};
-
-test('no figure, time or name stands twice on a drawn screen, and no text has a word another one stands for', () => {
+test('no figure, time, name or phrase stands twice on a drawn screen, and no text has a word another one stands for', () => {
   assert.ok(drawn.length > 10);
-  for (const [scene, all] of drawn) {
-    const open = OPEN[scene] ?? [], found = all.flatMap(([view, v]) => faultsOf(v).map((f) => ({ view, f }))), listed = (f: string) => open.find((o) => (/ stands twice$/.test(o) ? f === o : f.includes(o)));
-    assert.deepEqual(found.filter(({ f }) => !listed(f)).map(({ view, f }) => `${view}: ${f}`), [], scene);
-    assert.deepEqual(open.filter((o) => !found.some(({ f }) => listed(f) === o)), [], `${scene}: mended, take it out of the list`);
-  }
+  assert.deepEqual(keptFaults(drawn.flatMap(([scene, all]) => all.flatMap(([view, v]) => faultsOf(v).map((f): [string, string] => [`scene.${scene}`, `${view}: ${f}`]))), (part) => part.startsWith('scene.')), []);
 });
 
-test('it finds a time, a figure and a name that stand twice, and a word another one stands for', () => {
+test('it finds a time, a figure, a name and a phrase that stand twice, and a word another one stands for', () => {
   const view = (more: Partial<View>): View => ({ values: [{ figure: '10:03', unit: 'Z' }, { figure: 'XTWN' }], header: { meta: 'Example Air' }, line: { nodes: [{ label: 'Off blocks', note: null, time: null }] }, steps: { wide: { steps: [{ name: 'vPilot' }] } }, ...more });
   const node = (note: string | null, time: string | null = null) => ({ line: { nodes: [{ label: 'Stop', note, time }] } });
   assert.deepEqual(faultsOf(view({ sentence: { words: 'vPilot is starting.' } })), []);
@@ -61,6 +63,10 @@ test('it finds a time, a figure and a name that stand twice, and a word another 
   assert.deepEqual(faultsOf(view(node('vPilot'))), [], 'the row has it, and the stop leaves it out');
   assert.deepEqual(faultsOf(view({ steps: { wide: { steps: [{ name: 'vPilot' }, { name: 'vPilot' }] } } })), ['vPilot has two rows']);
   assert.equal(faultsOf(view({ sentence: { words: 'wayPoint files it. Nothing to press.' } })).length, 1);
+  const steps = (sentence: Said, ...all: { name: string; said?: string }[]) => faultsOf(view({ sentence, steps: { wide: { steps: all } } }));
+  assert.deepEqual(steps({ words: 'You are not signed in to vAMSYS.', second: 'Press Sign in to vAMSYS.' }), ['"in to vamsys" stands twice']);
+  assert.deepEqual(steps({ words: 'Then wayPoint reads your plan.' }, { name: 'SimBrief', said: 'wayPoint reads your plan' }), ['"waypoint reads your" stands twice', '"reads your plan" stands twice']);
+  assert.deepEqual(steps({ words: 'Example App 4 is starting.' }, { name: 'Example App 4', said: 'starts with the sim' }, { name: 'vPilot', said: 'starts with the sim' }), [], 'the name of a row, and one state on two rows');
   const on = (words: string) => faultsOf(view({ values: [{ figure: 'VATSIM' }, { figure: 'XTWN' }, { figure: '120' }], sentence: { words } }));
   assert.deepEqual(on('VATSIM asks for a security check. Press Send to VATSIM. Load the XTWN at XEXA. Tower is on 120.500.'), []);
   assert.deepEqual(on('Sent to VATSIM. Your XTWN is on 120.'), ['VATSIM stands twice', 'XTWN stands twice', '120 stands twice']);

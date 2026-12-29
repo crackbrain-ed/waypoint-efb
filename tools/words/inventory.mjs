@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { literalsAt } from '../report/words.mjs';
-import { NEVER } from '../../src/web/src/testing/banned.ts';
+import { neverIn } from '../../src/web/src/testing/banned.ts';
 import { isWords, saidIn } from '../../src/web/src/testing/copy.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -59,7 +59,7 @@ const KINDS = [
 const STEP = /\b(press|open|sign|start|try|check|look|set|choose|pick|enter|type|restart|connect|ask|again|yourself|keeps?|until|then|when)\b/i;
 /** Two words for one thing, by the words themselves. The term list of the design system decides which stays. */
 const MARKS = [
-  ['never', (t) => NEVER.some((x) => x.test(t))],
+  ['never', (t) => neverIn(t).length > 0],
   ['vague', (t) => /\bmay have\b|\bsomething\b|\bsome of\b|\bproblem\b|\bissue\b|\bin time\b|\bsoon\b|\bright now\b|\bthings?\b/i.test(t)],
   ['no next step', (t, kind) => (kind === 'fault' || kind === 'unsure') && /\.$/.test(t) && !STEP.test(t)],
   ['long', (t) => t.split(/(?<=[.?:]) /).some((s) => s.split(' ').length > 14)],

@@ -1,0 +1,12 @@
+[
+  "flyModel.ts: \"did not answer\": vAMSYS did not answer, so wayPoint did not switch.",
+  "flyModel.ts: \"needs you\": Needs you",
+  "flyModel.ts: \"pick\": an airline card has no pick button wayPoint knows.",
+  "flyModel.ts: over 14 words: wayPoint doesn't know if a booking is open in vAMSYS, so it did not switch.",
+  "flyModel.ts: three dots: Booking…",
+  "flyModel.ts: three dots: Connecting…",
+  "flyModel.ts: three dots: Filing…",
+  "flyModel.ts: three dots: Making the plan…",
+  "flyModel.ts: three dots: Starting…",
+  "flyModel.ts: three dots: Switching to {}…"
+]
