@@ -225,6 +225,19 @@ public sealed partial class WorldTests : IDisposable
         Assert.DoesNotContain(_world.Tracker.Written, l => l.Contains("ancel"));
     }
 
+    [Fact]
+    public async Task The_tracker_finds_a_sim_that_loads_after_its_booking_page_came()
+    {
+        With("booking.open", "progTracker.running", "pegasus.pilot");
+        await Track(TrackerStep.Next);
+        Assert.Equal(ControlState.Disabled, (await See()).Button(TrackerStep.Start));
+        _world.Set("msfs.menu");
+        Assert.Equal(ControlState.Disabled, (await See()).Button(TrackerStep.Start));
+        _world.Set("msfs.gate");
+        await Track(TrackerStep.Start);
+        Assert.Equal("900001", _world.Tracker.Open?.Booking);
+    }
+
     [Theory]
     [InlineData("cancelled", "Flights", false)]
     [InlineData("tracking", "Other", true)]
