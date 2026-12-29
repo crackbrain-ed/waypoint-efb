@@ -170,9 +170,9 @@ public static class FlowLines
     private static FlowLine Client(ProgramList programs, string id, bool there, bool on, bool connect) =>
         new(id, programs.Name(id), (on, connect) switch
         {
-            (true, true) => "wayPoint starts it and connects it after a countdown",
+            (true, true) => "wayPoint starts it and connects it",
             (true, false) => "wayPoint starts it; you press Connect",
-            (false, true) => "You start it; wayPoint connects it after a countdown",
+            (false, true) => "You start it; wayPoint connects it",
             _ => "You start it",
         }, on && there, there ? "found" : "missing", there ? new("switch", on) : null);
 }

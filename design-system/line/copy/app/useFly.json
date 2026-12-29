@@ -19,7 +19,7 @@
   "where from",
   "the SimBrief type",
   "the aircraft",
-  "the departure time",
+  "the off-blocks time",
   "a callsign of 2 to 7 letters or digits",
   "From and To are the same airport. SimBrief needs two.",
   "Waiting for the flight's departure airport.",

@@ -230,7 +230,7 @@ public sealed class PluginRegistry
             switch (SwitchedOn(manifest))
             {
                 case false: return $"{plugin.Name} is switched off.";
-                case null: return $"{plugin.Name} is not used while your settings can't be read.";
+                case null: return $"{plugin.Name} is not used while your settings are not read.";
             }
         return NeedOf(plugin) is { } need ? $"{plugin.Name} {need}, which is off." : null;
     }

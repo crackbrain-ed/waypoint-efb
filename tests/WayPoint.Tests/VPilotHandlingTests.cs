@@ -81,6 +81,8 @@ public sealed class VPilotHandlingTests
         Count(Ready(), 5);
         Assert.Null(Look(Without(what)));
         Assert.Null(_handling.Counting);
+        // Only a sim that is gone comes back without the pilot, whatever the line says.
+        Assert.Equal(what == "sim", _handling.Words.ConnectWorks);
         // It starts again in full.
         Look(Ready());
         Assert.Equal((2, 10), (_handling.Counting!.Round, _handling.Counting.SecondsLeft));
@@ -159,7 +161,7 @@ public sealed class VPilotHandlingTests
     public void A_callsign_that_cannot_be_told_is_said_and_holds_nothing()
     {
         Look(Ready() with { Use = CallsignUse.CantTell });
-        Assert.Equal("Can't tell if XAMPLE1 is free: VATSIM's data can't be read. Press Stop to connect yourself.", _handling.Words.Connect);
+        Assert.Equal("Not known if XAMPLE1 is free. Press Stop to connect yourself.", _handling.Words.Connect);
         Assert.NotNull(Count(Ready() with { Use = CallsignUse.CantTell }));
     }
 
@@ -176,7 +178,7 @@ public sealed class VPilotHandlingTests
         Look(Ready() with { Link = On });
         Assert.Contains("waiting for VATSIM", _handling.Words.Connect);
         Look(Ready() with { Link = On }, 180);
-        Assert.Contains("Can't tell", _handling.Words.Connect);
+        Assert.Equal("Not known if you are on VATSIM: look in vPilot.", _handling.Words.Connect);
     }
 
     [Theory]

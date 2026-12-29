@@ -71,7 +71,7 @@ function working(s: Snapshot, row: ActivityMap | undefined, act: ActivityId | nu
   switch (act) {
     case 'act.book': return from && to ? say(`wayPoint books ${from} to ${to} in {airline}.`) : say('wayPoint books your flight in {airline}.');
     case 'act.plan': return say(at === 'pressed' ? 'Waiting for {planner}.' : at === 'reading' ? 'wayPoint reads the plan from {planner}.' : '{planner} makes the plan.');
-    case 'act.file': return at === 'pressed' ? say('Sent. wayPoint checks that {network} has it.') : at === 'working' ? say('wayPoint fills in the flight plan at {network}.') : line;
+    case 'act.file': return at === 'pressed' ? 'Sent. wayPoint checks that it is filed.' : at === 'working' ? 'wayPoint fills in the flight plan.' : line;
     case 'act.connect': return at === 'sent' ? say(as ? `{client} connects as ${as}.` : '{client} connects.') : line;
     default: return line;
   }
@@ -104,7 +104,7 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const second = joined(more, counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') : works ? joined(slow && LONGER, ahead && !text.includes(ahead) && !more?.includes(ahead) && ahead, !slow && ask.anyway === false && said.second, older)
     : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c)), since2, read);
   // What the tracker does next is said when it comes.
-  const now = row.act === 'act.tracker' && (works || waits) && !page.lost ? second?.replace(/Then wayPoint [^.]*\.|Nothing to press\.|Since [^.]*\./g, '').replace(/\s+/g, ' ').trim() || undefined : second;
+  const now = row.act === 'act.tracker' && (works || waits) && !page.lost ? second?.replace(/Then wayPoint [^.]*\.|Since [^.]*\./g, '').replace(/\s+/g, ' ').trim() || undefined : second;
   // Where it stopped and only the pilot goes on, it is their turn.
   const turn = !waits && (stands === 'turn' || (stands === 'stopped' && !!filled)), its = works || waits ? kinds.waits : turn ? kinds.needs : stands === 'failed' ? kinds.failed : { tone: 'caution' as const, icon: 'stopped' };
   // Where the core has no words for a state the step's own are said.
@@ -171,9 +171,10 @@ function ofChain(s: Snapshot, page: Page, flight: string): StageStep | null {
     key: 'chain', stop: now.stop, act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: offPress(s, now.stop, page.lost), copies: [], sentence: { tone: 'plain', icon: 'stage-prepare', text }, ...more,
   });
   if (live.planReadAt(s) === 'checking') return reads(s, page.acts, step('', { stop: 'plan' }));
-  if (now.stop === 'start') return step(simComing(s) === 'loading' ? 'The sim is loading. Nothing for you now.' : 'No aircraft in the sim yet.');
+  if (now.stop === 'start') return step(simComing(s) === 'loading' ? 'The sim is loading.' : 'No aircraft in the sim yet.');
   if (live.planReadAt(s) === 'failed' && !live.plan(s)) return notRead(s, page, flight, step('', { stop: 'plan' }));
-  return step(throughSays(s) ?? 'Nothing for you now.');
+  const through = throughSays(s);
+  return through ? step(through) : { ...step(''), sentence: null };
 }
 /** The plan did not come, and the booking is made all the same. */
 const kept = (s: Snapshot): string | null => (isAirline(live.start(s)?.scenario) && stepsOf(s).some((x) => x.stop === 'book' && x.state === 'done') ? 'Your booking is kept.' : null);

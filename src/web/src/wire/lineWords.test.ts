@@ -162,7 +162,7 @@ const pattern = (says: string): RegExp => {
   return kept;
 };
 const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
-  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'starting'].includes(c.name))).flatMap((c) => c.entries.map((e) => pattern(e.says)));
+  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'starting'].includes(c.name))).flatMap((c) => c.entries.flatMap((e) => [e.says, ...e.says.split(/(?<=\.) /).filter((one) => !one.includes('{'))].map(pattern)));
   // The last line of a stop is the name of the program.
   const names = Object.values(UNTIL_TOLD) as string[], listed = (text: string) => there.some((p) => p.test(text));
   return drawn(m).filter((text) => !names.includes(text) && !listed(text) && !(s && ofCore(text, s, listed)));

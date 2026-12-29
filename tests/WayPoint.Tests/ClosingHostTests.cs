@@ -133,7 +133,7 @@ public sealed class ClosingHostTests
         {
             var (status, answer) = await host.Post("/api/closing/keep", body);
             Assert.Equal((HttpStatusCode.Conflict, "closing-over"), (status, answer.Code()));
-            Assert.Equal("That countdown is over. Nothing was changed.", answer.GetProperty("error").GetProperty("message").GetString());
+            Assert.Equal("That wait is over. Nothing was changed.", answer.GetProperty("error").GetProperty("message").GetString());
         }
         Assert.Equal("countdown", await State(host));
         var kept = await host.Ok("/api/closing/keep", new { round });

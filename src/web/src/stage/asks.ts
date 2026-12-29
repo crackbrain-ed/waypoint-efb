@@ -57,7 +57,7 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   const off = live.departureTime(s)?.value;
   return [
     ...copy('From', live.from(s)?.value), ...copy('To', live.to(s)?.value), ...copy('Reg', live.registration(s)?.value), ...copy('Type', live.aircraftType(s)?.value),
-    ...(off ? copy('Departure', `${shortDate(off)} ${formatTime(off)}`, clock(off)) : []), ...copy('Network', isOnline(scenario(s)) ? nameFor('network') : 'Offline'),
+    ...(off ? copy('Off blocks', `${shortDate(off)} ${formatTime(off)}`, clock(off)) : []), ...copy('Network', isOnline(scenario(s)) ? nameFor('network') : 'Offline'),
     ...(ask.window === 'stopped' && !ask.mayBeBooked && !notThere({ s, ask }) && !BOOKS.includes(ask.activity?.at ?? '') ? [{ name: 'Then press', shown: 'Create Booking', copied: null }] : []),
   ];
 }
@@ -239,7 +239,7 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
   if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
-  if (ask.window || ask.activity || ask.said) return { text: line };
+  if (line && (ask.window || ask.activity || ask.said)) return { text: line };
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
 }
 
@@ -249,7 +249,7 @@ export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
 
 /** Of the booking: wayPoint has no page of the airline open, so it sees none. */
 const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];
-const SEES = 'wayPoint will see it.', UNSEEN = "wayPoint can't see it: press Done.";
+const SEES = 'wayPoint will see it.', UNSEEN = "wayPoint can't check this. Press Done when it is done.";
 /**
  * How what is asked ends: wayPoint sees it, or the pilot says it. Only where the core really looks (`kind`), and not beside a line that says so.
  * Null while wayPoint works, and without the core, which sees nothing then.
@@ -262,7 +262,7 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
     const at = ask.activity?.at;
     return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint sees the booking.' : null;
   }
-  if (unseen(ask)) return ask.amber ? "wayPoint can't see this." : ask.canDone ? UNSEEN : null;
+  if (unseen(ask)) return ask.amber ? "wayPoint can't check this." : ask.canDone ? UNSEEN : null;
   // The network's data can't be read now, and nobody knows when it can.
   if ((ask.id === 'submitFiling' || ask.id === 'connect' || ask.id === 'disconnect') && live.networkWhy(s)) return null;
   return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after Submit.' : SEES;

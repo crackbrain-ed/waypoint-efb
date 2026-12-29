@@ -307,7 +307,7 @@
         "state": "waiting",
         "kind": "seen",
         "title": "Load the XTWN at XEXA",
-        "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+        "line": "In the World Map pick a gate there, then Fly.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": null,
         "fact": null,
@@ -474,7 +474,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "The ATIS list can\u0027t be read now. Active Sky isn\u0027t running.",
+        "why": "The ATIS list was not read. Active Sky isn\u0027t running.",
         "differs": null,
         "zone": -120
       },
@@ -487,7 +487,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "The ATIS list can\u0027t be read now. Active Sky isn\u0027t running.",
+        "why": "The ATIS list was not read. Active Sky isn\u0027t running.",
         "differs": null,
         "zone": -120
       }

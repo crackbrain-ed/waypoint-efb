@@ -132,7 +132,7 @@ public sealed class PegasusHandlingTests
     private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
     private const string UnknownBooking = "wayPoint doesn't know this page of Pegasus. Press Start Flight there.";
     private const string Hidden = "Pegasus runs but its window is hidden.";
-    private const string RefreshOut = "wayPoint pressed refresh and waits for your booking to show. Nothing to press.";
+    private const string RefreshOut = "wayPoint pressed refresh and waits for your booking to show.";
 
     [Fact]
     public void Unproven_names_are_never_pressed()
@@ -198,7 +198,7 @@ public sealed class PegasusHandlingTests
         }
         Assert.Equal([TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Presses);
         Assert.True(run.Handling.BookingShows);
-        Assert.Equal("wayPoint pressed start and waits for tracking. Nothing to press.", run.Line);
+        Assert.Equal("wayPoint pressed start and waits for tracking.", run.Line);
         run.Facts = run.Facts with { Log = Log with { Tracked = 1 } };
         run.Turns(Booking, 3);
         Assert.Equal(4, run.Presses.Count);
@@ -440,7 +440,7 @@ public sealed class PegasusHandlingTests
         var other = Look(view: PegasusView.Other, cancels: 1);
         var unknown = new Run(Prepare);
         unknown.Turns(other, 30);
-        Assert.Equal((new TrackerOwnWords("wayPoint refreshes Pegasus", "wayPoint presses refresh in Pegasus for you. Nothing to press.") { Works = true }, NotAsKnown),
+        Assert.Equal((new TrackerOwnWords("wayPoint refreshes Pegasus", "") { Works = true }, NotAsKnown),
             (unknown.Handling.Words.Refresh, unknown.Why));
         unknown.Turns(other, 10);
         Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: refresh Pegasus so your booking shows."), unknown.Handling.Words.Refresh);
@@ -448,7 +448,7 @@ public sealed class PegasusHandlingTests
         Assert.Equal(new TrackerOwnWords("wayPoint starts the flight in Pegasus", "wayPoint starts the flight in Pegasus once your booking shows there."),
             unknown.Handling.Words.Start);
         unknown.Turn(Empty);
-        Assert.Equal(("refresh", "wayPoint presses refresh in Pegasus for you. Nothing to press."), (unknown.Handling.View!.Step, unknown.Line));
+        Assert.Equal(("refresh", ""), (unknown.Handling.View!.Step, unknown.Line));
         unknown.ToTheBookingPage();
         Assert.True(unknown.Until(TrackerStep.Start, Booking));
         Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], unknown.Presses);
@@ -673,7 +673,7 @@ public sealed class PegasusHandlingTests
         Assert.True(run.Until(TrackerStep.Refresh, Empty));
         Assert.True(run.Until(TrackerStep.Next, Pilot()));
         run.Turns(Loading, 10);
-        Assert.Equal("wayPoint pressed Next and waits for the booking page. Nothing to press.", run.Line);
+        Assert.Equal("wayPoint pressed Next and waits for the booking page.", run.Line);
     }
 
     [Fact]
@@ -833,7 +833,7 @@ public sealed class PegasusHandlingTests
         var run = new Run(Prepare with { RefreshAsk = false });
         var signIn = Look(view: PegasusView.Other, loggedOut: true);
         run.Turns(signIn, 30);
-        Assert.Equal("wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.", run.Line);
+        Assert.Equal("wayPoint starts the flight in Pegasus once your booking shows there.", run.Line);
         run.Turns(signIn, 5);
         Assert.Equal("wayPoint needs you: sign in to Pegasus (this signs out your other PCs).", run.Line);
         Assert.True(run.Until(TrackerStep.Next, Pilot()));
@@ -914,7 +914,7 @@ public sealed class PegasusHandlingTests
         "question" => (Stand, Look(complete: ControlState.Enabled, cancels: 1, question: true), NotAsKnown),
         "unknownButton" => (Stand, Look(complete: ControlState.Enabled, cancels: 1, other: 1), NotAsKnown),
         "tray" => (Stand, new(WindowReach.TrayOnly), "no open window"),
-        "cantRead" => (Stand, new(WindowReach.CantRead), "the window can't be read"),
+        "cantRead" => (Stand, new(WindowReach.CantRead), "the window was not read"),
         "elevated" => (Stand, new(WindowReach.Elevated), "Pegasus runs as administrator"),
         _ => (Stand, new(WindowReach.OtherPlace), "Pegasus runs from another folder"),
     };
@@ -1542,7 +1542,7 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare with { Running = false, StartAsk = false });
         run.Turns(new(WindowReach.NotRunning), 100);
-        Assert.Equal("Waiting for Pegasus to run. Then wayPoint presses refresh in Pegasus.", run.Line);
+        Assert.Equal("Waiting for Pegasus to run. Then wayPoint refreshes Pegasus.", run.Line);
         run.Facts = run.Facts with { Running = true };
         // Said at once, and only the pilot opens it.
         run.Turn(new(WindowReach.TrayOnly));

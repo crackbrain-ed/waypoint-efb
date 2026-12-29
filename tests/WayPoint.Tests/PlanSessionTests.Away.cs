@@ -730,6 +730,23 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Equal("back", Step);
     }
 
+    [Theory]
+    [InlineData(true, "wayPoint did not file: VATSIM doesn't show you now.")]
+    [InlineData(false, "wayPoint did not file: VATSIM's data was not read.")]
+    public void A_press_the_network_does_not_bear_out_says_whether_it_answered(bool answers, string said)
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        Feeds(NoPlan);
+        var job = Assert.Single(_jobs);
+        if (answers) Feed(null);
+        Assert.False(_session.MayFile(_session.FlightId!, job.PlanId, At(answers ? _t : _t + 600)));
+        Assert.Equal("filing", Step);
+        Assert.StartsWith(said, Flight(_t).Away!.Line);
+    }
+
     [Fact]
     public void A_plan_that_shows_up_before_the_press_is_not_filed_over()
     {

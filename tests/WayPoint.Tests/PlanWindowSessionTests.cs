@@ -239,7 +239,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         _session.Making(id, new(MakingAt.NoRuntime));
         Assert.StartsWith("wayPoint's own browser can't run on this PC", Ask().Line);
         var ticket = Generated(id);
-        Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Ask().Title, Ask().Line));
+        Assert.Equal(("Reading your plan", "Waiting for SimBrief's answer."), (Ask().Title, Ask().Line));
         _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(5));
         Assert.Equal(("SimBrief has an older plan", "This plan, XEXA to XEXB, was made 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan."), (Ask().Title, Ask().Line));
         // No answer at all, on the next press.
@@ -266,7 +266,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         foreach (PlanAnswer answer in new PlanAnswer[] { AirlinePlanTests.Older(), new PlanAnswer.NotFound() })
         {
             flow.Checking();
-            Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (Made().Title, Made().Line));
+            Assert.Equal(("Reading your plan", "Waiting for SimBrief's answer."), (Made().Title, Made().Line));
             flow.Read(answer, At(5));
             Assert.EndsWith($"{(answer is PlanAnswer.Got ? "press Use this plan." : "Press I've generated it again once it is made.")} {press}", Made().Line);
             Assert.DoesNotContain("Press Generate", Made().Line);
@@ -284,7 +284,7 @@ public sealed class PlanMakingSessionTests : IDisposable
             return (Ask().Title, Ask().Line);
         }
 
-        Assert.Equal(("Making your plan", "wayPoint fills in SimBrief's form, checks it and presses Generate Flight once. Nothing to press."), Shown(new(MakingAt.Working)));
+        Assert.Equal(("Making your plan", "wayPoint fills in SimBrief's form and generates the plan once."), Shown(new(MakingAt.Working)));
         Assert.Equal(("Generate the plan", "To is empty on SimBrief's page, and wayPoint sent XEXB. Press Look at the form, correct it, then press Generate Flight there."),
             Shown(new(MakingAt.Differs, "To", "XEXB", "")));
 

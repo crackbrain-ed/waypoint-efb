@@ -76,6 +76,7 @@ public sealed record TrackerWords(bool On, bool HoldsReport)
 public sealed record TrackerStands(TrackerHandling.State At, TimeSpan? Longest);
 
 /// <param name="Title">Null leaves the ask's own.</param>
+/// <param name="Line">Empty where the title says all.</param>
 public sealed record TrackerOwnWords(string? Title, string Line)
 {
     /// <summary>It ends without the pilot: there is nothing to press.</summary>
@@ -295,7 +296,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         var refresh = step == TrackerStep.Refresh;
         var title = refresh ? $"wayPoint refreshes {name}" : $"wayPoint starts the flight in {name}";
         var needs = PressedNote(Prepares) is null ? NeedsYou(first ? step : TrackerStep.Refresh, f) : null;
-        if (first && PressedNote(Prepares) is { } at) return new(title, at + " Nothing to press.") { Works = true };
+        if (first && PressedNote(Prepares) is { } at) return new(title, at) { Works = true };
         // Said at once: nothing can be pressed in a window that is hidden, and only the pilot opens it.
         if (first && f.Look is { Reach: WindowReach.TrayOnly }) return new(null, HiddenLine) { Hidden = true };
         if (first && needs is not null) return new(null, needs);
@@ -304,10 +305,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (wait is null && !refresh && WaitsForSim(f))
             return new(title, $"Waiting for {name} to find the sim. Then wayPoint starts the flight in {name}.") { Works = !Overdue };
         byItself &= needs is null;
-        return new(title, (wait is not null ? $"{wait} Then wayPoint {(refresh ? "presses refresh" : "starts the flight")} in {name}."
-            : refresh ? $"wayPoint presses refresh in {name} for you."
-            : BookingShows ? $"wayPoint starts the flight in {name} for you."
-            : $"wayPoint starts the flight in {name} once your booking shows there.") + (byItself ? " Nothing to press." : "")) { Works = byItself };
+        return new(title, (wait is not null ? $"{wait} Then wayPoint {(refresh ? "refreshes" : "starts the flight in")} {name}."
+            : refresh || BookingShows ? ""
+            : $"wayPoint starts the flight in {name} once your booking shows there.")) { Works = byItself };
     }
 
     private bool Over(TrackerStep step) => Of(step).State is State.Done or State.Stopped;
@@ -735,7 +735,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         WindowReach.OtherPlace => $"{name} runs from another folder",
         WindowReach.NoPath => $"wayPoint doesn't know where {name} is installed",
         WindowReach.SeveralPrograms => $"more than one {name} is open",
-        _ => "the window can't be read",
+        _ => "the window was not read",
     };
 
     private static string Unknown(TrackerStep step) => $"button not known: {step.ToString().ToLowerInvariant()}";

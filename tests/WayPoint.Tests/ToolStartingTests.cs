@@ -978,7 +978,7 @@ public class ToolStartingTests
             Assert.False(w.Run.Live);
             var (title, line, can, _) = w.Run.RestAsk(By(w.Refusal))!.Value;
             Assert.Equal(("Start MSFS 2024", false), (title, can));
-            Assert.Equal((missing ? "wayPoint can't tell where it is installed." : "It asks for administrator rights, which wayPoint never gives.")
+            Assert.Equal((missing ? "wayPoint doesn't know where it is installed." : "It asks for administrator rights, which wayPoint never gives.")
                 + " Start it yourself. vPilot and Pegasus start by themselves once MSFS is ready.", line);
         }
         Asked();

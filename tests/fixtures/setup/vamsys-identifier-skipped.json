@@ -232,7 +232,7 @@
       {
         "id": "vpilot",
         "name": "vPilot",
-        "does": "wayPoint starts it and connects it after a countdown",
+        "does": "wayPoint starts it and connects it",
         "byWayPoint": true,
         "state": "found",
         "control": {
@@ -486,7 +486,7 @@
       {
         "id": "vpilot",
         "name": "vPilot",
-        "does": "wayPoint starts it and connects it after a countdown",
+        "does": "wayPoint starts it and connects it",
         "byWayPoint": true,
         "state": "found",
         "control": {

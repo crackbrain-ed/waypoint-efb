@@ -30,7 +30,7 @@ public sealed partial class WordsTests
     [InlineData("$\"wayPoint asks again in {RetryIn} s.\"", true)]
     [InlineData("$\"didn't see it running within {StartingRules.Wait(e.Tool).TotalSeconds:0} s.\"", true)]
     [InlineData("\"Read once a second.\"", true)]
-    [InlineData("\"wayPoint keeps looking. Nothing to press.\"", false)]
+    [InlineData("\"wayPoint keeps looking.\"", false)]
     [InlineData("$\"ATC ahead in {minutes:0} min\"", false)]
     [InlineData("$\"Wait {answer.WaitSeconds} s, then try again.\"", true)]
     [InlineData("\"MSFS was not ready after 15 minutes.\"", true)]
@@ -58,7 +58,7 @@ public sealed partial class WordsTests
     [Theory]
     [InlineData("$\"No storm or turbulence warnings on the route{until}.\"", true)]
     [InlineData("(\"Submit the filing\", FileYourself)", true)]
-    [InlineData("$\"wayPoint is filing your plan on {network}. Nothing to press.\"", false)]
+    [InlineData("$\"wayPoint files your plan on {network}.\"", false)]
     [InlineData("\"No thunderstorms in the forecast.\"", false)]
     [InlineData("new(\"storms\", Storms(report, Name))", false)]
     public void The_search_finds_a_word_that_was_replaced(string line, bool found) => Assert.Equal(found, Retired().IsMatch(line));

@@ -116,7 +116,7 @@ public sealed class NoDeadEndsTests
     {
         var sent = Looks(Ready, 12, VPilotAnswer.SimNotReady);
         Assert.Single(sent);
-        Assert.Equal("vPilot says the sim isn't ready yet. wayPoint keeps asking. Nothing to press.", _client.Words.Connect);
+        Assert.Equal("vPilot says the sim isn't ready yet. wayPoint keeps asking.", _client.Words.Connect);
         Assert.Equal(("wayPoint connects vPilot", true, false), (_client.Words.ConnectTitle, _client.Words.ConnectWorks, _client.CanAgain));
         Assert.False(_client.Again());
 
@@ -186,7 +186,7 @@ public sealed class NoDeadEndsTests
 
     [Theory]
     [InlineData("paused", "Waiting for the sim to be unpaused. Then wayPoint connects vPilot.")]
-    [InlineData("sim", "Waiting for MSFS. Then wayPoint connects vPilot. Nothing to press.")]
+    [InlineData("sim", "Waiting for MSFS. Then wayPoint connects vPilot.")]
     [InlineData("airport", "Waiting for the aircraft to stand at its departure airport. Then wayPoint connects vPilot.")]
     [InlineData("filing", "VATSIM doesn't show a flight plan that matches yours. wayPoint connects vPilot once it does.")]
     [InlineData("screen", "wayPoint waits for an open, unlocked screen before it connects.")]
@@ -233,10 +233,10 @@ public sealed class NoDeadEndsTests
         new(true, false, 0, 0, 0), ScreenSeen: true, Look: null, LogAtLook: null) { RefreshAsk = true, StartAsk = true };
 
     [Theory]
-    [InlineData("simGone", "Waiting for MSFS to run. Then wayPoint presses refresh in Pegasus. Nothing to press.")]
-    [InlineData("notRunning", "Waiting for Pegasus to run. Then wayPoint presses refresh in Pegasus.")]
+    [InlineData("simGone", "Waiting for MSFS to run. Then wayPoint refreshes Pegasus.")]
+    [InlineData("notRunning", "Waiting for Pegasus to run. Then wayPoint refreshes Pegasus.")]
     [InlineData("unseen", "wayPoint needs you: open wayPoint, or press refresh in Pegasus yourself.")]
-    [InlineData("ready", "wayPoint presses refresh in Pegasus for you. Nothing to press.")]
+    [InlineData("ready", "")]
     public void The_refresh_ask_says_that_wayPoint_presses_and_on_what_it_waits(string what, string said)
     {
         var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
@@ -256,9 +256,9 @@ public sealed class NoDeadEndsTests
 
     [Theory]
     [InlineData("paused", "Waiting for the sim to be unpaused. Then wayPoint starts the flight in Pegasus.")]
-    [InlineData("noData", "Waiting for data from MSFS. Then wayPoint starts the flight in Pegasus. Nothing to press.")]
+    [InlineData("noData", "Waiting for data from MSFS. Then wayPoint starts the flight in Pegasus.")]
     [InlineData("airport", "Waiting for the aircraft to stand at its departure airport. Then wayPoint starts the flight in Pegasus.")]
-    [InlineData("ready", "wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.")]
+    [InlineData("ready", "wayPoint starts the flight in Pegasus once your booking shows there.")]
     public void The_start_ask_says_on_what_it_waits(string what, string said)
     {
         var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
@@ -272,7 +272,7 @@ public sealed class NoDeadEndsTests
         handling.Wants(facts, TimeSpan.FromSeconds(1));
         handling.Step(facts with { Look = null }, TimeSpan.FromSeconds(2));
         Assert.Equal(said, handling.Words.Start!.Line);
-        Assert.Equal(said.EndsWith("Nothing to press."), handling.Words.Start.Works);
+        Assert.Equal(what is "noData" or "ready", handling.Words.Start.Works);
     }
 
     [Fact]
@@ -282,7 +282,7 @@ public sealed class NoDeadEndsTests
         handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told(), ScreenSeen = false }, TimeSpan.FromSeconds(1));
         Assert.StartsWith("wayPoint needs you: open wayPoint", handling.Words.Refresh!.Line);
         handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told(), SimGone = true }, TimeSpan.FromSeconds(2));
-        Assert.Equal("Waiting for MSFS to run. Then wayPoint presses refresh in Pegasus. Nothing to press.", handling.Words.Refresh!.Line);
+        Assert.Equal("Waiting for MSFS to run. Then wayPoint refreshes Pegasus.", handling.Words.Refresh!.Line);
     }
 
     [Fact]

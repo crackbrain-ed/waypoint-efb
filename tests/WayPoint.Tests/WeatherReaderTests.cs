@@ -364,7 +364,7 @@ public sealed class WeatherReaderTests
     }
 
     [Theory]
-    [InlineData(true, 20, "No ATIS online. Active Sky's file can't be read or is old.")]
+    [InlineData(true, 20, "No ATIS online. Active Sky's file was not read or is old.")]
     [InlineData(false, 2, "No ATIS online. Active Sky isn't running.")]
     [InlineData(null, 2, "No ATIS online. wayPoint can't tell if Active Sky runs.")]
     public void Without_a_report_it_says_what_was_looked_for(bool? runs, int old, string why)

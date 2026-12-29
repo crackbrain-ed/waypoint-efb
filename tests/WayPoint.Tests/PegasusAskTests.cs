@@ -306,6 +306,10 @@ public sealed class PegasusAskTests
         Assert.Null(Said());
         flow.Tracker(Read(true), false, At(50));
         Assert.Equal("Pegasus hasn't started the flight. In Pegasus press refresh, so your booking shows.", Said());
+        // The title says all: the bar has nothing else to say it with.
+        flow.Handling = Words() with { Refresh = new("wayPoint refreshes Pegasus", "") { Works = true } };
+        Assert.Equal("Pegasus hasn't started the flight. wayPoint refreshes Pegasus.", Said());
+        flow.Handling = Words();
         Assert.Equal("Pegasus hasn't started the flight. wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks.", Said(true));
         flow.Done(AskId.TrackerRefresh, At(51));
         flow.Done(AskId.TrackerStart, At(52));

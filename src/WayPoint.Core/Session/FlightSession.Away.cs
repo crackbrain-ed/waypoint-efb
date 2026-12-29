@@ -582,7 +582,7 @@ public sealed partial class FlightSession
 
         bool Held(FilingAt why)
         {
-            Say(flight.Id, new(why));
+            Say(flight.Id, new(why) { NotShown = why == FilingAt.Unread && Network?.ReadSince(away.BackAt!.Value, now) == true });
             return false;
         }
     }
