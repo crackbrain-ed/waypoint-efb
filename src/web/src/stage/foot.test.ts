@@ -57,11 +57,35 @@ test('the runway goes where the top has it, and comes back where it does not; af
 
 test('local first, then Zulu: the departure has now, the arrival the landing, and after it now', () => {
   const said = (s: Snapshot, more?: FootOptions) => both(s, more).map((a) => a.times.said);
-  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local 08:39, 10:39 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local about 08:39, about 10:39 UTC, landing, day']);
   assert.deepEqual(said(load('vatsim-taxi-in')), ['Local 08:45, 10:45 UTC, now', 'Local 08:45, 10:45 UTC, now']);
-  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local 08:39, 10:39 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local about 08:39, about 10:39 UTC, landing, day']);
   // Without a landing to come nobody says one.
   assert.equal(said(stageViews.cruise.offroute()[0])[1], 'Local 08:24, 10:24 UTC, now');
+});
+
+/** The flight so many minutes after its planned off blocks: at the gate, or off blocks since then. */
+const late = (name: 'vatsim-ready' | 'vatsim-taxi-out', minutes: number, change: (s: Snapshot) => void = () => {}) => {
+  const s = load(name), at = new Date(Date.parse(s.flight!.plan!.times.offBlocks!) + minutes * 60000).toISOString();
+  s.now = at;
+  if (name === 'vatsim-taxi-out') s.flight!.figures.offBlocksAt = at;
+  change(s);
+  return s;
+};
+test('a landing that is an estimate says about, one of the plan is the plan\'s, and late at the gate it is the core\'s', () => {
+  const told = (s: Snapshot) => { const { kind, zulu } = both(s)[1].times; return [kind, zulu]; }, asked = (at: string) => (s: Snapshot) => { arrivalOf(s).atLanding!.for = `2026-01-10T${at}:00Z`; };
+  assert.deepEqual(told(late('vatsim-ready', -10)), [undefined, '10:43Z']);
+  assert.deepEqual(told(late('vatsim-ready', 30, asked('11:13'))), ['about', '11:13Z']);
+  assert.deepEqual(told(late('vatsim-ready', 30, (s) => { delete arrivalOf(s).atLanding; })), ['plan', '10:43Z']);
+  assert.deepEqual(told(late('vatsim-ready', 60, (s) => { delete arrivalOf(s).atLanding; })), [undefined, '11:03Z'], 'the plan\'s has gone by');
+  // Off blocks it is the time of the line, late and early.
+  for (const [minutes, at] of [[30, '11:13Z'], [-10, '10:33Z']] as const) { const s = late('vatsim-taxi-out', minutes, asked('09:00')), { m, foot } = draw(s); assert.deepEqual([foot[1].times.kind, foot[1].times.zulu, m.picture.model.nodes.find((n) => n.id === 'ld')!.time], ['about', at, `about ${at}`]); }
+  assert.equal(both(late('vatsim-taxi-out', 30))[0].times.kind, undefined, 'now is no estimate');
+});
+
+test('late over a sunset both airports have the light of the late flight', () => {
+  const icons = (minutes: number) => { const s = late('vatsim-ready', minutes, (x) => { for (const w of [x.flight!.weather!.departure!, arrivalOf(x)]) { w.at = x.now; Object.assign(w.report!, { weather: [], clouds: [], noClouds: true }); } arrivalOf(x).atLanding!.for = new Date(Date.parse(x.now) + 40 * 60000).toISOString(); }); simOff(s, 9.8); return both(s).map((a) => a.icon); };
+  assert.deepEqual([icons(0), icons(90)], [['weather-sun', 'weather-sun'], ['moon', 'moon']]);
 });
 
 test('risk 2: without a zone there is the Zulu time alone, and nothing stands for the other', () => {
@@ -69,7 +93,7 @@ test('risk 2: without a zone there is the Zulu time alone, and nothing stands fo
     const s = load('vatsim-cruise');
     arrivalOf(s).zone = zone;
     const { times } = both(s)[1];
-    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:39Z', '10:39 UTC, landing, day']);
+    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:39Z', 'about 10:39 UTC, landing, day']);
   }
 });
 

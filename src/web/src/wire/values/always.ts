@@ -11,8 +11,8 @@ export const always = {
   'more.registration': { shows: "The aircraft's registration", reads: ['live.planRegistration', 'live.registration'], shape: ['stage/head.ts'], missing: 'hide', pace: 'once' },
   'more.real': { shows: 'The real flight on this route with the credit of its source, or why it was not looked up', reads: ['live.realFlight'], shape: ['twin.twinLine', 'stage/realFlight.ts'], missing: 'hide', pace: 'press' },
   'more.record': {
-    shows: 'The flight record: each stage, when it began or what the plan has, its asks, and what was not recorded',
-    reads: ['live.stages', 'live.stage', 'live.interruption', 'live.start', 'live.asks', 'live.planOffBlocks', 'live.planTakeOff', 'live.planTopOfClimb', 'live.planTopOfDescent', 'live.planLanding', 'live.planOnBlocks'], shape: ['viewModel.stageRail', 'stage/dialogs.ts'],
+    shows: 'The flight record: each stage, when it began or is expected, its asks, and what was not recorded',
+    reads: ['live.stages', 'live.stage', 'live.interruption', 'live.start', 'live.asks', 'live.planOffBlocks', 'live.planTakeOff', 'live.planTopOfClimb', 'live.planTopOfDescent', 'live.planLanding', 'live.planOnBlocks', 'live.figures', 'live.landingAbout'], shape: ['viewModel.stageRail', 'stage/dialogs.ts', 'stage/linePlace.ts'],
     missing: { sign: 'Not recorded' }, pace: 'step',
   },
   'more.ask': { shows: 'An ask or a step of this flight, and whether it is now, later or done', reads: ['live.asks', 'live.away', 'live.raisesNothing'], shape: ['asks.askQueue', 'stage/dialogs.ts'], missing: 'hide', pace: 'step' },

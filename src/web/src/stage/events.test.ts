@@ -114,6 +114,19 @@ test('risk 2: the open flight gives its real landing time, with the clock of the
   for (const stage of ['taxiIn', 'onStand'] as const) assert.equal(flightNow(s, stage)!.landed, true);
 });
 
+test('risk 2: late, an event counts when the flight really leaves and lands, not by the plan', () => {
+  const flight = (stage: 'vatsim-ready' | 'vatsim-taxi-out', change: (s: Snapshot) => void) => { const s = load(stage); s.now = '2026-01-10T10:33:00Z'; change(s); return [s, flightNow(s, stage === 'vatsim-ready' ? 'prepare' : 'taxiOut')!] as const; };
+  const there = ([s, f]: ReturnType<typeof flight>, start: string, end: string) => { const day = (t: string) => `2026-01-10T${t}:00Z`, { from, to } = footEvents(eventsView({ now: s.now, network: [net(1, 'Morning', { airports: [f.from!, f.to!], start: day(start), end: day(end) })], airline: { events: [] } }), { ...f, online: true }, null); return [!!from, !!to]; };
+  const gate = flight('vatsim-ready', (s) => { s.flight!.weather!.arrival!.atLanding!.for = '2026-01-10T11:13:00Z'; }), taxi = flight('vatsim-taxi-out', (s) => { s.flight!.figures.offBlocksAt = s.now; });
+  for (const f of [gate, taxi]) {
+    // On at the planned landing, and over at the real one.
+    assert.deepEqual(there(f, '10:00', '11:00'), [true, false]);
+    // Begun after the planned times, and on at the real ones.
+    assert.deepEqual([there(f, '10:20', '12:00'), there(f, '11:00', '12:00')], [[true, true], [false, true]]);
+  }
+  assert.equal(flight('vatsim-ready', (s) => { s.now = '2026-01-10T09:50:00Z'; })[1].departs, load('vatsim-ready').flight!.plan!.times.offBlocks);
+});
+
 test('EV5: a focus airport counts at itself, any other event at the airports it goes to as well, and the network only online', () => {
   const at = (view: EventsView, more: Partial<EventsFlight> = {}) => footEvents(view, { ...CHOSEN, ...more }, 'Example Air').to?.name ?? null, airline = (e: ReturnType<typeof own>) => eventsView({ network: [], airline: { events: [e] } });
   assert.equal(at(airline(own('e', 'Focus', { kind: 'focus', connected: ['XEXB'] }))), null);

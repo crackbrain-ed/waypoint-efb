@@ -3,6 +3,7 @@
 import { askQueue, onStandAsks, type AskItem } from '../asks.ts';
 import { awayBar } from '../away.ts';
 import { screenStage, simAsk } from '../flightScreen.ts';
+import type { GateId } from '../flightBand.ts';
 import type { PlanAsk, Snapshot, StageId } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
 import { countdownBanner, hasPlan, stageRail } from '../viewModel.ts';
@@ -10,6 +11,7 @@ import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { headOf } from './head.ts';
+import { gateOf } from './linePlace.ts';
 import type { AppSign, StageList } from './more.ts';
 import { realRow, type RealRow } from './realFlight.ts';
 import { appRows } from './starting.ts';
@@ -81,21 +83,18 @@ function askRow(a: PlanAsk): ListRow {
   return { wire: 'more.record', label: `Ask: ${a.title}`, text };
 }
 
-/** The stages in their order: when each began, what the plan has for those ahead, the asks under their stage, and what was not recorded. */
+/** The stages in their order: when each began, when those ahead are expected, the asks under their stage, and what was not recorded. */
 function record(s: Snapshot): List | null {
   if (!live.flightId(s)) return null;
   const gap = live.interruption(s) ?? null, stage = screenStage(s), current = gap || stage === 'unknown' || stage === 'resume' ? null : stage, plan = !!live.plan(s);
   // Without a plan there is nothing ahead to list after the stand: only what was flown.
   const flownOnly = !plan && !gap && current !== null && current !== 'prepare';
-  const ahead: Partial<Record<StageId, [string, string | null | undefined]>> = plan ? {
-    taxiOut: ['Off blocks', live.planOffBlocks(s)], climb: ['Take-off', live.planTakeOff(s)], cruise: ['Top of climb', live.planTopOfClimb(s)],
-    descent: ['Top of descent', live.planTopOfDescent(s)], taxiIn: ['Landing', live.planLanding(s)], onStand: ['On blocks', live.planOnBlocks(s)],
-  } : {};
+  const ahead: Partial<Record<StageId, GateId>> = plan ? { taxiOut: 'off', climb: 'to', cruise: 'toc', descent: 'tod', taxiIn: 'ld', onStand: 'on' } : {};
   const under = (id: StageId) => (id === 'onStand' || (id === 'prepare' && current === 'prepare') ? live.asks(s) ?? [] : []).filter((a) => onStandAsks.includes(a.id) === (id === 'onStand'));
   const wire = 'more.record', rows = stageRail(s, current).filter((e) => !flownOnly || e.state !== 'upcoming').flatMap((e): ListRow[] => {
-    const [what, at] = ahead[e.id] ?? [], planned = e.state === 'upcoming' && at ? `${what}, plan ${formatTime(at)}` : null;
+    const id = e.state === 'upcoming' ? ahead[e.id] : undefined, g = id && gateOf(s, id), expected = g?.at ? `${g.name}, ${g.kind === 'estimate' ? 'about' : 'plan'} ${formatTime(g.at)}` : null;
     return [
-      { wire, label: e.name, text: planned ?? e.fact ?? undefined, tag: e.state === 'current' ? 'Now' : undefined },
+      { wire, label: e.name, text: expected ?? e.fact ?? undefined, tag: e.state === 'current' ? 'Now' : undefined },
       ...(gap?.stageBefore === e.id ? [{ wire, label: 'Not recorded', text: `Since ${formatTime(gap.at)}, ${causes[gap.cause]}`, tag: 'Now' }] : under(e.id).map(askRow)),
     ];
   });

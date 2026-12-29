@@ -1,6 +1,7 @@
 // The flight as one line, and what stands where on it: the gates with their times, the aircraft, the stretches, the height. A place on the
 // line is a figure of its own, the same for every flight: off blocks 0, take-off 1, on blocks 12.6, a gate outside of each end. The words of a time are the page's.
-import { flightBand, type Gate, type GateId } from '../flightBand.ts';
+import { flightBand, type Gate, type GateId, type TimeKind } from '../flightBand.ts';
+import { screenStage } from '../flightScreen.ts';
 import { level as levelOf } from '../openLeg.ts';
 import { delayText } from '../plan.ts';
 import { outline } from '../planProfile.ts';
@@ -118,6 +119,22 @@ export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
     const seen = g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
     return seen ? { ...g, state: 'done', at: seen, kind: 'seen', note: '', difference: g.plan && delayText(seen, g.plan) } : { ...g, at: null, kind: null, note: 'passed', difference: null };
   });
+}
+
+/** A gate with the time the line has for it, for what stands elsewhere. */
+export const gateOf = (s: Snapshot, id: GateId): Gate => gatesOf(s, false, gateAt.off).find((g) => g.id === id)!;
+
+/** At the gate after the planned off blocks. */
+const lateAtGate = (s: Snapshot): boolean => screenStage(s) === 'prepare' && Date.parse(live.planOffBlocks(s) ?? '') < Date.parse(live.now(s));
+/** When it left or will leave. Null: now, or not known. */
+export const leavesAt = (s: Snapshot): string | null => (lateAtGate(s) ? null : gateOf(s, 'off').at ?? live.planOffBlocks(s) ?? null);
+/** When it will land. Late at the gate it is the time the core asked the forecast for, and without that the plan's, `passed`. A silent sim tells none in the air. */
+export function landsAt(s: Snapshot): { at: string; kind: TimeKind; passed?: true } | null {
+  const stage = screenStage(s), about = live.landingAbout(s);
+  if (stage !== 'prepare' && stage !== 'taxiOut') return about && !unheard(s) ? { at: about, kind: 'estimate' } : null;
+  const late = lateAtGate(s), told = live.weatherAtLanding(s)?.for, { at, kind } = gateOf(s, 'ld');
+  if (late && told) return { at: told, kind: 'estimate' };
+  return at && kind ? { at, kind, ...(late && { passed: true }) } : null;
 }
 
 /** The two ends, the gates and the two taxis; a taxi is done with the gate after it. `stands`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */

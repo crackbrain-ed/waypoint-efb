@@ -47,6 +47,24 @@ test('before the flight the left is the departure at off blocks and the right th
   assert.deepEqual(endsOf(s, { lat: 1, lon: 2 }, null).from, { lat: 1, lon: 2 }, 'where the airport lies comes before the plan\'s point');
 });
 
+test('late at the gate the departure has the light of now, and the arrival that of the landing the core expects, never one before now', () => {
+  const s = load('vatsim-ready'), ends = endsOf(s, null, null);
+  s.now = '2026-01-10T11:33:00Z';
+  s.flight!.weather!.arrival!.atLanding!.for = '2026-01-10T12:13:00Z';
+  const [left, , right] = heightsAtStand(s, ends);
+  assert.deepEqual([left, right], [heightAt(s, ends.from, minute('11:33')), heightAt(s, ends.to, minute('12:13'))]);
+  delete s.flight!.weather!.arrival!.atLanding;
+  assert.equal(heightsAtStand(s, ends)[2], heightAt(s, ends.to, minute('11:33')));
+});
+
+test('90 min late off blocks the sunset stands at the time of the late flight, and by times of the plan that have gone by there is none', () => {
+  const late = (hours: number, seen: boolean) => { const s = simOff(load('vatsim-taxi-out'), hours); s.now = '2026-01-10T11:33:00Z'; s.flight!.figures.offBlocksAt = seen ? s.now : null; s.flight!.ground = { part: 'taxiOut', since: null, from: 'movement' }; return simOff(s, hours); };
+  const hours = Array.from({ length: 240 }, (_, i) => i / 10), at = (seen: boolean) => hours.flatMap((h) => lit(late(h, seen)).mark ?? []).filter((m) => m.kind === 'sunset').map((m) => m.time);
+  const seen = at(true);
+  assert.ok(seen.length > 0 && seen.every((t) => /^Sunset 1[12]:\d\dZ$/.test(t) && t >= 'Sunset 11:33Z'), seen.join());
+  assert.deepEqual(at(false), []);
+});
+
 test('in flight each part of the picture has the light of its place at the time the aircraft is there', () => {
   const s = load('vatsim-cruise'), { line } = model(s), way = wayOf(s, line)!;
   assert.equal(way.time(line.aircraft.at), Date.parse(s.now));

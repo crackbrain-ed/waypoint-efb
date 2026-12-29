@@ -16,14 +16,15 @@ export function minutesLeft(at: string, now: string): { figure: string; late: bo
 
 const labels = { off: ['Off blocks in', 'Off blocks'], on: ['On blocks in', 'On blocks'] } as const;
 /**
- * The gate of the open leg as a value; null without its time. One that is late says so in words, and off blocks warns with it, as on the
- * page of today. At the stand it runs on the core's clock; once the aircraft moves it rests on the sim's last reading, and an old one counts nothing down.
+ * The gate of the open leg as a value; null without its time. Off blocks that is late says so and warns; on blocks is an
+ * estimate, and there is none once it has gone by. At the stand it runs on the core's clock; once the aircraft moves it rests on the sim's last reading, and an old one counts nothing down.
  */
 export function untilGate(s: Snapshot, page: Page, id: 'off' | 'on', wire: string, more: StageList): StageValue | null {
   const { next } = flightBand(s, page.lost);
   if (next?.id !== id || !next.at) return null;
+  if (id === 'on' && Date.parse(next.at) <= Date.parse(live.now(s))) return null;
   // Nothing is counted down without the core; at the stand the plan's time still stands.
   if (next.when === null) return id === 'off' ? { wire, label: 'Off blocks', tag: { wire, text: 'plan', muted: false }, figure: formatTime(next.at).slice(0, -1), unit: 'Z', state: 'ok', more } : null;
   const { figure, late } = minutesLeft(next.at, live.now(s));
-  return { wire, label: labels[id][late ? 1 : 0], ...(late && { tag: { wire, text: 'late', muted: false, ...(id === 'off' && { tone: 'caution' as const }) } }), figure, unit: 'min', state: 'ok', more };
+  return { wire, label: labels[id][late ? 1 : 0], ...(late && { tag: { wire, text: 'late', muted: false, tone: 'caution' as const } }), figure, unit: 'min', state: 'ok', more };
 }
