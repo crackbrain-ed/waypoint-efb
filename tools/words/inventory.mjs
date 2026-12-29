@@ -18,7 +18,7 @@ const under = (folder, ends) => readdirSync(join(root, folder), { recursive: tru
 /** What stands before a literal on its statement and says that no pilot reads it. */
 const UNREAD = /\blog\??(\.\w+)?\($|\b_?log\??\.(Invoke|Write)\(|\bthrow new \w+|\bnew \w*Exception\(|\bRegex\b|GeneratedRegex|JsonPropertyName|\.(Contains|StartsWith|EndsWith|IndexOf|Replace|Split|Equals|GetProperty|TryGetProperty|GetValue|OpenSubKey|Matches|Execute\w*|MapGet|MapPost)\(\s*\$?@?"?$/i;
 /** Addresses, code, queries, files, headers. */
-const TECHNICAL = /:\/\/|[{};]\s*$|=>|==|\bSELECT\b|\bINSERT\b|\bDELETE FROM\b|^DELETE$|^Sec-|^<|^(App versions|Notifications?|Updates|Reset|Backup|Open on the PC|Start with Windows|Installed aircraft not read|Plugin \{\}|Start):|\bUPDATE \w+ SET\b|\bCREATE (TABLE|INDEX)|\bfunction\b|\.(exe|dll|json|js|css|png|xml|log|db)$|^[\w.-]+\/[\w./-]+|^[\w-]+=|^(SOFTWARE|Software|SYSTEM)\\|text\/|^#|\\\\|^\[|^--/;
+const TECHNICAL = /:\/\/|[^{]\}\s*$|[{;]\s*$|=>|==|\bSELECT\b|\bINSERT\b|\bDELETE FROM\b|^DELETE$|^Sec-|^<|^(App versions|Notifications?|Updates|Reset|Backup|Open on the PC|Start with Windows|Installed aircraft not read|Plugin \{\}|Start):|\bUPDATE \w+ SET\b|\bCREATE (TABLE|INDEX)|\bfunction\b|\.(exe|dll|json|js|css|png|xml|log|db)$|^[\w.-]+\/[\w./-]+|^[\w-]+=|^(SOFTWARE|Software|SYSTEM)\\|text\/|^#|\\\\|^\[|^--/;
 
 function csharp(path) {
   const source = read(path), out = [];
