@@ -136,7 +136,7 @@ test('off blocks: the head has the time of the plan, says that it is the plan\'s
 
 test('F19: each value of Dispatch says whose it is, and the network what becomes of the plan', () => {
   const s = dispatchViews.book()[0], d = now(s);
-  for (const wire of ['dis.dep', 'dis.type', 'dis.net']) assert.deepEqual([list(d, wire)['Read from'], list(d, wire)['How it is used']], ['Your choice on Fly', 'As Dispatch passes it on.'], wire);
+  for (const wire of ['dis.dep', 'dis.type', 'dis.net']) assert.deepEqual([list(d, wire)['Read from'], list(d, wire)['How it is used']], ['Your choice on Fly', undefined], wire);
   for (const [source, says] of [['sim', 'The sim'], ['booking', 'Your booking in vAMSYS'], ['plan', 'The plan from SimBrief'], [null, undefined]] as const) {
     const other = structuredClone(s);
     other.flight!.values!.aircraftType.source = source;

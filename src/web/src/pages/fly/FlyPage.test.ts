@@ -26,9 +26,10 @@ test('cruise: the sentence, the values, the line and the button', async () => {
   assert.equal(page.text('.wl-header__route'), 'XEXA to XEXB');
   assert.equal(page.find('svg.wl-line').getAttribute('aria-label'), 'The flight from XEXA to XEXB as one line, 107 NM to go');
   assert.ok(page.all('.wl-aircraft path').length > 0);
-  // Each value opens its list, and says so; none is open.
+  // Each value with something behind it opens its list, and says so; none is open.
   const values = page.all('.wl-lead-value, .wl-value');
-  assert.deepEqual([values.length, values.filter((e) => e.matches('button[aria-haspopup="dialog"][aria-expanded="false"]')).length, page.all('.wl-value__opens, .wl-lead-value__opens').length], [8, 8, 8]);
+  assert.deepEqual([values.length, values.filter((e) => e.matches('button[aria-haspopup="dialog"][aria-expanded="false"]')).length, page.all('.wl-value__opens, .wl-lead-value__opens').length], [8, 6, 6]);
+  assert.deepEqual(values.filter((e) => !e.matches('button')).map((e) => e.dataset.v), ['air.ias', 'air.gs']);
   assert.equal(document.querySelector('.wl-more-list'), null);
   end();
 });
@@ -47,7 +48,8 @@ test('the lists of cruise: each value of today that has no place on the screen i
   assert.match(stage['Track, true'], /^\d{3}°$/);
   assert.match(stage['In the air'], /\d/);
   assert.match(stage['OAT'], /\d+ °C/);
-  assert.match(stage['Read from'], /^the planned route and the sim's position/);
+  assert.match(stage['How it is measured'], /^Computed by wayPoint on the planned route/);
+  assert.equal(stage['Read from'], undefined);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   assert.match(readable(page, 'air.fuel')['Landing fuel'], /^[\d,]+ kg plan$/);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
@@ -62,7 +64,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
 });
 
 test('a list closes by Escape, by a press beside it and by its own value, and the focus is back on the value; its readings go on', async () => {
-  const s = load('vatsim-cruise'), { page, end } = await openLine(s), value = valueOf(page, 'air.gs');
+  const s = load('vatsim-cruise'), { page, end } = await openLine(s), value = valueOf(page, 'air.eta');
   for (const close of [() => page.key('Escape'), () => page.click(document.querySelector<HTMLElement>('.wl-scrim')!)]) {
     value.focus();
     page.click(value);
@@ -83,20 +85,35 @@ test('a list closes by Escape, by a press beside it and by its own value, and th
 
 test('risk 11: an open list closes when its value is gone or the stage is another, and does not come back by itself', async () => {
   const s = load('vatsim-cruise'), { page, end } = await openLine(s), without = structuredClone(s);
-  Object.assign(without.values.groundSpeed!, { state: 'unavailable', value: null });
-  page.click(valueOf(page, 'air.gs'));
+  Object.assign(without.values.windFrom!, { state: 'unavailable', value: null });
+  page.click(valueOf(page, 'air.wind'));
   for (const now of [without, s]) {
     page.update(now);
     await tick();
     assert.equal(panel(), null);
   }
   assert.equal(document.querySelector('[inert]'), null, 'the page is in reach again');
-  page.click(valueOf(page, 'air.gs'));
+  page.click(valueOf(page, 'air.wind'));
   for (const now of [load('climb'), s]) {
     page.update(now);
     await tick();
     assert.equal(panel(), null);
   }
+  end();
+});
+
+test('a value that is read again closes its list, which had only its age, and opens none', async () => {
+  const s = load('vatsim-cruise'), old = structuredClone(s), { page, end } = await openLine(s);
+  old.values.groundSpeed!.state = 'stale';
+  page.update(old);
+  await tick();
+  page.click(valueOf(page, 'air.gs'));
+  assert.match(rowsOf().join(), /^Read from,the sim, last read \d\d:\d\dZ$/);
+  page.update(s);
+  await tick();
+  assert.equal(panel(), null);
+  assert.equal(document.querySelector('[inert]'), null);
+  assert.equal(page.all('[data-press="more.value"][data-v="air.gs"]').length, 0);
   end();
 });
 

@@ -10,7 +10,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeterRows } from './altimeter.ts';
 import type { StageButton } from './buttons.ts';
-import { readText } from './old.ts';
+import { lastRead } from './old.ts';
 import { sectorRows } from './sector.ts';
 import { offPlan, ON_PLAN, type Page } from './values.ts';
 import type { Ofp } from './ways.ts';
@@ -34,31 +34,34 @@ export const measured = (text: string, label = 'How it is measured'): StageRow =
 export const aboutTime = (text: string): StageRow => ({ ...measured(text), about: true });
 
 type Read = { at: string | null; good: { state: string } };
-export const ofSim = (s: Snapshot, r: Read): StageRow => from('the sim', readText(r.at, live.now(s), r.good.state === 'stale'));
+/** Where a value is from is said only while it is old, with the time it was read. */
+export const fromOld = (s: Snapshot, source: string, at: string | null, stale: boolean): StageRow[] => (stale ? [from(source, lastRead(at, live.now(s)))] : []);
+/** What is made of several readings is as old as the first old one of them. */
+const ofSim = (s: Snapshot, ...all: Read[]): StageRow[] => { const r = all.find((x) => x.good.state === 'stale'); return r ? fromOld(s, 'the sim', r.at, true) : []; };
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';
-const ofPlace = (s: Snapshot, page: Page): StageRow => from("the planned route and the sim's position", readText(live.simReadAt(s), live.now(s), old(s, page)));
+const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, "the planned route and the sim's position", live.simReadAt(s), old(s, page));
 
-/** The facts behind each value: what belongs to it, where it is read from and when, and how it is measured. */
+/** The facts behind each value: what belongs to it, how it is worked out, and when it was read if that is old. */
 export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
-    title: 'To go', rows: [ofPlace(s, page), measured("Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.")],
+    title: 'To go', rows: [...ofPlace(s, page), measured("Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.")],
   }),
-  level: (s: Snapshot, page: Page, read: Read, high: boolean, down: boolean): StageList => ({
-    title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ofSim(s, read), measured(high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.')],
+  level: (s: Snapshot, page: Page, read: Read, down: boolean): StageList => ({
+    title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ...ofSim(s, read)],
   }),
-  airspeed: (s: Snapshot, _: Page, read: Read, mach: boolean): StageList => ({
-    title: 'IAS', rows: [ofSim(s, read), measured(mach ? 'Indicated airspeed and Mach number as the sim reads them.' : 'Indicated airspeed as the sim reads it.')],
-  }),
-  groundSpeed: (s: Snapshot, _: Page, read: Read): StageList => ({ title: 'Ground speed', rows: [ofSim(s, read), measured('Ground speed as the sim reads it.')] }),
+  airspeed: (s: Snapshot, ...read: Read[]): StageList => ({ title: 'IAS', rows: ofSim(s, ...read) }),
+  groundSpeed: (s: Snapshot, read: Read): StageList => ({ title: 'Ground speed', rows: ofSim(s, read) }),
   verticalSpeed: (s: Snapshot, page: Page, read: Read, three: boolean): StageList => ({
-    title: 'Vertical speed', rows: [...(three ? threeDegrees(s, page) : []), ofSim(s, read), measured('Vertical speed as the sim reads it.')],
+    title: 'Vertical speed', rows: [...(three ? threeDegrees(s, page) : []), ...ofSim(s, read)],
   }),
   /** Against the track only while it is read now. */
   wind: (s: Snapshot, page: Page, deg: Read & { n: number }, kt: Read & { n: number }, track: number | null, wire: 'air.wind' | 'txo.wind' = 'air.wind'): StageList => ({
     title: 'Wind', rows: [
       row(wire, 'Direction, true', degreesText(deg.n)),
       ...(track === null || old(s, page) || kt.good.state === 'stale' || deg.good.state === 'stale' ? [] : [row('more.wind.nose', 'Against the track', noseWords(deg.n, kt.n, track))]),
-      ofSim(s, kt), measured('The wind the sim has at the aircraft.'),
+      ...ofSim(s, deg, kt),
+      // On the ground it is not the wind of the airport's report.
+      ...(wire === 'txo.wind' ? [measured('The wind the sim has at the aircraft.')] : []),
     ],
   }),
   fuel: (s: Snapshot, unread: boolean): StageList => {
@@ -73,7 +76,7 @@ export const ownList = {
     };
   },
   landing: (s: Snapshot, page: Page): StageList => ({
-    title: 'Landing', rows: [ofPlace(s, page), measured('An estimate from the distance to go and the speed over the ground.')],
+    title: 'Landing', rows: [...ofPlace(s, page), measured('An estimate from the distance to go and the speed over the ground.')],
   }),
 };
 
@@ -98,8 +101,8 @@ const whyNot = (s: Snapshot, v: Value | undefined): string => (v?.reason === 'si
 
 /** A row of the sim's: its text, and when it was read last if that is old. */
 export const simRow = (s: Snapshot, page: Page, wire: string, label: string, text: string, v?: Value): StageRow => {
-  const stale = old(s, page) || v?.state === 'stale', when = stale ? readText(v?.at ?? live.simReadAt(s), live.now(s), true) : null;
-  return row(wire, label, when ? `${text}, ${when}` : text);
+  const stale = old(s, page) || v?.state === 'stale';
+  return row(wire, label, stale ? `${text}, ${lastRead(v?.at ?? live.simReadAt(s), live.now(s))}` : text);
 };
 
 function autopilot(s: Snapshot, page: Page): StageRow[] {
@@ -155,7 +158,7 @@ export function airList(s: Snapshot, page: Page, title: string, { cruise = false
       ...(track == null ? [] : [simRow(s, page, 'more.track', 'Track, true', degreesText(track))]),
       ...(took ? [simRow(s, page, 'more.air', 'In the air', durationText(runsUntil(s) - Date.parse(took)))] : []),
       ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)]),
-      ...(degrees === null ? [] : [simRow(s, page, 'more.oat', 'OAT', temperatureWords(degrees), air), measured('The outside air temperature the sim has at the aircraft.', 'How the outside air temperature is read')]),
+      ...(degrees === null ? [] : [simRow(s, page, 'more.oat', 'OAT', temperatureWords(degrees), air)]),
       ...points(s), ...more, ...unread(s, !cruise),
     ],
   };

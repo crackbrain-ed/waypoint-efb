@@ -1,9 +1,8 @@
 // The altimeter beside the level: what it is set to, and what to set instead where the core says that it is wrong. wayPoint reads it and
 // sets nothing. The core gives a setting only once it was seen to follow the aircraft; before that, and while it is old, it is "not read".
 import type { AltimeterSetting, Snapshot } from '../state.ts';
-import { formatAge } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
-import { from, measured, row, type StageRow } from './more.ts';
+import { measured, row, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import { placedNow, type Page, type StageValue } from './values.ts';
 
@@ -40,9 +39,8 @@ export const settingRows = (s: Snapshot, page: Page): StageRow[] => [row('air.al
 
 /** In the taxi it is a value of its own, and always there. */
 export function altimeter(s: Snapshot, page: Page): StageValue {
-  const a = readNow(s, page), base = { wire: 'txo.alt', label: 'Altimeter' } as const, rows = altimeterRows(s, page);
-  if (!a) return { ...base, figure: null, state: 'sign', sign: NOT_READ, more: { title: 'Altimeter', rows } };
-  const at = live.simReadAt(s), more = { title: 'Altimeter', rows: [...rows, from('the sim', at ? formatAge(at, live.now(s)) : null)] };
+  const a = readNow(s, page), base = { wire: 'txo.alt', label: 'Altimeter' } as const, more = { title: 'Altimeter', rows: altimeterRows(s, page) };
+  if (!a) return { ...base, figure: null, state: 'sign', sign: NOT_READ, more };
   return a.kind === 'other' ? { ...base, figure: figureOf(a), unit: a.qnhInHg != null ? 'inHg' : 'hPa', state: 'ok', more }
     : { ...base, tag: { wire: 'txo.alt', text: { std: 'STD', qnh: 'QNH', qfe: 'QFE' }[a.kind], muted: false }, figure: figureOf(a), state: 'ok', more };
 }
