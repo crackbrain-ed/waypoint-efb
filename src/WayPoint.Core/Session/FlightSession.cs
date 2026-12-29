@@ -1705,8 +1705,13 @@ public sealed partial class FlightSession
     private FlightView View(StoredFlight flight, DateTimeOffset now)
     {
         var entries = new List<StageEntry>();
+        StageRow? before = null;
         foreach (var row in flight.Stages.Standing())
         {
+            // With the descent between them gone, it is one cruise.
+            var goesOn = row.Stage == FlightStage.Cruise && before?.Stage == FlightStage.Cruise;
+            before = row;
+            if (goesOn) continue;
             if (row.Stage is not { } stage) continue;
             var repeat = entries.RemoveAll(e => e.Id == stage) > 0;
             entries.Add(new(stage, stage is FlightStage.Cruise or FlightStage.Descent ? TopAt(flight, stage) : row.At, repeat));

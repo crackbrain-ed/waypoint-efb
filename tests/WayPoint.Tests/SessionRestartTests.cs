@@ -157,7 +157,7 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Equal(S.Descent, rig.Now.Stage.Id);
         rig.Level(30, 18000);
         Assert.Equal(new StageView(S.Cruise, null, null), rig.Now.Stage);
-        Assert.Equal([S.Prepare, S.TaxiOut, S.Climb, S.Cruise], rig.Now.Flight!.Stages.Select(s => s.Id));
+        Assert.Equal([(S.Prepare, false), (S.TaxiOut, false), (S.Climb, false), (S.Cruise, false)], rig.Now.Flight!.Stages.Select(s => (s.Id, s.Repeat)));
         var after = rig.Store.Load(rig.Id)!.Stages;
         Assert.Equal(before, after.SkipLast(1));
         Assert.Equal((S.Descent, S.Cruise), (after[^2].Stage, after[^1].Stage));
