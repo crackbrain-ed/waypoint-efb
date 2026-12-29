@@ -5,7 +5,7 @@ import { WORDS } from '../flight.ts';
 import { State } from '../State.tsx';
 
 const at = (state: NodeState, more: Partial<LineStop> = {}, place: Partial<PlacedStop> = {}): PlacedStop => {
-  const stop: LineStop = { id: 'start', at: 0, icon: 'power', label: 'Start', note: '4 apps', state, ...more };
+  const stop: LineStop = { id: 'start', at: 0, icon: 'power', label: 'Launch', note: '4 apps', state, ...more };
   return { stop, last: lastLine(stop, WORDS), x: 84, y: 60, look: 'full', wordsX: 84, wordY: 98, timeY: 116, ...place };
 };
 const STATES: [string, ...PlacedStop[]][] = [

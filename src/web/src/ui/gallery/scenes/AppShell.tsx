@@ -77,7 +77,7 @@ const event = <span style={{ display: 'block', minHeight: 44 }}>Event: Example M
 const Both = ({ first, held }: { first?: boolean; held?: boolean }) => <><Block of={DRY} event={held && event} room={held} />{!first && innerWidth > 700 && <Block of={RAIN} event={held && event} room={held} />}</>;
 const between = <Between nm="190 NM" time="about 0:40 h" />;
 const cities = <><div className="g-drawing g-drawing--left" /><div className="g-drawing g-drawing--right" /></>;
-const STOPS = ['Book', 'Plan', 'File', 'Start', 'Connect', 'Off blocks'];
+const STOPS = ['Book', 'Plan', 'File', 'Launch', 'Connect', 'Off blocks'];
 
 const cruise = (): Stage => ({
   values: (

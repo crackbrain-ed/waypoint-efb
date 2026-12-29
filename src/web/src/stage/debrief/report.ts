@@ -10,7 +10,7 @@ import type { ActivityMap, Step, StepState } from '../activity.ts';
 import { askRows, askSays, lookOf, type AskCase, type AskPress } from '../asks.ts';
 import type { StageButton } from '../buttons.ts';
 import type { StageSentence } from '../sentence.ts';
-import { TURN } from '../stepNote.ts';
+import { stepOfAsk, TURN } from '../stepNote.ts';
 
 /** The rows of the two actions, which the page gives. */
 export type Maps = Record<'act.report' | 'act.disconnect', ActivityMap>;
@@ -47,21 +47,21 @@ const titles = { complete: 'Completing your flight in {tracker}', submit: 'Sendi
 const SENT = 'Report sent';
 
 export function reportOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
-  const act = 'act.report', open = openAsk(s, ASK.complete), first = say('Complete the flight in {tracker}'), either = say('Press in {tracker}');
+  const act = 'act.report', open = openAsk(s, ASK.complete);
   if (!open) return closedAsk(s, ASK.complete)?.state === 'seen' ? { act, state: 'done', sentence: null, steps: steps([SENT, 'done']), stop: null, ask: null } : null;
   const { state, sentence, opens, ask } = askedOf(s, lost, open, maps[act], "It's sent"), count = lost ? null : live.trackerCountdown(s), step = count?.step === 'complete' || count?.step === 'submit' ? count.step : null;
+  // While nothing of the tracker is read the core's title is all there is, and it begins with the first of the two presses.
+  const core = stepOfAsk(s, open.id, false)?.step, at = step ?? (core === 'report' ? 'submit' : core === 'trackerComplete' || (!open.activity && state !== 'work') ? 'complete' : null), stands = step ? 'work' : state;
+  const small = steps([say('Complete in {tracker}'), at === 'complete' ? stands : at ? 'done' : 'toCome'], [say('Submit in {tracker}'), at === 'submit' ? stands : 'toCome'], [SENT, 'toCome']);
   if (count && step) {
     return {
       act, state: 'work', sentence: counted(say(titles[step]), count.secondsLeft), ask,
-      // Which of the two presses it is, is told by the countdown alone.
-      steps: step === 'complete' ? steps([first, 'work'], ['Submit', 'toCome'], [SENT, 'toCome']) : steps([first, 'done'], ['Submit', 'work'], [SENT, 'toCome']),
+      steps: small,
       stop: { press: 'deb.leave', label: 'Leave it to me', icon: 'hand', args: { flight: count.flightId, round: count.round }, disabled: false },
     };
   }
   return {
-    act, state, stop: null, ask, opens, sentence,
-    // While nothing of the tracker is read the core's title is all there is: both presses are the pilot's.
-    steps: open.activity || state === 'work' ? steps([either, state], [SENT, 'toCome']) : steps([first, 'turn'], ['Submit', 'toCome'], [SENT, 'toCome']),
+    act, state, stop: null, ask, opens, sentence, steps: small,
   };
 }
 

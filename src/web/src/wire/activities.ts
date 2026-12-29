@@ -109,18 +109,18 @@ export const activities = {
     reads: ['live.asks', 'live.askActivity', 'live.filingState'], asks: ['submitFiling'], slow: "the filing's limits", moves: { dots: 'File' },
   },
   'act.start': {
-    does: 'Start the apps', under: 'Start', state: 'starting', steps: [{ name: 'Each app, by its name', at: ['waiting', 'starting'] }], done: ['running', 'wasRunning', 'withSim'], yours: [],
+    does: 'Start the apps', under: 'Launch', state: 'starting', steps: [{ name: 'Each app, by its name', at: ['waiting', 'starting'] }], done: ['running', 'wasRunning', 'withSim'], yours: [],
     failed: ['didntStart', 'cantTell'], stopped: ['left'],
     reads: ['live.starting', 'live.startingTools', 'live.startingSim', 'live.startingUp', 'live.startingOf'], asks: ['startRest', 'startMsfs', ASK.startWeather, ASK.startClient, ASK.startTracker],
-    slow: "the sim's own states", moves: { dots: 'Start' },
+    slow: "the sim's own states", moves: { dots: 'Launch' },
   },
   'act.tracker': {
-    does: 'Prepare the tracker', under: 'Start', state: 'tracker', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Press in the tracker', at: ['pressed'] }], done: ['done'], yours: ['held', 'waiting'],
-    failed: [], stopped: ['stopped'], reads: ['live.asks', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.refresh, ASK.start], slow: EACH_PRESS, moves: { dots: 'Start' },
+    does: 'Prepare the tracker', under: 'Launch', state: 'tracker', steps: [{ name: 'The tracker, in its own row', at: ['counting', 'pressed'] }], done: ['done'], yours: ['held', 'waiting'],
+    failed: [], stopped: ['stopped'], reads: ['live.asks', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.refresh, ASK.start], slow: EACH_PRESS, moves: { dots: 'Launch' },
   },
   // One state more than in the map: alreadyConnected, where the client is connected as another callsign.
   'act.connect': {
-    does: 'Connect to the network', under: 'Connect', state: 'client', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Connect', at: ['sent'] }], done: ['connected'], yours: [],
+    does: 'Connect to the network', under: 'Connect', state: 'client', steps: [{ name: 'Connect', at: ['counting', 'sent'] }], done: ['connected'], yours: [],
     failed: ['simNotReady', 'failed', 'noAnswer', 'noEvent', 'noFeed', 'notRecorded', 'alreadyConnected'], stopped: ['stopped'], aside: ['disconnected'],
     reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['connect'], slow: "the core's wait for the client, then for the network", moves: { rings: 'Connect' },
   },

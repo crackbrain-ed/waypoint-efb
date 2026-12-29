@@ -5,6 +5,7 @@ import { simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
 import { NOTHING_SEEN, saidBy, seenNow } from '../../seen.ts';
 import { nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
+import { headOf } from '../../stage/head.ts';
 import { withWas } from '../../stage/was.ts';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Value } from '../../ui/base/Value.tsx';
@@ -35,7 +36,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
   return (
     <div className="wl-root" data-act={drawing.step?.act ?? undefined}>
       <AppShell title={drawing.list.title} place={place} nav={nav} sky={around.sky}
-        header={<Head told={told} lost={lost} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
+        header={<Head told={told} lost={lost} chosen={{ meta: headOf(told, values.some((v) => v.wire === 'dis.type')).meta }} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
         stage={{
           sentence: sentence.drawn, asks: asks.questions,
           values: <ValueGrid lead={lead && <LeadValue {...lead} word={values.some((v) => v.lead && v.word)} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,

@@ -22,6 +22,13 @@ test('risk 9: each of the seven states has words of its own, and its tick has a 
   assert.doesNotMatch(looks[1], /border-radius|background|rotate/);
 });
 
+test('a row with words of its own says them once: to everybody where its sign does not tell it, else only aloud', () => {
+  const { place, find } = draw(h(StepsUnder, { words, work: false, steps: [{ name: 'A', state: 'done', said: 'running' }, { name: 'B', state: 'toCome', said: 'starts with the sim', seen: true }, { name: 'C', state: 'turn', said: 'your turn' }] }));
+  assert.deepEqual([...place.querySelectorAll('.wl-steps-under__name')].map((s) => s.textContent), ['A, running', 'B, starts with the sim', 'C, your turn']);
+  assert.deepEqual([...place.querySelectorAll('ol .wl-said')].map((s) => s.textContent), [', running', ', your turn']);
+  assert.equal(find('[role="status"]').textContent, 'C, your turn');
+});
+
 test('risk 8: a name with markup in it is shown as it was typed', () => {
   const name = '<img src=x onerror=alert(1)>', { place, find } = draw(h(StepsUnder, { words, work: false, before: name, after: name, steps: [{ name, state: 'failed', words: name, press: { id: 'again', label: name, run() {} } }] }));
   assert.equal(place.querySelector('img'), null);

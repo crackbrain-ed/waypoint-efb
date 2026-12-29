@@ -24,7 +24,7 @@ export const fromSetup = (view: SetupView | null, place: 'pc' | 'device'): { nam
 
 const looks: Record<StopId, { icon: string; label: string; role?: Role }> = {
   book: { icon: 'ticket', label: 'Book', role: 'airline' }, plan: { icon: 'route-plane', label: 'Plan', role: 'planner' }, file: { icon: 'globe', label: 'File', role: 'network' },
-  start: { icon: 'power', label: 'Start' }, connect: { icon: 'headset', label: 'Connect', role: 'client' },
+  start: { icon: 'power', label: 'Launch' }, connect: { icon: 'headset', label: 'Connect', role: 'client' },
 };
 const AHEAD = { airline: 1.4, planned: 2, free: 2 }, first = { airline: 'book', planned: 'plan', free: 'start' } as const;
 /** The whole line of the evening, from the first stop to off blocks, always in the same picture. */

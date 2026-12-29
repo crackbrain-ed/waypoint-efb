@@ -16,12 +16,13 @@ export interface StageHead {
 }
 const EXAMPLE = 'Example flight';
 
-export function headOf(s: Snapshot): StageHead {
+/** `typed`: the type of the aircraft stands among the values, so the head leaves it out. */
+export function headOf(s: Snapshot, typed = false): StageHead {
   const { from, to } = endsOf(s), scenario = live.start(s)?.scenario, airline = isAirline(scenario) ? live.listsAirline(s) : null, example = live.source(s) === 'replay';
   const type = live.planType(s) ?? live.aircraftType(s)?.value ?? live.aircraft(s)?.value, code = live.airline(s)?.value, registration = live.planRegistration(s) ?? live.registration(s)?.value;
   return {
     callsign: callsignOf(s), from, to, free: live.flightId(s) && !from && !to ? 'Free flight' : null,
-    meta: [example ? EXAMPLE : airline?.name ? airlineName(airline) : null, type].filter(Boolean).join(', '), clock: formatTime(live.now(s)),
+    meta: [example ? EXAMPLE : airline?.name ? airlineName(airline) : null, !typed && type].filter(Boolean).join(', '), clock: formatTime(live.now(s)),
     more: {
       title: callsignOf(s) ?? 'Flight', rows: [
         ...(example ? [{ wire: 'more.example', label: 'Flight', text: EXAMPLE }] : []),
