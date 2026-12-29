@@ -17,6 +17,7 @@ import { gateAt, type LineModel, type LineStretch } from '../linePlace.ts';
 import { measured, planKilos, planRow, row, type StageList, type StageRow } from '../more.ts';
 import { netOf, type StageNet } from '../net.ts';
 import { pictureOf, type StagePicture } from '../picture.ts';
+import { planSource } from '../planPart.ts';
 import { mostUrgent, notAnswering, type StageSentence } from '../sentence.ts';
 import { stopsOf } from '../stops.ts';
 import { trouble } from '../trouble.ts';
@@ -52,6 +53,7 @@ export interface DebriefTop {
   line: LineModel;
   picture: StagePicture;
   list: StageList;
+  planSource: string | null;
   stops: Record<string, StageList>;
   net: StageNet;
   ways: StageWays;
@@ -171,7 +173,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const list: StageList = { title: 'Debrief', rows }, values = all.map((v, i) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : i === 0 ? { ...v, more: { ...v.more, rows: [...v.more.rows, ...rows] } } : v));
   const drawn = left.flatMap((x) => x.steps);
   return {
-    told, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture: pictureOf(line, headOf(told), null), list, questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
+    told, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture: pictureOf(line, headOf(told), null), list, planSource: planSource(told), questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
     values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
     net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
     act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,

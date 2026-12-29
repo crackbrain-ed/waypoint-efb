@@ -37,6 +37,31 @@
     "work": true,
     "all": true
    },
+   "small": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Find the flight",
+      "state": "done"
+     },
+     {
+      "name": "Open the form",
+      "state": "done"
+     },
+     {
+      "name": "Aircraft X-EXMP",
+      "state": "work"
+     },
+     {
+      "name": "Network and time",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "before": "1 done",
+    "after": "2 to come",
+    "all": true
+   },
    "phone": {
     "under": "book",
     "steps": [
@@ -592,7 +617,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -629,7 +654,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -1122,7 +1147,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -1159,7 +1184,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -1653,7 +1678,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -1690,7 +1715,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -1948,7 +1973,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -2130,64 +2156,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -2831,7 +2848,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -2912,6 +2929,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -3162,7 +3184,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -3344,64 +3367,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -4045,7 +4059,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -4126,6 +4140,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -4408,7 +4427,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -4590,64 +4610,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -5296,7 +5307,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -5377,6 +5388,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -5627,75 +5643,60 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -5718,12 +5719,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -5976,64 +5971,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -6627,7 +6613,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -6708,6 +6694,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 11 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -6936,75 +6927,60 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -7027,12 +7003,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -7109,7 +7079,8 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -7286,64 +7257,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -7900,7 +7862,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -8381,7 +8343,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -8418,7 +8380,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -8895,7 +8857,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -8932,7 +8894,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -9397,7 +9359,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -9434,7 +9396,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -10029,7 +9991,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -10066,7 +10028,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -10655,7 +10617,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -10692,7 +10654,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -11287,7 +11249,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -11324,7 +11286,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -11919,7 +11881,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -11956,7 +11918,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -12549,7 +12511,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -12586,7 +12548,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -13063,7 +13025,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -13100,7 +13062,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -13699,7 +13661,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -13736,7 +13698,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -13951,75 +13913,60 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -14042,12 +13989,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -14300,64 +14241,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -14956,7 +14888,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -15037,6 +14969,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 12 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -15659,7 +15596,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -15696,7 +15633,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -16301,7 +16238,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -16338,7 +16275,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -16937,7 +16874,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -16974,7 +16911,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -17579,7 +17516,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -17616,7 +17553,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -18221,7 +18158,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -18258,7 +18195,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -18859,7 +18796,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -18896,7 +18833,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -19495,7 +19432,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -19532,7 +19469,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -20137,7 +20074,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -20174,7 +20111,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -20773,7 +20710,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -20810,7 +20747,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -21409,7 +21346,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -21446,7 +21383,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -22044,7 +21981,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -22081,7 +22018,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -22686,7 +22623,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -22723,7 +22660,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -22956,7 +22893,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -23138,64 +23076,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -23839,7 +23768,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -23920,6 +23849,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -24538,7 +24472,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -24575,7 +24509,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -24812,7 +24746,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -25025,64 +24960,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 3 match",
-      "tag": "plan"
+      "text": "2 of 3 match"
      }
     ],
     "presses": [
@@ -25495,7 +25421,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -25567,7 +25493,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -25796,75 +25722,65 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 3 match",
-      "tag": "plan"
+      "text": "3 of 3 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -25952,7 +25868,8 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -26135,64 +26052,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 3 match",
-      "tag": "plan"
+      "text": "3 of 3 match"
      }
     ],
     "presses": [
@@ -26688,7 +26596,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -26775,6 +26683,30 @@
      }
     ],
     "work": true,
+    "all": true
+   },
+   "small": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Aircraft X-EXMP",
+      "state": "done"
+     },
+     {
+      "name": "Network and time",
+      "state": "done"
+     },
+     {
+      "name": "Check the form",
+      "state": "done"
+     },
+     {
+      "name": "Booked in vAMSYS",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "before": "3 done",
     "all": true
    },
    "phone": {
@@ -27331,7 +27263,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -27368,7 +27300,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -27611,7 +27543,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -27824,64 +27757,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 3 match",
-      "tag": "plan"
+      "text": "2 of 3 match"
      }
     ],
     "presses": [
@@ -28294,7 +28218,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -28366,7 +28290,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -28603,7 +28527,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -28795,64 +28720,55 @@
       "text": "XEXB"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "0 of 2 match. plan to XEXD, you typed XEXB",
-      "tag": "plan"
+      "text": "0 of 2 match. plan to XEXD, you typed XEXB"
      }
     ],
     "presses": [
@@ -29250,7 +29166,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -29316,7 +29232,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -29590,7 +29506,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -29787,64 +29704,55 @@
       "text": "SimBrief has not answered. Your flight goes on without its plan."
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "0 of 2 match. plan to XEXD, you typed XEXB",
-      "tag": "plan"
+      "text": "0 of 2 match. plan to XEXD, you typed XEXB"
      }
     ],
     "presses": [
@@ -30242,7 +30150,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -30308,7 +30216,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -30598,7 +30506,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -30811,64 +30720,55 @@
       "text": "XEXB"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "0 of 2 match. plan to XEXD, you typed XEXB",
-      "tag": "plan"
+      "text": "0 of 2 match. plan to XEXD, you typed XEXB"
      }
     ],
     "presses": [
@@ -31340,7 +31240,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -31377,7 +31277,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -31665,7 +31565,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -31878,64 +31779,55 @@
       "text": "XEXB"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "0 of 2 match. plan to XEXD, you typed XEXB",
-      "tag": "plan"
+      "text": "0 of 2 match. plan to XEXD, you typed XEXB"
      }
     ],
     "presses": [
@@ -32407,7 +32299,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -32444,7 +32336,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -32731,7 +32623,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -32913,64 +32806,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -33623,7 +33507,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -33704,6 +33588,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -33981,75 +33870,60 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -34072,12 +33946,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -34330,64 +34198,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -34995,7 +34854,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -35076,6 +34935,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 11 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -35353,7 +35217,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -35545,64 +35410,55 @@
       "text": "FL250"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match. level filed FL240, plan FL250",
-      "tag": "plan"
+      "text": "1 of 4 match. level filed FL240, plan FL250"
      }
     ],
     "presses": [
@@ -36266,7 +36122,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -36347,6 +36203,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -36562,7 +36423,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -36764,64 +36626,55 @@
       "text": "XEXA"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 2 match. 148 NM from XEXA",
-      "tag": "plan"
+      "text": "1 of 2 match. 148 NM from XEXA"
      }
     ],
     "presses": [
@@ -37215,7 +37068,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -37287,7 +37140,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -37594,7 +37447,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -37786,64 +37640,55 @@
       "text": "FL250"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match. level filed FL240, plan FL250",
-      "tag": "plan"
+      "text": "1 of 4 match. level filed FL240, plan FL250"
      }
     ],
     "presses": [
@@ -38516,7 +38361,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -38597,6 +38442,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -38881,64 +38731,50 @@
       "text": "VATSIM, just now"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -38961,12 +38797,14 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ]
    },
@@ -38977,12 +38815,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -39059,7 +38891,8 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -39216,64 +39049,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -39835,7 +39659,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -40149,7 +39973,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -40331,64 +40156,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -41032,7 +40848,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -41113,6 +40929,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -41355,75 +41176,60 @@
       "text": "VATSIM, just now"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -41446,12 +41252,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -41528,7 +41328,8 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -41685,64 +41486,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "3 of 4 match",
-      "tag": "plan"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -42304,7 +42096,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -42578,7 +42370,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -42760,64 +42553,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -43416,7 +43200,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -43497,6 +43281,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -43780,7 +43569,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -43962,64 +43752,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [
@@ -44672,7 +44453,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -44753,6 +44534,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 10 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -45365,7 +45151,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -45402,7 +45188,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -45922,7 +45708,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -45959,7 +45745,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -46230,7 +46016,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -46412,64 +46199,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "1 of 4 match",
-      "tag": "plan"
+      "text": "1 of 4 match"
      }
     ],
     "presses": [

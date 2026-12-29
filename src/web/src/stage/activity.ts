@@ -50,10 +50,10 @@ export function activityOf(row: ActivityMap, at: string | null, told: Readonly<R
 export interface ShortList<S extends Step> { shown: S[]; hidden: { done: number; toCome: number; stopped: number } }
 /**
  * Fits the steps into so many rows. A failed step, one nobody can tell of, one that is the pilot's turn and the one at work are always there, also where that is
- * more than the rows hold. Then come those nearest to the one at work.
+ * more than the rows hold, and so is what `asked` names. Then come those nearest to the one at work.
  */
-export function shortened<S extends Step>(steps: readonly S[], rows: number): ShortList<S> {
-  const always = (s: S) => s.state === 'failed' || s.state === 'turn' || s.state === 'work' || s.state === 'unknown';
+export function shortened<S extends Step>(steps: readonly S[], rows: number, asked: (s: S) => boolean = () => false): ShortList<S> {
+  const always = (s: S) => s.state === 'failed' || s.state === 'turn' || s.state === 'work' || s.state === 'unknown' || asked(s);
   const first = (...states: StepState[]) => steps.findIndex((s) => states.includes(s.state));
   const middle = [first('work'), first('turn', 'failed', 'unknown'), first('toCome'), steps.length - 1].find((i) => i >= 0) ?? 0;
   const keep = new Set(steps.flatMap((s, i) => (always(s) ? [i] : [])));

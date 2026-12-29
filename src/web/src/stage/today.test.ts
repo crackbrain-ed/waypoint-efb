@@ -80,6 +80,9 @@ const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage,
 function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}${r.tag === 'plan' ? ' plan' : ''}`);
+  // "of 120" beside the count is the plan's figure, and the list does not say it again.
+  const [counted, name] = { 'pass aboard': ['std.pax', 'Passengers'], 'value blockFuel': ['std.fuel', 'Block fuel'] }[key] ?? [], ofAll = d.values.find((v) => v.wire === counted)?.unit;
+  if (ofAll?.startsWith('of ')) return [`${name} ${ofAll.slice('of '.length)} plan`];
   if (at === 'link') return key.endsWith('foot') ? footThere(s, lost, d).flatMap((a) => a.list.ofp?.href ?? []) : d.values.flatMap((v) => v.more.ofp?.href ?? []);
   if (at === 'press') return d.values.flatMap((v) => v.more.presses ?? []).filter((p) => has(p.press)).map((p) => p.label);
   if (at === 'list') return rows;

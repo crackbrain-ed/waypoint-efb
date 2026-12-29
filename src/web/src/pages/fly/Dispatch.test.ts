@@ -7,6 +7,7 @@ import { dispatchViews } from '../../testing/dispatchViews.ts';
 import { clipboard, close, document, media } from '../../testing/dom.ts';
 import { load, openLine, openMore, pressThere, tick } from '../../testing/aroundViews.ts';
 import type { StageAsk } from '../../stage/dispatch.ts';
+import { stageModel } from '../../stage/model.ts';
 import { stageViews } from '../../testing/stageViews.ts';
 import { STEP_ROWS, underStop } from './steps.ts';
 
@@ -136,6 +137,13 @@ test('E7.2a: the steps hang under their stop, shortened where there are more tha
   assert.ok(phone.steps.length <= STEP_ROWS.phone && phone.steps.some((x) => x.state === 'work'));
   assert.ok(phone.before && phone.after);
   assert.deepEqual([wide.steps.length, wide.before, wide.after], [7, undefined, undefined]);
+  const small = underStop(step(7, 6), 'small')!;
+  assert.deepEqual([small.steps.map((x) => x.name), small.before], [['Step 3', 'Step 4', 'Step 5', 'Step 6'], '3 done']);
+  const asking = stageModel(stageViews.starting.many()[0], { lost: false });
+  assert.ok(asking.built);
+  const many = underStop(asking.step, 'small', asking.sentence?.text)!;
+  assert.deepEqual([many.steps.length, many.after], [4, '2 more']);
+  for (const name of ['MSFS 2024', 'vPilot', 'Pegasus']) assert.ok(many.steps.some((x) => x.name === name), `${name} is asked about and keeps its row`);
   const { end } = await openLine(dispatchViews.failed()[0]);
   assert.ok(document.querySelectorAll('[data-press="dis.filingOpen"]').length >= 1);
   end();

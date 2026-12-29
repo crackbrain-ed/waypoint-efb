@@ -30,15 +30,17 @@ function rainOf(r: WeatherReport): Rain | null {
   const falls = codesOf(r).filter((c) => c.what.some((x) => x === 'RA' || x === 'DZ'));
   return !falls.length ? null : falls.some((c) => c.sign === '+') ? 'heavy' : falls.some((c) => c.sign !== '-') ? 'moderate' : 'light';
 }
-const sure = { expected: ' at landing', atTimes: ' at times at landing', possible: ' possible at landing' };
+/** What comes only at times is told so in the list behind the airport's name. What is only possible never stands as if it came. */
+const sure = { expected: '', atTimes: '', possible: ' possible' }, listed = { ...sure, atTimes: ' at times' };
 
-/** `cloud`: what follows "then" beside the cloud, "1,400" or "rain, 1,400". `weather`: "thunderstorms possible at landing". Each says only what the report does not, and once. */
-export function thenOf(w: AirportWeather, r: WeatherReport): { cloud: string | null; weather: string | null } | null {
+/** `cloud`: what follows "then" beside the cloud, "1,400" or "rain, 1,400". `weather`: "thunderstorms possible", and `listed` the same for the list. Each says only what the report does not, and once. */
+export function thenOf(w: AirportWeather, r: WeatherReport): { cloud: string | null; weather: string | null; listed: string | null } | null {
   const f = w.atLanding;
   if (!f) return null;
   const cloud = cloudThen(w, r), storms = f.storms !== 'none';
-  if (storms && !codesOf(r).some((c) => c.how === 'TS')) return { cloud, weather: `thunderstorms${sure[f.storms as keyof typeof sure]}` };
+  const as = (what: string, how: keyof typeof sure) => ({ cloud, weather: `${what}${sure[how]}`, listed: `${what}${listed[how]}` });
+  if (f.storms !== 'none' && !codesOf(r).some((c) => c.how === 'TS')) return as('thunderstorms', f.storms);
   // The rain of a storm is the storm's.
-  if (storms || !f.rain || !f.rainHow || f.rain === rainOf(r)) return { cloud, weather: null };
-  return cloud && f.rainHow === 'expected' ? { cloud: `${rainWords[f.rain]}, ${cloud}`, weather: null } : { cloud, weather: `${rainWords[f.rain]}${sure[f.rainHow]}` };
+  if (storms || !f.rain || !f.rainHow || f.rain === rainOf(r)) return { cloud, weather: null, listed: null };
+  return cloud && f.rainHow === 'expected' ? { cloud: `${rainWords[f.rain]}, ${cloud}`, weather: null, listed: null } : as(rainWords[f.rain], f.rainHow);
 }

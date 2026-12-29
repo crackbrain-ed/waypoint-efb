@@ -131,75 +131,55 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.fuel.block",
-      "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 2 match",
-      "tag": "plan"
+      "text": "2 of 2 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -224,12 +204,6 @@
       "text": "Boarding"
      },
      {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -248,12 +222,6 @@
       "wire": "std.fuel",
       "label": "State",
       "text": "Refuelling"
-     },
-     {
-      "wire": "std.fuel",
-      "label": "On the plan",
-      "text": "6,500 kg",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -299,7 +267,8 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -456,64 +425,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 2 match",
-      "tag": "plan"
+      "text": "2 of 2 match"
      }
     ],
     "presses": [
@@ -990,7 +950,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -1171,75 +1131,60 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 2 match",
-      "tag": "plan"
+      "text": "2 of 2 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -1262,12 +1207,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -1339,7 +1278,8 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -1496,64 +1436,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 2 match",
-      "tag": "plan"
+      "text": "2 of 2 match"
      }
     ],
     "presses": [
@@ -2030,7 +1961,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -2215,75 +2146,55 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.fuel.block",
-      "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 2 match",
-      "tag": "plan"
+      "text": "2 of 2 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -2311,7 +2222,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -2332,7 +2244,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -2368,7 +2281,8 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -2525,64 +2439,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 2 match",
-      "tag": "plan"
+      "text": "2 of 2 match"
      }
     ],
     "presses": [
@@ -3059,7 +2964,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -3284,24 +3189,6 @@
       "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
      },
      {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.fuel.tow",
-      "label": "Take-off fuel",
-      "text": "6,300 kg",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.first",
-      "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -3320,6 +3207,27 @@
       "wire": "more.method",
       "label": "How the runway is read",
       "text": "The runway is taken from the ATIS text as given."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.fuel.tow",
+      "label": "Take-off fuel",
+      "text": "6,300 kg"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB"
      }
     ]
    },
@@ -3405,7 +3313,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      }
     ]
    },
@@ -4070,7 +3979,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -4135,6 +4044,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 15 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -4420,33 +4334,9 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "56 NM, 9 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "76 NM, 13 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "2,000 ft above the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "12,795 ft",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -4462,6 +4352,32 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Altitude as the sim reads it."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "56 NM, 9 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "76 NM, 13 min, FL250"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "12,795 ft"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -4548,7 +4464,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -5271,7 +5188,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -5336,6 +5253,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 25 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -5573,24 +5495,6 @@
       "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
      },
      {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.fuel.tow",
-      "label": "Take-off fuel",
-      "text": "6,300 kg",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.first",
-      "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -5609,6 +5513,27 @@
       "wire": "more.method",
       "label": "How the runway is read",
       "text": "The runway is taken from the ATIS text as given."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.fuel.tow",
+      "label": "Take-off fuel",
+      "text": "6,300 kg"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB"
      }
     ]
    },
@@ -5694,7 +5619,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      }
     ]
    },
@@ -6359,7 +6285,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -6424,6 +6350,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 13 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -6693,18 +6624,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAE",
-      "text": "19 NM, 3 min, 9,000 ft",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAF",
-      "text": "46 NM, 8 min, 3,500 ft",
-      "tag": "plan"
-     },
-     {
       "wire": "air.flaps",
       "label": "Flaps",
       "text": "Up"
@@ -6713,18 +6632,6 @@
       "wire": "more.method",
       "label": "How the flaps are read",
       "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
-      "wire": "more.fuel.landing",
-      "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.alternate",
-      "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
      },
      {
       "wire": "more.rwy.note",
@@ -6760,6 +6667,32 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAE",
+      "text": "19 NM, 3 min, 9,000 ft"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAF",
+      "text": "46 NM, 8 min, 3,500 ft"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC"
      }
     ]
    },
@@ -7545,7 +7478,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -7664,11 +7597,6 @@
         "wire": "foot.rwy",
         "label": "Approach",
         "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
        }
       ]
      },
@@ -7910,18 +7838,6 @@
       "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
      },
      {
-      "wire": "more.fuel.landing",
-      "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.alternate",
-      "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter K"
@@ -7955,6 +7871,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC"
      }
     ]
    },
@@ -8690,7 +8622,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -8809,11 +8741,6 @@
         "wire": "foot.rwy",
         "label": "Approach",
         "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
        }
       ]
      },
@@ -9023,12 +8950,14 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "The time of the landing and the plan's time for the taxi."
+      "text": "The time of the landing and the plan's time for the taxi.",
+      "about": true
      }
     ]
    },
@@ -9084,7 +9013,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -10033,18 +9963,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAE",
-      "text": "19 NM, 3 min, 9,000 ft",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAF",
-      "text": "46 NM, 8 min, 3,500 ft",
-      "tag": "plan"
-     },
-     {
       "wire": "air.flaps",
       "label": "Flaps",
       "text": "Up"
@@ -10053,18 +9971,6 @@
       "wire": "more.method",
       "label": "How the flaps are read",
       "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
-      "wire": "more.fuel.landing",
-      "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.alternate",
-      "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
      },
      {
       "wire": "more.rwy.note",
@@ -10100,6 +10006,32 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAE",
+      "text": "19 NM, 3 min, 9,000 ft"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAF",
+      "text": "46 NM, 8 min, 3,500 ft"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC"
      }
     ]
    },
@@ -10892,7 +10824,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -11011,11 +10943,6 @@
         "wire": "foot.rwy",
         "label": "Approach",
         "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
        }
       ]
      },
@@ -11274,33 +11201,9 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "56 NM, 9 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "76 NM, 13 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "2,000 ft above the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "12,795 ft",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "air.wrongalt",
@@ -11326,6 +11229,32 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Altitude as the sim reads it."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "56 NM, 9 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "76 NM, 13 min, FL250"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "12,795 ft"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -11412,7 +11341,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -12135,7 +12065,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -12200,6 +12130,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 25 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -12464,24 +12399,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -12512,18 +12429,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -12532,6 +12437,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -12542,18 +12478,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "air.wrongalt",
@@ -12579,6 +12503,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -12650,7 +12590,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -13378,7 +13319,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -13459,6 +13400,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -13839,7 +13785,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -14475,7 +14422,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -14601,11 +14548,6 @@
         "wire": "foot.rwy",
         "label": "Approach",
         "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
        }
       ]
      },
