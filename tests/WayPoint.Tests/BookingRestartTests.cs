@@ -548,7 +548,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.DoesNotContain(_log, l => l.Contains("example") || l.Contains("XEX"));
     }
 
-    private const string NotYet = "Press I've booked it again in a moment.";
+    private const string NotYet = "To read it again, press I've booked it.";
 
     /// <summary>
     /// The pilot booked and says so: the ask reads the plan or says that it is not there, at every step no job of wayPoint's is at. It
@@ -578,12 +578,12 @@ public sealed class BookingRestartTests : IDisposable
 
         var ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
         _session.PlanChecking(ticket);
-        Assert.Equal(("Reading your plan", "Waiting for SimBrief's answer."), (Ask(7).Title, Ask(7).Line));
+        Assert.Equal(("Reading your plan", "Waiting for SimBrief."), (Ask(7).Title, Ask(7).Line));
         _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(8));
         Says("SimBrief has an older plan", 9, "before you pressed Dispatch. If it is your booking's, press Use this plan.");
         ticket = _session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
         _session.PlanArrived(ticket, new PlanAnswer.NotFound(), At(10));
-        Says("wayPoint couldn't read the plan", 11);
+        Says("The plan was not read", 11);
 
         void Says(string title, int t, string ends = NotYet)
         {

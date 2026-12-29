@@ -69,9 +69,9 @@ public sealed partial class PlanFlow
     /// <summary>wayPoint pressed and has no window to see what came of it, as after a restart: a plan may be there, so it is looked for first.</summary>
     private string PressedWords(string line)
     {
-        if (_read == "checking" && NoPlanWindow) return line;
-        return NotThere && NoPlanWindow ? $"{line} {NotAgain}: look in {_planner.Planner} before you generate another."
-            : $"{MayBeThere} Generate it there only if it is missing, then press I've generated it. {NotAgain}.";
+        // The plan is being read, or it was not there: that is said, with what of the press belongs to it.
+        if ((_read == "checking" || NotThere) && NoPlanWindow) return line;
+        return $"{MayBeThere} Generate it only if it is missing. {NotAgain}.";
     }
 
     private string MayBeThere => $"The plan may already be in {_planner.Planner}.";
@@ -110,7 +110,7 @@ public sealed partial class PlanFlow
             MakingAt.Limited => $"{step.Shown} {MakingAgainWords} then, or generate the plan in your browser.",
             MakingAt.NotRecorded => $"wayPoint can't save right now, so it did not press {button}. Press it there.",
             MakingAt.Reading => $"{planner} has generated it.",
-            MakingAt.Changed => $"This flight or your {planner} ID changed, so wayPoint did not press {button}. {planner}'s form needs filling in again.",
+            MakingAt.Changed => $"Flight or {planner} ID changed, so wayPoint did not press {button}. {planner}'s form needs filling in again.",
             MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",
             _ => line,
         };

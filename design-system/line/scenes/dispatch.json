@@ -7792,8 +7792,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "SimBrief is open in your browser with this flight filled in.",
-   "second": "Press Generate there, then come back and press I've generated it. Nothing is read until you press.",
+   "words": "SimBrief is open in your browser, filled in.",
+   "second": "Press Generate Flight there, then press I've generated it. Nothing is read until you press.",
    "tag": "Your turn",
    "work": true
   },
@@ -8280,7 +8280,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made. wayPoint does not press Generate Flight again for this Dispatch: look in SimBrief before you generate another.",
+   "second": "SimBrief still has the one from 08:00Z. wayPoint does not generate it again. Look there, then press I've generated it.",
    "tag": "Your turn",
    "work": true
   },
@@ -8779,7 +8779,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made. Nothing is read until you press.",
+   "second": "SimBrief still has the one from 08:00Z. Look there, then press I've generated it. Nothing is read until you press.",
    "tag": "Your turn",
    "work": true
   },
@@ -9265,7 +9265,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment.",
+   "second": "SimBrief still has the one from 08:00Z. Look there, then press I've booked it.",
    "tag": "Your turn",
    "work": true
   },
@@ -10493,7 +10493,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "SimBrief has an older plan.",
-   "second": "This plan, XEXA to XEXB, was made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.",
+   "second": "XEXA to XEXB, from 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.",
    "tag": "Your turn",
    "work": true
   },
@@ -12342,7 +12342,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "This flight or your SimBrief ID changed, so wayPoint did not press Generate Flight.",
+   "words": "Flight or SimBrief ID changed, so wayPoint did not press Generate Flight.",
    "second": "SimBrief's form needs filling in again.",
    "tag": "Your turn",
    "work": true
@@ -28677,8 +28677,8 @@
     "sentence": {
      "tone": "failed",
      "icon": "failed",
-     "words": "SimBrief has not answered.",
-     "second": "Your flight goes on without its plan. Generate the plan. SimBrief's form is not filled in yet. Nothing is read until you press.",
+     "words": "No answer from SimBrief.",
+     "second": "Generate the plan. SimBrief's form is not filled in yet. Nothing is read until you press.",
      "state": "Went wrong.",
      "work": true
     },
@@ -28994,7 +28994,7 @@
      {
       "wire": "more.planStatus",
       "label": "Read last",
-      "text": "SimBrief has not answered. Your flight goes on without its plan."
+      "text": "No answer from SimBrief."
      },
      {
       "head": true,

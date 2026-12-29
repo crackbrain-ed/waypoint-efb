@@ -190,7 +190,7 @@ test('a plan that differs is joined with the ask that opens it too, and with non
   assert.deepEqual(seen('planDiffers'), [], 'one question');
   const unread = seen('planDiffersUnread');
   assert.equal(unread.length, 2);
-  assert.match(unread[1].said, /SimBrief has not answered/);
+  assert.match(unread[1].said, /^No answer from SimBrief\./);
   assert.doesNotMatch(unread[0].said, /Open SimBrief/, 'its sentence goes with the button');
   const out = seen('bookDiffersSignedOut');
   assert.equal(out.length, 2);

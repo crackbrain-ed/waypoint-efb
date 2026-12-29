@@ -209,11 +209,11 @@ test('F12: the countdown to off blocks says that it is no slot, while the tips a
 });
 
 test('B2: a plan that is not there yet is said first, and why it is not, once: without the browser runtime and in the pilot\'s own browser', () => {
-  const pressed = 'wayPoint does not press Generate Flight again for this Dispatch: look in SimBrief before you generate another.';
+  const pressed = 'wayPoint does not generate it again.';
   for (const view of ['planNotThere', 'planNotThereOwn'] as const) {
     const [s] = dispatchViews[view](), d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", view);
-    assert.match(d.sentence!.second!, /^SimBrief's latest was made 08:00Z, before you pressed Dispatch\. Press I've generated it again once it is made\./, view);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. .*Look there, then press I've generated it\./, view);
     // B2-R1: that wayPoint does not press again stands there, and the button reads.
     assert.equal(d.sentence!.second!.includes(pressed), view === 'planNotThere');
     assert.deepEqual([d.buttons.filled!.press, d.buttons.filled!.label], ['dis.read', "I've generated it"], view);
@@ -221,9 +221,9 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
 
     // No answer: the reason is part of the core's line, and is not said before it too.
     Object.assign(s.flight!, { plan: null, planRead: { state: 'failed', message: 'No answer from SimBrief.' } });
-    Object.assign(current(s), { title: "wayPoint couldn't read the plan", line: `No answer from SimBrief. Press I've generated it again once it is made. ${pressed}` });
+    Object.assign(current(s), { title: "The plan was not read", line: `No answer from SimBrief. ${pressed} To read it again, press I've generated it.` });
     const f = now(s), all = `${f.sentence!.text} ${f.sentence!.second}`;
-    assert.deepEqual([f.sentence!.text, f.sentence!.tone], ["wayPoint couldn't read the plan.", 'failed'], view);
+    assert.deepEqual([f.sentence!.text, f.sentence!.tone], ["The plan was not read.", 'failed'], view);
     assert.equal(all.split('No answer from SimBrief').length, 2, all);
     assert.ok(all.includes(pressed));
     // A line of its own, without the reason, does not hide it.
@@ -254,6 +254,9 @@ test('a booking the pilot has already: "I\'ve booked it" is the first link besid
   }
   const offered = now(dispatchViews.planOffered()[0]);
   assert.equal(offered.sentence!.text, 'SimBrief has an older plan.');
+  const [asked] = dispatchViews.planOffered();
+  current(asked).title = "Is this your booking's plan?";
+  assert.equal(now(asked).sentence!.text, "Is this your booking's plan?");
   assert.match(offered.sentence!.second!, /before you stopped Dispatch at 08:01Z\. If it is your booking's, press Use this plan\./);
   assert.deepEqual([offered.buttons.filled!.press, offered.step!.ways.map((w) => w.press), offered.buttons.filled!.args], ['dis.usePlan', ['dis.read', 'dis.open', 'dis.skip'], { flight: 'example', requestId: 'example-2' }]);
   const own = asks('plan-make', { offers, line, stalled: true, title: 'SimBrief has an older plan' });
@@ -269,7 +272,7 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
     current(s).activity!.at = at;
     const d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", at);
-    assert.match(d.sentence!.second!, /before you pressed Dispatch\. Press I've booked it again in a moment\./, at);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. Look there, then press I've booked it\./, at);
     assert.equal(d.buttons.filled!.press, 'dis.read', at);
     assert.doesNotMatch(JSON.stringify([d.sentence, d.step]), /Create Booking|Book it/, at);
   }

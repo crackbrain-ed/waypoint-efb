@@ -242,7 +242,7 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
   const line = unpressed(ask.line, label).replace(/^wayPoint needs you: (.)/, (_, c: string) => c.toUpperCase());
-  if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
+  if (notThere(c)) return { text: /[.?]$/.test(ask.title) ? ask.title : `${ask.title}.`, second: line };
   if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (line && (ask.window || ask.activity || ask.said)) return { text: line };

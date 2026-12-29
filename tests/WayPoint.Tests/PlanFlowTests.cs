@@ -61,7 +61,7 @@ public sealed partial class PlanFlowTests
     {
         var flow = new PlanFlow(Id, Typed with { At = At(600) }, All, cancelled: stops.Select(at => new CancelledFlight(At(at), "wp-gone", false, [])).ToList(), plugins: BuiltIns());
         flow.Read(Plans.Read("matching.json", "wp-gone"), At(610));
-        Assert.Equal($"This plan, XEXA to XEXB, was made 10:00Z, before you {says}. If it is this flight's, press Use this plan.", Ask(flow, "makePlan").Line);
+        Assert.Equal($"XEXA to XEXB, from 10:00Z, before you {says}. If it is this flight's, press Use this plan.", Ask(flow, "makePlan").Line);
     }
 
     [Fact]
