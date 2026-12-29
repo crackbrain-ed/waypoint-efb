@@ -69,6 +69,8 @@ public sealed class AirlineScriptTests : IDisposable
             foreach (var look in (await Show(window, new(origin, path), Looks)).AsArray())
             {
                 var what = (string)look!["what"]!;
+                // The core's own script of before never read the plan a booking links to.
+                foreach (var by in new[] { "own", "core" }) look[by]!.AsObject().Remove("bookedPlan");
                 Assert.True(JsonNode.DeepEquals(look["own"], look["core"]), $"{where} at {path}, {what}: {look["own"]!.ToJsonString()} and was {look["core"]!.ToJsonString()}");
                 // What the pages gave at all: a page that shows nothing proves nothing.
                 foreach (var (name, value) in look["own"]!.AsObject())

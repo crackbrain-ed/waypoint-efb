@@ -1,7 +1,7 @@
 namespace WayPoint.Tests.Net;
 
-/// <summary>Never: a press on a control that nothing of wayPoint's may press.</summary>
-internal enum Act { Open, Go, Front, Close, Browser, Ask, Press, Never, Start, Stop, Notify, Card, Update }
+/// <summary>Never: a press on a control that nothing of wayPoint's may press. Read: a look at a page, once for each page and once more when it can be read no more or again.</summary>
+internal enum Act { Open, Go, Read, Front, Close, Browser, Ask, Press, Never, Start, Stop, Notify, Card, Update }
 
 /// <param name="Who">The core's name, or <see cref="Ledger.Pilot"/>.</param>
 /// <param name="On">The part of the state table that was touched.</param>
@@ -17,6 +17,8 @@ internal sealed record Entry(DateTimeOffset At, string Who, string? Flight, Act 
 internal sealed class Ledger(TimeProvider clock)
 {
     public const string Pilot = "pilot";
+    /// <summary>What a look at a page found.</summary>
+    public const string Page = "page", NoPage = "no page";
 
     private readonly object _gate = new();
     private readonly List<Entry> _all = [];

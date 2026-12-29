@@ -270,10 +270,15 @@ public sealed class BookingWholeWayTests
         /// <summary>What a click in a window would have opened in the pilot's browser.</summary>
         public RecordingUrlOpener Opener { get; } = new();
         private readonly WebViewPageHost _real;
-        private int _looks;
+        private int _looks, _opened;
+        public int Opened => Volatile.Read(ref _opened);
 
         public Func<bool> MayShow { get => _real.MayShow; set => _real.MayShow = value; }
-        public IPageWindow Open(PageRequest request, Action<PageEnd> ended) => new Window(this, _real.Open(request, ended));
+        public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
+        {
+            Interlocked.Increment(ref _opened);
+            return new Window(this, _real.Open(request, ended));
+        }
         public void Dispose() => _real.Dispose();
 
         /// <summary>
@@ -353,7 +358,7 @@ public sealed class BookingWholeWayTests
             var state = await again.Until(s => s.GetProperty("flight").ValueKind == JsonValueKind.Object);
             Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
             Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", Line(state));
-            Assert.Null(again.FakeBooking.Origin);
+            Assert.Equal(0, pages.Opened);
             var (status, _) = await again.Post("/api/flights", new
             {
                 scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",

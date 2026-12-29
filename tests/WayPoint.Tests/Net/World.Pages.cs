@@ -63,6 +63,7 @@ internal sealed class PageStandWindow : IPageWindow
     private readonly ScriptedWindow _form;
     private TimeSpan _ready;
     private int _document;
+    private (int Document, bool Read)? _looked;
 
     public PageStandWindow(World world, string core, string site, PageRequest request, ScriptedWindow form)
     {
@@ -123,6 +124,7 @@ internal sealed class PageStandWindow : IPageWindow
         lock (_world.Gate)
         {
             if (Closed || Silent || (document is { } d && d != _document)) return Task.FromResult<PageAnswer?>(null);
+            if (!acts) Looked();
             if (_world.Is("internet", "off") || _world.Is(Site, "down") || _world.Ran < _ready) return Say(null);
             if (_world.Is(Site, "check")) return Task.FromResult<PageAnswer?>(new(_document, Address, null) { Check = true });
             if (Site == "airline")
@@ -142,6 +144,16 @@ internal sealed class PageStandWindow : IPageWindow
         }
 
         Task<PageAnswer?> Say(string? json) => Task.FromResult<PageAnswer?>(new(_document, Address, json));
+    }
+
+    private void Looked()
+    {
+        var gone = _world.Is("internet", "off") || _world.Is(Site, "down", "check");
+        if (!gone && _world.Ran < _ready) return;
+        var now = (_document, !gone && SignedIn && !Expired && !_world.Is(Site, "choose", "changed"));
+        if (Site == "plugin" || _looked == now) return;
+        _looked = now;
+        _world.Ledger.Add(_core, Act.Read, Site, now.Item2 ? Ledger.Page : Ledger.NoPage);
     }
 
     public string? Field(string name) => _form.Fields.GetValueOrDefault(name);
