@@ -154,7 +154,7 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
 });
 
 test('E5: while the answer waits or can not be told the approaches are drawn, the title says so with the count, and nothing is told as an answer', async () => {
-  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 1], ["can't tell", "Can't tell. Your last flight has no reading of it.", 1]] as const) {
+  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 1], ["can't tell", "Not known. Your last flight has no reading of it.", 1]] as const) {
     const seen: unknown[] = [], { page, end } = await open(approachViews[name](), { seen: async (id) => { seen.push(id); return { id, type: null, at: '' } as never; } });
     assert.equal(page.text('#answer'), title);
     assert.deepEqual([lines(page) > 0, page.all('[data-v="app.reads"]').length, page.all('[data-v="app.gates"]').length], [true, 1, gates], name);
@@ -180,20 +180,21 @@ test('nothing recorded is said, never a zero', async () => {
   end();
 });
 
-test('H5.2: the ring while read, the refusal with its reason, and Try again', async () => {
+test('H5.2: the ring while read, the refusal with its reason, and Read again', async () => {
   const { page: waits, end: stop } = await open(approachViews.reading());
   assert.match(waits.text('[role="tabpanel"]'), /Reading your approaches…/);
   stop();
   const good = approachViews.ten();
   let broken = true;
   const { page, end } = await open(good, { approaches: () => (broken ? answerOf(approachViews.unread())() : answerOf(good)()) });
-  assert.match(page.text('[role="tabpanel"]'), /Your approaches were not read\. Your flights file was not read\./);
+  assert.match(page.text('[role="tabpanel"]'), /wayPoint can't read your flights file\./);
+  assert.doesNotMatch(page.text('[role="tabpanel"]'), /were not read/);
   assert.equal(lines(page), 0);
   broken = false;
   page.click(page.find('[data-press="app.again"]'));
   await settle();
   assert.equal(lines(page), 20);
-  assert.doesNotMatch(page.text('[role="tabpanel"]'), /Couldn't read/);
+  assert.doesNotMatch(page.text('[role="tabpanel"]'), /can't read/);
   end();
 });
 

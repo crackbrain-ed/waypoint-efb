@@ -3,6 +3,7 @@
   "Read again",
   "Not read",
   "wayPoint isn't answering.",
+  "wayPoint can't read your flights file.",
   "wayPoint isn't answering. Nothing was changed.",
   {"says":"{airline} didn't answer.","reads":"vAMSYS didn't answer."},
   "wayPoint can't open its window on this PC.",

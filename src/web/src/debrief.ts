@@ -5,7 +5,7 @@ import { delayText, FUEL_UNPROVEN } from './plan.ts';
 import { scenarioName } from './viewModel.ts';
 import { altitudeText, angleText, durationText, formatNumber, formatTime, longDate, weightText } from './wire/format.ts';
 
-const METHOD = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
+const METHOD = "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it.";
 const FOOTER = "Your airline's tracker may show a different figure: it measures in its own way.";
 const UNCHANGED = "wayPoint didn't see the sim's touchdown values change.";
 const UNREADABLE = "The recorded track was not read.";
@@ -106,7 +106,7 @@ export function debriefText(d: Debrief): DebriefText {
 
   return {
     sub,
-    times: { stops, legs, measure: told("wayPoint's recording of the sim", 'From the recorded samples and stages; times are UTC.') },
+    times: { stops, legs, measure: told("wayPoint's recording of the sim", 'From the recorded samples and stages. Times are UTC.') },
     touchdown: {
       sub: f.landedAt ? `Landed ${formatTime(f.landedAt)}` : 'Landing time not recorded',
       measure: told(SOURCE, METHOD, at, FOOTER),
@@ -115,7 +115,7 @@ export function debriefText(d: Debrief): DebriefText {
     profile: {
       facts: [...tops, ...levels],
       measure: told("wayPoint's recording of the sim",
-        'Altitude against time. Top of climb is the first level-off at cruise; top of descent is the start of the final descent.', 'This flight',
+        'Altitude against time. Top of climb is the first level-off at cruise. Top of descent is the start of the final descent.', 'This flight',
         'The lowest 5,000 ft are drawn larger than the rest.'),
     },
     fuel: {

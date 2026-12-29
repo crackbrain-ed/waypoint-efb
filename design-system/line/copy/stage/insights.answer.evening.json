@@ -3,5 +3,5 @@
   "Not told apart",
   "{name}, {minutes} of {all} min{on}.",
   "{name}: {minutes} min{on}, {middle} in the middle of {middleOf} evenings.",
-  "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight."
+  "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling, kept from 1.0.16 on. Without it that time is not told apart. The services overlap, so a minute counts once. The pushback counts in taxi out."
 ]

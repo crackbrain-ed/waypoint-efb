@@ -69,7 +69,7 @@
    "method": "Method"
   }
  },
- "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+ "first": "No flights yet.",
  "start": "Start a flight",
  "files": {
   "XTWN": "generic-narrowbody.svg",
@@ -411,7 +411,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your typical landing is the median. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). XPRP: hard from 2.2 G (Example Safety Digest, an official source). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "Your typical landing is the median. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). XPRP: hard from 2.2 G (Example Safety Digest, an official source). XTRI: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -423,7 +423,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -718,7 +718,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1010,7 +1010,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your typical landing is the median. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. B738: hard from 2.2 G (Example Safety Digest, a good source). AT76: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). B77W: hard from 1.9 G (Example Safety Digest, a weak source). Type not told: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "Your typical landing is the median. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. B738: hard from 2.2 G (Example Safety Digest, a good source). AT76: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. B77W: hard from 1.9 G (Example Safety Digest, a weak source). Type not told: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1022,7 +1022,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -1563,7 +1563,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1750,7 +1750,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your typical landing is the median. The landing rate is the vertical speed at main wheel contact. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). XPRP: hard from 2.2 G (Example Safety Digest, an official source). Method insights 1, scores draft 3.",
+       "method": "Your typical landing is the median. The landing rate is the vertical speed at main wheel contact. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). XPRP: hard from 2.2 G (Example Safety Digest, an official source). Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1762,7 +1762,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -1951,7 +1951,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1996,7 +1996,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your typical landing is the median. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "Your typical landing is the median. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2008,7 +2008,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -2107,7 +2107,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2182,7 +2182,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). Method insights 1, scores draft 3.",
+      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). Method insights 1, scores 3.",
       "stale": false
      }
     },
@@ -2501,7 +2501,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2595,7 +2595,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2667,7 +2667,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTRI: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
       "stale": false
      }
     },
@@ -2784,7 +2784,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTRI: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2866,7 +2866,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2926,7 +2926,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). Method insights 1, scores draft 3.",
+      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). Method insights 1, scores 3.",
       "stale": false
      }
     },
@@ -3113,7 +3113,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 2.2 G (Example Safety Digest, a good source). The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -3203,7 +3203,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -3306,7 +3306,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
       "stale": false
      }
     },
@@ -3320,7 +3320,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Your usual is the median of the last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -3410,7 +3410,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -3475,7 +3475,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Type not told: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "Stable by 1,000 ft counts your last 20 flights on the type. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Type not told: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
       "stale": false
      }
     },
@@ -3489,7 +3489,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Type not told: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). The landing rate is the vertical speed at main wheel contact. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Type not told: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. The landing rate is the vertical speed at main wheel contact. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -3533,7 +3533,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "An airframe stands where its last flight ended. Method insights 1, scores draft 3.",
+       "method": "An airframe stands where its last flight ended. Method insights 1, scores 3.",
        "stale": false
       }
      }

@@ -2,6 +2,7 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import { BookContext, type Book, type Kept, type Sub, type Tab } from '../../book.ts';
 import { pageKeyOf } from '../../bookAddress.ts';
+import { unreadSay } from '../../phrases.ts';
 import { readingWords } from '../../reading.ts';
 import { isRecording, newestOf, tabNames, waitingSay, words } from '../../stage/logbook.ts';
 import { placeLine } from '../../stage/placeLine.ts';
@@ -102,9 +103,9 @@ function Logbook({ told, lost, place, actions, still, nav, book }: PageProps & {
   const tabs = <Tabs tabs={TABS} value={chosen} label={words.tabs} panel={PANEL} press="log.tab" onPick={(id) => book.onSub({ tab: id as Tab })} />, label = tabId(PANEL, chosen);
   const about = placeLine(told, 'logbook'), aboutLine = about && <p className="wl-app-shell__about" data-v="tips">{about}</p>;
   const head = <Head told={told} lost={lost} />;
-  const unread = failed && (
+  const fault = failed && unreadSay(words.unread, failed), unread = fault && (
     <div className="wl-page-logbook__group" data-v="log.unread">
-      <Sentence tone="failed" icon="failed" second={failed}>{words.unread}</Sentence>
+      <Sentence tone="failed" icon="failed" second={fault.why}>{fault.says}</Sentence>
       <div><Button kind={view ? 'quiet' : 'filled'} press="log.again" disabled={lost} onPress={again}>{words.again}</Button></div>
     </div>
   );

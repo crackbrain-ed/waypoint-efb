@@ -135,7 +135,7 @@ test('Back from the flights of a group finds the range and the split again, and 
 });
 
 test('over the groups stands a whole sentence for every question, range and split, also while others are read or can not be', () => {
-  const view = latest(), by = { wind: 'wind across', to: 'airport', down: 'start of descent', len: 'length', eve: 'hour of Start', reg: 'airframe', app: 'approach' } as const, of = { 20: 'our last 20', 50: 'our last 50', all: 'll 178' } as const;
+  const view = latest(), by = { wind: 'wind across', to: 'airport', down: 'start of descent', len: 'length', eve: 'hour of Dispatch', reg: 'airframe', app: 'approach' } as const, of = { 20: 'our last 20', 50: 'our last 50', all: 'll 178' } as const;
   for (const [id, what] of [['landing', 'Touchdown'], ['runway', 'Past the threshold'], ['stable', 'Stable at 1,000 ft'], ['descent', 'Start of descent against the plan']] as const)
     for (const range of ['20', '50', 'all'] as const) for (const split of Object.keys(by) as (keyof typeof by)[]) {
       const asked = askedOf(id, 'XTWN', 178, range, split, []), [upper, lower] = range === 'all' ? 'Aa' : 'Yy', still = `groups are still by ${by[split]}, over ${lower}${of[range]} flights with the XTWN.`;

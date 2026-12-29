@@ -17,7 +17,7 @@ import { LANES } from '../recorded.ts';
 interface Drawn {
   frame: FrameData;
   sub: string | null; line: string; how: HowFacts;
-  reading?: string; unread?: string; none?: string;
+  reading?: string; unread?: { says: string; why?: string }; none?: string;
   depth?: Pick<ApproachLanesProps, 'label' | 'signs' | 'band'> & { height: object; speed: object; config: Omit<ApproachLanesProps['config'], 'step'>; reads: { icon: string; name: string; text: string }[]; over: string | null };
   /** What stands only while the question has an answer. */
   told?: { out: string[]; goes: GoesData; habit: HabitData | null };
@@ -25,7 +25,7 @@ interface Drawn {
 }
 const { frame, measured } = book as unknown as { frame: BookFrame; measured: HowWords };
 const { words, around, goesWords, chart, step, drawn } = data as unknown as {
-  words: Record<'title' | 'unread' | 'again' | 'reads' | 'few' | 'out' | 'open', string>; around: FrameWords; goesWords: GoesWords; chart: Pick<ApproachLanesProps, 'height' | 'speed' | 'gates' | 'ends' | 'head' | 'empty'>; step: { text: string; short: string }; drawn: Record<string, Drawn>;
+  words: Record<'title' | 'again' | 'reads' | 'few' | 'out' | 'open', string>; around: FrameWords; goesWords: GoesWords; chart: Pick<ApproachLanesProps, 'height' | 'speed' | 'gates' | 'ends' | 'head' | 'empty'>; step: { text: string; short: string }; drawn: Record<string, Drawn>;
 };
 const stepOf = (n: number) => ({ text: step.text.replace('#', `${n}`), short: step.short.replace('#', `${n}`) });
 
@@ -62,7 +62,7 @@ export default function Scene({ view = 'usual' }: { view?: string }) {
         </section>
         <div className="wl-page-logbook">
           <div className="wl-page-insights__lanes">
-            {unread && <div className="wl-page-logbook__group"><Sentence tone="failed" icon="failed" second={unread}>{words.unread}</Sentence><div><Button press="app.again" onPress={nothing}>{words.again}</Button></div></div>}
+            {unread && <div className="wl-page-logbook__group"><Sentence tone="failed" icon="failed" second={unread.why}>{unread.says}</Sentence><div><Button press="app.again" onPress={nothing}>{words.again}</Button></div></div>}
             {reading && <Sentence tone="working" icon="stage-approach">{reading}</Sentence>}
             {none && <Sentence>{none}</Sentence>}
             {depth && (

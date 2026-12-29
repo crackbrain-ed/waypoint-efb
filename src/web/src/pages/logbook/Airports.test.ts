@@ -132,7 +132,7 @@ test('E12: a newest place opens its airport, and a landing there opens its fligh
 
 test('without a flight and without an import: the first words and the start', async () => {
   const { page, end } = await openAirports(airportsViews.none());
-  assert.match(page.text('[role="tabpanel"]'), /Nothing here yet.*Start a flight/);
+  assert.match(page.text('[role="tabpanel"]'), /No flights yet\..*Start a flight/);
   assert.equal(page.all('.wl-chart, [data-v="ap.list"]').length, 0);
   end();
 });

@@ -36,7 +36,7 @@ export interface Below {
   scores: ScoreView[];
   notes: NoteView[];
   touch: { sub: string; say: string | null; facts: Fact[]; how: How };
-  approach: { sub: string; verdicts: { heading: string; stable: boolean; rows: Fact[] }[]; how: How };
+  approach: { verdicts: { heading: string; stable: boolean; rows: Fact[] }[]; how: How };
   path: { sub: string; chart: PathView; title: string; facts: Fact[]; how: How };
   real: RealView | null;
   times: { facts: Fact[]; legs: Fact[]; how: How };
@@ -172,7 +172,7 @@ export function DebriefRows<R extends string, D extends FlownApproach<R>>({ belo
         <Facts wire="deb.touch" facts={touch.facts} />
         {touch.say && <p className="wl-page-logbook__text">{touch.say}</p>}
       </Section>
-      <Section {...part} wire="deb.approach" title={say.approach} sub={approach.sub} how={approach.how}>
+      <Section {...part} wire="deb.approach" title={say.approach} how={approach.how}>
         {chart}
         <div className="wl-page-insights__notes">
           {approach.verdicts.map((v) => <div data-stable={v.stable || undefined} key={v.heading}><h3 className="wl-page-logbook__title">{v.heading}</h3><MoreList rows={v.rows.map((r) => ({ wire: 'deb.approach', label: r.label, text: r.text, ...(r.note && { tag: r.note }) }))} /></div>)}

@@ -3,7 +3,7 @@
 export default {
   copy: 'stage/history',
   today: [
-    'See what VATSIM has', 'Bring in my VATSIM history', 'Reading your VATSIM history…', 'Your VATSIM history is in', 'It needs your VATSIM ID.', 'VATSIM publishes no past sessions for this ID.', "Not in VATSIM's history",
+    'See what VATSIM has', 'Bring in my VATSIM history', 'Reading your VATSIM history.', 'Your VATSIM history is in', 'It needs your VATSIM ID.', 'VATSIM publishes no past sessions for this ID.', "Not in VATSIM's history",
     'VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes.',
   ],
 };

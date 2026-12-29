@@ -7,6 +7,7 @@ import { fast, first, homeViews, landed, latest, newType, noPlan, nothing, odd, 
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
 import { learn } from '../../tools.ts';
+import { pageOf } from './answers.ts';
 import { howHome, importedSay, lastFlight, lastWords } from './last.ts';
 import { countSay, measures, stripOf } from './measures.ts';
 
@@ -176,6 +177,23 @@ test('the notes: a soft or good landing went well, a firm or hard one is not sai
 test('imported hours alone, and how the page is measured', () => {
   assert.match(importedSay({ ...loadInsights('imported').imported!, onlineMinutes: 60 }), /^1 hour online before your first flight with wayPoint\./);
   const { measure } = howHome(latest());
-  assert.match(measure.method, /^Your usual is from the 10 to 20 values before this flight\..*Your first 10 flights stand beside the last 10 from 60 flights.*For the landing over all types it is from 20 landings\..*It takes 60 flights.*in your last 20 flights\. It needs at least 3 misses\. It counts the type flown last\. Under 10 flights on that type, it counts all types\..*touchdown point and centreline only from 1\.0\.16 on\..*G is the highest.*XTWN: hard from/);
+  assert.match(measure.method, /^Your usual is from the 10 to 20 values before this flight\..*Your first 10 flights stand beside your last 10\. "Changed" compares your last 20 values with the 40 before them\. At least 16 must each pass 30 .*Both comparisons take 60 flights with that value on one type\. .*Over all types, first and last 10 need 20 landings\..*in your last 20 flights\. It needs at least 3 misses\. It counts the type flown last\. Under 10 flights on that type, it counts all types\..*touchdown point and centreline only from 1\.0\.16 on\..*G is the highest from just before.*XTWN: hard from/);
   assert.match(measure.footer!, /Never compared with other pilots/);
+});
+
+test('risk M: the notes keep every figure', () => {
+  const how = (id: Parameters<typeof pageOf>[0]) => pageOf(id, loadInsights('full')).how.measure.method, types = 'on one type. Dispatch to off blocks takes 60 flights in all.';
+  const changed = '"Changed" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer.';
+  const both = `Your first 10 flights stand beside your last 10. ${changed} Both comparisons take 60 flights with that value ${types}`;
+  const held: [string, string[]][] = [
+    [how('landing'), ["Soft is under 1.2 G, good to 1.5 G, firm to the type's limit.", 'Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one.', both]],
+    [how('runway'), ['Without the sim\'s touchdown point, as before 1.0.16, the place is "about". The sim then gave one position a second: 240 ft at 140 kt.', `${changed} "Changed" takes 60 flights with that value ${types}`]],
+    [how('stable'), ['speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400.', 'the needles are within half.', `Your first 10 flights stand beside your last 10. This takes 60 flights with that value ${types}`]],
+    [how('descent'), [both]], [how('plan'), [both]], [how('evening'), ['kept from 1.0.16 on.', both]],
+    [how('night'), ['the sun is more than 6° under the horizon', 'Landings before 1.0.16 have no sim time and are left out.']],
+    [how('told'), ['Before 1.0.16 only what was told was kept.', 'Before 1.0.9 nothing was kept.']], [how('atc'), ['Counted from version 1.0.16 on.']],
+    [howHome(latest()).measure.method, ['from the 10 to 20 values before this flight. The one or two highest and lowest are left out.', both, 'Over all types, first and last 10 need 20 landings.', 'in your last 20 flights. It needs at least 3 misses.', 'Under 10 flights on that type',
+      "G is the highest from just before main wheel contact to 2 seconds after.", 'With more than 2° of bank it reads low.', 'Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G.', 'Under 1.2 G is soft, up to 1.5 G good, over it firm.']],
+  ];
+  for (const [said, figures] of held) for (const figure of figures) assert.ok(said.includes(figure), `${figure} is not in: ${said}`);
 });

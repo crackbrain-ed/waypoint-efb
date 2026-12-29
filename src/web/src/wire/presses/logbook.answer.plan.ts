@@ -6,7 +6,7 @@ export const logbookAnswerPlan = {
   'ins.plan.open': { on: '"Open the last flight" under the minutes against the plan', does: 'open its page', who: 'all' },
   'ins.told.open': { on: 'A flight with a storm or rough air', does: 'open its page', who: 'all' },
   'ins.told.all': { on: '"Show all" under them', does: 'show every one', who: 'all' },
-  'ins.told.again': { on: '"Try again" at the wind of the last flight', does: 'read its page again', who: 'all', send: (id: string) => getFlightPage(id) },
+  'ins.told.again': { on: '"Read again" at the wind of the last flight', does: 'read its page again', who: 'all', send: (id: string) => getFlightPage(id) },
   'ins.route.open': { on: 'A flight on the same route', does: 'open its page', who: 'all' },
   'ins.route.all': { on: '"Show all" under the flights on the same route', does: 'show every one', who: 'all' },
 } as const satisfies Record<string, PressRow>;

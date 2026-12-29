@@ -19,13 +19,12 @@ export const headings = {
   evening: 'Your evening', summary: 'Flight summary', scored: 'How scored', scoreHead: ['Part', 'Points', 'Why'], mute: 'Mute', muteLabel: 'Mute this topic', forMonth: 'Mute for 30 days', forGood: 'Mute for good', next: 'Next',
   legend: { flown: 'Flown', atGate: 'At a gate', gate: 'Gate' }, gearDown: 'Gear down', approachHead: ['Distance', 'Height', 'Speed', 'Sink rate', 'Flaps', 'Gear'], gear: { down: 'down', up: 'up' }, reading: 'No time chosen', plan: 'plan', none: 'Not recorded',
 } as const;
-export const muted = (topic: MuteTopic, forGood: boolean) => ({ title: `${MUTE_LABELS[topic]} muted`, body: forGood ? 'For good. Turn them on again under You.' : 'For 30 days. Turn them on again under You.' });
+export const muted = (topic: MuteTopic, forGood: boolean) => ({ title: `${MUTE_LABELS[topic]} muted`, body: forGood ? 'For good. Switch them on again under You.' : 'For 30 days. Switch them on again under You.' });
 
 const NOT_RECORDED = 'Not recorded', NOT_KNOWN = 'Not known';
 const MINUTE = 60_000;
 const APPROACH = {
-  sub: "The two gates with a verdict each. Speed is judged by its trend: the sim gives no approach speed.",
-  method: "One sample a second: height above the touchdown point, speed, sink rate, the gear, the flaps as the handle's position number, and the NAV 1 needles where they are received. At 1,000 ft and 500 ft wayPoint looks at speed, sink rate, configuration and path. Speed is judged by its trend and spread, because the sim gives no approach speed.",
+  method: "One sample a second: height, speed, sink rate, gear, flaps, and the NAV 1 needles where received. Height is above the touchdown point. Flaps are the handle's position number. Judged at 1,000 ft and 500 ft: speed, sink rate, configuration and path. Speed is judged by trend and spread, as the sim gives no approach speed.",
 };
 
 function score(d: Debrief, s: Score): ScoreView {
@@ -34,7 +33,7 @@ function score(d: Debrief, s: Score): ScoreView {
     id: s.id, title: s.id === 'landing' ? 'Landing score' : 'Flight score', ...(numbered && { number: { figure: p.number, of: p.of! } }),
     notes: [...(numbered ? [] : [`${p.number}.`]), p.from, ...(p.sub ? [p.sub] : []), ...p.cond.map((c) => c.text)],
     // A part without points was left out, and its reason is there.
-    parts: s.parts.map((part, i) => ({ id: part.id, name: PART_NAMES[part.id] ?? PARTS[part.id] ?? part.id, points: p.parts[i].points, of: `of ${part.max}`, why: part.points === null ? `Left out. ${p.parts[i].why}`.trim() : p.parts[i].why })),
+    parts: s.parts.map((part, i) => ({ id: part.id, name: PART_NAMES[part.id] ?? PARTS[part.id] ?? part.id, points: p.parts[i].points, of: `of ${part.max}`, why: part.points === null ? p.parts[i].why || 'Left out.' : p.parts[i].why })),
     how: { title: s.id === 'landing' ? 'Landing score' : 'Flight score', measure: p.measure },
   };
 }
@@ -121,7 +120,7 @@ export function belowOf(d: Debrief, figures: boolean): Below {
     scores: [d.landing, d.flight].flatMap((s) => (s ? [score(d, s)] : [])),
     notes: notesOf(d), touch: touch(d, text.touchdown),
     approach: {
-      sub: APPROACH.sub, how: { title: 'Approach', measure: { source: "wayPoint's recording of the sim", age: 'This flight', method: APPROACH.method, stale: false } },
+      how: { title: 'Approach', measure: { source: "wayPoint's recording of the sim", age: 'This flight', method: APPROACH.method, stale: false } },
       verdicts: verdicts(d).map((v) => ({ heading: v.heading, stable: v.stable, rows: v.rows.map((r) => ({ id: r.name, label: r.name, text: r.text, ...(r.off && { note: 'outside' }) })) })),
     },
     path: {

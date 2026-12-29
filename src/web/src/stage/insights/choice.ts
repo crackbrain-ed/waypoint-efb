@@ -7,7 +7,7 @@ import { typeName } from './answers/words.ts';
 
 export const words = {
   type: 'Type', flying: 'Flying the', pick: 'Choose a type', range: 'Flights', split: 'Split by', waits: 'No answer yet',
-  cant: "wayPoint can't show this answer", cantWhy: 'The address asks for something that this question or your flights do not have.', cantType: 'The address names a type that none of your flights has. These are the answers for the type flown last.', plain: 'Show it without this choice',
+  cant: "wayPoint can't show this answer", cantWhy: "The address names a choice that your flights or this question doesn't have.", cantType: 'The address names a type that none of your flights has. These are the answers for the type flown last.', plain: 'Show it without this choice',
 };
 /** The questions that are answered for one type, those of so many flights, and those that can be split. */
 const SPLIT: Question[] = ['landing', 'runway', 'stable', 'descent'], RANGED: Question[] = [...SPLIT, 'plan'], OF_TYPE: Question[] = [...RANGED, 'wind', 'night'];
@@ -32,9 +32,9 @@ export function typesOf(view: Insights): Option[] {
 export const rangesOf = ({ ranges, flights }: Asked): Option[] => (ranges.length > 1 ? ranges.map((id) => ({ id, text: id === 'all' ? `All ${numberText(flights)}` : `Last ${id}` })) : []);
 /** With 30 flights the last 50 are all of them. */
 export const rangeIn = ({ ranges }: Asked, range: string) => (ranges.some((r) => r === range) ? range : ranges.at(-1) ?? null);
-const BY: Record<SplitBy, string> = { wind: 'Wind across', to: 'Airport', down: 'Start of descent', len: 'Length', eve: 'Hour of Start', reg: 'Airframe', app: 'Approach' };
+const BY: Record<SplitBy, string> = { wind: 'Wind across', to: 'Airport', down: 'Start of descent', len: 'Length', eve: 'Hour of Dispatch', reg: 'Airframe', app: 'Approach' };
 export const splitsOf = ({ splits }: Asked): Option[] => splits.map((id) => ({ id, text: BY[id] }));
-export const byText = (by: SplitBy) => BY[by].toLowerCase().replace('start', by === 'eve' ? 'Start' : 'start');
+export const byText = (by: SplitBy) => BY[by].toLowerCase().replace('dispatch', 'Dispatch');
 
 /** Which flights an answer is of: "Your last 20 flights with the XTWN", "All 178 flights with the XTWN". */
 export function ofSay({ type, range, flights }: Pick<Asked, 'type' | 'range' | 'flights'>, view: Insights): string {

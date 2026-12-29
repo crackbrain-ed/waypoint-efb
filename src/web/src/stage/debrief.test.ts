@@ -176,8 +176,11 @@ test('risk 3: every score has its parts and how it is made', () => {
   assert.deepEqual(scores.map((s) => s.id), ['landing', 'flight']);
   for (const s of scores) {
     assert.ok(s.parts.length >= 4 && s.how.measure.method.length > 0, s.id);
-    for (const p of s.parts) assert.ok(p.points ? p.points !== '0' && p.why : /^Left out\. |^Not recorded/.test(p.why), JSON.stringify(p));
+    for (const p of s.parts) assert.ok(p.points !== '0' && p.why, JSON.stringify(p));
   }
+  const why = (d: Debrief) => belowOf(d, false).scores.flatMap((s) => s.parts.filter((p) => p.points === null).map((p) => [p.id, p.why]));
+  const old = 'Not counted for flights before 1.0.16.';
+  assert.deepEqual(why(whole()), [['aiming', old], ['centreline', old], ['onTime', 'There is no schedule to be on.'], ['fuel', "wayPoint can't read fuel yet."]]);
 });
 
 test('risk 4: where the next flight also disconnects, the sentence says it and the press carries it', () => {
@@ -240,7 +243,7 @@ test('the touchdown point says about until the sim gave the place, and why where
   assert.equal(point(1400, 0).text, 'about 1,400 ft past the threshold');
   assert.equal(point(1400, 1).text, '1,400 ft past the threshold');
   assert.equal(point(-100, 0).text, 'about 100 ft before the threshold');
-  assert.deepEqual([point(null, 0, 'noRunwayMatch').missing, point(null, 0, 'noRunwayMatch').note], [true, "wayPoint can't tell the runway of this landing."]);
+  assert.deepEqual([point(null, 0, 'noRunwayMatch').missing, point(null, 0, 'noRunwayMatch').note], [true, "wayPoint doesn't know the runway of this landing."]);
   assert.equal(point(null, 0, 'noRunwayData').note, 'wayPoint has no runway data.');
 });
 

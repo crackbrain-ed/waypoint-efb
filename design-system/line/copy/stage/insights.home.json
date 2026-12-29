@@ -47,7 +47,7 @@
   "{} online before your first flight with wayPoint. Imported history fills the calendar and the airport list. Landings start with your first flight.",
   "After 60 on one type",
   "What has changed",
-  "{} {} For the landing over all types it is from 20 landings. {} wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. {}",
+  "{} {} {} {} Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. {}",
   "between {} and {}",
   "between {} and {} {} {}",
   "about",

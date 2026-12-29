@@ -1,6 +1,7 @@
 // Am I stable at 1,000 ft? Approach in depth: the last approaches on one axis, what they show, what was out at the gates, and what goes with it.
 // While the question has no answer the approaches and their gates are drawn all the same, and nothing is told as one.
 import { useCallback } from 'react';
+import { unreadSay } from '../../phrases.ts';
 import { readingWords } from '../../reading.ts';
 import { chart, gatesOf, headOf, howApproach, howGates, inDepth, noneSay, outOf, READ, wideOf, words, written } from '../../stage/insights/approach.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -35,7 +36,7 @@ export default function Approach({ view, lost, approaches, page, answered, down,
         <div className="wl-page-insights__lanes">
           {failed && (
             <div className="wl-page-logbook__group">
-              <Sentence tone="failed" icon="failed" second={failed}>{words.unread}</Sentence>
+              <Sentence tone="failed" icon="failed" second={unreadSay(words.unread, failed).why}>{unreadSay(words.unread, failed).says}</Sentence>
               <div><Button kind={flown ? 'quiet' : 'filled'} press="app.again" disabled={lost} onPress={again}>{words.again}</Button></div>
             </div>
           )}

@@ -53,7 +53,7 @@
    "method": "Method"
   }
  },
- "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+ "first": "No flights yet.",
  "start": "Start a flight",
  "drawn": {
   "full": {
@@ -165,7 +165,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -436,7 +436,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -474,7 +474,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -670,7 +670,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -945,7 +945,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -983,7 +983,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1175,7 +1175,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1450,7 +1450,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1488,7 +1488,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1696,7 +1696,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1847,7 +1847,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -1885,7 +1885,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2090,7 +2090,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2377,7 +2377,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2421,7 +2421,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2618,7 +2618,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2635,7 +2635,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2648,7 +2648,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2768,7 +2768,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2785,7 +2785,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2798,7 +2798,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2824,7 +2824,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2841,7 +2841,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores draft 3.",
+       "method": "Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2854,7 +2854,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores draft 3.",
+       "method": "Checks that found a difference before off blocks, and newer plans that were read. Method insights 1, scores 3.",
        "stale": false
       }
      }
