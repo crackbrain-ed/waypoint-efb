@@ -55,6 +55,7 @@ Radar
 Reconnect
 Registrations
 Reported
+Restart
 Restrictions
 Safety
 Saving
@@ -133,6 +134,7 @@ anything
 anyway
 anywhere
 app
+app's
 appear
 applies
 approach
@@ -219,7 +221,6 @@ browser's
 browsers
 buffer
 build
-built
 busy
 but
 button
@@ -575,6 +576,7 @@ installer
 installing
 instead
 international
+internet
 interrupted
 intl
 into
@@ -870,7 +872,6 @@ processes
 profile
 profiles
 program
-program's
 programs
 progress
 project
@@ -900,6 +901,7 @@ reads
 ready
 real
 reason
+rebuilt
 record
 recorded
 recording
@@ -1163,7 +1165,6 @@ ttf
 tue
 turbulence
 turn
-turned
 twice
 twin
 two

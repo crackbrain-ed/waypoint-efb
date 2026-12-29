@@ -282,7 +282,7 @@ public sealed class RealWorldServiceTests : IDisposable
         var service = Service();
         await service.TickAsync();
         Assert.Equal(before, copies.Select(File.ReadAllBytes));
-        Assert.Contains("Old copies that could not be cleared are as they were, and tried again tomorrow.", _log);
+        Assert.Contains("Some old copies were not cleared and are as they were. wayPoint tries again tomorrow.", _log);
         _free = _ => null;
         _clock.Advance(TimeSpan.FromHours(23));
         await service.TickAsync();

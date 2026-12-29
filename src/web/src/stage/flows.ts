@@ -170,7 +170,7 @@ const clientSays = (view: SetupView): string | null => {
   if (on && older) return say("{client} still runs wayPoint's older plugin. ATC messages start after its next start.");
   const said: Record<typeof state, string> = {
     ready: "wayPoint's plugin is in {client}.", nextStart: 'It works from the next start of {client}.', waits: '{client} is running: wayPoint changes its plugin once it has closed.',
-    leftOut: 'This build of wayPoint holds no plugin for {client}.', notFound: "wayPoint can't find {client} on this PC.",
+    leftOut: 'This build of wayPoint holds no plugin for {client}.', notFound: "wayPoint can't find {client} on this PC. Install it first.",
     foreign: 'Another file of that name is in the plugins folder of {client}: wayPoint leaves it alone.', failed: "The plugins folder of {client} was not changed. wayPoint tries again by itself. If this stays, allow changes to that folder in Windows.",
   };
   return say(said[state]);

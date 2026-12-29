@@ -37,7 +37,7 @@
   { "says": "It works from the next start of {client}.", "reads": "It works from the next start of vPilot." },
   { "says": "{client} is running: wayPoint changes its plugin once it has closed.", "reads": "vPilot is running: wayPoint changes its plugin once it has closed." },
   { "says": "This build of wayPoint holds no plugin for {client}.", "reads": "This build of wayPoint holds no plugin for vPilot." },
-  { "says": "wayPoint can't find {client} on this PC.", "reads": "wayPoint can't find vPilot on this PC." },
+  { "says": "wayPoint can't find {client} on this PC. Install it first.", "reads": "wayPoint can't find vPilot on this PC. Install it first." },
   { "says": "Another file of that name is in the plugins folder of {client}: wayPoint leaves it alone.", "reads": "Another file of that name is in the plugins folder of vPilot: wayPoint leaves it alone." },
   { "says": "The plugins folder of {client} was not changed. wayPoint tries again by itself. If this stays, allow changes to that folder in Windows.", "reads": "The plugins folder of vPilot was not changed. wayPoint tries again by itself. If this stays, allow changes to that folder in Windows." },
   "Plugins",

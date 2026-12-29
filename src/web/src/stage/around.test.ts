@@ -41,7 +41,7 @@ test('a lost core: only that is said, and at a flight its own sentence says it',
 test('B1-R1: a lost core that could not save the flight says so once, after that what stands there may be old', () => {
   const old = "wayPoint isn't answering. What you see may be old.";
   for (const [problem, says] of [
-    ['', "wayPoint can't save the flight. It keeps trying."], ['store-unreadable', "wayPoint can't use the flight file. Nothing is being saved."],
+    ['', "wayPoint can't save the flight. It keeps trying."], ['store-unreadable', "wayPoint can't use your flights file. Nothing is being saved."],
     ['backups-unavailable', "wayPoint can't read your backups. Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint."],
   ] as const) for (const page of ['start', 'flows', 'logbook', 'settings', 'events', 'debrief'] as const) {
     // Its backup has no line without the core, so it takes nothing away here.
@@ -65,7 +65,7 @@ test('risk 2: on a phone and in the tablet an app, a backup and an update have n
 
 test('the update: newer, by hand, not gone through, on its way and ready', () => {
   const [line] = told(notThrough);
-  assert.deepEqual([line.tone, /It could not be put in from here\./.test(lineText(line))], ['caution', true]);
+  assert.deepEqual([line.tone, /The update was not installed\./.test(lineText(line))], ['caution', true]);
   // The core takes no second try of it (Updater.Fail): the download page is the way on.
   assert.deepEqual(line.actions.map((a) => a.label), ['Open the download page', 'Later']);
   const [work] = told(installing);
@@ -129,7 +129,7 @@ test('a newer wayPoint is named in Flows, the Logbook and Settings without a pre
 
 test('a flight that was interrupted says that it can not be saved, an open one has its own sentence for it', () => {
   const failing = (s: Snapshot, problem: string | null): Snapshot => ({ ...s, backup: { state: 'replacing' }, recorder: { ...s.recorder, state: 'failed', problem } }) as Snapshot, flight = { ...pc, page: 'flight' } as const;
-  for (const [problem, says] of [[null, /can't save the flight/], ['store-unreadable', /can't use the flight file/], ['backups-unavailable', /can't read your backups/]] as const) {
+  for (const [problem, says] of [[null, /can't save the flight/], ['store-unreadable', /can't use your flights file/], ['backups-unavailable', /can't read your backups/]] as const) {
     assert.match(linesOf(failing(load('interrupted-restart'), problem), flight).map(lineText).join(), says);
     assert.deepEqual(linesOf(failing(load('vatsim-cruise'), problem), flight).filter((l) => l.id === 'recorder'), []);
   }

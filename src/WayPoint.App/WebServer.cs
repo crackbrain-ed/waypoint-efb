@@ -487,7 +487,7 @@ public static class WebServer
                 ResetService.Result.FlightOpen => Failure(409, "flight-open", ResetService.FlightOpenReason),
                 ResetService.Result.WordMissing => Failure(400, "word-missing", $"Type {ResetService.EraseWord} to erase everything. Nothing was changed."),
                 ResetService.Result.CopyClosed => Failure(409, "copy-closed", "No place was chosen for the copy. Nothing was reset."),
-                _ => Failure(503, "copy-failed", "The copy could not be saved there. Nothing was reset."),
+                _ => Failure(503, "copy-failed", "The copy was not saved there. Nothing was reset. Choose another place."),
             };
         }).WithMetadata(new OpensWindow()), OnThePc);
     }
@@ -605,8 +605,8 @@ public static class WebServer
         AppResult.NoProject => Failure(400, "no-project", "Only an app you added can have a project on GitHub. Nothing was changed."),
         AppResult.BadProject => Failure(400, "bad-project", AppProject.Refused),
         AppResult.TooManyProjects => Failure(409, "too-many-projects", $"wayPoint asks about {AppProjects.Most} projects at most. Clear one first."),
-        AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
-        AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
+        AppResult.NotAProgram => Failure(400, "not-a-program", "Choose an app's file (.exe) on this PC."),
+        AppResult.FileUnreadable => Failure(503, "app-unreadable", "That app's file was not read. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),
         AppResult.NoDialog => Failure(503, "no-dialog", "wayPoint can't open the file window."),
         AppResult.SetupChanged => Failure(409, "setup-changed",

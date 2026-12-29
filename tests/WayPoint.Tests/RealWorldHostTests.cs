@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using WayPoint.Core.RealWorld;
+using WayPoint.Core.Recording;
 
 namespace WayPoint.Tests;
 
@@ -39,7 +40,7 @@ public sealed class RealWorldHostTests
         await using var host = await Host.Start(new QuietSource());
         var (status, body) = await Key(host, "invalid-abcdefghijklmnop");
         Assert.Equal((HttpStatusCode.BadRequest, "fr24-bad-key"), (status, body.Code()));
-        Assert.Contains("Nothing was saved", body.GetProperty("error").GetProperty("message").GetString());
+        Assert.Equal("Flightradar24 did not accept this key. Nothing was saved.", body.GetProperty("error").GetProperty("message").GetString());
         (status, body) = await Key(host, "short");
         Assert.Equal((HttpStatusCode.BadRequest, "fr24-bad-format"), (status, body.Code()));
         (status, body) = await Key(host, Token, "stale");
@@ -137,5 +138,17 @@ public sealed class RealWorldHostTests
         await using var host = await Host.Start(new QuietSource());
         var (status, body) = await host.Post("/api/flights/nope/real/compare", new { });
         Assert.Equal((HttpStatusCode.NotFound, "no-flight"), (status, body.Code()));
+    }
+
+    [Fact]
+    public async Task A_flights_file_that_cant_be_used_is_told_with_what_was_not_saved()
+    {
+        await using var host = await Host.Start(new QuietSource(), store: _ => new ReopeningStore(() => throw new StoreException("store-unavailable", "locked")));
+        static string? Says(JsonElement body) => body.GetProperty("error").GetProperty("message").GetString();
+        var (status, body) = await host.Post("/api/flights/a/real/compare", new { });
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "wayPoint can't use your flights file now. Try again later."), (status, Says(body)));
+        (status, body) = await Key(host, Token);
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "wayPoint can't use your flights file now. Nothing was saved. Try again later."), (status, Says(body)));
+        Assert.Null(host.Keys.Key);
     }
 }

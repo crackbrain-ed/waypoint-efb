@@ -96,7 +96,7 @@ public sealed class OwnAircraft
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
-            _log($"The folder of the aircraft profiles could not be opened ({e.GetType().Name}).");
+            _log($"The folder of the aircraft profiles didn't open ({e.GetType().Name}).");
             return false;
         }
     }
