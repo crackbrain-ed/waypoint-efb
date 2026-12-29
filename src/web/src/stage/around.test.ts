@@ -65,7 +65,7 @@ test('risk 2: on a phone and in the tablet an app, a backup and an update have n
 
 test('the update: newer, by hand, not gone through, on its way and ready', () => {
   const [line] = told(notThrough);
-  assert.deepEqual([line.tone, /It could not be put in from here\./.test(lineText(line))], ['caution', true]);
+  assert.deepEqual([line.tone, /The update was not installed\./.test(lineText(line))], ['caution', true]);
   // The core takes no second try of it (Updater.Fail): the download page is the way on.
   assert.deepEqual(line.actions.map((a) => a.label), ['Open the download page', 'Later']);
   const [work] = told(installing);

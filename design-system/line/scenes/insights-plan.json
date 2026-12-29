@@ -1674,7 +1674,7 @@
      "table": null,
      "sub": "The answer counts all 31 flights that kept a briefing. None of the last 20 is known to have had a storm or rough air, told or met."
     },
-    "unread": "wayPoint can't read the flight file."
+    "unread": "Your flights file was not read."
    }
   },
   "told reading": {

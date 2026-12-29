@@ -39,7 +39,7 @@ public sealed class RealWorldHostTests
         await using var host = await Host.Start(new QuietSource());
         var (status, body) = await Key(host, "invalid-abcdefghijklmnop");
         Assert.Equal((HttpStatusCode.BadRequest, "fr24-bad-key"), (status, body.Code()));
-        Assert.Contains("Nothing was saved", body.GetProperty("error").GetProperty("message").GetString());
+        Assert.Equal("Flightradar24 did not accept this key. Nothing was saved.", body.GetProperty("error").GetProperty("message").GetString());
         (status, body) = await Key(host, "short");
         Assert.Equal((HttpStatusCode.BadRequest, "fr24-bad-format"), (status, body.Code()));
         (status, body) = await Key(host, Token, "stale");

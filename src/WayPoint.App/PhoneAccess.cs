@@ -59,9 +59,9 @@ public sealed class PhoneAccess
         var noPin = NoPin();
         if (noPin is not null) return new PhoneAnswer(null, noPin);
         var ranked = HomeAddresses.Rank(_network.Read());
-        if (ranked.Count == 0) return new PhoneAnswer(null, new PhoneRefusal(409, "no-address", "This PC has no home-network address now."));
+        if (ranked.Count == 0) return new PhoneAnswer(null, new PhoneRefusal(409, "no-address", "This PC has no home-network address now. Connect it to your network, then try again."));
         var chosen = address is null ? (ranked.FirstOrDefault(a => a.Preferred) ?? ranked[0]) : ranked.FirstOrDefault(a => a.Address == address);
-        if (chosen is null) return new PhoneAnswer(null, new PhoneRefusal(400, "bad-address", "Pick one of this PC's home-network addresses."));
+        if (chosen is null) return new PhoneAnswer(null, new PhoneRefusal(400, "bad-address", "Choose one of this PC's home-network addresses."));
 
         var before = _listener.Serving;
         var started = await _listener.StartAsync(new IPEndPoint(IPAddress.Parse(chosen.Address), _port()));

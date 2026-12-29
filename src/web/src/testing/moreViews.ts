@@ -10,7 +10,7 @@ export const wide = () => { const s = load('vatsim-cruise'); s.flight!.plan!.cal
 export const refusedKey = () => { const s = load('twin-taxi-out'); s.flight!.twin = { ...load('twin-cant-tell').flight!.twin!, why: 'badKey' }; return s; };
 
 /** What the core says to a cancel that came too late. */
-export const TOO_LATE = { error: { code: 'not-cancellable', message: "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't." } };
+export const TOO_LATE = { error: { code: 'not-cancellable', message: "This flight can't be cancelled: it has left its stand, or wayPoint doesn't know if it has. End it instead." } };
 export interface MoreView { told: () => Snapshot; pinSet?: boolean; /** Pressed one after the other, in what "More" opens. */ then?: string[]; /** The last press is refused with this. */ refusal?: object }
 export const moreViews: Record<string, MoreView> = {
   more: { told: wide, pinSet: true }, asks: { told: wide, pinSet: true, then: ['more.asks'] }, apps: { told: () => load('cruise'), then: ['more.apps'] }, record: { told: () => load('vatsim-cruise'), then: ['more.record'] }, before: { told: () => load('plan-make') },

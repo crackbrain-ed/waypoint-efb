@@ -161,10 +161,10 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   waiting.end();
 
   let broken = true;
-  const { page, go, end } = await openLogbook(logbookViews.unread(), null, { insights: async () => { if (broken) throw new Error("wayPoint can't read the flight file."); return loadInsights('full'); } });
+  const { page, go, end } = await openLogbook(logbookViews.unread(), null, { insights: async () => { if (broken) throw new Error("Your flights file was not read."); return loadInsights('full'); } });
   for (const tab of Object.values(names)) {
     await go(tab);
-    assert.match(main(page), /Couldn't read your flights\. ?wayPoint can't read the flight file\./, tab);
+    assert.match(main(page), /Couldn't read your flights\. ?Your flights file was not read\./, tab);
     assert.doesNotMatch(main(page), /Reading/);
   }
   await go('Flights');

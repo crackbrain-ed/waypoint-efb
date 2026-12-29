@@ -113,8 +113,8 @@ public sealed class HistoryService(
             HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for {network} {after}",
             HistoryStop.Refused => $"{network} refused {after}",
             HistoryStop.NoAnswer => $"{network} stopped answering {after}",
-            HistoryStop.Unreadable => $"{network} sent something wayPoint can't read {after}",
-            HistoryStop.Unreachable => $"{network} couldn't be reached {after}",
+            HistoryStop.Unreadable => $"{network}'s answer was not read {after}",
+            HistoryStop.Unreachable => $"no connection to {network} {after}",
             HistoryStop.Pages => $"wayPoint stopped at its limit of pages {after}",
             HistoryStop.Size => $"wayPoint stopped at its limit of data {after}",
             _ => $"wayPoint stopped at its limit of time {after}",
@@ -132,9 +132,9 @@ public sealed class HistoryService(
         HistoryStop.Refused when held is not null => held.Words,
         HistoryStop.Refused => $"{ClientNames.First(network)} refused the reading. Try again later.",
         HistoryStop.NoAnswer => $"{ClientNames.First(network)} didn't answer. Try again later.",
-        HistoryStop.Unreadable => $"wayPoint can't read what {network} sent. Check your {network} ID in Settings, Accounts.",
+        HistoryStop.Unreadable => $"{ClientNames.First(network)}'s answer was not read. Correct your {network} ID in Settings, Accounts if it is wrong.",
         HistoryStop.NotGiven => $"{ClientNames.First(network)} doesn't give your history to read.",
-        HistoryStop.Unreachable => $"{ClientNames.First(network)} couldn't be reached. Check your connection and try again.",
+        HistoryStop.Unreachable => $"No connection to {network}. If your internet works, try again later.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
     };
 
@@ -188,7 +188,7 @@ public sealed class HistoryService(
         catch (Exception e)
         {
             log($"Reading the {network.Name} history failed: {e.GetType().Name}");
-            lock (_gate) if (_reading == reading) _problem = (reading.Id, $"wayPoint couldn't read your {network.Name} history. Try again later.");
+            lock (_gate) if (_reading == reading) _problem = (reading.Id, $"Your {network.Name} history was not read. Try again later.");
         }
         finally
         {

@@ -3523,7 +3523,7 @@
          "aria-live": "assertive"
         },
         [
-         "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."
+         "This flight can't be cancelled: it has left its stand, or wayPoint doesn't know if it has. End it instead."
         ]
        ],
        [
@@ -3558,7 +3558,7 @@
          "class": "wl-sentence__words"
         },
         [
-         "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."
+         "This flight can't be cancelled: it has left its stand, or wayPoint doesn't know if it has. End it instead."
         ]
        ]
       ]

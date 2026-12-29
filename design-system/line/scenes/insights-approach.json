@@ -3354,7 +3354,7 @@
      "stale": false
     }
    },
-   "unread": "wayPoint can't read the flight file.",
+   "unread": "Your flights file was not read.",
    "told": {
     "out": [
      "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",

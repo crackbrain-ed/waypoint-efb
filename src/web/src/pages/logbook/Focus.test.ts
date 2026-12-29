@@ -308,8 +308,8 @@ test('a refusal of the core and a lost connection are said, and what was chosen 
   await toGoals();
   pick('ins.goals.band', '100 to 300 ft/min');
   press('ins.goals.save');
-  await sent[0].answer({ error: { code: 'bad-goal', message: 'Pick one or two goals from the list. Nothing was changed.' } }, 400);
-  assert.equal(said(), 'Pick one or two goals from the list. Nothing was changed.');
+  await sent[0].answer({ error: { code: 'bad-goal', message: 'Choose one or two goals from the list. Nothing was changed.' } }, 400);
+  assert.equal(said(), 'Choose one or two goals from the list. Nothing was changed.');
   assert.deepEqual([one('ins.goals.save').disabled, boxes().at(-1)], [false, '100 to 300 ft/min']);
   act(() => page.update(told, true));
   await tick();

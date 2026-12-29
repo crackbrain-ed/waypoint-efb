@@ -194,7 +194,8 @@ public sealed class HistoryHostTests : IDisposable
 
     [Theory]
     [InlineData(NoAnswerReason.Refused, "VATSIM refused the reading. Try again later.")]
-    [InlineData(NoAnswerReason.BadAnswer, "wayPoint can't read what VATSIM sent. Check your VATSIM ID in Settings, Accounts.")]
+    [InlineData(NoAnswerReason.Unreachable, "No connection to VATSIM. If your internet works, try again later.")]
+    [InlineData(NoAnswerReason.BadAnswer, "VATSIM's answer was not read. Correct your VATSIM ID in Settings, Accounts if it is wrong.")]
     public async Task A_read_with_no_session_fails_with_a_sentence(NoAnswerReason why, string sentence)
     {
         var past = new HandHistory().With(3);
@@ -377,7 +378,7 @@ public sealed class HistoryHostTests : IDisposable
         Assert.Equal("9000002", (await Get(host, "/api/setup")).Body.GetProperty("vatsimId").GetString());
 
         file.Reads = true;
-        Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable", "wayPoint can't read the flight file."),
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable", "Your flights file was not read."),
             Refusal(await Get(host, "/api/history")));
         // A file that can't be read asks no question: the rows stay.
         Assert.Equal(HttpStatusCode.OK, (await Post(host, "/api/setup/vatsim", new { value = "9000003", version = await Version(host) })).Status);
