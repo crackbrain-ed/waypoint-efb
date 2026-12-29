@@ -29,6 +29,7 @@ internal sealed class NetworkStand(World world)
         if (id is "filed" or "stillConnected") filings.Add(new("filed.json", settled));
         if (id == "differs") filings.Add(new("filed-other-level.json", settled));
         if (id == "earlier") filings.Add(new("filed-older.json", world.Now.AddMinutes(-50)));
+        if (id == "foreign") filings.Add(new("filed-other-flight.json", world.Now, InFeed: false));
         if (id == "old") filings.Add(new("filed.json", world.Now.AddHours(-5), InFeed: false));
     }
 

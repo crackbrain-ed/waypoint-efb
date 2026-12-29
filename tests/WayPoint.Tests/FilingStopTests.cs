@@ -10,13 +10,13 @@ namespace WayPoint.Tests;
 public sealed class FilingStopTests : PlanSessionSetUp
 {
     /// <summary>One second as the worker runs it, with a feed that shows what the network has by then.</summary>
-    private void Turns(int seconds, Filing? shown = null)
+    private void Turns(int seconds, Filing? shown = null, NetworkPilot? pilot = null)
     {
         for (var i = 0; i < seconds; i++, _t++)
         {
             _session.Tick(At(_t));
             if (_session.NetworkRequest() is null) continue;
-            Feed(null, (double?)_t);
+            Feed(pilot, (double?)_t);
             Filings([.. shown is null ? [] : new[] { shown }]);
             Turn();
         }
@@ -276,5 +276,107 @@ public sealed class FilingStopTests : PlanSessionSetUp
         Turns(60);
         Assert.Empty(_jobs);
         Assert.Equal("current", AskState("submitFiling"));
+    }
+
+    /// <summary>A filing newer than the plan, seen before or after the Dispatch began to look. The plan leaves at 10:03Z; the test's day begins at 09:58Z.</summary>
+    [Theory]
+    [InlineData("as planned", "seen")]
+    [InlineData("level", "seen")]
+    [InlineData("route", "seen")]
+    [InlineData("time", "seen")]
+    [InlineData("untold", "seen")]
+    [InlineData("callsign", "OtherFiling")]
+    [InlineData("day", "OtherFiling")]
+    [InlineData("day, three digits", "OtherFiling")]
+    [InlineData("half a day", "OtherFiling")]
+    [InlineData("destination", "CantTell")]
+    [InlineData("departure", "CantTell")]
+    public void Only_a_filing_that_can_be_this_flights_closes_the_step_and_over_another_none_is_made(string what, string comes)
+    {
+        foreach (var before in new[] { true, false })
+        {
+            WithVatsim();
+            _setup = _setup with { FileForMe = true };
+            Connect(_t);
+            _t += 100;
+            var made = _t - 60;
+            var id = Dispatch($"9000{_t:00000}", made, p => what.StartsWith("day") ? p with { Times = p.Times with { EstOut = p.Times.EstOut!.Value.AddDays(1) } } : p, chosen: true);
+            var filed = Filed with { FiledAt = At(before ? made + 20 : _t + 2), OffBlock = "1003" };
+            filed = what switch
+            {
+                "level" => filed with { Altitude = "27000" }, "route" => filed with { Route = "XAAAB XAAAF" }, "time" => filed with { OffBlock = "1115" },
+                "untold" => filed with { Callsign = null, OffBlock = null, Alternate = null }, "callsign" => filed with { Callsign = "XAMPLE2" }, "half a day" => filed with { OffBlock = "2330" },
+                "day, three digits" => filed with { OffBlock = "955" },
+                "destination" => filed with { Arrival = "XEXC" }, "departure" => filed with { Departure = "XEXC" }, _ => filed,
+            };
+            _setup = _setup with { FileForMe = before };
+            Turns(3, before ? filed : null);
+            _setup = _setup with { FileForMe = true };
+            Turns(90, filed);
+            var ask = Flight(_t).Asks.Single(a => a.Id == "submitFiling");
+            Assert.Equal((what, before, comes == "seen" ? ("seen", null) : ("current", "stopped")), (what, before, (ask.State, ask.Window)));
+            if (comes == "OtherFiling") Assert.StartsWith("VATSIM already shows a plan of yours for these airports", ask.Line);
+            if (comes == "CantTell") Assert.StartsWith("Can't tell if the plan was filed.", ask.Line);
+            if (comes != "seen") Assert.Equal(("waiting", "none"), (Check("filing")!.Value.State, Flight(_t).Network!.Filing.State));
+            if (what is "level" or "route") Assert.Equal("differs", Check("filing")!.Value.State);
+            Assert.Empty(_jobs);
+            Assert.False(_session.MayFile(id, Flight(_t).Plan!.RequestId, At(_t)));
+            Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(_t++)));
+        }
+    }
+
+    /// <summary>Another flight's filing comes while wayPoint is at the form: the press is not made, and the flight's own closes the step.</summary>
+    [Fact]
+    public void A_filing_for_another_flight_that_comes_while_wayPoint_files_stops_the_press()
+    {
+        WithVatsim();
+        _setup = _setup with { FileForMe = true };
+        Connect(0);
+        _t = 1;
+        var id = Dispatch("900000101", 1);
+        Turns(3);
+        var job = Assert.Single(_jobs);
+        var other = Filed with { Arrival = "XEXC", OffBlock = "1500", FiledAt = At(_t) };
+        Turns(5, other);
+        Assert.False(_session.MayFile(id, job.PlanId, At(_t)));
+        Turns(60, other);
+        Assert.Equal(("current", 1), (AskState("submitFiling"), _jobs.Count));
+        Turns(2, Filed with { FiledAt = At(_t) });
+        Assert.Equal("seen", AskState("submitFiling"));
+    }
+
+    /// <summary>A filing seen for this flight and then amended on the connection to go elsewhere: what differs is said.</summary>
+    [Fact]
+    public void A_destination_amended_after_the_filing_was_seen_is_still_compared()
+    {
+        WithVatsim();
+        Connect(0);
+        _t = 1;
+        Dispatch("900000101", 1);
+        var filed = Filed with { FiledAt = At(_t + 1) };
+        Turns(30, filed);
+        Assert.Equal(("seen", "matches"), (AskState("submitFiling"), Check("filing")!.Value.State));
+        Turns(60, filed, Pilot(Filed with { Arrival = "XEXC", FiledAt = At(_t) }));
+        Assert.Equal(("differs", "destination filed XEXC, plan XEXB"), Check("filing"));
+    }
+
+    /// <summary>A plan for the day after next, filed by wayPoint's own press: its time is the plan's, off blocks or scheduled.</summary>
+    [Theory]
+    [InlineData("1003")]
+    [InlineData("0950")]
+    public void wayPoints_own_filing_counts_however_far_ahead_it_leaves(string time)
+    {
+        WithVatsim();
+        _setup = _setup with { FileForMe = true };
+        Connect(0);
+        _t = 1;
+        var id = Dispatch("900000101", 1, p => p with { Times = p.Times with
+        {
+            EstOut = p.Times.EstOut!.Value.AddDays(2), SchedOut = p.Times.EstOut!.Value.AddDays(2).AddMinutes(-13),
+        } });
+        Turns(3);
+        Assert.True(_session.MayFile(id, Assert.Single(_jobs).PlanId, At(_t)));
+        Turns(30, Filed with { FiledAt = At(_t), OffBlock = time });
+        Assert.Equal("seen", AskState("submitFiling"));
     }
 }

@@ -182,6 +182,21 @@ public sealed class NetworkFlowTests
         Assert.Equal("differs", _flow.CallsignCheck(Plan, false)!.State);
     }
 
+    /// <summary>The connection tells when it was last seen, not when the plan was filed: hours later the time filed with would read as tomorrow's.</summary>
+    [Fact]
+    public void A_route_amended_on_the_connection_hours_later_stays_this_flights_filing()
+    {
+        var filed = Attached with { OffBlock = "1115" };
+        Filings(40, filed);
+        Feed(14400, Pilot(plan: filed with { Route = "XAAAB XAAAE", FiledAt = At(14400) }));
+        Assert.Equal((At(40), "XAAAB XAAAE"), (_flow.FiledFor(Plan)?.FiledAt, _flow.FiledFor(Plan)?.Route));
+        Assert.Equal("differs", _flow.FilingCheck(Plan, false)!.State);
+        // Off the connection, the list still shows what was filed first.
+        Feed(14460, null);
+        Filings(14460, filed);
+        Assert.Equal("XAAAB XAAAE", _flow.FiledFor(Plan)?.Route);
+    }
+
     [Fact]
     public void Only_a_filing_made_after_the_plan_is_taken_and_a_refiling_of_the_same_keeps_its_time()
     {

@@ -7,7 +7,36 @@ namespace WayPoint.Core.Network;
 /// <param name="Alternate">Empty when it was filed without one; null when that is not told.</param>
 public sealed record Filing(
     string? Callsign, string? Departure, string? Arrival, string? Alternate, string? Altitude, string? Aircraft, string? Route,
-    DateTimeOffset? FiledAt);
+    DateTimeOffset? FiledAt)
+{
+    /// <summary>The off-block time it was filed with, UTC, as "1005"; null when it was not told.</summary>
+    public string? OffBlock { get; init; }
+
+    public bool SameAirports(Plans.PlanSummary plan) => !Other(Departure, plan.Origin.Icao) && !Other(Arrival, plan.Destination.Icao);
+
+    /// <summary>
+    /// Nothing it says makes it another flight's: the airports, the callsign, or the day it leaves. The level, the route and a time moved
+    /// a little are the pilot's to change, and what is not told speaks for no other flight.
+    /// </summary>
+    /// <param name="pressed">wayPoint filed this plan: what then shows with its time is that filing, however far ahead it leaves.</param>
+    public bool CanBeOf(Plans.PlanSummary plan, bool pressed) => SameAirports(plan) && !Other(Callsign, plan.Callsign) && !(AnotherDay(plan) is { } time && !(pressed && time));
+
+    private static bool Other(string? a, string? b) => a?.Trim() is { Length: > 0 } x && b?.Trim() is { Length: > 0 } y && !x.Equals(y, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Null when it can leave on the plan's day; else whether it has the plan's time.</summary>
+    private bool? AnotherDay(Plans.PlanSummary plan)
+    {
+        if (FiledAt is not { } filed || plan.Times.EstOut is not { } planned || !TimeOnly.TryParseExact(OffBlock?.Trim() is { Length: 3 } early ? "0" + early : OffBlock?.Trim(), "HHmm", out var clock)) return null;
+        // Told without a date: the next such time, or one that has just passed.
+        var from = filed.ToUniversalTime() - TimeSpan.FromHours(2);
+        var leaves = new DateTimeOffset(from.Date + clock.ToTimeSpan(), TimeSpan.Zero);
+        if (leaves < from) leaves += TimeSpan.FromDays(1);
+        // The filing link carries the one or the other.
+        var same = new[] { planned, plan.Times.SchedOut }.Any(t => t is { } its && (its.UtcDateTime.Hour, its.UtcDateTime.Minute) == (clock.Hour, clock.Minute));
+        // Filed late, a plan still has the time that has passed.
+        return (leaves - planned).Duration() < TimeSpan.FromHours(12) || (same && planned < leaves) ? null : same;
+    }
+}
 
 /// <param name="Cid">Whose it is; empty for everybody but the pilot.</param>
 public sealed record NetworkPilot(string Cid, string Callsign, string? Transponder, string? AssignedTransponder, Filing? Plan)

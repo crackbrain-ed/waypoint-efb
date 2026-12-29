@@ -45,7 +45,7 @@
       {"version": "no version", "seen": "2026-12-28"}
     ],
     "parts": ["filing", "network", "away"],
-    "example": ["filing.differs", "filing.earlier", "filing.old", "filing.pressed", "filing.stillConnected", "network.expired", "network.check", "network.changed", "network.down", "network.stale", "away.off", "away.covered", "away.planGone", "away.planChanged"]
+    "example": ["filing.differs", "filing.earlier", "filing.foreign", "filing.old", "filing.pressed", "filing.stillConnected", "network.expired", "network.check", "network.changed", "network.down", "network.stale", "away.off", "away.covered", "away.planGone", "away.planChanged"]
   },
   "client": {
     "program": "vPilot",
