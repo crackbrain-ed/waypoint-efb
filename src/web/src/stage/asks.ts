@@ -73,6 +73,8 @@ const saidBooked = (ask: PlanAsk): boolean =>
 
 /** The core's own word for the one button that makes wayPoint book. */
 const BOOK = 'Book it for me';
+/** Only an open press with its time makes trying again a mere look: beside an open booking, or once the note of presses is read again, wayPoint may book. */
+const retryLabel = (ask: PlanAsk): string => (!ask.openPress?.at ? TRY_AGAIN : ask.open?.startsWith('Look at ') ? 'Look again' : say('Look at {airline}'));
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
@@ -82,7 +84,7 @@ const makePlan = (c: AskCase): AskPresses => {
     read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
-  const retry = airline && ask.canRetry ? press(c, 'dis.retry', TRY_AGAIN, 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
+  const retry = airline && ask.canRetry ? press(c, 'dis.retry', retryLabel(ask), 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
   const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
     filled, copies: airline ? bookingCopies(s, ask) : [],
