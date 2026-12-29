@@ -15,28 +15,27 @@ export const stepWords: StepsWords = {
 };
 /** The small steps of the start are the apps themselves. */
 const appWords: StepsWords = { ...stepWords, states: { ...stepWords.states, work: 'starting', done: 'running', stopped: 'not running' }, all: 'Your apps' };
-export const wordsOf = (act: string | null | undefined): StepsWords => (act === 'act.start' ? appWords : stepWords);
-/** What is said of a sign under Start, where it has no words of its own. */
+export const wordsOf = (step?: { steps: readonly SmallStep[] } | null): StepsWords => (step?.steps.some((x) => x.app) ? appWords : stepWords);
+/** What is said of a sign under Launch, where it has no words of its own. */
 export const signWords = { notRunning: 'not running', running: 'running', failed: "didn't start", unknown: 'not known' };
 /** So many steps stand under a stop. The others are counted, and one press away. */
 export const STEP_ROWS = { phone: 4, wide: 7 };
-/** Of the apps, which can be twelve and some of them with their words. */
-const APP_ROWS = 5;
-/** On a phone the ways out need the room while something is asked. */
-const ASKED_ROWS = 2;
+/** All the apps up to so many; of more, one less and what is left as a count. */
+const APP_ROWS = 6;
 
 export interface UnderStop { under: string; steps: SmallStep[]; work: boolean; before?: string; after?: string }
 /** `said`: the sentence over the line, and what stands under it. A phone has no room to say the same twice. */
 export function underStop(step: Pick<StageAsk, 'under' | 'steps' | 'act' | 'work' | 'questions'> | null | undefined, phone: boolean, ...said: (string | undefined)[]): UnderStop | null {
   if (!step || step.steps.length === 0) return null;
-  const apps = step.act === 'act.start', stand = [...said, ...(step.questions ?? []).map((q) => q.sentence.text)];
-  // Nor does it name the apps again that the sentence has just named.
-  const named = stand.join(' '), left = phone && apps ? step.steps.filter((x) => x.state !== 'stopped' || !named.includes(x.name)) : step.steps;
-  if (phone && apps && !step.work && left.every((x) => x.state === 'done')) return null;
+  const apps = step.steps.some((x) => x.app), stand = [...said, ...(step.questions ?? []).map((q) => q.sentence.text)];
+  const named = stand.join(' ');
   // The sentence is about the only one that failed, and says why.
-  const one = apps && left.filter((x) => x.words).length === 1 ? left.find((x) => x.words && named.includes(x.name)) : undefined, row = one && { ...one, words: undefined };
-  const { shown, hidden } = shortened(left.map((x) => (x === one ? row! : x)), phone ? (apps && !step.work ? ASKED_ROWS : STEP_ROWS.phone) : apps ? APP_ROWS : STEP_ROWS.wide), after = [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} ${wordsOf(step.act).states.stopped}`].filter(Boolean).join(', ');
-  return { under: step.under, steps: phone ? shown.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : shown, work: step.work, ...(hidden.done > 0 && { before: apps ? `${hidden.done} more running` : `${hidden.done} ${wordsOf(step.act).states.done}` }), ...(after && { after }) };
+  const one = apps && step.steps.filter((x) => x.words).length === 1 ? step.steps.find((x) => x.words && named.includes(x.name)) : undefined, row = one && { ...one, words: undefined };
+  const { shown, hidden } = shortened(step.steps.map((x) => (x === one ? row! : x)), apps ? (step.steps.length > APP_ROWS ? APP_ROWS - 1 : APP_ROWS) : phone ? STEP_ROWS.phone : STEP_ROWS.wide), more = hidden.done + hidden.toCome + hidden.stopped;
+  const after = apps ? (more ? `${more} more` : '') : [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} ${stepWords.states.stopped}`].filter(Boolean).join(', ');
+  // Within a row what is said goes on after the name.
+  const rows = shown.map(({ said, ...s }) => ({ ...s, ...(said && { said: s.state === 'failed' ? 'did not start' : said[0].toLowerCase() + said.slice(1) }) }));
+  return { under: step.under, steps: phone ? rows.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : rows, work: step.work, ...(!apps && hidden.done > 0 && { before: `${hidden.done} ${stepWords.states.done}` }), ...(after && { after }) };
 }
 
 /** A phone has no room for it, and it is in Settings too. */

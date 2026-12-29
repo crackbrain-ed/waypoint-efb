@@ -13,7 +13,7 @@ after(close);
 // The page is opened moving, as the scene is; no frame comes here.
 Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } });
 const { useBefore } = await source('/src/pages/fly/useBefore.ts') as typeof import('./useBefore.ts');
-const { underStop, wordsOf } = await source('/src/pages/fly/steps.ts') as typeof import('./steps.ts');
+const { stepWords, underStop } = await source('/src/pages/fly/steps.ts') as typeof import('./steps.ts');
 const { StartContext } = await source('/src/startView.ts') as typeof import('../../startView.ts');
 const { draftOf } = await source('/src/startFields.ts') as typeof import('../../startFields.ts');
 const { aroundForm } = await source('/src/stage/formLine.ts') as typeof import('../../stage/formLine.ts');
@@ -41,7 +41,7 @@ async function dataOf(view: BeforeView) {
   if (view.first) { act(() => held.first(view.first!)); await tick(); }
   if (view.press) { act(() => held.press({ press: view.press!, text: '' })); await tick(); }
   const { form, fly, apps, names } = held, at = (code: string | null) => (code ? PLACES[code] as never : null), around = aroundForm({ s, fly, form, apps, ends: endsOf(s, at(form.from), at(form.to)), town: (code) => names(code).town });
-  const small = (phone: boolean) => { const { steps, ...step } = underStop(around.steps, phone, form.sentence?.text)!; return { ...step, steps: steps.map(({ name, state }) => ({ name, state })), words: wordsOf('act.jumpseat') }; };
+  const small = (phone: boolean) => { const { steps, ...step } = underStop(around.steps, phone, form.sentence?.text)!; return { ...step, steps: steps.map(({ name, state }) => ({ name, state })), words: stepWords }; };
   const { callsign, from, to, free, meta, clock } = { ...headOf(s), ...around.head };
   const [over] = linesOf(s, { lost: false, place, page: 'start', scenario: fly.scenario });
   act(() => root.unmount());

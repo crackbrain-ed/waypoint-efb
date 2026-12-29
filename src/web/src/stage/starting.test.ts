@@ -1,5 +1,6 @@
 // The apps of a flight as one state: each app by the core's own word, what is missing by its name, and nothing started twice.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { runSays } from '../startRun.ts';
 import type { PluginCatalogue, Snapshot, StartingTool } from '../state.ts';
@@ -24,11 +25,11 @@ const said = (d: StageDrawing) => [d.sentence, ...(d.step?.questions ?? []).map(
 const offered = (d: StageDrawing) => [d.buttons.filled, d.buttons.quiet, d.buttons.link, ...(d.step?.ways ?? []), ...(d.step?.questions ?? []).flatMap((q) => [q.filled, q.quiet, ...q.ways])].filter((b) => !!b);
 const labels = (d: StageDrawing) => offered(d).map((b) => b.label);
 
-test('E8.1: one sentence, the count, the ring by the count, and the apps by name under Start', () => {
+test('E8.1: one sentence, the count, the ring by the count, and the apps by name under Launch', () => {
   const d = view('start'), apps = d.values.find((v) => v.wire === 'dis.apps')!;
   assert.deepEqual([d.sentence!.text, d.sentence!.app, d.sentence!.share, d.sentence!.tone], ['vPilot is starting.', 'vpilot', 0.5, 'working']);
   assert.deepEqual([apps.figure, apps.unit], ['2', 'of 4']);
-  assert.deepEqual(d.step!.steps.map((x) => `${x.name}: ${x.state}`), ['Active Sky: done', 'MSFS 2024: done', 'vPilot: work', 'Pegasus: toCome']);
+  assert.deepEqual(d.step!.steps.map((x) => `${x.name}: ${x.state}`), ['Active Sky: done', 'MSFS 2024: done', 'vPilot: work', 'Pegasus: toCome', 'GSX: toCome', 'Any2GSX: toCome']);
   assert.deepEqual([d.step!.under, offered(d).length], ['start', 0]);
   assert.equal(view('through').sentence!.text, 'All running. No aircraft in the sim yet.');
   const gone = startingViews.through()[0] as Snapshot;
@@ -40,7 +41,7 @@ test('E8.1: of twelve apps the failed one and the one that starts are always the
   for (const name of ['twelve', 'twelveFailed'] as const) for (const rows of [4, 7]) {
     const all = view(name).step!.steps, { shown, hidden } = shortened(all, rows);
     for (const x of all.filter((a) => a.state === 'failed' || a.state === 'work')) assert.ok(shown.includes(x), `${name} ${x.name}`);
-    assert.equal(shown.length + hidden.done + hidden.toCome + hidden.stopped, 12);
+    assert.equal(shown.length + hidden.done + hidden.toCome + hidden.stopped, 14, 'the twelve of the run, and the two that come with the sim');
   }
 });
 
@@ -163,7 +164,7 @@ test('held for a step it is that step\'s; for one that was skipped the pilot\'s 
 test('something else is asked: the run stands beside it only with a fault, and the count and the signs go on', () => {
   const d = view('asked');
   assert.equal(d.step!.questions, undefined);
-  assert.deepEqual([d.line.nodes.find((n) => n.id === 'start')!.note, d.apps!.length], ['2 of 4', 4]);
+  assert.deepEqual([d.line.nodes.find((n) => n.id === 'start')!.note, d.apps!.length], [null, 4]);
   const fault = now(load('starting-one-failed'));
   assert.deepEqual(fault.step!.questions!.map((q) => q.key), ['submitFiling', 'apps']);
   assert.match(fault.step!.questions![1].sentence.second!, /vPilot didn't start\./);
@@ -186,6 +187,51 @@ test('what is wrong with wayPoint stands first as its own question, and neither 
     assert.deepEqual(own([questions[1].filled, questions[1].quiet, ...questions[1].ways]), labels(alone).sort(), of);
     assert.deepEqual([d.step!.under, d.step!.steps.length], [alone.step!.under, alone.step!.steps.length], of);
   }
+});
+
+/** Everything runs, and the tracker's countdown is in front. */
+const counting = (): Snapshot => { const [s] = startingViews.through() as [Snapshot, boolean]; s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 }; return s; };
+
+test('a countdown of the tracker has its sentence, its stop and a row of its own among the apps, and its seconds stand once', () => {
+  const s = counting(), d = now(s), rows = d.step!.steps;
+  assert.deepEqual([d.sentence!.text, d.sentence!.second, d.buttons.quiet!.label, d.buttons.quiet!.press], ['Refresh Pegasus in 8 s.', undefined, 'Stop the countdown', 'deb.leave']);
+  assert.deepEqual(rows.filter((x) => x.name === 'Pegasus').map((x) => [x.state, x.said]), [['work', 'Refreshing next']]);
+  assert.equal(rows.length, 6);
+  assert.equal(d.stops.start.rows.find((r) => r.label === 'Pegasus')!.text, 'Refreshing next');
+  // One that did not start is not said to be at it.
+  Object.assign(s.flight!.starting!.tools.find((t) => t.id === 'pegasus')!, { state: 'didntStart', why: 'refused' });
+  assert.equal(now(s).step!.steps.find((x) => x.name === 'Pegasus')!.state, 'failed');
+  // One that wayPoint does not start has its row while its step is there, and then alone.
+  assert.deepEqual(now(load('vamsys-refresh')).step!.steps.map((x) => `${x.name}: ${x.said}`), ['Pegasus: Your turn']);
+});
+
+test('while the tracker waits for the sim its row says how the app stands, and what comes next is not said before it comes', () => {
+  const s = load('vamsys-refresh'), ask = s.flight!.asks!.find((a) => a.state === 'current')!;
+  Object.assign(ask, { window: 'working', line: 'Waiting for MSFS. Then wayPoint presses refresh in Pegasus. Nothing to press.' });
+  const d = now(s);
+  assert.deepEqual([d.sentence!.text, d.sentence!.second, d.step!.steps.map((x) => x.said)], ['Waiting for MSFS.', undefined, ['Running']]);
+  assert.ok(labels(d).includes('Open Pegasus'));
+});
+
+test('under Launch stand the apps of the run and of the flow alone, and the client is not named again under Connect', () => {
+  for (const [name, make] of Object.entries(startingViews)) {
+    const s = make()[0] as Snapshot, d = now(s), ids = [...live.starting(s)!.tools.map((t) => t.id), ...live.flow(s) ?? [], 'msfs2024'];
+    if (d.step?.under !== 'start') continue;
+    assert.ok(d.step.steps.length >= live.starting(s)!.tools.length && d.step.steps.every((x) => ids.includes(x.app!.icon)), name);
+    const client = d.line.nodes.find((n) => n.id === 'connect');
+    if (client && !client.yours) assert.equal(client.note, null, name);
+  }
+  assert.equal(view('asked').line.nodes.find((n) => n.id === 'connect')!.note, 'vPilot');
+  const s = startingViews.start()[0] as Snapshot;
+  s.tools.push({ id: 'volanta', state: 'running' });
+  assert.ok(!now(s).step!.steps.some((x) => x.app!.icon === 'volanta'));
+});
+
+test('the step that starts the apps is Launch wherever a page names it', () => {
+  const s = startingViews.start()[0] as Snapshot, d = now(s), at = (source: string) => readFileSync(new URL(source, import.meta.url), 'utf8');
+  assert.deepEqual([d.stops.start.title, d.line.nodes.find((n) => n.id === 'start')!.label, activities['act.start'].under, activities['act.tracker'].under], ['Launch', 'Launch', 'Launch', 'Launch']);
+  for (const source of ['./before.ts', './formLine.ts', '../flyModel.ts', './starting.ts', '../wire/activities.ts']) assert.doesNotMatch(at(source), /'Start'/, source);
+  assert.equal(d.values.find((v) => v.wire === 'dis.step')!.figure, 'Starting');
 });
 
 const moving = ['vatsim-taxi-out', 'vatsim-climb', 'vatsim-cruise', 'vatsim-descent', 'vatsim-approach', 'vatsim-taxi-in'] as const;

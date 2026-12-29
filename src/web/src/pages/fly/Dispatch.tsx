@@ -100,10 +100,9 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     toast({ title: `${name} copied`, body: text });
   };
 
-  const rows = (steps: readonly SmallStep[]) => steps.map(({ app: _, said: __, ...s }) => s);
   const under = underStop(step, phone, sentence?.text, sentence?.second), listed = (step?.steps.length ?? 0) > 1;
   const steps: LineProps['steps'] = under ? {
-    ...under, words: wordsOf(step!.act), steps: rows(under.steps),
+    ...under, words: wordsOf(step!), steps: under.steps.map(({ app: _, ...s }) => s),
     ...(listed && { onAll: () => { opener.current = document.querySelector('[data-press="steps.all"]'); setOpen({ panel: 'steps', of: ONE }); } }),
   } : null;
 
@@ -133,7 +132,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     panels: (
       <>
         <Popover anchor={opener} open={open?.panel === 'values' && there} onClose={close} {...titled} close="Close" narrow list><Menu label={VALUES.label} items={values} onClose={close} />{then.map((c) => <p className="wl-page-around__then" key={c.name}>{c.name} <b>{c.shown}</b></p>)}</Popover>
-        <Popover anchor={opener} open={open?.panel === 'steps' && there} onClose={close} title={wordsOf(step?.act).all} heading close="Close">{step && <MoreList rows={step.steps.map((s) => ({ label: s.name, text: s.said ?? wordsOf(step.act).states[s.state], app: s.app }))} names />}</Popover>
+        <Popover anchor={opener} open={open?.panel === 'steps' && there} onClose={close} title={wordsOf(step).all} heading close="Close">{step && <MoreList rows={step.steps.map((s) => ({ label: s.name, text: s.said ?? wordsOf(step).states[s.state], app: s.app }))} names />}</Popover>
         <Popover anchor={opener} open={still} onClose={() => setSure(null)} title={`${sure?.label ?? ''}?`} heading close="Close">
           {sure && <div className="wl-page-around__sure">{many && <p>{its?.text}</p>}<p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button><Button press={sure.press} disabled={off(sure)} onPress={() => { setSure(null); run(sure); }}>{sure.label}</Button></div>}
         </Popover>

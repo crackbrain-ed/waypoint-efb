@@ -25,12 +25,14 @@ const with_ = (name: Name, change: (s: Snapshot) => void) => { const s = load(na
 
 test('risk 1: every state of the report has its own words and steps', () => {
   const said = (name: Name) => { const t = top(name); return [(t.sentence ?? t.questions![0].sentence).tone, t.act, steps(t)]; };
-  assert.deepEqual(said('pegasus-complete-countdown'), ['working', 'act.report', ['Complete the flight in Pegasus: work', 'Submit: toCome', 'Report sent: toCome']]);
-  assert.deepEqual(said('pegasus-submit-countdown'), ['working', 'act.report', ['Complete the flight in Pegasus: done', 'Submit: work', 'Report sent: toCome']]);
-  // Nothing says which of the two presses it is once the countdown is over, so the step names neither.
-  assert.deepEqual(said('pegasus-complete-pressed'), ['working', 'act.report', ['Press in Pegasus: work', 'Report sent: toCome']]);
-  assert.deepEqual(said('pegasus-send'), ['turn', 'act.report', ['Press in Pegasus: turn', 'Report sent: toCome']]);
-  assert.deepEqual(said('pegasus-cant-tell'), ['caution', 'act.report', ['Press in Pegasus: stopped', 'Report sent: toCome']]);
+  assert.deepEqual(said('pegasus-complete-countdown'), ['working', 'act.report', ['Complete in Pegasus: work', 'Submit in Pegasus: toCome', 'Report sent: toCome']]);
+  assert.deepEqual(said('pegasus-submit-countdown'), ['working', 'act.report', ['Complete in Pegasus: done', 'Submit in Pegasus: work', 'Report sent: toCome']]);
+  // Which of the two presses it is once the countdown is over, is the core's own step.
+  assert.deepEqual(said('pegasus-complete-pressed'), ['working', 'act.report', ['Complete in Pegasus: work', 'Submit in Pegasus: toCome', 'Report sent: toCome']]);
+  assert.deepEqual(said('pegasus-send'), ['turn', 'act.report', ['Complete in Pegasus: done', 'Submit in Pegasus: turn', 'Report sent: toCome']]);
+  assert.deepEqual(said('pegasus-cant-tell'), ['caution', 'act.report', ['Complete in Pegasus: done', 'Submit in Pegasus: stopped', 'Report sent: toCome']]);
+  // A core that does not name its step: none is marked, and none is said to be done.
+  assert.ok(steps(top(with_('pegasus-send', (s) => { s.flight!.steps = []; s.steps = []; })))!.every((x) => x.endsWith(': toCome')));
   assert.equal(top('pegasus-cant-tell').sentence!.text, asks(load('pegasus-cant-tell'), 'completePegasus').line, 'why it stopped is the word of the core');
   assert.match(top('pegasus-submit-countdown').questions![0].sentence.text, /^Sending your report in Pegasus in \d+ s\.$/);
 });
@@ -47,8 +49,8 @@ test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the
 
 test('while the window of the ask is at work the step is at work, whatever the name of its state; at rest it is the pilot\'s', () => {
   const told = (change: (a: PlanAsk) => void) => steps(top(with_('pegasus-complete-pressed', (s) => change(asks(s, 'completePegasus')))))![0];
-  for (const at of ['pressed', 'complete', 'aNewName']) assert.equal(told((a) => { a.window = 'working'; a.activity = { ...a.activity!, at } as PlanAsk['activity']; }), 'Press in Pegasus: work', at);
-  assert.equal(told((a) => { a.window = undefined; a.activity = undefined; }), 'Complete the flight in Pegasus: turn');
+  for (const at of ['pressed', 'complete', 'aNewName']) assert.equal(told((a) => { a.window = 'working'; a.activity = { ...a.activity!, at } as PlanAsk['activity']; }), 'Complete in Pegasus: work', at);
+  assert.equal(told((a) => { a.window = undefined; a.activity = undefined; }), 'Complete in Pegasus: turn');
 });
 
 const asked = (t: ReturnType<typeof top>) => t.questions?.map((q) => [q.key, ...q.presses.map((p) => `${p.kind} ${p.press}`)]) ?? null;

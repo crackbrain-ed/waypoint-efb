@@ -79,7 +79,7 @@ test('every app is one press away, in the list behind the count and in More, wit
   end();
 });
 
-test('the signs stand under Start while something else is asked, and never beside the small steps', async () => {
+test('the signs stand under Launch while something else is asked, and never beside the small steps', async () => {
   for (const [name, signs] of [['asked', 1], ['start', 0], ['failed', 0]] as const) {
     const { end } = await openLine(view(name)[0]);
     assert.equal(all('.wl-app-strip').length, signs, name);
@@ -89,11 +89,11 @@ test('the signs stand under Start while something else is asked, and never besid
   }
 });
 
-test('on a phone the apps the sentence names are not named again under Start, and only the report, which is in Settings too, is left out', async () => {
+test('on a phone every app has its row under Launch as on the PC, and only the report, which is in Settings too, is left out', async () => {
   for (const phone of [false, true]) {
     media.phone = phone;
     const { end } = await openLine(view('many')[0]), steps = document.querySelector('.wl-steps-under')?.textContent ?? '';
-    assert.equal(/vPilot/.test(steps), !phone);
+    assert.match(steps, /vPilot, closed/);
     assert.equal(all('.wl-app-shell__stage [data-press="more.bring"]').length, 3);
     end();
     const failed = await openLine(view('failed')[0]);
@@ -110,7 +110,8 @@ test('"Start it again" stands once, over the line, and what is left out of the s
     assert.equal(all('.wl-steps-under button:not([data-press="steps.all"])').length, 0);
     one.end();
     const { end } = await openLine(view('twelveRest')[0]);
-    assert.match(document.querySelector('.wl-steps-under')!.textContent!, /\d more running/);
+    const rows = document.querySelectorAll('.wl-steps-under__step');
+    assert.deepEqual([rows.length, document.querySelector('.wl-steps-under__count')!.textContent], [5, '9 more']);
     end();
   }
 });

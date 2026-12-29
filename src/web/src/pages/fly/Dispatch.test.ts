@@ -216,7 +216,7 @@ test('a controller who wants to talk leaves the ask its words, beside its presse
 
 test('what the core refuses of one question keeps the words of all of them', async () => {
   const { page, sent, end } = await openLine(dispatchViews.count()[0]), before = page.text('.wl-app-shell__ask .wl-sentence__words');
-  page.click(page.button('Leave it to me'));
+  page.click(page.button('Stop the countdown'));
   await tick();
   await sent[0].answer({ error: { message: 'It is too late to stop it.', code: 'x' } }, 409);
   assert.match(document.querySelector('.wl-app-shell__said')!.textContent!, /It is too late to stop it\./);
