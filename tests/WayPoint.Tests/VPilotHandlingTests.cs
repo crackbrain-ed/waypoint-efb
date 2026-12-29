@@ -81,6 +81,8 @@ public sealed class VPilotHandlingTests
         Count(Ready(), 5);
         Assert.Null(Look(Without(what)));
         Assert.Null(_handling.Counting);
+        // Only a sim that is gone comes back without the pilot, whatever the line says.
+        Assert.Equal(what == "sim", _handling.Words.ConnectWorks);
         // It starts again in full.
         Look(Ready());
         Assert.Equal((2, 10), (_handling.Counting!.Round, _handling.Counting.SecondsLeft));

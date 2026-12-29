@@ -151,17 +151,17 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         : f.SimPaused || !f.SimRunning || !f.AtOrigin || !f.OnGround ? Session.StepCase.CutBySim
         : !f.FilingAgrees ? Session.StepCase.CutByFiling : Session.StepCase.CutByScreen;
 
-    /// <summary>What ends without the pilot says so.</summary>
-    private bool EndsByItself(ClientFacts f) => WaitLine(f)?.EndsWith(NothingToPress, StringComparison.Ordinal) != false;
+    private bool EndsByItself(ClientFacts f) => Wait(f) is not { EndsByItself: false };
 
-    private const string NothingToPress = " Nothing to press.";
+    private string? WaitLine(ClientFacts f) => Wait(f)?.Line;
 
-    private string? WaitLine(ClientFacts f) =>
-        f.SimPaused ? $"Waiting for the sim to be unpaused. Then wayPoint connects {Client}."
-        : !f.SimRunning ? $"Waiting for MSFS. Then wayPoint connects {Client}. Nothing to press."
-        : !f.AtOrigin || !f.OnGround ? $"Waiting for the aircraft to stand at its departure airport. Then wayPoint connects {Client}."
-        : !f.FilingAgrees ? $"{Network} doesn't show a flight plan that matches yours. wayPoint connects {Client} once it does."
-        : !f.ScreenSeen ? "wayPoint waits for an open, unlocked screen before it connects." : null;
+    /// <summary>What the connect waits for, and whether that ends without the pilot.</summary>
+    private (string Line, bool EndsByItself)? Wait(ClientFacts f) =>
+        f.SimPaused ? ($"Waiting for the sim to be unpaused. Then wayPoint connects {Client}.", false)
+        : !f.SimRunning ? ($"Waiting for MSFS. Then wayPoint connects {Client}. Nothing to press.", true)
+        : !f.AtOrigin || !f.OnGround ? ($"Waiting for the aircraft to stand at its departure airport. Then wayPoint connects {Client}.", false)
+        : !f.FilingAgrees ? ($"{Network} doesn't show a flight plan that matches yours. wayPoint connects {Client} once it does.", false)
+        : !f.ScreenSeen ? ("wayPoint waits for an open, unlocked screen before it connects.", false) : null;
 
     /// <summary>False when nothing is held back, and no countdown began meanwhile.</summary>
     public bool ConnectAnyway()
