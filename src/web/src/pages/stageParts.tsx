@@ -45,7 +45,7 @@ const besideRow = (label: string, run: () => void): MoreRow => ({ label, text: '
 export function useMore({ list: { title: stage }, values, stops, planSource }: Pick<StageDrawing, 'list' | 'values' | 'stops' | 'planSource'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; shown: StageList | null; drawn: ReactNode } {
   type Asked = { stage: string; kind: 'value' | 'stop'; id: string; crowd?: readonly string[] };
   const [asked, setAsked] = useState<Asked | null>(null), opener = useRef<HTMLElement>(null);
-  const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
+  const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id && v.more.rows.length > 0)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
   const open = (kind: Asked['kind'], id: string) => (from: HTMLElement, crowd?: readonly string[]) => { opener.current = from; setAsked({ stage, kind, id, crowd }); }, isOpen = (kind: Asked['kind'], id: string) => !!shown && asked!.kind === kind && asked!.id === id;
   // Coming back later does not open it again.
   useEffect(() => { if (gone) close(); }, [gone]);

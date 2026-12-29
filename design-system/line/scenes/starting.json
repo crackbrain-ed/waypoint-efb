@@ -367,11 +367,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -1521,11 +1516,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -2680,11 +2670,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -4333,11 +4318,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -5624,11 +5604,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -6916,11 +6891,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -9047,11 +9017,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -10210,11 +10175,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -11357,11 +11317,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -12388,11 +12343,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -12408,11 +12358,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -13270,11 +13215,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -13290,11 +13230,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -15261,11 +15196,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15281,11 +15211,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15301,11 +15226,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -15843,11 +15763,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15863,11 +15778,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15883,11 +15793,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -16554,11 +16459,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
