@@ -15,7 +15,7 @@ import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { readText } from './old.ts';
 import { planFacts } from './planFacts.ts';
-import { from, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
+import { aboutTime, from, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { throughSays } from './starting.ts';
@@ -31,7 +31,7 @@ const shown = {
 function service(s: Snapshot, page: Page, { id, state, word, count }: Service): StageValue {
   const { at: _, ...drawn } = shown[id], good = placedNow(s, page);
   const more: StageList = { title: drawn.label, rows: [
-    row(drawn.wire, 'State', word), ...(count?.plan ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
+    row(drawn.wire, 'State', word),
     from(say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null), measured(id === 'cargo' ? 'A percentage: nothing gives the weight.' : 'As the ground handling counts it.'),
   ] };
   if (state === 'cantTell') return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
@@ -70,10 +70,12 @@ function windHere(s: Snapshot, page: Page): StageRow[] {
 
 export function prepare(s: Snapshot, page: Page): StageDrawing {
   const loaded = live.sim(s) !== 'off' && live.simHasFlight(s), all = loaded ? services(s) : [], use = runway(s, page), planned = !!live.plan(s), untimed = planned && !live.planOffBlocks(s), of = (id: Service['id']) => { const x = all.find((y) => y.id === id); return x ? service(s, page, x) : null; };
-  const list: StageList = { title: 'On stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s)], ...readAgain(s, page) };
+  // "10 of 120" on the page has the plan's figure already.
+  const onTop = new Set(all.flatMap(({ count }) => (count?.plan ? [[count.plan, count.unit].filter(Boolean).join(' ')] : [])));
+  const list: StageList = { title: 'On stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s).filter((r) => !(['more.pax', 'more.fuel.block'].includes(r.wire) && onTop.has(r.text)))], ...readAgain(s, page) };
   return drawingOf(s, page, {
     says: [atWork(all) ?? (loaded ? next(s, all) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
-    values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [measured(COUNTDOWN)])] }), of('boarding'), of('fuel'), of('cargo'), use],
+    values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [aboutTime(COUNTDOWN)])] }), of('boarding'), of('fuel'), of('cargo'), use],
     place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), camera: [-1.6, 5.4], own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
 }

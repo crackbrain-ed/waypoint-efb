@@ -4,6 +4,7 @@ import type { StageButton } from '../stage/buttons.ts';
 import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
 import type { StageList } from '../stage/more.ts';
+import { inParts } from '../stage/planPart.ts';
 import type { StageSentence } from '../stage/sentence.ts';
 import type { StageValue } from '../stage/values.ts';
 import type { StageWay, StageWays } from '../stage/ways.ts';
@@ -41,7 +42,7 @@ const besideRow = (label: string, run: () => void): MoreRow => ({ label, text: '
  * It follows the readings, and closes when what it belongs to is gone or the stage is another one. `clear`: what stands under the list of the
  * large value, where the messages are. The list of a stop that others lie close to ends with a press for each of them.
  */
-export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; shown: StageList | null; drawn: ReactNode } {
+export function useMore({ list: { title: stage }, values, stops, planSource }: Pick<StageDrawing, 'list' | 'values' | 'stops' | 'planSource'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; shown: StageList | null; drawn: ReactNode } {
   type Asked = { stage: string; kind: 'value' | 'stop'; id: string; crowd?: readonly string[] };
   const [asked, setAsked] = useState<Asked | null>(null), opener = useRef<HTMLElement>(null);
   const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
@@ -55,7 +56,7 @@ export function useMore({ list: { title: stage }, values, stops }: Pick<StageDra
     stop: (id) => (stops[id] ? { id: 'more.stop', open: isOpen('stop', id), run: open('stop', id) } : undefined),
     shown: shown ?? null,
     // The large value's has the messages' press too, before what else can be done there.
-    drawn: <Popover key={asked?.id} anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={[...shown.rows, ...beside]} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? <>{clear}{under?.(shown)}</> : under?.(shown)} />}</Popover>,
+    drawn: <Popover key={asked?.id} anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={inParts(shown.rows, planSource, beside)} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? <>{clear}{under?.(shown)}</> : under?.(shown)} />}</Popover>,
   };
 }
 

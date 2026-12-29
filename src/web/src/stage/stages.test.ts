@@ -12,6 +12,7 @@ import { interruptedOf } from './interrupted.ts';
 import { gateAt, nodesOf } from './linePlace.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { pictureOf } from './picture.ts';
+import { inParts } from './planPart.ts';
 import { runwayAside } from './runway.ts';
 
 type View = keyof typeof stageViews.stages;
@@ -339,6 +340,50 @@ test('an estimate on the line says about, and what was seen does not', () => {
     }
   }
   assert.ok(estimates > all.length, `${estimates}`);
+});
+
+/** Rows that are always the plan's, by their ids. */
+const PLANS = /^(more\.(flightTime|pax|cruise|alternate|first|checks|planRead|planStatus|fuel\..+)|air\.next|air\.level\.plan)$/;
+
+test('in every list of every stage a plan value stands under the plan\'s heading or has its tag, and nothing that was read stands under it', () => {
+  let under = 0;
+  for (const view of all) for (const lost of [false, true]) for (const converted of [false, true]) {
+    const s = stageViews.stages[view]()[0];
+    s.flight!.plan!.converted = converted;
+    const d = stageModel(s, { lost });
+    assert.ok(d.built);
+    for (const list of [d.list, ...d.values.map((v) => v.more), ...Object.values(d.stops)]) {
+      const drawn = inParts(list.rows, d.planSource);
+      let head: string | null = null;
+      for (const r of drawn) {
+        if ('head' in r) { head = r.label; continue; }
+        const why = `${r.label}: ${r.text}, in ${list.title} of ${view}`, own = list.rows.find((x) => x.label === r.label && x.text === r.text)!;
+        if (head === 'From the plan') { under++; assert.ok(own.tag === 'plan' && !r.tag, why); } else assert.equal(r.tag, own.tag, why);
+        if (PLANS.test(r.wire) && own.wire !== 'more.planStatus') assert.ok(head === 'From the plan' || r.tag === 'plan', why);
+      }
+      const kept = new Set(drawn.map((r) => `${r.label} ${r.text}`));
+      for (const r of list.rows) assert.ok(kept.has(`${r.label} ${r.text}`) || (r.source && drawn.some((x) => 'head' in x && x.text === d.planSource)), `${r.label} is gone from ${list.title} of ${view}`);
+      assert.ok(drawn.filter((r) => 'head' in r && r.label === 'From the plan').length < 2);
+    }
+  }
+  assert.ok(under > 20, `${under}`);
+});
+
+test('at the stand the plan is named once over its rows, and what explains the time stands under its own heading', () => {
+  const d = at('stand'), drawn = inParts(lead(d)!.more.rows, d.planSource), heads = drawn.filter((r) => 'head' in r);
+  assert.deepEqual(heads.map((r) => [r.label, r.text]), [['From the plan', 'SimBrief, read 10:00Z'], ['About this time', undefined]]);
+  assert.equal(drawn.filter((r) => /read 10:00Z/.test(r.text ?? '')).length, 1);
+  assert.ok(drawn.at(-2) === heads[1] && drawn.at(-1)!.label === 'How it is measured');
+  assert.deepEqual(inParts([{ wire: 'a', label: 'A', text: '1' }, { wire: 'b', label: 'B', text: '2', tag: 'plan' }], d.planSource).map((r) => 'tag' in r && r.tag), [false, 'plan'], 'one alone keeps its tag');
+});
+
+test('a figure of the plan that stands on top is not said again in the lists of the stand', () => {
+  const d = at('stand'), lists = d.values.map((v) => v.more.rows), said = (wire: string) => d.list.rows.some((r) => r.wire === wire);
+  assert.deepEqual(d.values.filter((v) => /^of /.test(v.unit ?? '')).map((v) => v.wire), ['std.pax', 'std.fuel']);
+  assert.deepEqual([said('more.pax'), said('more.fuel.block'), said('more.fuel.trip')], [false, false, true]);
+  assert.ok(lists.every((rows) => rows.every((r) => r.label !== 'On the plan')));
+  const uncounted = at('stand', (s) => { s.flight!.loading = null as never; });
+  assert.ok(uncounted.list.rows.some((r) => r.wire === 'more.pax'), 'without a count the list has it');
 });
 
 test('the fuel of the taxi in says that its weights were converted, where they were', () => {

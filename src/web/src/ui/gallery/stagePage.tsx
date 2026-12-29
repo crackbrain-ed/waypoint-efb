@@ -125,7 +125,11 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
-  const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', onward: true, run: () => stopped(one, crowd) } }))] } });
+  const stopped = (id: string, crowd: readonly string[]) => {
+    // They stand before the plan's heading, as on the page.
+    const { rows } = stops[id], at = rows.findIndex((r) => r.head), head = at < 0 ? rows.length : at;
+    setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...rows.slice(0, head), ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', onward: true, run: () => stopped(one, crowd) } })), ...rows.slice(head)] } });
+  };
   // On a low phone it stands with the last of several questions.
   const low = useLowPhone(), one = note && noted(note, phone, stop), links = one && [...one.outs.on, ...one.outs.without, ...one.outs.stop], apart = questions && !low && stop ? [{ kind: 'link' as const, ...stop }] : [];
   const waiting = !!act && !moves?.work && !!(note?.filled ?? questions?.some((q) => q.note.filled));

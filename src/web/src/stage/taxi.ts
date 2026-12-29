@@ -10,7 +10,7 @@ import { drawingOf } from './drawing.ts';
 import { gateAt, takeOffAhead, taxiPlace } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
-import { flaps, from, measured, ofPlan, planKilos, planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import { aboutTime, flaps, from, measured, ofPlan, planKilos, planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, runway, runwayAside } from './runway.ts';
 import { groundSpeed, placedNow, windOnGround, type Page, type StageValue } from './values.ts';
 
@@ -97,7 +97,7 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   ];
   return drawingOf(s, page, {
     says: [rolls ? null : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
-    values: [untilGate(s, page, 'on', 'txi.onb', { title: 'On blocks', rows: [...ofPlan(s), measured("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
+    values: [untilGate(s, page, 'on', 'txi.onb', { title: 'On blocks', rows: [...ofPlan(s), aboutTime("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
     place, shape: { camera: [10.6, 14.1], own: rolls ? 'ld' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
 }

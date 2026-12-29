@@ -17,6 +17,7 @@ const { stageModel } = await source('/src/stage/model.ts') as typeof import('../
 const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { flightTime } = await source('/src/stage/planFacts.ts') as typeof import('../../stage/planFacts.ts');
+const { inParts } = await source('/src/stage/planPart.ts') as typeof import('../../stage/planPart.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
 const { lightOf } = await source('/src/stage/sky.ts') as typeof import('../../stage/sky.ts');
@@ -31,6 +32,7 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, app: x.app, words: x.text, second: x.second, tag: x.tag, state: x.state, share: x.share, time: x.time, ends: x.ends, work: !lost });
+  const parted = (list: (typeof m)['list']) => ({ ...list, rows: inParts(list.rows, m.planSource) });
   type Pressed = { press: string; label: string; icon: string | null; disabled: boolean };
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
@@ -51,7 +53,7 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
     ...(halt && { stop: one(halt) }),
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map(goes),
-    lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, v.more])), stops: m.stops, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
+    lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, parted(v.more)])), stops: Object.fromEntries(Object.entries(m.stops).map(([id, list]) => [id, parted(list)])), line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     ...(notes(false).length > 0 && { notes: { wide: notes(false), phone: notes(true) } }),
     around: { ...(m.stage === 'prepare' && flightTime(s) && { time: flightTime(s) }), sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: m.stage === 'prepare', airports, events: footEvents(eventsOf(scene, s), flightNow(s, m.stage), airlineName(s)), modes },
   }, (key, value) => (key === 'ofp' && value ? '#' : value)));

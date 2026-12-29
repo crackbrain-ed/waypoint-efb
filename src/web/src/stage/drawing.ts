@@ -15,6 +15,7 @@ import type { StageDrawing } from './model.ts';
 import { planRow, underRows, type StageList } from './more.ts';
 import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
+import { planSource } from './planPart.ts';
 import { mostUrgent, notAnswering, unheard, warningSentence, withPause, type StageSentence } from './sentence.ts';
 import { byItself, selfRows, silentRows } from './self.ts';
 import { stepOf } from './step.ts';
@@ -64,7 +65,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     // Not while a controller waits, nor where nothing of the sim could call the pilot back: it stays in the menu of the online state.
     buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: call || unheard(s) ? null : stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
-    list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line: drawn, picture: pictureOf(drawn, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
+    list, planSource: planSource(s), stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line: drawn, picture: pictureOf(drawn, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
     atc: atc && !call && !gone && (!away || away.atc) ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
   };
 }
