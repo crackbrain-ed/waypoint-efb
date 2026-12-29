@@ -33,7 +33,7 @@ export default function Scene({ view }: { view?: string }) {
           </ValueGrid>
         </State>
         <State name="in a list"><MoreList rows={[{ label: 'Flaps', text: '2', was: 'was 1' }, { label: 'Autopilot', text: 'On' }]} /></State>
-        <State name="in the weather, with a line under it"><Block of={RAIN} rows={3} cells={told(/qnh/, 'was 1013')} differs="The sim differs: 230° 6 kt, QNH 1009" /></State>
+        <State name="in the weather, with a line under it"><Block of={RAIN} rows={['wind', 'visibility', 'qnh']} cells={told(/qnh/, 'was 1013')} differs="The sim differs: 230° 6 kt, QNH 1009" /></State>
       </div>
     );
   }

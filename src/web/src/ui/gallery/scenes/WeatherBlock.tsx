@@ -1,4 +1,4 @@
-import { Block, DRY, other, RAIN } from '../weather.tsx';
+import { Block, DRY, other, RAIN, wordsCut } from '../weather.tsx';
 import { State } from '../State.tsx';
 
 const FOG = other(DRY, {}, 'fog', 'weather-fog', '600 m', 'overcast, 200 ft'), LONG = 'XAMPLE1 XEXA 100950Z AUTO 29012G22KT 250V320 6000 1200SW R34/P2000N -SHRA BR FEW008 SCT012CB BKN018 OVC040 07/05 Q1012 TEMPO 3000 TSRA BKN010CB';
@@ -14,7 +14,7 @@ export default function Scene({ view = 'brief' }: { view?: string }) {
   );
   if (view === 'more') return (
     <div className="g-states">
-      <State name="Opens a list, and the sim differs"><Block of={RAIN} more={{ press: 'example', open: false, onPress: () => {} }} rows={3} differs="The sim differs: 230° 6 kt, QNH 1009" /></State>
+      <State name="Opens a list, and the sim differs"><Block of={RAIN} more={{ press: 'example', open: false, onPress: () => {} }} rows={['wind', 'visibility', 'qnh']} differs="The sim differs: 230° 6 kt, QNH 1009" /></State>
       <State name="Wind shear, as it was sent"><Block of={RAIN} mode="metar" caution="Wind shear reported: runway 34" /></State>
       <State name="Only an ATIS"><Block of={DRY} word={null} icon={undefined} metar={null} none="No weather report" atis="EXAMPLE CITY INFORMATION C, RUNWAY 07 IN USE" mode="metar" /></State>
       <State name="An old report as it was sent"><Block of={RAIN} mode="metar" age="2 h old" /></State>
@@ -38,7 +38,7 @@ export default function Scene({ view = 'brief' }: { view?: string }) {
 }
 
 export function check(): string[] {
-  const wrong: string[] = [];
+  const wrong = wordsCut();
   for (const e of document.querySelectorAll('.wl-weather-block__words, .wl-weather-block__now, .wl-weather-block__title, .wl-weather-block__clocks')) {
     const box = e.getBoundingClientRect(), room = e.closest('.wl-weather-block')!.getBoundingClientRect();
     if (box.right > room.right + 1) wrong.push(`"${e.textContent}" is ${Math.ceil(box.right - room.right)} px wider than its block`);

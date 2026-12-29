@@ -7,8 +7,8 @@
   /* Its place is always kept: so what hangs from the line never reaches it, and the line stands the same with it and without. */
   .wl-weather-block[data-room] { padding-top: var(--wl-space-10); }
   .wl-weather-block[data-room="form"] { padding-top: var(--wl-space-7); }
-  .wl-weather-block__head { position: relative; z-index: var(--wl-layer-page); display: flex; align-items: center; gap: var(--wl-space-4); min-width: 0; height: var(--wl-weather-block-row); font: var(--wl-type-control-strong); }
-  .wl-weather-block__head:has([data-long="true"]) { height: auto; min-height: var(--wl-weather-block-row); }
+  .wl-weather-block__head { position: relative; z-index: var(--wl-layer-page); display: flex; align-items: center; gap: var(--wl-space-4); min-width: 0; height: var(--wl-space-6); font: var(--wl-type-control-strong); }
+  .wl-weather-block__head:has([data-long="true"]) { height: auto; min-height: var(--wl-space-6); }
   .wl-weather-block__title { min-width: 0; font: var(--wl-type-control-strong); }
   .wl-weather-block__name[data-long="true"] { display: block; overflow-wrap: break-word; }
   /* The whole height a finger needs, without moving the lines under it. */
@@ -18,29 +18,31 @@
   .wl-weather-block__open:hover { color: var(--wl-color-accent); }
   .wl-weather-block__town { font: var(--wl-type-label); }
   .wl-weather-block__age { flex: none; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-weather-block__row { position: relative; display: flex; align-items: center; gap: var(--wl-space-4); min-width: 0; min-height: var(--wl-weather-block-row); white-space: nowrap; }
-  .wl-weather-block__row[data-row="weather"] { gap: var(--wl-space-1); }
-  /* One line whatever it says: a second one would move the rows under it. Only the weather of now gives way, never what is to come. */
-  .wl-weather-block__now { display: flex; min-width: 0; white-space: pre; }
-  .wl-weather-block__now b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .wl-weather-block__now .wl-weather-block__then { flex: none; }
+  /* What has no room beside the rest goes into a line of its own. The airport beside it keeps the same height (levelRows). */
+  .wl-weather-block__row { position: relative; min-width: 0; min-height: var(--wl-weather-block-row); }
+  .wl-weather-block__row[data-row="times"], .wl-weather-block__row[data-row="weather"], .wl-weather-block__row[data-row="caution"] { display: flex; align-items: center; gap: var(--wl-space-1); }
+  .wl-weather-block__now { min-width: 0; }
+  .wl-weather-block__now .wl-weather-block__then { display: inline-block; }
   .wl-weather-block__clocks { display: flex; align-items: baseline; gap: var(--wl-space-2); margin: calc(var(--wl-space-1) / -4) 0; }
-  /* With "about" before them, "landing, sun going down" has just enough room. */
+  /* With "about" before them, the note seldom needs a second line. */
   .wl-weather-block__clocks[data-about="true"] { gap: var(--wl-space-1); }
   .wl-weather-block__time { font: var(--wl-type-lead-strong); }
   .wl-weather-block__word, .wl-weather-block__then, .wl-weather-block__source, .wl-weather-block__none { color: var(--wl-color-muted); }
-  .wl-weather-block__cell { display: inline-flex; align-items: center; gap: var(--wl-space-1); }
+  .wl-weather-block__cell { display: inline-flex; align-items: center; gap: var(--wl-space-1); min-width: 0; max-width: 100%; min-height: var(--wl-weather-block-row); vertical-align: top; }
+  .wl-weather-block__cell:not(:last-child) { margin-right: var(--wl-space-4); }
   /* The second value of a row begins at the same place at both airports. */
   .wl-weather-block__cell:first-child:not(:last-child) { min-width: var(--wl-size-cell-first); }
   /* What it was, for a moment. The end of its row is free, so nothing moves. */
   .wl-weather-block__was { position: absolute; right: 0; color: var(--wl-color-accent); font: var(--wl-type-small); }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
+  .wl-weather-block__row > .wl-weather-block__sign { display: flex; }
   .wl-weather-block[data-old="true"] .wl-weather-block__cell, .wl-weather-block[data-old="true"] .wl-weather-block__metar { color: var(--wl-color-muted); }
-  .wl-weather-block__row[data-row="caution"] { gap: var(--wl-space-1); }
-  .wl-weather-block__caution { color: var(--wl-color-caution); }
+  .wl-weather-block__caution, .wl-weather-block__caution .wl-weather-block__sign { color: var(--wl-color-caution); }
   .wl-weather-block__differs { display: flex; align-items: center; gap: var(--wl-space-1); min-height: var(--wl-weather-block-row); }
   /* As it was sent it has the place of the rows it stands for: a switch moves nothing. */
   .wl-weather-block__metar { min-height: calc(var(--wl-weather-block-row) * 4); padding-top: var(--wl-space-1); font: var(--wl-type-code); overflow-wrap: anywhere; }
-  @media (max-width: 1160px) { .wl-weather-block[data-room] { margin-bottom: calc(var(--wl-space-3) * -1); } }
-  @media (max-width: 1160px) { .wl-weather-block { --wl-weather-block-row: calc(var(--wl-space-5) + var(--wl-space-1) / 2); } }
+  @media (max-width: 1160px) { .wl-weather-block[data-room] { margin-bottom: calc((var(--wl-space-3) + var(--wl-space-1) / 2) * -1); } }
+  /* Under three questions the page has no room to keep free. */
+  .wl-weather-block[data-room="none"] { padding-top: 0; }
+  @media (max-width: 1160px) { .wl-weather-block { --wl-weather-block-row: var(--wl-space-5); } }
 }

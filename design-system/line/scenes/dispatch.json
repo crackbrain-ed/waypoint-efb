@@ -5637,11 +5637,6 @@
       "text": "35 min"
      },
      {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120"
-     },
-     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250"
@@ -5707,12 +5702,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -6932,11 +6921,6 @@
       "text": "35 min"
      },
      {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120"
-     },
-     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250"
@@ -7002,12 +6986,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -13929,11 +13907,6 @@
       "text": "35 min"
      },
      {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120"
-     },
-     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250"
@@ -13999,12 +13972,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -33810,11 +33777,6 @@
       "text": "35 min"
      },
      {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120"
-     },
-     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250"
@@ -33880,12 +33842,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -38670,11 +38626,6 @@
       "text": "35 min"
      },
      {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120"
-     },
-     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250"
@@ -38748,12 +38699,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",
@@ -41126,11 +41071,6 @@
       "text": "35 min"
      },
      {
-      "wire": "more.pax",
-      "label": "Passengers",
-      "text": "120"
-     },
-     {
       "wire": "more.cruise",
       "label": "Cruise level",
       "text": "FL250"
@@ -41196,12 +41136,6 @@
       "wire": "std.pax",
       "label": "State",
       "text": "Done"
-     },
-     {
-      "wire": "std.pax",
-      "label": "On the plan",
-      "text": "120",
-      "tag": "plan"
      },
      {
       "wire": "more.source",

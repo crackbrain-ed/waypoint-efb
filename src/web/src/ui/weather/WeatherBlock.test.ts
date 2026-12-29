@@ -5,7 +5,7 @@ import { click, createElement as h, draw, part } from '../../testing/ui.ts';
 import type { WeatherCell } from './WeatherBlock.tsx';
 
 const WeatherBlock = await part('weather/WeatherBlock');
-const rowsOf = (await part('weather/WeatherBlock', 'rowsOf')) as unknown as (cells: readonly WeatherCell[]) => number;
+const rowsOf = (await part('weather/WeatherBlock', 'rowsOf')) as unknown as (airports: readonly (readonly WeatherCell[])[], least?: number) => string[];
 const css = readFileSync(new URL('../../../../../design-system/line/components/weather-block.css', import.meta.url), 'utf8');
 const cell = (key: string, text: string | null, more = {}): WeatherCell => ({ key, icon: 'eye', text, ...more });
 const CELLS = [cell('arr.wind', '290° 12 kt, gusts 22, crosswind 9', { label: 'Wind' }), cell('arr.visibility', 'over 10 km'), cell('arr.cloud', '1,800 ft', { muted: 'then 1,400' }), cell('arr.runway', '34, ILS'), cell('arr.qnh', 'QNH 1012, TL 70'), cell('arr.atis', 'ATIS L', { mark: 'new' })];
@@ -46,17 +46,18 @@ test('what is missing leaves its row empty, and no value goes into the row of an
   const missing = block({ cells: CELLS.map((c) => (/visibility|runway/.test(c.key) ? { ...c, text: null } : c)) });
   assert.equal(shown(missing.place).length, 6);
   assert.equal(missing.find('[data-v="arr.runway"]').textContent, '');
-  for (const rule of [/__row \{[^}]*min-height: var\(--wl-weather-block-row\)/, /__head \{[^}]*[^-]height: var\(--wl-weather-block-row\)/, /\.wl-weather-block \{[^}]*align-content: start/]) assert.match(css, rule);
+  for (const rule of [/__row \{[^}]*min-height: var\(--wl-weather-block-row\)/, /__head \{[^}]*[^-]height: var\(--wl-space-6\)/, /\.wl-weather-block \{[^}]*align-content: start/]) assert.match(css, rule);
 });
 
-test('the last rows go only where they are empty at every airport shown', () => {
+test('a row goes only where it is empty at every airport shown', () => {
   const runway = CELLS.filter((c) => /runway/.test(c.key)), none = [{ ...runway[0], text: null }];
-  assert.deepEqual([CELLS, runway, CELLS.slice(0, 1), none, []].map((c) => rowsOf(c)), [4, 4, 1, 0, 0]);
-  assert.deepEqual(Object.keys(rows(block({ cells: CELLS.slice(0, 1), rows: 1 }).place)), ['weather', 'times', 'wind']);
+  assert.deepEqual([[CELLS], [runway], [runway, CELLS.slice(0, 1)], [none, []]].map((all) => rowsOf(all)), [ROWS.slice(2), ['runway'], ['wind', 'runway'], []]);
+  assert.deepEqual([rowsOf([runway], 2), rowsOf([], 2)], [['wind', 'runway'], ['wind', 'visibility']]);
+  assert.deepEqual(Object.keys(rows(block({ cells: CELLS.slice(0, 1), rows: ['wind'] }).place)), ['weather', 'times', 'wind']);
 });
 
 test('before there is weather the town stands beside its airport, and no empty row stays for the clocks', () => {
-  const { place, find } = block({ town: 'Sampleville', word: null, icon: undefined, none: 'No weather report', cells: [], times: null, metar: null, rows: 0 });
+  const { place, find } = block({ town: 'Sampleville', word: null, icon: undefined, none: 'No weather report', cells: [], times: null, metar: null, rows: [] });
   assert.equal(find('h3').textContent, 'XEXB, Sampleville');
   assert.deepEqual(rows(place), { weather: 'No weather report' });
 });
@@ -109,7 +110,7 @@ test('risk 9: a long name stands there whole, in lines of its own over the weath
   assert.equal(find('.wl-weather-block__name').getAttribute('data-long'), 'true');
   assert.equal(find('h3').textContent, name);
   assert.equal(block().find('.wl-weather-block__name').getAttribute('data-long'), null);
-  assert.doesNotMatch(css.replace(/^.*__now b \{.*$/m, ''), /ellipsis|line-clamp/);
+  assert.doesNotMatch(css, /ellipsis|line-clamp|nowrap|overflow: hidden/);
 });
 
 test('an ATIS without a weather report can be read by the same switch, and stands behind a report', () => {
@@ -145,8 +146,7 @@ test('what is forecast for the landing follows the weather, also over the report
   for (const mode of ['brief', 'metar']) assert.equal(rows(block({ forecast, mode }).place).weather, `light rain, ${forecast}`, mode);
   assert.equal(rows(block({ forecast, word: null }).place).weather, forecast);
   assert.equal(block().place.querySelectorAll('[data-row="weather"] .wl-weather-block__then').length, 0);
-  assert.match(css, /__now \.wl-weather-block__then \{ flex: none; \}/, 'a long weather word is cut, not what is to come');
-  assert.doesNotMatch(css, /__now \{[^}]*(hidden|ellipsis)/);
+  assert.match(css, /__now \.wl-weather-block__then \{ display: inline-block; \}/, 'without room beside the weather it goes whole onto a line of its own');
 });
 
 test('a caution stands right under the name, over every row and the report as it was sent', () => {

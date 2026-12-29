@@ -1,6 +1,7 @@
 // The airports of a flight on its page: their words in the foot, their cities and their weather behind it or on the line, and the light under
 // the line. One picture of it for the page and for the gallery. It is given everything it says.
 import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { useLevelRows } from './level.ts';
 import { useWeather } from './moves.ts';
 import { usePhone } from './phone.ts';
 import { useQuiet } from './quiet.ts';
@@ -43,13 +44,14 @@ export function useShown(airports: readonly Airport[], ground: boolean): { shown
 const sideOf = (a: Airport) => (a.end === 'from' ? 'left' : 'right');
 
 /** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of a value that names none of its own. */
-export function Foot({ airports, phone, ground, form = false, modes, wire, wires, event, of }: { airports: readonly Airport[]; phone: boolean; ground: boolean; /** Before the dispatch, where the line has no notes under it. */ form?: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; /** What stands above an airport's name: an event there. */ event?: Partial<Record<Airport['end'], ReactNode>>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+export function Foot({ airports, phone, ground, form = false, crowded = false, modes, wire, wires, event, of }: { airports: readonly Airport[]; phone: boolean; ground: boolean; /** Before the dispatch, where the line has no notes under it. */ form?: boolean; /** Several questions fill the page in flight. */ crowded?: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; /** What stands above an airport's name: an event there. */ event?: Partial<Record<Airport['end'], ReactNode>>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+  const first = useLevelRows();
   // Before a flight the page is full, and rows that are empty at every airport shown would only make it scroll. Two of them are the room of the notes between the airports.
-  const rows = ground ? Math.max(form || phone ? 0 : 2, ...airports.map((a) => rowsOf(a.cells))) : undefined;
+  const rows = ground ? rowsOf(airports.map((a) => a.cells), form || phone ? 0 : 2) : undefined;
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
-    {airports.map((a) => (
-      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} name={a.icao} town={form ? a.word : null} word={form ? null : a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} cautionRoom={airports.some((x) => x.caution)} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires} event={event?.[a.end]} room={phone ? undefined : form ? 'form' : 'line'} rows={rows}
+    {airports.map((a, i) => (
+      <WeatherBlock key={a.end} ref={i === 0 ? first : undefined} {...of(a)} modes={{ ...modes, metar: a.sentAs }} name={a.icao} town={form ? a.word : null} word={form ? null : a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} cautionRoom={airports.some((x) => x.caution)} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires} event={event?.[a.end]} room={phone ? undefined : form ? 'form' : crowded && !ground ? 'none' : 'line'} rows={rows}
         cells={a.cells.map(({ wind, ...c }) => ({ wire, ...c, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;

@@ -84,6 +84,20 @@ export function measureFoot(landmarks: { left: number; right: number }): string[
   return wrong;
 }
 
+/** No words of a weather block are cut, and none leave it. */
+export function wordsCut(): string[] {
+  return [...document.querySelectorAll('.wl-weather-block')].flatMap((block) => {
+    const { left, right } = boxOf(block)!, walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT), wrong: string[] = [];
+    while (walk.nextNode()) {
+      const text = walk.currentNode, around = document.createRange();
+      if (text.parentElement!.closest('.wl-said, .wl-weather-block__event')) continue;
+      around.selectNodeContents(text);
+      if ([...around.getClientRects()].some((r) => r.right > right + 1 || r.left < left - 1)) wrong.push(`"${text.textContent}" leaves its block`);
+    }
+    for (const e of block.querySelectorAll('.wl-weather-block__row, .wl-weather-block__row :not(.wl-said, svg, svg *)')) if (getComputedStyle(e).overflowX !== 'visible' && e.scrollWidth > e.clientWidth) wrong.push(`"${e.textContent}" is cut`);
+    return wrong;
+  });
+}
 /** Each row of one airport stands beside the same row of the other. */
 export function rowsLevel(): string[] {
   const [one, two] = [...document.querySelectorAll('.wl-weather-block')].map((b) => [...b.querySelectorAll<HTMLElement>('.wl-weather-block__row')].map((r) => ({ name: r.dataset.row, top: Math.round(boxOf(r)!.top) })));
@@ -121,11 +135,10 @@ export function footApart(): string[] {
   const texts = [...document.querySelectorAll('.wl-weather-block__title, .wl-weather-block__age, .wl-weather-block .wl-choice, .wl-weather-block__time, .wl-weather-block__word, .wl-weather-block__words, .wl-weather-block__metar, .wl-weather-block__none, .wl-weather-block__event, .wl-between > *')].map((e) => ({ e, box: boxOf(e)! }));
   texts.forEach((a, i) => { for (const b of texts.slice(i + 1)) if (cross(a.box, b.box, 1)) wrong.push(`"${a.e.textContent}" and "${b.e.textContent}" cover each other`); });
   for (const { e, box } of texts) if (box.right > area.right || box.left < area.left) wrong.push(`"${e.textContent}" does not fit the page`);
-  wrong.push(...eventsFree(), ...rowsLevel());
+  wrong.push(...eventsFree(), ...rowsLevel(), ...wordsCut());
   const stage = document.querySelector('.wl-app-shell__stage');
   // A low window scrolls to all of the weather.
   if (stage && !stage.scrollTop && innerHeight > 700) for (const c of document.querySelectorAll('.wl-weather-block__caution')) if (c.textContent && boxOf(c)!.bottom > boxOf(stage)!.bottom) wrong.push(`"${c.textContent}" is not on the first screen`);
-  for (const e of document.querySelectorAll('.wl-weather-block__now > .wl-weather-block__then')) if (boxOf(e)!.right > boxOf(e.closest('.wl-weather-block'))!.right + 1) wrong.push(`"${e.textContent}" is cut`);
   for (const over of document.querySelectorAll('.wl-line text, .wl-aircraft')) for (const block of document.querySelectorAll('.wl-weather-block')) if (cross(boxOf(over)!, boxOf(block)!, 2)) wrong.push(`"${over.textContent || 'the aircraft'}" of the line stands on the weather`);
   return wrong;
 }

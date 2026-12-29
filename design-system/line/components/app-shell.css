@@ -61,6 +61,8 @@
     .wl-app-shell__notes { grid-template-columns: minmax(0, 1fr); align-self: end; justify-self: center; width: calc(100% - var(--wl-size-hit) * 15); padding-bottom: 0; text-align: center; }
     .wl-app-shell__between + .wl-app-shell__notes { padding-bottom: var(--wl-space-10); }
   }
+  /* Their column is narrow there: larger letters would need more lines than the weather beside them. */
+  @media (min-width: 1000px) and (max-width: 1160px) { .wl-app-shell__notes { font: var(--wl-type-small); } }
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
   /* A long name in the route breaks. */
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { grid-template-columns: minmax(min-content, 1fr) auto; }
@@ -103,6 +105,7 @@
     .wl-app-shell__stage[data-tight="true"] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
     .wl-app-shell__foot { padding-top: 0; }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__foot { padding-bottom: var(--wl-space-1); }
+    .wl-app-shell__stage[data-tight="true"] .wl-app-shell__notes { row-gap: var(--wl-space-1); padding-bottom: 0; }
     .wl-app-shell__stage[data-tight="true"] .wl-app-shell__call { grid-auto-flow: column; justify-content: space-between; }
     .wl-app-shell__boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); }
     .wl-app-shell__between { justify-self: start; margin: var(--wl-space-3) 0 var(--wl-space-5); }

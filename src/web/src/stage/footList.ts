@@ -22,11 +22,13 @@ function briefLine(line: BriefLine): { wire: string; label: string; text: string
   const label = parts[line.id] ?? 'Briefing', text = `${line.before ?? ''}${line.strong ?? ''}${line.text}`.trim();
   return { wire: 'wx.brief', label, text: text.startsWith(`${label}: `) ? text.slice(label.length + 2).replace(/^./, (c) => c.toUpperCase()) : text };
 }
+/** `arrival`: it tells the weather forecast for the landing. */
+type BriefRows = (Rows[number] & { arrival?: boolean })[];
 /** The brief of today, with every warning on the route and not only the first ones, as text or as figures, as the pilot has it in More. It stands with the airport it is about. */
-function briefRows(s: Snapshot, end: End): Rows {
+function briefRows(s: Snapshot, end: End): BriefRows {
   const box = briefBox(s, []);
   if (!box || (box.title === 'Flight briefing' ? 'from' : 'to') !== end) return [];
-  const rows = box.lines ? box.lines.flatMap((l) => [briefLine(l), ...(l.more ?? []).map((text) => ({ wire: 'wx.brief', label: 'Also on the route', text }))]) : box.rows.map((r) => ({ wire: 'wx.brief', label: r.label, text: String(r.value ?? '') }));
+  const rows = box.lines ? box.lines.flatMap((l) => [{ ...briefLine(l), arrival: l.id === 'arrival' }, ...(l.more ?? []).map((text) => ({ wire: 'wx.brief', label: 'Also on the route', text }))]) : box.rows.map((r) => ({ wire: 'wx.brief', label: r.label, text: String(r.value ?? ''), arrival: r.key.startsWith('arrival') }));
   return rows.length ? [...rows, ...(box.foot ? [{ wire: 'wx.brief', label: 'Briefing read from', text: box.foot }] : [])] : [];
 }
 
@@ -68,13 +70,23 @@ function acrossRow(w: AirportWeather): Rows {
   return [{ wire: 'foot.wind', label: 'Crosswind', text }];
 }
 
+/** The part across the runway in the words of the brief: "crosswind 10 kt from the left, 19 in gusts" or "Crosswind 34 10 kt left, gusts 19". */
+function sameAcross(text: string, w: AirportWeather): boolean {
+  const [, kt, side, gust] = /crosswind (?:\d+[LRC]? )?(\d+) kt (?:from the )?(left|right)(?:, (?:gusts )?(\d+))?/i.exec(text) ?? [];
+  return kt !== undefined && Number(kt) === w.acrossKt && side === w.acrossSide && (gust === undefined ? undefined : Number(gust)) === (w.acrossGustKt ?? undefined);
+}
+/** Whether it says this weather, as strong and as sure: "rain" is not told by "heavy rain", nor "thunderstorms" by "thunderstorms possible". */
+function tells(text: string, forecast: string): boolean {
+  const [, what, how = ''] = /^(.*?)( possible| at times)?$/.exec(forecast)!, said = text.toLowerCase(), unsure = /possible|at times/.exec(said)?.[0] ?? '';
+  return /(?:light |heavy )?rain|thunderstorms/.exec(said)?.[0] === what && !/\bnone\b/.test(said) && unsure === how.trim();
+}
+
 const sourceOf = (w: AirportWeather): string | null =>
   (w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}${w.was ? `, was ${w.was}` : ''}` : w.source === 'sim' ? 'the sim, at your aircraft' : w.source ? nameOf(w.source) : null);
 export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null, lost: boolean, forecast: string | null = null): AirportList {
   const now = live.now(s), source = sourceOf(w), at = madeAt(w), brief = briefRows(s, end);
-  // The brief for the arrival says both with more: when it comes, and on which runway.
-  const forecastTold = forecast !== null && brief.length > 0 && (live.brief(s) ?? []).some((l) => l.id === 'arrival' && `${l.strong ?? ''}${l.text}`.toLowerCase().includes(/rain|thunderstorms/.exec(forecast)![0]));
-  const acrossTold = brief.some((r) => /crosswind/i.test(`${r.label} ${r.text}`));
+  // The brief says both with more: when it comes, and on which runway. Only what it shows, and only the same.
+  const forecastTold = forecast !== null && brief.some((r) => r.arrival && tells(`${r.label} ${r.text}`, forecast)), acrossTold = brief.some((r) => sameAcross(`${r.label} ${r.text}`, w));
   return {
     title: name ? `${w.icao}, ${name}` : w.icao,
     rows: [
@@ -83,7 +95,7 @@ export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | 
       ...(source ? [{ wire: 'wx.source', label: 'Weather read from', text: source }] : []),
       ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
       ...(forecast && !forecastTold ? [{ wire: 'foot.then', label: 'At landing', text: forecast.replace(/^./, (c) => c.toUpperCase()) }] : []),
-      ...brief, ...reportRows(w), ...(acrossTold ? [] : acrossRow(w)),
+      ...brief.map(({ arrival: _, ...r }) => r), ...reportRows(w), ...(acrossTold ? [] : acrossRow(w)),
     ],
     ...(end === 'from' && ofpOf(s) && { ofp: ofpOf(s)! }),
   };

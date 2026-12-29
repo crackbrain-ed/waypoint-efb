@@ -163,9 +163,10 @@ test('the forecast stands beside the report where it is something else, and only
 });
 
 test('the forecast for the landing stands in the list of its airport too, with how sure it is', () => {
-  const listed = (landing: object, brief: NonNullable<Snapshot['flight']>['brief'] = null) => {
+  const listed = (landing: object, brief: NonNullable<Snapshot['flight']>['brief'] = null, figures = false) => {
     const s = load('vatsim-cruise');
     s.flight!.brief = brief;
+    s.setup.briefFigures = figures;
     Object.assign(arrivalOf(s).atLanding!, { storms: 'none', rain: null, rainHow: null, cloudCover: null, cloudBaseFt: null }, landing);
     const [from, to] = both(s).map((a) => a.list.rows.filter((r) => r.wire === 'foot.then').map((r) => [r.label, r.text]));
     assert.deepEqual(from, []);
@@ -178,6 +179,13 @@ test('the forecast for the landing stands in the list of its airport too, with h
   const told = load('vatsim-descent').flight!.brief!;
   assert.match(told.lines.map((l) => `${l.strong ?? ''}${l.text}`).join(), /Thunderstorms at times/);
   assert.deepEqual(listed({ storms: 'atTimes' }, told), [], 'the brief in the same list says it with its times');
+  assert.deepEqual(listed({ storms: 'possible' }, told), [['At landing', 'Thunderstorms possible']], 'another word is no news of the same');
+  assert.deepEqual(listed({ rain: 'heavy', rainHow: 'expected' }, told), [['At landing', 'Heavy rain']], 'nothing in the list says heavy rain');
+  const brief = (text: string, value: string) => ({ ...told, lines: [{ id: 'arrival', text, before: null, strong: null, warn: false }], rows: [{ id: 'arrival', name: 'Thunderstorms', value, plan: false, warn: false }] });
+  assert.deepEqual(listed({ rain: 'heavy', rainHow: 'expected' }, brief('Heavy rain, gusts.', 'None in the forecast')), []);
+  assert.deepEqual(listed({ rain: 'moderate', rainHow: 'expected' }, brief('Heavy rain.', '')), [['At landing', 'Rain']]);
+  assert.deepEqual(listed({ rain: 'heavy', rainHow: 'expected' }, brief('Heavy rain, gusts.', 'None in the forecast'), true), [['At landing', 'Heavy rain']], 'as figures the brief does not say the rain');
+  assert.deepEqual(listed({ storms: 'atTimes' }, brief('', 'At times, 10 to 12Z'), true), []);
   assert.deepEqual(listed({ storms: 'atTimes' }, { ...told, lines: told.lines.filter((l) => l.id !== 'arrival') }), [['At landing', 'Thunderstorms at times']]);
 });
 

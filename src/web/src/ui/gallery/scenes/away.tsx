@@ -8,6 +8,7 @@ export const views = ['leave', 'leaveByHand', 'away', 'soon', 'checking', 'taken
 export const kept = keptSizes.away;
 export const sizes: [number, number][] = [[360, 640], [1024, 500], [1024, 600]];
 /** With three presses, or a long sentence, a phone has no room for the whole weather under the steps. */
+const LONG = ['taken', 'planGone', 'filing', 'other'];
 
 export default function Scene({ view = 'away' }: { view?: string }) {
   return <StagePage drawn={all[view]} />;
@@ -26,6 +27,6 @@ export function check(view = 'away'): string[] {
   stage.scrollTop = 1e6;
   if (last.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom + 0.5) wrong.push('the end is not reached');
   stage.scrollTop = 0;
-  const scrolls = innerHeight <= 700 || document.querySelectorAll('.wl-app-shell__ask').length > 1 || innerWidth <= 700;
+  const scrolls = innerHeight <= 700 || document.querySelectorAll('.wl-app-shell__ask').length > 1 || (innerWidth <= 700 && LONG.includes(view));
   return scrolls ? wrong.filter((w) => !/^\d+ px are cut off$/.test(w)) : wrong;
 }

@@ -404,6 +404,12 @@ test('a figure of the plan that stands on top is not said again in the lists of 
   assert.ok(lists.every((rows) => rows.every((r) => r.label !== 'On the plan')));
   const uncounted = at('stand', (s) => { s.flight!.loading = null as never; });
   assert.ok(uncounted.list.rows.some((r) => r.wire === 'more.pax'), 'without a count the list has it');
+  const facts = (view: View, change?: (s: Snapshot) => void) => at(view, change).list.rows.map((r) => r.wire).filter((wire) => ['more.pax', 'more.fuel.block'].includes(wire));
+  const counts = (more: object) => (s: Snapshot) => { Object.assign(s.flight!.loading!, more); };
+  assert.deepEqual(facts('stand', counts({ paxPlanned: null, fuelPlanKg: null })), ['more.pax', 'more.fuel.block'], 'a count without the plan does not say it');
+  assert.deepEqual(facts('stand', counts({ paxPlanned: 7, fuelPlanKg: 777 })), ['more.pax', 'more.fuel.block'], 'nor one with another figure');
+  assert.deepEqual([facts('loaded'), facts('unread')], [['more.fuel.block'], []], "loaded, the fuel on top is the sim's; unread, both are the plan's");
+  assert.deepEqual(at('loaded').values.flatMap((v) => v.more.rows.filter((r) => r.label === 'On the plan').map((r) => [v.wire, r.tag])), [['std.fuel', 'plan']]);
 });
 
 test('the fuel of the taxi in says that its weights were converted, where they were', () => {
