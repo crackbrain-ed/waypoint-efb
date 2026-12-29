@@ -447,7 +447,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const k = wide(text) / 2, tries: Words[] = [];
     // Last, words longer than their stretch end or begin with it: on a narrow phone the names of the stops on both sides leave no other room.
     const over = to - from, beside = k * 2 > over ? [(over - k) / over, k / over] : [];
-    for (const parts of [[0.5, 0.3, 0.7, 0.1, 0.9], beside]) for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78]) for (const part of parts) {
+    for (const parts of [[0.5, 0.3, 0.7, 0.1, 0.9], beside]) for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78, ...(v.small && v.height < 130 ? [-44] : [])]) for (const part of parts) {
       const x = clamp(from + (to - from) * part, v.inn + k, Math.max(v.inn + k, v.end - k));
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
