@@ -207,6 +207,6 @@ public sealed class SwitchedOffWordsTests
         var flow = Flow(Tools.SimBriefOffline);
         flow.Press(Support.T0);
         flow.Making = new(MakingAt.Pressed);
-        Assert.Equal(("working", "Waiting for SimBrief's plan. If none comes, press Generate Flight in SimBrief."), (Ask(flow).Window, Ask(flow).Line));
+        Assert.Equal(("working", "Waiting for SimBrief's plan."), (Ask(flow).Window, Ask(flow).Line));
     }
 }

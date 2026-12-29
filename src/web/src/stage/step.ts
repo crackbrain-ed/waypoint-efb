@@ -52,8 +52,8 @@ function namesOf(s: Snapshot, act: ActivityId | null): string[] {
     default: return [];
   }
 }
-/** What the core says of a press that gets no answer: that it says so, or what to press then. */
-const promise = (at: string | null, line: string): string | null => (at === 'pressed' ? /If [^.]*, (?:wayPoint says so here|press [^.]*)\./.exec(line)?.[0] ?? null : null);
+/** What the core promises for a press that gets no answer. It says it only where it keeps it. */
+const promise = (at: string | null, line: string): string | null => (at === 'pressed' ? /If [^.]*, wayPoint says so here\./.exec(line)?.[0] ?? null : null);
 
 /** So long a step may stand where wayPoint has not begun it yet: after a restart it presses nothing for half a minute. */
 const BEGINS_MS = 60000;

@@ -1282,7 +1282,7 @@
    "tone": "working",
    "icon": "hourglass",
    "words": "Waiting for SimBrief's plan.",
-   "second": "If none comes, press Generate Flight in SimBrief.",
+   "second": "If none comes, wayPoint says so here.",
    "state": "Waits.",
    "time": "0:13",
    "work": true
@@ -12343,7 +12343,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "This flight or your SimBrief ID changed, so wayPoint did not press Generate Flight.",
-   "second": "Once you press, wayPoint fills in the form again.",
+   "second": "SimBrief's form needs filling in again.",
    "tag": "Your turn",
    "work": true
   },
@@ -28678,7 +28678,7 @@
      "tone": "failed",
      "icon": "failed",
      "words": "SimBrief has not answered.",
-     "second": "Your flight goes on without its plan. Generate the plan. wayPoint will fill in SimBrief's form with this flight. Nothing is read until you press.",
+     "second": "Your flight goes on without its plan. Generate the plan. SimBrief's form is not filled in yet. Nothing is read until you press.",
      "state": "Went wrong.",
      "work": true
     },

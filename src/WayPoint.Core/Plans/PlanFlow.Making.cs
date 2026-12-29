@@ -71,8 +71,10 @@ public sealed partial class PlanFlow
     {
         if (_read == "checking" && NoPlanWindow) return line;
         return NotThere && NoPlanWindow ? $"{line} {NotAgain}: look in {_planner.Planner} before you generate another."
-            : $"The plan may already be in {_planner.Planner}. Generate it there only if it is missing, then press I've generated it. {NotAgain}.";
+            : $"{MayBeThere} Generate it there only if it is missing, then press I've generated it. {NotAgain}.";
     }
+
+    private string MayBeThere => $"The plan may already be in {_planner.Planner}.";
 
     /// <summary>Of a press that was made and of one that may have been: which of them it was, the pilot can't use.</summary>
     private string NotAgain => $"wayPoint does not press {_planner.Making?.Button ?? "it"} again for this Dispatch";
@@ -81,36 +83,39 @@ public sealed partial class PlanFlow
     {
         if (open && MakingOver) return (title, line);
         if (open && PressMade && Making is null or { At: MakingAt.InBrowser or MakingAt.NoRuntime }) return (title, PressedWords(line));
-        if (Making is not { } step) return (title, open && MakingIdle ? $"wayPoint will fill in {_planner.Planner}'s form with this flight." : line);
+        if (Making is not { } step) return (title, open && MakingIdle ? $"{_planner.Planner}'s form is not filled in yet." : line);
         if (open && step.At is MakingAt.Working or MakingAt.Pressed) title = "Generating your plan";
         else if (open && step.At == MakingAt.Reading) title = "Reading your plan";
         var (planner, button) = (_planner.Planner, _planner.Making?.Button);
+        // After a press a plan may be there, so another is generated only where it is not.
+        var generate = PressMade ? $"{MayBeThere} Generate it there only if it is missing" : "Generate it there";
         line = step.At switch
         {
-            MakingAt.Working => $"wayPoint fills in {planner}'s form and generates the plan once.",
+            MakingAt.Working => $"wayPoint fills in {planner}'s form and presses {button} once.",
             MakingAt.Yours => $"{planner} is filled in. Press {button} there: wayPoint reads the plan after that.",
-            // What comes once the wait is over is not promised: with the planner switched off nothing more is said of its plan.
-            MakingAt.Pressed => $"Waiting for {planner}'s plan. If none comes, press {button} in {planner}.",
+            // With the planner switched off nothing more is said of its plan once the wait is over, so that is not promised.
+            MakingAt.Pressed => $"Waiting for {planner}'s plan.{(PlannerOff ? "" : " If none comes, wayPoint says so here.")}",
             MakingAt.SignedOut => Core.Words.SignedOut(planner),
             MakingAt.RobotCheck => Core.Words.SecurityCheck(planner),
-            MakingAt.Differs => $"{step.Label} is {Or(step.Shown)} on {planner}'s page, and wayPoint sent {Or(step.Sent)}. Correct it, then press {button} there.",
-            MakingAt.Missing => $"wayPoint can't find {step.Label} on {planner}'s page. Set it, then press {button} there.",
-            MakingAt.NoButton => $"wayPoint can't find {button} on {planner}'s page. Generate the plan there.",
-            MakingAt.PageChanged => $"wayPoint doesn't know the page {planner} shows. Generate the plan there, then press I've generated it.",
+            MakingAt.Differs => $"{step.Label} is {Or(step.Shown)} on {planner}'s page, and wayPoint sent {Or(step.Sent)}. Correct it there, then press {button}.",
+            MakingAt.Missing => $"wayPoint can't find {step.Label} on {planner}'s page. Set it there, then press {button}.",
+            MakingAt.NoButton => $"wayPoint can't find {button} on {planner}'s page. {generate}.",
+            MakingAt.PageChanged => $"wayPoint doesn't know the page {planner} shows. {generate}, then press I've generated it.",
             // The plan is being read, or it was not there: that is said, not where to make it.
             MakingAt.NoRuntime when _read == "checking" || NotThere => line,
-            MakingAt.NoRuntime => $"{Core.Words.NoWindow} {planner} is open in your browser, filled in. Press {button} there, then I've generated it here.",
+            MakingAt.NoRuntime => $"{Core.Words.NoWindow} {planner} is open in your browser, filled in. Press {button} there, then press I've generated it.",
             MakingAt.NoAnswer => $"{planner} didn't answer. If the plan is missing there, generate it, then press I've generated it.",
             MakingAt.Closed => $"{planner}'s page is closed.",
+            MakingAt.Limited when PressMade => $"{step.Shown} {MayBeThere} Generate it only if it is missing.",
             MakingAt.Limited => $"{step.Shown} {MakingAgainWords} then, or generate the plan in your browser.",
-            MakingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. Press {button} on the form.",
-            MakingAt.Reading => $"Reading {planner}'s plan.",
-            MakingAt.Changed => $"This flight or your {planner} ID changed, so wayPoint did not press {button}. Once you press, wayPoint fills in the form again.",
+            MakingAt.NotRecorded => $"wayPoint can't save right now, so it did not press {button}. Press it there.",
+            MakingAt.Reading => $"{planner} has generated it.",
+            MakingAt.Changed => $"This flight or your {planner} ID changed, so wayPoint did not press {button}. {planner}'s form needs filling in again.",
             MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",
             _ => line,
         };
         if (PressMade && step.At is not (MakingAt.Working or MakingAt.Yours or MakingAt.Pressed or MakingAt.Reading or MakingAt.NotRecorded))
-            line += $" {NotAgain}.";
+            line += $"{(step.At is MakingAt.Differs or MakingAt.Missing or MakingAt.Closed or MakingAt.Changed ? $" {MayBeThere}" : "")} {NotAgain}.";
         return (title, line);
 
         static string Or(string? value) => string.IsNullOrEmpty(value) ? "empty" : value;

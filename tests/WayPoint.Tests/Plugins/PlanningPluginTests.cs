@@ -557,7 +557,7 @@ public sealed class PlanningPluginTests
         Assert.True(held.Window.Closed);
         await held.LetGo();
         Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
-        Assert.Equal(("This flight or your SimBrief ID changed, so wayPoint did not press Generate Flight. Once you press, wayPoint fills in the form again.", "Fill in SimBrief"),
+        Assert.Equal(("This flight or your SimBrief ID changed, so wayPoint did not press Generate Flight. SimBrief's form needs filling in again.", "Fill in SimBrief"),
             await held.Ask());
         // Filled in anew, and the one yes is used: the press is the pilot's.
         await held.Host.Ok($"/api/flights/{held.Id}/plan/open");

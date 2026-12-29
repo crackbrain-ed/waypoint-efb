@@ -341,11 +341,11 @@ public sealed class PlanRaceTests : IDisposable
         await Until(() => w.Source.Count == 1);
 
         held.Job!.Told.BriefingSeen();
-        Assert.Equal("Reading SimBrief's plan.", (await MakeAsk(w)).Line);
+        Assert.Equal("SimBrief has generated it.", (await MakeAsk(w)).Line);
         w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => w.Source.Count == 2);
         // The earlier read's answer says nothing about the plan just made.
-        Assert.Equal("Reading SimBrief's plan.", (await MakeAsk(w)).Line);
+        Assert.Equal("SimBrief has generated it.", (await MakeAsk(w)).Line);
 
         w.Source.Asked[1].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => MakeAsk(w).GetAwaiter().GetResult().Line.StartsWith("SimBrief showed a plan, but"));
@@ -367,7 +367,7 @@ public sealed class PlanRaceTests : IDisposable
         sink.TryWrite(new SimConnected(sim.Hand.GetUtcNow(), "MSFS 2024"));
         sink.TryWrite(new SimFlightLoaded(sim.Hand.GetUtcNow(), false, false));
         await Until(() => w.Source.Count == 2);
-        Assert.Equal((0, "Reading SimBrief's plan."), (held.Stops, (await MakeAsk(w)).Line));
+        Assert.Equal((0, "SimBrief has generated it."), (held.Stops, (await MakeAsk(w)).Line));
     }
 
     [Fact]

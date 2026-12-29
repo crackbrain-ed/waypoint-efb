@@ -67,7 +67,7 @@ public sealed class WindowAskTests
     [Fact]
     public void The_words()
     {
-        Assert.Equal(("Generating your plan", "wayPoint fills in SimBrief's form and generates the plan once."),
+        Assert.Equal(("Generating your plan", "wayPoint fills in SimBrief's form and presses Generate Flight once."),
             (Making(MakingAt.Working).Title, Making(MakingAt.Working).Line));
         Assert.Equal(("Booking your flight", "Finding the flight."),
             (Booking(BookingAt.Finding).Title, Booking(BookingAt.Finding).Line));
@@ -76,7 +76,7 @@ public sealed class WindowAskTests
         Assert.Equal("SimBrief asks for a security check. Once it is done, wayPoint goes on by itself.", Making(MakingAt.RobotCheck).Line);
         Assert.Equal("vAMSYS asks for a security check. Once it is done, wayPoint goes on by itself.", Booking(BookingAt.RobotCheck).Line);
         Assert.Equal("vAMSYS asks which airline. Once it is chosen, wayPoint goes on by itself.", Booking(BookingAt.ChooseAirline).Line);
-        Assert.Equal("wayPoint will fill in SimBrief's form with this flight.",
+        Assert.Equal("SimBrief's form is not filled in yet.",
             Making(null).Line);
         // The press of this flight was not made: another try is offered.
         Assert.Equal("vAMSYS is open at another airline, so wayPoint did not press. Change to this flight's airline there, then press Try again.",
@@ -101,8 +101,7 @@ public sealed class WindowAskTests
             if (works)
             {
                 Assert.Null(ask.Open);
-                // Only what is pressed at the planner when its plan does not come.
-                Assert.DoesNotMatch("\\b[Pp]ress \\w", ask.Line.Replace("If none comes, press Generate Flight in SimBrief.", ""));
+                Assert.DoesNotMatch("\\b[Pp]ress \\w", ask.Line);
             }
             else
             {

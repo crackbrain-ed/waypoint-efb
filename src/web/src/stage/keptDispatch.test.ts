@@ -227,7 +227,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
     assert.equal(all.split('No answer from SimBrief').length, 2, all);
     assert.ok(all.includes(pressed));
     // A line of its own, without the reason, does not hide it.
-    Object.assign(current(s), { line: 'wayPoint will fill in the form with this flight.' });
+    Object.assign(current(s), { line: 'The form is not filled in yet.' });
     assert.equal(now(s).sentence!.text, 'No answer from SimBrief.', view);
   }
   // In wayPoint's own window the line says how that stands.

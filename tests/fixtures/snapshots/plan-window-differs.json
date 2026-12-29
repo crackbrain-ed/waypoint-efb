@@ -109,7 +109,7 @@
         "state": "current",
         "kind": "seen",
         "title": "Generate the plan",
-        "line": "Reg is X-EXMQ on SimBrief\u0027s page, and wayPoint sent X-EXMP. Correct it, then press Generate Flight there.",
+        "line": "Reg is X-EXMQ on SimBrief\u0027s page, and wayPoint sent X-EXMP. Correct it there, then press Generate Flight.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": null,
         "fact": null,
