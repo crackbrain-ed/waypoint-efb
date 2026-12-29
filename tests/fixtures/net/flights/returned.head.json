@@ -1,0 +1,25 @@
+{
+  "fixture": "returned.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "a turn back in the cruise, and a landing at the departure"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut",
+      "climb",
+      "cruise",
+      "descent",
+      "approach",
+      "taxiIn",
+      "onStand"
+    ],
+    "parked": {
+      "airport": "XEXA"
+    }
+  }
+}

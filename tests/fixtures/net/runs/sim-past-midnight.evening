@@ -1,0 +1,14 @@
+# The flight leaves before midnight and lands after it.
+run     sim-past-midnight
+cases   none
+start   scenario=justFly startTools=off closeTools=off
+flight  hop
+pilot   script
+limit   1100
+at 1    world pc=slept 828m
+at 5    pilot press Dispatch from=XEXA to=XEXB departs=23:50
+at +10  pilot flies from=26
+when    flight=completed
+at +20  world msfs=closed
+at +5   pilot press Done
+end     done by 1000
