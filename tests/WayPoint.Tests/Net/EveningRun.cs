@@ -311,7 +311,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
         await core.Settle();
     }
 
-    /// <summary>"Erase everything": the folder is emptied between two starts, as the program does it before it opens a file.</summary>
+    /// <summary>"Erase everything": the folder is emptied between two starts, as the program does it before it opens a file. The pilot has set wayPoint up as before.</summary>
     private async Task Erase(Copy copy)
     {
         await Down(copy);
