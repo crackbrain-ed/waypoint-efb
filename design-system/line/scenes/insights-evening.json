@@ -4,7 +4,7 @@
   "how": "How this is measured",
   "last": "Last evening",
   "changed": "Changed.",
-  "fact": "A fact about your evenings, not part of any score.",
+  "fact": "Dispatch to off blocks counts in no score.",
   "open": "Open this flight",
   "steps": {
    "label": "The steps from Dispatch to off blocks",
@@ -60,9 +60,9 @@
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling, kept from 1.0.16 on. Without it that time is not told apart. The services overlap, so a minute counts once. The pushback counts in taxi out. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -108,7 +108,7 @@
       },
       {
        "id": "tool",
-       "name": "Waiting for a tool",
+       "name": "Waiting for an app",
        "figure": "5 min",
        "beside": ", the middle 7",
        "mark": 0.22580645161290322,
@@ -400,19 +400,19 @@
        }
       }
      ],
-     "label": "Minutes from Dispatch to off blocks on 20 evenings, with the middle of the last 5"
+     "label": "Dispatch to off blocks on 20 evenings, with the middle of the last 5"
     }
    }
   },
   "evening not kept": {
    "question": "Where do the minutes before off blocks go?",
-   "answer": "Waiting for a tool: 11 min, 9 in the middle of 20 evenings.",
+   "answer": "Waiting for an app: 11 min, 9 in the middle of 20 evenings.",
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling, kept from 1.0.16 on. Without it that time is not told apart. The services overlap, so a minute counts once. The pushback counts in taxi out. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -449,7 +449,7 @@
       },
       {
        "id": "tool",
-       "name": "Waiting for a tool",
+       "name": "Waiting for an app",
        "figure": "11 min",
        "beside": ", the middle 9",
        "mark": 0.8181818181818182,
@@ -734,7 +734,7 @@
        }
       }
      ],
-     "label": "Minutes from Dispatch to off blocks on 20 evenings, with the middle of the last 5"
+     "label": "Dispatch to off blocks on 20 evenings, with the middle of the last 5"
     }
    }
   },
@@ -744,9 +744,9 @@
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling, kept from 1.0.16 on. Without it that time is not told apart. The services overlap, so a minute counts once. The pushback counts in taxi out. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -783,7 +783,7 @@
       },
       {
        "id": "tool",
-       "name": "Waiting for a tool",
+       "name": "Waiting for an app",
        "figure": "5 min",
        "beside": ", the middle 7",
        "mark": 0.22580645161290322,
@@ -1071,7 +1071,7 @@
        }
       }
      ],
-     "label": "Minutes from Dispatch to off blocks on 20 evenings, with the middle of the last 5"
+     "label": "Dispatch to off blocks on 20 evenings, with the middle of the last 5"
     }
    }
   },
@@ -1081,9 +1081,9 @@
    "how": {
     "title": "Where do the minutes before off blocks go?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling and are kept from version 1.0.16 on. Without it that time is not told apart. The services overlap, so the step counts a minute once, also when more than one of them ran in it. The pushback itself comes after this time. It is inside taxi out, on the page of the flight. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "From the press of Dispatch to off blocks. Boarding, fuel and catering come from your ground handling, kept from 1.0.16 on. Without it that time is not told apart. The services overlap, so a minute counts once. The pushback counts in taxi out. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1103,7 +1103,7 @@
       },
       {
        "id": "tool",
-       "name": "Waiting for a tool",
+       "name": "Waiting for an app",
        "figure": "5 min",
        "bar": 0.16129032258064516
       },
@@ -1138,9 +1138,9 @@
    "how": {
     "title": "How much of the way had ATC online?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. Whether you spoke to it, wayPoint can't tell. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores draft 3.",
+     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. wayPoint doesn't know if you spoke to it. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1517,9 +1517,9 @@
    "how": {
     "title": "How much of the way had ATC online?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. Whether you spoke to it, wayPoint can't tell. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores draft 3.",
+     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. wayPoint doesn't know if you spoke to it. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1609,9 +1609,9 @@
    "how": {
     "title": "How much of the way had ATC online?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. Whether you spoke to it, wayPoint can't tell. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores draft 3.",
+     "method": "A position counts while it was online and you were in its airspace. That you were in it is only likely: the airspaces have no heights here. wayPoint doesn't know if you spoke to it. Counted from version 1.0.16 on. Older flights have no ATC record. Only the name of the position is kept, no person. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }

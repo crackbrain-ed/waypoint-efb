@@ -13,5 +13,5 @@ export const route: QuestionWords<'route'> = {
     return `${departure} to ${arrival}${times === null ? '.' : `, ${formatNumber(times)} times.`} ${[now, before].filter(Boolean).join(', ')}.`;
   },
   waits: (_, { logbook: [last] }) => { const end = last && landedAt(last); return `${last?.from && end ? `${last.from} to ${end}` : 'This route'} once so far.`; },
-  measure: "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside.",
+  measure: "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went elsewhere, there is no plan to compare.",
 };

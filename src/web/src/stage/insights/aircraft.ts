@@ -13,7 +13,7 @@ import { countedFor, having, wayTo, type Way } from './ways.ts';
 
 export const words = {
   rates: 'How you land each type', types: 'Your types', meaning: 'What the words mean', airframes: 'Airframes', fuel: 'Fuel burn against plan', back: 'Aircraft', all: 'Show all',
-  few: 'A chart starts with two landings wayPoint knows enough about.', trendFew: 'A trend starts with your fifth flight and two landings wayPoint knows enough about.',
+  few: 'The chart starts with two recorded landings.', trendFew: 'The trend starts with your fifth flight and two recorded landings.',
 };
 /** The columns of the types and of the airframes, so wide each of them needs at least, and so many airframes stand there at first. */
 export const tables = {
@@ -69,7 +69,7 @@ function topOf(view: Insights, most: TypeCard) {
 
 // ---- Every landing by type
 
-const NOT_YET = 'Not yet', FEW_G = 'G was recorded on too few landings.', NO_G = 'G was not recorded.', RATE = 'The landing rate is the vertical speed at main wheel contact.';
+const NOT_YET = 'Not yet', FEW_G = 'G was recorded on too few landings.', NO_G = 'G was not recorded.', RATE = 'The landing rate is the vertical speed at main wheel contact.', STABLE = 'Stable by 1,000 ft counts your last 20 flights on the type.';
 const limitsOf = (types: readonly TypeCard[]) => types.map((t) => limitSay(nameOf(t), t.limit)).join(' ');
 const stripWords = { head: ['Type', 'Your typical landing', 'Hard from', 'Every landing'] as [string, string, string, string] };
 
@@ -94,9 +94,9 @@ export function ratesOf(view: Insights) {
     })),
   };
   return {
-    sub: byG ? 'Your own landings only, G at touchdown. The upright line is your typical landing; hard starts at the limit of each type.' : `Your own landings only, landing rate. The upright line is your typical landing. ${inG ? FEW_G : NO_G}`,
+    sub: byG ? 'G at touchdown. Hard starts at the limit of each type.' : `Landing rate. ${inG ? FEW_G : NO_G}`,
     chart, left: chart ? null : list(...types.map((t) => { const none = waitsFor(view, t) ? 'not worked out yet' : missing(t.g, 'G'); return none && `${nameOf(t)}: ${none}`; })) || null,
-    how: { title: 'Landings by type', measure: measuredBy(view, `Every landing as a dot on one axis per type. The upright line is the median. ${byG ? '' : `${RATE} `}${G_METHOD} ${limitsOf(types)}`.trim()) },
+    how: { title: 'Landings by type', measure: measuredBy(view, `Your typical landing is the median. ${byG ? '' : `${RATE} `}${G_METHOD} ${limitsOf(types)}`.trim()) },
   };
 }
 
@@ -115,7 +115,7 @@ const dayCell = (day: string, view: Insights) => cell(whole(dayText(day, view.to
 /** What the figures of the rows are. */
 export const typesOf = (view: Insights) => ({
   sub: 'Touchdown and landing rate are medians.',
-  how: { title: words.types, measure: measuredBy(view, `Per aircraft type: flights, block time, the median landing and how often you were stable at 1,000 ft, of the last 20. ${G_METHOD} ${RATE}`) },
+  how: { title: words.types, measure: measuredBy(view, `${STABLE} ${G_METHOD} ${RATE}`) },
 });
 /** Its flights have no values yet: that is no "not recorded". */
 const waitsFor = (view: Insights, { g, rate }: Pick<TypeCard, 'g' | 'rate'>) => view.withoutValues > 0 && g.value === null && rate.value === null;
@@ -148,7 +148,7 @@ export function airframesOf(view: Insights, types: readonly TypeCard[]) {
         ],
       };
     }),
-    how: { title: words.airframes, measure: measuredBy(view, 'Per airframe: flights, block time, the median landing, the last flight and the airport where that flight ended.') },
+    how: { title: words.airframes, measure: measuredBy(view, 'An airframe stands where its last flight ended.') },
   };
 }
 
@@ -188,7 +188,7 @@ export function trendOf(view: Insights, type: TypeCard) {
   return {
     title: ready ? 'Your last # flights on this type' : 'Landings on this type', sub: !ready ? null : byG ? 'G at touchdown. Softer is not better.' : `Landing rate. ${inG ? FEW_G : NO_G}`,
     chart: ready ? { ...drawing, points } : null, note: unrated ? `${unrated} on this type without a landing rate.` : null,
-    how: { title: 'Landings on this type', measure: measuredBy(view, `One dot per landing. The quiet line is the rolling median of the last 10, from the fifth landing. ${G_METHOD} ${limitSay(nameOf(type), type.limit)} The landing rate is the vertical speed at main wheel contact.`) },
+    how: { title: 'Landings on this type', measure: measuredBy(view, `Your usual is the median of the last 10 landings. ${G_METHOD} ${limitSay(nameOf(type), type.limit)} ${RATE}`) },
   };
 }
 
@@ -216,7 +216,7 @@ export function typeOf(view: Insights, key: string | undefined) {
   return {
     title: nameOf(type), type: type.name, ways: wayTo(type.sets, 'flights', type.flights), sub: `${plural(type.flights, 'flight')} since ${dayText(type.firstFlown, view.today)}, last flown ${whole(dayText(type.lastFlown, view.today))}`,
     figures: figuresOf(view, type), limit: general ? `Hard from ${g} G, a general limit: wayPoint has no figure for this type.` : `Hard from ${g} G, the limit of this type.`,
-    how: { title: 'This type', measure: measuredBy(view, `Per aircraft type: block hours, landings, the median landing and how often you were stable at 1,000 ft, of the last 20. ${G_METHOD} ${limitSay(nameOf(type), type.limit)}`) },
+    how: { title: 'This type', measure: measuredBy(view, `${STABLE} ${G_METHOD} ${limitSay(nameOf(type), type.limit)}`) },
     trend: trendOf(view, type), airframes: airframesOf(view, [type]), fuel: fuelOf(view, type),
   };
 }

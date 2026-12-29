@@ -441,7 +441,7 @@ public sealed class OnlyOnAPressTests
         }
         if (at == "briefing") Finished(e, window);
         if (at == "signIn") await e.Until(s => s.GetProperty("flight").GetProperty("asks").EnumerateArray()
-            .Any(a => a.GetProperty("line").GetString()!.StartsWith("You are not signed in to SimBrief.")));
+            .Any(a => a.GetProperty("line").GetString()!.StartsWith("You're signed out of SimBrief.")));
     }
 
     [Theory]

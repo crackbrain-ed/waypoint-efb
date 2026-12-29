@@ -89,7 +89,7 @@ test('risk 6: an imported session has its mark and its route as filed, and no fi
 
 test('risk 1: the limit of a type says where it is from', () => {
   assert.equal(limitSay('XTWN', { g: 2, source: 'Example source', quality: 'official', general: false }), 'XTWN: hard from 2 G (Example source, an official source).');
-  assert.match(limitSay('XTWN', { g: 1.75, source: 'Example source', quality: 'general', general: true }), /a general limit, as wayPoint has no figure for this type/);
+  assert.match(limitSay('XTWN', { g: 1.75, source: 'Example source', quality: 'general', general: true }), /a general limit \(Example source\)\. wayPoint has no figure for this type\./);
 });
 
 test('risk 1: the preview says what is missing, and not what is not', () => {

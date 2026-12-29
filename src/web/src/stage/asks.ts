@@ -244,9 +244,9 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
 }
 
-/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. Of no use while nobody knows whether it is booked, or where a look found no booking. */
+/** What the tracker does with an older booking: said only where one is open, as the pilot can act on it there. */
 export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
-  (ask.id === 'makePlan' && !ask.openPress && ask.activity?.at !== 'cantTell' && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
+  (ask.id === 'makePlan' && !ask.openPress && ['bookingOpen', 'alreadyBooked'].includes(ask.activity?.at ?? '') && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
 
 /** Of the booking: wayPoint has no page of the airline open, so it sees none. */
 const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];
@@ -261,7 +261,7 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (ask.id === 'makePlan') {
     if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.line) ? null : 'Nothing is read until you press.';
     const at = ask.activity?.at;
-    return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint sees the booking.' : null;
+    return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint will see a booking you make.' : null;
   }
   if (unseen(ask)) return ask.amber ? "wayPoint can't check this." : ask.canDone ? UNSEEN : null;
   // The network's data can't be read now, and nobody knows when it can.

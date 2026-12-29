@@ -8,8 +8,8 @@ const having = (goals: (view: Insights) => GoalView[], more: Partial<Coaching> =
 /** The core's sentence of what goes with a start of descent that was late (Insights/Together.cs). */
 export const GOES = 'Started down more than 2 min late: stable at 1,000 ft on 26 of 63 flights. All others: on 104 of 116. Counted over 2 of your 3 types.';
 /** What the core says since a goal was picked (FocusGoals.Say), with enough flights on both sides and with too few. */
-export const SINCE = 'Missed on 5 of 9 flights since you picked it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. A goal is often picked after a weak stretch, and then part of a difference comes by itself.';
-export const FEW_SINCE = 'Missed on 2 of 3 flights since you picked it. Before: on 6 of 17 flights. Counted on the XTWN alone. Too few to call it a change.';
+export const SINCE = 'Missed on 5 of 9 flights since you chose it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. Goals often follow a weak stretch, which partly passes by itself.';
+export const FEW_SINCE = 'Missed on 2 of 3 flights since you chose it. Before: on 6 of 17 flights. Counted on the XTWN alone. Too few to call it a change.';
 const goesWith = (view: Insights): Insights => ({
   ...view, answers: { ...view.answers, goesWith: { pair: { first: { id: 'late', count: 63, met: 26, middle: null }, second: { id: 'notLate', count: 116, met: 104, middle: null }, waits: false, difference: null, enough: true, sets: { 'first.count': 'type=XTWN;down=late', 'first.met': 'type=XTWN;down=late;app=stable', 'second.count': 'type=XTWN;down=notlate', 'second.met': 'type=XTWN;down=notlate;app=stable' } }, types: 2, ofTypes: 3, words: GOES } },
 });

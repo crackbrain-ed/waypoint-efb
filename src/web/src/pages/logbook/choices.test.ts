@@ -135,7 +135,7 @@ test('Back from the flights of a group finds the range and the split again, and 
 });
 
 test('over the groups stands a whole sentence for every question, range and split, also while others are read or can not be', () => {
-  const view = latest(), by = { wind: 'wind across', to: 'airport', down: 'start of descent', len: 'length', eve: 'hour of Start', reg: 'airframe', app: 'approach' } as const, of = { 20: 'our last 20', 50: 'our last 50', all: 'll 178' } as const;
+  const view = latest(), by = { wind: 'wind across', to: 'airport', down: 'start of descent', len: 'length', eve: 'hour of Dispatch', reg: 'airframe', app: 'approach' } as const, of = { 20: 'our last 20', 50: 'our last 50', all: 'll 178' } as const;
   for (const [id, what] of [['landing', 'Touchdown'], ['runway', 'Past the threshold'], ['stable', 'Stable at 1,000 ft'], ['descent', 'Start of descent against the plan']] as const)
     for (const range of ['20', '50', 'all'] as const) for (const split of Object.keys(by) as (keyof typeof by)[]) {
       const asked = askedOf(id, 'XTWN', 178, range, split, []), [upper, lower] = range === 'all' ? 'Aa' : 'Yy', still = `groups are still by ${by[split]}, over ${lower}${of[range]} flights with the XTWN.`;
@@ -161,7 +161,7 @@ test('risk 1: a split has values and counts in the order of the core, and no wor
     const drawn = said(make), text = [drawn.what, ...drawn.notes, ...drawn.rows.flatMap((r) => [r.name, r.count.text, r.figure, r.values?.said ?? ''])].join(' ');
     assert.doesNotMatch(text, /better|worse|best|worst|highest|lowest|\bthan (the|at|to|in)\b|softer|harder|firmer|usual|because/i);
     assert.deepEqual(drawn.rows.map((r) => r.id), make().asked.split!.groups!.map((g) => g.id ?? ''));
-    assert.deepEqual(drawn.notes.slice(-1), ['Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why.']);
+    assert.deepEqual(drawn.notes.slice(-1), ['Groups differ by chance too. This says what goes together, not why.']);
   }
   assert.deepEqual(said(answerCases.split).rows[0], { id: 'XEXA', name: 'To XEXA', count: { text: '73 flights', ways: [{ before: '', text: '73', name: '73, show these flights: XTWN, to XEXA, for the split by airport', n: 73, set: 'type=XTWN;to=XEXA' }] }, figure: '49 of 73 stable', share: { count: 49, of: 73 } });
   const odd = splitDrawn('runway', askedOf('runway', 'XTWN', 178, 'all', 'wind', [group('0', 20, Array(7).fill(1600), { type: 'XTWN', by: 'wind', range: 'all' }), group('1', 12, Array(9).fill(-100), { type: 'XTWN', by: 'wind', range: 'all' }), group('2', 0, [], { type: 'XTWN', by: 'wind', range: 'all' })]), view)!;

@@ -20,7 +20,7 @@ test('H5.1: one press from Flights, a page of Insights, and the way back', async
   const { page, end } = await open(approachViews.ten(), {}, true);
   const marked = () => page.find('[role="tab"][aria-selected="true"]').textContent;
   assert.deepEqual([marked(), page.text('#answer-question'), page.text('#approach')], ['Insights', 'Am I stable at 1,000 ft?', 'Approach in depth']);
-  assert.match(page.text('[role="tabpanel"]'), /Your last 10 approaches on one axis\. Where the lines meet early, you are settled early\.XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded/);
+  assert.match(page.text('[role="tabpanel"]'), /Your last 10 approaches\. Where the lines meet early, you are settled early\.XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded/);
   page.click(page.find('[data-press="ins.answer.back"]'));
   await settle();
   assert.deepEqual([marked(), page.all('#last-20').length, page.all('#approach').length], ['Flights', 1, 0]);
@@ -98,7 +98,7 @@ test('E5.2: what was out at which gate, for the last flight and for the one that
   const row = page.find('[data-press="app.gates.pick"]'), key = (name: string) => act(() => { row.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); });
   key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft');
   assert.match(said(), /^20 Dec 2025, XEXD to XEXB: stable at 1,000 and 500 ft\. A go-around was flown\.$/);
-  assert.match(page.text('[data-v="app.gates"]'), /\d+ of 19 stable by 1,000 ft\. 1 not recorded\. Not stable at 500 ft and landed all the same: 2 of 19\. Gone around: 2 of 20\./);
+  assert.match(page.text('[data-v="app.gates"]'), /\d+ of 19 stable by 1,000 ft\. 1 not recorded\. Not stable at 500 ft, but landed: 2 of 19\. Gone around: 2 of 20\./);
   assert.match(page.text('[data-v="ans.goes"]'), /^Started down more than 2 min late 31 of 63All others 99 of 116Stable at 1,000 ftCounted on all your flights with this type\. It says what goes together, not why\.$/);
   page.click(page.find('[data-press="app.gates.open"]'));
   await settle();
@@ -121,7 +121,7 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
   assert.equal(page.text('#descent'), 'Last 20 flights');
   assert.equal(page.text('#answer'), 'Within 2 min of the plan on 8 of 20 flights, late on 8.');
   assert.equal(page.text('[data-v="ans.down"] [role="status"]'), '10 Jan, XEXB to XEXA: 6 min late, not stable at 1,000 ft, nothing flown level on the way down.');
-  assert.equal(page.text('[data-v="ans.level"]').replaceAll('0123456789', ''), 'Level on the way down 5 min, middle of 20Longest level 9 minCounted from the start of the descent to 3,000 ft above the touchdown. With a low cruise a level on the way down can count as cruise.');
+  assert.equal(page.text('[data-v="ans.level"]').replaceAll('0123456789', ''), 'Level on the way down 5 min, middle of 20Longest level 9 minCounted from the start of descent to 3,000 ft above the touchdown. After a low cruise, a level can count as cruise.');
   page.click(page.find('[data-v="ins.answer.how"] button'));
   await settle();
   assert.match(document.body.textContent!, /ATC can hold you up or send you down early\./);
@@ -154,7 +154,7 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
 });
 
 test('E5: while the answer waits or can not be told the approaches are drawn, the title says so with the count, and nothing is told as an answer', async () => {
-  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 1], ["can't tell", "Can't tell. Your last flight has no reading of it.", 1]] as const) {
+  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 1], ["can't tell", "Not known. Your last flight has no reading of it.", 1]] as const) {
     const seen: unknown[] = [], { page, end } = await open(approachViews[name](), { seen: async (id) => { seen.push(id); return { id, type: null, at: '' } as never; } });
     assert.equal(page.text('#answer'), title);
     assert.deepEqual([lines(page) > 0, page.all('[data-v="app.reads"]').length, page.all('[data-v="app.gates"]').length], [true, 1, gates], name);
@@ -180,20 +180,21 @@ test('nothing recorded is said, never a zero', async () => {
   end();
 });
 
-test('H5.2: the ring while read, the refusal with its reason, and Try again', async () => {
+test('H5.2: the ring while read, the refusal with its reason, and Read again', async () => {
   const { page: waits, end: stop } = await open(approachViews.reading());
   assert.match(waits.text('[role="tabpanel"]'), /Reading your approaches…/);
   stop();
   const good = approachViews.ten();
   let broken = true;
   const { page, end } = await open(good, { approaches: () => (broken ? answerOf(approachViews.unread())() : answerOf(good)()) });
-  assert.match(page.text('[role="tabpanel"]'), /Couldn't read your approaches\. Your flights file was not read\./);
+  assert.match(page.text('[role="tabpanel"]'), /wayPoint can't read your flights file\./);
+  assert.doesNotMatch(page.text('[role="tabpanel"]'), /were not read/);
   assert.equal(lines(page), 0);
   broken = false;
   page.click(page.find('[data-press="app.again"]'));
   await settle();
   assert.equal(lines(page), 20);
-  assert.doesNotMatch(page.text('[role="tabpanel"]'), /Couldn't read/);
+  assert.doesNotMatch(page.text('[role="tabpanel"]'), /can't read/);
   end();
 });
 

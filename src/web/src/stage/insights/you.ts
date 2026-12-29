@@ -8,6 +8,7 @@ import type { Insights, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
 import type { NameOf } from '../logbook.ts';
 import { hasPage } from './answers.ts';
+import { GATES_RULE } from './approach.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { measuredBy } from './measured.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
@@ -21,7 +22,7 @@ export interface Figure { id: string; label: string; figure?: string; ways?: Way
 
 export const words = {
   close: 'Close', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Block hours by month', milestones: 'Milestones', muted: 'Muted notes',
-  noMuted: 'None.', on: 'Turn on', lost: UNCHANGED,
+  noMuted: 'None.', on: 'Switch on', lost: UNCHANGED,
 };
 const NONE = 'Not recorded', LAST = 10, FIRST = 5;
 const list = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(', ') || undefined;
@@ -41,7 +42,7 @@ export function topOf(view: Insights) {
     how: { title: 'Flights', measure: measuredBy(view, LOGBOOK, { imported: true }) },
   };
 }
-const LOGBOOK = 'Counted from your own logbook. Hours are block time, off blocks to on blocks.';
+const LOGBOOK = 'Hours are block time, off blocks to on blocks.';
 
 /** The word of the median: no landing has it, so where the types differ in when a landing is hard, and it matters, there is none. */
 function wordOf(value: number, view: Insights): string | null {
@@ -56,7 +57,7 @@ function wordOf(value: number, view: Insights): string | null {
 function landingFigures(view: Insights): Figure[] {
   const { last10, first10 } = view.home.form.touchdown, { rate } = view.you, medianRate = rate.last10.value, trend = rateTrend(medianRate, rate.first10);
   const rateNote = list(medianRate !== null && (trend ? `the median; ${trend}` : `the median of ${plural(rate.last10.counted, 'landing')}`), untold(rate.last10));
-  const byRate = { id: 'rate', how: { title: 'Landing rate, last 10', measure: measuredBy(view, 'The median of the vertical speed at main wheel contact over your last 10 landings.') } };
+  const byRate = { id: 'rate', how: { title: 'Landing rate, last 10', measure: measuredBy(view, 'The median vertical speed at main wheel contact, over your last 10 landings.') } };
   const rateFigure = medianRate === null ? { sign: view.withoutValues ? NOT_WORKED_OUT : NONE } : { figure: numberText(medianRate), unit: 'ft/min' };
   if (last10.value === null) {
     const touch = touchOf({ g: null, word: null, rate: medianRate }, view.band);
@@ -66,7 +67,7 @@ function landingFigures(view: Insights): Figure[] {
   return [{
     id: 'g', ...touchdown(view), label: 'Landing, last 10', figure: shown, unit: word ? `G, ${word}` : 'G',
     note: list(first10 === null ? `the median of ${plural(last10.counted, 'landing')}` : `the median; it was ${first10.toFixed(2)} over your first 10`, untold(last10)),
-    how: { title: 'Landing, last 10', measure: measuredBy(view, `The median of the G at touchdown over your last 10 landings. ${G_METHOD} ${limits(view)}`.trim()) },
+    how: { title: 'Landing, last 10', measure: measuredBy(view, `The median G at touchdown over your last 10 landings. ${G_METHOD} ${limits(view)}`.trim()) },
   }, { ...byRate, label: 'Rate, last 10', ...rateFigure, note: rateNote }];
 }
 
@@ -80,12 +81,12 @@ export function figuresOf(view: Insights): Figure[] {
   return [
     ...(imported ? [{
       id: 'online', label: say('On {network}'), figure: hoursText(imported.onlineMinutes), unit: 'h, imported', note: 'not block time', imported: true as const,
-      how: { title: 'Online hours', measure: measuredBy(view, say(`The time connected of the sessions imported from {network}, without those wayPoint recorded as flights. Method ${imported.method}.`), { imported: true }) },
+      how: { title: 'Online hours', measure: measuredBy(view, say(`Time connected in sessions imported from {network}, without the flights wayPoint recorded. Method ${imported.method}.`), { imported: true }) },
     }] : []),
     ...(flew ? [...landingFigures(view), {
       id: 'stable', ...approaches(view), label: 'Stable by 1,000 ft', ...(stable.judged ? { figure: `${stable.stable} of ${stable.judged}`, ways: [...wayTo(you.sets, 'stable.stable', stable.stable), ...wayTo(you.sets, 'stable.judged', stable.judged, `${stable.stable} of `)] } : { sign: view.withoutValues ? NOT_WORKED_OUT : shareText(stable) }),
       note: `of your last approaches${stable.cantTell && (stable.judged || !view.withoutValues) ? `; ${stable.cantTell} not judged` : ''}`,
-      how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, 'Each approach is judged at 1,000 ft and at 500 ft above your touchdown point: speed by its trend, sink rate, configuration, path.') },
+      how: { title: 'Stable by 1,000 ft', measure: measuredBy(view, GATES_RULE) },
     }] : []),
   ];
 }
@@ -105,13 +106,13 @@ export function scoresOf(view: Insights) {
     };
   });
   return {
-    sub: ready ? `Your last ${plural(scores.length, 'flight')}. Each score comes from its parts; open a flight to see them.${view.home.scoresMixed ? ` ${TWO_KINDS}` : ''}` : 'A score starts with your fourth flight on a type. Until then, the parts.',
+    sub: ready ? `Your last ${plural(scores.length, 'flight')}. Open one to see the parts of its score.${view.home.scoresMixed ? ` ${TWO_KINDS}` : ''}` : 'A score starts with your fourth flight on a type. Until then, the parts.',
     chart: ready ? {
       label: 'Landing score and flight score of your last # flights', head: ['Day', 'Landing score'] as [string, string], scale: { from: 50, to: 100 }, side: [100, 80, 60].map((at) => ({ at, text: `${at}` })), lines: true, usual: 'Usual, last 5', second: 'Flight score', none: 'No score',
       signs: { line: 'landing score', newest: 'the last flight', second: 'flight score', usual: 'usual landing score, last 5', none: 'no score' }, points, first: [...points].reverse().find((p) => p.value !== null)!.id,
     } : null,
     empty: view.flights < FIRST ? `Trends after 5 flights. You have ${view.flights}.` : 'Scores start with your fourth flight on a type.',
-    how: { title: 'Scores', measure: measuredBy(view, 'The landing score and the flight score of each flight, with the rolling median of the last 5. Flights without a score are not drawn.', { footer: true }) },
+    how: { title: 'Scores', measure: measuredBy(view, 'Your usual is the median of the last 5 landing scores. Flights without a score are not drawn.', { footer: true }) },
   };
 }
 
@@ -130,7 +131,7 @@ export function calendarOf(view: Insights) {
       signs: { flown: 'a day you flew', imported: 'an imported session', both: 'both on one day', more: 'two or more' },
     },
     shown: Object.fromEntries(calendar.days.map((d) => [d.date, showOf(d.sets, d.flights)])) as Record<string, Shown[]>,
-    how: { title: 'Calendar', measure: measuredBy(view, `One square per day, filled on a day you flew, with a dot for two flights.${brought ? say(SESSIONS) : ''}`, { imported: true }) },
+    how: { title: 'Calendar', measure: measuredBy(view, `A flight counts on the day it began, in your own time zone.${brought ? say(SESSIONS) : ''}`, { imported: true }) },
   };
 }
 
@@ -173,7 +174,7 @@ export function hoursOf(view: Insights) {
     },
     byDay: { label: 'Flights by weekday of Dispatch', head: ['Weekday', 'Flights'] as [string, string], ...stack, keyless: true, columns: DAYS.map((name, day) => column(`d${day}`, name, name, hours.cells.filter((c) => c.weekday === day))) },
     note: `Flights by local hour of Dispatch and by weekday${brought ? ', imported sessions by the hour they began' : ''}, in two hour blocks.${hours.noStart ? ` ${plural(hours.noStart, 'flight')} without a Dispatch time.` : ''}`,
-    how: { title: 'Usual hours', measure: measuredBy(view, `Flights counted by weekday and by the local hour you pressed Dispatch.${view.imported ? say(SESSIONS) : ''}`, { imported: true }) },
+    how: { title: 'Usual hours', measure: measuredBy(view, `The hour is your local time when you pressed Dispatch.${view.imported ? say(SESSIONS) : ''}`, { imported: true }) },
   };
 }
 
@@ -183,7 +184,6 @@ export function monthsOf(view: Insights) {
   const { byAircraft: { months, series }, blockMinutes } = view.you, without = blockMinutes.of - blockMinutes.counted;
   const amount = (minutes: number) => ({ value: minutes / 60, figure: minutes > 0 ? blockText(minutes) : 'None' });
   return {
-    sub: 'Block hours per month.',
     chart: blockMinutes.counted >= 2 ? {
       label: 'Block hours per month over the last 12 months, by aircraft type', head: ['Month', 'Block time'] as [string, string], series: series.map((s) => (s.other ? 'Other types' : s.name ?? 'Type not told')),
       columns: months.map((month, i) => {
@@ -191,9 +191,9 @@ export function monthsOf(view: Insights) {
         return { id: month, name: `${monthWord(month)} ${month.slice(0, 4)}`, foot: monthWord(month), ...amount(all), ...(whole !== '0' && { over: whole }), parts: series.map((s) => amount(s.minutes[i])) };
       }),
     } : null,
-    empty: 'A chart starts with two flights whose block time wayPoint knows.',
+    empty: 'The chart starts with two flights with a block time.',
     note: without ? `wayPoint doesn't know the block time of ${plural(without, 'flight')} in your logbook.` : null,
-    how: { title: words.months, measure: measuredBy(view, 'Block hours per month, off blocks to on blocks, split by aircraft type.') },
+    how: { title: words.months, measure: measuredBy(view, 'Block time is off blocks to on blocks.') },
   };
 }
 
@@ -204,11 +204,11 @@ const NEWEST = 6;
 export function milestonesOf(view: Insights) {
   const { milestones, next } = view.you;
   return {
-    sub: `Firsts, runs and round numbers, from your own logbook.${view.you.trend.bestMixed && milestones.some((m) => m.kind === 'bestScore') ? ` ${TWO_KINDS}` : ''}`,
+    sub: `Firsts, runs and round numbers.${view.you.trend.bestMixed && milestones.some((m) => m.kind === 'bestScore') ? ` ${TWO_KINDS}` : ''}`,
     rows: milestones.map((m, i) => { const { icon, name, when } = milestoneText(m, view.today); return { id: `${m.kind} ${m.date} ${i}`, icon: icon === 'star' ? 'award' : icon, name, when }; }),
     next: next ? { id: 'next', icon: 'timer', name: plural(next.hours, 'hour'), when: `${plural(next.toGo, 'hour')} to go` } : null,
     few: milestones.length > NEWEST + 1 ? { count: NEWEST, all: `Show all ${milestones.length}` } : null,
-    how: { title: words.milestones, measure: measuredBy(view, `Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. ${RUN_RULE}`) },
+    how: { title: words.milestones, measure: measuredBy(view, `A first is your first with wayPoint. ${RUN_RULE}`) },
   };
 }
 

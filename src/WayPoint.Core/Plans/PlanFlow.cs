@@ -896,7 +896,7 @@ public sealed partial class PlanFlow
 
     private string NoPlanRead => $"{_planner.Planner} is switched off, so wayPoint reads no plan.";
     /// <summary>What follows once the pilot has booked.</summary>
-    private string BackWords => PlannerOff ? $"Come back and press I've booked it to go on. {NoPlanRead}" : "Come back and press I've booked it: wayPoint then reads the plan.";
+    private string BackWords => PlannerOff ? $"Press I've booked it here after that. {NoPlanRead}" : "Press I've booked it here after that: wayPoint then reads the plan.";
 
     // The planner's page of a stopped Dispatch may stay open: a plan made there after the stop has none that came after it.
     private DateTimeOffset? StoppedAfter(PlanSummary plan) =>
@@ -941,11 +941,11 @@ public sealed partial class PlanFlow
             AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
-                $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. {BackWords}"),
+                $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and generate its plan in {_planner.Planner}" : "")}. {BackWords}"),
             AskId.MakePlan when BooksInBrowser => ($"Book your flight in {_site.Name}",
-                $"Pick your flight in your browser, set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton}. {BackWords}"),
+                $"In your browser, choose your flight. Set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton}. {BackWords}"),
             AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in {_site.Name}",
-                $"Network {NetworkWord},{(PlannerOff ? "" : $" {_planner.Planner} on,")} set the departure time, then {BookButton}."),
+                $"Set network {NetworkWord} and the departure time{(PlannerOff ? "" : $". Switch {_planner.Planner} on")}, then press {BookButton}."),
             // It takes no flight from wayPoint: no page was filled in.
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),

@@ -5,11 +5,12 @@ import { homeNotes } from '../../insightsHome.ts';
 import type { Account, Debrief, ImportedView, Insights, LogRow, Measure, MeasureId, UsualOfFlight } from '../../state.ts';
 import { isOnline, networkOf } from '../../viewModel.ts';
 import { flownRoute, plannedSay } from '../logbook.ts';
-import { changedRule, tensRule } from './answers.ts';
+import { changedRule, sixtyRule, tensRule } from './answers.ts';
 import { chosenOf, type Chosen } from './chosen.ts';
 import { measuredBy } from './measured.ts';
 import { countSay, measures, standSay, stripOf, underUsual, USUAL_RULE, type Strip } from './measures.ts';
 import { againstPlan, farthestOf, momentOf, slipOf, slipWords, whyNot, type Slip } from './slip.ts';
+import { ABOUT_PLACE } from './onRunway.ts';
 import { G_METHOD, leadUnit, limitSay, touchOf } from './touch.ts';
 
 /** One flight as it was, whichever of the book it is. */
@@ -50,8 +51,8 @@ function landingLead(row: LogRow, view: Pick<Around, 'band'>): Lead {
 /** Nothing stood out. Only a value that is told and has a usual can be inside it: a flight may lack the one, or the other. One under its usual is counted apart. */
 function insideSay({ counted, measures: all }: UsualOfFlight): string {
   const told = all.filter((m) => m.value !== null).length;
-  if (!told) return "wayPoint doesn't know any of its values.";
-  if (!counted) return 'None of its values can be compared with a usual.';
+  if (!told) return 'None of its values is known.';
+  if (!counted) return 'None of its values can be compared with your usual.';
   const which = counted === told ? 'wayPoint knows' : 'that can be compared', under = all.flatMap((m) => underUsual(m) ?? []), inside = counted - under.length;
   const apart = under.map((u) => `${u.name} is ${u.word}`).join(', ');
   if (under.length && !inside) return `Of the values ${which} none is inside your usual: ${apart}.`;
@@ -114,24 +115,24 @@ export function lastFlight(view: Insights, pressed: MeasureId | null = null): La
 
 /** Before the first flight: what the scores will show, and what comes when. */
 export const firstPage = {
-  scores: { title: 'Your scores', none: 'Fly once and your landing, your approach and your flight against the plan show up here.' },
+  scores: { title: 'Your scores', none: 'Your landing and your approach show here after your first flight.' },
   coming: {
     title: 'What comes when',
     rows: [
-      { when: 'After 1 flight', name: 'The evening beside its plan, your landing on the runway, told and met' },
-      { when: 'After 10 on one type', name: 'Your usual, and one thing for the next flight. That one also after 20 in all' },
+      { when: 'After 1 flight', name: 'Your evening beside its plan, your landing on the runway, weather told and met' },
+      { when: 'After 10 on one type', name: 'Your usual, and a suggested goal. The goal also after 20 in all' },
       { when: 'After 60 on one type', name: 'What has changed' },
     ],
   },
 };
 /** With an import and no flight of its own. */
 export const importedSay = ({ onlineMinutes }: ImportedView) =>
-  `${plural(Math.round(onlineMinutes / 60), 'hour')} online before your first flight with wayPoint. Imported history fills the calendar and the airport list; landings start with your first flight.`;
+  `${plural(Math.round(onlineMinutes / 60), 'hour')} online before your first flight with wayPoint. Imported history fills the calendar and the airport list. Landings start with your first flight.`;
 
 /** How the whole page is measured. */
 export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
-  measure: measuredBy(view, `${USUAL_RULE} ${tensRule} For the landing over all types it is from 20 landings. ${changedRule} `
-    + 'For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. '
-    + `${RUN_RULE} Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
+  measure: measuredBy(view, `${USUAL_RULE} ${tensRule} ${changedRule} ${sixtyRule('both')} Over all types, first and last 10 need 20 landings. `
+    + 'wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. '
+    + `${RUN_RULE} ${ABOUT_PLACE} The landing score counts touchdown point and centreline only from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

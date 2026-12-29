@@ -3,7 +3,7 @@
   "back": "Flights",
   "all": "Show all flights",
   "unread": "These flights were not read.",
-  "again": "Try again",
+  "again": "Read again",
   "show": "Show",
   "open": "Open this flight",
   "copy": "Copy as CSV"
@@ -4830,7 +4830,7 @@
    "left": [],
    "points": null,
    "flights": null,
-   "unread": "Your flights file was not read."
+   "unread": "wayPoint can't read your flights file."
   }
  }
 }

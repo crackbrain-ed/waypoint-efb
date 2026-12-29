@@ -206,7 +206,7 @@ These depend on the meaning, so the reviewer holds them.
 | MSFS | the sim | the program: it starts, loads, closes |
 | the sim | MSFS | where the aircraft is: readings, pause, position |
 | ground handling | handling | the job; its name where the catalogue has one |
-| stand | gate, parking | where the aircraft parks; a gate is a height on the approach |
+| stand | gate, parking | the general word for where the aircraft parks. A place whose name the sim gives is called by that name, "Gate B12" or "Stand 214", and "Parked" when it is not read. A gate alone is a height on the approach |
 | type | enter | letters and figures into a field; a PIN is entered |
 | paste | enter | what wayPoint copied for another product |
 | look in, correct, set | check | the pilot's own step |

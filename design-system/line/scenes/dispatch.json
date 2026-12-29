@@ -134,7 +134,6 @@
    "tone": "working",
    "icon": "hourglass",
    "words": "wayPoint books XEXA to XEXB in vAMSYS.",
-   "second": "Pegasus flies your oldest open booking first.",
    "state": "Waits.",
    "time": "0:01",
    "work": true
@@ -2980,7 +2979,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "VATSIM asks for a security check.",
-   "second": "Press Do the security check: wayPoint goes on by itself after that.",
+   "second": "Once it is done, wayPoint goes on by itself.",
    "tag": "Your turn",
    "work": true
   },
@@ -9266,7 +9265,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment. Pegasus flies your oldest open booking first.",
+   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've booked it again in a moment.",
    "tag": "Your turn",
    "work": true
   },
@@ -9882,8 +9881,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Pick your flight, set network VATSIM and SimBrief on, then press Create Booking there.",
-   "second": "wayPoint reads the plan after that. Booked already? Then press I've booked it. Pegasus flies your oldest open booking first.",
+   "words": "Choose your flight in vAMSYS, set network VATSIM and SimBrief on, then press Create Booking.",
+   "second": "wayPoint reads the plan after that.",
    "tag": "Your turn",
    "work": true
   },
@@ -10494,7 +10493,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "SimBrief has an older plan.",
-   "second": "This plan, XEXA to XEXB, was made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan. Pegasus flies your oldest open booking first.",
+   "second": "This plan, XEXA to XEXB, was made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.",
    "tag": "Your turn",
    "work": true
   },
@@ -11111,7 +11110,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "You pressed I've booked it.",
-   "second": "Press Look at vAMSYS: wayPoint only looks for the booking. Pegasus flies your oldest open booking first.",
+   "second": "Press Look at vAMSYS: wayPoint only looks for the booking.",
    "tag": "Your turn",
    "work": true
   },
@@ -12842,7 +12841,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "The page changed, so wayPoint did not press.",
-   "second": "Press Try again: wayPoint looks for a booking first. Pegasus flies your oldest open booking first. wayPoint sees the booking.",
+   "second": "Press Try again: wayPoint looks for a booking first. wayPoint will see a booking you make.",
    "state": "Went wrong.",
    "work": true
   },
@@ -17850,7 +17849,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "vAMSYS asks for a security check.",
-   "second": "Press Do the security check: wayPoint looks for the booking after that.",
+   "second": "Once it is done, wayPoint looks for the booking.",
    "tag": "Your turn",
    "work": true
   },
@@ -23407,7 +23406,6 @@
    "tone": "turn",
    "icon": "hand",
    "words": "vAMSYS's page is closed.",
-   "second": "Press Open vAMSYS again to go on. Pegasus flies your oldest open booking first.",
    "tag": "Your turn",
    "work": true
   },
@@ -26149,8 +26147,8 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "wayPoint books XEXA to XEXB in vAMSYS.",
-   "second": "If no booking shows within a minute, wayPoint says so here. Pegasus flies your oldest open booking first.",
+   "words": "wayPoint pressed Create Booking.",
+   "second": "Waiting for vAMSYS to show your booking. If none shows within a minute, wayPoint says so here.",
    "state": "Waits.",
    "time": "0:09",
    "work": true
@@ -29643,8 +29641,8 @@
     "sentence": {
      "tone": "turn",
      "icon": "hand",
-     "words": "You are not signed in to vAMSYS.",
-     "second": "Press Sign in to vAMSYS: wayPoint looks for the booking after that. Pegasus flies your oldest open booking first.",
+     "words": "You're signed out of vAMSYS.",
+     "second": "Once you are signed in, wayPoint looks for the booking.",
      "tag": "Your turn",
      "work": true
     },
@@ -30688,7 +30686,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Book your flight in vAMSYS.",
-     "second": "Press Book it for me: wayPoint fills in vAMSYS's form and presses Create Booking once. Pegasus flies your oldest open booking first. Nothing is read until you press.",
+     "second": "wayPoint will fill in vAMSYS's form and press Create Booking once. Nothing is read until you press.",
      "tag": "Your turn",
      "work": true
     },
@@ -43676,8 +43674,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "You are not signed in to vAMSYS.",
-   "second": "Press Sign in to vAMSYS: wayPoint goes on by itself after that. Pegasus flies your oldest open booking first.",
+   "words": "You're signed out of vAMSYS.",
+   "second": "Once you are signed in, wayPoint goes on by itself.",
    "tag": "Your turn",
    "work": true
   },
@@ -44288,7 +44286,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Book your flight in vAMSYS.",
-   "second": "Pick your flight in your browser, set network Offline and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan. Pegasus flies your oldest open booking first.",
+   "second": "In your browser, choose your flight. Set network Offline and SimBrief on, then press Create Booking. Press I've booked it here after that: wayPoint then reads the plan.",
    "tag": "Your turn",
    "work": true
   },

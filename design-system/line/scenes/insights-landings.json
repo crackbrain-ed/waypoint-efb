@@ -12,9 +12,9 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -2624,9 +2624,9 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3021,9 +3021,9 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3129,9 +3129,9 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3167,9 +3167,9 @@
    "how": {
     "title": "Where on the runway do I come down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. Without the sim's touchdown point, as before 1.0.16, the place is \"about\". The sim then gave one position a second: 240 ft at 140 kt. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. \"Changed\" takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3579,9 +3579,9 @@
    "how": {
     "title": "Where on the runway do I come down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. Without the sim's touchdown point, as before 1.0.16, the place is \"about\". The sim then gave one position a second: 240 ft at 140 kt. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. \"Changed\" takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -3983,7 +3983,7 @@
    "empty": null,
    "only": null,
    "notes": [
-    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 9 landings."
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data. The centreline is not judged there, at 9 landings."
    ],
    "groups": null
   },
@@ -3993,9 +3993,9 @@
    "how": {
     "title": "Where on the runway do I come down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. Before 1.0.16, and where the sim gave no place of its own, it is \"about\": the sim gave one position per second, and at 140 kt that is 240 ft. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. Without the sim's touchdown point, as before 1.0.16, the place is \"about\". The sim then gave one position a second: 240 ft at 140 kt. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. \"Changed\" takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -4093,9 +4093,9 @@
    "how": {
     "title": "What does crosswind do to my landings?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The wind is the sim's at touchdown, turned to the runway you landed on. Both rows show the middle value. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "method": "The wind is the sim's at touchdown, turned to the runway you landed on. Both rows show the middle value. It says what goes together, not why. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -4639,7 +4639,7 @@
       }
      ],
      "words": {
-      "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+      "lead": "You land upwards here. Each point is a landing, on the side its wind came from. Farther out is stronger.",
       "unit": "kt",
       "beyond": "Beyond the drawing:",
       "more": [
@@ -5177,9 +5177,9 @@
    "how": {
     "title": "What does crosswind do to my landings?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The wind is the sim's at touchdown, turned to the runway you landed on. Both rows show the middle value. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "method": "The wind is the sim's at touchdown, turned to the runway you landed on. Both rows show the middle value. It says what goes together, not why. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -5855,7 +5855,7 @@
       }
      ],
      "words": {
-      "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+      "lead": "You land upwards here. Each point is a landing, on the side its wind came from. Farther out is stronger.",
       "unit": "kt",
       "beyond": "Beyond the drawing:",
       "more": [
@@ -6413,7 +6413,7 @@
     }
    },
    "notes": [
-    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 29 landings."
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data. The centreline is not judged there, at 29 landings."
    ],
    "groups": {
     "title": "All your landings on this type",
@@ -6493,9 +6493,9 @@
    "how": {
     "title": "Do I land differently at night?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "method": "Night: the sun is more than 6° under the horizon at the airport. It goes by the sim's date and time, never by your PC's clock. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -6981,9 +6981,9 @@
    "how": {
     "title": "Do I land differently at night?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores draft 3.",
+     "method": "Night: the sun is more than 6° under the horizon at the airport. It goes by the sim's date and time, never by your PC's clock. Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -7409,7 +7409,7 @@
     }
    },
    "notes": [
-    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at 18 landings."
+    "The scenery of runway 15 at XEXB doesn't fit wayPoint's data. The centreline is not judged there, at 18 landings."
    ],
    "groups": {
     "title": "All your landings on this type since 1.0.16",

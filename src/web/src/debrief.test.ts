@@ -50,7 +50,7 @@ test('what was not measured says it cannot tell, never a number', () => {
 test('G is the highest reading at the touchdown, with its method', () => {
   const g = debriefText(loadDebrief('scored')).touchdown.vitals.find((v) => v.key === 'g')!;
   assert.deepEqual([g.state, g.value, g.measure.source], ['ok', [{ text: '1.21', unit: 'g' }], 'MSFS, recorded by wayPoint at touchdown']);
-  assert.match(g.measure.method, /G is the highest the sim reported from just before the contact to 2 seconds after it\.$/);
+  assert.match(g.measure.method, /G is the highest reading from just before contact to 2 seconds after it\.$/);
 });
 
 test('the plan of a flown flight stands in its own unit, and an old answer without one in kilograms', () => {

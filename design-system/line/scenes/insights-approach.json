@@ -1,7 +1,7 @@
 {
  "words": {
   "title": "Approach in depth",
-  "unread": "Couldn't read your approaches.",
+  "unread": "Your approaches were not read.",
   "again": "Read again",
   "reads": "What it shows",
   "few": "Too little was recorded to say.",
@@ -108,22 +108,22 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
-   "sub": "Your last 21 approaches on one axis. Where your usual gets narrow early, you are settled early.",
+   "sub": "Your last 21 approaches. Where your usual gets narrow early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded",
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -246,7 +246,7 @@
    },
    "gates": {
     "title": "Gates, last 20",
-    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",
+    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft, but landed: 2 of 19. Gone around: 2 of 20.",
     "label": "Gates: stable at 1,000 ft on 15 of 19, stable at 500 ft on 17 of 19",
     "flights": [
      {
@@ -417,9 +417,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -433,9 +433,9 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -499,7 +499,7 @@
        },
        {
         "id": "eve",
-        "text": "Hour of Start"
+        "text": "Hour of Dispatch"
        },
        {
         "id": "reg",
@@ -510,7 +510,7 @@
      "what": "Stable at 1,000 ft. All 179 flights with the XTWN, by airport.",
      "signs": null,
      "notes": [
-      "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+      "Groups differ by chance too. This says what goes together, not why."
      ],
      "rows": [
       {
@@ -634,14 +634,14 @@
      "more": null
     }
    },
-   "sub": "All 179 approaches on one axis. Where the band gets narrow early, you are settled early.",
+   "sub": "All 179 approaches. Where the band gets narrow early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway",
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -1281,7 +1281,7 @@
       "text": "Usually settled by 5.3 NM. Tonight by 3.5 NM."
      }
     ],
-    "over": "What is usual is told from the 20 approaches before the last one."
+    "over": "Your usual is from the 20 approaches before the last one."
    },
    "told": {
     "out": [
@@ -1342,7 +1342,7 @@
    },
    "gates": {
     "title": "Gates, the newest 50 of 179",
-    "say": "130 of 179 stable by 1,000 ft. Not stable at 500 ft and landed all the same: 19 of 179. Gone around: 11 of 179.",
+    "say": "130 of 179 stable by 1,000 ft. Not stable at 500 ft, but landed: 19 of 179. Gone around: 11 of 179.",
     "label": "Gates: stable at 1,000 ft on 35 of 50, stable at 500 ft on 45 of 50",
     "flights": [
      {
@@ -1723,9 +1723,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -1739,22 +1739,22 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
-   "sub": "Your last 10 approaches on one axis. Where the lines meet early, you are settled early.",
+   "sub": "Your last 10 approaches. Where the lines meet early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded",
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -1870,7 +1870,7 @@
    },
    "gates": {
     "title": "Gates, last 20",
-    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",
+    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft, but landed: 2 of 19. Gone around: 2 of 20.",
     "label": "Gates: stable at 1,000 ft on 15 of 19, stable at 500 ft on 17 of 19",
     "flights": [
      {
@@ -2041,9 +2041,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2057,22 +2057,22 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
-   "sub": "Your last 4 approaches on one axis. Where the lines meet early, you are settled early.",
+   "sub": "Your last 4 approaches. Where the lines meet early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway · 1 flight left out: no approach was recorded",
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -2156,7 +2156,7 @@
    },
    "gates": {
     "title": "Gates, last 7",
-    "say": "5 of 7 stable by 1,000 ft. Not stable at 500 ft and landed all the same: 1 of 7. Gone around: 1 of 7.",
+    "say": "5 of 7 stable by 1,000 ft. Not stable at 500 ft, but landed: 1 of 7. Gone around: 1 of 7.",
     "label": "Gates: stable at 1,000 ft on 5 of 7, stable at 500 ft on 6 of 7",
     "flights": [
      {
@@ -2236,9 +2236,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2252,9 +2252,9 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -2265,9 +2265,9 @@
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -2335,7 +2335,7 @@
    },
    "gates": {
     "title": "Gates",
-    "say": "0 of 1 stable by 1,000 ft. Not stable at 500 ft and landed all the same: none of 1. Gone around: none of 1.",
+    "say": "0 of 1 stable by 1,000 ft. Not stable at 500 ft, but landed: none of 1. Gone around: none of 1.",
     "label": "Gates: stable at 1,000 ft on 0 of 1, stable at 500 ft on 1 of 1",
     "flights": [
      {
@@ -2373,9 +2373,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2389,9 +2389,9 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -2402,9 +2402,9 @@
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -2479,7 +2479,7 @@
    },
    "gates": {
     "title": "Gates, last 20",
-    "say": "11 of 16 stable by 1,000 ft. 4 not recorded. Not stable at 500 ft and landed all the same: 4 of 16. Gone around: 2 of 20.",
+    "say": "11 of 16 stable by 1,000 ft. 4 not recorded. Not stable at 500 ft, but landed: 4 of 16. Gone around: 2 of 20.",
     "label": "Gates: stable at 1,000 ft on 11 of 16, stable at 500 ft on 12 of 16",
     "flights": [
      {
@@ -2650,9 +2650,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2666,9 +2666,9 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -2679,9 +2679,9 @@
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -2698,7 +2698,7 @@
    },
    "gates": {
     "title": "Gates, last 3",
-    "say": "2 of 3 stable by 1,000 ft. Not stable at 500 ft and landed all the same: none of 3. Gone around: none of 3.",
+    "say": "2 of 3 stable by 1,000 ft. Not stable at 500 ft, but landed: none of 3. Gone around: none of 3.",
     "label": "Gates: stable at 1,000 ft on 2 of 3, stable at 500 ft on 3 of 3",
     "flights": [
      {
@@ -2750,9 +2750,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2766,22 +2766,22 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
-   "sub": "Your last 10 approaches on one axis. Where the lines meet early, you are settled early.",
+   "sub": "Your last 10 approaches. Where the lines meet early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway · 2 flights left out: no approach was recorded",
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -2926,9 +2926,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2937,27 +2937,27 @@
   "can't tell": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
-    "title": "Can't tell. Your last flight has no reading of it.",
+    "title": "Not known. Your last flight has no reading of it.",
     "ways": [],
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
     }
    },
-   "sub": "Your last 4 approaches on one axis. Where the lines meet early, you are settled early.",
+   "sub": "Your last 4 approaches. Where the lines meet early, you are settled early.",
    "line": "XTWN · from 10 NM to the runway",
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -3052,9 +3052,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -3068,9 +3068,9 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -3081,9 +3081,9 @@
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
@@ -3148,7 +3148,7 @@
    },
    "gates": {
     "title": "Gates, last 20",
-    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",
+    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft, but landed: 2 of 19. Gone around: 2 of 20.",
     "label": "Gates: stable at 1,000 ft on 15 of 19, stable at 500 ft on 17 of 19",
     "flights": [
      {
@@ -3319,9 +3319,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -3335,9 +3335,9 @@
     "how": {
      "title": "Am I stable at 1,000 ft?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+      "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -3348,13 +3348,15 @@
    "how": {
     "title": "Your approach",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A point every quarter of a nautical mile from your own recordings, the distance measured back from the touchdown. Height is above the touchdown point, against a geometric 3 degree path, not the runway's own glide path. Flaps are the handle's position number. Settled is within 60 ft of the path. Speed is above that flight's own touchdown speed, and settled within 10 kt of it. Your usual is told from 10 approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on. Method insights 1, scores draft 3.",
+     "method": "Distance and height are measured from your touchdown point. The path is a geometric 3° path, not the runway's own glide path. Settled is within 60 ft of it. Flaps are the handle's position number. Speed is above that flight's own touchdown speed. It is settled within 10 kt of it. Your usual needs 10 approaches before the last one. At each distance the band drops the one or two highest and lowest values. Method insights 1, scores 3.",
      "stale": false
     }
    },
-   "unread": "Your flights file was not read.",
+   "unread": {
+    "says": "wayPoint can't read your flights file."
+   },
    "told": {
     "out": [
      "At 1,000 ft the speed changed by 9 kt where 5 is the most. The rest was inside: sink rate 742 ft/min, steady sink rate, landing flaps, gear, glide path and localiser.",
@@ -3415,7 +3417,7 @@
    },
    "gates": {
     "title": "Gates, last 20",
-    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft and landed all the same: 2 of 19. Gone around: 2 of 20.",
+    "say": "15 of 19 stable by 1,000 ft. 1 not recorded. Not stable at 500 ft, but landed: 2 of 19. Gone around: 2 of 20.",
     "label": "Gates: stable at 1,000 ft on 15 of 19, stable at 500 ft on 17 of 19",
     "flights": [
      {
@@ -3586,9 +3588,9 @@
     "how": {
      "title": "Stable approaches",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded. 14 of 20 were stable at 1,000 ft. Method insights 1, scores draft 3.",
+      "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. A small point means not recorded. Method insights 1, scores 3.",
       "stale": false
      }
     }

@@ -29,7 +29,7 @@ public sealed class AirlinePartsTests
         var flow = new PlanFlow(Id, Start, [], Pick, plugins: Example);
         var ask = flow.Asks().Single(a => a.Id == "makePlan");
         Assert.Equal(("current", "Book your flight with Example Air",
-            "Book it on your airline's site and make its plan in SimBrief. Come back and press I've booked it: wayPoint then reads the plan."), (ask.State, ask.Title, ask.Line));
+            "Book it on your airline's site and generate its plan in SimBrief. Press I've booked it here after that: wayPoint then reads the plan."), (ask.State, ask.Title, ask.Line));
         Assert.DoesNotContain("vAMSYS", string.Join(' ', flow.Asks().Select(a => $"{a.Title} {a.Line}")));
         // The pilot's own plan carries no tag of the airline's.
         flow.Read(AirlinePlanTestsPlan("wp-anything"), Support.At(40));
@@ -89,7 +89,7 @@ public sealed class AirlinePartsTests
         var got = AirlinePlanTestsPlan(tag);
         flow.Read(got, Support.At(40));
         Assert.Equal((null, "cantTell"), (flow.Plan, flow.ReadView.Latest!.Verdict));
-        Assert.DoesNotContain("make its plan", flow.Asks().Single(a => a.Id == "makePlan").Line);
+        Assert.DoesNotContain("generate its plan", flow.Asks().Single(a => a.Id == "makePlan").Line);
         var ask = flow.Asks().Single(a => a.Id == "makePlan");
         Assert.Equal((null, "wayPoint can't tell which plan is yours",
             "wayPoint doesn't know how this airline marks its plans, so it can't tell whether SimBrief's latest plan, XEXA to XEXB, is your booking's. If it is, press Use this plan."), (flow.Plan, ask.Title, ask.Line));
@@ -227,9 +227,9 @@ public sealed class AirlinePartsTests
             var flow = new PlanFlow(Id, Start, [], Pick, plugins: SimBriefPlugged.Quiet) { Booking = step, BooksInWindow = window, BookPressed = used };
             return flow.Asks().Single(a => a.Id == "makePlan").Line!;
         }
-        Assert.Equal("wayPoint can't book in vAMSYS now, so your airline's site is in your browser. Press Create Booking there, then come back and press I've booked it.",
+        Assert.Equal("wayPoint can't book in vAMSYS now. vAMSYS is open in your browser. Press Create Booking there, then I've booked it here.",
             Said(new(BookingAt.NoRuntime) { NoPart = true }));
-        Assert.Equal("wayPoint could not press Create Booking. Press Look at the form and press it there, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
+        Assert.Equal("wayPoint did not press Create Booking. Press it on the form, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
         // A press may have booked: nothing invites another.
         Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", Said(new(BookingAt.NotPressed) { NoPart = true }, used: true));
     }

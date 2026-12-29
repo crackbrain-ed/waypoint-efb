@@ -49,7 +49,7 @@ export default function Goal({ view, lost, actions, again, change, up }: TabProp
               </button>
             ))}
           </div>
-          {draft.first && <SelectBox label={words.second} explain={words.secondExplain} placeholder={words.noSecond} value={secondOf(draft)} options={secondOptions(coaching, draft)} words={LIST} press="ins.goals.second" disabled={busy}
+          {draft.first && <SelectBox label={words.second} placeholder={words.noSecond} value={secondOf(draft)} options={secondOptions(coaching, draft)} words={LIST} press="ins.goals.second" disabled={busy}
             onPick={(id) => set({ second: id === NONE ? null : id as GoalId })} />}
           {hasBand(draft) && <SelectBox label={words.band} explain={words.bandExplain} placeholder={words.choose} value={bandChoice(draft.band)} options={bandOptions(coaching)} words={LIST} press="ins.goals.band" disabled={busy} onPick={(id) => set({ band: bandOf(coaching, id) ?? draft.band })} />}
           {said && <Sentence tone="failed" icon="failed" second={stale === 'shown' && why ? nowSay(coaching) : undefined}>{said}</Sentence>}

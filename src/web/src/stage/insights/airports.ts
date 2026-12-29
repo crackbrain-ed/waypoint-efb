@@ -7,7 +7,7 @@ import { say } from '../../wire/names.ts';
 import { isSpot, type Spot } from '../sun.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
 import { measuredBy } from './measured.ts';
-import { besideSay, landedAt, landedOn, onRunway, pastOf, roseOf, roseWords, runwayWords, WINDS } from './onRunway.ts';
+import { ABOUT_PLACE, besideSay, landedAt, landedOn, onRunway, pastOf, roseOf, roseWords, runwayWords, WINDS } from './onRunway.ts';
 import { airportsSay, recorded } from './passport.ts';
 import { G_METHOD, GOOD, limitSay, touchOf } from './touch.ts';
 import { countedFor, having, wayTo, type Way } from './ways.ts';
@@ -22,12 +22,12 @@ interface How { title: string; measure: ReturnType<typeof measuredBy> }
 export const words = {
   list: 'Airports', newest: 'Newest places', noPlace: 'Your first landing at an airport puts a stamp here.', routes: 'Routes flown most', all: 'Show all', back: 'Airports', taxi: 'Taxi times here',
   runway: runwayWords.title, rose: roseWords.title, openFlight: runwayWords.open, landings: 'Your landings here',
-  noRoute: 'No flight has both of its airports recorded.', fewTaxi: 'A chart starts with two visits whose taxi times wayPoint knows.',
+  noRoute: 'No flight has both of its airports recorded.', fewTaxi: 'The chart starts with two visits with a taxi time.',
 };
 /** What the globe always says. */
 export const globe = {
-  label: 'A globe with your airports and the routes between them', keys: 'The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.', larger: 'Closer', smaller: 'Further away',
-  head: ['Airport or route', 'How often'] as [string, string], empty: 'No position is known for these airports yet, so there is no globe.', press: { turn: 'ap.turn', larger: 'ap.larger', smaller: 'ap.smaller' },
+  label: 'A globe with your airports and the routes between them', keys: 'The arrow keys turn it, plus and minus change its size. The list of airports says the same.', larger: 'Closer', smaller: 'Further away',
+  head: ['Airport or route', 'How often'] as [string, string], empty: 'No position is known for these airports yet.', press: { turn: 'ap.turn', larger: 'ap.larger', smaller: 'ap.smaller' },
 };
 /** So many airports and routes stand there at first. */
 export const FEW = { airports: 8, routes: 6, landings: 6 };
@@ -39,6 +39,7 @@ export const tables = {
 /** So many landings are drawn on the runway. */
 const DRAWN = 20;
 
+const COUNTS = 'A landing counts where you landed, also where the plan went elsewhere.';
 const NONE = 'Not recorded', UNKNOWN = 'not known', NO_VISIT = 'No recorded visit', small = (text: string) => text[0].toLowerCase() + text.slice(1);
 const list = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(', ');
 const joined = (codes: readonly string[]) => (codes.length < 2 ? codes.join('') : `${codes.slice(0, -1).join(', ')} and ${codes.at(-1)}`);
@@ -176,19 +177,19 @@ export function airportsOf(view: Insights, infoOf: InfoOf) {
       note: [freshSay(view), imported.length ? say(`${flown ? `${plural(imported.length, 'more airport')}` : plural(imported.length, 'airport')} only filed, imported from {network}.`) : null].filter(Boolean).join(' ') || null,
     },
     map: {
-      title: mapTitle, globe: drawn, sub: placed.size ? `Turn it with a finger, the mouse or the arrow keys.${drawnRoutes > 1 ? ' A thicker line is a route flown more often.' : ''}` : null, note: placed.size ? notOnIt(spots.filter((p) => !placed.has(p.code)).map((p) => p.code), undrawn) : null,
-      how: { title: mapTitle, measure: measuredBy(view, 'Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it.', { imported: true }) } as How,
+      title: mapTitle, globe: drawn, sub: placed.size ? `Drag it to turn it.${drawnRoutes > 1 ? ' A thicker line is a route flown more often.' : ''}` : null, note: placed.size ? notOnIt(spots.filter((p) => !placed.has(p.code)).map((p) => p.code), undrawn) : null,
+      how: { title: mapTitle, measure: measuredBy(view, "Positions are from your recorded flights, else from wayPoint's list of airports.", { imported: true }) } as How,
     },
     /** What is chosen first: home, else the first one. */
     first: home ?? airports[0]?.code ?? '',
     airports: {
       rows: airports.map((a) => airportRow(a, view, infoOf, placed.has(a.code))), none: airports.length ? null : 'No airport was recorded.',
-      how: { title: 'Airports', measure: measuredBy(view, `A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. ${G_METHOD} ${limits(view)}`.trim(), { imported: true }) } as How,
+      how: { title: 'Airports', measure: measuredBy(view, `${COUNTS} Landing and landing rate are medians. ${G_METHOD} ${limits(view)}`.trim(), { imported: true }) } as How,
     },
     places: view.flights ? placesOf(view, infoOf) : null,
     routes: view.flights ? {
       rows: routes.map((r) => routeRow(r, infoOf)), sub: 'Both directions together. The time is the median block time.',
-      how: { title: 'Routes', measure: measuredBy(view, "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare.") } as How,
+      how: { title: 'Routes', measure: measuredBy(view, 'A flight that landed elsewhere is not compared with its plan.') } as How,
     } : null,
   };
 }
@@ -267,7 +268,7 @@ function runwayOf({ code, runways }: AirportStats, view: Insights) {
       never > 0 && `${never} ${never === 1 ? 'has' : 'have'} no place on the runway.`, side > 0 && `The centreline of ${side} is not worked out yet.`,
     ].filter(Boolean).join(' '),
     chart: drawn?.chart ?? null, note,
-    how: { title: runwayWords.title, measure: measuredBy(view, `Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. ${G_METHOD}`) } as How,
+    how: { title: runwayWords.title, measure: measuredBy(view, `Each point is where the main wheels touched. ${ABOUT_PLACE} ${G_METHOD}`) } as How,
   };
 }
 
@@ -303,7 +304,7 @@ export function airportOf(view: Insights, code: string | undefined, infoOf: Info
     ways: wayTo(a.sets, 'visits', a.visits, `${a.code}, `),
     visits: never ? NO_VISIT : !a.visits || !a.firstVisit ? `${plural(a.flights, 'flight')} from here, no landing yet.` : a.visits > 1 && last ? `First on ${dayText(a.firstVisit, view.today)}, last on ${dayText(last, view.today)}.` : `On ${dayText(a.firstVisit, view.today)}.`, filed: filed(a.imported),
     figures: figuresOf(a, view), runway, rose: roseDrawn(a, view, runway?.sub), landings: rows.length ? rows : null,
-    how: { title: `Your figures at ${a.code}`, measure: measuredBy(view, `A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. ${TAXI} ${G_METHOD} ${limits(view, a.code)}`.trim(), { imported: a.imported > 0 }) } as How,
+    how: { title: `Your figures at ${a.code}`, measure: measuredBy(view, `${COUNTS} Landing and landing rate are medians. Wind across is the wind at touchdown. The gate at 1,000 ft is above your touchdown point. ${TAXI} ${G_METHOD} ${limits(view, a.code)}`.trim(), { imported: a.imported > 0 }) } as How,
     taxi: {
       sub: never ? null : `Median ${timed(a.taxiIn.value, 'in')}, ${timed(a.taxiOut.value, 'out')}${left ? `; ${left}` : ''}.`,
       ways: times.length >= 2 ? [wayOf(a, view, 'in', top), wayOf(a, view, 'out', top)] : null,

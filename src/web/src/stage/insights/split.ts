@@ -62,7 +62,7 @@ export function splitDrawn(id: SplitQuestion, asked: Asked, view: Insights): Spl
     notes: [
       ...(cantTell ? [`wayPoint doesn't know where ${plural(cantTell, 'flight')} ${cantTell === 1 ? 'belongs, so it is' : 'belong, so they are'} in no group.`] : []),
       ...(toCome ? [`${plural(toCome, 'flight')} ${toCome === 1 ? 'is' : 'are'} still being worked out and in no group yet.`] : []),
-      `Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why.`,
+      `Groups differ by chance too. This says what goes together, not why.`,
     ],
   };
 }

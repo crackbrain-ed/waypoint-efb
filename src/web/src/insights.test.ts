@@ -61,8 +61,8 @@ test('every milestone has a name and a when', () => {
   assert.deepEqual(told({ kind: 'bestScore', value: 97 }), ['Best landing score so far: 97', 'Last night']);
 });
 
-test('the rule of a run says that a run and a milestone can have changed once', () => {
-  assert.match(RUN_RULE, /a run and its milestone can have changed once, and one already reached can be gone where its landings have no G\.$/);
+test('the rule of a run says what ends it', () => {
+  assert.match(RUN_RULE, /A landing without a G ends a run\. So does a flight that was not read\.$/);
 });
 
 test('what a check caught is told in words', () => {

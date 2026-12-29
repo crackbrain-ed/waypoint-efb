@@ -10,7 +10,7 @@ import { measuredBy } from './measured.ts';
 import { EVENING_AIM } from './measures.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 
-export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: "A service was read, but wayPoint doesn't know its end.", notWhole: 'A service was read, not from its start to its end.', fact: 'A fact about your evenings, not part of any score.' };
+export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: 'The end of a service was not read.', notWhole: 'No service was read from start to end.', fact: 'Dispatch to off blocks counts in no score.' };
 export const lineWords = { head: ['Part', 'Time'] as [string, string], signs: { ...PIECE_WORDS, mark: 'A newer plan read' } };
 export const stepWords = { label: 'The steps from Dispatch to off blocks', sign: 'the middle' };
 export const dotWords = { form: 'dots' as const, lines: true, head: ['Evening', 'Dispatch to off blocks'] as [string, string], usual: 'The middle of the last 5', none: 'Not yet: it needs five evenings', signs: { in: 'an evening', newest: 'the last one', usual: 'the middle of the last 5' } };
@@ -23,7 +23,7 @@ export const pieceWord = ({ kind, step }: Pick<Piece, 'kind' | 'step'>) => (kind
 /** A piece that was there never lasts "0 min". */
 const lasted = (minutes: number) => (Math.round(minutes) < 1 ? 'under 1 min' : blockText(minutes));
 
-const SHARES = { tool: 'waiting for a tool', services: 'of services at the stand', pilot: 'of your own time', waypoint: "of wayPoint's own steps", unknown: 'not told apart' };
+const SHARES = { tool: 'waiting for an app', services: 'of services at the stand', pilot: 'of your own time', waypoint: "of wayPoint's own steps", unknown: 'not told apart' };
 /** The core's whole minutes, which add up to the evening. */
 const sharesOf = ({ steps }: Account): string => Object.entries(SHARES).flatMap(([id, text]) => { const shown = steps.find((s) => s.id === id)?.shown; return shown ? [`${formatNumber(shown)} min ${text}`] : []; }).join(', ');
 
@@ -98,7 +98,7 @@ export function dotsOf(evenings: readonly EveningOn[], today: string) {
     }),
   };
 }
-export const dotsLabel = (shown: number) => `Minutes from Dispatch to off blocks on ${plural(shown, 'evening')}, with the middle of the last 5`;
+export const dotsLabel = (shown: number) => `Dispatch to off blocks on ${plural(shown, 'evening')}, with the middle of the last 5`;
 
 const OF = 'Dispatch to off blocks';
 export interface EveningFigure { id: string; label: string; figure: string; unit: string; under: string }
@@ -119,7 +119,7 @@ export function habitOf(view: Insights): { figures: EveningFigure[]; changed: st
 
 function barsOf(view: Insights) {
   const { evenings: { bars, median }, today, logbook } = view, left = median.of - median.counted, { told, first10 } = view.home.form.pushback, first = told >= CHANGED_FROM ? first10 : null;
-  if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`A trend starts with your fifth flight and two evenings wayPoint knows enough about.${missing && ` ${missing}.`}`, words.fact] }; }
+  if (!isReady(view)) { const missing = untold(median); return { title: 'Dispatch to off blocks', chart: null, says: [`The trend starts with your fifth flight and two recorded evenings.${missing && ` ${missing}.`}`, words.fact] }; }
   const { title, ...chart } = dotsOf(bars.map(({ id, date, minutes, median: middle }) => { const row = logbook.find((r) => r.id === id); return { id, date, from: row?.from ?? null, to: row?.to ?? row?.landedAt ?? null, minutes, middle }; }), today);
   return {
     title, chart, says: [
@@ -138,7 +138,7 @@ function topOf(view: Insights) {
 
 function caughtOf({ evenings: { caught }, today }: Insights) {
   return {
-    sub: caught.catches ? `Last 30 days: ${plural(caught.catches, 'catch', 'catches')} on ${plural(caught.days, 'evening')}.` : 'Last 30 days: nothing to report.',
+    sub: caught.catches ? `Last 30 days: ${plural(caught.catches, 'catch', 'catches')} on ${plural(caught.days, 'evening')}.` : 'Last 30 days: nothing.',
     items: caught.items.map((item) => ({ ...caughtText(item), when: dayText(item.date, today) })),
   };
 }
@@ -148,8 +148,8 @@ export function eveningsOf(view: Insights) {
   if (!view.flights) return null;
   return {
     top: topOf(view),
-    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "From pressing Dispatch to off blocks, split by what was stored: wayPoint's own steps, waits for a tool until the flight was loaded, services at the stand, and your own time. The services overlap, so a minute counts once. Your own time is counted before a tool's wait when both run. Where wayPoint doesn't know what a minute was, it is called not told apart. The pushback itself comes after this time. It is inside taxi out.") } },
-    bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Minutes from pressing Dispatch to off blocks, with the middle of the last 5. Your first ten evenings are named from 60 evenings on.') } },
-    caught: { ...caughtOf(view), how: { title: 'Caught', measure: measuredBy(view, 'A check that found a difference before off blocks, and each newer plan that was read.') } },
+    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out.") } },
+    bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on.') } },
+    caught: { ...caughtOf(view), how: { title: 'Caught', measure: measuredBy(view, 'Checks that found a difference before off blocks, and newer plans that were read.') } },
   };
 }

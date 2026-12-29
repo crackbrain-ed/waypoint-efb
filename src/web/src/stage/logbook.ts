@@ -15,7 +15,7 @@ import { G_METHOD, landingSay, leadUnit, limitSay, touchOf, type Touch } from '.
 export const newestOf = (s: Snapshot): string | undefined => live.recent(s)?.[0]?.id;
 
 /** Said of the whole Logbook, on each of its tabs. */
-export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: "Couldn't read your flights.", again: READ_AGAIN, none: 'Start a flight', first: 'Nothing here yet, and that is fine. Your first debrief will be full on day one.' };
+export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: 'Your flights were not read.', again: READ_AGAIN, none: 'Start a flight', first: 'No flights yet.' };
 /** While older flights are worked out, which rests while a flight is recorded. The count stands beside the sentence, so that it is not read aloud each time it goes down. */
 export const waitingSay = ({ waiting, withoutValues }: Pick<Insights, 'waiting' | 'withoutValues'>, rests: boolean) =>
   (waiting ? { rests, says: rests ? 'Your older flights are worked out again after this flight.' : 'Working out your older flights again.', left: withoutValues ? `${plural(withoutValues, 'flight')} to go. Averages, runs and records come back when they are done.` : `${plural(waiting, 'flight')} to go. What goes by the runway comes when they are done.` } : null);
@@ -95,7 +95,7 @@ export const PAGE = 50;
 /** So many of the pilot's own are shown at first, and so many more with each press. */
 export const FIRST = 12, MORE = 60;
 export const list = {
-  imported: 'Flights, imported', more: 'Show more', copy: 'Copy as CSV', copied: 'Copied', refused: 'The flights could not be copied.',
+  imported: 'Flights, imported', more: 'Show more', copy: 'Copy as CSV', copied: 'Copied', refused: 'The flights were not copied.',
   columns: { flight: 'Flight', stood: 'What stood out', block: 'Block', landing: 'Touchdown', score: 'Landing score' },
 };
 
@@ -105,5 +105,5 @@ export const leftOut = ({ unreadable }: Insights) => (unreadable ? `${plural(unr
 
 export const howFlights = (view: Insights) => ({
   link: 'How this is measured', title: 'Flights',
-  measure: measuredBy(view, `One row per flight, with what stood out on it, judged by the flights before it. ${USUAL_RULE} With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')} ${csvSay}`.trim(), { footer: true }),
+  measure: measuredBy(view, `One row per flight, with what stood out on it. That is judged by the flights before it. ${USUAL_RULE} With too few, the row has the minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')} ${csvSay}`.trim(), { footer: true }),
 });

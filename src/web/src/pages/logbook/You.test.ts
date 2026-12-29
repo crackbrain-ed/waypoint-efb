@@ -1,4 +1,4 @@
-// The tab You in the page (H6): its sections in every state, where a figure comes from, a landing that is chosen, and "Turn on".
+// The tab You in the page (H6): its sections in every state, where a figure comes from, a landing that is chosen, and "Switch on".
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
@@ -39,7 +39,7 @@ test('risk 4: imports alone show the figures, the calendar and the hours; nothin
   end();
   const none = await open(youViews.none());
   assert.deepEqual(heads(none.page), []);
-  assert.match(main(none.page), /^Nothing here yet, and that is fine\..*Start a flight$/);
+  assert.match(main(none.page), /^No flights yet\..*Start a flight$/);
   none.end();
 });
 
@@ -110,7 +110,7 @@ test('a score that is chosen is said, and Enter opens its debrief', async () => 
   end();
 });
 
-test('risk 3: "Turn on" is sent once, the row goes with the answer, and the focus stays where it is said', async () => {
+test('risk 3: "Switch on" is sent once, the row goes with the answer, and the focus stays where it is said', async () => {
   const view = youViews.full(), { page, sent, end } = await open(view);
   page.click(turnOn(page)[0]);
   act(() => turnOn(page)[0].click());
@@ -119,7 +119,7 @@ test('risk 3: "Turn on" is sent once, the row goes with the answer, and the focu
   assert.equal(turnOn(page).length, 2, 'it stands until the core has answered');
   // The other one can go meanwhile; it was turned on in another window, and the core takes that without an error.
   await sent[0].answer({ ...view.coaching, muted: [view.coaching.muted[1]] });
-  assert.match(text(page, 'you.muted'), /^Descent timing notes ?For good ?Turn on$/);
+  assert.match(text(page, 'you.muted'), /^Descent timing notes ?For good ?Switch on$/);
   assert.equal(document.activeElement!.textContent, 'Approach speed notes are on again.');
   page.click(turnOn(page)[0]);
   await sent[1].answer({ ...view.coaching, muted: [] });
@@ -132,7 +132,7 @@ test('a refusal says why at its row, and the row stays', async () => {
   const { page, sent, end } = await open(youViews.full());
   page.click(turnOn(page)[1]);
   await sent[0].answer({ error: { code: 'cant-save', message: "wayPoint can't save it." } }, 500);
-  assert.match(text(page, 'you.muted'), /Descent timing notes ?For good ?wayPoint can't save it\. ?Turn on$/);
+  assert.match(text(page, 'you.muted'), /Descent timing notes ?For good ?wayPoint can't save it\. ?Switch on$/);
   assert.equal(turnOn(page)[1].disabled, false);
   end();
 });

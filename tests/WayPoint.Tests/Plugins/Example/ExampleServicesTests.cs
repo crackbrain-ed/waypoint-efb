@@ -86,7 +86,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         var run = flights.Plain;
         Assert.Equal(
         [
-            "makePlan: Book your flight with Example Air / Book it on your airline's site and make its plan in Example Planner. Come back and press I've booked it: wayPoint then reads the plan.",
+            "makePlan: Book your flight with Example Air / Book it on your airline's site and generate its plan in Example Planner. Press I've booked it here after that: wayPoint then reads the plan.",
             "makePlan: wayPoint couldn't read the plan / No answer from Example Planner. Press I've booked it again in a moment.",
             "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
             "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",

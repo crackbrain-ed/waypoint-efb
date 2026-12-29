@@ -73,7 +73,7 @@ test("a muted note stands on You, and not on the first page of Insights", async 
   const { page, go, end } = await open(mutedNote());
   assert.equal(page.all('[data-v="you.muted"]').length, 0);
   await go('You');
-  assert.match(text(page, 'you.muted'), /^Approach speed notes ?For good ?Turn on$/);
+  assert.match(text(page, 'you.muted'), /^Approach speed notes ?For good ?Switch on$/);
   end();
 });
 
@@ -129,7 +129,7 @@ test('risk 6: a hard landing has its word, and no tone or word of a fault', asyn
 
 test('the first page: the sentence, one filled button, what comes when, and the offer of the history', async () => {
   const { page, end } = await open(loadInsights('none'));
-  assert.match(text(page, 'ins.first'), /Nothing here yet, and that is fine.*Start a flight$/);
+  assert.match(text(page, 'ins.first'), /No flights yet\..*Start a flight$/);
   assert.deepEqual(page.all('.wl-page-insights__coming').map((e) => e.firstChild!.textContent), ['After 1 flight', 'After 10 on one type', 'After 60 on one type']);
   assert.equal(page.all('[data-v="hist.offer"]').length, 1);
   assert.equal(page.all('.wl-page-insights__last').length, 0);
