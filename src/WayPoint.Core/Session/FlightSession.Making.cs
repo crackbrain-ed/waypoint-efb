@@ -11,8 +11,6 @@ public sealed partial class FlightSession
     private (string FlightId, MakingStep Step)? _making;
     /// <summary>The flight whose one press never went to the page, taken back or for any other reason: it is the pilot's from then on.</summary>
     private string? _pressGivenBack;
-    /// <summary>The flight whose press was allowed in this run. Of one that is only in the file nobody knows whether it went out.</summary>
-    private string? _pressedInThisRun;
 
     /// <summary>
     /// Whether this flight still wants its plan made in the window. The flight id is compared and not the generation:
@@ -82,7 +80,6 @@ public sealed partial class FlightSession
             return false;
         }
         Apply(plan.Press(now), now);
-        _pressedInThisRun = id;
         if (!_recorder.Failed) return true;
         PressGivenBack(id);
         Making(id, new(MakingAt.NotRecorded));

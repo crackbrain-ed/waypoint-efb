@@ -15088,7 +15088,7 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "SimBrief makes the plan.",
+   "words": "SimBrief generates the plan.",
    "state": "Waits.",
    "time": "0:04",
    "work": true
@@ -15626,7 +15626,7 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "SimBrief makes the plan.",
+   "words": "SimBrief generates the plan.",
    "state": "Waits.",
    "time": "0:04",
    "work": true
@@ -15637,7 +15637,7 @@
     "sentence": {
      "tone": "working",
      "icon": "hourglass",
-     "words": "SimBrief makes the plan.",
+     "words": "SimBrief generates the plan.",
      "state": "Waits.",
      "time": "0:04",
      "work": true
