@@ -267,7 +267,7 @@ public sealed partial class PlanFlow
     }
 
     private string HasBooking => $"{_site.Name} has a booking open, so wayPoint did not book again.";
-    private string BookInBrowser => $"{_site.Name} is open in your browser. Press {BookButton} there, then I've booked it here.";
+    private string BookInBrowser => $"It opened {_site.Name} in your browser. Press {BookButton} there, then I've booked it here.";
     private string WhichAirline(string then) => $"{_site.Name} asks which airline. Once it is chosen, wayPoint {then}.";
 
     private static string Ended(string? said) => said is [.., '.' or '!' or '?'] ? said : said + ".";
