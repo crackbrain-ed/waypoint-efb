@@ -198,6 +198,16 @@ public sealed class NetworkFlowTests
     }
 
     [Fact]
+    public void An_amendment_changed_back_on_the_connection_is_taken_back()
+    {
+        Filings(40, Attached);
+        Feed(60, Pilot(plan: Attached with { Route = "XAAAB XAAAE", FiledAt = At(60) }));
+        Assert.Equal("differs", _flow.FilingCheck(Plan, false)!.State);
+        Feed(80, Pilot(plan: Attached with { FiledAt = At(80) }));
+        Assert.Equal(("matches", At(40)), (_flow.FilingCheck(Plan, false)!.State, _flow.FiledFor(Plan)!.FiledAt));
+    }
+
+    [Fact]
     public void What_one_place_leaves_out_of_a_filing_the_other_still_tells()
     {
         Filings(40, Attached with { Alternate = null, Route = null });
