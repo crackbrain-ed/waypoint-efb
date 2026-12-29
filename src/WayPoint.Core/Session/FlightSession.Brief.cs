@@ -20,8 +20,6 @@ public sealed partial class FlightSession
     private static readonly TimeSpan KeepAgain = TimeSpan.FromMinutes(1);
     /// <summary>Without a height this long before the landing is the approach.</summary>
     private static readonly TimeSpan NearLanding = TimeSpan.FromMinutes(10);
-    /// <summary>Faster than this on the ground it is still on the runway.</summary>
-    private const double RolloutKt = 40;
     /// <summary>Below this height over the ground the arrival brief stands still.</summary>
     private const double StillBelowFt = 1000;
     /// <summary>A report older than this at the landing is of another hour.</summary>
@@ -222,7 +220,7 @@ public sealed partial class FlightSession
                 return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, HeldLanding(flight, plan, now) ?? now, state.Wind?.Weather, state.Wind?.Runway ?? runway, read), null);
             case FlightStage.TaxiIn:
                 // Until it is off the runway; after that it does not come back.
-                if (_sample?.GroundSpeedKt is not >= RolloutKt) state.Arrival = null;
+                if (!(_sample?.GroundSpeedKt >= _stageRules.RollOutKt)) state.Arrival = null;
                 return (state.Arrival, null);
             default: return default;
         }

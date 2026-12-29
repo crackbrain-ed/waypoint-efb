@@ -432,10 +432,13 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    /// <summary>Whether the ground handling said at the last sample that it pushes; null when it didn't tell.</summary>
+    public bool? Pushing => _handled?.Pushback is { } said ? said == HandlingState.Running : null;
+
     /// <summary>The flight's service times with what the ground handling said at the last sample. The same list when nothing changed.</summary>
     public IReadOnlyList<ServiceRow> Served(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, _handled, at, asOf);
 
-    /// <summary>The same with what the loading program said last.</summary>
+    /// <summary>The service times with what the loading program said last.</summary>
     public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, Loads, at, asOf);
 
     /// <summary>What of the loading is done, from the flight's service times and the last sample. Null when it can't be told.</summary>

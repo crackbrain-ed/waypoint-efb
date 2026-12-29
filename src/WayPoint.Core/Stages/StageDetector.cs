@@ -37,6 +37,7 @@ public sealed record DetectorState
     public Dictionary<string, Confirmation> Confirmations { get; set; } = [];
     public List<AltitudePoint> Trend { get; set; } = [];
     public List<AltitudePoint> Level { get; set; } = [];
+    public GroundState? Ground { get; set; }
 
     /// <summary>Sets the stage without reporting a change; running confirmations start over.</summary>
     public void Correct(FlightStage? stage)
@@ -96,7 +97,8 @@ public sealed class StageDetector
     }
 
     /// <param name="flewHere">The aircraft is where only a flight can have brought it, so a landing nobody saw may be concluded.</param>
-    public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused, bool flewHere = false)
+    /// <param name="pushing">Whether the ground handling says that it pushes; null without an answer. It tells no stage.</param>
+    public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused, bool flewHere = false, bool? pushing = null)
     {
         var changes = new List<StageChange>();
         var gapStarted = _s.LastAt is { } last && ((at - last).TotalSeconds > _rules.GapSeconds || _s.Restarted);
@@ -129,6 +131,7 @@ public sealed class StageDetector
         else if (ground == false && _s.Grounded == false) AirRules(at, sample, altitude, dt, first, changes);
 
         if (_s.Stage is null) UseHint(ground, changes);
+        _s.Ground = GroundState.Next(_s.Ground, _s.Stage, changes.LastOrDefault(c => c.Stage == _s.Stage)?.At, at, sample, engines, pushing, dt, first, _rules);
 
         _s.Continuous = true;
         (_s.Latitude, _s.Longitude, _s.FrozenAltitude) = (sample.Latitude ?? _s.Latitude, sample.Longitude ?? _s.Longitude, sample.AltitudeFt);
