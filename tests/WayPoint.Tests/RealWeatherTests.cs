@@ -198,6 +198,25 @@ public sealed class RealWeatherTests
     public void Dry_is_said_only_of_a_report_that_was_read_whole(string report, string said) =>
         Assert.Equal(said, Lines(FlightBrief.Flight(Plan, Now, At("XEXA", report, "atis"), null))[0]);
 
+    [Theory]
+    [InlineData(true, "7,490 lb")]
+    [InlineData(false, "3,397 kg")]
+    public void Both_briefs_tell_the_landing_fuel_in_the_unit_of_the_plan(bool pounds, string said)
+    {
+        var plan = Plan with { InPounds = pounds, Fuel = Plan.Fuel with { LandingKg = 7490 * Weight.KgPerPound } };
+        var arriving = FlightBrief.Arriving(plan, Now, Now.AddMinutes(43), null, null, null);
+        Assert.Contains($"Landing fuel {said}. Alternate XEXC.", Lines(FlightBrief.Flight(plan, Now, null, null)));
+        Assert.Contains($"Planned landing fuel {said}. Alternate XEXC.", Lines(arriving));
+        Assert.Equal(said, arriving.Rows.Single(r => r.Id == "fuel").Value);
+    }
+
+    [Theory]
+    [InlineData(0.5, false, "1 kg")]
+    [InlineData(2.5, false, "3 kg")]
+    [InlineData(5597.3298458, true, "12,340 lb")]
+    [InlineData(5597.3298458, false, "5,597 kg")]
+    public void A_weight_rounds_as_on_the_page(double kg, bool pounds, string said) => Assert.Equal(said, Weight.Text(kg, pounds));
+
     [Fact]
     public void As_figures_the_warnings_the_storms_and_what_was_not_read_stay()
     {

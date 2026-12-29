@@ -5,7 +5,7 @@ import { FUEL_UNPROVEN } from '../plan.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { noseWords, temperatureWords } from '../weatherWords.ts';
 import { hasPlan, reasonText } from '../viewModel.ts';
-import { degreesText, durationText, formatNumber, formatTime } from '../wire/format.ts';
+import { degreesText, durationText, formatNumber, formatTime, weight, weightText } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeterRows } from './altimeter.ts';
@@ -23,10 +23,12 @@ export interface StageList { title: string; rows: StageRow[]; presses?: StageBut
 /** What stands under the rows, for a list that is put together anew. */
 export const underRows = ({ presses, charts, ofp }: StageList): Partial<StageList> => ({ ...(presses?.length && { presses }), ...(charts && { charts }), ...(ofp && { ofp }) });
 
-const kilos = (n: number) => `${formatNumber(n)} kg`;
 export const row = (wire: string, label: string, text: string): StageRow => ({ wire, label, text });
 export const planRow = (wire: string, label: string, text: string | null | undefined | false): StageRow[] => (text ? [{ ...row(wire, label, text), tag: 'plan' }] : []);
-export const planKilos = (n: number | null | undefined) => (n == null ? null : kilos(n));
+/** In the unit of the flight's plan. */
+export const planWeight = (s: Snapshot, kg: number | null | undefined) => (kg == null ? null : weightText(kg, live.planConverted(s)));
+/** The same as the figure of a value. */
+export const planFigure = (s: Snapshot, kg: number) => { const { text, unit } = weight(kg, live.planConverted(s)); return { figure: text, unit }; };
 export const from = (source: string, when: string | null): StageRow => row('more.source', 'Read from', when ? `${source}, ${when}` : source);
 export const measured = (text: string, label = 'How it is measured'): StageRow => row('more.method', label, text);
 export const aboutTime = (text: string): StageRow => ({ ...measured(text), about: true });
@@ -66,10 +68,10 @@ export const ownList = {
     const landing = live.planLandingFuel(s);
     return {
       title: 'Fuel', rows: [
-        ...(landing == null ? [] : planRow('more.fuel.landing', 'Landing fuel', kilos(landing))),
+        ...planRow('more.fuel.landing', 'Landing fuel', planWeight(s, landing)),
         ...(unread ? [row('more.why', 'Not read now', live.toGo(s) == null ? notPlaced(s) : 'Not on the plan.')] : []),
         ...ofPlan(s),
-        measured(`The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}`),
+        measured(`The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`),
       ],
     };
   },

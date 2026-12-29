@@ -15,7 +15,7 @@ export const dispatch = {
   'dis.apps.sim': { shows: 'The sim is not ready, or was closed', reads: ['live.startingSim', 'live.simLoading'], shape: ['stage/starting.ts', 'viewModel.simComing'], missing: 'never', pace: 'step' },
   'dis.without': { shows: 'What will not happen without the app', reads: ['live.startingTools'], shape: ['stage/starting.ts'], missing: { says: 'no sentence' }, pace: 'step' },
   'dis.over': { shows: 'Both sides of what differs: the plan and the flight as typed, the filing and the plan', reads: ['live.checks', 'live.filing', 'live.asks'], shape: ['planScreen.overFlight'], missing: 'hide', pace: 'step' },
-  'more.planRead': { shows: 'When the plan was read, and whether its weights were converted', reads: ['live.planTakenAt', 'live.planConverted'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
+  'more.planRead': { shows: 'When the plan was read', reads: ['live.planTakenAt'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
   'more.fuel.block': { shows: "The plan's block fuel", reads: ['live.plan'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
   'more.checks': { shows: 'How many checks match, and what is said of the one that differs', reads: ['live.checks'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'step' },
   'more.flightTime': { shows: "The plan's time from the take-off to the landing: between the airports at the stand, and in the list of the plan", reads: ['live.planTakeOff', 'live.planLanding'], shape: ['stage/planFacts.ts'], missing: 'hide', pace: 'once' },
