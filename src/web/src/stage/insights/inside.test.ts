@@ -36,7 +36,7 @@ test('in the air: the wind with what was told and met, the rest, the start of de
   const page = pageWith(20, 14);
   assert.deepEqual(texts('air', page).rows, [['The wind', '\u22125 min', 'told 18 kt ahead, met 12 kt ahead'], ['The rest', '+1 min', undefined], ['Start of descent', '6 min late', undefined], ['Level on the way down', '2 min', undefined]]);
   Object.assign(page.account.parts[2], { inside: [], whole: 'goAround' });
-  assert.deepEqual(texts('air', page).notes, ['There was a go-around, so the minutes are not cut into wind and the rest.']);
+  assert.deepEqual(texts('air', page).notes, ['There was a go-around, so wind and the rest are not split.']);
   assert.deepEqual(texts('stand', page).rows.map(([, text]) => text), ['+15 min', '+2 min', '\u22124 min', '+1 min', '14 min late']);
 });
 

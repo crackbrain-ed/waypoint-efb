@@ -1,7 +1,7 @@
 {
  "words": {
   "open": "Open this flight",
-  "levelNote": "Counted from the start of the descent to 3,000 ft above the touchdown. With a low cruise a level on the way down can count as cruise."
+  "levelNote": "Counted from the start of descent to 3,000 ft above the touchdown. After a low cruise, a level can count as cruise."
  },
  "around": {
   "back": "Insights",
@@ -66,7 +66,7 @@
     "how": {
      "title": "Where do I start down?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
       "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
       "stale": false,
@@ -312,7 +312,7 @@
     "how": {
      "title": "Where do I start down?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
       "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
       "stale": false,
@@ -541,7 +541,7 @@
     "how": {
      "title": "Where do I start down?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
       "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
       "stale": false,
@@ -597,7 +597,7 @@
     "how": {
      "title": "Where do I start down?",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
       "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
       "stale": false,

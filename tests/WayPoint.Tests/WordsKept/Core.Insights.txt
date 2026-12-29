@@ -1,4 +1,0 @@
-FocusGoals.cs: "picked": A goal is often picked after a weak stretch, and then part of a difference comes by itself.
-FocusGoals.cs: "picked": Missed on {} since you picked it.
-FocusGoals.cs: "picked": No flight since you picked it that can be judged.
-FocusGoals.cs: over 14 words: A goal is often picked after a weak stretch, and then part of a difference comes by itself.

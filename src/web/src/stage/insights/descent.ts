@@ -7,7 +7,7 @@ import { lateBy } from './measures.ts';
 
 /** As late or as early as this counts as on the plan (Insights/InsightsRules.cs, DescentMinutes). */
 const NEAR = 2;
-export const words = { open: 'Open this flight', level: 'Level on the way down', longest: 'Longest level', levelNote: 'Counted from the start of the descent to 3,000 ft above the touchdown. With a low cruise a level on the way down can count as cruise.' };
+export const words = { open: 'Open this flight', level: 'Level on the way down', longest: 'Longest level', levelNote: 'Counted from the start of descent to 3,000 ft above the touchdown. After a low cruise, a level can count as cruise.' };
 export const chart = {
   form: 'dots' as const, band: { from: -NEAR, to: NEAR }, scale: { from: -6, to: 6 }, lines: true, side: [{ at: 0, text: 'plan' }, { at: 5, text: '+5 min' }, { at: -5, text: '-5 min' }],
   head: ['Flight', 'Start of descent'] as [string, string], signs: { in: 'stable at 1,000 ft', out: 'not stable', none: 'not recorded', newest: 'the last flight', band: '2 min around the plan' },

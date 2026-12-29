@@ -63,6 +63,6 @@ test('a year without a first landing says so only when every landing of it can b
   const told = (to: (view: Insights) => void) => { const { say, notes } = yearOf(change((v) => { v.chapters.years[1].year.firstLandings = []; for (const r of v.logbook) r.to ??= 'XEXB'; to(v); }), '2025')!; return [say, notes]; };
   const lost = (year: string) => (v: Insights) => { v.logbook.find((r) => r.date.startsWith(year))!.to = null; };
   assert.deepEqual(told(lost('2026')), ['No first landing in 2025.', []]);
-  assert.deepEqual(told(lost('2025')), ["wayPoint can't tell where every flight of 2025 landed.", []]);
+  assert.deepEqual(told(lost('2025')), ["wayPoint doesn't know where every flight of 2025 landed.", []]);
   assert.deepEqual(told((v) => { v.chapters.unreadable = 1; }), [null, ["1 flight not read: in no year."]]);
 });

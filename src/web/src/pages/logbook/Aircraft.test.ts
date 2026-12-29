@@ -38,7 +38,7 @@ test('H7.5: a type that was not told has a page of its own', async () => {
   const { page, end } = await openAircraft(aircraftViews['type not told']());
   assert.equal(heads(page)[0], 'Type not told');
   assert.match(part(page, 'airframes'), /No registration recorded/);
-  assert.match(part(page, 'type-trend'), /A trend starts with your fifth flight and two landings wayPoint knows enough about\./);
+  assert.match(part(page, 'type-trend'), /The trend starts with your fifth flight and two recorded landings\./);
   end();
 });
 
@@ -77,7 +77,7 @@ test('no flight and only brought-in ones have the words of today and the way to 
 
 test('one flight: its row and its limit stand there, the chart waits for the second landing', async () => {
   const { page, end } = await openAircraft(aircraftViews.one());
-  assert.match(part(page, 'type-rates'), /A chart starts with two landings wayPoint knows enough about\./);
+  assert.match(part(page, 'type-rates'), /The chart starts with two recorded landings\./);
   assert.match(part(page, 'types'), /Hard from 1\.75 G, a general limit/);
   assert.doesNotMatch(page.text('[data-v="ac.top"]'), /steadiest/);
   end();

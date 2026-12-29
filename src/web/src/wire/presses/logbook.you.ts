@@ -4,7 +4,7 @@ import type { MuteTopic } from '../../state.ts';
 import type { PressRow } from '../rows.ts';
 
 export const logbookYou = {
-  'ins.unmute': { on: '"Turn on" at a muted note', does: 'tell it again', who: 'all', each: ({ topic }: { topic: MuteTopic }) => topic, send: ({ topic }: { topic: MuteTopic }) => postUnmute(topic) },
+  'ins.unmute': { on: '"Switch on" at a muted note', does: 'tell it again', who: 'all', each: ({ topic }: { topic: MuteTopic }) => topic, send: ({ topic }: { topic: MuteTopic }) => postUnmute(topic) },
   'you.how': { on: 'A figure at the top of You', does: 'say where it comes from', who: 'all' },
   'you.answer': { on: 'The question under a figure of You', does: 'open the page that answers it', who: 'all' },
   'you.months': { on: '"Show all months"', does: 'show all of them', who: 'all' },

@@ -35,7 +35,7 @@ export function weatherDrawn({ flights, of }: ToldPage, { count }: Pick<AnswerOf
   const rows = [...flights].reverse().map(({ id, date, from, to, weather: w }) => ({ id, name: dayText(date, view.today), beside: `${from ?? 'not known'} to ${to ?? 'not known'}`, cells: [toldCell(w.stormTold, w.stormMet), toldCell(w.roughTold, w.roughMet)] }));
   return {
     title: toldWords.weather, table: rows.length ? { label: toldWords.weather, head: ['Flight', 'Storm at landing', 'Rough air on the way'], rows, least: 560 } : null,
-    sub: rows.length ? `${counted}${of === 1 ? 'Here is the last flight.' : `Here are those of ${last} with a storm or rough air, told or met.`}` : of === 1 ? 'The last flight is not known to have had a storm or rough air, told or met.' : `${counted}None of ${last} is known to have had a storm or rough air, told or met.`,
+    sub: rows.length ? `${counted}${of === 1 ? 'Here is the last flight.' : `Here are those of ${last} with a storm or rough air, told or met.`}` : of === 1 ? 'No storm or rough air is known for the last flight, told or met.' : `${counted}No storm or rough air is known for any of ${last}, told or met.`,
   };
 }
 
@@ -56,7 +56,7 @@ function windSays(page: FlightPage): string[] {
   if (told.value === null && met.value === null) return [...new Set([reason, told.reason, met.reason].filter((r) => r !== null).map(whyOf))];
   if (told.value === null) return [`Met ${alongText(met.value!)}. What was told is not known. ${whyOf(reason ?? told.reason)}`];
   if (met.value === null) return [`Told ${alongText(told.value)}. wayPoint doesn't know what was met. ${whyOf(met.reason)}`];
-  if (!ofOneWay) return ['What was told and what was met are averages of different ways, so they are not set side by side.'];
+  if (!ofOneWay) return ['Told and met cover different parts of the way, so they are not compared.'];
   return [`Told ${alongText(told.value)}, met ${alongText(met.value)}. ${minutesSay(page)}`];
 }
 export function windDrawn(page: FlightPage, view: Insights): WindDrawn {

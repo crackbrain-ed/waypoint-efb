@@ -501,7 +501,7 @@ public sealed class HalfABookTests
         var since = FocusGoals.Since(new("stable"), Books.Day0.AddDays(10), half, _ => true);
         Assert.True(since is { Waits: true, Enough: false });
         Assert.Equal([false, true], new[] { "stable", "threshold" }.Select(id => FocusGoals.Since(new(id), Books.Day0.AddDays(10), With(rows, 18, "kept"), _ => true).Waits));
-        Assert.Equal("Some of these flights are still being worked out. Until then nothing is counted.", FocusGoals.Say(since));
+        Assert.Equal("Counted once these flights are worked out.", FocusGoals.Say(since));
         CoachingRow[] chosen = [new("goal", "stable", Books.Day0, null, null, null)];
         var view = FocusGoals.View(half, half.Count, chosen, Books.Day0.AddDays(30), TimeZoneInfo.Utc, ScoreDraft.Current, _ => true);
         // Five newer ones are judged: the older flights have no part in the last five.
