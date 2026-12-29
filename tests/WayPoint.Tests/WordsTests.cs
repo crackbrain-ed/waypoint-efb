@@ -243,7 +243,8 @@ public sealed partial class WordsTests
             .SelectMany(f => FaultsIn(File.ReadAllText(f).ReplaceLineEndings("\n")).Select(hit => (Part: PartOf(f), Hit: $"{Path.GetFileName(f)}: {hit}")))
             .GroupBy(h => h.Part).ToDictionary(g => g.Key, g => g.Select(h => h.Hit).Distinct().Order(StringComparer.Ordinal).ToArray());
         var kept = Directory.EnumerateFiles(Path.Combine(Root, "tests", "WayPoint.Tests", "WordsKept"), "*.txt").ToDictionary(f => Path.GetFileNameWithoutExtension(f), File.ReadAllLines);
-        Assert.Empty(KeptFaults(now, kept));
+        var faults = KeptFaults(now, kept);
+        Assert.True(faults.Count == 0, string.Join("\n", faults));
     }
 
     [Theory]

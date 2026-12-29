@@ -77,7 +77,7 @@ function unsaid(good: [string, string][], sources: string[]): [part: string, hit
   const said = [...new Set(sources.flatMap((text) => [text, ...sentencesOf(text)]))].map((text) => ({ own: text.replace(/\{\w*\}/g, '').length,
     is: new RegExp(`^${text.replace(/\.$/, '').split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}\\.?$`) }));
   const has = (text: string) => said.some(({ own, is }) => own * 3 >= text.length && is.test(text));
-  return good.filter(([, text]) => !has(text) && !sentencesOf(text).every(has)).map(([kind, text]) => [`good.${kind}`, text]);
+  return good.filter(([, text]) => !has(text) && !sentencesOf(text).every(has)).map(([kind, text]) => [`good.${kind.replace(' ', '-')}`, text]);
 }
 
 test('a text the guide calls good is one a source says, but those on the lists', () => {

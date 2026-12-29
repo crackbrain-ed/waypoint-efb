@@ -35,7 +35,7 @@ Two things are fixed. The one greeting stands on the first screen: "Hi Captain, 
 | Moment | The pilot | wayPoint | Example |
 |---|---|---|---|
 | At the gate | has time, wants to see what is done and what is theirs | says each step once: what is at work, whose turn it is | "SimBrief generates the plan." |
-| Busy in the air | reads at a glance | shows values and says only what needs an act; raises nothing from the take-off roll to 3,000 ft and on the approach until off the runway | "Top of descent in 2 min. Come back." |
+| Busy in the air | reads at a glance | shows values and says only what needs an act; from the take-off roll to 3,000 ft, and below 3,000 ft on the way down until the taxi in is over, it holds back what can wait and tells it afterwards; the landing comes once the pilot leaves the runway | "Top of descent in 2 min. Come back." |
 | Something wrong | wants to know what failed, what still holds, what to do | says these three, in this order, and nothing else | "Pegasus didn't start. Without Pegasus, no report will be sent." |
 | Done | wants the result | gives the value, never "Done" | "Report sent through Pegasus. Landing 180 ft/min, air time 1 h 05 min." |
 
@@ -43,7 +43,7 @@ The levels of an alert are those of the flight deck. Colour is never the only si
 
 | Level | Means | How it shows | Today |
 |---|---|---|---|
-| Warning | notice now, act now | red with its sign, and a notification; it stays until the cause is gone | wrong altimeter setting, off the network in flight |
+| Warning | notice now, act now | amber with its sign on the page, and a notification; the card in the sim is red. The page keeps it until the cause is gone; the card of a lost connection goes after 60 s | wrong altimeter setting, connection lost in flight |
 | Caution | notice now, act later | amber with its sign, in the sentence; it stays until the cause is gone | severe turbulence ahead, the filed level differs from the plan |
 | Advisory | notice, perhaps act | a plain sentence or a quiet notification that goes by itself | ATC ahead, top of descent, ready at the stand |
 | Silence | all is as planned | nothing | no "all good", no "nothing to do" |
@@ -65,7 +65,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "Waiting for SimBrief's plan. If none comes, press Generate Flight in SimBrief." **Not:** "wayPoint may have pressed Generate Flight."
 - **Success** `success`: `{thing} {its new state or value}.` then `{what is left to do}.`
   - Must: the value in place of "Done". No praise, no "successfully". Nothing at all where a tick or a value shows it.
-  - Good: "Back on VATSIM, plan attached. Check your squawk." **Not:** "Done" as the state of a step that has a value
+  - Good: "Back on VATSIM, plan attached." **Not:** "Done" as the state of a step that has a value
 - **Question** `question`: `{question}?` with its answers as buttons, each a verb or the thing itself.
   - Must: asked only when the answer changes what wayPoint does. It names its object. Never "Yes" and "No".
   - Good: "Jumpseat to which airport?" · "Is it this booking's plan?" with "Use this plan" **Not:** the answers "Yes, fly it" and "No, it is not"
@@ -95,7 +95,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself." **Not:** "Each after a countdown you can stop."
 - **Notification** `notification`: title `{what happened, or what to do}`; body `{the value, or the one step}`; one button `{verb} {object}`.
   - Must: it stands alone and says nothing twice. No name of the app in the title: Windows shows it. Nothing private. It goes when its cause goes.
-  - Good: "Top of descent in 5 min" with "By your plan and your speed now, about 10:39Z." **Not:** "wayPoint needs you" with "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows."
+  - Good: "Top of descent in 5 min" with "By your plan and your speed now, about 10:39Z." · "Refresh Pegasus" with "Your booking is ready." **Not:** "wayPoint needs you" with "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows."
 - **Label and heading** `label`: `{noun}`.
   - Must: the term of section 5. A time is named by its kind: Off blocks, Take-off, Landing, On blocks.
   - Good: "Off blocks" **Not:** "Departure" over a time
@@ -143,8 +143,8 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Send the report | Send it | Sending your report in Pegasus | Report sent |
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
 | Read again: a source, anew | Read again | Reading your flights | Read 10:00Z |
-| Try again: an act that did not work | Try again | as the act | as the act |
-| Look: wayPoint shows a site and only reads | Look at vAMSYS | Looking for your booking | what it found |
+| Try again: only the act named above it, once more | Try again | as the act | as the act |
+| Look at {site}: wayPoint only reads there | Look at vAMSYS | Looking for your booking | what it found |
 | Sign in · Sign out | Sign in to vAMSYS | Checking the sign-in | Signed out of vAMSYS. |
 | Choose | Choose | | the chosen value |
 | Save | Save | Saving | Saved |
@@ -185,6 +185,8 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | your flights file | flight file | the file of all flights |
 | Try again | retry | repeat an act that did not work |
 | Your turn | needs you | the pilot must act |
+| Press I've booked it | come back and press | the pilot was in another product |
+| wayPoint books nothing | only looks for the booking | beside the button "Look at {site}" |
 | Forecast | expected: | what a forecast says |
 
 These depend on the meaning, so the reviewer holds them.
@@ -207,7 +209,8 @@ These depend on the meaning, so the reviewer holds them.
 | stand | gate, parking | where the aircraft parks; a gate is a height on the approach |
 | type | enter | letters and figures into a field; a PIN is entered |
 | paste | enter | what wayPoint copied for another product |
-| look in | check | the pilot sees a state in another product |
+| look in, correct, set | check | the pilot's own step |
+| from 08:00Z | made 08:00Z | when a plan was generated |
 | not working | failed | a plugin that does not do its job |
 | didn't start | failed, crashed | an app |
 | isn't answering | not responding | wayPoint itself, or a source asked again and again |
@@ -219,7 +222,7 @@ These depend on the meaning, so the reviewer holds them.
 ## 6. How it is written
 
 1. Sentence case, for titles, buttons and labels too. No word is set in capitals to make it louder. Short forms of flying stay: STD, QNH, QFE, IAS, ATC, FL250. So do days and months, wayPoint's own places ("in Settings") and a button a sentence speaks of ("Press Dispatch"); one of another product as it is written there ("File Plan").
-2. A sentence ends with a full stop. A button, a label, a heading, a value and the title of a notification have none. A colon stands before what explains: "Press Look at vAMSYS: wayPoint only looks." No exclamation marks, no emoji, no long dashes, no three dots. A question mark stands only on a question the pilot answers or asks.
+2. A sentence ends with a full stop. A button, a label, a heading, a value and the title of a notification have none. A colon stands before what explains: "Off: you file on VATSIM yourself." No exclamation marks, no emoji, no long dashes, no three dots. A question mark stands only on a question the pilot answers or asks.
 3. Short negatives: can't, doesn't, didn't, isn't. Written out where "not" is the message: "wayPoint did not file", "does not press again".
 4. Figures are digits, with a comma in thousands: 5,900 kg. Units stand after the figure, with a space: 104 NM, 420 kt, 1,000 ft, 180 ft/min. A frequency has no unit: 126.700. A flight level has no space: FL250. The level says STD, QNH or QFE. A difference is said in words: "1,700 ft above the planned descent".
 5. Times are UTC, hours and minutes, with Z after the figure, in a sentence too: 10:39Z. A local time says "local". A date is day and short month, the time after a comma: 28 Sep, 10:00Z. A duration: 8 s, 42 min, 1 h 05 min. An age: "2 h ago", "read 10:00Z".
@@ -265,11 +268,13 @@ For the writer:
 3. Which kind is it? Write to its pattern in section 3, within its limits.
 4. Name every thing by section 5 and every act by section 4. Who acts, by section 7.
 5. Is it true for every state it can stand in? Look at the code around it.
-6. Read the whole screen aloud, top to bottom.
+6. A button says what its press does; no sentence explains a button.
+7. Read the whole screen aloud, top to bottom.
 
 For the reviewer, on each changed screen:
 
 - Every text passes the three questions; what says nothing new is struck.
+- Title, line and buttons read as one: at most two short sentences under a title, a third only for what wayPoint will not do. Nothing the title or a button says is said again. A text that only had words exchanged and still fails this list is rejected.
 - Each text has its kind and keeps its parts and its limits.
 - A fault, a wait and an uncertain result say what to do, or the button beside them does.
 - What books, files, sends or closes still says what wayPoint did and will not do. No warning, privacy note or own-risk note has lost a fact.
@@ -314,13 +319,13 @@ A component of `src/web/src/ui` has no words of its own: the page gives them, la
 
 | What is taken | From |
 |---|---|
-| Fewer words, the key word first, sentence case | [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/top-10-tips-style-voice) |
-| A fault says what happened and a real fix; the title and length of a notification | [Windows app writing style](https://learn.microsoft.com/en-us/windows/apps/design/style/writing-style) |
-| Buttons name the result; no "Yes" and "No"; a wait says what for | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/writing) |
-| One text for each cause; no "sorry", no "an error occurred"; after a send: what was done and what comes next | [GOV.UK Design System](https://design-system.service.gov.uk/components/error-message/) |
-| No "successfully"; a warning comes before the act; an empty place says why | [Atlassian Design System](https://atlassian.design/foundations/content/designing-messages/error-messages) |
-| Delete destroys, Remove takes out, Cancel stops | [Carbon Design System](https://carbondesignsystem.com/patterns/common-actions/) |
-| Warning, caution, advisory; an alert goes when its cause goes | [14 CFR 25.1322](https://www.law.cornell.edu/cfr/text/14/25.1322) |
-| Short affirmative alert texts; nothing raised in a busy phase | [FAA human factors guidance](https://hfcc.dot.gov/publications/docs/GeneralGuidance/zz_FAA_GeneralGuidanceDoc_Chapter_04_Section_03.html) |
-| One word, one meaning; a verb only for its own act | [ICAO phraseology guide](https://skybrary.aero/sites/default/files/115.pdf) |
-| States and results are announced as a whole phrase | [WCAG status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) |
+| Fewer words, the key word first, sentence case | Microsoft Writing Style Guide |
+| A fault says what happened and a real fix; the title and length of a notification | Windows app writing style |
+| Buttons name the result; no "Yes" and "No"; a wait says what for | Apple Human Interface Guidelines |
+| One text for each cause; no "sorry", no "an error occurred"; after a send: what was done and what comes next | GOV.UK Design System |
+| No "successfully"; a warning comes before the act; an empty place says why | Atlassian Design System |
+| Delete destroys, Remove takes out, Cancel stops | Carbon Design System |
+| Warning, caution, advisory; an alert goes when its cause goes | 14 CFR 25.1322 |
+| Short affirmative alert texts; nothing raised in a busy phase | FAA human factors guidance |
+| One word, one meaning; a verb only for its own act | ICAO phraseology guide |
+| States and results are announced as a whole phrase | WCAG status messages |
