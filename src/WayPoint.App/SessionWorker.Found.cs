@@ -166,7 +166,7 @@ public sealed partial class SessionWorker
         return CommandResult.Ok;
     }
 
-    /// <summary>"Fly this booking", and "Yes, fly it" with the plan that was shown. The list is read again first when it is old.</summary>
+    /// <summary>"Fly this booking", and "Use this plan" with the plan that was shown. The list is read again first when it is old.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> FlyBookingAsync(string? scenario, string? plan, string? from, string? to) => Command((s, now) =>
     {
         if (Jumpseating) return CommandResult.Jumpseating;

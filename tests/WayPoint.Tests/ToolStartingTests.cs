@@ -380,7 +380,7 @@ public class ToolStartingTests
         Assert.Equal("activeSky msfs2024", w.Order);
         w.Until(31);
         Assert.Equal(("didntStart", "notSeen"), (w.State(Sky), w.Why(Sky)));
-        Assert.Contains("wayPoint started it, but didn't see it running.", w.Ask(Sky)!.Line);
+        Assert.Equal("wayPoint started it but can't see it. Start it if it has no window.", w.Ask(Sky)!.Line);
     }
 
     [Fact]
@@ -909,7 +909,7 @@ public class ToolStartingTests
         w.Running[Sky] = true;
         w.Until(190);
         Assert.Equal((false, "1/4 [msfs2024 vpilot pegasus] rest"), (w.Run.Live, w.Count));
-        Assert.Equal("Still to start: MSFS 2024, vPilot and Pegasus. MSFS 2024: wayPoint started it, but didn't see it running.",
+        Assert.Equal("Still to start: MSFS 2024, vPilot and Pegasus. MSFS 2024: wayPoint started it but can't see it.",
             w.Run.RestAsk(_ => null)!.Value.Line);
         // It came up just before the press: looked for first.
         w.Running[Msfs] = true;
@@ -1121,7 +1121,7 @@ public class ToolStartingTests
         w.Running[Sky] = null;
         w.Turn();
         Assert.Equal("cantTell", w.State(Sky));
-        Assert.Contains("can't tell if it is running", w.Ask(Sky)!.Line);
+        Assert.Equal("wayPoint doesn't know if it is running, so it started nothing. Start it if it isn't.", w.Ask(Sky)!.Line);
         w.Running[Sky] = false;
         w.Until(100);
         Assert.DoesNotContain(w.Started, s => s.Tool == Sky);
@@ -1163,6 +1163,17 @@ public class ToolStartingTests
         Assert.Equal("0/0 [] -", w.Count);
         // Nor while the settings are not read yet.
         Assert.Empty(w.Run.Asks());
+    }
+
+    /// <summary>Longer than the body of a notification, the line would be left out and only the title shown.</summary>
+    [Theory]
+    [InlineData("vAMSYS Pegasus")]
+    [InlineData("REX Atmos Core")]
+    public void The_ask_for_one_that_was_not_seen_fits_a_notification_whole(string name)
+    {
+        var line = new World().Until(31).Ask(Sky)!.Line;
+        Core.Plans.AskView ask = new("startPegasus", "current", "done", $"Start {name}", line, T0, null, null);
+        Assert.Equal($"Start {name}. {line}", WayPoint.Core.Notifications.ToastRules.NeedsBody(ask));
     }
 
     [Fact]

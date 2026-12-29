@@ -332,7 +332,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -357,7 +357,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -935,7 +935,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -1451,7 +1451,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -2187,7 +2187,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -3378,7 +3378,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -4606,7 +4606,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -7974,7 +7974,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -8473,7 +8473,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -8960,7 +8960,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -9489,7 +9489,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -9514,7 +9514,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -10100,7 +10100,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -10125,7 +10125,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -10717,7 +10717,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -10742,7 +10742,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -11334,7 +11334,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -11359,7 +11359,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -11951,7 +11951,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -11976,7 +11976,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -12536,7 +12536,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -13071,7 +13071,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -13096,7 +13096,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -14956,7 +14956,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -14981,7 +14981,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -15583,7 +15583,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -15608,7 +15608,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -16204,7 +16204,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -16229,7 +16229,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -16831,7 +16831,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -16856,7 +16856,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -17458,7 +17458,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -17483,7 +17483,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -18079,7 +18079,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -18104,7 +18104,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -18702,7 +18702,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -18727,7 +18727,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -19329,7 +19329,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -19354,7 +19354,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -19950,7 +19950,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -19975,7 +19975,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -20571,7 +20571,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -20596,7 +20596,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -21191,7 +21191,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -21216,7 +21216,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -21818,7 +21818,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -21843,7 +21843,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -22617,7 +22617,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -23629,7 +23629,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -23654,7 +23654,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -24444,7 +24444,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -26347,7 +26347,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -26372,7 +26372,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -27166,7 +27166,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -28108,7 +28108,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -29072,7 +29072,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -30099,7 +30099,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -31143,7 +31143,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -32146,7 +32146,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -34293,7 +34293,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick a gate there, then Fly. wayPoint will see it.",
+     "second": "In the World Map choose a stand there, then press Fly. wayPoint will see it.",
      "tag": "Your turn",
      "work": true
     },
@@ -34715,7 +34715,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -36493,7 +36493,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick a gate there, then Fly. wayPoint will see it.",
+     "second": "In the World Map choose a stand there, then press Fly. wayPoint will see it.",
      "tag": "Your turn",
      "work": true
     },
@@ -36905,7 +36905,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -39351,7 +39351,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -41698,7 +41698,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -42877,7 +42877,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -43893,7 +43893,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -43918,7 +43918,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -44494,7 +44494,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -44509,7 +44509,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -45274,7 +45274,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet, last read 10:00Z",
+      "text": "Still loading, last read 10:00Z",
       "app": {
        "icon": "msfs2024",
        "state": "dim"

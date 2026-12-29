@@ -121,7 +121,7 @@ test('"Start it again" stands once, over the line, and what is left out of the s
 const rowsOf = () => all('.wl-steps-under li').map((x) => x.textContent!);
 test('on a phone the app that is asked about has its row while the rest is counted, in three rows at most, and the count opens them all', async () => {
   media.phone = true;
-  for (const [name, says] of [['failed', ['Pegasus, did not start', '5 more']], ['unknown', ['vPilot, not known', '5 more']], ['closed', ['MSFS 2024, closed', 'REX Atmos Core, not started', '3 more']], ['notReady', ['MSFS 2024, loading', 'REX Atmos Core, not started', '3 more']], ['held', ['Active Sky', 'MSFS 2024', '2 more']]] as const) {
+  for (const [name, says] of [['failed', ['Pegasus, did not start', '5 more']], ['unknown', ['vPilot, not known', '5 more']], ['closed', ['MSFS 2024, closed', 'REX Atmos Core, not started', '3 more']], ['notReady', ['MSFS 2024, not ready', 'REX Atmos Core, not started', '3 more']], ['held', ['Active Sky', 'MSFS 2024', '2 more']]] as const) {
     const [s] = view(name), { page, end } = await openLine(s), rows = rowsOf();
     assert.deepEqual(rows.map((r, i) => r.startsWith(says[i])), says.map(() => true), `${name}: ${rows.join(' | ')}`);
     const last = name === 'closed' || name === 'notReady' ? 'BeyondATC' : 'Any2GSX', opened = () => all('.wl-popover, .wl-bottom-sheet').some((x) => x.textContent!.includes(last));

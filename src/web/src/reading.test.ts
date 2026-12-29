@@ -11,7 +11,7 @@ test('every sentence of a read stands in reading.ts', () => {
   for (const words of ["'Reading your flights'", '<p>wayPoint pressed Submit. Reading where you are</p>', '<p>Now Reading your flights</p>', "'Still Checking'"]) assert.ok(sentence(words), words);
   for (const code of ['<Reading id="plan" />', 'const x = Reading(props)', 'words.Reading']) assert.equal(sentence(code), undefined, code);
   // The programs on this PC, not a read: the row of Dispatch's start order (dispatchRun.test.ts).
-  const others = ["'Checking what runs'"];
+  const others = ["'Checking what is running'"];
   const files = readdirSync(new URL('./', import.meta.url)).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.test.ts')).filter((f) => f !== 'reading.ts');
   assert.ok(files.length > 80);
   for (const file of files) {

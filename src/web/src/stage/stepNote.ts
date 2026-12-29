@@ -42,11 +42,11 @@ interface Words { now: string; then: string; todo: string; left: string; less: s
 const steps: Record<StepId, Words> = {
   look: { now: 'wayPoint looks for a booking of yours.', then: 'wayPoint looks for your booking', todo: 'Look at your bookings in {airline}.', left: 'The look is skipped.', less: 'wayPoint books nothing before it has looked.' },
   book: { now: 'wayPoint books your flight in {airline}.', then: 'wayPoint books your flight', todo: 'Book your flight in {airline}.', left: 'Booking is skipped.', less: 'wayPoint books nothing for this flight.' },
-  plan: { now: 'wayPoint gets your plan from {planner}.', then: 'wayPoint reads the plan', todo: 'Make your plan in {planner}.', left: 'The plan is skipped.', less: 'The flight goes on without its route, level and fuel.' },
+  plan: { now: 'wayPoint gets your plan from {planner}.', then: 'wayPoint reads the plan', todo: 'Generate your plan in {planner}.', left: 'The plan is skipped.', less: 'The flight goes on without its route, level and fuel.' },
   file: { now: 'wayPoint files your plan on {network}.', then: 'wayPoint files the plan', todo: 'File your plan on {network}.', left: 'Filing is skipped.', less: 'Controllers see no plan of this flight.' },
   appsHeld: { now: 'wayPoint starts your apps.', then: 'wayPoint starts your apps', todo: 'Start your apps.', left: 'Your apps are not started.', less: 'Start them yourself.' },
   program: { now: 'wayPoint starts {it}.', then: 'wayPoint starts {it}', todo: 'Start {it}.', left: '{It} is left out.', less: 'wayPoint goes on without it.' },
-  simReady: { now: 'The sim is loading.', then: 'wayPoint starts the rest of your apps', todo: 'Start the sim.', left: 'The sim is left out.', less: 'The apps that need it are not started.' },
+  simReady: { now: 'MSFS is loading.', then: 'wayPoint starts the rest of your apps', todo: 'Start MSFS.', left: 'MSFS is left out.', less: 'The apps that need it are not started.' },
   trackerRefresh: { now: 'wayPoint loads your booking in {tracker}.', then: 'wayPoint loads your booking', todo: 'Load your booking in {tracker}.', left: 'Loading the booking is skipped.', less: 'wayPoint presses nothing in {tracker} for it.' },
   trackerStart: { now: 'wayPoint starts the flight in {tracker}.', then: 'wayPoint starts the flight there', todo: 'Start the flight in {tracker}.', left: 'Starting {tracker} is skipped.', less: 'wayPoint starts no tracking there.' },
   connect: { now: 'wayPoint connects you to {network}.', then: 'wayPoint connects you', todo: 'Connect in {client}.', left: 'Connecting is skipped.', less: 'wayPoint does not connect you.' },
@@ -62,8 +62,8 @@ const steps: Record<StepId, Words> = {
 const waitsOn: Record<StepOn, string> = {
   signIn: 'Sign in to {place}.', airlineChoice: 'Choose your airline in {place}.', securityCheck: 'Do the security check of {place}.', yourAnswer: 'The flight did not end as planned.',
   siteLimit: 'wayPoint waits before it opens {place} again.', booking: 'Your apps wait for the booking.', plan: 'Waiting for the plan from {planner}.', filing: 'Your apps wait for the filing.',
-  feed: "Waiting for {network}'s data.", disconnect: 'Waiting for your last flight to leave {network}.', earlierProgram: '{It} waits for the app before it.', sim: 'Waiting for the sim.',
-  simGone: "wayPoint doesn't know if the sim is closed.", screen: 'Open wayPoint, or press it in {tracker} yourself.', tracker: 'Waiting for {tracker}.', trackerBooking: 'Waiting for your booking in {tracker}.',
+  feed: "Waiting for {network}'s data.", disconnect: 'Waiting for your last flight to leave {network}.', earlierProgram: '{It} waits for the app before it.', sim: 'Waiting for MSFS.',
+  simGone: "wayPoint doesn't know if MSFS is closed.", screen: 'Open wayPoint, or press it in {tracker} yourself.', tracker: 'Waiting for {tracker}.', trackerBooking: 'Waiting for your booking in {tracker}.',
   report: 'Waiting for the report.', flightEnd: 'wayPoint records the flight.',
 };
 /** What only the connection waits for in another way: the others speak of the apps and of the tracker. */
@@ -76,11 +76,11 @@ const because: Record<StepWhy, string> = {
   signInExpired: 'Your last sign-in has run out.', otherBookingOpen: 'Another booking of yours is open.', alreadyBooked: 'This flight is booked already.', otherAirline: 'Another airline is chosen there.', otherSite: 'Another page of the site is open.',
   notListed: 'Your flight is not in the list.', severalListed: 'More than one flight in the list fits.', listUnread: "The list was not read.", noAircraft: 'Your aircraft is not in the list.', severalAircraft: 'More than one aircraft fits.',
   dayUnclear: "wayPoint doesn't know the day of this flight.", differs: 'What is there is not your flight.', fieldMissing: 'A field of the form is missing.', notReady: 'The page was not ready.', refused: '{Place} refused it.',
-  noButton: 'The button is not on the page.', buttonOff: "The button there can't be pressed.", pageChanged: 'The page is not the one wayPoint knows.', pageError: 'The page shows an error.', noAnswer: 'No answer from {place}.', windowClosed: 'The page was closed.',
+  noButton: 'The button is not on the page.', buttonOff: "The button there can't be pressed.", pageChanged: 'The page is not the one wayPoint knows.', pageError: 'The page shows an error.', noAnswer: "{Place} didn't answer.", windowClosed: 'The page was closed.',
   noWindow: "wayPoint can't open the page itself.", notFound: 'The new plan is not there.', flightChanged: 'Your flight changed.', planChanged: 'Your plan changed.', otherFiling: 'Another plan of yours is filed.', noFilingText: "The plan's filing text was not read.",
   notConfirmed: "wayPoint doesn't know if it worked.", notPressed: 'wayPoint did not press.', pressUnknown: "wayPoint pressed once and doesn't know what came of it.", notSaved: "wayPoint can't save the flight now.",
   notSeen: '{It} was not seen running.', noFile: '{It} was not found.', needsAdmin: '{It} needs administrator rights.', badOptions: '{It} did not take its start options.', fileChanged: '{It} changed.', gone: '{It} is not running any more.', interrupted: 'The start was interrupted.',
-  tooLate: 'It is too late to start it.', cantSee: "wayPoint doesn't know if {it} runs.", leftOpen: 'Some of your apps are still open.', simNotReady: 'The sim is not ready yet.', simClosed: 'The sim closed.', flightReplaced: 'The flight in the sim changed.', restarted: 'wayPoint was closed.',
+  tooLate: 'It is too late to start it.', cantSee: "wayPoint doesn't know if {it} is running.", leftOpen: 'Some of your apps are still open.', simNotReady: 'MSFS is not ready yet.', simClosed: 'MSFS closed.', flightReplaced: 'The flight in the sim changed.', restarted: 'wayPoint was closed.',
   moved: 'The aircraft has moved already.', flightNotFinished: 'The flight is not finished.', flightUnknown: "wayPoint doesn't know if the flight is over.", notAsPlanned: 'wayPoint sends nothing before you say so.', trackerStopped: 'wayPoint stopped at {tracker}.',
   callsignTaken: 'Your callsign is online, flown by someone else.', connectedAlready: '{Client} is connected already.', notConnected: 'You are not connected.', stillConnected: 'You are still connected.',
 };
@@ -91,7 +91,7 @@ const places: Partial<Record<StepId, string>> = {
 const big = (word: string) => word.replace(/^./, (c) => c.toUpperCase());
 /** The names of what the step is about. A name that begins a sentence as a plain word gets a capital. */
 function fill(text: string, { step, program }: Pick<StepState, 'step' | 'program'>): string {
-  const it = program ? (program === SIM ? 'the sim' : calledOf(program)) : 'the app', place = say(` ${places[step] ?? 'the page'}`).slice(1), client = say(' {client}').slice(1);
+  const it = program ? (program === SIM ? 'MSFS' : calledOf(program)) : 'the app', place = say(` ${places[step] ?? 'the page'}`).slice(1), client = say(' {client}').slice(1);
   const names: Record<string, string> = { it, It: big(it), place, Place: big(place), Client: big(client) };
   return say(text.replace(/\{(\w+)\}/g, (whole, name: string) => names[name] ?? whole));
 }

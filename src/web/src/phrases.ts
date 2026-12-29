@@ -14,5 +14,5 @@ export const unreadSay = (what: string, why: string) => (why === FILE_UNREAD ? {
 export const UNCHANGED = "wayPoint isn't answering. Nothing was changed.";
 /** Why the airline's site was not read, by how the reading ended. */
 export const SITE_UNREAD: Partial<Record<ListsAt, string>> = {
-  noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
+  noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its own window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
 };
