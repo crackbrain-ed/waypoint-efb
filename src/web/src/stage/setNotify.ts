@@ -82,7 +82,7 @@ export const SAMPLES = 'notify-samples';
 const sample = (title: string, body: string, when: string, ...buttons: string[]) => ({ app: 'wayPoint', title: say(title), body: say(body), when, buttons, label: `Windows notification: ${say(title)}. ${say(body)}` });
 /** As the core tells them (Notifications/Toasts.cs, and the ask in Plans/PlanFlow.cs): a test holds the words to it. */
 export const samples = () => [
-  sample('wayPoint needs you', 'Refresh {tracker}, your booking is ready. In {tracker} press refresh, so your booking shows.', '19:21', 'Open wayPoint'),
+  sample('wayPoint needs you', 'Refresh {tracker}. Your booking is ready.', '19:21', 'Open wayPoint'),
   sample('Connecting {client} in 10 s', 'XAMPLE1 goes on {network} unless you stop it.', '19:37', 'Stop', 'Open wayPoint'),
   sample('Flight done · XAMPLE1', 'Report sent through {tracker}. Landing 182 ft/min, air time 2 h 31 min.', '22:19', 'Open debrief'),
   sample('wayPoint 1.0.2 is out', 'Open wayPoint to update. Your flights and settings stay.', '09:05', 'Open wayPoint'),

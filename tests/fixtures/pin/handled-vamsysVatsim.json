@@ -113,7 +113,7 @@
       "second": 13,
       "changed": {
         "asks": {
-          "refreshPegasus": {"line":"wayPoint pressed Continue and waits for Pegasus's main page.","activity":{"at":"pressed","since":"2026-01-10T10:00:13+00:00","slowAfter":30}}
+          "refreshPegasus": {"line":"wayPoint pressed Continue. Waiting for Pegasus's main page.","activity":{"at":"pressed","since":"2026-01-10T10:00:13+00:00","slowAfter":30}}
         },
         "pegasus": null
       }
@@ -160,7 +160,7 @@
       "second": 24,
       "changed": {
         "asks": {
-          "refreshPegasus": {"line":"wayPoint pressed refresh and waits for your booking to show.","activity":{"at":"pressed","since":"2026-01-10T10:00:24+00:00","slowAfter":20}}
+          "refreshPegasus": {"line":"wayPoint pressed refresh. Waiting for your booking to show.","activity":{"at":"pressed","since":"2026-01-10T10:00:24+00:00","slowAfter":20}}
         },
         "pegasus": null
       }
@@ -171,8 +171,8 @@
         "asks": {
           "refreshPegasus": {
             "state": "seen",
-            "title": "Refresh Pegasus, your booking is ready",
-            "line": "In Pegasus press refresh, so your booking shows.",
+            "title": "Refresh Pegasus",
+            "line": "Your booking is ready.",
             "closedAt": "2026-01-10T10:00:25+00:00",
             "fact": "Your booking shows in Pegasus",
             "window": "gone",
@@ -223,7 +223,7 @@
     {
       "second": 35,
       "changed": {
-        "asks": {"startPegasus":{"line":"wayPoint pressed Next and waits for the booking page.","activity":{"at":"pressed","since":"2026-01-10T10:00:35+00:00","slowAfter":30}}},
+        "asks": {"startPegasus":{"line":"wayPoint pressed Next. Waiting for the booking page.","activity":{"at":"pressed","since":"2026-01-10T10:00:35+00:00","slowAfter":30}}},
         "pegasus": null
       }
     },
@@ -237,7 +237,9 @@
     {
       "second": 46,
       "changed": {
-        "asks": {"startPegasus":{"line":"wayPoint pressed start and waits for tracking.","activity":{"at":"pressed","since":"2026-01-10T10:00:46+00:00","slowAfter":60}}},
+        "asks": {
+          "startPegasus": {"line":"wayPoint pressed Start Flight. Waiting for Pegasus to start tracking.","activity":{"at":"pressed","since":"2026-01-10T10:00:46+00:00","slowAfter":60}}
+        },
         "pegasus": null
       }
     },
@@ -248,7 +250,7 @@
           "startPegasus": {
             "state": "seen",
             "title": "Start the flight in Pegasus",
-            "line": "In Pegasus press Next, then Start Flight.",
+            "line": "Press Next, then Start Flight there.",
             "closedAt": "2026-01-10T10:00:47+00:00",
             "fact": "Tracking started in Pegasus",
             "window": "gone",
@@ -300,7 +302,7 @@
         "asks": {
           "completePegasus": {
             "state": "current",
-            "line": "wayPoint waits for Pegasus to finish the flight.",
+            "line": "Waiting for Pegasus to finish the flight.",
             "window": "working",
             "activity": {"at":"pressed","since":"2026-01-10T10:47:25+00:00","slowAfter":10}
           },
@@ -336,7 +338,7 @@
       "second": 2856,
       "changed": {
         "asks": {
-          "completePegasus": {"line":"wayPoint waits for Pegasus to finish the flight.","window":"working","activity":{"at":"pressed","since":"2026-01-10T10:47:36+00:00","slowAfter":30}}
+          "completePegasus": {"line":"Waiting for Pegasus to finish the flight.","window":"working","activity":{"at":"pressed","since":"2026-01-10T10:47:36+00:00","slowAfter":30}}
         },
         "pegasus": null
       }

@@ -6091,12 +6091,12 @@
         {
          "app": "wayPoint",
          "title": "wayPoint needs you",
-         "body": "Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows.",
+         "body": "Refresh Example Tracker. Your booking is ready.",
          "when": "19:21",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: wayPoint needs you. Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows."
+         "label": "Windows notification: wayPoint needs you. Refresh Example Tracker. Your booking is ready."
         },
         {
          "app": "wayPoint",

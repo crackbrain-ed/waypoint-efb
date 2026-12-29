@@ -55,7 +55,7 @@
   { "says": "Connection to {network} lost", "reads": "Connection to VATSIM lost" },
   "The connection ended during a flight and wayPoint did not end it.",
   "Windows notification: {title}. {body}",
-  { "says": "Refresh {tracker}, your booking is ready. In {tracker} press refresh, so your booking shows.", "reads": "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows." },
+  { "says": "Refresh {tracker}. Your booking is ready.", "reads": "Refresh Pegasus. Your booking is ready." },
   "Open wayPoint",
   { "says": "Connecting {client} in 10 s", "reads": "Connecting vPilot in 10 s" },
   { "says": "XAMPLE1 goes on {network} unless you stop it.", "reads": "XAMPLE1 goes on VATSIM unless you stop it." },

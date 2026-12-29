@@ -96,6 +96,7 @@ public sealed class PegasusExtraPagesTests
         Assert.Equal("forward", run.Handling.View?.Step);
         run.Turns(M(Extra()), 1);
         Assert.Equal([(TrackerStep.Forward, PegasusControl.Ok)], run.Presses);
+        Assert.Equal("wayPoint pressed the one button of an extra page. Waiting for the next page.", run.Line);
         run.Turns(Empty, 12);
         Assert.Equal([TrackerStep.Forward, TrackerStep.Refresh], run.Presses.Select(p => p.Step));
     }
