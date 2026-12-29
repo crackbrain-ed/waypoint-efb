@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { literalsAt } from '../report/words.mjs';
-import { neverIn } from '../../src/web/src/testing/banned.ts';
+import { neverIn, overLimits } from '../../src/web/src/testing/banned.ts';
 import { isWords, saidIn } from '../../src/web/src/testing/copy.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -57,12 +57,16 @@ const KINDS = [
   ['sentence', () => true],
 ];
 const STEP = /\b(press|open|sign|start|try|check|look|set|choose|pick|enter|type|restart|connect|ask|again|yourself|keeps?|until|then|when)\b/i;
-/** Two words for one thing, by the words themselves. The term list of the design system decides which stays. */
+/** The guessed kinds that have limits in wording.md. */
+const LIMITED = { question: 'question', unsure: 'unsure', 'no undo': 'confirm', fault: 'fault', 'not there': 'empty', caution: 'caution', waiting: 'waiting' };
+/** By the tables of wording.md: a phrase of "Never" and what goes over a limit. The rest by the words themselves. */
 const MARKS = [
   ['never', (t) => neverIn(t).length > 0],
   ['vague', (t) => /\bmay have\b|\bsomething\b|\bsome of\b|\bproblem\b|\bissue\b|\bin time\b|\bsoon\b|\bright now\b|\bthings?\b/i.test(t)],
   ['no next step', (t, kind) => (kind === 'fault' || kind === 'unsure') && /\.$/.test(t) && !STEP.test(t)],
-  ['long', (t) => t.split(/(?<=[.?:]) /).some((s) => s.split(' ').length > 14)],
+  ['long', (t) => overLimits(t).some((x) => x.startsWith('over'))],
+  ['three dots', (t) => overLimits(t).some((x) => x.startsWith('three dots'))],
+  ['over its kind', (t, kind) => kind in LIMITED && overLimits(t, LIMITED[kind]).some((x) => x.startsWith(LIMITED[kind]))],
 ];
 
 export function inventory() {
