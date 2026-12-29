@@ -177,6 +177,8 @@ public sealed partial class PlanFlow
     private double? _fuelAtRefuel, _fuelNow;
     /// <summary>A cargo percent was read while this boarding ran: the program gives one.</summary>
     private bool _cargoSeen;
+    /// <summary>The highest count of this boarding, null while none above 0 was read. The program's own goes back to 0 at pushback.</summary>
+    private int? _boardedMost;
     /// <summary>Loading ended (boarding done and the aircraft moved on); the fuel as it was at that moment.</summary>
     private bool _loadingEnded, _brakeSeenSet;
     private double? _fuelFrozen;
@@ -340,7 +342,7 @@ public sealed partial class PlanFlow
         (_handled, _unanswered) = (null, 0);
         _services.Forget();
         (_boardingDone, _refuelDone, _refuelCalled) = (false, false, false);
-        (_fuelAtRefuel, _fuelNow, _cargoSeen) = (null, null, false);
+        (_fuelAtRefuel, _fuelNow, _cargoSeen, _boardedMost) = (null, null, false, null);
         (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
     }
 
@@ -426,6 +428,12 @@ public sealed partial class PlanFlow
                 && (sample.OnGround == false || sample.EnginesRunning.Any(e => e == true) || (_brakeSeenSet && sample.ParkingBrakeSet != true)))
                 (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _handled?.Refuel == HandlingState.Running ? "running" : ""));
             _cargoSeen |= _handled?.CargoPercent is not null;
+            // Before it runs the count can be an earlier boarding's.
+            if (_handled?.Boarding is HandlingState.Running or HandlingState.Done)
+            {
+                if (_handled.Boarded is > 0 and var count) _boardedMost = Math.Max(count, _boardedMost ?? 0);
+            }
+            else if (!_boardingDone && _handled?.Boarding is not null) _boardedMost = null;
         }
         List<PlanEvent> events = [];
         Advance(now, events);
@@ -1015,7 +1023,7 @@ public sealed partial class PlanFlow
         var boarding = Item(_handled?.Boarding, _boardingDone, "Boarding", "Boarding done");
         var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuelling done");
         return new(boarding, refuel,
-            _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running" or "done") ? boarded : null,
+            boarding.State == "done" ? _boardedMost : _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
             _loader is null ? null : Loads is { } loads ? new(true, loads.Phase) : new(false, null),
             ground is null ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));

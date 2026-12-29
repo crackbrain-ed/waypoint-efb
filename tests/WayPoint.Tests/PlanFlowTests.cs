@@ -174,6 +174,15 @@ public sealed partial class PlanFlowTests
         Assert.Equal(("running", (int?)10, (int?)120), (After(5, 5, 10).Boarding.State, flow.Loading()!.Boarded, flow.Loading()!.PaxPlanned));
         Assert.Equal("done", After(6, 6, 120).Boarding.State);
         Assert.Equal(("done", "done"), (After(1, 1).Boarding.State, flow.Loading()!.Refuel.State));
+        // The count goes back to 0 at pushback, and may do so while the state is still at done.
+        Assert.Equal(((int?)120, (int?)120), (flow.Loading()!.Boarded, After(6, 6).Boarded));
+        // Done with no count ever read is not "0 on board", nor what stood there before it was called off.
+        flow.SimGone();
+        Assert.Null(After(6, 6).Boarded);
+        flow.SimGone();
+        After(5, 5, 90);
+        After(1, 5, 90);
+        Assert.Equal(((int?)0, (int?)null), (After(5, 5).Boarded, After(6, 6).Boarded));
     }
 
     [Fact]
