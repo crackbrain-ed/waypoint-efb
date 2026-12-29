@@ -8,7 +8,7 @@ import { altitudeText, angleText, durationText, formatNumber, formatTime, longDa
 const METHOD = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
 const FOOTER = "Your airline's tracker may show a different figure: it measures in its own way.";
 const UNCHANGED = "wayPoint didn't see the sim's touchdown values change.";
-const UNREADABLE = "wayPoint can't read the recorded track.";
+const UNREADABLE = "The recorded track was not read.";
 const SOURCE = 'MSFS, recorded by wayPoint at touchdown';
 
 export interface Stop { name: string; icon: string; at: string; plan?: string; delta?: string }

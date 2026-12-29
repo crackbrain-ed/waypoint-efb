@@ -15,7 +15,7 @@
   "more",
   ", no wind on the plan",
   "SIGMETs not read",
-  "Can't tell the SIGMETs: those read are over",
+  "SIGMETs not known: those read are over",
   "SIGMETs not read in full",
   "No thunderstorm or turbulence SIGMETs on this stretch",
   "No plan, so only what the sim reads",
@@ -24,6 +24,6 @@
   "Not on the plan",
   "Calm",
   "Until {gate}",
-  "Can't tell the SIGMETs now",
+  "SIGMETs not known now",
   "Real-world SIGMETs, read {readAt}"
 ]

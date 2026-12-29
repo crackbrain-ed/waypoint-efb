@@ -24,7 +24,7 @@
   "{value} required",
   "Counts for {name} only on {value}",
   "Event at {where} · {name} · {e}",
-  "ATC online: VATSIM's list could not be read.",
+  "No connection to {value}.",
   "{a} none",
   "ATC online: {parts}",
   "Not read yet.",

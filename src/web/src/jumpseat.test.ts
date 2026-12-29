@@ -13,7 +13,7 @@ test("the row's decisions", () => {
   for (const landed of [null, 'XEXB']) {
     assert.deepEqual(hereRow({ ...base, landed }), { ...shut, opener: 'Jumpseat to another airport', landed });
     assert.deepEqual(hereRow({ ...base, landed, opened: true }), { ...shut, field: true, opener: 'Jumpseat to another airport', cantTell: 'MSFS is not running yet.', landed });
-    assert.equal(hereRow({ ...base, landed, opened: true, simOff: false }).cantTell, "wayPoint can't tell where your aircraft stands.");
+    assert.equal(hereRow({ ...base, landed, opened: true, simOff: false }).cantTell, "wayPoint doesn't know where your aircraft stands.");
   }
   // The last landing where vAMSYS has the pilot already: no hint.
   assert.equal(hereRow({ ...base, landed: 'XEXA' }).landed, null);

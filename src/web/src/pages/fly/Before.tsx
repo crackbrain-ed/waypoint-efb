@@ -46,7 +46,7 @@ function Box({ box, held }: { box: FormBox; held: Held }) {
   const { airports, free, search, again, failed, notes, wire, id, first, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
   return (
     <SelectBox {...drawn} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
-      search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports could not be read.', press: 'fly.airports.find' }) } : undefined}
+      search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports were not read.', press: 'fly.airports.find' }) } : undefined}
       free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => held.again(box) }} />
   );
 }

@@ -82,9 +82,18 @@ function between(s: Snapshot): Snapshot {
 }
 /** The network's data can't be read. */
 function unseen(s: Snapshot): Snapshot {
-  Object.assign(s.flight!.network!, { state: 'unknown', why: "VATSIM's data can't be read.", canTrack: undefined });
-  s.flight!.atc = { state: 'cantTell', why: "VATSIM's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
+  Object.assign(s.flight!.network!, { state: 'unknown', why: 'No connection to VATSIM.', canTrack: undefined });
+  s.flight!.atc = { state: 'cantTell', why: 'No connection to VATSIM.', hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
   return s;
+}
+/** One is online near the aircraft, and where its sector lies is not on the map. */
+function unplaced(s: Snapshot): Snapshot {
+  Object.assign(s.flight!.atc!, { state: 'none', here: [], next: [], nearUnplaced: ['XEXD_CTR'], spans: [{ ...s.flight!.atc!.spans[1], fromNm: 0, here: true, kind: 'unknown' }] });
+  return s;
+}
+function astray(s: Snapshot): Snapshot {
+  Object.assign(s.flight!.atc!, { state: 'cantTell', why: 'You are more than 50 NM from the planned route.', here: [], next: [], spans: [] });
+  return offRoute(s);
 }
 /** The departure has a Ground and a Tower. */
 function grounded(s: Snapshot): Snapshot {
@@ -129,6 +138,7 @@ export const stageViews = {
   atc: {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
     unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
+    unplaced: () => [unplaced(online()), false], offroute: () => [astray(online()), false],
   },
   missing: missingViews(online),
   away: awayViews,

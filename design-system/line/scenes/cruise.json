@@ -904,7 +904,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -914,7 +914,7 @@
   "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
-   "No ATC seen online between Top of descent and Landing",
+   "No ATC online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
@@ -2148,7 +2148,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2158,7 +2158,7 @@
   "label": "The flight from XEXA to XEXB as one line, 107 NM to go",
   "list": [
    "The aircraft is between Top of climb and Top of descent",
-   "No ATC seen online between Top of descent and Landing",
+   "No ATC online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
@@ -2635,17 +2635,7 @@
    }
   ],
   "buttons": [],
-  "atc": {
-   "wire": "atc.here",
-   "label": "Example Control, likely",
-   "icon": "atc-control",
-   "figure": "126.700",
-   "old": true,
-   "more": {
-    "press": "more.value",
-    "open": false
-   }
-  },
+  "atc": null,
   "next": null,
   "calls": false,
   "clear": null,
@@ -2663,7 +2653,7 @@
      {
       "wire": "more.sector",
       "label": "On this sector",
-      "text": "Until top of descent. Can't tell the SIGMETs now."
+      "text": "Until top of descent. SIGMETs not known now."
      },
      {
       "wire": "more.sector.wind",
@@ -2853,36 +2843,6 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "An estimate from the distance to go and the speed over the ground."
-     }
-    ]
-   },
-   "atc.here": {
-    "title": "ATC",
-    "rows": [
-     {
-      "wire": "atc.here",
-      "label": "Example Control",
-      "text": "126.700, likely here"
-     },
-     {
-      "wire": "atc.next",
-      "label": "XEXB Approach",
-      "text": "124.200, likely in 9 min"
-     },
-     {
-      "wire": "atc.next",
-      "label": "XEXB Tower",
-      "text": "122.100, likely in 14 min"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "VATSIM, last read 10:24Z"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map, so a station is only likely the one to call."
      }
     ]
    }
@@ -3323,7 +3283,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4354,7 +4314,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5077,7 +5037,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

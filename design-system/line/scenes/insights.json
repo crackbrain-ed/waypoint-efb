@@ -1028,7 +1028,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "none seen"
+      "text": "none online"
      }
     ],
     "ground": false,
@@ -1038,7 +1038,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -8658,7 +8658,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "none seen"
+      "text": "none online"
      }
     ],
     "ground": false,
@@ -8668,7 +8668,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -17815,7 +17815,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "none seen"
+      "text": "none online"
      }
     ],
     "ground": false,
@@ -17825,7 +17825,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -18284,7 +18284,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 started down between 4 min early and 5 min late.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "speed",
@@ -18319,7 +18319,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 were between 5 and 21 kt over the touchdown speed there.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "touchdown",
@@ -18388,7 +18388,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 came down about 1,100 to 2,200 ft past the threshold.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "centreline",
@@ -18423,7 +18423,7 @@
       },
       "outside": false,
       "said": "18 of your last 20 were about 0 to 30 ft off it.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "airTime",
@@ -18458,7 +18458,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 were between 3 min under and 4 min over the planned air time.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "pushback",

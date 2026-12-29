@@ -54,7 +54,7 @@ function later(): Snapshot {
 function untold(what: 'both' | 'descent' | 'atc' = 'both'): Snapshot {
   const s = at('away', what === 'atc' ? {} : { backBy: null }), f = s.flight!;
   if (what !== 'atc') f.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
-  if (what !== 'descent') f.atc = { state: 'cantTell', why: "The network's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
+  if (what !== 'descent') f.atc = { state: 'cantTell', why: 'No connection to the network.', hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
   return s;
 }
 /** An ask of the core that is open meanwhile. */

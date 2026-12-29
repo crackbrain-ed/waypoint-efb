@@ -22,7 +22,7 @@
   "The times weren't recorded.",
   "wayPoint doesn't know when the go-around was.",
   "wayPoint can't read fuel yet.",
-  "wayPoint can't read the recorded track.",
+  "The recorded track was not read.",
   "wayPoint can't read this flight's plan now.",
   "wayPoint can't tell the runway of this landing.",
   "The place is not told on grass, on water or for a helicopter.",

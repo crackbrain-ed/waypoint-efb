@@ -224,7 +224,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
     })),
     open: {
       id: now.key, number: rows.indexOf(now) + 1, of: rows.length, icon: failed ? 'failed' : icons[now.key],
-      title: unread ? 'The plan could not be read' : item && !works ? item.title : now.key === 'plan' && plan ? 'The plan is read' : titles(net)[now.key],
+      title: unread ? 'The plan was not read' : item && !works ? item.title : now.key === 'plan' && plan ? 'The plan is read' : titles(net)[now.key],
       now: reading ? readingWords('plan') : unread ? [flight.planRead!.message && `${flight.planRead!.message.replace(/\.$/, '')}.`, isAirline(scenario) && done.some((r) => r.key === 'book') ? 'Your booking is kept.' : null].filter(Boolean).join(' ') : nows(net)[now.key],
       reads: reading, next: unread ? 'Nothing until the plan is read.' : next, tone, values: shown, group, waits: unread ? waits : [], ask: item,
     },

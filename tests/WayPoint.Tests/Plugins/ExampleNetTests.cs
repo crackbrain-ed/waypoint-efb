@@ -437,7 +437,7 @@ public sealed class ExampleNetTests
     public void A_sentence_about_a_network_that_is_not_there_begins_with_a_capital()
     {
         var gone = FlightNetwork.Flown(null, Tools.SimBriefVatsim);
-        Assert.Equal("Your network's data can't be read.", AtcAheadView.Unread(gone.Name).Why);
+        Assert.Equal("No connection to your network.", AtcAheadView.Unread(gone.Name).Why);
         var flow = new NetworkFlow("flight", gone, "Example Planner");
         flow.Apply(new() { Feed = new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Unreachable) }, Id, null, At(0));
         Assert.Contains("Your network can't be reached.", System.Text.Json.JsonSerializer.Serialize(flow.View(Plans.Read("matching.json").Plan, new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0)), "open", false, false, new(null, null), At(0)), Snapshot.Json).Replace("\\u0027", "'"));

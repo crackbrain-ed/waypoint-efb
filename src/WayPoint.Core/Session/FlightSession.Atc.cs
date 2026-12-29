@@ -78,7 +78,8 @@ public sealed partial class FlightSession
     /// <summary>Shown once the aircraft has moved.</summary>
     private AtcAheadView? AtcView(DateTimeOffset now) =>
         FlownOnNetwork is not { Active: true } ? null : Network is not { } network ? AtcAheadView.Unread(OnNetwork.Names.Network)
-            : network.Places == PlacesTold.NotGiven ? null : network.Fresh(now) && _atc is { } atc ? atc : AtcAheadView.Unread(OnNetwork.Names.Network);
+            : network.Places == PlacesTold.NotGiven ? null : !network.Fresh(now) ? AtcAheadView.Unread(OnNetwork.Names.Network)
+            : _atc ?? AtcAheadView.WithoutPlaces(OnNetwork.Names.Network);
 
     private StoredFlight? FlownOnNetwork =>
         _flight is { Status: FlightStatus.Open, Start: not null } flight && Member is not null ? flight : null;

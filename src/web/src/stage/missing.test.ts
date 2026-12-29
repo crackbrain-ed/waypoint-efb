@@ -350,7 +350,7 @@ test('a silent or paused sim takes no sentence of a time away, and without the s
   }
   assert.match(said(silence(awayViews.stayOff()[0])).text, /You chose to stay off\.$/);
   for (const [s, why] of [[silence(at('away')), /No data from MSFS for 2 min\./], [simOff(at('away')), /Sim not connected\./]] as const) {
-    assert.equal(said(s).text, "wayPoint can't tell when to call you back.");
+    assert.equal(said(s).text, "wayPoint doesn't know when to call you back.");
     assert.match(said(s).second!, why);
   }
 });
