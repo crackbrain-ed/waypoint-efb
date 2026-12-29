@@ -342,6 +342,23 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     }
 
     [Theory]
+    [InlineData("EXA001 — XEXA-XEXB", FlightMatch.Same)]
+    [InlineData("EXA009 — XEXA-XEXB", FlightMatch.Same)]
+    [InlineData("EXA001 — XEXC-XEXB", FlightMatch.Differs)]
+    [InlineData("EXA001 — XEXA-XEXC", FlightMatch.Differs)]
+    [InlineData("EXA001 — XEXB-XEXA", FlightMatch.Differs)]
+    [InlineData("No Flight", FlightMatch.Unknown)]
+    [InlineData("EXA001", FlightMatch.Unknown)]
+    public void Before_a_flight_the_two_airports_tell_what_is_tracked_and_an_unread_line_tells_nothing(string line, FlightMatch expected)
+    {
+        TrackedFlight route = new(null, "XEXA", "XEXB");
+        Assert.Equal(expected, PegasusWindow.LineMatch([line], route));
+        // What a press goes by is still told by all three alone.
+        Assert.Equal(FlightMatch.Unknown, PegasusWindow.FieldsMatch(["EXA001", "XEXA", "XEXB"], route, FlightMatch.Same));
+        Assert.Equal(FlightMatch.Unknown, PegasusWindow.CardMatch(["EXA001", "XEXA", "XEXB"], route));
+    }
+
+    [Theory]
     [InlineData("all", FlightMatch.Same, FlightMatch.Same)]
     [InlineData("noCallsign", FlightMatch.Same, FlightMatch.Unknown)]
     [InlineData("noArrival", FlightMatch.Same, FlightMatch.Unknown)]

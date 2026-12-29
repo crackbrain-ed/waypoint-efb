@@ -14,6 +14,7 @@ internal sealed class SimStand(World world) : ISimSource
     private SimSample _stands = Support.Ground();
     private bool _paused, _flies, _moved, _left;
     private TimeSpan _handledSince;
+    private DateTimeOffset? _startedAt;
 
     public SimSourceKind Kind => SimSourceKind.Replay;
     public TimeProvider Clock => world.Clock;
@@ -59,7 +60,7 @@ internal sealed class SimStand(World world) : ISimSource
             if (Up)
             {
                 // What a new connection asks for. One that hangs answers none of it.
-                sink.TryWrite(new SimConnected(world.Now, "Example sim"));
+                sink.TryWrite(new SimConnected(world.Now, "Example sim") { StartedAt = _startedAt });
                 if (_running is { } running && !world.Is("msfs", "hung"))
                 {
                     sink.TryWrite(new SimFlightLoaded(world.Now, _menu, Initial: true));
@@ -84,12 +85,14 @@ internal sealed class SimStand(World world) : ISimSource
                 signal = reading = reading with { Sample = Handled(reading.Sample) };
                 world.Truth.Readings.Add(reading);
                 _stands = reading.Sample;
-                world.Tracker.Hear(reading.Sample);
+                // Before the aircraft is loaded there is none to follow.
+                if (!world.Is("msfs", "menu", "loading")) world.Tracker.Hear(reading.Sample);
             }
+            else if (signal is SimConnected connected) world.Truth.Happened.Add(signal = connected with { StartedAt = _startedAt ??= world.Now });
             else world.Truth.Happened.Add(signal);
             if (signal is SimRunning { Running: var runs }) _running = runs;
             if (signal is SimFlightLoaded { IsMainMenu: var menu }) _menu = menu;
-            if (signal is SimClosed) (Up, _running) = (false, null);
+            if (signal is SimClosed) (Up, _running, _startedAt) = (false, null, null);
             foreach (var sink in _heardBy) sink.TryWrite(signal);
         }
     }

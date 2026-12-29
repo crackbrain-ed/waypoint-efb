@@ -161,7 +161,11 @@ public sealed class WindowsToolCloserTests : IDisposable
     public async Task The_close_of_one_run_leaves_a_second_instance_of_the_program_open()
     {
         var ours = await Start("normal");
+        var named = new ProcessWatch(_ => Path.GetFileNameWithoutExtension(Exe));
+        Assert.Equal(ours.StartTime.ToUniversalTime(), named.StartedAt("example")!.Value.UtcDateTime);
         var theirs = await Start("normal");
+        // Of two nobody can tell which one is meant.
+        Assert.Null(named.StartedAt("example"));
         var watch = new ProcessWatch(Support.Programs.ProcessName);
         WayPoint.Core.Apps.AppRun run;
         using (var handle = ToolProcess.Open(ours.Id, out _)) run = new(ours.Id, ToolProcess.MadeAt(handle)!.Value, Exe);
