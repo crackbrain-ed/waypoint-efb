@@ -1,6 +1,6 @@
 // Events: what counts for the flight at its two airports, the words of the link to the page, and the page itself: the airline's list, the
 // network's list and the globe. The rules are today's (events.ts); here are the words and what is drawn. Every time is real UTC, and an event
-// is held against real times only: now, the planned departure and the planned landing. The sim's own clock is never asked.
+// is held against real times only: now, when it leaves and when it lands. The sim's own clock is never asked.
 import {
   airlinePage, airlineState, asksNetwork, current, networkFor, networkPage, passLines, periodWords, readTime, startsWords,
   type AirlineEvent, type EventsAt, type EventsFlight, type EventsPress, type EventsState, type EventsView, type EventsWords, type NetworkEvent, type PassLine,
@@ -18,7 +18,7 @@ import { events as read, live } from '../wire/select.ts';
 import type { FormLine, FormLink } from './form.ts';
 import { headOf } from './head.ts';
 import type { InfoOf } from './insights/airports.ts';
-import { unheard } from './sentence.ts';
+import { landsAt, leavesAt } from './linePlace.ts';
 import { isSpot } from './sun.ts';
 
 const ms = (at: string | null | undefined): number | null => { const t = at ? Date.parse(at) : NaN; return Number.isNaN(t) ? null : t; };
@@ -27,11 +27,11 @@ const plural = (n: number, one: string) => (n === 1 ? `1 ${one}` : `${n} ${one}s
 
 // ---- The flight an event is held against
 
-/** The flight that is open. Its landing is the one expected now; on the ground before, the plan's. Without a reading of the sim nothing is expected. */
+/** The flight that is open. It leaves and lands when the line and the foot have it; `departs` null is now. */
 export function flightNow(s: Snapshot, stage: ScreenStage): EventsFlight | null {
   if (!live.flightId(s)) return null;
   const { from, to } = headOf(s), ground = stage === 'prepare' || stage === 'taxiOut', on = live.flownOn(s)?.value;
-  return { from, to, departs: live.planOffBlocks(s) ?? null, lands: (unheard(s) ? null : live.landingAbout(s)) ?? (ground ? live.planLanding(s) : null) ?? null, online: !!on && on !== 'offline', left: !ground, landed: stage === 'taxiIn' || stage === 'onStand' };
+  return { from, to, departs: leavesAt(s), lands: landsAt(s)?.at ?? null, online: !!on && on !== 'offline', left: !ground, landed: stage === 'taxiIn' || stage === 'onStand' };
 }
 
 /** `connected`: the airline's site is saved. `listed`: the core can read its lists. What of the snapshot decides whether the airline's events may be read, and which airports are the pilot's. */
@@ -125,7 +125,7 @@ export interface EventNote { text: string; when?: string; against?: true; links:
 export function eventNotes(s: Snapshot, view: EventsView | null, stage: ScreenStage, phone: boolean): EventNote[] {
   const way = live.start(s)?.scenario, f = flightNow(s, stage);
   if (!view || !way || !f || stage !== 'prepare' || !ticketShown(s)) return [];
-  const planned = live.departureTime(s)?.value, departs = typeof planned === 'string' && /^\d{4}-\d\d-\d\dT/.test(planned) ? planned : view.now;
+  const planned = live.departureTime(s)?.value, departs = typeof planned === 'string' && /^\d{4}-\d\d-\d\dT/.test(planned) && ms(planned)! > ms(view.now)! ? planned : view.now;
   const inFoot = new Map(phone ? [] : (['to', 'from'] as const).flatMap((end) => countsFor(view, end, f).slice(0, 1).map((e) => [e.id, f[end]!] as const)));
   const notes = (id: string, e: AirlineEvent | NetworkEvent, only: Pick<EventsView, 'network'> & { events: AirlineEvent[] }) => {
     const one = { ...view, network: only.network, airline: { ...view.airline, events: only.events } }, at = inFoot.get(id), period = ` · ${periodWords(e)}`;

@@ -19,6 +19,17 @@ test('off blocks that is late says so with a caution, and before that it has nei
   assert.deepEqual([late.label, late.figure, late.unit, late.tag?.text, late.tag?.tone], ['Off blocks', '3', 'min', 'late', 'caution']);
 });
 
+test('on blocks counts while its estimate is ahead, and there is none and no "late" once it has gone by', () => {
+  const onBlocks = (after: number) => {
+    const s = stageViews.stages.taxiIn()[0], { landing, onBlocks: on } = s.flight!.plan!.times;
+    s.now = new Date(Date.parse(s.flight!.figures.landedAt!) + Date.parse(on!) - Date.parse(landing!) + after * 60000).toISOString();
+    const m = stageModel(s, { lost: false });
+    assert.ok(m.built);
+    return m.values.filter((v) => v.wire === 'txi.onb').map((v) => [v.label, v.figure, v.tag]);
+  };
+  assert.deepEqual([onBlocks(-2), onBlocks(0), onBlocks(3)], [[['On blocks in', '2', undefined]], [], []]);
+});
+
 test('a plan without its time off blocks: nothing is counted, and the list says why', () => {
   const s = stageViews.stages.stand()[0];
   s.flight!.plan!.times.offBlocks = null;

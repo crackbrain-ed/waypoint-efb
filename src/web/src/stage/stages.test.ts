@@ -307,9 +307,10 @@ test('after off blocks each gate ahead is as late or early as the flight left, s
   assert.deepEqual(['toc', 'on'].map((id) => node(at('taxiOut', (s) => { s.flight!.figures.offBlocksAt = null; }), id).time!.kind), ['plan', 'plan'], 'off blocks not seen');
 });
 
-test('a gate ahead has no time once its moved time has gone by, and the later ones keep theirs', () => {
+test('still taxiing after its moved take-off the flight goes on from now, and no gate ahead lies behind', () => {
   const d = at('taxiOut', (s) => { const { times } = s.flight!.plan!; s.flight!.figures.offBlocksAt = later(times.offBlocks!, 30); s.now = later(times.topOfClimb!, 33); });
-  assert.deepEqual([timeOf(d, 'toc'), /^about /.test(timeOf(d, 'tod') ?? '')], [null, true]);
+  const { takeOff, topOfClimb, topOfDescent } = stageViews.stages.taxiOut()[0].flight!.plan!.times, on = (gate: string | null) => `about ${later(later(topOfClimb!, 33), (Date.parse(gate!) - Date.parse(takeOff!)) / 60000).slice(11, 16)}Z`;
+  assert.deepEqual([timeOf(d, 'to'), timeOf(d, 'toc'), timeOf(d, 'tod')], [null, on(topOfClimb), on(topOfDescent)]);
 });
 
 test('along the line no time that was seen or is about is earlier than one behind it, and a time of the plan that breaks it says so', () => {
