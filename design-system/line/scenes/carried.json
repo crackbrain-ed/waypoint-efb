@@ -42,6 +42,13 @@
    "words": "Push back when cleared. wayPoint follows from the aircraft.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "std.off",
    "label": "Off blocks in",
@@ -677,7 +684,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -687,7 +694,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -707,7 +714,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": "vPilot",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -729,7 +736,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": "plan 10:03Z",
      "state": "ahead"
     },
     {
@@ -749,7 +756,7 @@
      "label": "Take-off",
      "above": false,
      "note": null,
-     "time": "10:08Z",
+     "time": "plan 10:08Z",
      "state": "ahead"
     },
     {
@@ -759,7 +766,7 @@
      "label": "Top of climb",
      "above": true,
      "note": null,
-     "time": "10:20Z",
+     "time": "plan 10:20Z",
      "state": "ahead"
     },
     {
@@ -769,7 +776,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "plan 10:28Z",
      "state": "ahead"
     },
     {
@@ -779,7 +786,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "plan 10:43Z",
      "state": "ahead"
     },
     {
@@ -799,7 +806,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:47Z",
+     "time": "plan 10:47Z",
      "state": "ahead"
     },
     {
@@ -1326,6 +1333,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -1407,15 +1427,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -1977,7 +1989,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -1987,7 +1999,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -2007,7 +2019,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -2573,6 +2585,19 @@
    "work": true
   },
   "sentence": null,
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -2654,15 +2679,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -3200,7 +3217,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -3210,7 +3227,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -3230,7 +3247,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {

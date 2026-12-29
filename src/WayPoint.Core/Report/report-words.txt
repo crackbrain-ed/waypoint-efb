@@ -343,6 +343,7 @@ departure
 departures
 deph
 depm
+deptime
 descent
 dest
 destination

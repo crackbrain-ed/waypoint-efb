@@ -101,6 +101,13 @@
    "share": 0.5,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -148,10 +155,10 @@
   ],
   "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -677,7 +684,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -687,7 +694,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -1124,8 +1131,7 @@
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
+      "state": "failed"
      }
     ],
     "work": false,
@@ -1135,24 +1141,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
       "state": "done"
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
+      "state": "failed"
      }
     ],
     "work": false,
+    "before": "2 more running",
     "all": true
    }
   },
@@ -1197,10 +1195,43 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "app": "pegasus",
    "words": "Pegasus didn't start.",
    "second": "wayPoint started it, but didn't see it running. Without Pegasus, no report will be sent.",
+   "state": "Went wrong.",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "dis.startRest",
+    "label": "Start it again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "dis.done",
+      "label": "It runs already",
+      "icon": "check",
+      "disabled": false
+     },
+     {
+      "press": "report.open",
+      "label": "Report a problem",
+      "icon": "external",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Go on without Pegasus",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -1247,34 +1278,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Start it again",
-    "press": "dis.startRest",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.ways",
-    "label": "Other ways",
-    "icon": "more"
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Go on without Pegasus",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -1810,7 +1819,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -1820,7 +1829,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -2253,8 +2262,7 @@
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
+      "state": "failed"
      },
      {
       "name": "Pegasus",
@@ -2277,8 +2285,7 @@
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
+      "state": "failed"
      },
      {
       "name": "Pegasus",
@@ -2341,6 +2348,13 @@
    "share": 0.5,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -2388,10 +2402,10 @@
   ],
   "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -2917,7 +2931,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -2927,7 +2941,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -3448,6 +3462,13 @@
    "share": 0.6,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -3471,10 +3492,10 @@
   ],
   "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -3873,6 +3894,13 @@
    "share": 0.4166666666666667,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -3920,10 +3948,10 @@
   ],
   "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -4593,7 +4621,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -4603,7 +4631,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -5036,8 +5064,7 @@
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
+      "state": "failed"
      },
      {
       "name": "Example App 6",
@@ -5056,25 +5083,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Example Application with a very long name indeed",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
       "state": "done"
      },
      {
       "name": "Pegasus",
-      "state": "failed",
-      "words": "It was not seen running."
-     },
-     {
-      "name": "Example App 6",
-      "state": "done"
+      "state": "failed"
      }
     ],
     "work": false,
-    "before": "8 more running",
+    "before": "10 more running",
     "all": true
    }
   },
@@ -5119,10 +5137,43 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "app": "pegasus",
    "words": "Pegasus didn't start.",
    "second": "wayPoint started it, but didn't see it running. Without Pegasus, no report will be sent.",
+   "state": "Went wrong.",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "dis.startRest",
+    "label": "Start it again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "dis.done",
+      "label": "It runs already",
+      "icon": "check",
+      "disabled": false
+     },
+     {
+      "press": "report.open",
+      "label": "Report a problem",
+      "icon": "external",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Go on without Pegasus",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -5169,34 +5220,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Start it again",
-    "press": "dis.startRest",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.ways",
-    "label": "Other ways",
-    "icon": "more"
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Go on without Pegasus",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -5876,7 +5905,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -5886,7 +5915,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -6311,8 +6340,7 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed",
-      "words": "Windows didn't start it."
+      "state": "failed"
      },
      {
       "name": "Example App 2",
@@ -6341,8 +6369,7 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed",
-      "words": "Windows didn't start it."
+      "state": "failed"
      },
      {
       "name": "Example App 3",
@@ -6416,6 +6443,13 @@
    "share": 0.3333333333333333,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -6463,10 +6497,10 @@
   ],
   "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -7136,7 +7170,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -7146,7 +7180,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -7597,24 +7631,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "Volanta",
       "state": "done"
      },
      {
       "name": "MSFS 2024",
       "state": "work"
-     },
-     {
-      "name": "REX Atmos Core",
-      "state": "stopped"
      }
     ],
     "work": false,
-    "after": "1 not running",
+    "before": "1 more running",
     "all": true
    }
   },
@@ -7659,7 +7685,41 @@
    "icon": "failed",
    "words": "MSFS was not ready in time.",
    "second": "Still to start: REX Atmos Core and BeyondATC.",
+   "state": "Went wrong.",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "dis.startRest",
+    "label": "Start the rest",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "dis.done",
+      "label": "They run already",
+      "icon": "check",
+      "disabled": false
+     },
+     {
+      "press": "report.open",
+      "label": "Report a problem",
+      "icon": "external",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Go on without them",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -7682,34 +7742,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Start the rest",
-    "press": "dis.startRest",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.ways",
-    "label": "Other ways",
-    "icon": "more"
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Go on without them",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -8028,30 +8066,7 @@
     "work": false,
     "all": true
    },
-   "phone": {
-    "under": "start",
-    "steps": [
-     {
-      "name": "Volanta",
-      "state": "done"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "stopped"
-     },
-     {
-      "name": "REX Atmos Core",
-      "state": "stopped"
-     },
-     {
-      "name": "BeyondATC",
-      "state": "stopped"
-     }
-    ],
-    "work": false,
-    "before": "1 more running",
-    "all": true
-   }
+   "phone": null
   },
   "moves": null,
   "title": "Starting",
@@ -8094,7 +8109,47 @@
    "icon": "failed",
    "words": "MSFS closed.",
    "second": "Still to start: MSFS 2024, REX Atmos Core and BeyondATC. Without the sim, wayPoint can't follow the flight.",
+   "state": "Went wrong.",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "dis.startRest",
+    "label": "Start the rest",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "more.bring",
+      "label": "Start MSFS 2024 myself",
+      "icon": "hand",
+      "disabled": false
+     },
+     {
+      "press": "dis.done",
+      "label": "They run already",
+      "icon": "check",
+      "disabled": false
+     },
+     {
+      "press": "report.open",
+      "label": "Report a problem",
+      "icon": "external",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Go on without them",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -8117,34 +8172,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Start the rest",
-    "press": "dis.startRest",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.ways",
-    "label": "Other ways",
-    "icon": "more"
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Go on without them",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -8459,8 +8492,7 @@
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
+      "state": "failed"
      },
      {
       "name": "Pegasus",
@@ -8474,24 +8506,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "MSFS 2024",
       "state": "done"
      },
      {
       "name": "vPilot",
-      "state": "failed",
-      "words": "It asks for administrator rights."
-     },
-     {
-      "name": "Pegasus",
-      "state": "done"
+      "state": "failed"
      }
     ],
     "work": false,
+    "before": "2 more running",
     "all": true
    }
   },
@@ -8536,10 +8560,37 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "app": "vpilot",
    "words": "vPilot didn't start.",
    "second": "It asks for administrator rights, which wayPoint never gives. Start it yourself. Without vPilot, wayPoint can't connect you to VATSIM.",
+   "state": "Went wrong.",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "dis.done",
+    "label": "It runs already",
+    "icon": "check",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "report.open",
+      "label": "Report a problem",
+      "icon": "external",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Go on without vPilot",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -8586,34 +8637,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "check",
-    "label": "It runs already",
-    "press": "dis.done",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.ways",
-    "label": "Other ways",
-    "icon": "more"
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Go on without vPilot",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -9153,7 +9182,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -9163,7 +9192,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -9606,29 +9635,7 @@
     "work": false,
     "all": true
    },
-   "phone": {
-    "under": "start",
-    "steps": [
-     {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "stopped"
-     },
-     {
-      "name": "vPilot",
-      "state": "stopped"
-     },
-     {
-      "name": "Pegasus",
-      "state": "stopped"
-     }
-    ],
-    "work": false,
-    "all": true
-   }
+   "phone": null
   },
   "moves": null,
   "route": 1,
@@ -9676,6 +9683,51 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "dis.startRest",
+    "label": "Start the rest",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "more.bring",
+      "label": "Start MSFS 2024 myself",
+      "icon": "hand",
+      "disabled": false
+     },
+     {
+      "press": "more.bring",
+      "label": "Start vPilot myself",
+      "icon": "hand",
+      "disabled": false
+     },
+     {
+      "press": "more.bring",
+      "label": "Start Pegasus myself",
+      "icon": "hand",
+      "disabled": false
+     },
+     {
+      "press": "dis.done",
+      "label": "They run already",
+      "icon": "check",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Go on without them",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -9721,34 +9773,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Start the rest",
-    "press": "dis.startRest",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.ways",
-    "label": "Other ways",
-    "icon": "more"
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Go on without them",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -10294,7 +10324,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -10304,7 +10334,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -10741,23 +10771,16 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "MSFS 2024",
       "state": "done"
      },
      {
       "name": "vPilot",
       "state": "unknown"
-     },
-     {
-      "name": "Pegasus",
-      "state": "done"
      }
     ],
     "work": false,
+    "before": "2 more running",
     "all": true
    }
   },
@@ -10802,11 +10825,37 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "app": "vpilot",
    "words": "Can't tell if vPilot runs.",
    "second": "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM.",
    "tag": "Your turn",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "dis.startRest",
+    "label": "Start it",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "dis.done",
+      "label": "It runs already",
+      "icon": "check",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Go on without vPilot",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -10853,34 +10902,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Start it",
-    "press": "dis.startRest",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.ways",
-    "label": "Other ways",
-    "icon": "more"
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Go on without vPilot",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -11416,7 +11443,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -11426,7 +11453,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -11917,9 +11944,23 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "You skipped the plan. Your apps have not started.",
+   "words": "You skipped the plan.",
+   "second": "Your apps have not started.",
    "tag": "Your turn",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "dis.startAnyway",
+    "label": "Start the apps anyway",
+    "icon": "power",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -11961,20 +12002,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "power",
-    "label": "Start the apps anyway",
-    "press": "dis.startAnyway",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -12432,6 +12465,13 @@
    "share": 0,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -12455,10 +12495,10 @@
   ],
   "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -12696,30 +12736,8 @@
  "asked": {
   "act": "act.file",
   "steps": {
-   "wide": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "File the plan",
-      "state": "turn",
-      "asks": true
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "File the plan",
-      "state": "turn",
-      "asks": true
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "route": 1,
@@ -12797,6 +12815,33 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "dis.filingOpen",
+    "label": "File it myself",
+    "icon": "external",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "dis.filingRead",
+      "label": "Look again",
+      "icon": "refresh",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Skip filing",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
+  },
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -12841,27 +12886,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "external",
-    "label": "File it myself",
-    "press": "dis.filingOpen",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Skip filing",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -13333,7 +13363,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -13343,7 +13373,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -13802,6 +13832,13 @@
    "icon": "stage-prepare",
    "words": "All running. No aircraft in the sim yet.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "std.off",
@@ -14348,7 +14385,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -14358,7 +14395,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -14882,10 +14919,25 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "route-plane",
+   "icon": "hourglass",
    "words": "SimBrief makes the plan.",
+   "state": "Waits.",
    "time": "0:04",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [
+     {
+      "press": "dis.skip",
+      "label": "Skip the plan",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
   },
   "lead": {
    "word": true,
@@ -14926,20 +14978,12 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "icon": "skipped",
-    "label": "Skip the plan",
-    "press": "dis.skip",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -15428,8 +15472,9 @@
   },
   "sentence": {
    "tone": "working",
-   "icon": "route-plane",
+   "icon": "hourglass",
    "words": "SimBrief makes the plan.",
+   "state": "Waits.",
    "time": "0:04",
    "work": true
   },
@@ -15438,20 +15483,26 @@
     "key": "makePlan",
     "sentence": {
      "tone": "working",
-     "icon": "route-plane",
+     "icon": "hourglass",
      "words": "SimBrief makes the plan.",
+     "state": "Waits.",
      "time": "0:04",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "link",
-      "icon": "skipped",
-      "label": "Skip the plan",
-      "press": "dis.skip",
-      "disabled": false
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [
+       {
+        "press": "dis.skip",
+        "label": "Skip the plan",
+        "icon": "skipped",
+        "disabled": false
+       }
+      ],
+      "stop": []
      }
-    ]
+    }
    },
    {
     "key": "apps",
@@ -15461,7 +15512,13 @@
      "words": "Pegasus didn't start.",
      "work": true
     },
-    "presses": []
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
+     }
+    }
    }
   ],
   "lead": {
@@ -15505,10 +15562,10 @@
   ],
   "buttons": [],
   "stop": {
-   "kind": "link",
-   "icon": "x",
+   "press": "more.cancel",
    "label": "Stop Dispatch",
-   "press": "more.cancel"
+   "icon": "x",
+   "disabled": false
   },
   "atc": null,
   "next": null,
@@ -15904,23 +15961,17 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done"
-     },
-     {
       "name": "MSFS 2024",
       "state": "done"
      },
      {
       "name": "vPilot",
       "state": "work"
-     },
-     {
-      "name": "Pegasus",
-      "state": "toCome"
      }
     ],
     "work": false,
+    "before": "1 more running",
+    "after": "1 to come",
     "all": true
    }
   },
@@ -15969,6 +16020,42 @@
    "words": "wayPoint isn't answering.",
    "work": false
   },
+  "questions": [
+   {
+    "key": "stage",
+    "sentence": {
+     "tone": "caution",
+     "icon": null,
+     "words": "wayPoint isn't answering.",
+     "work": false
+    },
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
+     }
+    }
+   },
+   {
+    "key": "apps",
+    "sentence": {
+     "tone": "working",
+     "icon": "power",
+     "app": "vpilot",
+     "words": "vPilot is starting.",
+     "share": 0.5,
+     "work": false
+    },
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
+     }
+    }
+   }
+  ],
   "lead": {
    "word": true,
    "wire": "dis.step",
@@ -16535,7 +16622,7 @@
      "at": -10,
      "icon": "ticket",
      "label": "Book",
-     "note": "vAMSYS",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -16545,7 +16632,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false

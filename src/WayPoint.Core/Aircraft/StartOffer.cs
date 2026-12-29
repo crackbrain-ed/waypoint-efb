@@ -32,7 +32,13 @@ public sealed record KeptStart(
     /// <summary>The plan already made that was chosen; null when the route was typed.</summary>
     public string? PlanId { get; init; }
     public string? Airframe { get; init; }
+    /// <summary>The flight had a booking wayPoint saw: it is still at the airline. Left out where wayPoint knows of none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StillBooked? Booked { get; init; }
 }
+
+/// <param name="Plan">Its plan is there too.</param>
+public sealed record StillBooked(string From, string To, bool Plan);
 
 /// <param name="State">checking, found or failed.</param>
 /// <param name="ReadAt">When the planner last gave a plan.</param>

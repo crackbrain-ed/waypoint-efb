@@ -165,9 +165,9 @@ internal sealed class Flyer(StageDetector? detector = null)
     public FlightStage? Stage => Detector.Stage;
     public IEnumerable<FlightStage?> Stages => Changes.Select(c => c.Stage);
 
-    public Flyer Run(int seconds, Func<int, SimSample> sample, bool paused = false)
+    public Flyer Run(int seconds, Func<int, SimSample> sample, bool paused = false, bool flewHere = false)
     {
-        for (var i = 0; i < seconds; i++, T++) Changes.AddRange(Detector.Process(Support.At(T), sample(T), paused));
+        for (var i = 0; i < seconds; i++, T++) Changes.AddRange(Detector.Process(Support.At(T), sample(T), paused, flewHere));
         return this;
     }
 

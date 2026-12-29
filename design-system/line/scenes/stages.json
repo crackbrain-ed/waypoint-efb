@@ -44,6 +44,13 @@
    "share": 0.08333333333333333,
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "std.off",
    "label": "Off blocks in",
@@ -586,7 +593,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -1077,6 +1084,13 @@
    "words": "Taxi to runway 16.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "std.rwy",
    "label": "Runway",
@@ -1134,9 +1148,13 @@
    },
    {
     "wire": "txo.toff",
-    "label": "Take-off in",
-    "figure": "3",
-    "unit": "min",
+    "label": "Take-off",
+    "under": {
+     "wire": "txo.toff",
+     "text": "plan 10:08"
+    },
+    "figure": "about 10:08",
+    "unit": "Z",
     "more": {
      "press": "more.value",
      "open": false
@@ -1427,6 +1445,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -1547,7 +1575,7 @@
      "above": false,
      "note": "to runway 16",
      "time": null,
-     "state": "ahead"
+     "state": "at"
     },
     {
      "id": "to",
@@ -1556,7 +1584,7 @@
      "label": "Take-off",
      "above": false,
      "note": null,
-     "time": "10:08Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -1691,12 +1719,12 @@
    "stretches": [
     {
      "from": -0.7,
-     "to": 0.40989690721649485,
+     "to": 0.5,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 0.40989690721649485,
+     "from": 0.5,
      "to": 5.735840285636902,
      "kind": "aheadAtc",
      "label": null
@@ -1721,7 +1749,7 @@
     }
    ],
    "aircraft": {
-    "at": 0.40989690721649485,
+    "at": 0.5,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -1754,7 +1782,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Off blocks and Taxi out",
+   "The aircraft is here: Taxi out",
    "No ATC seen online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing"
@@ -2102,6 +2130,13 @@
    "icon": "stage-climb",
    "words": "Top of climb in 4 min.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.level",
@@ -2711,7 +2746,7 @@
      "label": "Top of climb",
      "above": true,
      "note": null,
-     "time": "10:19Z",
+     "time": "about 10:19Z",
      "state": "ahead"
     },
     {
@@ -2721,7 +2756,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -2731,7 +2766,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:41Z",
+     "time": "about 10:41Z",
      "state": "ahead"
     },
     {
@@ -2751,7 +2786,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:45Z",
+     "time": "about 10:45Z",
      "state": "ahead"
     },
     {
@@ -3295,6 +3330,13 @@
    "icon": "stage-descent",
    "words": "1,700 ft above the planned descent.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.run",
@@ -3932,7 +3974,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:42Z",
+     "time": "about 10:42Z",
      "state": "ahead"
     },
     {
@@ -3952,7 +3994,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:46Z",
+     "time": "about 10:46Z",
      "state": "ahead"
     },
     {
@@ -4502,6 +4544,13 @@
    "icon": "stage-approach",
    "words": "Approach to runway 34.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.run",
@@ -5113,7 +5162,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:44Z",
+     "time": "about 10:44Z",
      "state": "ahead"
     },
     {
@@ -5133,7 +5182,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:48Z",
+     "time": "about 10:48Z",
      "state": "ahead"
     },
     {
@@ -5640,6 +5689,13 @@
    "words": "Taxi to the stand.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "txi.onb",
    "label": "On blocks in",
@@ -6141,7 +6197,7 @@
      "above": false,
      "note": "to the stand",
      "time": null,
-     "state": "ahead"
+     "state": "at"
     },
     {
      "id": "on",
@@ -6150,7 +6206,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:48Z",
+     "time": "about 10:48Z",
      "state": "ahead"
     },
     {
@@ -6218,7 +6274,7 @@
    "stretches": [
     {
      "from": -0.7,
-     "to": 11.771333333333333,
+     "to": 12.05,
      "kind": "flown",
      "label": null
     },
@@ -6230,7 +6286,7 @@
     }
    ],
    "aircraft": {
-    "at": 11.771333333333333,
+    "at": 12.05,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -6263,7 +6319,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 0 NM to go",
   "list": [
-   "The aircraft is between Landing and Taxi in"
+   "The aircraft is here: Taxi in"
   ],
   "around": {
    "sky": {
@@ -6612,6 +6668,13 @@
    "icon": "turbulence",
    "words": "Severe turbulence warned here near XAAAE.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.run",
@@ -7249,7 +7312,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:42Z",
+     "time": "about 10:42Z",
      "state": "ahead"
     },
     {
@@ -7269,7 +7332,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:46Z",
+     "time": "about 10:46Z",
      "state": "ahead"
     },
     {
@@ -7826,6 +7889,13 @@
    "icon": "gauge",
    "words": "Set standard. You are above the transition level.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.level",
@@ -8448,7 +8518,7 @@
      "label": "Top of climb",
      "above": true,
      "note": null,
-     "time": "10:19Z",
+     "time": "about 10:19Z",
      "state": "ahead"
     },
     {
@@ -8458,7 +8528,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -8468,7 +8538,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:41Z",
+     "time": "about 10:41Z",
      "state": "ahead"
     },
     {
@@ -8488,7 +8558,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:45Z",
+     "time": "about 10:45Z",
      "state": "ahead"
     },
     {
@@ -9033,6 +9103,19 @@
    "words": "Set standard. You are above the transition level.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -9117,15 +9200,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -9685,7 +9760,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -9695,7 +9770,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -9715,7 +9790,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -10285,6 +10360,13 @@
    "icon": "go-around",
    "words": "Going around.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.level",
@@ -10861,7 +10943,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:44Z",
+     "time": "about 10:44Z",
      "state": "ahead"
     },
     {
@@ -10881,7 +10963,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:48Z",
+     "time": "about 10:48Z",
      "state": "ahead"
     },
     {

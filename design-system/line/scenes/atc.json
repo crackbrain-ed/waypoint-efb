@@ -44,6 +44,19 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "atc.clear",
+      "label": "Clear",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "atc.calls",
    "label": "Contact on",
@@ -124,14 +137,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Clear",
-    "press": "atc.clear",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": true,
@@ -663,7 +669,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -673,7 +679,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -693,7 +699,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -1257,6 +1263,25 @@
    "words": "VATSIM connection lost.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "net.reconnect",
+    "label": "Reconnect",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay off",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -1338,21 +1363,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Reconnect",
-    "press": "net.reconnect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay off",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -1893,7 +1904,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -1903,7 +1914,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -1923,7 +1934,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -2491,6 +2502,13 @@
    "icon": "turbulence",
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.togo",
@@ -3074,7 +3092,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -3084,7 +3102,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -3104,7 +3122,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -3471,6 +3489,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -3552,15 +3583,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "",
@@ -4105,7 +4128,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -4115,7 +4138,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -4135,7 +4158,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -4693,6 +4716,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -4774,15 +4810,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "",
@@ -5317,7 +5345,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -5327,7 +5355,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -5347,7 +5375,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -5873,6 +5901,13 @@
    "icon": "stage-prepare",
    "words": "Push back when cleared. wayPoint follows from the aircraft.",
    "work": true
+  },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "std.off",
@@ -6509,7 +6544,7 @@
      "at": -8,
      "icon": "route-plane",
      "label": "Plan",
-     "note": "SimBrief",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -6519,7 +6554,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -6539,7 +6574,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": "vPilot",
+     "note": "you did it",
      "time": null,
      "state": "done",
      "above": false
@@ -6561,7 +6596,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": "plan 10:03Z",
      "state": "ahead"
     },
     {
@@ -6581,7 +6616,7 @@
      "label": "Take-off",
      "above": false,
      "note": null,
-     "time": "10:08Z",
+     "time": "plan 10:08Z",
      "state": "ahead"
     },
     {
@@ -6591,7 +6626,7 @@
      "label": "Top of climb",
      "above": true,
      "note": null,
-     "time": "10:20Z",
+     "time": "plan 10:20Z",
      "state": "ahead"
     },
     {
@@ -6601,7 +6636,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "plan 10:28Z",
      "state": "ahead"
     },
     {
@@ -6611,7 +6646,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "plan 10:43Z",
      "state": "ahead"
     },
     {
@@ -6631,7 +6666,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:47Z",
+     "time": "plan 10:47Z",
      "state": "ahead"
     },
     {

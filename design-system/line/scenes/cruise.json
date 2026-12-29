@@ -42,6 +42,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -123,15 +136,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -681,7 +686,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -691,7 +696,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -711,7 +716,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -1283,6 +1288,19 @@
    "second": "Sim paused. The values are 2 min old.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -1371,15 +1389,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -1919,7 +1929,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -1929,7 +1939,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -1949,7 +1959,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -2521,6 +2531,19 @@
    "words": "wayPoint isn't answering. The values were read at 10:24Z.",
    "work": false
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": true
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -2609,15 +2632,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": true
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -3128,7 +3143,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -3138,7 +3153,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -3158,7 +3173,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -3656,6 +3671,19 @@
    "words": "Severe turbulence near XAAAC in about 5 min.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.leave",
+    "label": "Step away",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.level",
    "label": "Level",
@@ -3717,15 +3745,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "coffee",
-    "label": "Step away",
-    "press": "away.leave",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -4697,6 +4717,13 @@
    "work": true
   },
   "sentence": null,
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.level",
    "label": "Level",

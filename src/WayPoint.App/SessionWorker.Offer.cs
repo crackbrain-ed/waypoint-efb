@@ -66,7 +66,7 @@ public sealed partial class SessionWorker
             held = OutsideHold.NotDeclared(plans.Clock.GetUtcNow());
             return CommandResult.ReadRefused;
         }
-        held = plans.Outside?.Until(plans.Reader.SiteOf(null), pressed: true);
+        held = plans.Outside?.Until(plans.Reader.SiteOf(plans.Setup.Pilots.Planner), pressed: true);
         if (held is not null) return CommandResult.ReadRefused;
         _lookedFor = id;
         s.PlanLooked(new("checking", null), null);
@@ -75,11 +75,12 @@ public sealed partial class SessionWorker
             try
             {
                 var read = await plans.Reader.LookAsync(id, _stop.Token);
-                _work.Writer.TryWrite((session, _) =>
+                _work.Writer.TryWrite((session, now) =>
                 {
                     // Another pilot was saved meanwhile: the look is not theirs.
                     if (_lookedFor != id) return;
                     var plan = (read as PlanAnswer.Got)?.Plan;
+                    session.PlanAnswered(read, now);
                     session.PlanLooked(new(plan is null ? "failed" : "found", read.Problem(plans.Reader.Planner), plan is null ? null : plans.Clock.GetUtcNow()), plan);
                 });
             }

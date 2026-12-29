@@ -27,7 +27,7 @@ public sealed class StepStateTests
     /// <summary>Each step with every state the machines behind it can give.</summary>
     private static IEnumerable<(StepId Step, object State)> EveryState() => new (StepId, IEnumerable<object>)[]
     {
-        (StepId.Book, Every<BookingAt>()), (StepId.Plan, Every<MakingAt>()), (StepId.File, Every<FilingAt>()),
+        (StepId.Look, Every<LookAt>()), (StepId.Book, Every<BookingAt>()), (StepId.Plan, Every<MakingAt>()), (StepId.File, Every<FilingAt>()),
         (StepId.Connect, Every<ClientAt>()), (StepId.Disconnect, Every<ClientAt>()),
         (StepId.TrackerRefresh, Every<TrackerHandling.State>()), (StepId.TrackerStart, Every<TrackerHandling.State>()),
         (StepId.TrackerComplete, Every<TrackerHandling.State>()), (StepId.Report, Every<TrackerHandling.State>()),
@@ -204,5 +204,19 @@ public sealed class StepStateTests
                 if (value is JsonArray outs) Assert.All(outs, o => Assert.Contains(o!.GetValue<string>(), closed[name]));
             }
         }
+    }
+
+    /// <summary>The page draws from this file, so a new row or another way on is seen there too.</summary>
+    [Fact]
+    public void The_kept_table_is_the_table()
+    {
+        static string Word(object state) => state is string word ? word : JsonNamingPolicy.CamelCase.ConvertName(state.ToString()!);
+        var rows = StepTable.Rows.Select(r => JsonSerializer.SerializeToNode(new
+        {
+            r.Key.Step, Word = Word(r.Key.State), State = r.Value.At, r.Value.On, r.Value.Why, r.Value.Outs, Limit = (int?)(r.Value.Limit ?? r.Value.Before(2))?.TotalSeconds, r.Value.Tries, Once = StepTable.Once(r.Key.Step),
+        }, Snapshot.Json)!.ToJsonString());
+        var table = "[\n" + string.Join(",\n", rows.Select(r => "  " + r)) + "\n]\n";
+        if (Environment.GetEnvironmentVariable("WAYPOINT_UPDATE_FIXTURES") == "1") File.WriteAllText(Path.Combine(Source("snapshots"), "..", "steps", "table.json"), table);
+        Assert.Equal(table, File.ReadAllText(Path.Combine(Source("snapshots"), "..", "steps", "table.json")).ReplaceLineEndings("\n"));
     }
 }

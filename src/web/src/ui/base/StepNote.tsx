@@ -1,0 +1,64 @@
+import type { ReactNode } from 'react';
+import { usePhone } from '../lib/phone.ts';
+import { AppIcon } from './AppIcon.tsx';
+import { Button } from './Button.tsx';
+import { Icon } from './Icon.tsx';
+import { Sentence, type SentenceProps } from './Sentence.tsx';
+
+/** One press: its id for the wiring, and its words. */
+export interface StepPress { press: string; label: string; icon?: string | null; disabled?: boolean; busy?: boolean; /** It opens something in the page: whether that is open. */ opens?: boolean; onPress: () => void }
+/** The ways out. They stand in this order, whatever order they are given in. */
+export interface StepOuts { /** On with the step in another way. */ on?: StepPress[]; /** On without it. */ without?: StepPress[]; /** The end of it all. */ stop?: StepPress[] }
+/** One place that was looked at: its sign, its name, what is there, and when it was read. */
+export interface StepRow { icon?: string; /** The sign of an app, in place of `icon`. */ app?: string; name: string; text: string; /** Nothing is known there: its words stand back. */ quiet?: boolean; at?: string }
+
+export interface StepNoteProps extends Omit<SentenceProps, 'under' | 'children'> {
+  /** The first line. Only its presses need none. */
+  children?: string;
+  /** The one filled button. A second has nowhere to go. */
+  filled?: StepPress | null;
+  /** A button that must not be missed beside it: to stop a countdown. */
+  quiet?: StepPress | null;
+  outs?: StepOuts;
+  rows?: StepRow[];
+  /** Where a page has a place of its own for the button: its words there, its presses here. Left out it draws both. */
+  part?: 'words' | 'presses';
+}
+
+const press = (kind: 'filled' | 'quiet' | 'link', { press: id, label, icon, ...p }: StepPress, small = false): ReactNode => <Button kind={kind} start={kind === 'link' && !small} beside={small} icon={icon ?? undefined} press={id} key={`${id} ${label}`} {...p}>{label}</Button>;
+
+const name = (r: StepRow) => <span className="wl-step-note__small">{r.name}</span>, text = (r: StepRow) => <span className={`wl-step-note__text${r.quiet ? ' wl-step-note__small' : ''}`}>{r.text}</span>;
+/** Whether its presses take a place of their own: on a phone the links stand there too. */
+export const hasPresses = ({ filled, quiet, outs }: Pick<StepNoteProps, 'filled' | 'quiet' | 'outs'>, phone: boolean): boolean => !!filled || !!quiet || (phone && !!(outs?.on?.length || outs?.without?.length || outs?.stop?.length));
+
+/**
+ * One state of a step: what happened or what to do, why and what comes next, one filled button at most, and the ways out as links. The button is at
+ * the right on a PC, with the links under the words; on a phone it stands under the words, and the links under it.
+ */
+export function StepNote({ filled, quiet, outs = {}, rows = [], part, children = '', ...said }: StepNoteProps) {
+  const phone = usePhone(), links = [...(outs.on ?? []), ...(outs.without ?? []), ...(outs.stop ?? [])], ways = links.length > 0 && <span className="wl-step-note__outs">{links.map((p) => <span className="wl-step-note__out" key={`${p.press} ${p.label}`}>{press('link', p, phone)}</span>)}</span>;
+  // A lone link of a note that stands whole takes the place the button would have.
+  const beside = !part && !filled && !quiet && links.length === 1, pair = [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2;
+  // The line can begin right under them: they keep their whole height, where another row may move up to them.
+  const last = phone && !pair && (part === 'presses' || !!outs.stop?.length);
+  const words = (
+    <>
+      <Sentence {...said} under={phone || beside ? undefined : ways || undefined}>{children}</Sentence>
+      {rows.length > 0 && (
+        <ul>
+          {rows.map((r) => (
+            <li className="wl-step-note__row" key={r.name}>
+              <span>{r.app ? <AppIcon id={r.app} /> : r.icon && <Icon name={r.icon} />}</span>
+              {phone ? <>{text(r)} {name(r)}</> : <>{name(r)} {text(r)}</>} <span className="wl-step-note__small">{r.at}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+  const presses = (beside || hasPresses({ filled, quiet, outs }, phone)) && (
+    <div className="wl-step-note__presses" data-pair={(phone && pair) || undefined} data-last={last || undefined}>{filled && press('filled', filled)}{quiet && press('quiet', quiet)}{(phone || beside) && ways}</div>
+  );
+  if (part) return part === 'words' ? words : presses || null;
+  return <div className="wl-step-note"><div>{words}</div>{presses}</div>;
+}

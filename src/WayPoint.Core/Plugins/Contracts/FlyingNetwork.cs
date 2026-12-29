@@ -26,7 +26,11 @@ public sealed record FlyingNetworkFacts
 /// <param name="Level">As it is written there.</param>
 /// <param name="FiledAt">On a connection: when the network last heard of it, where it says no other time.</param>
 public sealed record FiledPlan(string? Callsign, string? From, string? To, string? Alternate, string? Level, string? AircraftType, string? Route,
-    DateTimeOffset? FiledAt);
+    DateTimeOffset? FiledAt)
+{
+    /// <summary>The off-block time it was filed with, UTC, in four digits: "1005".</summary>
+    public string? OffBlock { get; init; }
+}
 
 /// <summary>The pilot's own connection.</summary>
 /// <param name="Squawk">What the pilot sends.</param>

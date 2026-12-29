@@ -81,6 +81,7 @@ public static class StepTable
 
     static StepTable()
     {
+        Looks();
         Books();
         Plans();
         Files();
@@ -114,6 +115,20 @@ public static class StepTable
     {
         Needs(step, [LookAgain, DidItMyself], (StepCase.PressUnknown, StepWhy.PressUnknown));
         Needs(step, [LookAgain, DidItMyself, NotThere], (StepCase.NothingThere, StepWhy.PressUnknown));
+    }
+
+    /// <summary>Before a flight there is. It makes no try by itself, and its question is the pilot's.</summary>
+    private static void Looks()
+    {
+        const StepId it = StepId.Look;
+        StepOut[] outs = [LookAgain, GoOn], atSite = [SignIn, LookAgain, GoOn];
+        Row(it, new(Working, Limit: FlightSession.LookLimit) { Outs = outs }, LookAt.Reading);
+        Row(it, new(Waiting, StepOn.SignIn) { Outs = atSite }, LookAt.SignedOut);
+        Row(it, new(Waiting, StepOn.AirlineChoice) { Outs = atSite }, LookAt.ChooseAirline);
+        Row(it, new(Waiting, StepOn.SecurityCheck) { Outs = atSite }, LookAt.RobotCheck);
+        Row(it, new(Waiting, StepOn.SiteLimit) { Outs = outs }, LookAt.Limited);
+        Row(it, new(Waiting, StepOn.YourAnswer) { Outs = [LookAgain] }, LookAt.Asks);
+        Needs(it, outs, (LookAt.Unread, StepWhy.ListUnread));
     }
 
     private static void Books()

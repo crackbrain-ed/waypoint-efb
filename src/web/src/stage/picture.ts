@@ -36,13 +36,16 @@ function sectorSaid(nodes: LineNode[], { at, label, frequency, likely }: LineMar
   return between ? `Sector ahead: ${name}, between ${between[0]} and ${between[1]}` : `Sector ahead: ${name}`;
 }
 
+/** An estimate, and a time of the plan that has gone by, say what they are. */
+const timeSaid = ({ at, kind, passed }: NonNullable<LineNode['time']>): string => `${kind === 'estimate' ? 'about ' : passed ? 'plan ' : ''}${formatTime(at)}`;
+
 export interface StagePicture { model: Omit<LineModel, 'nodes'> & { words: typeof lineWords; nodes: (Omit<LineNode, 'time'> & { time: string | null })[] }; label: string; list: string[] }
 
 export function pictureOf(line: LineModel, head: StageHead, toGoNm: number | null): StagePicture {
   const { aircraft, nodes, stretches, marks, winds, away } = line, between = beside(nodes, aircraft.at), here = nodes.find((n) => n.state === 'at'), none = nodes.some((n) => n.id === 'gateOut' && n.at === aircraft.at && !here);
   const way = head.from && head.to ? `The flight from ${head.from} to ${head.to} as one line` : 'The flight as one line';
   return {
-    model: { ...line, words: lineWords, nodes: nodes.map((n) => ({ ...n, time: n.time && formatTime(n.time.at) })) },
+    model: { ...line, words: lineWords, nodes: nodes.map((n) => ({ ...n, time: n.time && timeSaid(n.time) })) },
     label: aircraft.placed && toGoNm !== null ? `${way}, ${formatNumber(toGoNm)} NM to go` : way,
     // What reads the same is said once.
     list: [...new Set([

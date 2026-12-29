@@ -14,6 +14,9 @@ const { stageModel } = await source('/src/stage/model.ts') as typeof import('../
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const pause = (s: Snapshot) => { s.sim.state = 'paused'; for (const v of Object.values(s.values) as Value[]) if (v.state === 'ok') v.state = 'stale'; return s; };
 
+/** The words of the sentence, without the links under them. */
+const said = (page: { find: (selector: string) => HTMLElement }) => { const words = page.find('.wl-sentence__words').cloneNode(true) as HTMLElement; words.querySelector('.wl-step-note__outs')?.remove(); return words.textContent; };
+
 test('cruise: the sentence, the values, the line and the button', async () => {
   const { page, end } = await openLine(load('vatsim-cruise'));
   assert.equal(page.find('.wl-lead-value').dataset.v, 'air.togo');
@@ -211,7 +214,7 @@ test('Step away goes through the presses to the core once, and its ask is shown'
   page.update(asks);
   await tick();
   assert.equal(page.text('.wl-sentence .wl-tag'), 'Your turn');
-  assert.match(page.text('.wl-sentence__words'), /then press Connect\. wayPoint will see it\.$/);
+  assert.match(said(page), /then press Connect\. wayPoint will see it\.$/);
   end();
 });
 
@@ -353,7 +356,7 @@ test('risk 3: a name and a message with markup stand as they were typed', async 
   const bad = '<script>alert(1)</script>', s = calling(stageViews.cruise.flying()[0], { text: bad });
   s.flight!.atc!.here[0].name = bad;
   const { page, end } = await openLine(s);
-  assert.equal(page.text('.wl-sentence__words'), `${bad} wants to talk to you. ${bad}`);
+  assert.equal(said(page), `${bad} wants to talk to you. ${bad}`);
   page.click(valueOf(page, 'atc.calls'));
   assert.ok(panel()!.textContent!.includes(bad));
   assert.equal(document.querySelectorAll('.wl-root script').length, 0);
@@ -379,7 +382,7 @@ test('a call: rings leave the aircraft, not in still mode, and Clear sends once 
 
 test('risk 4: the lost connection stands in the sentence and beside the callsign, and Reconnect asks the core once', async () => {
   const { page, sent, end } = await openLine(stageViews.atc.dropped()[0]);
-  assert.deepEqual([page.find('.wl-sentence').dataset.tone, page.text('.wl-sentence__words')], ['caution', 'VATSIM connection lost.']);
+  assert.deepEqual([page.find('.wl-sentence').dataset.tone, said(page)], ['caution', 'VATSIM connection lost.']);
   assert.match(page.find('.wl-net-state').outerHTML, /data-state="lost"/);
   page.click(page.button('Reconnect'));
   await tick();

@@ -1,4 +1,5 @@
 [
+  "No booking open, read {time}.",
   "A registration has 2 to 10 letters, digits or hyphens.",
   "It needs hours and minutes, like 10:40.",
   "A callsign has 2 to 7 letters or digits.",

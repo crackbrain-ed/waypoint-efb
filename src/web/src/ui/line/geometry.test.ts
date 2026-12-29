@@ -30,6 +30,20 @@ test('the picture has its width with one stop on the line, with two and with non
   }
 });
 
+test('the picture stands still when a time gets other words, or goes', () => {
+  for (const [name, { model }] of Object.entries(STAGES)) for (const size of ROOMS) {
+    const places = [null, '10:39Z', 'plan 10:39Z', 'about 10:39Z'].map((time) => { const { v } = laid({ ...model, nodes: model.nodes.map((n) => (['off', 'to', 'toc', 'tod', 'ld', 'on'].includes(n.id) ? { ...n, note: null, time } : n)) }, size); return [v.x(0), v.x(1)]; });
+    for (const one of places) assert.deepEqual(one, places[0], `${name} at ${size.width}`);
+  }
+});
+
+test('the room kept for a time brings no further stop into the picture of a phone', () => {
+  for (const width of [360, 390]) for (const at of [5, 6.2, 6.9, 7.6]) {
+    const { all } = laid({ ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at } }, { width, height: 364 });
+    assert.deepEqual(all.stops.map((s) => s.stop.id), ['toc', 'tod', 'ld'], `${at} at ${width}`);
+  }
+});
+
 test('risk 1: on its way to a reading the aircraft is never ahead of the newest one, and ends on it exactly', () => {
   const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), now = drawnOf(flight(6.9, [4.5, 12, 0.7], { pitch: 1.1 }));
   let last = was.at;
@@ -322,6 +336,16 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
       assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}`);
     }
   }
+});
+
+test('on a low phone the words of a short stretch between the aircraft and the landing stand over the line, clear of the names of the stops', () => {
+  const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/stages.json', import.meta.url), 'utf8')).warned.line as LinePicture;
+  for (const width of [360, 375, 390]) for (const height of [118, 121, 124]) {
+    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC seen online')!, box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
+    for (const s of all.stops) { const words = wordsOf(s); assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
+  }
+  // With more height the line stands as it did, and keeps every name.
+  assert.ok(laid(p, { width: 375, height: 150, edge: 18 }).all.stops.some((s) => s.stop.label === 'Top of descent' && wordsOf(s)), 'Top of descent has no name at 375x150');
 });
 
 test('in a low window the room asked for by the small steps lies under the line, which stands as without them', () => {

@@ -34,6 +34,7 @@ internal sealed class Host : IAsyncDisposable
     private readonly SnapshotHub _hub;
     private readonly WebApplication _web;
     private readonly ManualClock? _windows;
+    private readonly TimeProvider? _listsClock;
     private readonly Func<Task>[] _looks;
 
     private Host(ISimSource source, string webRoot, Func<TempFolder, IFlightStore>? store, TempFolder? folder,
@@ -89,6 +90,7 @@ internal sealed class Host : IAsyncDisposable
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
         _windows = windows as ManualClock;
+        _listsClock = listsClock ?? windows;
         _looks =
         [
             ((WayPoint.Core.Plans.PlanWindow)services.HandOver).LookAsync, ((WayPoint.Core.Network.FilingWindow)services.Filing).LookAsync,
@@ -272,6 +274,31 @@ internal sealed class Host : IAsyncDisposable
             foreach (var look in _looks) await look();
         }
     }
+    /// <summary>A Dispatch of a test that is not about the look before it: the airline's list was just read, and no booking is open.</summary>
+    /// <returns>The state with the flight, which stands once the look has ended.</returns>
+    /// <param name="opens">Waits for the airline's page too: in the browser it opens by a command behind the start.</param>
+    public async Task<JsonElement> Dispatched(object request, bool opens = false)
+    {
+        var before = Opener.Opened.Count;
+        // Each reading has a time of its own, also where the clock stands.
+        JustRead(Lists, (_listsClock ?? TimeProvider.System).GetUtcNow().AddTicks(++_listsRead));
+        await this.Ok("/api/flights", request);
+        // The flight before may still stand there, completed, or one that was only seen in the sim.
+        var state = await this.Until(s => s.TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object && flight.GetProperty("status").GetString() == "open"
+            && flight.TryGetProperty("start", out var start) && start.ValueKind == JsonValueKind.Object);
+        for (var until = DateTime.UtcNow + Hung; opens && Pages is not ScriptedPages && Opener.Opened.Count == before; await Task.Delay(10))
+            Assert.True(DateTime.UtcNow < until, "The airline's page was not opened.");
+        return state;
+    }
+
+    /// <summary>The airline's list as after a reading that found no booking.</summary>
+    internal static void JustRead(WayPoint.Core.Booking.Lists.AirlineListWindow lists, DateTimeOffset at)
+    {
+        foreach (var (field, value) in new (string, object)[] { ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", at), ("_readShown", at), ("_readBegan", at) })
+            typeof(WayPoint.Core.Booking.Lists.AirlineListWindow).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(lists, value);
+    }
+
+    private int _listsRead;
     /// <summary>One turn of each of the worker's rounds, as they come by themselves in the program.</summary>
     public async Task Rounds()
     {

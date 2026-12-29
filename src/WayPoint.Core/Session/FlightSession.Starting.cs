@@ -79,7 +79,7 @@ public sealed partial class FlightSession
         if (plan?.StateOf(AskId.MakePlan) is var made && made != "seen")
             // Without a plan wayPoint knows, no filing is asked for either.
             return made == "done" && ownWord ? (null, false)
-                : (On.Booked && _flight.State.Booking?.Number is null ? "booking" : "plan", made is "skipped" or "done");
+                : (On.Booked && _flight.State.Booking is not { Known: true } ? "booking" : "plan", made is "skipped" or "done");
         if (On.Online && plan?.StateOf(AskId.SubmitFiling) is var filed && filed != "seen" && !(filed == "done" && ownWord))
             return ("filing", filed is "skipped" or "done");
         return (null, false);

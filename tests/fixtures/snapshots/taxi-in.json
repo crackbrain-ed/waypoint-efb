@@ -1469,6 +1469,11 @@
       "wrong": null,
       "qnhHpa": null,
       "qnhInHg": null
+    },
+    "ground": {
+      "part": "taxiIn",
+      "since": "2026-01-10T10:44:52\u002B00:00",
+      "from": "movement"
     }
   },
   "values": {

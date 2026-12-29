@@ -3,6 +3,7 @@ import { Greeting } from '../../base/Greeting.tsx';
 import { Icon } from '../../base/Icon.tsx';
 import { LeadValue } from '../../base/LeadValue.tsx';
 import { Sentence } from '../../base/Sentence.tsx';
+import { hasPresses, StepNote, type StepPress, type StepRow } from '../../base/StepNote.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import { WorkingRing } from '../../base/WorkingRing.tsx';
 import { Choice, type Option } from '../../form/Choice.tsx';
@@ -46,14 +47,14 @@ interface Drawn {
   banner?: Omit<BannerProps, 'actions'> & { actions: { text: string; press: string }[] };
   places: Place[]; place: 'pc' | 'device'; open: string | null; header: { callsign?: string; from?: string; to?: string; free?: string; meta?: string; clock: string }; net: NetStateProps | null;
   form: {
-    first: boolean; greets: boolean; typed: string; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string; tag?: string } | null; title: string | null; case: { id: string; wire?: string; press: Link | null } | null; act: string | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
+    first: boolean; greets: boolean; typed: string; from: string | null; to: string | null; sentence: { tone: 'plain'; icon: string | null; text: string; second?: string; tag?: string } | null; title: string | null; case: { id: string; wire?: string; press: Link | null; found?: { rows: StepRow[]; links: Link[] } } | null; act: string | null; boxes: Box[]; nets: { options: [Option, Option]; value: string } | null;
     dispatch: { opens: string | null; busy: boolean; disabled: boolean; quiet?: true } | null; way: Link | null; more: Link[]; set: { by: string; facts: { word?: string; value: string }[] } | null; nothingSet: string | null; ideas: { label: string; codes: string[]; towns: (string | null)[] } | null; lines: Under[];
   };
   recent: { rows: ListedFlight[]; says: string | null }; activity: ComponentProps<typeof Line>['activity']; steps: Record<'wide' | 'phone', { under: string; steps: Step[]; work: boolean; before?: string; after?: string; words: StepsWords }> | null;
   line: LinePicture; label: string; list: string[]; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null> | null; between: { nm: string | null; time: string | null } | null; airports: Airport[]; link: string; events: Record<'from' | 'to', EventLineProps['event'] | null>;
 }
 const all = scenes as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['signedOut', 'asks', 'unsent', 'unsentOff', 'unsentOwn', 'unsentAway', 'unsentByHand', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'booked', 'connected', 'byHand', 'account', 'accountPlan', 'unknownWay', 'same', 'jumpSeveral', 'jumpPage', 'jumpNoWindow', 'jumpLimit', 'noFlights', 'jumpNoFlights', 'jumpLongName', 'bookedLimit', 'bookedSignedOut', 'signedOutFlights', 'asksFlights', 'limitFlights', 'signedOutCraft', 'limitCraft', 'reading', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'eventsJump', 'offAirline', 'off', 'device', 'apps', 'appsOne', 'appsPhone', 'appsThree'];
+export const views = ['signedOut', 'asks', 'unsent', 'unsentOff', 'unsentOwn', 'unsentAway', 'unsentByHand', 'otherPlan', 'jump', 'jumpTo', 'jumping', 'jumpFailed', 'looking', 'signsIn', 'proven', 'asked', 'noPlan', 'stays', 'unread', 'connected', 'byHand', 'account', 'accountPlan', 'unknownWay', 'same', 'jumpSeveral', 'jumpPage', 'jumpNoWindow', 'jumpLimit', 'noFlights', 'jumpNoFlights', 'jumpLongName', 'signedOutFlights', 'asksFlights', 'limitFlights', 'signedOutCraft', 'limitCraft', 'reading', 'recent', 'first', 'ready', 'craft', 'flights', 'ways', 'noFlight', 'own', 'plan', 'free', 'events', 'eventsJump', 'offAirline', 'off', 'device', 'apps', 'appsOne', 'appsPhone', 'appsThree'];
 export const kept = keptSizes.before;
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
@@ -77,12 +78,14 @@ export default function Scene({ view = 'first' }: { view?: string }) {
   }, [view]);
   const eventAt = (end: 'from' | 'to') => events[end] && <EventLine event={events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={none} />;
   const over = useContext(Over), alone = way?.press === 'fly.ownRoute', on = way && <Button kind={dispatch || its?.press ? 'link' : 'filled'} press={way.press} onPress={none}>{way.text}</Button>;
-  // Under two buttons the way round the reminder takes no more room than its line, so that the first screen holds all.
+  // The way round the reminder takes no more room than its line, and on a phone the two buttons stand side by side: the first screen holds all.
   const low = form.case?.id === 'unsent' && !!its?.press && !!dispatch, more = form.more.map((l) => <Button key={l.text} kind="link" press={l.press} disabled={l.disabled} onPress={none}>{l.text}</Button>);
-  const ask = form.case?.press && <Button icon={form.case.press.icon} press={form.case.press.press} disabled={form.case.press.disabled} onPress={none}>{form.case.press.text}</Button>;
+  const own = (l: Link): StepPress => ({ press: l.press, label: l.text, icon: l.icon, disabled: false, busy: false, onPress: none }), question = its?.found, note = question && { filled: its!.press && own(its!.press), outs: { on: question.links.map(own) } };
+  const ask = note ? hasPresses(note, phone) && <StepNote {...note} part="presses" /> : form.case?.press && <Button icon={form.case.press.icon} press={form.case.press.press} disabled={form.case.press.disabled} onPress={none}>{form.case.press.text}</Button>;
   // On a phone the window of a jumpseat and reading again after it stand side by side: a row more would scroll.
   const pair = phone && form.case?.id === 'jumpseat' && !!ask && more.length === 1;
-  const said = sentence && !form.greets && <Sentence tone={sentence.tone} icon={sentence.icon ?? undefined} tag={sentence.tag} second={sentence.second}>{sentence.text}</Sentence>;
+  const told = sentence && { tone: sentence.tone, icon: sentence.icon ?? undefined, tag: sentence.tag, second: sentence.second }, said = sentence && !form.greets && (note ? <StepNote {...told!} {...note} rows={question!.rows} part="words">{sentence.text}</StepNote> : <Sentence {...told!}>{sentence.text}</Sentence>);
+  const start = dispatch && <Button kind={dispatch.opens || dispatch.quiet ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>;
   const linked = (l: Link) => (l.href ? <a key={l.text} className="wl-button wl-button--link" href={`https://${l.href}`} target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a> : <Button key={l.text} kind="link" press={l.press} name={l.name} disabled={l.disabled} onPress={none}>{l.text}</Button>);
   const under = ({ key, text, wire, work, tone, links }: Under) => (
     <div className="wl-page-before__line" data-align="note" data-tone={tone} data-links={links.length} data-linked={links.length > 0 ? (text ? 'after' : 'alone') : undefined} key={key}>
@@ -99,13 +102,12 @@ export default function Scene({ view = 'first' }: { view?: string }) {
         banner={banner && <Banner {...banner} actions={banner.actions.map((a) => ({ ...a, onPress: none }))} />}
         header={<Header {...header} old={false} clockMore={clockInHead} more={moreInHead} route={from && to ? <><b>{from}</b> to <b>{to}</b></> : free} net={net && <NetState {...net} />} />}
         stage={{
-          before: true, values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
+          before: true, long: [form.case?.press, ...form.more].some((l) => /\S{11}/.test(l?.text ?? '')), values: <>{form.greets && sentence && <Greeting wire="pre.hello" second={sentence.second}>{sentence.text}</Greeting>}{form.first
             ? <WhereTo before={form.from ? `${form.from} to` : 'To'} hint="where?" label="Where to" wire="pre.to" press="fly.pick.where" value={form.typed} onCode={none} onChange={none} ideas={ideas ? { label: ideas.label, codes: ideas.codes, wire: 'pre.ideas', name: (code) => [`Fly to ${code}`, ideas.towns[ideas.codes.indexOf(code)]].filter(Boolean).join(', ') } : undefined} />
             : form.title && <ValueGrid lead={<LeadValue word wire="pre.to" figure={form.title} />} />}</>,
           sentence: said && (way?.press === 'plg.toPlugins' ? <div data-v="plg.need">{said}</div> : alone ? <div className="wl-page-before__ask">{said}{on}</div> : its?.wire ? <div data-v={its.wire}>{said}</div> : said),
-          actions: ((dispatch || way) && !alone || form.more.length > 0 || its?.press) && <>
-            {pair ? <div className="wl-app-shell__pair">{ask}{more}</div> : ask}
-            {dispatch && <Button kind={dispatch.opens || dispatch.quiet ? 'quiet' : 'filled'} icon="play" press={dispatch.opens ? 'fly.missing' : 'fly.dispatch'} busy={dispatch.busy} disabled={dispatch.disabled} onPress={none}>Dispatch</Button>}
+          actions: ((dispatch || way) && !alone || form.more.length > 0 || ask) && <>
+            {note ? ask : (ask || start) && <div className="wl-app-shell__pair" data-one={!(pair || (phone && low)) || undefined}>{ask}{pair && more}{start}</div>}
             {!alone && on}
             {low ? <span className="wl-page-before__links">{more}</span> : !pair && more}
           </>,
@@ -146,6 +148,7 @@ export function check(): string[] {
   const wrong = shell('booking', false).filter((w) => !(listed && w.endsWith('is covered')) && !w.endsWith('px are cut off') && !(w.endsWith('right under the form') && !document.querySelector('.wl-set-by p, .wl-page-before__under .wl-page-before__line:not([data-v="evt.link"])'))), send = [...document.querySelectorAll('[data-press="fly.dispatch"], [data-press="fly.missing"]')][0]?.getBoundingClientRect();
   for (const name of document.querySelectorAll('.wl-event-line__name')) if (name.scrollWidth > name.clientWidth) wrong.push(`the event "${name.textContent}" is cut in the foot`);
   wrong.push(...eventsFree());
+  for (const b of document.querySelectorAll('.wl-step-note__outs .wl-button')) if (b.getBoundingClientRect().height < 44) wrong.push(`"${b.textContent}" is too small for a finger`);
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
   const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below ? below.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top : stage!.clientHeight;

@@ -70,7 +70,8 @@ internal sealed partial class EveningRun : IAsyncDisposable
     {
         // It is still looked at once the run is over.
         var world = new World();
-        await using var run = new EveningRun(script, world, Support.Hung);
+        // Longer than what waits inside a step, so that this one gets to say what it waited for.
+        await using var run = new EveningRun(script, world, 2 * Support.Hung);
         return await run.Go(each);
     }
 
@@ -87,7 +88,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
                 over = Ended();
             }
         }
-        catch (TimeoutException) { hung = $"hung at step {_step}"; }
+        catch (TimeoutException e) { hung = $"hung at step {_step}: {e.Message}"; }
         _step = Math.Min(_step - (hung is null ? 1 : 0), _script.Limit);
         foreach (var copy in _copies) _log.AddRange(copy.Core?.Log ?? []);
         var log = Ledger.InOrder(_log, l => AtOnce().IsMatch(l) ? l.Split(' ')[0] : null, l => l).ToList();
@@ -247,6 +248,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
             "ask" => state.Flight is { } asked && Waits.Open(asked).Any(a => a.Id == value) || Waits.Questions(state).Any(q => q.At == $"ask {value}"),
             "stage" => state.Flight?.Stages.LastOrDefault()?.Id is { } stage && stage.ToString().Equals(value, StringComparison.OrdinalIgnoreCase),
             "flight" => value == "none" ? state.Flight is null : state.Flight?.Status.ToString().Equals(value, StringComparison.OrdinalIgnoreCase) == true,
+            "found" => state.Found?.Rows.Any(r => r.Case.ToString().Equals(value, StringComparison.OrdinalIgnoreCase)) == true,
             "offers" => PilotHand.Find(World, state, value, new Dictionary<string, string>()) is not null,
             "tracker" => World.Tracker.Open is not null == (value == "records"),
             _ => World.At(what) == value,
@@ -296,7 +298,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
             return;
         }
         // A new flight has no name yet.
-        _pressedOn = offer.Word == Words.Dispatch ? null : core.State.Flight?.Id;
+        _pressedOn = offer.Word is Words.Dispatch or Words.FlyBooking or Words.ItsPlan ? null : core.State.Flight?.Id;
         World.Ledger.Add(Ledger.Pilot, Act.Press, Words.On, offer.Word, core.Seat.Name);
         if (await core.Post(offer.Path, offer.Body) is { } refused) _wrong.Add($"{by}: \"{word}\" was refused: {refused}");
         await core.Settle();
@@ -325,7 +327,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
     {
         var truth = World.Truth;
         if (words is ["found", "booking", var from, var to])
-            return truth.Bookings.Any(b => !b.Gone && (b.From, b.To) == (from, to) && First.Core?.State.Flight is { } flight
+            return First.Core?.State.Found?.Rows.Any(r => (r.From, r.To) == (from, to)) == true || truth.Bookings.Any(b => !b.Gone && (b.From, b.To) == (from, to) && First.Core?.State.Flight is { } flight
                 && (JsonSerializer.Serialize(flight.Asks, Snapshot.Json).Contains(b.Number, StringComparison.Ordinal) || flight.Plan is { } plan && truth.Plans.Any(p => p.RequestId == plan.RequestId && p.StaticId.EndsWith($"-{b.Number}", StringComparison.Ordinal))));
         if (words is [var count, var what] && int.TryParse(count, out var n))
             return n == what switch

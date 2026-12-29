@@ -175,9 +175,20 @@
       .map(says).filter(function (n, i, a) { return a.indexOf(n) === i; });
     return names.length === 1 ? names[0] : null;
   };
+  var onBooking = function () { return /^\/phoenix\/flight-center\/booking(\/[A-Za-z0-9-]{1,32})?\/?$/.test(location.pathname); };
+  // The id of the plan the booking page links to: the one all such links agree on, or none. The links are read, never followed.
+  var bookedPlan = function () {
+    if (!onBooking()) return null;
+    var found = [];
+    all(document, 'a[href]').forEach(function (a) {
+      var m = (a.pathname || '').match(/^\/options\/([0-9]{4,20})\/?$/) || (a.search || '').match(/[?&]requestId=([0-9]{4,20})(?:&|$)/);
+      if (m && found.indexOf(m[1]) < 0) found.push(m[1]);
+    });
+    return found.length === 1 ? found[0] : null;
+  };
   // The booking page's two airports: the one code beside each label, or neither.
   var bookedRoute = function () {
-    if (!/^\/phoenix\/flight-center\/booking(\/[A-Za-z0-9-]{1,32})?\/?$/.test(location.pathname)) return null;
+    if (!onBooking()) return null;
     var leaves = all(document, 'body *').filter(function (el) { return el.children.length === 0 && seen(el); });
     var side = function (names, others) {
       var found = [];
@@ -379,5 +390,6 @@
     from: short((codes ? codes[0] : onlyCode(valueOf(field(document, LABELS.from)))) || listFrom()), passengers: figure(LABELS.passengers), level: figure(LABELS.level),
     alternate: figure(LABELS.alternate), aircraft: fleet.slice(0, 301).map(function (t) { return t.slice(0, 60); }),
     airlines: airlines, changed: airlineChanged(), pilot: command.do === 'list' ? pilot() : null,
-    open: isOpen, listName: isOpen ? short(listName()) : null, bookedFrom: route && route[0], bookedTo: route && route[1]
+    open: isOpen, listName: isOpen ? short(listName()) : null, bookedFrom: route && route[0], bookedTo: route && route[1],
+    bookedPlan: command.do === 'list' ? bookedPlan() : null
   };

@@ -73,7 +73,10 @@ public sealed partial class FlightSession
     /// loading the aircraft after Start raises the generation and must not close the window.
     /// </summary>
     public bool BookingWanted(string id) =>
-        BookingAskOpen(id) && !_rowsUnread && AirlineAt is not null && _flight!.State.Booking?.Number is null && (!KeptOut(AirlineId) || BookingSent(id));
+        BookingAskOpen(id) && !_rowsUnread && AirlineAt is not null && _flight!.State.Booking is not { Known: true } && (!KeptOut(AirlineId) || BookingSent(id));
+
+    /// <summary>The page of the booking this flight was started with may be open for the pilot: its plan is still to come.</summary>
+    public bool BookingPageWanted(string id) => OnFoundBooking && BookingAskOpen(id) && AirlineAt is not null && !KeptOut(AirlineId);
 
     /// <summary>
     /// The time of a press that was allowed and is neither known not made nor answered by a booking number: the booking may exist. While
@@ -82,10 +85,10 @@ public sealed partial class FlightSession
     /// </summary>
     public DateTimeOffset? OpenPress => OwnPress ?? EarlierPress?.At;
 
-    private DateTimeOffset? OwnPress => _flight?.State.Booking is { PressedAt: { } at, Number: null } ? at : null;
+    private DateTimeOffset? OwnPress => _flight?.State.Booking is { PressedAt: { } at, Known: false } ? at : null;
 
     /// <summary>A booking may be made for this flight at a page of the airline's, and none was made or pressed for it.</summary>
-    private bool Unbooked => _flight is { State.Booking: null or { PressedAt: null, Number: null } } && On.Booked;
+    private bool Unbooked => _flight is { State.Booking: null or { PressedAt: null, Known: false } } && On.Booked;
 
     /// <summary>What an earlier flight left at this flight's site, whichever airline it was for: wayPoint can't surely tell at which one the site is.</summary>
     private BookingPress? EarlierPress => Unbooked && AirlineAt is { } site ? _presses.Of(site.Host) : null;
@@ -97,7 +100,19 @@ public sealed partial class FlightSession
     private bool OnlyLooks => OpenPress is not null || PressNote != PressNote.Read;
 
     /// <summary>"I've booked it" stands: until the pilot asks for wayPoint's booking after a look that found none, every job only looks.</summary>
-    private bool PilotBooked => _flight?.State.Booking is { PilotBooked: true, Number: null };
+    private bool PilotBooked => _flight?.State.Booking is { PilotBooked: true, Known: false } || BookingUnseen;
+
+    /// <summary>The flight was started while nobody could see whether a booking is open.</summary>
+    private bool StartedUnseen => _flight?.State.Booking is { Unseen: true, PilotBooked: false, Known: false };
+
+    /// <summary>It holds wayPoint back as "I've booked it" does. Where the pilot books by hand there is nothing to hold back but the page.</summary>
+    private bool BookingUnseen => StartedUnseen && BooksForMe;
+
+    /// <summary>The flight was started with an open booking.</summary>
+    private bool OnFoundBooking => _flight?.State.Booking is { Found: true };
+
+    /// <summary>The airline's page opens by itself with the start: not for a booking that is there, and unseen only for a look.</summary>
+    public bool OpensAirline => !OnFoundBooking && !(StartedUnseen && !(BooksForMe && ValuesToBook() is not null));
 
     /// <summary>
     /// The flight held is about to be let go, or was taken up from an earlier run. Its press is written down beside it, also one of a
@@ -144,7 +159,10 @@ public sealed partial class FlightSession
     /// <summary>The job for the window; null when none is wanted or the flight has no pick.</summary>
     public BookingJob? BookingJobFor(string id, IBookingJobTold told)
     {
-        if (!BookingWanted(id) || KeptOut(AirlineId) || AirlineAt is not { } site) return null;
+        if (KeptOut(AirlineId) || AirlineAt is not { } site) return null;
+        // The pilot makes the plan there. Nothing is looked for or pressed on it.
+        if (BookingPageWanted(id)) return new(id, BookingSite.For(site, AirlineId), BookingValues.None, false, told) { ByHand = true, OnBooking = true };
+        if (!BookingWanted(id)) return null;
         // The pilot books, so this is no way to a press: the note of earlier ones is read again here too.
         if (!BooksForMe) _presses.Again();
         // The booking may be there already: whatever the switches say, the job only looks for it.
@@ -265,7 +283,7 @@ public sealed partial class FlightSession
     /// <param name="stop">Ends the window's job, unless the pilot books in it: it says and does nothing after it.</param>
     public void SaidBooked(string id, Action stop, DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || !On.Booked || flight.State.Booking?.Number is not null
+        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || !On.Booked || flight.State.Booking is { Known: true }
             || (!_rowsUnread && !BookingAskOpen(id))) return;
         // With an open press the job looks for that one, or is still reading what became of it.
         if (!OnlyLooks && _booking is not { Step.At: BookingAt.AlreadyBooked or BookingAt.Booked or BookingAt.NoPlanYet })
@@ -274,7 +292,7 @@ public sealed partial class FlightSession
             // Where the pilot books, or no window is open, the step stays: nothing of it is a job's.
             if (_booking is not { Step.At: BookingAt.Yours or BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited }) DropBooking();
         }
-        if (PilotBooked) return;
+        if (flight.State.Booking is { PilotBooked: true }) return;
         flight.State.Booking = (flight.State.Booking ?? new(null, null, null)) with { PilotBooked = true };
         _recorder.Touch();
         // It stands also when the file refuses it: the recorder tries again.
@@ -327,7 +345,7 @@ public sealed partial class FlightSession
         var before = flight.State.Booking;
         // First the flight, which looks before it books from now on, then the note: whatever stops in between leaves a press that holds it back.
         // "I've booked it" is about this flight's booking and stays: "Book it for me" is there again after a look that finds none.
-        if (!Recorded(new(null, null, null, RetryAt: now, PilotBooked: PilotBooked)))
+        if (!Recorded(new(null, null, null, RetryAt: now, PilotBooked: before is { PilotBooked: true }) { Unseen = before is { Unseen: true } }))
         {
             flight.State.Booking = before;
             return CommandResult.StoreUnavailable;
@@ -355,7 +373,8 @@ public sealed partial class FlightSession
     {
         // By what the job says of its press, never by the step alone: a look can stop at the same step, and that proves nothing.
         if (step.NotMade is { } recorded) BookingNotMade(id, recorded, now);
-        if (!BookingAskOpen(id) || (!BookingWanted(id) && _flight!.State.Booking?.Number is null)) return;
+        // What the page of a booking that is there does is no step of booking it.
+        if (OnFoundBooking || !BookingAskOpen(id) || (!BookingWanted(id) && _flight!.State.Booking is not { Known: true })) return;
         if (OnlyLooks)
         {
             // The booking may exist: nothing may invite a second one, and nothing says that it is there before its number was seen.
@@ -413,7 +432,7 @@ public sealed partial class FlightSession
     {
         if (!BookingAskOpen(id)) return null;
         if (_booking is { } b && b.FlightId == id) return b.Step;
-        if (_flight!.State.Booking?.Number is not null) return new(BookingAt.NoPlanYet);
+        if (_flight!.State.Booking is { Known: true }) return new(BookingAt.NoPlanYet);
         return OnlyLooks ? new(BookingAt.CantTell) : null;
     }
 

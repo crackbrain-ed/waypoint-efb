@@ -5139,7 +5139,7 @@
    }
   ]
  },
- "booked": {
+ "looking": {
   "places": [
    {
     "id": "fly",
@@ -5165,84 +5165,60 @@
   "place": "pc",
   "open": null,
   "header": {
-   "from": "XEXA",
-   "to": "XEXB",
    "meta": "Example Air",
-   "clock": "09:50Z"
+   "clock": "10:01Z"
   },
   "net": null,
   "form": {
    "first": false,
    "from": "XEXA",
-   "to": "XEXB",
-   "title": "XEXA to XEXB",
+   "to": null,
+   "title": "Looking",
    "case": {
-    "id": "booked",
-    "wire": "pre.case.booked",
-    "press": {
-     "press": "fly.airline.open",
-     "text": "Change it in vAMSYS"
+    "id": "found",
+    "wire": "pre.case.found",
+    "press": null,
+    "found": {
+     "rows": [
+      {
+       "icon": "hourglass",
+       "name": "vAMSYS",
+       "text": "Reading your bookings"
+      },
+      {
+       "icon": "check",
+       "name": "Pegasus",
+       "text": "Read 10:01Z"
+      },
+      {
+       "icon": "hourglass",
+       "name": "SimBrief",
+       "text": "Not read yet",
+       "quiet": true
+      }
+     ],
+     "looks": true,
+     "booked": false,
+     "planned": false,
+     "links": []
     }
    },
    "steps": null,
    "greets": false,
    "typed": "",
    "sentence": {
-    "tone": "plain",
-    "icon": "ticket",
-    "text": "This flight is booked in vAMSYS already.",
-    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself."
+    "tone": "working",
+    "icon": "hourglass",
+    "text": "wayPoint looks at what you have.",
+    "second": "90 seconds at most. Nothing is booked meanwhile."
    },
-   "boxes": [
-    {
-     "id": "way",
-     "label": "Fly with",
-     "press": "fly.pick.way",
-     "wire": "pre.how",
-     "notes": "pre.how.note",
-     "icon": "ticket",
-     "value": {
-      "id": "airline",
-      "text": "Example Air",
-      "second": "vAMSYS"
-     },
-     "placeholder": "Choose",
-     "options": [
-      {
-       "id": "airline",
-       "text": "Example Air",
-       "second": "vAMSYS",
-       "icon": "ticket",
-       "note": "4 flights from XEXB"
-      },
-      {
-       "id": "planned",
-       "text": "My own route",
-       "second": "SimBrief",
-       "icon": "route-plane",
-       "note": "planned, not booked"
-      },
-      {
-       "id": "free",
-       "text": "Free flight",
-       "icon": "flight",
-       "note": "nothing booked or planned"
-      }
-     ],
-     "explain": "Decides who books and where the plan comes from."
-    }
-   ],
+   "boxes": [],
    "missing": null,
-   "act": null,
+   "act": "act.lists",
    "nets": null,
    "dispatch": null,
    "way": null,
-   "more": [
-    {
-     "press": "fly.lists.read",
-     "text": "Read again"
-    }
-   ],
+   "more": [],
    "set": null,
    "nothingSet": null,
    "ideas": null,
@@ -5264,7 +5240,7 @@
      "label": "Book",
      "note": "vAMSYS",
      "time": null,
-     "state": "done",
+     "state": "ahead",
      "above": false
     },
     {
@@ -5312,7 +5288,630 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "signsIn": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "meta": "Example Air",
+   "clock": "10:01Z"
+  },
+  "net": null,
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": null,
+   "title": "Looking",
+   "case": {
+    "id": "found",
+    "wire": "pre.case.found",
+    "press": {
+     "press": "found.signIn",
+     "text": "Sign in",
+     "icon": "external"
+    },
+    "found": {
+     "rows": [
+      {
+       "icon": "hourglass",
+       "name": "vAMSYS",
+       "text": "You are signed out of vAMSYS"
+      }
+     ],
+     "looks": true,
+     "booked": false,
+     "planned": false,
+     "links": [
+      {
+       "press": "found.goOn",
+       "text": "Go on",
+       "icon": "arrow-right"
+      },
+      {
+       "press": "found.leave",
+       "text": "Fly without the airline",
+       "icon": "skipped"
+      }
+     ]
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "turn",
+    "icon": "hand",
+    "tag": "Your turn",
+    "text": "You are signed out of vAMSYS.",
+    "second": "Answer it there. wayPoint goes on by itself."
+   },
+   "boxes": [],
+   "missing": null,
+   "act": null,
+   "nets": null,
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "proven": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example Air",
+   "clock": "10:01Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": "XEXB",
+   "title": "XEXA to XEXB",
+   "case": {
+    "id": "found",
+    "wire": "pre.case.found",
+    "press": {
+     "press": "found.fly",
+     "text": "Fly this booking",
+     "icon": "play",
+     "args": {
+      "from": "XEXA",
+      "to": "XEXB"
+     }
+    },
+    "found": {
+     "rows": [
+      {
+       "icon": "ticket",
+       "name": "Booking",
+       "text": "XEXA to XEXB",
+       "at": "vAMSYS, read 10:01Z"
+      },
+      {
+       "icon": "route-plane",
+       "name": "Plan",
+       "text": "XEXA to XEXB",
+       "at": "SimBrief, made 09:12Z"
+      }
+     ],
+     "looks": false,
+     "booked": true,
+     "planned": true,
+     "links": [
+      {
+       "press": "found.other",
+       "text": "Another flight",
+       "icon": "search"
+      }
+     ]
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": "ticket",
+    "text": "You have a booking, XEXA to XEXB.",
+    "second": "Its plan is ready, made 09:12Z."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "4 flights from XEXB"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "made already",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": null,
      "time": null,
      "state": "ahead",
      "above": false
@@ -5454,6 +6053,1422 @@
     "cells": [],
     "picture": {},
     "first": false,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "asked": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example Air",
+   "clock": "10:01Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": "XEXB",
+   "title": "XEXA to XEXB",
+   "case": {
+    "id": "found",
+    "wire": "pre.case.found",
+    "press": {
+     "press": "found.fly",
+     "text": "Yes, fly it",
+     "icon": "check",
+     "args": {
+      "from": "XEXA",
+      "to": "XEXB",
+      "plan": "plan-1"
+     }
+    },
+    "found": {
+     "rows": [
+      {
+       "icon": "ticket",
+       "name": "Booking",
+       "text": "XEXA to XEXB",
+       "at": "vAMSYS, read 10:01Z"
+      },
+      {
+       "icon": "unknown",
+       "name": "Plan",
+       "text": "XEXA to XEXB",
+       "at": "SimBrief, made 09:12Z"
+      }
+     ],
+     "looks": false,
+     "booked": true,
+     "planned": false,
+     "links": [
+      {
+       "press": "found.notItsPlan",
+       "text": "No, it is not",
+       "icon": "x",
+       "args": {
+        "plan": "plan-1"
+       }
+      },
+      {
+       "press": "found.other",
+       "text": "Another flight",
+       "icon": "search"
+      }
+     ]
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": "ticket",
+    "text": "You have a booking, XEXA to XEXB.",
+    "second": "SimBrief's latest plan is XEXA to XEXB, made 09:12Z. Is it this booking's?"
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "4 flights from XEXB"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -9.9,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [
+   "The aircraft is between Book and Plan"
+  ],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": {
+   "nm": "190 NM",
+   "time": null
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   },
+   {
+    "end": "to",
+    "icao": "XEXB",
+    "word": "Sampleville",
+    "icon": null,
+    "age": null,
+    "none": null,
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": false,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "noPlan": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example Air",
+   "clock": "10:01Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": "XEXB",
+   "title": "XEXA to XEXB",
+   "case": {
+    "id": "found",
+    "wire": "pre.case.found",
+    "press": {
+     "press": "found.fly",
+     "text": "Fly this booking",
+     "icon": "play",
+     "args": {
+      "from": "XEXA",
+      "to": "XEXB"
+     }
+    },
+    "found": {
+     "rows": [
+      {
+       "icon": "ticket",
+       "name": "Booking",
+       "text": "XEXA to XEXB",
+       "at": "vAMSYS, read 10:01Z"
+      },
+      {
+       "icon": "minus",
+       "name": "Plan",
+       "text": "None for this booking",
+       "quiet": true,
+       "at": "SimBrief, read 10:01Z"
+      }
+     ],
+     "looks": false,
+     "booked": true,
+     "planned": false,
+     "links": [
+      {
+       "press": "found.other",
+       "text": "Another flight",
+       "icon": "search"
+      }
+     ]
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": "ticket",
+    "text": "You have a booking, XEXA to XEXB.",
+    "second": "Its plan is not in SimBrief."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "4 flights from XEXB"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -9.9,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [
+   "The aircraft is between Book and Plan"
+  ],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": {
+   "nm": "190 NM",
+   "time": null
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   },
+   {
+    "end": "to",
+    "icao": "XEXB",
+    "word": "Sampleville",
+    "icon": null,
+    "age": null,
+    "none": null,
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": false,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "stays": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example Air",
+   "clock": "10:01Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": "XEXB",
+   "title": "XEXA to XEXB",
+   "case": {
+    "id": "found",
+    "wire": "pre.case.found",
+    "press": {
+     "press": "fly.airline.open",
+     "text": "Open bookings",
+     "icon": "external"
+    },
+    "found": {
+     "rows": [
+      {
+       "icon": "ticket",
+       "name": "Booking",
+       "text": "XEXA to XEXB",
+       "at": "vAMSYS, read 10:01Z"
+      }
+     ],
+     "looks": false,
+     "booked": true,
+     "planned": false,
+     "links": [
+      {
+       "press": "found.fly",
+       "text": "Fly this booking",
+       "icon": "play",
+       "args": {
+        "from": "XEXA",
+        "to": "XEXB"
+       }
+      },
+      {
+       "press": "found.look",
+       "text": "Look again",
+       "icon": "refresh"
+      }
+     ]
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": "ticket",
+    "text": "XEXA to XEXB stays booked.",
+    "second": "Pegasus takes your oldest booking first, so it will show that flight. To fly something else, change the booking in vAMSYS yourself."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "4 flights from XEXB"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "done",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -9.9,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [
+   "The aircraft is between Book and Plan"
+  ],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": {
+   "nm": "190 NM",
+   "time": null
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   },
+   {
+    "end": "to",
+    "icao": "XEXB",
+    "word": "Sampleville",
+    "icon": null,
+    "age": null,
+    "none": null,
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": false,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "unread": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "meta": "Example Air",
+   "clock": "10:01Z"
+  },
+  "net": null,
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": null,
+   "title": "XEXA",
+   "case": {
+    "id": "found",
+    "wire": "pre.case.found",
+    "press": {
+     "press": "found.look",
+     "text": "Look again",
+     "icon": "refresh"
+    },
+    "found": {
+     "rows": [
+      {
+       "icon": "minus",
+       "name": "Booking",
+       "text": "vAMSYS did not answer",
+       "quiet": true
+      }
+     ],
+     "looks": false,
+     "booked": false,
+     "planned": false,
+     "links": [
+      {
+       "press": "found.goOn",
+       "text": "Go on",
+       "icon": "arrow-right"
+      }
+     ]
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": "unknown",
+    "text": "wayPoint can't see whether you have a booking."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "4 flights from XEXA"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": null,
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Start",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC seen online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
     "city": "dim",
     "onLine": null,
     "drawing": "airfield"
@@ -10225,658 +12240,6 @@
     "cells": [],
     "picture": {},
     "first": true,
-    "city": "dim",
-    "onLine": null,
-    "drawing": "airfield"
-   }
-  ]
- },
- "bookedLimit": {
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "open": null,
-  "header": {
-   "from": "XEXA",
-   "to": "XEXB",
-   "meta": "Example Air",
-   "clock": "09:50Z"
-  },
-  "net": null,
-  "form": {
-   "first": false,
-   "from": "XEXA",
-   "to": "XEXB",
-   "title": "XEXA to XEXB",
-   "case": {
-    "id": "booked",
-    "wire": "pre.case.booked",
-    "press": {
-     "press": "fly.airline.open",
-     "text": "Change it in vAMSYS"
-    }
-   },
-   "steps": null,
-   "greets": false,
-   "typed": "",
-   "sentence": {
-    "tone": "plain",
-    "icon": "ticket",
-    "text": "This flight is booked in vAMSYS already.",
-    "second": "wayPoint can't go on from a booking yet. To fly it, choose My own route with the same airports. Start Pegasus yourself."
-   },
-   "boxes": [
-    {
-     "id": "way",
-     "label": "Fly with",
-     "press": "fly.pick.way",
-     "wire": "pre.how",
-     "notes": "pre.how.note",
-     "icon": "ticket",
-     "value": {
-      "id": "airline",
-      "text": "Example Air",
-      "second": "vAMSYS"
-     },
-     "placeholder": "Choose",
-     "options": [
-      {
-       "id": "airline",
-       "text": "Example Air",
-       "second": "vAMSYS",
-       "icon": "ticket",
-       "note": "4 flights from XEXB"
-      },
-      {
-       "id": "planned",
-       "text": "My own route",
-       "second": "SimBrief",
-       "icon": "route-plane",
-       "note": "planned, not booked"
-      },
-      {
-       "id": "free",
-       "text": "Free flight",
-       "icon": "flight",
-       "note": "nothing booked or planned"
-      }
-     ],
-     "explain": "Decides who books and where the plan comes from."
-    }
-   ],
-   "missing": null,
-   "act": null,
-   "nets": null,
-   "dispatch": null,
-   "way": null,
-   "more": [],
-   "set": null,
-   "nothingSet": null,
-   "ideas": null,
-   "lines": [
-    {
-     "key": "ended",
-     "text": "wayPoint has read your flights often enough for now. Ask again at 10:05Z.",
-     "tone": "caution",
-     "links": []
-    }
-   ],
-   "minutes": null
-  },
-  "recent": {
-   "says": "No flights yet.",
-   "rows": []
-  },
-  "activity": null,
-  "steps": null,
-  "line": {
-   "nodes": [
-    {
-     "id": "book",
-     "at": -10,
-     "icon": "ticket",
-     "label": "Book",
-     "note": "vAMSYS",
-     "time": null,
-     "state": "done",
-     "above": false
-    },
-    {
-     "id": "plan",
-     "at": -8,
-     "icon": "route-plane",
-     "label": "Plan",
-     "note": "SimBrief",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "file",
-     "at": -6,
-     "icon": "globe",
-     "label": "File",
-     "note": "VATSIM",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "start",
-     "at": -4,
-     "icon": "power",
-     "label": "Start",
-     "note": "2 apps",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "connect",
-     "at": -2,
-     "icon": "headset",
-     "label": "Connect",
-     "note": "vPilot",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "off",
-     "at": 0,
-     "icon": "off-blocks",
-     "label": "Off blocks",
-     "note": "10:00Z",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    }
-   ],
-   "start": -11.4,
-   "heights": [],
-   "stretches": [
-    {
-     "from": -11.4,
-     "to": 0,
-     "kind": "aheadUnknown",
-     "label": null
-    }
-   ],
-   "marks": [],
-   "away": null,
-   "own": null,
-   "winds": [],
-   "aircraft": {
-    "at": -9.9,
-    "placed": true,
-    "pitch": 0,
-    "type": null,
-    "gear": true,
-    "dim": false
-   },
-   "camera": {
-    "from": -11.75,
-    "to": 1.4,
-    "rise": 0.5
-   },
-   "words": {
-    "states": {
-     "ahead": "to come",
-     "at": "here",
-     "done": "done",
-     "working": "at work",
-     "turn": "your turn",
-     "failed": "failed",
-     "skipped": "skipped"
-    },
-    "stretches": {
-     "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
-     "turbulence": "turbulence",
-     "storms": "thunderstorms"
-    },
-    "likely": "likely"
-   }
-  },
-  "label": "The flight from XEXA to XEXB as one line",
-  "list": [
-   "The aircraft is between Book and Plan"
-  ],
-  "sky": {
-   "dark": {
-    "left": [
-     31,
-     51,
-     69
-    ],
-    "middle": [
-     31,
-     51,
-     69
-    ],
-    "right": [
-     31,
-     51,
-     69
-    ],
-    "tone": [
-     16,
-     28,
-     40
-    ]
-   },
-   "light": {
-    "left": [
-     211,
-     227,
-     241
-    ],
-    "middle": [
-     211,
-     227,
-     241
-    ],
-    "right": [
-     211,
-     227,
-     241
-    ],
-    "tone": [
-     243,
-     246,
-     249
-    ]
-   }
-  },
-  "between": {
-   "nm": "190 NM",
-   "time": null
-  },
-  "link": "Events",
-  "events": {
-   "from": null,
-   "to": null
-  },
-  "airports": [
-   {
-    "end": "from",
-    "icao": "XEXA",
-    "word": "Exampleton",
-    "icon": null,
-    "age": null,
-    "none": "Weather comes after Dispatch",
-    "sent": null,
-    "sentAs": "METAR",
-    "differs": null,
-    "cells": [],
-    "picture": {},
-    "first": true,
-    "city": "dim",
-    "onLine": null,
-    "drawing": "airfield"
-   },
-   {
-    "end": "to",
-    "icao": "XEXB",
-    "word": "Sampleville",
-    "icon": null,
-    "age": null,
-    "none": null,
-    "sent": null,
-    "sentAs": "METAR",
-    "differs": null,
-    "cells": [],
-    "picture": {},
-    "first": false,
-    "city": "dim",
-    "onLine": null,
-    "drawing": "airfield"
-   }
-  ]
- },
- "bookedSignedOut": {
-  "places": [
-   {
-    "id": "fly",
-    "name": "Fly",
-    "icon": "flight"
-   },
-   {
-    "id": "flows",
-    "name": "Flows",
-    "icon": "flows"
-   },
-   {
-    "id": "logbook",
-    "name": "Logbook",
-    "icon": "logbook"
-   },
-   {
-    "id": "settings",
-    "name": "Settings",
-    "icon": "settings"
-   }
-  ],
-  "place": "pc",
-  "open": null,
-  "header": {
-   "from": "XEXA",
-   "to": "XEXB",
-   "meta": "Example Air",
-   "clock": "09:50Z"
-  },
-  "net": null,
-  "form": {
-   "first": false,
-   "from": "XEXA",
-   "to": "XEXB",
-   "title": "XEXA to XEXB",
-   "case": {
-    "id": "signedOut",
-    "wire": "pre.case.signedOut",
-    "press": {
-     "press": "fly.signIn",
-     "text": "Sign in",
-     "icon": "external",
-     "args": {
-      "airline": true
-     }
-    }
-   },
-   "steps": null,
-   "greets": false,
-   "typed": "",
-   "sentence": {
-    "tone": "caution",
-    "icon": "needs-you",
-    "text": "You are signed out of vAMSYS."
-   },
-   "boxes": [
-    {
-     "id": "way",
-     "label": "Fly with",
-     "press": "fly.pick.way",
-     "wire": "pre.how",
-     "notes": "pre.how.note",
-     "icon": "ticket",
-     "value": {
-      "id": "airline",
-      "text": "Example Air",
-      "second": "vAMSYS"
-     },
-     "placeholder": "Choose",
-     "options": [
-      {
-       "id": "airline",
-       "text": "Example Air",
-       "second": "vAMSYS",
-       "icon": "ticket",
-       "note": "4 flights from XEXB"
-      },
-      {
-       "id": "planned",
-       "text": "My own route",
-       "second": "SimBrief",
-       "icon": "route-plane",
-       "note": "planned, not booked"
-      },
-      {
-       "id": "free",
-       "text": "Free flight",
-       "icon": "flight",
-       "note": "nothing booked or planned"
-      }
-     ],
-     "explain": "Decides who books and where the plan comes from."
-    }
-   ],
-   "missing": null,
-   "act": null,
-   "nets": null,
-   "dispatch": null,
-   "way": null,
-   "more": [],
-   "set": null,
-   "nothingSet": null,
-   "ideas": null,
-   "lines": [
-    {
-     "key": "booked",
-     "text": "XEXA to XEXB is booked in vAMSYS already.",
-     "wire": "pre.case.booked",
-     "links": [
-      {
-       "press": "fly.airline.open",
-       "text": "Change it in vAMSYS"
-      }
-     ]
-    }
-   ],
-   "minutes": null
-  },
-  "recent": {
-   "says": "No flights yet.",
-   "rows": []
-  },
-  "activity": null,
-  "steps": null,
-  "line": {
-   "nodes": [
-    {
-     "id": "book",
-     "at": -10,
-     "icon": "ticket",
-     "label": "Book",
-     "note": "vAMSYS",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "plan",
-     "at": -8,
-     "icon": "route-plane",
-     "label": "Plan",
-     "note": "SimBrief",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "file",
-     "at": -6,
-     "icon": "globe",
-     "label": "File",
-     "note": "VATSIM",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "start",
-     "at": -4,
-     "icon": "power",
-     "label": "Start",
-     "note": "2 apps",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "connect",
-     "at": -2,
-     "icon": "headset",
-     "label": "Connect",
-     "note": "vPilot",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    },
-    {
-     "id": "off",
-     "at": 0,
-     "icon": "off-blocks",
-     "label": "Off blocks",
-     "note": "10:00Z",
-     "time": null,
-     "state": "ahead",
-     "above": false
-    }
-   ],
-   "start": -11.4,
-   "heights": [],
-   "stretches": [
-    {
-     "from": -11.4,
-     "to": 0,
-     "kind": "aheadUnknown",
-     "label": null
-    }
-   ],
-   "marks": [],
-   "away": null,
-   "own": null,
-   "winds": [],
-   "aircraft": {
-    "at": -11.4,
-    "placed": true,
-    "pitch": 0,
-    "type": null,
-    "gear": true,
-    "dim": false
-   },
-   "camera": {
-    "from": -11.75,
-    "to": 1.4,
-    "rise": 0.5
-   },
-   "words": {
-    "states": {
-     "ahead": "to come",
-     "at": "here",
-     "done": "done",
-     "working": "at work",
-     "turn": "your turn",
-     "failed": "failed",
-     "skipped": "skipped"
-    },
-    "stretches": {
-     "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
-     "turbulence": "turbulence",
-     "storms": "thunderstorms"
-    },
-    "likely": "likely"
-   }
-  },
-  "label": "The flight from XEXA to XEXB as one line",
-  "list": [],
-  "sky": {
-   "dark": {
-    "left": [
-     31,
-     51,
-     69
-    ],
-    "middle": [
-     31,
-     51,
-     69
-    ],
-    "right": [
-     31,
-     51,
-     69
-    ],
-    "tone": [
-     16,
-     28,
-     40
-    ]
-   },
-   "light": {
-    "left": [
-     211,
-     227,
-     241
-    ],
-    "middle": [
-     211,
-     227,
-     241
-    ],
-    "right": [
-     211,
-     227,
-     241
-    ],
-    "tone": [
-     243,
-     246,
-     249
-    ]
-   }
-  },
-  "between": {
-   "nm": "190 NM",
-   "time": null
-  },
-  "link": "Events",
-  "events": {
-   "from": null,
-   "to": null
-  },
-  "airports": [
-   {
-    "end": "from",
-    "icao": "XEXA",
-    "word": "Exampleton",
-    "icon": null,
-    "age": null,
-    "none": "Weather comes after Dispatch",
-    "sent": null,
-    "sentAs": "METAR",
-    "differs": null,
-    "cells": [],
-    "picture": {},
-    "first": true,
-    "city": "dim",
-    "onLine": null,
-    "drawing": "airfield"
-   },
-   {
-    "end": "to",
-    "icao": "XEXB",
-    "word": "Sampleville",
-    "icon": null,
-    "age": null,
-    "none": null,
-    "sent": null,
-    "sentAs": "METAR",
-    "differs": null,
-    "cells": [],
-    "picture": {},
-    "first": false,
     "city": "dim",
     "onLine": null,
     "drawing": "airfield"

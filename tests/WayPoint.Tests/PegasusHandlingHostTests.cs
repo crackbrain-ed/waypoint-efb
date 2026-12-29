@@ -315,7 +315,7 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start();
         await VamsysRunTests.SetUp(run.Host, ticked);
         await run.Host.Setup("scenarios", new { scenarios = new[] { "vamsysVatsim", "simbriefVatsim", "simbriefOffline", "justFly" } });
-        await run.Host.Ok("/api/flights", VamsysRunTests.Booking(scenario));
+        await run.Host.Dispatched(VamsysRunTests.Booking(scenario), opens: scenario.StartsWith("vamsys"));
         if (scenario != "justFly") await ReadPlan(run);
         await run.Run(20);
         Assert.Equal(used, run.Window.Looks > 0);
@@ -604,7 +604,7 @@ public sealed class PegasusOnePressHostTests
     public async Task The_tracking_line_closes_the_refresh_ask_whichever_loop_reads_it(string reader, bool on)
     {
         await using var run = await HandledRun.Start("tray", on: on);
-        await run.Host.Ok("/api/flights", VamsysRunTests.Booking());
+        await run.Host.Dispatched(VamsysRunTests.Booking(), opens: true);
         await ReadPlan(run);
         await run.Host.Until(s => s.GetProperty("flight").Ask("refreshPegasus") != "none");
         // The first look at the log, before the line is written.
@@ -661,7 +661,7 @@ public sealed class PegasusOnePressNextFlightHostTests
         await run.Run(15);
         var proven = await run.Host.Command((s, _) => s.TrackerLogNow()!);
         await run.Host.Ok($"/api/flights/{flown.Id}/done");
-        await run.Host.Ok("/api/flights", VamsysRunTests.Booking());
+        await run.Host.Dispatched(VamsysRunTests.Booking(), opens: true);
         await ReadPlan(run);
         // The same counts as at the proof: only the flight differs.
         await run.Arrive([.. Enumerable.Repeat(TrackerSign.TrackingStarted, proven.Tracked),
@@ -912,7 +912,7 @@ public sealed class PegasusPagesHostTests
     {
         await using var run = await HandledRun.Start();
         run.Window.Hangs = true;
-        await run.Host.Ok("/api/flights", VamsysRunTests.Booking());
+        await run.Host.Dispatched(VamsysRunTests.Booking(), opens: true);
         await run.Host.Until(Calls.ReadIdle);
         await run.Host.Ok($"/api/flights/{(await run.Flight()).GetProperty("id").GetString()}/plan/read", new { reason = "made" });
         await run.Host.Until(s => s.GetProperty("flight").Ask("refreshPegasus") != "none");

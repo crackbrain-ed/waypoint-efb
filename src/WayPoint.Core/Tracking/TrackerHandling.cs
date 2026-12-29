@@ -27,7 +27,15 @@ public sealed record TrackerFacts(
 
     /// <summary>By the flight's own recording. Nothing of the report is pressed unless this is true; null can't be told.</summary>
     public bool? EndedAsPlanned { get; init; }
+
+    /// <summary>The start is of before wayPoint was closed: whether the tracker still records this flight is looked at anew.</summary>
+    public bool LooksAgain { get; init; }
+    /// <summary>The log has said since then that a flight is tracked. It does not say which.</summary>
+    public bool LogTracks { get; init; }
 }
+
+/// <summary>What the tracker is seen to do with a flight started in it before wayPoint was closed.</summary>
+public enum StillTracks { CantTell, Yes, Nothing, OtherFlight, Asks, NotRunning }
 
 /// <summary>What is said on the tracker's asks while the setting is on.</summary>
 /// <param name="HoldsReport">wayPoint's own Submit is under way or unproven: the log's line alone closes nothing.</param>
@@ -37,6 +45,11 @@ public sealed record TrackerWords(bool On, bool HoldsReport)
     public TrackerOwnWords? Refresh { get; init; }
     public TrackerOwnWords? Start { get; init; }
     public TrackerOwnWords? Complete { get; init; }
+
+    /// <summary>Of the look after a restart; null when none is taken.</summary>
+    public StillTracks? Still { get; init; }
+    /// <summary>Said on the page once that look has not told for a while.</summary>
+    public string? Unsure { get; init; }
 
     public TrackerOwnWords? Of(AskId id) => AskIds.TrackerAsk(id) switch
     {
@@ -127,7 +140,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private const string Differs = "another flight's booking";
     private readonly string NoSim = $"{name} hasn't found the sim";
 
-    private const string Needs = "wayPoint needs you: ";
+    /// <summary>Its line begins so where the pilot is waited for, while its state says no more than that it waits.</summary>
+    internal const string Needs = "wayPoint needs you: ";
     private readonly string UnknownPage = $"wayPoint doesn't know this page of {name}. ";
     private readonly string AsksLine = $"{name} asks you something. Answer it there: wayPoint presses nothing until then.";
     private readonly string HiddenLine = $"{name} runs but its window is hidden.";
@@ -165,6 +179,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private bool _sendPressed;
 
     private Outcome Of(TrackerStep step) => _steps[(int)step];
+
+    /// <summary>What the looks after a restart came to.</summary>
+    public StillTracks Still { get; private set; }
+    private StillTracks _seenStill;
+    private TimeSpan? _unsureSince;
 
     /// <summary>The window showed this flight under way. Once it is cancelled there, only the pilot starts it again.</summary>
     private bool _runs;
@@ -217,6 +236,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 RefreshStands = Stands(TrackerStep.Refresh, refreshes), StartStands = Stands(TrackerStep.Start, !refreshes),
                 // The report is sent by two presses: once the first is through, the ask stands where the second does.
                 CompleteStands = Stands(Of(TrackerStep.Complete).State == State.Done ? TrackerStep.Submit : TrackerStep.Complete, false),
+                Still = _facts is { LooksAgain: true } ? Still : null,
+                Unsure = Still == StillTracks.CantTell && _at - _unsureSince >= TrackerRules.WindowWait
+                    ? Of(TrackerStep.Start).Made ? MayBeStarted : LookThere : null,
             };
         }
     }
@@ -242,9 +264,23 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         });
     }
 
+    private TrackerOwnWords? StillWords()
+    {
+        var made = Of(TrackerStep.Start).Made;
+        return Still switch
+        {
+            StillTracks.Nothing => made ? new(null, NoTracking) { LookFirst = true } : new(null, $"{Needs}start the flight in {name}."),
+            StillTracks.OtherFlight => new(null, OtherFlight + LoadIt) { LookFirst = true },
+            StillTracks.Asks => new(null, AsksLine),
+            StillTracks.NotRunning => new(null, $"Waiting for {name} to run."),
+            _ => new(null, made ? MayBeStarted : LookThere) { LookFirst = true },
+        };
+    }
+
     /// <param name="first">The first open ask: only that one speaks of the page that shows.</param>
     private TrackerOwnWords? PrepareWords(TrackerStep step, bool first)
     {
+        if (_facts is { Booked: true, LooksAgain: true }) return StillWords();
         if (_facts is not { Booked: true, Log.Tracked: 0 } f || !Asked(step, f)) return null;
         // Before all else, and on both asks: nothing may send the pilot to a second start.
         if (LookFirst(f) is { } warns) return new(null, warns) { LookFirst = true };
@@ -309,9 +345,12 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         var start = Of(TrackerStep.Start);
         // Once the flight moved the tracking should have been there.
         if (!start.Made || (f.Unmoved && start.State != State.Stopped)) return null;
-        return start.Known ? $"wayPoint pressed Start Flight but sees no tracking. Look in {name} first."
-            : $"wayPoint may have pressed Start Flight. Look in {name} first.";
+        return start.Known ? NoTracking : MayBeStarted;
     }
+
+    private readonly string NoTracking = $"wayPoint pressed Start Flight but sees no tracking. Look in {name} first.";
+    private readonly string LookThere = $"Look in {name} first.";
+    private readonly string MayBeStarted = $"wayPoint may have pressed Start Flight. Look in {name} first.";
 
     /// <summary>The one thing the pilot has to do before the flight moves; null while wayPoint goes on by itself.</summary>
     private string? NeedsYou(TrackerStep step, TrackerFacts f)
@@ -460,7 +499,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         _at = at;
         _facts = facts with { Look = _facts?.Look, Running = _facts?.Running, ScreenSeen = _facts?.ScreenSeen ?? false };
         // A start of before a restart: once the flight moved no turn comes that would mark it.
-        if (!facts.Unmoved) Recorded(TrackerStep.Start);
+        if (!facts.Unmoved || facts.LooksAgain) Recorded(TrackerStep.Start);
         var busy = _steps.Any(s => s.State is State.Counting or State.Pressed);
         if (!busy && !LeftToDo(facts))
         {
@@ -476,6 +515,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     private bool LeftToDo(TrackerFacts facts)
     {
+        if (facts.LooksAgain) return facts.Booked;
         if (facts.OnStand)
             // A Complete that is the pilot's is looked at too: the words follow the summary he opens.
             return facts.CompleteAsk && (Of(TrackerStep.Complete).Open
@@ -494,6 +534,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (facts.OnStand && !AwaitsSend) _standAt ??= at;
         Booking(facts);
         Recorded();
+        if (facts is { LooksAgain: true, OnStand: false })
+        {
+            LookAgain(facts, at);
+            return null;
+        }
         Results(facts, at);
         if (facts.OnStand)
         {
@@ -510,6 +555,30 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         }
         if (!facts.Booked) return null;
         return Prepare(facts, at);
+    }
+
+    /// <summary>It presses nothing: what was started before the restart is only looked at, and a second start is the pilot's.</summary>
+    private void LookAgain(TrackerFacts facts, TimeSpan at)
+    {
+        foreach (var step in Prepares)
+            if (Of(step).Open) Stop(step, ClosedSince);
+        var seen = SeenStill(facts);
+        // One look alone may have fallen between two pages.
+        if (seen is StillTracks.Yes or StillTracks.CantTell || seen == _seenStill) Still = seen;
+        _seenStill = seen;
+        _unsureSince = seen == StillTracks.CantTell ? _unsureSince ?? at : null;
+    }
+
+    private static StillTracks SeenStill(TrackerFacts f)
+    {
+        if (f.Running == false || f.Look is { Reach: WindowReach.NotRunning }) return StillTracks.NotRunning;
+        var open = f.Look is { Reach: WindowReach.Open } look ? look : null;
+        if (open is { AsksPilot: true }) return StillTracks.Asks;
+        if (OtherBooking(open)) return StillTracks.OtherFlight;
+        if (f.LogTracks || (open is { Line: FlightMatch.Same } its && (its.ReportOpen || its.Button(TrackerStep.Complete) != ControlState.Missing))) return StillTracks.Yes;
+        // Only a page that is known: no flight is open, or this one where it is still to be started.
+        return open is { Question: false, ReportOpen: false } page && page.Button(TrackerStep.Complete) == ControlState.Missing
+            && (page is { NoFlight: true, Page: TrackerPage.Flights } || (FlightShown(page) && page.Step is TrackerStep.Next or TrackerStep.Start)) ? StillTracks.Nothing : StillTracks.CantTell;
     }
 
     private void Booking(TrackerFacts facts)

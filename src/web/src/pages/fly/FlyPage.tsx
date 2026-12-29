@@ -30,7 +30,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
   const was = useWas(told), drawing = useMemo(() => withWas(plain, was), [plain, was]);
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
   const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, lost, drawing.stage, actions, phone && asks.waits), around = useAround({ told, lost, still, actions }, drawing, events.foot, was), { nodes } = picture.model;
-  const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown);
+  const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown, asks.note);
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   return (
     <div className="wl-root" data-act={drawing.step?.act ?? undefined}>

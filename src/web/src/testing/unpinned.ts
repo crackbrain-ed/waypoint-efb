@@ -15,7 +15,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.disconnectsOnNext': [S, 'FlightView.DisconnectsOnNext'], 'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.unsentReportTracker': [S, 'Snapshot.UnsentReportTracker'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
   'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],
   'live.listsAirline': [S, 'ListsStamp.Airline'], 'live.listsAt': [S, 'ListsStamp.At'],
-  'live.scenarios': [S, 'SetupBrief.Scenarios'],
+  'live.scenarios': [S, 'SetupBrief.Scenarios'], 'live.found': [S, 'Snapshot.Found'],
   'live.offerFlown': [OFFER, 'StartOffer.Flown'], 'live.offerCallsign': [OFFER, 'StartOffer.Callsign'], 'live.offerPlan': [OFFER, 'StartOffer.Plan'],
   'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],
   // No typed member: the tracker's plugin has a key of its own on the flight, made of its id.

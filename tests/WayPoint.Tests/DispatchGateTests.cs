@@ -51,7 +51,7 @@ public sealed class DispatchGateTests
             {
                 scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00",
             };
-            return Id = (await Host.Ok("/api/flights", request)).GetProperty("flight").GetProperty("id").GetString()!;
+            return Id = (await Host.Dispatched(request)).GetProperty("flight").GetProperty("id").GetString()!;
         }
 
         /// <summary>The seconds pass; a program that was started is then seen running.</summary>

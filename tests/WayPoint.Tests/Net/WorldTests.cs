@@ -132,6 +132,21 @@ public sealed partial class WorldTests : IDisposable
     }
 
     [Fact]
+    public async Task A_page_that_can_be_read_no_more_and_again_is_noted_each_time_and_once()
+    {
+        var window = await Ready(Routes);
+        var document = window.Document;
+        foreach (var state in new[] { "on", "off", "on" })
+        {
+            _world.Set($"internet.{state}");
+            await window.AskAsync(Looks, false);
+            await window.AskAsync(Looks, false);
+        }
+        Assert.Equal(document, window.Document);
+        Assert.Equal([Ledger.Page, Ledger.NoPage, Ledger.Page], _world.Ledger.All.Where(e => e.Act == Act.Read).Select(e => e.What));
+    }
+
+    [Fact]
     public async Task A_window_the_pilot_hides_goes_on_and_one_that_crashes_does_not()
     {
         var (hidden, ends) = (0, new List<PageEnd>());
@@ -223,6 +238,19 @@ public sealed partial class WorldTests : IDisposable
         Assert.Equal((true, false), ((await See()).NoFlight, (await See()).NoneListed));
         Assert.Equal((1, true), (_world.Airline.Open.Count, _world.Truth.Trackings[0].Cancelled));
         Assert.DoesNotContain(_world.Tracker.Written, l => l.Contains("ancel"));
+    }
+
+    [Fact]
+    public async Task The_tracker_finds_a_sim_that_loads_after_its_booking_page_came()
+    {
+        With("booking.open", "progTracker.running", "pegasus.pilot");
+        await Track(TrackerStep.Next);
+        Assert.Equal(ControlState.Disabled, (await See()).Button(TrackerStep.Start));
+        _world.Set("msfs.menu");
+        Assert.Equal(ControlState.Disabled, (await See()).Button(TrackerStep.Start));
+        _world.Set("msfs.gate");
+        await Track(TrackerStep.Start);
+        Assert.Equal("900001", _world.Tracker.Open?.Booking);
     }
 
     [Theory]
@@ -332,7 +360,7 @@ public sealed partial class WorldTests : IDisposable
         first.End();
         Assert.Null(await a.AskAsync(Looks, false));
         Assert.NotNull(await b.AskAsync(Looks, false));
-        Assert.Equal(["core", "second", "core"], _world.Ledger.All.Where(e => e.On == "airline").Select(e => e.Who));
+        Assert.Equal(["core", "second", "core"], _world.Ledger.All.Where(e => e.On == "airline" && e.Act != Act.Read).Select(e => e.Who));
     }
 
     /// <summary>Each press, once: a stand-in that keeps one to itself would hide a second booking.</summary>

@@ -126,7 +126,7 @@ public sealed partial class WorldTests
 
     // WHAT THE STAND-INS SHOW
 
-    private void Afresh(string state) => With([.. Before.GetValueOrDefault(state.Split('.')[0], []), state]);
+    private void Afresh(string state) => With([.. Needs(state), state]);
 
     private static IEnumerable<string> Lines(JsonObject of) => of.Select(p => $"{p.Key}: {p.Value?.ToJsonString() ?? "null"}").Order(StringComparer.Ordinal);
 
