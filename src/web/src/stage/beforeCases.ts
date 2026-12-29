@@ -151,10 +151,10 @@ function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | n
   const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(SITE_UNREAD[f.at] ?? SITE_UNREAD.unreadable!);
   // It is so only where the airline's page opens in wayPoint's own window and its plugin reads it.
   const seen = !['noWindow', 'notInUse', 'limited'].includes(f.at), plans = !live.needs(s)?.[f.scenario]?.includes(withRole('planner')), opens = !offers(others, 'fly.airline.open');
-  const how = [say('Press Dispatch, then pick your flight in {airline} and book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.'),
-    seen && opens && !f.airport && say('Open {airline} shows wayPoint which airport you are at.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights && !offers(others, 'fly.lists.read');
+  const how = [say(why ? 'Press Dispatch, then choose and book your flight in {airline}.' : 'Press Dispatch, then book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.'),
+    seen && opens && !f.airport && say('Press Open {airline}, so wayPoint knows your airport.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights && !offers(others, 'fly.lists.read');
   return {
-    id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You pick the flight in {airline}.'), second: how },
+    id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You choose the flight in {airline}.'), second: how },
     links: [...(again ? [{ press: 'fly.lists.read', text: READ_AGAIN }] : []), ...(opens ? [{ press: 'fly.airline.open', text: say('Open {airline}') }] : [])],
   };
 }
@@ -190,14 +190,14 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
     const asks = asksOf(f), signedOut = signedOutOf(f);
     // A jumpseat that waits for the same answer has said so already, with its press.
     const said = jumpseat?.holds ? live.jumpseat(s)?.at : null;
-    if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say('You are signed out of {airline}.')), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
+    if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say("You're signed out of {airline}.")), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
     else if (f.listed && asks) add(!(said && said in ASKS) && { id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
   }
   const plan = f.otherFlight && f.madePlan;
   if (plan && !account) {
     const was = f.otherFlight!.before;
     add({
-      id: 'otherPlan', wire: 'pre.case.otherplan', holds: true, bare: true, sentence: caution(say(`{planner}'s latest plan is ${plan.from} to ${plan.to}.`)), ...(was && { route: was }), press: { press: 'fly.plan.use', text: 'Make a new plan', icon: 'route-plane', args: { use: false } },
+      id: 'otherPlan', wire: 'pre.case.otherplan', holds: true, bare: true, sentence: caution(say(`{planner}'s latest plan is ${plan.from} to ${plan.to}.`)), ...(was && { route: was }), press: { press: 'fly.plan.use', text: 'Generate a new plan', icon: 'route-plane', args: { use: false } },
       links: [{ press: 'fly.plan.use', text: 'Fly that plan', args: { use: true } }],
     });
   }

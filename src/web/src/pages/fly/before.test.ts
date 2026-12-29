@@ -360,7 +360,7 @@ test('the outcome of a switch never goes unsaid, and "Open the window" is there 
   for (const at of ['unreadable', 'signedOut', 'chooseInWindow', 'notPressed']) for (const other of [false, true]) {
     // Beside a sentence of its own, too: a plugin that is off, and an airport without a flight.
     const view = { ...whole('vamsysVatsim'), lists: sw(at) }, b = await openBefore(other ? switchedOff(view, ['vatsim']) : view);
-    assert.match(b.page.find('.wl-app-shell__stage').textContent!, /Nothing was pressed|Choose it in the window/, at);
+    assert.match(b.page.find('.wl-app-shell__stage').textContent!, /wayPoint pressed nothing|Nothing was pressed|Choose it in the window/, at);
     if (other) assert.match(b.said(), /This flight needs VATSIM, which is off\./);
     const open = b.page.all('[data-press="fly.airline.choose"]');
     assert.deepEqual(open.map((e) => e.textContent), ['Open the window'], at);
@@ -376,7 +376,7 @@ test('signed out of the planner or the network: it says so with "Sign in", which
     const view = { ...whole(way), device };
     view.snapshot.sessions![site] = 'signedOut';
     const b = await openBefore(view);
-    assert.match(b.page.find('.wl-page-before__under').textContent!, new RegExp(`You are signed out of ${name}\\.`));
+    assert.match(b.page.find('.wl-page-before__under').textContent!, new RegExp(`You're signed out of ${name}\\.`));
     b.page.click(b.of('fly.signIn'));
     await tick();
     assert.deepEqual([urls(b, `/api/sessions/${site}/sign-in`), b.starts().length], [1, 0]);
@@ -632,7 +632,7 @@ test('where the two airports came from is said, and when the plan was read', asy
   assert.match(under(flown), /XEXB is from a flight before\./);
   flown.end();
   const plan = await openBefore(beforeViews.plan());
-  assert.match(under(plan), /Your plan XEXA to XEXB, made 09:12Z, .*, read 09:49Z\./);
+  assert.match(under(plan), /Your plan XEXA to XEXB, from 09:12Z, .*, read 09:49Z\./);
   plan.end();
 });
 
