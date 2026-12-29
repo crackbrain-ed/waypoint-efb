@@ -251,7 +251,7 @@ public sealed class AirlineSwitchRoutesTests
             await host.Command((_, _) => true);
             Assert.Equal(opened, pages.Windows.Count);
             // A flight open: refused as every reading is.
-            await host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
+            await host.Dispatched(new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
             await host.Command((_, _) => true);
             opened = pages.Windows.Count;
             var (open, refused) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });

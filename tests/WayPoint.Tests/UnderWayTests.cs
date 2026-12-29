@@ -58,7 +58,7 @@ public sealed class UnderWayTests
         await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
-        await host.Ok("/api/flights", Offline);
+        await host.Dispatched(Offline);
         Assert.True(Plans(host).Booking!.Busy);
         Assert.True(await Asked(host));
     }

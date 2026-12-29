@@ -30,7 +30,7 @@ export const before = {
   'pre.case.otherplan': { shows: "The planner's latest plan is for another route", reads: ['live.offerPlan', 'live.offerPlanLook'], shape: ['flyModel.planMeta', 'flyModel.planElsewhere'], missing: 'never', pace: 'press' },
   'pre.case.unsure': { shows: "wayPoint can't tell if it was booked", reads: ['live.asks', 'live.askWindow'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'step' },
   'pre.case.jump': { shows: 'The airline has the pilot at another airport than the aircraft', reads: ['live.airlineAirport', 'live.offerFrom', 'live.jumpseat', 'live.jumpseatAt'], shape: ['jumpseat.jumpseatSays', 'jumpseat.hereRow'], missing: 'never', pace: 'press' },
-  'pre.case.booked': { shows: 'A booking is open at the airline', reads: ['lists.openBooking'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'press' },
+  'pre.case.found': { shows: 'What was found before a flight of the airline, and the question', reads: ['live.found', 'lists.openBooking'], shape: ['stage/found.ts'], missing: 'hide', pace: 'step' },
   'pre.case.stillConnected': { shows: 'The callsign that is still connected after flying on', reads: ['live.stillConnected'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'step' },
   'pre.recent': { shows: 'Recent flights', reads: ['live.recent'], shape: ['stage/recent.ts'], missing: { says: "wayPoint can't read the flight file." }, pace: 'step' },
 

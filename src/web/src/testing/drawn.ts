@@ -33,7 +33,7 @@ export const onTheLine: Record<string, RegExp> = {
   'wx.cloud': /class="wl-conditions__cloud"/, 'wx.rain': /class="wl-conditions__rain"/, 'wx.snow': /class="wl-conditions__snow"/, 'wx.fog': /class="wl-conditions__fog"/, 'wx.storm': /class="wl-conditions__storm"/, 'wx.city': /href="#sky-/,
 };
 /** What any press of an open page does beside its own work, or the page once by itself: what shows it stands for it. */
-const anywhere: Record<string, RegExp> = { 'fly.sessions': /data-act="act\.sessions"/, 'lock.input': /class="wl-app-shell"/ };
+const anywhere: Record<string, RegExp> = { 'fly.sessions': /data-act="act\.sessions"/, 'lock.input': /class="wl-app-shell"/, 'found.back': /data-v="pre\.case\.found"/ };
 /** A control whose press is on its way shows it itself. */
 const onThePress = /data-press="[^"]+"[^>]* aria-busy="true"/;
 /** The ids of the values in a drawing. */

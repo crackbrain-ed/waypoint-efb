@@ -284,7 +284,7 @@ export interface PlanRead {
   at: string | null;
   /** What is known about the plan the aircraft gets. Left out while there is nothing to say. */
   status?: { state: 'current' | 'otherFlight' | 'any2GsxOther' | 'cantTell'; line: string };
-  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cantTell' | 'cancelled' } | null;
+  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cantTell' | 'cancelled' | 'another' } | null;
 }
 
 export type SessionState = 'checking' | 'signedIn' | 'signedOut' | 'cantTell';
@@ -983,6 +983,8 @@ export interface KeptStart {
   /** The SimBrief plan already made that was used. */
   planId?: string | null;
   airframe?: string | null;
+  /** The booking of that flight, still open at the airline, and whether its plan is there. */
+  booked?: { from: string; to: string; plan: boolean };
 }
 
 /** What the Start screen offers; absent while a flight is open. */
@@ -1050,8 +1052,43 @@ export interface BackupNotice {
   file?: string | null;
 }
 
+export type FoundCase =
+  | 'endNotOver' | 'endInTracker' | 'tracked' | 'staysBooked' | 'routeUnread' | 'flown' | 'planProven' | 'planAsked' | 'planMissing' | 'planUnread'
+  | 'signedOut' | 'unread';
+export type FoundPress =
+  | 'flyBooking' | 'itsPlan' | 'notItsPlan' | 'anotherFlight' | 'openBookings' | 'lookAgain' | 'goOn' | 'signIn' | 'withoutAirline' | 'answerEnd' | 'endAsItIs';
+export type FoundPlace = 'airline' | 'tracker' | 'planner';
+export type FoundPlaceAt = 'waiting' | 'reading' | 'read' | 'notRead';
+/** `again`: from when wayPoint may look there again. `why`: where the airline's reading stands, when it is not read. */
+export interface FoundPlaceView { place: FoundPlace; at: FoundPlaceAt; why?: ListsAt; readAt?: string; again?: string }
+/** One thing that was found, with its one filled press and its links. The first is the question; the others are lines under it. */
+export interface FoundRow {
+  case: FoundCase; main: FoundPress | null; links: FoundPress[];
+  from?: string; to?: string;
+  /** The planner's latest plan: the booking's own, the one asked about, or another flight's, by the case. */
+  plan?: { id: string; from: string; to: string; madeAt: string };
+  readAt?: string;
+  /** When that booking was flown. */
+  flownAt?: string;
+  /** The flight whose end is not over. */
+  flight?: string;
+  again?: string;
+}
+/** What wayPoint looked at before a flight of the airline. Without `until` a look that goes on waits for the pilot. */
+export interface Found {
+  places: FoundPlaceView[]; rows: FoundRow[]; since?: string; until?: string;
+  /** A flight waits for the look and starts by itself when nothing stands against it. */
+  starts: boolean;
+  /** The way to fly that was asked for, while a press still waits for the look or for the pilot's answer. */
+  scenario?: ScenarioId;
+  /** "Go on" is taken now. */
+  goesOn?: boolean;
+  /** No booking is open, read then. */
+  noBooking?: string;
+}
+
 export type StepId =
-  | 'book' | 'plan' | 'file' | 'appsHeld' | 'program' | 'simReady' | 'trackerRefresh' | 'trackerStart' | 'connect' | 'recording' | 'endQuestion'
+  | 'look' | 'book' | 'plan' | 'file' | 'appsHeld' | 'program' | 'simReady' | 'trackerRefresh' | 'trackerStart' | 'connect' | 'recording' | 'endQuestion'
   | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
 export type StepAt =
   | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
@@ -1067,7 +1104,7 @@ export type StepWhy =
   | 'simNotReady' | 'simClosed' | 'flightReplaced' | 'restarted' | 'moved' | 'flightNotFinished' | 'flightUnknown' | 'notAsPlanned'
   | 'trackerStopped' | 'callsignTaken' | 'connectedAlready' | 'notConnected' | 'stillConnected';
 export type StepOut =
-  | 'lookAgain' | 'didItMyself' | 'notThere' | 'notThisTime' | 'signIn' | 'makeAgain' | 'readAgain' | 'fileMyself' | 'skipFiling' | 'startWithout'
+  | 'lookAgain' | 'goOn' | 'didItMyself' | 'notThere' | 'notThisTime' | 'signIn' | 'makeAgain' | 'readAgain' | 'fileMyself' | 'skipFiling' | 'startWithout'
   | 'startNow' | 'startedIt' | 'startAppsNow' | 'keepWaiting' | 'openTracker' | 'goOnWithoutTracker' | 'connectNow' | 'connected' | 'flyOffline'
   | 'crashed' | 'resume' | 'endFlight' | 'sendAsItIs' | 'noReport' | 'later' | 'itsSent' | 'doIt' | 'leaveIt';
 
@@ -1210,7 +1247,9 @@ export interface Snapshot {
   needs?: Record<string, string[]>;
   /** What is said or asked about the pilot's apps, oldest first. */
   appNotices?: AppNotice[];
-  /** Where each step of the flight stands, in the order of the evening; absent without a flight. */
+  /** What was found before a flight of the airline; absent while nothing was looked at. */
+  found?: Found;
+  /** Where each step of the flight stands, in the order of the evening, or of the look before one; absent without either. */
   steps?: StepState[];
 }
 

@@ -11,14 +11,35 @@ internal sealed record Offer(string Word, string Path, object? Body = null);
 /// <summary>The pilot at a core's page. It presses what the state offers and nothing else.</summary>
 internal static class PilotHand
 {
+    /// <summary>The presses of the question before a flight, by their words.</summary>
+    private static readonly Dictionary<string, FoundPress> Presses = new()
+    {
+        [Words.FlyBooking] = FoundPress.FlyBooking, [Words.ItsPlan] = FoundPress.ItsPlan, [Words.NotItsPlan] = FoundPress.NotItsPlan, [Words.AnotherFlight] = FoundPress.AnotherFlight,
+        [Words.OpenBookings] = FoundPress.OpenBookings, [Words.LookAgain] = FoundPress.LookAgain, [Words.GoOn] = FoundPress.GoOn,
+    };
+
     /// <returns>Null: the state does not offer it.</returns>
     public static Offer? Find(World world, Snapshot state, string word, IReadOnlyDictionary<string, string> values)
     {
         string? Of(string key) => values.GetValueOrDefault(key);
         if (word.Equals(Words.Dispatch, StringComparison.OrdinalIgnoreCase))
             return state.Flight is { Status: FlightStatus.Open, Start: not null } or { Status: FlightStatus.Interrupted } ? null
-                : new(Words.Dispatch, "/api/flights", new { scenario = world.Pc.Scenario, from = Of("from"), to = Of("to"), registration = Of("registration") ?? AirlineStand.Aircraft, aircraftType = Of("type") ?? "XTWN", callsign = Of("callsign"), departureTime = Of("departs") ?? "10:05" });
+                : new(Words.Dispatch, "/api/flights", new { scenario = world.Pc.Scenario, from = Of("from"), to = Of("to"), registration = Of("registration") ?? AirlineStand.Aircraft, aircraftType = Of("type") ?? "XTWN", callsign = Of("callsign"), departureTime = Of("departs") ?? "10:05", asks = true });
+        // The page says it by itself when the pilot comes back to it.
+        if (word == Words.InFront) return state.Found is null ? null : new(word, "/api/found/back");
+        if (Presses.TryGetValue(word, out var press))
+            return state.Found?.Rows.FirstOrDefault(r => r.Main == press || r.Links.Contains(press)) is not { } row ? null : press switch
+            {
+                FoundPress.FlyBooking => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, from = row.From, to = row.To }),
+                FoundPress.ItsPlan => new(word, "/api/found/fly", new { scenario = world.Pc.Scenario, plan = row.Plan?.Id, from = row.From, to = row.To }),
+                FoundPress.NotItsPlan => new(word, "/api/found/not-its-plan", new { plan = row.Plan?.Id }),
+                FoundPress.AnotherFlight => new(word, "/api/found/other"),
+                FoundPress.OpenBookings => new(word, "/api/airline/open"),
+                FoundPress.LookAgain => new(word, "/api/found/look"),
+                _ => new(word, "/api/found/go-on"),
+            };
         if (word == Words.KeepOpen) return state.Closing is { State: "countdown", Round: var closing } ? new(word, "/api/closing/keep", new { round = closing }) : null;
+        if (word == Words.SignIn && Of("site") is null && state.Found?.Rows.Any(r => r.Main == FoundPress.SignIn || r.Links.Contains(FoundPress.SignIn)) == true) return new(word, "/api/found/sign-in");
         if (word == Words.SignIn && Of("site") is null) return SignIn(state);
         if (word == Words.SignIn) return Of("site") is { } site && state.Sessions?.ContainsKey(site) == true ? new(word, $"/api/sessions/{site}/sign-in") : null;
         if (state.Flight is not { } flight) return null;

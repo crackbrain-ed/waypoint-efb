@@ -111,6 +111,8 @@ public sealed record AirlineLook(bool Ready, double Origin, string Path, bool Si
     /// <summary>The airports of the booking page; null away from it.</summary>
     public string? BookedFrom { get; init; }
     public string? BookedTo { get; init; }
+    /// <summary>The planner's id of the plan the booking page links to; null when it links none, or several.</summary>
+    public string? BookedPlan { get; init; }
     /// <summary>Not the username, also where a look ends up in a text.</summary>
     public override string ToString() => $"{nameof(AirlineLook)} {Path}";
 }

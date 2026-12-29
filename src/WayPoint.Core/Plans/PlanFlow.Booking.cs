@@ -27,6 +27,16 @@ public sealed partial class PlanFlow
     /// <summary>"I've booked it" was pressed, also in an earlier run, and "Book it for me" not since.</summary>
     public bool PilotBooked { get; set; }
 
+    /// <summary>The pilot went on while nobody could see whether a booking is open. Until a look shows none, every job only looks.</summary>
+    public bool BookingUnseen { get; set; }
+
+    /// <summary>The open booking this flight was started with; null on any other flight.</summary>
+    public BookedFlight? FoundBooking { get; init; }
+
+    private const string OpenBookingWords = "Open the booking";
+    private string MakeOnPage => AirlineOut ? "Make the plan on the booking's page in your browser, then press I've booked it."
+        : $"Make the plan on the booking's page: press {OpenBookingWords}. wayPoint reads it when you come back.";
+
     /// <summary>The window's job only looks, so a step that waits is not of the job that pressed.</summary>
     public bool BookingLooks { get; set; }
 
@@ -123,7 +133,7 @@ public sealed partial class PlanFlow
     /// The one filled button, by what it does; null while wayPoint works, and where "Try again" or reading the plan is the
     /// thing to do. With the press used it only ever looks: nothing invites a second booking.
     /// </summary>
-    private string? BookingOpenWords => BookedByPilot ? null : SaidBooked ? SaidOpenWords : Booking is not { } step ? BookingIdle ? BookWords : null
+    private string? BookingOpenWords => FoundBooking is not null ? AirlineOut ? null : OpenBookingWords : BookedByPilot ? null : SaidBooked ? SaidOpenWords : Booking is not { } step ? BookingIdle ? BookWords : null
         : step.Works || BookedNotThere ? null
         : OnlyLooked ? LookOpenWords(step)
         : step.At switch
@@ -167,6 +177,8 @@ public sealed partial class PlanFlow
 
     private (string Title, string Line) BookingWords(bool open, string title, string line)
     {
+        if (open && FoundBooking is not null)
+            return _read == "checking" || NotThere ? (title, line) : PlannerOff ? ("Your booking is there", $"{NoPlanRead} Press I've booked it to go on.") : ("The plan of your booking", MakeOnPage);
         if (open && BookedByPilot) return (title, line);
         if (open && SaidBooked) return SaidWords();
         if (Booking is not { } step)
@@ -250,6 +262,8 @@ public sealed partial class PlanFlow
             if (SaidButNone) return Check($"{_site.Name} shows no booking. Press {BookWords}: wayPoint looks once more, then fills in the form and presses {BookButton} once.");
             if (step.Looked) return Check($"{_site.Name} shows no booking yet. Check its airline, then press {BookingLookWords} in a few minutes: wayPoint only looks.");
         }
+        if (BookingUnseen) return Check(AirlineOut || Booking is { InBrowser: true } or { At: BookingAt.NoRuntime } ? $"wayPoint can't see whether you have a booking. Look in {_site.Name} in your browser, then press I've booked it."
+            : $"wayPoint can't see whether you have a booking. Press {BookingLookWords}: wayPoint only looks.");
         return Check(AirlineOut || Booking is { InBrowser: true } or { At: BookingAt.NoRuntime } ? "You pressed I've booked it. Press it again to go on."
             : $"You pressed I've booked it. Press {BookingLookWords}: wayPoint only looks for the booking.");
 

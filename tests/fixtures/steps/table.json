@@ -1,4 +1,11 @@
 [
+  {"step":"look","word":"reading","state":"working","on":null,"why":null,"outs":["lookAgain","goOn"],"limit":90,"tries":null,"once":false},
+  {"step":"look","word":"signedOut","state":"waiting","on":"signIn","why":null,"outs":["signIn","lookAgain","goOn"],"limit":null,"tries":null,"once":false},
+  {"step":"look","word":"chooseAirline","state":"waiting","on":"airlineChoice","why":null,"outs":["signIn","lookAgain","goOn"],"limit":null,"tries":null,"once":false},
+  {"step":"look","word":"robotCheck","state":"waiting","on":"securityCheck","why":null,"outs":["signIn","lookAgain","goOn"],"limit":null,"tries":null,"once":false},
+  {"step":"look","word":"limited","state":"waiting","on":"siteLimit","why":null,"outs":["lookAgain","goOn"],"limit":null,"tries":null,"once":false},
+  {"step":"look","word":"asks","state":"waiting","on":"yourAnswer","why":null,"outs":["lookAgain"],"limit":null,"tries":null,"once":false},
+  {"step":"look","word":"unread","state":"needsYou","on":null,"why":"listUnread","outs":["lookAgain","goOn"],"limit":null,"tries":null,"once":false},
   {"step":"book","word":"opening","state":"working","on":null,"why":null,"outs":[],"limit":60,"tries":null,"once":true},
   {"step":"book","word":"finding","state":"working","on":null,"why":null,"outs":[],"limit":60,"tries":null,"once":true},
   {"step":"book","word":"formOpening","state":"working","on":null,"why":null,"outs":[],"limit":60,"tries":null,"once":true},

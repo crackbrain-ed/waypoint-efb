@@ -374,6 +374,18 @@ public static class WebServer
             : ListsAnswer(await worker.ReadFleetAsync(new(to, body.Callsign, body.Departs), body.Version), worker));
         app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker)).WithMetadata(new OpensWindow());
         app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync(parts.Opening is { } pc ? pc.Early : null))).WithMetadata(new OpensWindow());
+        // What was found before a flight of the airline. No answer here books, changes or cancels anything.
+        app.MapPost("/api/found/look", async () => Answer(await worker.LookAgainAsync())).WithMetadata(new OpensWindow());
+        // wayPoint's page is in front again after "Open bookings" opened the pilot's own browser.
+        app.MapPost("/api/found/back", async () => Answer(await worker.LookAgainAsync(back: true))).WithMetadata(new OpensWindow());
+        app.MapPost("/api/found/fly", async (HttpRequest request) =>
+            await Body<FlyBookingBody>(request) is { } said ? Answer(await worker.FlyBookingAsync(said.Scenario, said.Plan, said.From, said.To)) : BadRequest()).WithMetadata(new OpensWindow());
+        app.MapPost("/api/found/not-its-plan", async (HttpRequest request) =>
+            await Body<NotItsPlanBody>(request) is { Plan: { } plan } ? Answer(await worker.NotItsPlanAsync(plan)) : BadRequest());
+        app.MapPost("/api/found/other", async () => Answer(await worker.AnotherFlightAsync()));
+        app.MapPost("/api/found/go-on", async () => Answer(await worker.GoOnAsync())).WithMetadata(new OpensWindow());
+        app.MapPost("/api/found/sign-in", async () => Answer(await worker.SignInForLookAsync())).WithMetadata(new OpensWindow());
+        app.MapPost("/api/found/leave", async () => Answer(await worker.LeaveLookAsync()));
         app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker)).WithMetadata(new OpensWindow());
         // An id as the choice page gives it, and the name it was shown with: anything else is refused before a window opens.
         app.MapPost("/api/airline/switch", async (HttpRequest request) =>
@@ -497,6 +509,9 @@ public static class WebServer
     private sealed record ReadBody(string? Reason);
     private sealed record UsePlanBody(string? RequestId);
     private sealed record NoBookingBody(DateTimeOffset? Press);
+    /// <param name="Plan">With "Yes, fly it": the plan that was shown.</param>
+    private sealed record FlyBookingBody(string? Scenario, string? Plan, string? From, string? To);
+    private sealed record NotItsPlanBody(string? Plan);
     private sealed record FilingOpenBody(bool? Site);
     private sealed record PlanOpenBody(bool? Book);
     private sealed record ReadListsBody(bool? Again);

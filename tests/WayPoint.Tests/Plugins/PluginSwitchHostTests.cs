@@ -220,7 +220,7 @@ public sealed class PluginSwitchHostTests
         await host.Setup("airline/window", new { on = true });
         var at = scenario.StartsWith("vamsys", StringComparison.Ordinal) ? (object)new { scenario, from = "", to = "" }
             : new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" };
-        await host.Ok("/api/flights", at);
+        await host.Dispatched(at);
         await Pass(3);
         await Use(host, id, false);
         await Pass(2);
@@ -326,7 +326,7 @@ public sealed class PluginSwitchHostTests
         await host.Setup("airline", new { value = "airline.example" });
         await host.Setup("airline/window", new { on = true });
         await Use(host, "simbrief", false);
-        await host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
+        await host.Dispatched(new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
         await host.Until(s => pages.Windows.Count == 1 && Plan(s).TryGetProperty("window", out var w) && w.GetString() == "working");
         await Use(host, "simbrief", true);
         await Use(host, "simbrief", false);
@@ -355,7 +355,7 @@ public sealed class PluginSwitchHostTests
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
         await host.Setup("airline/window", new { on = true });
-        await host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
+        await host.Dispatched(new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
         await host.Until(_ => pages.Windows.Count == 1 && Working(host));
         await Use(host, id, false);
         await host.Until(s => pages.Window.Closed && !Works(s));

@@ -84,7 +84,7 @@ public sealed class AirlineListsWholeWayTests
         using var folder = new TempFolder(browser: true);
         await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
         var flight = (await ReadAll(host)).GetProperty("flights")[0];
-        await host.Ok("/api/flights", new
+        await host.Dispatched(new
         {
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
             row = new { callsign = flight.GetProperty("callsign").GetString(), departs = flight.GetProperty("departs").GetString() },
@@ -122,7 +122,7 @@ public sealed class AirlineListsWholeWayTests
         await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "other-airline", booksForMe: true,
             outside: new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites));
         var flight = (await ReadAll(host)).GetProperty("flights")[0];
-        var id = (await host.Ok("/api/flights", new
+        var id = (await host.Dispatched(new
         {
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
             row = new { callsign = flight.GetProperty("callsign").GetString(), departs = flight.GetProperty("departs").GetString() },

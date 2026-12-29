@@ -9,6 +9,12 @@ public sealed partial class PlanFlow
     public FilingStep? Filing { get; set; }
     /// <summary>The one press is used: no line may tell the pilot to press the button that files.</summary>
     public bool FilingPressed { get; set; }
+    /// <summary>A filing after this is the flight's, also when its plan was made later: that of a press before the stop.</summary>
+    public DateTimeOffset? FiledSince { get; set; }
+
+    /// <summary>The press that filed this flight before a Dispatch of it was stopped; null when there was none.</summary>
+    public Recording.FilingRecord? PressedBefore(PlanSummary plan) =>
+        _cancelled.Select(c => c.Filing).FirstOrDefault(f => f is { PressedAt: not null } && f.Of?.Same(plan) == true);
 
     /// <summary>
     /// The checks a filing rests on: the plan is tonight's and the pick's aircraft, nothing newer was read, and it is no

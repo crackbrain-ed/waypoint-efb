@@ -50,7 +50,7 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
             [.. options.Take(AirlineLimits.MostAircraft).Select(Aircraft).OfType<AirlineAircraft>()])
         {
             Page = page, Offered = options.Count, Airlines = cards, AirlinesWhy = why, Changed = r.Bool("changed") == true, Pilot = r.Text("pilot"),
-            BookingOpen = r.Bool("open") == true, ListName = r.Text("listName"), BookedFrom = Airport(r, "bookedFrom"), BookedTo = Airport(r, "bookedTo"),
+            BookingOpen = r.Bool("open") == true, ListName = r.Text("listName"), BookedFrom = Airport(r, "bookedFrom"), BookedTo = Airport(r, "bookedTo"), BookedPlan = r.Text("bookedPlan"),
         };
     }
 

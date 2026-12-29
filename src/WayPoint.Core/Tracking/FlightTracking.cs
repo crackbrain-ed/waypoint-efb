@@ -38,6 +38,21 @@ public sealed class FlightTracking(IProgramLog log, Filled<IFlightTracker> track
     /// <summary>The program whose log it is.</summary>
     public string Program => tracker.Plugin.Id;
 
+    /// <summary>
+    /// Whether the newest sign in the log is of a flight that is being followed, for a look before a flight: where a flight is read on from is
+    /// not moved. Null when it can't be told.
+    /// </summary>
+    public async Task<bool?> FollowsAsync(CancellationToken ct)
+    {
+        const int most = 4000;
+        List<string> back = [];
+        if (await Task.Run(() => log.Back(line => { back.Add(line); return back.Count >= most; }, ct), ct) is null) return null;
+        back.Reverse();
+        var said = await tracker.AskAsync((t, _) => Task.FromResult(t.Hear([.. back])), ct, HearWait);
+        if (!said.Is(out var signs) || !signs.All(Enum.IsDefined)) return null;
+        return signs is [.., TrackerSign.TrackingStarted or TrackerSign.OnGround or TrackerSign.Flying];
+    }
+
     /// <param name="watch">The flight. A new one starts at the end of the log.</param>
     /// <param name="awaited">wayPoint's own Submit went out and its answer is not read yet: the plugin says what the lines mean although it is switched off.</param>
     public async Task<TrackerRead> ReadAsync(string watch, CancellationToken ct, bool awaited = false)

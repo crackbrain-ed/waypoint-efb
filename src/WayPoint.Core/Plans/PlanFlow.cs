@@ -280,15 +280,23 @@ public sealed partial class PlanFlow
 
     /// <summary>The verdict on a plan. One that is the flight's already was judged in its time, or chosen.</summary>
     /// <param name="accepted">The plan the pilot chooses now.</param>
-    private Verdict Judged(PlanSummary plan, string? accepted = null) => TonightsPlan.Judge(plan, _start, _staticId, _cancelled, accepted ?? Accepted, _planTag,
+    private Verdict Judged(PlanSummary plan, string? accepted = null) => FoundBooking is { } booking
+        // Its plan was judged when it was taken, and no other booking can become this flight's.
+        ? plan.RequestId == _picked?.RequestId ? new Verdict.Tonights() : TonightsPlan.Judge(plan, booking, accepted ?? Accepted, _planTag, _flown)
+        : TonightsPlan.Judge(plan, _start, _staticId, _cancelled, accepted ?? Accepted, _planTag,
         unsure: _unsure && plan.RequestId != _picked?.RequestId);
 
     /// <summary>
     /// The latest plan there was made before Dispatch, or nobody can tell whether it is the booking's. It never counts by itself; the
     /// pilot may take it by name.
     /// </summary>
-    private PlanSummary? Offered => _picked is null && _got is { Plan: var plan } && (_unsure || plan.MadeAt <= _start.At)
-        && TonightsPlan.Acceptable(plan, _start, _flown, _planTag) ? plan : null;
+    private PlanSummary? Offered => _picked is null && _got is { Plan: var plan } && (FoundBooking is not null || _unsure || plan.MadeAt <= _start.At)
+        && MayTake(plan) ? plan : null;
+
+    /// <summary>The pilot's own word is enough for it.</summary>
+    private bool MayTake(PlanSummary plan) => FoundBooking is { } booking
+        ? BookingProof.Of(plan, booking, _planTag, _flown) is PlanOfBooking.Linked or PlanOfBooking.Numbered or PlanOfBooking.NotProven
+        : TonightsPlan.Acceptable(plan, _start, _flown, _planTag);
 
     public bool MakePlanSkipped => _asks[AskId.MakePlan] is { Done: true, Close: "skipped" };
     /// <summary>The pilot left the plan out, or said that it is made while its planner was off: wayPoint reads none for this flight.</summary>
@@ -356,7 +364,7 @@ public sealed partial class PlanFlow
         if (_byValues)
         {
             _matched = PlanMatch.Of(got, _start, _pick, chosen ? got.Plan.RequestId : Accepted,
-                p => !_flown.Contains(p.RequestId) && !TonightsPlan.OfCancelled(p, _airline, _cancelled));
+                p => !_flown.Contains(p.RequestId) && (FoundBooking is not null || !TonightsPlan.OfCancelled(p, _airline, _cancelled)));
             // None is taken for the flight's, not even as one that differs.
             if (_matched.Plan is not { } matched)
             {
@@ -366,7 +374,7 @@ public sealed partial class PlanFlow
             got = matched;
         }
         (_read, _message, _latest, _got) = ("idle", null, got.Plan, got);
-        var take = chosen && _picked is null && TonightsPlan.Acceptable(got.Plan, _start, _flown, _planTag);
+        var take = chosen && _picked is null && MayTake(got.Plan);
         var verdict = Judged(got.Plan, take ? got.Plan.RequestId : null);
         // A plan with other airports is not tonight's yet: the corrected one takes its place.
         var corrected = _picked is not null && verdict is Verdict.Tonights
@@ -377,7 +385,7 @@ public sealed partial class PlanFlow
         corrected |= replaces;
         if (corrected || (_picked is null && (verdict is Verdict.Tonights || verdict is Verdict.Differs)))
         {
-            var older = take && (_unsure || got.Plan.MadeAt <= _start.At);
+            var older = take && (FoundBooking is not null || _unsure || got.Plan.MadeAt <= _start.At);
             _accepted = older ? got.Plan.RequestId : null;
             var reload = corrected && _picked!.Origin.Icao != got.Plan.Origin.Icao;
             if (corrected) Reopen(reload);
@@ -596,7 +604,7 @@ public sealed partial class PlanFlow
     {
         if (!_online || StateOf(AskId.MakePlan) != "seen") return;
         if (!_asks.ContainsKey(AskId.SubmitFiling)) _asks[AskId.SubmitFiling] = new() { RaisedAt = now };
-        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > _picked!.MadeAt)
+        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > (FiledSince is { } since && since < _picked!.MadeAt ? since : _picked!.MadeAt))
             Close(events, AskId.SubmitFiling, "seen",
                 $"Filed on {_names.Network}{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
         if (!IsOpen(AskId.SubmitFiling) && _connectDue is null && Loaded())
@@ -878,7 +886,7 @@ public sealed partial class PlanFlow
     /// <summary>What the last press found instead of the new plan, and that the press may be made again.</summary>
     private (string Title, string Line) NotThereWords()
     {
-        var again = _airline ? "Press I've booked it again in a moment." : "Press I've generated it again once it is made.";
+        var again = FoundBooking is not null ? MakeOnPage : _airline ? "Press I've booked it again in a moment." : "Press I've generated it again once it is made.";
         if (_read == "failed") return ("wayPoint couldn't read the plan", $"{_message} {again}");
         if (_matched is { Plan: null }) return _matched.Equal
             ? ("wayPoint can't tell which plan is yours", $"Two plans in {_planner.Planner} fit this flight equally well. Keep only the one you fly there. {again}")
@@ -887,6 +895,8 @@ public sealed partial class PlanFlow
             : Judged(_latest) switch
             {
                 Verdict.NoAirlineTag => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan was not made by {_site.Name}. {again}"),
+                Verdict.AnotherFlights => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan is {_latest.Origin.Icao} to {_latest.Destination.Icao}, another flight's. {MakeOnPage}"),
+                Verdict.Unsure when FoundBooking is not null => ($"Is it this booking's plan?", $"{_planner.Planner}'s latest plan is {_latest.Origin.Icao} to {_latest.Destination.Icao}, made {_latest.MadeAt.UtcDateTime:HH:mm}Z. If it is this booking's, press Use this plan."),
                 Verdict.Unsure => ("wayPoint can't tell which plan is yours", $"wayPoint doesn't know how this airline marks its plans, so it can't tell whether {_planner.Planner}'s latest plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, is your booking's. "
                     + (Offered is null ? "It does not fit this flight. " + again : "If it is, press Use this plan.")),
                 Verdict.Cancelled when Offered is not null => Older(StoppedAfter(_latest) is { } at ? $"stopped Dispatch at {at.UtcDateTime:HH:mm}Z" : "pressed Dispatch"),
@@ -908,8 +918,8 @@ public sealed partial class PlanFlow
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
             AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Make your own, then press I've generated it to go on."),
-            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot) && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
-            AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot) && NoPlanWindow => NotThereWords(),
+            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
                 $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. {BackWords}"),

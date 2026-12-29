@@ -27,6 +27,8 @@ internal static class Words
     public const string Done = "Done", DoneIt = "I've done it", MadeIt = "I've made it", UsePlan = "Use this plan", OpenPlan = "Open the planner", OpenFiling = "Open the filing";
     public const string StartRest = "Start the rest", StartAnyway = "Start anyway", SignIn = "Sign in", SentIt = "It's sent";
 
+    public const string FlyBooking = "Fly this booking", ItsPlan = "Yes, fly it", NotItsPlan = "No, it is not", AnotherFlight = "Another flight", OpenBookings = "Open bookings", LookAgain = "Look again", GoOn = "Go on", InFront = "wayPoint in front again";
+
     public static FrozenSet<string> All { get; } = typeof(Words).GetFields().Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToFrozenSet();
 }
 
@@ -138,7 +140,8 @@ internal sealed class Evening(Truth truth, IReadOnlyList<Entry> ledger, IReadOnl
     {
         if (FlightOf(e) is not { } flight) return Before(e).LastOrDefault(Begins);
         var act = ledger.FirstOrDefault(a => a.Flight == flight && !Begins(a));
-        var told = moments.FirstOrDefault(m => m.State?.Flight?.Id == flight);
+        // One that was only seen in the sim began with the Dispatch that took it.
+        var told = moments.FirstOrDefault(m => m.State?.Flight is { Start: not null } its && its.Id == flight);
         var first = act is not null && !(told?.At < act.At) ? Before(act).LastOrDefault(Begins) : ledger.LastOrDefault(w => w.At <= told?.At && Begins(w));
         return Before(e).LastOrDefault(w => Says(w, Words.FlyAgain) && w.Flight == flight) ?? first;
     }
@@ -147,11 +150,22 @@ internal sealed class Evening(Truth truth, IReadOnlyList<Entry> ledger, IReadOnl
     public bool Meant(Entry word, Entry e) => word.Flight is null || word.Flight == FlightOf(e);
 
     /// <summary>When the pilot dispatched the next flight; null where none followed.</summary>
-    public DateTimeOffset? Next(Entry e) => Dispatched(e) is { } begun ? ledger.Skip(_place[begun] + 1).FirstOrDefault(Begins)?.At : null;
+    public DateTimeOffset? Next(Entry e)
+    {
+        if (Dispatched(e) is not { } begun) return null;
+        // "Fly this booking" answers the question of the Dispatch before it, unless that one was stopped.
+        var asks = Says(begun, Words.Dispatch);
+        foreach (var w in ledger.Skip(_place[begun] + 1))
+        {
+            if (Says(w, Words.StopDispatch, Words.EndFlight)) asks = false;
+            else if (Begins(w) && !(asks && Says(w, Words.FlyBooking, Words.ItsPlan))) return w.At;
+        }
+        return null;
+    }
 
     /// <summary>The press that began what was under way at a moment.</summary>
     public Entry? Dispatched(DateTimeOffset at) => ledger.LastOrDefault(e => e.At <= at && Begins(e));
-    private static bool Begins(Entry e) => Says(e, Words.Dispatch, Words.FlyAgain);
+    private static bool Begins(Entry e) => Says(e, Words.Dispatch, Words.FlyAgain, Words.FlyBooking, Words.ItsPlan);
 
     /// <summary>What a core told last before one of its acts.</summary>
     public Moment? Told(Entry e) => moments.LastOrDefault(m => m.Core == e.Who && m.At < e.At);

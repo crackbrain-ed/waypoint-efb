@@ -124,7 +124,7 @@ public sealed class BookingWholeWayTests
         if (scenario == "vamsysVatsim") await host.Setup("vatsim", new { value = NetFacts.Cid });
         await host.Setup("airline", new { value = "airline.example" });
         await host.Setup("airline/window", new { on = true });
-        var state = await host.Ok("/api/flights", new
+        var state = await host.Dispatched(new
         {
             scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         });
@@ -319,7 +319,7 @@ public sealed class BookingWholeWayTests
             await using var host = await Host.Start(new PumpedSource(), folder: folder, pages: pages, quick: true);
             await host.SetUp();
             await host.Setup("airline", new { value = "airline.example" });
-            var state = await host.Ok("/api/flights", new
+            var state = await host.Dispatched(new
             {
                 scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
             });
@@ -414,7 +414,7 @@ public sealed class BookingWholeWayTests
             using var folder = new TempFolder(browser: true);
             async Task Dispatched(Host host, string from, string to)
             {
-                var id = (await host.Ok("/api/flights", new
+                var id = (await host.Dispatched(new
                 {
                     scenario = "vamsysOffline", from, to, registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
                 })).GetProperty("flight").GetProperty("id").GetString()!;

@@ -26,6 +26,7 @@ public sealed partial class FlightSession
     /// <summary>What became of the last look for a plan at the planner that the pilot pressed for: null before one. A plan read before stays, with its time, until another is.</summary>
     public void PlanLooked(PlanLook? look, PlanSummary? plan)
     {
+        if (look is null) _planGot = null;
         if (look is null || plan is not null) _latestPlan = plan is null ? null : PlanOffer.Of(plan);
         _planLook = look is null ? null : look with { ReadAt = look.ReadAt ?? _planLook?.ReadAt };
     }

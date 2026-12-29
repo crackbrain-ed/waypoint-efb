@@ -90,7 +90,7 @@ internal sealed class PageStandWindow : IPageWindow
         lock (_world.Gate)
         {
             SignedIn = Session;
-            Address = Site != "airline" ? address : !SignedIn ? new(address, "/login") : _world.Is("airline", "choose") ? new(address, "/select") : address;
+            Address = Site != "airline" ? address : !SignedIn ? new(address, "/login") : _world.Is("airline", "choose") ? new(address, "/select") : _world.Airline.Leads(address);
             (Typed, Expired, Silent) = (_world.Airline.Page(), false, false);
             _ready = _world.Ran + TimeSpan.FromSeconds(Loads);
             if (_document++ > 0) _form.Load(address);

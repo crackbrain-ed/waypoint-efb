@@ -100,7 +100,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         bool Same(Filing? f) => f is not null
             && string.Equals(f.Departure?.Trim(), plan.Origin.Icao, StringComparison.OrdinalIgnoreCase)
             && string.Equals(f.Arrival?.Trim(), plan.Destination.Icao, StringComparison.OrdinalIgnoreCase);
-        if (Same(_prefile) && !(_prefile!.FiledAt > plan.MadeAt)) return _prefile;
+        if (Same(_prefile) && !(_prefile!.FiledAt > Since(plan))) return _prefile;
         return Same(_pilot?.Plan) ? _pilot!.Plan : null;
     }
 
@@ -208,7 +208,11 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     /// The filing held, unless it is not newer than the plan: that one was filed for the plan this one replaced, so it
     /// counts for nothing.
     /// </summary>
-    public Filing? FiledFor(PlanSummary? plan) => plan is null || Filed?.FiledAt > plan.MadeAt ? Filed : null;
+    public Filing? FiledFor(PlanSummary? plan) => plan is null || Filed?.FiledAt > Since(plan) ? Filed : null;
+
+    /// <summary>A filing after this is the flight's, also when its plan was made later.</summary>
+    public DateTimeOffset? FiledSince { get; set; }
+    private DateTimeOffset Since(PlanSummary plan) => FiledSince is { } since && since < plan.MadeAt ? since : plan.MadeAt;
 
     /// <summary>The newest filing made after the plan; the same content filed twice keeps the earlier time.</summary>
     private void Take(PlanSummary? plan, DateTimeOffset now)
@@ -219,7 +223,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         // Its time is the last position update, not the filing, so it only corrects a filing already taken.
         var connected = held is not null && _pilot?.Plan is { } own ? own with { Callsign = null } : null;
         var after = _members.Append(_prefile).Append(connected)
-            .Where(f => f?.FiledAt > plan.MadeAt).Select(f => f!).OrderBy(f => f.FiledAt).ToList();
+            .Where(f => f?.FiledAt > Since(plan)).Select(f => f!).OrderBy(f => f.FiledAt).ToList();
         if (after.Count == 0) return;
         var newest = after[^1];
         var first = after.Count - 1;

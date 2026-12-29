@@ -55,23 +55,26 @@ public sealed partial class SessionWorker
         if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline || KeptOut(PilotsAirline)) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
         if (Jumpseating) return CommandResult.Jumpseating;
+        s.BookingsOpened();
         // Before anything is stopped: that closes it.
         if (plans.Jumpseat is { Left: true } left && left.Show()) return CommandResult.Ok;
         var site = BookingSite.For(airline, PilotsAirline);
         // With a booking open the window opens on it, not on the list of additional flights.
-        var open = ReadsAirline && plans.Lists?.View.Open is not null;
+        var open = (ReadsAirline || s.Looks) && plans.Lists?.View.Open is not null;
         // The limit is on the pages wayPoint opens in its own windows. In the pilot's browser the page is theirs, and wayPoint reads nothing there.
         var limited = plans.Booking?.Until(site, open) is not null;
         if (limited && plans.Booking!.FrontByHand()) return CommandResult.Ok;
         if (plans.Booking is not { } window || limited)
         {
             if (early?.Invoke() == true) return CommandResult.OpenedJustNow;
+            // Nothing tells when that page is closed: wayPoint's own page in front again does.
+            (_listBefore, _bookingsOpen) = (plans.Lists?.ReadAt, true);
             plans.Opener.Open(airline.Uri);
             return CommandResult.Ok;
         }
         StopReading();
         StopSignIn(PilotsAirline);
-        _bookingYes = null;
+        (_bookingYes, _bookingsOpen) = (null, true);
         var told = new BookingTold(this, "", airline.Uri) { Site = site };
         _bookingJob = ("", PilotsAirline, told.Site.Start.Host, true, false);
         window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true, OnBooking = open });
@@ -138,7 +141,7 @@ public sealed partial class SessionWorker
         var back = off && _bookingYes is not null && window.TakeBack();
         if (off && !back && !job.LookOnly && _session.BookingSent(job.FlightId) && _session.BookingWanted(job.FlightId)
             && string.Equals(SiteOf(job.Airline)?.Host, job.Host, StringComparison.OrdinalIgnoreCase)) return;
-        if (!off && (job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId))
+        if (!off && (job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId) || (job.ByHand && _session.BookingPageWanted(job.FlightId)))
             && string.Equals(SiteOf(job.Airline)?.Host, job.Host, StringComparison.OrdinalIgnoreCase)
             && (job.ByHand || job.LookOnly || plans.Setup.Of(job.Airline).On(SettingUse.Book)))
         {
@@ -205,6 +208,9 @@ public sealed partial class SessionWorker
             }
             if (step is { NotMade: { } recorded, NoPart: true }) worker.NoTurn(recorded);
             if (Over) return;
+            if (id == "" && step.At == BookingAt.Closed) worker.BackFromBookings(s, now);
+            // The pilot comes back from the page of the booking they fly: one read for the plan they made there.
+            if (step.At == BookingAt.Closed && s.BookingPageWanted(id)) worker.ReadAfterBooking(id);
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);

@@ -181,5 +181,5 @@ test('a step wayPoint does by itself and has not begun yet is no question, and b
   for (const asked of [view(90, true), view(2, false)]) assert.deepEqual([asked.sentence!.tag, !!asked.buttons.filled], [TURN, true]);
 });
 
-const stepIds: Record<StepId, true> = { book: true, plan: true, file: true, appsHeld: true, program: true, simReady: true, trackerRefresh: true, trackerStart: true, connect: true, recording: true, endQuestion: true, trackerComplete: true, report: true, disconnect: true, closePrograms: true };
+const stepIds: Record<StepId, true> = { look: true, book: true, plan: true, file: true, appsHeld: true, program: true, simReady: true, trackerRefresh: true, trackerStart: true, connect: true, recording: true, endQuestion: true, trackerComplete: true, report: true, disconnect: true, closePrograms: true };
 test('the table has every step of the page', () => assert.deepEqual([...new Set(stepTable.map((r) => r.step))].sort(), Object.keys(stepIds).sort()));

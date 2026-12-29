@@ -14,8 +14,10 @@ public abstract record Verdict
     public sealed record Unsure : Verdict;
     /// <summary>The plan of a cancelled flight, or on an airline flight one that could be.</summary>
     public sealed record Cancelled : Verdict;
+    /// <summary>On a flight started with an open booking: the plan of another flight. Never taken.</summary>
+    public sealed record AnotherFlights : Verdict;
 
-    public string Word => this switch { Tonights => "tonights", Differs => "differs", NoAirlineTag => "notAirline", Unsure => "cantTell", Cancelled => "cancelled", _ => "notTonights" };
+    public string Word => this switch { Tonights => "tonights", Differs => "differs", NoAirlineTag => "notAirline", Unsure => "cantTell", Cancelled => "cancelled", AnotherFlights => "another", _ => "notTonights" };
 }
 
 /// <summary>Tonight's plan: made after Start or carrying this flight's static_id, with the typed airports. Of a planner that keeps no tag, <see cref="PlanMatch"/> found it first.</summary>
@@ -59,6 +61,18 @@ public static class TonightsPlan
         var to = plan.Destination.Icao == start.To ? null : plan.Destination.Icao;
         return from is null && to is null ? new Verdict.Tonights() : new Verdict.Differs(from, to);
     }
+
+    /// <summary>
+    /// The same on a flight started with an open booking. The booking was read as open for this very press, so neither the time of the plan
+    /// nor a stop before it says anything against a plan that is proven, or that the pilot said yes to.
+    /// </summary>
+    public static Verdict Judge(PlanSummary plan, BookedFlight booking, string? accepted, string? tag, IReadOnlySet<string> flown) =>
+        BookingProof.Of(plan, booking, tag, flown) switch
+        {
+            PlanOfBooking.Linked or PlanOfBooking.Numbered => new Verdict.Tonights(),
+            PlanOfBooking.NotProven => plan.RequestId == accepted ? new Verdict.Tonights() : new Verdict.Unsure(),
+            _ => new Verdict.AnotherFlights(),
+        };
 
     /// <summary>
     /// A plan "Use this plan" may take though it was made before Start: the airline's own on an airline flight, with the flight's

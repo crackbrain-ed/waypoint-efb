@@ -4,7 +4,7 @@ import { after, test } from 'node:test';
 
 process.env.WAYPOINT_PAGE = 'tablet';
 const { hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, tick, reportPress } = await import('./testing/aroundViews.ts');
-const { act, close, document } = await import('./testing/dom.ts');
+const { act, close, document, window } = await import('./testing/dom.ts');
 const { newer } = await import('./testing/standingViews.ts');
 const { beforeViews } = await import('./testing/beforeViews.ts');
 const { openBefore } = await import('./testing/openBefore.ts');
@@ -151,4 +151,17 @@ test('P1-R1, P1-R4: the tablet has the line about the apps also while a newer wa
     assert.deepEqual([sent.at(-1)!.url, sent.at(-1)!.body], ['/api/apps/updates/later', { scenario: 'vamsysVatsim' }]);
     shut();
   }
+});
+
+test('the look after the bookings were opened asks nothing by itself, and "Fly this booking" asks first', async () => {
+  const b = await openBefore({ ...beforeViews.stays(), device: true });
+  act(() => { window.dispatchEvent(new window.Event('focus')); });
+  await tick();
+  assert.ok(!dialog());
+  b.page.click(b.page.find('.wl-app-shell__stage [data-press="found.fly"]'));
+  await tick();
+  assert.match(dialog()!.textContent!, /Open on the PC\?/);
+  await press('pc.open');
+  assert.deepEqual(b.sent.filter((x) => x.url.startsWith('/api/found/')).map((x) => [x.url, x.body]), [['/api/found/fly', { scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB' }]]);
+  b.end();
 });

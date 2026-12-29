@@ -50,7 +50,7 @@ public sealed partial class FlightSession
     {
         if (_rowsUnread || flight.State.Filing is not null || plan.StateOf(AskId.SubmitFiling) is null || plan.Picked is not { } picked)
             return false;
-        flight.State.Filing = new(picked.RequestId, null);
+        flight.State.Filing = plan.PressedBefore(picked) is { } press ? press with { PlanId = picked.RequestId, Before = true } : new(picked.RequestId, null);
         return true;
     }
 
@@ -121,7 +121,7 @@ public sealed partial class FlightSession
         if (flight.State.Filing is not { PressedAt: null } record) return false;
         if (WhyNoPress(flight, plan, planId, now) is { } why) return Held(why);
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(FilingAt.NotRecorded);
-        flight.State.Filing = record with { PressedAt = now };
+        flight.State.Filing = record with { PressedAt = now, Of = plan.Picked is { } picked ? FiledFlight.Of(picked) : null };
         _clockNow = now;
         _recorder.Touch();
         if (!_recorder.Flush(now)) return Held(FilingAt.NotRecorded);
@@ -187,7 +187,9 @@ public sealed partial class FlightSession
             return AwayFiling(id) is not { } away ? null : _filing is { } again && again.FlightId == id ? again.Step : away.FiledAt is null ? null : new(FilingAt.CantTell);
         if (FilingAsk(id, plan) is not var (flight, _)) return null;
         if (_filing is { } held && held.FlightId == id) return held.Step;
-        return flight.State.Filing?.PressedAt is not null ? new(FilingAt.CantTell) : null;
+        if (flight.State.Filing is not { PressedAt: { } at } press) return null;
+        // No window waits for the proof of a press made before the stop: the feed shows it by then, or the pilot is asked.
+        return press.Before && AwaitsProof(flight) ? new(FilingAt.Pressed, Until: at + ProofWait) : new(FilingAt.CantTell);
     }
 
     /// <summary>The stops where the values are of use: one differs, or the form has to be filled in or corrected.</summary>

@@ -41,7 +41,7 @@ public sealed class DispatchOrderTests
     private static async Task<JsonElement> Flight(Host host) => (await host.State()).GetProperty("flight");
 
     private static async Task<string> Dispatch(Host host, object? request = null) =>
-        (await host.Ok("/api/flights", request ?? Calls.Offline)).GetProperty("flight").GetProperty("id").GetString()!;
+        (await host.Dispatched(request ?? Calls.Offline)).GetProperty("flight").GetProperty("id").GetString()!;
 
     [Fact]
     public async Task With_the_plan_missing_nothing_starts_and_nothing_is_asked()
