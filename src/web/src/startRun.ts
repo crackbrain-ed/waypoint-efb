@@ -77,7 +77,7 @@ export interface RowSays { icon: string | null; status: 'ok' | 'starting' | 'wai
 export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null, called = startName): RowSays {
   const t = run.tools[at];
   if (t.id === 'msfs2024' && sim === 'closed') return { icon: 'stopped', status: 'stopped', words: 'Closed' };
-  if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: 'Not ready yet' };
+  if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: sim === 'notReady' ? 'Not ready' : 'Still loading' };
   switch (t.state) {
     case 'running': return { icon: null, status: 'ok', words: upWords(t) };
     case 'wasRunning': return { icon: null, status: 'ok', words: 'Already running' };

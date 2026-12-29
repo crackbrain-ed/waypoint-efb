@@ -15,7 +15,7 @@
   "wayPoint pressed {name}, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Read again.",
   "vAMSYS no longer lists {name} as it was shown. Nothing was pressed.",
   "Your airlines were not read, so wayPoint pressed nothing.",
-  "You're signed out of vAMSYS, so wayPoint pressed nothing.",
+  "You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.",
   "vAMSYS asks which airline. Choose it in the window.",
   "vAMSYS didn't answer, so wayPoint pressed nothing.",
   "wayPoint could not make the press in vAMSYS. Nothing was pressed.",

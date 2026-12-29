@@ -64,7 +64,7 @@ function othersOf(s: Snapshot): App[] {
   const mine = live.starting(s)?.tools ?? [], flow = live.flow(s) ?? [];
   return (live.tools(s) ?? []).filter((t) => (flow.includes(t.id) || t.id === SIM) && !mine.some((m) => m.id === t.id)).map((t) => {
     const coming = t.id === SIM && (t.state === 'running' || t.state === 'wasRunning') ? simComing(s) : null, { said, state, step } = beside[t.state] ?? beside.cantTell!;
-    return { id: t.id, name: first(t), icon: t.id, ...(coming === 'loading' || coming === 'notReady' ? { said: coming === 'loading' ? 'Not ready yet' : 'Not ready', state: 'notRunning' as const, step: 'work' as const } : { said, state, step }) };
+    return { id: t.id, name: first(t), icon: t.id, ...(coming === 'loading' || coming === 'notReady' ? { said: coming === 'loading' ? 'Still loading' : 'Not ready', state: 'notRunning' as const, step: 'work' as const } : { said, state, step }) };
   });
 }
 

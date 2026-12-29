@@ -79,12 +79,8 @@ test('F16 and risk 2: with the aircraft elsewhere it is said that the airline ha
 const hand = (at: ListsAt, from: string | null = null): BeforeView => ({ ...before('vamsysVatsim'), lists: airlineLists({ at, readAt: null, flights: [], fleet: null, from, ...(at === 'notInUse' && { off: 'Its plugin does not work.' }), ...(at === 'limited' && { limit: 'Ask again at 10:05Z.' }) }) });
 test('F16 and risk 1: booking by hand says what follows, and that wayPoint sees it only where it can', async () => {
   const second = async (view: BeforeView) => { const b = await openBefore(view), words = all(b, '.wl-app-shell__stage .wl-sentence__words'); b.end(); return words; };
-  for (const at of ['unreadable', 'noAnswer'] as const) assert.match(await second(hand(at)), /Press Dispatch, then choose and book your flight in vAMSYS\. wayPoint sees the booking, reads its plan and goes on\. Press Open vAMSYS, so wayPoint knows your airport\.$/, at);
-  for (const at of ['noWindow', 'notInUse', 'limited'] as const) assert.doesNotMatch(await second(hand(at)), /wayPoint sees|Press Open vAMSYS/, at);
-  // The airport is known already.
-  const known = hand('unreadable');
-  known.snapshot.airlineAirport = { icao: 'XEXA', at: '2026-06-10T09:00:00Z' } as never;
-  assert.doesNotMatch(await second(known), /Press Open vAMSYS/);
+  for (const at of ['unreadable', 'noAnswer'] as const) assert.match(await second(hand(at)), /Press Dispatch, then choose and book your flight in vAMSYS\. wayPoint sees the booking, reads its plan and goes on\.$/, at);
+  for (const at of ['noWindow', 'notInUse', 'limited'] as const) assert.doesNotMatch(await second(hand(at)), /wayPoint sees/, at);
   // Nobody reads a plan with the planner's plugin off.
   assert.match(await second(switchedOff(hand('unreadable'), ['simbrief'])), /wayPoint sees the booking and goes on\./);
 });

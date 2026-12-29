@@ -3077,7 +3077,7 @@
    "lines": [
     {
      "key": "byHand",
-     "text": "wayPoint doesn't know this page of vAMSYS. Press Dispatch, then choose and book your flight in vAMSYS. wayPoint sees the booking, reads its plan and goes on. Press Open vAMSYS, so wayPoint knows your airport.",
+     "text": "wayPoint doesn't know this page of vAMSYS. Press Dispatch, then choose and book your flight in vAMSYS. wayPoint sees the booking, reads its plan and goes on.",
      "tone": "caution",
      "links": [
       {
@@ -8012,7 +8012,7 @@
     "tone": "caution",
     "icon": "needs-you",
     "text": "wayPoint doesn't know this page of vAMSYS.",
-    "second": "Press Dispatch, then choose and book your flight in vAMSYS. wayPoint sees the booking, reads its plan and goes on. Press Open vAMSYS, so wayPoint knows your airport."
+    "second": "Press Dispatch, then choose and book your flight in vAMSYS. wayPoint sees the booking, reads its plan and goes on."
    },
    "boxes": [
     {

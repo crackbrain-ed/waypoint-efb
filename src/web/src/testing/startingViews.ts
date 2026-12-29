@@ -25,12 +25,12 @@ function twelve(s: Snapshot, failed = false): Snapshot {
   Object.assign(run, { live: true, held: false, up: failed ? 4 : 5, of: 12, missing: failed ? [run.tools[1].id] : [] });
   return s;
 }
-const refused = () => lacks(load('starting-one-refused'), ['pegasus'], "Still to start: vAMSYS Pegasus. wayPoint started it, but didn't see it running. Look for its window.");
+const refused = () => lacks(load('starting-one-refused'), ['pegasus'], "Still to start: vAMSYS Pegasus. wayPoint started it but can't see it.");
 
 /** Twelve that are through, and one of them didn't start. */
 function twelveRest(): Snapshot {
   const s = twelve(load('starting-one-refused')), id = s.flight!.starting!.tools[8].id;
-  return lacks(s, [id], "Still to start: Pegasus. wayPoint started it, but didn't see it running. Look for its window.");
+  return lacks(s, [id], "Still to start: Pegasus. wayPoint started it but can't see it.");
 }
 
 export const startingViews = {

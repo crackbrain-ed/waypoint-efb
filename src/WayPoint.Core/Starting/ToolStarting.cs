@@ -645,13 +645,13 @@ public sealed class ToolStarting
         return new(marks, Held);
     }
 
-    private static string Yourself(Entry e) => e is { Why: "notSeen", State: not CantTell } ? "If there is none, start it yourself." : "Start it yourself.";
+    private static string Yourself(Entry e) => e is { Why: "notSeen", State: not CantTell } ? "Start it if it has no window." : "Start it yourself.";
 
     private static string Reason(Entry e) => e.State == CantTell || (e.ClosedHow is not null && e.Why is null)
         ? "wayPoint doesn't know if it is running, so it started nothing."
         : e.Why switch
         {
-            "notSeen" => "wayPoint started it, but didn't see it running. Look for its window.",
+            "notSeen" => "wayPoint started it but can't see it.",
             "needsAdmin" => "It asks for administrator rights, which wayPoint never gives.",
             "noFile" => "wayPoint doesn't know where it is installed.",
             "refused" => "Windows didn't start it.",

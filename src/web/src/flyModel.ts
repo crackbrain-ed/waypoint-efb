@@ -79,7 +79,7 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
       case 'notConfirmed': return says(`wayPoint pressed ${name}, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Read again.`);
       case 'notListed': return says(`vAMSYS no longer lists ${name} as it was shown. Nothing was pressed.`);
       case 'unreadable': return says("Your airlines were not read, so wayPoint pressed nothing.", true);
-      case 'signedOut': return says("You're signed out of vAMSYS, so wayPoint pressed nothing.", true);
+      case 'signedOut': return says("You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.", true);
       case 'chooseInWindow': return says('vAMSYS asks which airline. Choose it in the window.', true);
       case 'noAnswer': return says("vAMSYS didn't answer, so wayPoint pressed nothing.");
       case 'notPressed': return says('wayPoint could not make the press in vAMSYS. Nothing was pressed.', true);

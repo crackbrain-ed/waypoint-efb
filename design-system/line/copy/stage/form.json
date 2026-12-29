@@ -110,6 +110,8 @@
   { "says": "This flight needs {planner}, which is off.", "reads": "This flight needs SimBrief, which is off." },
   { "says": "This flight needs {network}, which is off.", "reads": "This flight needs VATSIM, which is off." },
   "{what} Switch it on in Settings, or do that part yourself.",
+  "You can still press Dispatch.",
+  "wayPoint pressed nothing and did not switch your airline.",
   { "says": "You're signed out of {network}.", "reads": "You're signed out of VATSIM." },
   { "says": "You're signed out of {planner}.", "reads": "You're signed out of SimBrief." },
   { "says": "{planner} opens in your browser.", "reads": "SimBrief opens in your browser." },

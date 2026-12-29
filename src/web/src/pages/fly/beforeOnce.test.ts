@@ -61,7 +61,7 @@ async function through() {
     const filled = buttons().filter((e) => !/wl-button--(quiet|link)/.test(e.className));
     if (filled.length > 1) once.push(`${name}: filled ${filled.map(said).join(', ')}`);
     // What is pressed at the airline or the planner is said to be there.
-    for (const [, label] of text.matchAll(/\b[Pp]ress (Read \w+ again|Open \w+|[A-Z]\w+)\b(?! (?:once )?there)/g)) { named++; if (!there.includes(label)) once.push(`${name}: names ${label}, has ${there.join(', ')}`); }
+    for (const [, label] of text.matchAll(/\b[Pp]ress (Read \w+ again|Open \w+|Jumpseat to (?:another airport|[A-Z]{4})|[A-Z]\w+)\b(?! (?:once )?there)/g)) { named++; if (!there.includes(label)) once.push(`${name}: names ${label}, has ${there.join(', ')}`); }
 
     const jump = snapshot.jumpseat?.at, fleet = snapshot.offer?.kept?.row ? lists!.fleet?.at : undefined;
     const no = lists!.at === 'limited' || lists!.at === 'notInUse' || asks.includes(lists!.at) || asks.includes(fleet) || snapshot.sessions?.vamsys === 'signedOut' || asks.includes(jump) || jump === 'working';

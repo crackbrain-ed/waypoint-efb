@@ -21,13 +21,16 @@ const look = { does: 'look', words: 'Look at vAMSYS' } as const;
 /** While one of these stands the offer of the row may stand beside it. */
 export const jumpseatOver = (view: JumpseatView | undefined) => !view || ['done', 'alreadyThere', 'elsewhere', 'otherAirline', 'openedAnew'].includes(view.at);
 
-/** @param here Where vAMSYS has the pilot, as read last. */
-export function jumpseatSays(view: JumpseatView, here: string | null, airline: string, now: string): JumpseatSays {
+/**
+ * @param here Where vAMSYS has the pilot, as read last.
+ * @param again The button of a jumpseat that stands beside it.
+ */
+export function jumpseatSays(view: JumpseatView, here: string | null, airline: string, now: string, again?: string): JumpseatSays {
   const to = `*${view.icao}*`;
   // wayPoint's own limit: the press comes back with its time.
   const may = !view.until || Date.parse(now) >= Date.parse(view.until);
   const jumpseat = may ? [{ does: 'jumpseat' as const, words: `Jumpseat to ${view.icao}` }] : [];
-  const again = { does: 'jumpseat' as const, words: TRY_AGAIN };
+  const anew = { does: 'jumpseat' as const, words: TRY_AGAIN };
   const states: Record<JumpseatAt, JumpseatSays> = {
     working: { words: readingWords('jumpseat', to), reads: true, presses: [{ does: 'show', words: 'Show the window' }] },
     signedOut: { words: "You're signed out of vAMSYS. Once you sign in, wayPoint reads your flights again.", presses: [{ does: 'show', words: 'Sign in to vAMSYS' }] },
@@ -43,8 +46,8 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
       as: view.says && ` ${view.says}`, presses: [read, look],
     },
     noAirport: { words: 'vAMSYS does not say where you are. Look there before you jumpseat again.', presses: [look, { does: 'notThrough', words: 'It did not go through' }] },
-    otherAirline: { words: "vAMSYS is at another airline, or wayPoint doesn't know which. It pressed nothing and reads your flights again.", presses: [look] },
-    openedAnew: { words: 'vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Look at the airport, then press again.', presses: [] },
+    otherAirline: { words: "vAMSYS is at another airline, or wayPoint doesn't know which. wayPoint pressed nothing and reads your flights again.", presses: [look] },
+    openedAnew: { words: `vAMSYS was opened anew, so wayPoint pressed nothing.${again ? ` Press ${again} again.` : ''}`, presses: [] },
     elsewhere: { words: '', as: view.says, presses: [] },
     alreadyThere: { words: `vAMSYS has you at ${to} already.`, presses: [] },
     notOffered: { words: `wayPoint did not find ${to} in vAMSYS's list of airports for a jumpseat.`, presses: [{ does: 'another', words: 'Another airport' }, { does: 'look', words: 'Open vAMSYS' }] },
@@ -52,9 +55,9 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
     bookingOpen: { words: 'You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Read vAMSYS again.', presses: [read, look] },
     noButton: { words: `vAMSYS shows no Jumpseat button. ${airline} may not offer jumpseats.`, presses: [read, look] },
     unknownPage: { words: "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again.", presses: [look, read] },
-    notPressed: { words: 'wayPoint could not make the press in vAMSYS. Nothing was pressed.', presses: [again, look] },
-    notLoaded: { words: "vAMSYS didn't answer, so wayPoint pressed nothing.", presses: [again] },
-    notSaved: { words: "wayPoint can't save this jumpseat, so it pressed nothing.", presses: [again] },
+    notPressed: { words: 'wayPoint could not make the press in vAMSYS. Nothing was pressed.', presses: [anew, look] },
+    notLoaded: { words: "vAMSYS didn't answer, so wayPoint pressed nothing.", presses: [anew] },
+    notSaved: { words: "wayPoint can't save this jumpseat, so it pressed nothing.", presses: [anew] },
     limited: { words: '', as: view.says, presses: jumpseat },
     // Reading needs the same window, and opening vAMSYS goes to the browser then.
     noWindow: { words: "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again.", presses: [look, read] },

@@ -6,6 +6,6 @@
   "wayPoint can't read your flights file.",
   "wayPoint isn't answering. Nothing was changed.",
   {"says":"{airline} didn't answer.","reads":"vAMSYS didn't answer."},
-  "wayPoint can't open its window on this PC.",
+  "wayPoint can't open its own window on this PC.",
   {"says":"wayPoint doesn't know this page of {airline}.","reads":"wayPoint doesn't know this page of vAMSYS."}
 ]
