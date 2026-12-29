@@ -84,6 +84,8 @@ function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at 
   if (at === 'press') return d.values.flatMap((v) => v.more.presses ?? []).filter((p) => has(p.press)).map((p) => p.label);
   if (at === 'list') return rows;
   if (at === 'foot') return footThere(s, lost, d).flatMap((a) => [...a.cells.filter((c) => has(c.wire)).map((c) => `${c.label ?? ''} ${c.text}`), ...a.list.rows.filter((r) => has(r.wire ?? '')).map((r) => `${r.label} ${r.text}`)]);
+  // The time of the take-off stands once: under its value, or on the line where no value has it.
+  if (key === 'gate to' && d.values.some((v) => v.wire === 'txo.toff')) return found(s, lost, d, 'value takeOff', { wires: ['txo.toff'], at: 'screen' });
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
   return [
     ...(has('say.text') && d.sentence ? [[d.sentence.text, d.sentence.second].join(' ')] : []),
