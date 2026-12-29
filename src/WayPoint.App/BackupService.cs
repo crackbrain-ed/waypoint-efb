@@ -187,7 +187,7 @@ public sealed class BackupService(
         return BackupAnswer.Ok;
     }
 
-    /// <summary>"Leave it" and "Not now": nothing is changed.</summary>
+    /// <summary>"Close" and "Not now": nothing is changed.</summary>
     public void PutAway()
     {
         lock (_gate)

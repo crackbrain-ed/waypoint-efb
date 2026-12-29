@@ -186,7 +186,7 @@ test('risk M: the notes keep every figure', () => {
   const changed = '"Changed" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer.';
   const both = `Your first 10 flights stand beside your last 10. ${changed} Both comparisons take 60 flights with that value ${types}`;
   const held: [string, string[]][] = [
-    [how('landing'), ["Soft is under 1.2 G, good to 1.5 G, firm to the type's limit.", 'Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one.', both]],
+    [how('landing'), ["Soft is under 1.2 G, good to 1.5 G, firm to the type's limit.", 'Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one.', both]],
     [how('runway'), ['Without the sim\'s touchdown point, as before 1.0.16, the place is "about". The sim then gave one position a second: 240 ft at 140 kt.', `${changed} "Changed" takes 60 flights with that value ${types}`]],
     [how('stable'), ['speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400.', 'the needles are within half.', `Your first 10 flights stand beside your last 10. This takes 60 flights with that value ${types}`]],
     [how('descent'), [both]], [how('plan'), [both]], [how('evening'), ['kept from 1.0.16 on.', both]],

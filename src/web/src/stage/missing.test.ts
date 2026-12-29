@@ -223,6 +223,25 @@ test('while wayPoint isn\'t answering the sentence alone has the time of the val
   assert.ok(times(s).includes('the sim, old reading') || times(s).some((t) => /old reading$/.test(t)), 'without a time it says so');
 });
 
+test('while wayPoint isn\'t answering each value older than the sentence\'s time keeps its own age, in every stage, and no other row has one', () => {
+  const ages = (s: Snapshot, page: Page) => draw(s, page).values.flatMap((v) => v.more.rows.filter((r) => /last read|old reading/.test(r.text)).map((r) => `${v.wire}, ${r.label}: ${r.text}`));
+  const seen = new Set<string>(), bare = (rows: string[]) => rows.map((r) => r.slice(r.indexOf(',') + 2));
+  for (const name of stagesOf) {
+    const read = Date.parse(load(name).sim.lastSampleAt!), together = () => { const s = load(name); for (const v of Object.values(s.values) as Value[]) if (v.at) v.at = s.sim.lastSampleAt; return s; };
+    const names = Object.entries(load(name).values as unknown as Record<string, Value>).filter(([, v]) => v.state === 'ok').map(([key]) => key);
+    const aged = (key: string, seconds: number, state: Value['state']) => { const s = together(); set(s, key, { state, at: new Date(read - seconds * 1000).toISOString() }); return s; };
+    assert.deepEqual(ages(together(), gone), [], name);
+    for (const key of names) {
+      assert.deepEqual(ages(aged(key, 59, 'ok'), gone), [], `${name}, ${key}: read together`);
+      const own = ages(aged(key, 600, 'stale'), here), then = new Date(read - 600000).toISOString().slice(11, 16);
+      // Without the core another value may carry the row of the flaps.
+      assert.deepEqual(bare(ages(aged(key, 600, 'ok'), gone)), bare(own), `${name}, ${key}`);
+      for (const row of own) { assert.ok(row.endsWith(`, last read ${then}Z`), `${name}: ${row}`); seen.add(row.split(',')[0]); }
+    }
+  }
+  assert.ok(['air.level', 'air.ias', 'air.gs', 'air.wind', 'air.vs'].every((wire) => seen.has(wire)), [...seen].join());
+});
+
 test('a value made of two readings has the age of the old one in its list', () => {
   for (const [name, wire] of [['mach', 'air.ias'], ['indicatedSpeed', 'air.ias'], ['windFrom', 'air.wind'], ['windSpeed', 'air.wind']]) {
     const s = flight();

@@ -68,7 +68,7 @@ function unaskedBar(away: AwayView, airline: string | false, net: string): AwayB
       ? `Reconnect shows ${TO_PASTE}` : 'Reconnect asks again before it ends that connection.'), ...asks,
   };
   return {
-    title: away.sinceUnknown ? `Off ${net}. Not known since when: wayPoint was not watching.` : off,
+    title: away.sinceUnknown ? `Off ${net}. wayPoint doesn't know since when. It was not watching.` : off,
     line: sentences(unsaved, "wayPoint doesn't know why the connection ended.", ...(away.noPlugin
       ? [away.why, `Reconnect checks who is online, then shows ${TO_PASTE}`]
       : [`Reconnect connects vPilot as ${away.callsign} and looks for your flight plan.`,
@@ -89,7 +89,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
   const mine = away.byHand ? myself : undefined;
   switch (away.step) {
     case 'askLeave': return {
-      title: away.here ? 'Tell the controller before you leave' : `Step away from ${net}`,
+      title: away.here ? 'Ask the controller before you leave' : `Step away from ${net}`,
       line: away.notSaved ? `wayPoint can't save this, so it did not disconnect. ${away.here ? `${BY_HAND} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in vPilot.'}`
         : sentences(away.here ? `${away.here.callsign} · ${away.here.frequency} is online here. VATSIM asks for their permission first.`
           : "wayPoint doesn't know if a controller covers you. If one does, tell them first.", airline),

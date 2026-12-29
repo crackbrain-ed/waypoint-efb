@@ -53,7 +53,7 @@ export const logbookViews = {
   imported: () => ({ told: told(), insights: loadInsights('imported'), history: historyAt() }),
   waiting: () => ({ told: told(), insights: told20({ waiting: 214 }), history: historyAt() }),
   reading: () => ({ told: told(), insights: 'reading' as const, history: historyAt() }),
-  unread: () => ({ told: told(), insights: { refused: "wayPoint can't read your flights file." }, history: historyAt() }),
+  unread: () => ({ told: told(), insights: { refused: "Your flights file was not read." }, history: historyAt() }),
 } satisfies Record<string, () => LogbookView>;
 /** Views that begin at the lower end of the page. */
 export const atFoot = ['foot', 'asking', 'preview', 'network'];

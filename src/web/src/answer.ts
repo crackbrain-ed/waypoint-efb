@@ -414,7 +414,7 @@ export interface BackupCalls {
   get: () => Promise<BackupView>;
   turn: (on: boolean) => Promise<BackupView>;
   again: () => Promise<BackupView>;
-  /** "Leave it" and "Not now". */
+  /** "Close" and "Not now". */
   leave: () => Promise<BackupView>;
   /** The backup the page showed, by when it was made. */
   use: (at: string) => Promise<BackupView>;

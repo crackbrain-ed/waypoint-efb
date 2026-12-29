@@ -239,7 +239,7 @@
      "press": "set.backup.use"
     },
     {
-     "text": "Leave it",
+     "text": "Close",
      "press": "set.backup.leave"
     }
    ]

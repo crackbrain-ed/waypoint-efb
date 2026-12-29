@@ -44,7 +44,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "headset",
-   "words": "Tell Example Control before you leave.",
+   "words": "Ask Example Control before you leave.",
    "second": "VATSIM asks for their permission first.",
    "tag": "Your turn",
    "work": true

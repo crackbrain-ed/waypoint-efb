@@ -37,7 +37,7 @@ type Read = { at: string | null; good: { state: string } };
 /** Where a value is from is said only while it is old, with the time it was read. */
 export const fromOld = (s: Snapshot, source: string, at: string | null, stale: boolean): StageRow[] => (stale ? [from(source, lastRead(at, live.now(s)))] : []);
 /** "wayPoint isn't answering. The values were read at ..." has the time already. */
-const saidAbove = (s: Snapshot, page: Page, at: string | null): boolean => page.lost && timeSaid(at, live.simReadAt(s));
+export const saidAbove = (s: Snapshot, page: Page, at: string | null): boolean => page.lost && timeSaid(at, live.simReadAt(s));
 /** What is made of several readings is as old as the first old one of them. */
 const ofSim = (s: Snapshot, page: Page, ...all: Read[]): StageRow[] => { const r = all.find((x) => x.good.state === 'stale' && !saidAbove(s, page, x.at)); return r ? fromOld(s, 'the sim', r.at, true) : []; };
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';

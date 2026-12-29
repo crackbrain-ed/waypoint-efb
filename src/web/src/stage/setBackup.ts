@@ -20,8 +20,8 @@ const NOTICE = 'backup-notice';
 function noticeRow(n: BackupNotice, pc: boolean): SettingRow {
   const { title, body } = backupWords(n), button = (press: string, text: string, args = {}): RowPress => ({ press, args, text });
   const does = n.state === 'failed' ? [button('set.backup.again', TRY_AGAIN), button('set.backup.leave', 'Not now')]
-    : n.state === 'damaged' ? [button('set.backup.use', 'Use it', { at: n.at, flights: n.flights }), button('set.backup.leave', 'Leave it')]
-      : n.state === 'beside' ? [button('set.backup.leave', 'Leave it')] : [];
+    : n.state === 'damaged' ? [button('set.backup.use', 'Use it', { at: n.at, flights: n.flights }), button('set.backup.leave', 'Close')]
+      : n.state === 'beside' ? [button('set.backup.leave', 'Close')] : [];
   const [main, other] = pc ? does : [];
   return { key: NOTICE, label: title, note: body, ...(main && { control: { kind: 'button', quiet: true, ...main } }), ...(other && { links: [other] }), ...(!pc && does.length > 1 && { more: 'Answer on the PC.' }) };
 }

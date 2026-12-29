@@ -185,7 +185,7 @@ public sealed partial class FlightSession
         if (_offAlert is { } was) Alerts.Drop(was);
         _offAlert = id;
         if (_off.Since is not { } since) return;
-        var body = _off.Assumed ? "Not known since when: wayPoint was not watching." : $"Since {since.UtcDateTime:HH:mm}Z, wayPoint doesn't know why.";
+        var body = _off.Assumed ? "It ended while wayPoint was not watching." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. Not known why.";
         Alerts.Raise(new(id!, ToastKind.OffNetwork, $"You are off {OnNetwork.Names.Network}",
             $"{body} {(AwayOf(_flight) is { Unasked: true } ? "Reconnect or stay off on the flight page." : $"Look in {OnNetwork.Names.Client} and connect again.")}", since));
     }

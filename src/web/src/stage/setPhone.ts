@@ -68,8 +68,8 @@ function phoneRows(told: PhoneTold): SettingRow[] {
     ...switchRow({ ...ON, note, on, press: 'set.phone.on', mayPress: pc }),
     ...(pc && noPin && !on && { still: true }),
     ...(pc && noPin && { more: 'Phones and tablets need a PIN first.', links: [opener('phone', 'Set a PIN', 'Set a PIN', area)], ...(area === 'phone' && { under: fieldsOf('phone', told) }) }),
-    ...(on && !phone.url && !stopped && { more: 'wayPoint found no address for your phone. Connect this PC to your network, then switch this off and on again.' }),
-    ...(stopped && { more: [phone.problem!.message, phone.problem!.fix].filter(Boolean).join(' ') }),
+    ...(on && !phone.url && !stopped && { more: `wayPoint found no address for your phone. ${pc ? 'Connect this PC to your network' : 'On the PC, connect to your network'}, then switch this off and on again.` }),
+    ...(stopped && { more: [phone.problem!.message, phone.problem!.fix, !pc && phone.problem!.fix && 'Do that on the PC.'].filter(Boolean).join(' ') }),
   };
   if (!phone.url) return [first];
   const rows: SettingRow[] = [first, {
@@ -86,7 +86,7 @@ function phoneRows(told: PhoneTold): SettingRow[] {
   if (phone.firewall && phone.firewall !== 'open' && phone.fix) rows.push({
     key: 'phone-firewall', label: 'Windows Firewall',
     note: phone.firewall === 'likely-blocked' ? 'Windows Firewall likely stops phones. In an administrator terminal, run:'
-      : "Not known if Windows Firewall lets phones in. If the phone can't open the address, run this in an administrator terminal:",
+      : "wayPoint doesn't know if Windows Firewall lets phones in. If the phone can't open the address, run this in an administrator terminal:",
     ...copy('command', phone.fix, 'Copy the command'),
     under: [{ key: 'phone-command', label: '', text: phone.fix }, { key: 'phone-private', label: '', text: 'If Windows has this Wi-Fi as a public network, set it to private too.' }],
   });

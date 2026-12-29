@@ -253,7 +253,7 @@ export function appBanner(
     ...base, ...(!said && { offer: 'Start it yourself, or let wayPoint try again.' }),
     action: { label: TRY_AGAIN, run: () => answer(n.key, true) }, second: { label: 'Not now', run: () => answer(n.key, false) },
   };
-  if (n.kind === 'failed') return { ...base, action: { label: 'OK', run: () => answer(n.key, false) } };
+  if (n.kind === 'failed') return { ...base, action: { label: 'Close', run: () => answer(n.key, false) } };
   return {
     ...base,
     title: `${n.name} has changed since you added it`, body: said ?? 'An update does that too.', ...(!said && { offer: 'Start it?' }),

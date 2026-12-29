@@ -6691,7 +6691,7 @@
   },
   "unread": {
    "unread": {
-    "says": "wayPoint can't read your flights file.",
+    "says": "Your flights file was not read.",
     "again": "Read again"
    }
   }

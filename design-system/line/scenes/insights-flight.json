@@ -13779,7 +13779,7 @@
    "atBeside": true,
    "chosen": "f6",
    "beside": {
-    "unread": "wayPoint can't read your flights file."
+    "unread": "Your flights file was not read."
    }
   },
   "value opened": {
@@ -20226,7 +20226,7 @@
      "says": [],
      "state": {
       "unread": "The minutes of this flight were not read.",
-      "second": "wayPoint can't read your flights file.",
+      "second": "Your flights file was not read.",
       "again": "Read again"
      }
     }
@@ -22614,7 +22614,7 @@
   "unread": {
    "back": "Flights",
    "head": "10 Jan 2026, XEXB to XEXA, XTWN",
-   "unread": "wayPoint can't read your flights file."
+   "unread": "Your flights file was not read."
   },
   "gone": {
    "back": "Flights",

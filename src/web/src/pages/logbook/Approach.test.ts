@@ -187,7 +187,7 @@ test('H5.2: the ring while read, the refusal with its reason, and Read again', a
   const good = approachViews.ten();
   let broken = true;
   const { page, end } = await open(good, { approaches: () => (broken ? answerOf(approachViews.unread())() : answerOf(good)()) });
-  assert.match(page.text('[role="tabpanel"]'), /wayPoint can't read your flights file\./);
+  assert.match(page.text('[role="tabpanel"]'), /Your flights file was not read\./);
   assert.doesNotMatch(page.text('[role="tabpanel"]'), /were not read/);
   assert.equal(lines(page), 0);
   broken = false;

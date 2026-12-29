@@ -89,7 +89,7 @@ function backup(s: Snapshot, { lost, page, place }: AroundPage): AroundLine | nu
   return {
     id: 'backup', wire: 'backup.notice', ...caution, title, body: asks && !here ? `${body} ${ON_THE_PC}` : body, ...(n.state === 'replacing' && { work: true }),
     actions: !here ? [] : n.state === 'failed' ? [{ label: TRY_AGAIN, press: 'set.backup.again' }, leave('Not now')]
-      : n.state === 'damaged' ? [...(n.at ? [{ label: 'Use it', press: 'set.backup.use', args: { at: n.at }, done: { title: 'Your flights are back', body: `${n.flights} from the backup. The damaged file is kept.` } }] : []), leave('Leave it')] : n.state === 'beside' ? [leave('Leave it')] : [],
+      : n.state === 'damaged' ? [...(n.at ? [{ label: 'Use it', press: 'set.backup.use', args: { at: n.at }, done: { title: 'Your flights are back', body: `${n.flights} from the backup. The damaged file is kept.` } }] : []), leave('Close')] : n.state === 'beside' ? [leave('Close')] : [],
   };
 }
 

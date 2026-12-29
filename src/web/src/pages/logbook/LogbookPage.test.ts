@@ -165,7 +165,7 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   const { page, go, end } = await openLogbook(logbookViews.unread(), null, { insights: async () => { if (broken) throw new CoreError("The core's own words.", 503, 'store-unavailable'); return loadInsights('full'); } });
   for (const tab of Object.values(names)) {
     await go(tab);
-    assert.match(main(page), /wayPoint can't read your flights file\./, tab);
+    assert.match(main(page), /Your flights file was not read\./, tab);
     assert.doesNotMatch(main(page), /were not read|own words/, 'said once');
     assert.doesNotMatch(main(page), /Reading/);
   }

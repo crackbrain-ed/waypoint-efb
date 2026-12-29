@@ -300,7 +300,7 @@
   "If there is no plan, wayPoint asks before it files one.",
   "wayPoint has filed the plan once already and does not file it again.",
   "If the plan is gone, you file it yourself.",
-  "Not known since when: wayPoint was not watching.",
+  "wayPoint doesn't know since when. It was not watching.",
   "since {time}",
   "Why",
   "wayPoint doesn't know why the connection ended.",
