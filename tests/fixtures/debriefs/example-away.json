@@ -1399,7 +1399,8 @@
     "fuel": {
       "blockKg": 6500,
       "burnKg": 3100,
-      "landingKg": 3400
+      "landingKg": 3400,
+      "converted": false
     },
     "fixes": [
       {

@@ -106,6 +106,15 @@ function pushed(s: Snapshot): Snapshot {
   s.flight!.ground = { part: 'pushback', since: s.now, from: 'handling' };
   return s;
 }
+/** The same flight with its plan made in pounds, in whole figures there; the core's own sentence is in them too. */
+export function inPounds(s: Snapshot): Snapshot {
+  const kg = (lb: number) => lb * 0.45359237, { plan, loading, place, brief } = s.flight!;
+  if (plan) Object.assign(plan, { converted: true, blockFuelKg: kg(14320), takeoffFuelKg: kg(13890), landingFuelKg: kg(7490) });
+  if (loading) Object.assign(loading, { fuelPlanKg: kg(14320), ...(loading.fuelNowKg != null && { fuelNowKg: kg(11796.4) }) });
+  if (place && 'planFuelHereKg' in place) Object.assign(place, { planFuelHereKg: kg(11900) });
+  if (brief) s.flight!.brief = JSON.parse(JSON.stringify(brief).replace(/[\d,]+ kg/g, '7,490 lb'));
+  return s;
+}
 /** Fuelled and still boarding, eight minutes after the plan's off blocks. */
 function late(s: Snapshot): Snapshot {
   s.now = new Date(Date.parse(s.flight!.plan!.times.offBlocks!) + 8 * 60000).toISOString();
@@ -124,7 +133,7 @@ type Views = Record<string, () => [Snapshot, boolean, Modes?]>;
 export const stageViews = {
   cruise: {
     flying: () => [online(), false], paused: () => [pause(online()), false], lost: () => [online(), true],
-    offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false],
+    offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false], pounds: () => [inPounds(online()), false],
   },
   stages: {
     stand: () => [load('plan-loading'), false], late: () => [late(load('plan-loading')), false],
@@ -138,6 +147,7 @@ export const stageViews = {
     // The longest words beside a small level.
     inches: () => [setting(stations(load('vatsim-cruise')), { hpa: 1010.8, wrong: 'setStandard', qnhHpa: 1011, qnhInHg: 29.85 }), false],
     around: () => [around(setting(only(load('vatsim-approach')), {})), false],
+    pounds: () => [inPounds(load('plan-loading')), false],
   },
   dispatch: dispatchViews, starting: startingViews, carried: carriedViews(online),
   // Who is online, and what comes from there.

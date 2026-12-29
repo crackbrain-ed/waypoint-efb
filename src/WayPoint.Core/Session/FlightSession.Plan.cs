@@ -425,6 +425,6 @@ public sealed partial class FlightSession
             new(Minutes(times.OffBlocks, times.TakeOff), Minutes(times.TakeOff, times.Landing),
                 Minutes(times.Landing, times.OnBlocks), Minutes(times.OffBlocks, times.OnBlocks)),
             p.InitialAltitudeFt, p.Callsign,
-            new(p.Fuel.RampKg, p.Fuel.RampKg - p.Fuel.LandingKg, p.Fuel.LandingKg), PlanFlow.Fixes(p));
+            new(p.Fuel.RampKg, p.Fuel.RampKg - p.Fuel.LandingKg, p.Fuel.LandingKg, p.InPounds), PlanFlow.Fixes(p));
     }
 }

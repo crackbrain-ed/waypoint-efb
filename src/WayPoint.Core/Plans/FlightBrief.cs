@@ -94,7 +94,7 @@ public static class FlightBrief
             if (words.Count > 1) rows.Add(new("crosswind", $"Crosswind {r.Runway}", $"{cross} kt {side}{(gust > cross ? $", gusts {gust}" : "")}"));
         }
         if (Fuel(plan, "Planned landing fuel") is { } fuel) lines.Add(fuel);
-        if (plan.Fuel.LandingKg is { } kg) rows.Add(new("fuel", "Landing fuel", $"{Kg(kg)} kg", true));
+        if (plan.Fuel.LandingKg is { } kg) rows.Add(new("fuel", "Landing fuel", Weight.Text(kg, plan.InPounds), true));
         if (plan.Alternate is { Length: > 0 } alternate) rows.Add(new("alternate", "Alternate", alternate));
 
         var source = weather?.Report is null ? null : weather.Source switch
@@ -219,7 +219,7 @@ public static class FlightBrief
     {
         var words = string.Join(" ", new[]
         {
-            plan.Fuel.LandingKg is { } kg ? $"{name} {Kg(kg)} kg." : null, plan.Alternate is { Length: > 0 } alternate ? $"Alternate {alternate}." : null,
+            plan.Fuel.LandingKg is { } kg ? $"{name} {Weight.Text(kg, plan.InPounds)}." : null, plan.Alternate is { Length: > 0 } alternate ? $"Alternate {alternate}." : null,
         }.OfType<string>());
         return words.Length == 0 ? null : new("fuel", words);
     }
@@ -250,7 +250,6 @@ public static class FlightBrief
     internal static string Clock(DateTimeOffset at) => at.UtcDateTime.ToString("HH:mm'Z'", CultureInfo.InvariantCulture);
     private static DateTimeOffset Round(DateTimeOffset at) => new((long)Math.Round(at.UtcTicks / (double)TimeSpan.FromMinutes(5).Ticks) * TimeSpan.FromMinutes(5).Ticks, TimeSpan.Zero);
     private static string Level(double feet) => feet >= 10_000 ? $"FL{Whole(feet / 100):000}" : $"{feet.ToString("N0", CultureInfo.InvariantCulture)} ft";
-    private static string Kg(double kg) => Math.Round(kg).ToString("N0", CultureInfo.InvariantCulture);
     private static int Whole(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
     private static string Capital(string words) => char.ToUpperInvariant(words[0]) + words[1..];
 }

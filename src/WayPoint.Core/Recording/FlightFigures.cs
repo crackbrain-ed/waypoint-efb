@@ -101,6 +101,7 @@ public sealed class FlightFigures
         while (_recent.Count > RecentRows) _recent.Dequeue();
         AddToProfile(row);
         _last = row;
+        LastFuelKg = row.Sample.FuelKg ?? LastFuelKg;
         if (row.Segment == 0) _lastConfirmed = row;
 
         if (row.Paused)
@@ -213,6 +214,8 @@ public sealed class FlightFigures
     public ProfileView Profile() => _profile ??= new(
         _newest is null || (_points.Count > 0 && _points[^1] == _newest) ? _points.ToArray() : [.. _points, _newest],
         _gaps.ToArray());
+
+    public double? LastFuelKg { get; private set; }
 
     public LastSeenView? LastSeen => _lastConfirmed is not { } row ? null : new(
         row.At, row.Sample.Latitude, row.Sample.Longitude, row.Sample.AltitudeFt, row.Sample.PressureAltitudeFt,
