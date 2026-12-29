@@ -156,7 +156,7 @@ public sealed partial class FlightSession
 
     private bool MayLeave(DateTimeOffset now) =>
         !_rowsUnread && FlownOnNetwork is { } flight && OnNetwork.MayStepAway && Plan?.Picked?.Callsign is { } callsign
-        && AwayRule.CanLeave(_detector?.Stage, Online(callsign, null, now), flight.State.Away);
+        && AwayRule.CanLeave(StageAway, Online(callsign, null, now), flight.State.Away);
 
     /// <summary>The plugin's word where there is one, else the feed's.</summary>
     private bool Online(string callsign, DateTimeOffset? since, DateTimeOffset now) =>
@@ -364,7 +364,7 @@ public sealed partial class FlightSession
         return n.FeedAt > _away.AbsentSince;
     }
 
-    /// <summary>Nobody is at the controls: whoever is away is called at the first way down, not when it is sure to be the descent.</summary>
+    /// <summary>Nobody is at the controls: whoever is away is called at the first way down, not when it is sure to be the descent, and nobody is sent away then.</summary>
     private FlightStage? StageAway => _detector is { Leaving: true } ? FlightStage.Descent : _detector?.Stage;
 
     private void WatchAway(AwayRecord away, DateTimeOffset now) =>

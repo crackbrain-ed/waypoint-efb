@@ -24,6 +24,7 @@ public abstract partial class PlanSessionSetUp
     protected readonly List<VPilotCommand> _asked = [];
     protected readonly List<FilingJob> _jobs = [];
     protected VPilotState _plugin = Connected;
+    protected double _feet = 25000;
 
     protected string? Step => Flight(_t).Away?.Step;
     protected CommandResult Press(AwayPress press) => _session.PressAway(_session.FlightId!, press, At(_t));
@@ -34,7 +35,7 @@ public abstract partial class PlanSessionSetUp
     {
         for (var i = 0; i < seconds; i++)
         {
-            Go(1, t => Air(25000, t));
+            Go(1, t => Air(_feet, t));
             Turn();
         }
     }
@@ -844,17 +845,38 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     }
 
     [Fact]
-    public void An_aircraft_that_starts_down_early_calls_the_pilot_as_before_and_the_time_is_now()
+    public void An_aircraft_that_starts_down_calls_the_pilot_at_once_each_time_also_where_it_may_only_change_its_level()
     {
+        const string down = "Your aircraft has started down";
+        _change = Far;
         Cruise();
+        void Down()
+        {
+            var (from, feet) = (_t, _feet);
+            Seconds(50, t => Air(_feet = feet - (t - from + 1) * 30, t));
+            Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        }
+        Assert.True(Flight(_t).CanStepAway);
+        Down();
+        Assert.False(Flight(_t).CanStepAway);
+        Second(125);
+        Assert.True(Flight(_t).CanStepAway);
+        // Data too old asks first.
+        Feed(Pilot());
+        Second();
         Leave();
         Feed(null);
         Second();
         Assert.True(BackBy!.About > At(_t).AddMinutes(5));
-        var from = _t;
-        Seconds(120, t => Air(25000 - (t - from) * 30, t));
-        Assert.Contains("Your aircraft has started down", Told);
+        Assert.DoesNotContain(down, Told);
+        Down();
+        Assert.Contains(down, Told);
         Assert.Equal(("topOfDescent", 0d, At(_t)), (BackBy!.By, BackBy.Nm, BackBy.About));
+        Second(250);
+        Assert.DoesNotContain(down, Told);
+        Assert.True(BackBy!.About > At(_t).AddMinutes(5));
+        Down();
+        Assert.Contains(down, Told);
     }
 
     [Fact]
