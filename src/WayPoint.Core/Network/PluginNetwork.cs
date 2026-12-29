@@ -119,7 +119,8 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
     private static string? Text(string? text, int longest) => text?.Length <= longest ? text : null;
 
     private static Filing FilingOf(FiledPlan p) => new(Text(p.Callsign, NetworkLimits.LongestName), Text(p.From, NetworkLimits.LongestCode), Text(p.To, NetworkLimits.LongestCode),
-        Text(p.Alternate, NetworkLimits.LongestCode), Text(p.Level, NetworkLimits.LongestCode), Text(p.AircraftType, NetworkLimits.LongestName), Text(p.Route, NetworkLimits.LongestRoute), p.FiledAt);
+        Text(p.Alternate, NetworkLimits.LongestCode), Text(p.Level, NetworkLimits.LongestCode), Text(p.AircraftType, NetworkLimits.LongestName), Text(p.Route, NetworkLimits.LongestRoute), p.FiledAt)
+        { OffBlock = Text(p.OffBlock, NetworkLimits.LongestCode) };
 
     /// <summary>An event counts by its times and its airports, so one without a time is left out.</summary>
     private static NetworkEvent? EventOf(ServiceEvent? e)

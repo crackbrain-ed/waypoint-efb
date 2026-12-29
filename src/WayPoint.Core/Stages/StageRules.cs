@@ -27,5 +27,7 @@ public sealed record StageRules
     public double ApproachHeightFt { get; init; } = 3_000;
     /// <summary>A placeholder: the ground speed from which the take-off roll counts as a critical phase.</summary>
     public double TakeOffRollKt { get; init; } = 40;
+    /// <summary>At or above this ground speed after the landing the aircraft rolls out, below it it taxis.</summary>
+    public double RollOutKt { get; init; } = 40;
     public double GoAroundGainFt { get; init; } = 1_000;
 }

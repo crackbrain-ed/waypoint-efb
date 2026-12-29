@@ -432,10 +432,13 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    /// <summary>Whether the ground handling said at the last sample that it pushes; null when it didn't tell.</summary>
+    public bool? Pushing => _handled?.Pushback is { } said ? said == HandlingState.Running : null;
+
     /// <summary>The flight's service times with what the ground handling said at the last sample. The same list when nothing changed.</summary>
     public IReadOnlyList<ServiceRow> Served(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, _handled, at, asOf);
 
-    /// <summary>The same with what the loading program said last.</summary>
+    /// <summary>The service times with what the loading program said last.</summary>
     public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, Loads, at, asOf);
 
     /// <summary>What of the loading is done, from the flight's service times and the last sample. Null when it can't be told.</summary>
@@ -604,7 +607,8 @@ public sealed partial class PlanFlow
     {
         if (!_online || StateOf(AskId.MakePlan) != "seen") return;
         if (!_asks.ContainsKey(AskId.SubmitFiling)) _asks[AskId.SubmitFiling] = new() { RaisedAt = now };
-        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > (FiledSince is { } since && since < _picked!.MadeAt ? since : _picked!.MadeAt))
+        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > (FiledSince is { } since && since < _picked!.MadeAt ? since : _picked!.MadeAt)
+            && filed.CanBeOf(_picked, FilingPressed))
             Close(events, AskId.SubmitFiling, "seen",
                 $"Filed on {_names.Network}{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
         if (!IsOpen(AskId.SubmitFiling) && _connectDue is null && Loaded())

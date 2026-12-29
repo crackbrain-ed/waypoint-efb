@@ -248,16 +248,25 @@ public sealed partial class FlightSession
     }
 
     /// <summary>"It's sent" of a flight that is put away: kept with it, so that its booking is not offered again.</summary>
-    private void KeepSaidSent(string id)
+    /// <returns>False when it could not be saved: it is still to be said.</returns>
+    private bool KeepSaidSent(string id)
     {
         ForgetFlown();
         try
         {
-            if (_flight?.Id == id || _recorder.Store.Load(id) is not { State.Booking: { Number: not null } booking } flight) return;
+            // The flight just finished is still held, and saved from here: what is written beside it would be lost.
+            var held = _flight?.Id == id ? _flight : null;
+            if ((held ?? _recorder.Store.Load(id)) is not { State.Booking: { Number: not null } booking } flight) return true;
             flight.State.Booking = booking with { ReportSaid = true };
-            _recorder.Store.Save(new(flight, [], [], []));
+            if (held is null) _recorder.Store.Save(new(flight, [], [], []));
+            else
+            {
+                _recorder.Touch();
+                if (!_recorder.Flush(_clockNow, stamp: false)) return false;
+            }
+            return true;
         }
-        catch (StoreException) { }
+        catch (StoreException) { return false; }
     }
 
     /// <summary>What was found, the question first; null while there is nothing to say.</summary>

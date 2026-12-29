@@ -94,7 +94,10 @@
         "standIn": "PinnedWeb.Reached", "seen": "example" },
       { "id": "stillConnected", "start": true, "during": false, "means": "the network shows the pilot online with another callsign",
         "code": ["FilingAt.StillConnected"],
-        "standIn": "fixtures/vatsim/connected-other-callsign.json", "seen": "example" }
+        "standIn": "fixtures/vatsim/connected-other-callsign.json", "seen": "example" },
+      { "id": "foreign", "start": false, "during": true, "means": "the pilot files another flight's plan after this one was made",
+        "code": ["FilingAt.OtherFiling", "FilingAt.CantTell"],
+        "standIn": "fixtures/vatsim/filed-other-flight.json", "seen": "example" }
     ] },
     { "id": "airline", "default": "in", "states": [
       { "id": "in", "start": true, "during": true, "means": "the site has the pilot signed in",
@@ -849,6 +852,7 @@
     "WayPoint.Core.Outside.OutsideWhy": { "Gap": "airline.limited", "Count": "airline.limited", "Refused": "airline.limited", "NotDeclared": "plugin.off" },
     "WayPoint.Core.Session.SimState": { "Off": "msfs.closed", "Running": "msfs.gate", "Paused": "msfs.paused", "NoData": "msfs.hung" },
     "WayPoint.Core.Stages.FlightStage": { "Prepare": "msfs.gate", "TaxiOut": "msfs.moving", "TaxiIn": "msfs.moving", "Climb": "msfs.flight", "Cruise": "msfs.flight", "Descent": "msfs.flight", "Approach": "msfs.flight", "OnStand": "msfs.parked" },
+    "WayPoint.Core.Stages.GroundPart": { "Pushback": "msfs.moving", "TaxiOut": "msfs.moving", "RollOut": "msfs.moving", "TaxiIn": "msfs.moving" },
     "WayPoint.Core.Recording.FlightStatus": { "Open": "flight.held", "Interrupted": "flight.interrupted", "Completed": "flight.finished", "Incomplete": "flight.finished" },
     "WayPoint.Core.Recording.InterruptionCause": { "SimClosed": "msfs.closed", "FlightReplaced": "msfs.reloaded", "CoreRestart": "waypoint.restarted" },
     "WayPoint.Core.Recording.GapKind": { "Away": "away.off", "NoContact": "network.stale", "Paused": "msfs.paused" },
@@ -947,6 +951,7 @@
     "WayPoint.Core.Plugins.Contracts.AirlinePage": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Session.ValueState": "how sure a value is; a source that gives none is a state of its own",
     "WayPoint.Core.Insights.Confidence": "how sure a value is; a source that gives none is a state of its own",
+    "WayPoint.Core.Stages.GroundSource": "how sure a value is; a source that gives none is a state of its own",
     "WayPoint.Core.Stages.StageBasis": "how sure a value is; a source that gives none is a state of its own",
     "WayPoint.Core.Network.PlacesTold": "how sure a value is; a source that gives none is a state of its own",
     "WayPoint.Core.Sim.AltimeterKind": "how sure a value is; a source that gives none is a state of its own",
