@@ -3,7 +3,9 @@ using System.Text.Json.Nodes;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
+using WayPoint.Core.Stages;
 using WayPoint.Core.Weather;
 
 namespace WayPoint.Tests;
@@ -148,6 +150,40 @@ public sealed class LandingWeatherTests
         drive.Session.ApplyRealWeather(drive.Session.RealWeatherRequest(at)!, new RealWeatherRead(null, [], true, at), at);
         Assert.Equal(before, drive.Snapshot.Flight!.Weather!.Arrival!.AtLanding);
         Assert.True(before.ReadAt < at);
+    }
+
+    /// <summary>Off blocks 10:03, take-off 10:08 and landing 10:43 by the plan. A stage is its first letter and its time, "T?" without one; "-" is not known.</summary>
+    [Theory]
+    [InlineData("on time", "", "10:00", "10:08 10:43 plan")]
+    [InlineData("at the planned minute", "P10:00", "10:03", "10:08 10:43 plan")]
+    [InlineData("5 late", "P10:00", "10:08", "10:13 10:48 about")]
+    [InlineData("40 late", "P10:00", "10:43", "10:48 11:23 about")]
+    [InlineData("90 late", "", "11:33", "11:38 12:13 about")]
+    [InlineData("over midnight", "P10:00", "23:50", "23:55 00:30 about")]
+    [InlineData("left early", "P09:40 T09:50", "09:52", "09:55 10:30 about")]
+    [InlineData("left late", "P10:00 T10:43", "10:45", "10:48 11:23 about")]
+    [InlineData("a long taxi", "P10:00 T10:03", "10:20", "10:20 10:55 about")]
+    [InlineData("a restart in the taxi", "P10:00 T10:43 -", "10:45", "10:48 11:23 about")]
+    [InlineData("left unseen", "T?", "10:05", "10:08 10:43 plan")]
+    [InlineData("left unseen, late", "T?", "10:20", "10:20 10:55 about")]
+    [InlineData("back at the stand", "P10:00 T10:05 P10:12", "10:30", "10:35 11:10 about")]
+    [InlineData("back before the planned time", "P09:40 T09:50 P09:55", "09:58", "10:08 10:43 plan")]
+    [InlineData("in the air", "P10:00 T10:43 C10:50", "10:55", "none")]
+    [InlineData("landed elsewhere", "T10:03 C10:08 I10:30", "11:30", "none")]
+    public void Before_the_take_off_the_times_go_with_the_real_off_blocks_or_the_clock(string evening, string stages, string at, string told)
+    {
+        static DateTimeOffset Z(string clock) => Now.Date.Add(TimeSpan.Parse(clock, System.Globalization.CultureInfo.InvariantCulture)) is var day ? new(day, TimeSpan.Zero) : default;
+        var rows = stages.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select((s, i) => new StageRow(i,
+            s[0] switch { 'P' => FlightStage.Prepare, 'T' => FlightStage.TaxiOut, 'C' => FlightStage.Climb, 'I' => FlightStage.TaxiIn, _ => null },
+            s.Length > 2 ? Z(s[1..]) : null, StageBasis.Observed, Z("10:00"), 0)).ToList();
+        var plan = Plans.Read("matching.json").Plan;
+        var times = PlanTimes.OnGround(plan, rows, Z(at));
+        Assert.Equal((evening, told), (evening, times is null ? "none" : $"{times.TakeOff:HH:mm} {times.Landing:HH:mm} {(times.About ? "about" : "plan")}"));
+        Assert.False(times?.TakeOff < Z(at));
+        // The plan's time from off blocks to the landing is 40 minutes.
+        if (rows.LastOrDefault()?.Stage is null or FlightStage.Prepare && rows.All(r => r.Stage is not null) && Z(at) > plan.Times.EstOut) Assert.True(times!.Landing >= Z(at).AddMinutes(40));
+        // Without times there is nothing to move.
+        if (times is not null) Assert.Equal(new(null, null, false), PlanTimes.OnGround(plan with { Times = new(null, null, null, null, null, null) }, rows, Z(at)));
     }
 
     public static TheoryData<string, string> Odd => new()

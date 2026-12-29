@@ -2,10 +2,10 @@ using WayPoint.Core.Plans;
 
 namespace WayPoint.Core.Weather;
 
-/// <summary>A stretch of the planned route that a warning covers at the planned level and time.</summary>
+/// <summary>A stretch of the planned route that a warning covers at the planned level, at the time the aircraft is to be there.</summary>
 /// <param name="Near">The waypoint nearest to where it begins; null on a route without one.</param>
 /// <param name="FromNm">Along the route, from its start.</param>
-/// <param name="At">When the plan has the aircraft there.</param>
+/// <param name="At">When the aircraft is to be there: by the plan, or by the take-off that was asked for.</param>
 /// <param name="TopFt">Null where the warning names no upper level.</param>
 /// <param name="LevelTold">False: the warning names no level at all, so whether it is at the aircraft's own is not known.</param>
 public sealed record RouteWarning(string Kind, string? Near, double FromNm, double ToNm, DateTimeOffset At, DateTimeOffset Until, double? TopFt, bool LevelTold = true);
@@ -61,9 +61,10 @@ public static class RouteWarnings
     }
 
     /// <summary>In the order the aircraft meets them. Null when the plan can't place or time them.</summary>
-    public static IReadOnlyList<RouteWarning>? On(PlanSummary plan, IReadOnlyList<AreaWarning> warnings)
+    /// <param name="takeOff">Null: the plan's.</param>
+    public static IReadOnlyList<RouteWarning>? On(PlanSummary plan, IReadOnlyList<AreaWarning> warnings, DateTimeOffset? takeOff = null)
     {
-        if (plan.Times.EstOff is not { } off) return null;
+        if ((takeOff ?? plan.Times.EstOff) is not { } off) return null;
         var points = PlanRoute.Planned(plan).Where(p => p.SecondsFromTakeOff is not null && p.AltitudeFt is not null).ToList();
         if (points.Count == 0) return null;
         List<RouteWarning> found = [];
