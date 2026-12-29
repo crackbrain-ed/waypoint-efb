@@ -123,7 +123,7 @@ public sealed class NoDeadEndsTests
         sent.AddRange(Looks(Ready, 600, VPilotAnswer.SimNotReady));
         Assert.Equal(VPilotHandling.MaxAsks, sent.Count);
         Assert.All(sent.Zip(sent.Skip(1)), p => Assert.InRange(p.Second - p.First, 40, 43));
-        Assert.Equal("vPilot says the sim still isn't ready. wayPoint has stopped asking. Connect in vPilot, or press Try again.", _client.Words.Connect);
+        Assert.Equal("vPilot says the sim isn't ready, so wayPoint stopped asking. Connect there, or press Try again.", _client.Words.Connect);
         Assert.Equal((null, false, true), (_client.Words.ConnectTitle, _client.Words.ConnectWorks, _client.CanAgain));
 
         Assert.True(_client.Again());
@@ -136,7 +136,7 @@ public sealed class NoDeadEndsTests
     public void A_connect_that_failed_is_tried_again_only_by_the_pilot()
     {
         Assert.Single(Looks(Ready, 300, VPilotAnswer.Failed));
-        Assert.Equal("vPilot could not connect. Connect in vPilot, or press Try again.", _client.Words.Connect);
+        Assert.Equal("vPilot did not connect. Connect there, or press Try again.", _client.Words.Connect);
         Assert.True(_client.Again());
         Assert.Single(Looks(Ready, 30, VPilotAnswer.Taken));
     }
@@ -188,8 +188,8 @@ public sealed class NoDeadEndsTests
     [InlineData("paused", "Waiting for the sim to be unpaused. Then wayPoint connects vPilot.")]
     [InlineData("sim", "Waiting for MSFS. Then wayPoint connects vPilot.")]
     [InlineData("airport", "Waiting for the aircraft to stand at its departure airport. Then wayPoint connects vPilot.")]
-    [InlineData("filing", "VATSIM doesn't show a flight plan that matches yours. wayPoint connects vPilot once it does.")]
-    [InlineData("screen", "wayPoint waits for an open, unlocked screen before it connects.")]
+    [InlineData("filing", "Waiting for VATSIM to show a flight plan that matches yours. Then wayPoint connects vPilot.")]
+    [InlineData("screen", "Waiting for an open, unlocked screen. Then wayPoint connects vPilot.")]
     public void A_cut_countdown_says_on_what_it_waits_and_starts_again(string what, string said)
     {
         var cut = what switch

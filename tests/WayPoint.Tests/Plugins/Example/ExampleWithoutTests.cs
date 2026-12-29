@@ -173,7 +173,7 @@ public sealed class ExampleWithoutTests
 
     private const string Book = "makePlan: Book your flight with Example Air / Book it on your airline's site and generate its plan in Example Planner. Press I've booked it here after that: wayPoint then reads the plan.",
         FileIt = "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
-        Connect = "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
+        Connect = "connect: Connect to Example Net in your client / Paste the callsign and the type, then press Connect.",
         Disconnect = "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.";
 
     private static string? Check(JsonNode state, string id) => state["flight"]!["checks"]!.AsArray().FirstOrDefault(c => (string?)c!["id"] == id) is { } check ? $"{check["state"]} {check["note"]}" : null;

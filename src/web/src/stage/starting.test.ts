@@ -194,7 +194,7 @@ const counting = (): Snapshot => { const [s] = startingViews.through() as [Snaps
 
 test('a countdown of the tracker has its sentence, its stop and a row of its own among the apps, and its seconds stand once', () => {
   const s = counting(), d = now(s), rows = d.step!.steps;
-  assert.deepEqual([d.sentence!.text, d.sentence!.second, d.buttons.quiet!.label, d.buttons.quiet!.press], ['Refresh Pegasus in 8 s.', undefined, 'Stop the countdown', 'deb.leave']);
+  assert.deepEqual([d.sentence!.text, d.sentence!.second, d.buttons.quiet!.label, d.buttons.quiet!.press], ['Refresh Pegasus in 8 s.', undefined, 'Stop', 'deb.leave']);
   assert.deepEqual(rows.filter((x) => x.name === 'Pegasus').map((x) => [x.state, x.said]), [['work', 'Refreshing next']]);
   assert.equal(rows.length, 6);
   assert.equal(d.stops.start.rows.find((r) => r.label === 'Pegasus')!.text, 'Refreshing next');

@@ -35,11 +35,11 @@ const plain = (text: string) => text.replace(/\s+/g, ' ');
 
 /** What the page before the new one offered, by the question it answers: read from it while it was there, ask by ask. */
 const offered = {
-  tracker: ['Stop the countdown'], differs: { tonights: ["Use the plan's airport", 'Read plan again'], filing: ['Check again'], atOrigin: [] },
+  tracker: ['Stop'], differs: { tonights: ["Use the plan's airport", 'Read plan again'], filing: ['Check again'], atOrigin: [] },
   asked: { makePlan: ["I've generated it", 'Open SimBrief', 'Skip the plan'], submitFiling: ['File it myself', 'Skip filing'], startRest: ['It runs already', 'Not this time'], refreshPegasus: ['Not this time', 'Open Pegasus'], startPegasus: ['Not this time', 'Open Pegasus'], completePegasus: ['Not this time', 'Open Pegasus'] } as Partial<Record<PlanAsk['id'], string[]>>,
 };
 /** The values to copy were there for the client alone, and not while it counts down. */
-const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['Stop the countdown'] : [...offered.asked[id] ?? ['Not this time']].sort(), copies: id === 'connect' && !client });
+const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['Stop'] : [...offered.asked[id] ?? ['Not this time']].sort(), copies: id === 'connect' && !client });
 
 /** What the line offers, by the question whose words stand beside it. */
 function online() {

@@ -959,7 +959,7 @@ public sealed partial class PlanFlow
             AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ($"Look at your report in {TheTracker}",
                 $"wayPoint pressed Submit in {TheTracker} for this flight. Look there before you press anything."),
             AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
-            AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
+            AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", "Paste the callsign and the type, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",
                 "In the World Map choose a stand there, then press Fly."),

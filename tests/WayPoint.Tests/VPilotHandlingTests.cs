@@ -101,15 +101,15 @@ public sealed class VPilotHandlingTests
     }
 
     [Theory]
-    [InlineData(VPilotAnswer.AlreadyConnected, "already connected")]
-    [InlineData(VPilotAnswer.Failed, "could not connect")]
-    [InlineData(VPilotAnswer.NoAnswer, "did not answer")]
+    [InlineData(VPilotAnswer.AlreadyConnected, "vPilot says it is already connected: look in vPilot.")]
+    [InlineData(VPilotAnswer.Failed, "vPilot did not connect. Connect there, or press Try again.")]
+    [InlineData(VPilotAnswer.NoAnswer, "vPilot didn't answer. Look there, and connect if it has not.")]
     public void A_refusal_or_silence_is_said_and_nothing_is_tried_again(VPilotAnswer answer, string said)
     {
         Count(Ready());
         _handling.Answered(true, answer);
         Assert.Null(Count(Ready(), 60));
-        Assert.Contains(said, _handling.Words.Connect);
+        Assert.Equal(said, _handling.Words.Connect);
     }
 
     [Theory]
@@ -154,7 +154,7 @@ public sealed class VPilotHandlingTests
         _handling.Answered(true, VPilotAnswer.Failed);
         Assert.Null(Count(taken, 60));
         Assert.False(_handling.ConnectAnyway());
-        Assert.Contains("could not connect", _handling.Words.Connect);
+        Assert.Equal("vPilot did not connect. Connect there, or press Try again.", _handling.Words.Connect);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public sealed class VPilotHandlingTests
         Look(Ready() with { BeforeOffBlocks = false });
         Assert.Equal(line, _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, LostSight = true });
-        Assert.StartsWith("MSFS loaded the flight again or wayPoint lost sight of the aircraft", _handling.Words.Connect);
+        Assert.Equal("MSFS loaded the flight again, or wayPoint lost sight of the aircraft. wayPoint does not connect for you: connect in vPilot.", _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, Link = On });
         Assert.Null(_handling.Words.Connect);
         var used = new VPilotHandling("f", true, false, Support.Client);
@@ -229,6 +229,19 @@ public sealed class VPilotHandlingTests
         Look(Parked() with { Link = Off });
         Assert.True(_handling.Disconnected);
         Assert.False(_handling.HoldsDisconnect);
+        Assert.Null(Count(Parked(), 60));
+    }
+
+    [Theory]
+    [InlineData(VPilotAnswer.Failed, "vPilot did not disconnect. Disconnect there.")]
+    [InlineData(VPilotAnswer.NoAnswer, "vPilot didn't answer. Look there.")]
+    [InlineData(null, "Not known if vPilot disconnected. Look there.")]
+    public void A_disconnect_that_did_not_happen_or_is_not_known_says_which(VPilotAnswer? answer, string said)
+    {
+        Assert.NotNull(Count(Parked()));
+        if (answer is { } its) _handling.Answered(false, its);
+        else Look(Parked(), 31);
+        Assert.Equal(said, _handling.Words.Disconnect);
         Assert.Null(Count(Parked(), 60));
     }
 

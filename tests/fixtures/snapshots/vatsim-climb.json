@@ -726,7 +726,7 @@
         "state": "seen",
         "kind": "seen",
         "title": "Connect to VATSIM in vPilot",
-        "line": "Paste the callsign and the type in vPilot, then press Connect.",
+        "line": "Paste the callsign and the type, then press Connect.",
         "raisedAt": "2026-01-10T10:00:05\u002B00:00",
         "closedAt": "2026-01-10T10:02:00\u002B00:00",
         "fact": "Connected as XAMPLE1",

@@ -12,7 +12,7 @@ const shown: Record<string, StepNoteProps> = {
   'your turn': { tone: 'turn', icon: 'hand', tag: 'Your turn', children: 'Sign in to the network again.', second: 'Your last sign-in has run out. After it, wayPoint files the plan by itself.', filled: place, outs: { on: [myself], without: [skip], stop: [stop] } },
   failed: { tone: 'failed', icon: 'failed', state: 'Went wrong.', children: 'The first app was not found.', second: 'It is no longer where wayPoint last saw it. Without it, no report will be sent.', filled: { press: 'example.find', label: 'Find the app', icon: 'search', ...on }, outs: { without: [{ ...skip, label: 'Go on without it' }], stop: [stop] } },
   skipped: { tone: 'plain', icon: 'skipped', state: 'Skipped.', children: 'Filing is skipped.', second: 'Controllers see no plan of this flight.', outs: { on: [{ ...again, label: 'Do it after all' }] } },
-  'a countdown': { tone: 'working', icon: 'hourglass', state: 'Waits.', children: 'wayPoint connects you in 6 s.', quiet: { press: 'example.halt', label: 'Stop the countdown', icon: 'stopped', ...on }, outs: { stop: [stop] } },
+  'a countdown': { tone: 'working', icon: 'hourglass', state: 'Waits.', children: 'wayPoint connects you in 6 s.', quiet: { press: 'example.halt', label: 'Stop', icon: 'stopped', ...on }, outs: { stop: [stop] } },
 };
 
 export default function Scene({ view }: { view?: string }) {

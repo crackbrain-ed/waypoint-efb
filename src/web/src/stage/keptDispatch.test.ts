@@ -44,6 +44,13 @@ test('F3: each ask says how it ends', () => {
   for (const [name, s, says] of cases) assert.match(second(s), says, name);
 });
 
+test('two countdowns on one screen: both say Stop, and a screen reader says which one it stops', () => {
+  const [s] = dispatchViews.counts();
+  s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 };
+  const stops = now(s).step!.questions!.flatMap((q) => [q.quiet, ...q.ways]).filter((b) => b?.icon === 'stopped').map((b) => [b!.press, b!.label, b!.name]);
+  assert.deepEqual(stops, [['deb.leave', 'Stop', 'Stop: the step in Pegasus'], ['dis.stop', 'Stop', 'Stop: connecting']]);
+});
+
 const NOT_PRESSED = { line: 'Example line.', activity: { at: 'pageChanged', since: '2026-01-10T10:00:00+00:00' } };
 test("the tracker's asks in the core's own words keep their title, also where a job stands beside them", () => {
   const flow = readFileSync(new URL('../../../WayPoint.Core/Plans/PlanFlow.cs', import.meta.url), 'utf8');

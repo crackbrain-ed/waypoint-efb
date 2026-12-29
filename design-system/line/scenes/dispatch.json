@@ -31724,7 +31724,8 @@
     "note": {
      "quiet": {
       "press": "deb.leave",
-      "label": "Stop the countdown",
+      "label": "Stop",
+      "name": "Stop: the step in Pegasus",
       "icon": "stopped",
       "disabled": false
      },
@@ -32979,7 +32980,8 @@
     "note": {
      "quiet": {
       "press": "deb.leave",
-      "label": "Stop the countdown",
+      "label": "Stop",
+      "name": "Stop: the step in Pegasus",
       "icon": "stopped",
       "disabled": false
      },
@@ -33002,7 +33004,8 @@
     "note": {
      "quiet": {
       "press": "dis.stop",
-      "label": "Stop the countdown",
+      "label": "Stop",
+      "name": "Stop: connecting",
       "icon": "stopped",
       "disabled": false
      },
@@ -36439,7 +36442,8 @@
     "note": {
      "quiet": {
       "press": "deb.leave",
-      "label": "Stop the countdown",
+      "label": "Stop",
+      "name": "Stop: the step in Pegasus",
       "icon": "stopped",
       "disabled": false
      },
