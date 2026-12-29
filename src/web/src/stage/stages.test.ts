@@ -242,6 +242,14 @@ test('from the taxi the aircraft moves on by the planned taxi less the pushback,
   }
 });
 
+test('pushed again after it has moved on, the aircraft stays and the sentence tells the pushback', () => {
+  const s = stageViews.stages.taxiOut()[0];
+  part(s, 'pushback', 'handling');
+  const m = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: 0.7 } });
+  assert.ok(m.built);
+  assert.deepEqual([m.line.aircraft.at, m.sentence!.text], [0.7, 'GSX pushes you back.']);
+});
+
 test('without its beginning seen the aircraft is not said to be at a gate', () => {
   const unseen = (view: View, key: 'offBlocksAt' | 'landedAt') => at(view, (s) => { part(s, undefined); s.flight!.figures[key] = null; }).line.aircraft.at;
   assert.deepEqual([unseen('taxiOut', 'offBlocksAt'), unseen('taxiIn', 'landedAt')], [0.5, 12.05]);
@@ -277,6 +285,11 @@ test('after off blocks each gate ahead is as late or early as the flight left, s
     assert.deepEqual(d.stops[id].rows.slice(0, 2).map((r) => [r.label, r.text]), [['Plan', `${plan.slice(11, 16)}Z`], ['Estimate', `${later(plan, late).slice(11, 16)}Z`]]);
   }
   assert.deepEqual(['toc', 'on'].map((id) => node(at('taxiOut', (s) => { s.flight!.figures.offBlocksAt = null; }), id).time!.kind), ['plan', 'plan'], 'off blocks not seen');
+});
+
+test('a gate ahead has no time once its moved time has gone by, and the later ones keep theirs', () => {
+  const d = at('taxiOut', (s) => { const { times } = s.flight!.plan!; s.flight!.figures.offBlocksAt = later(times.offBlocks!, 30); s.now = later(times.topOfClimb!, 33); });
+  assert.deepEqual([timeOf(d, 'toc'), /^about /.test(timeOf(d, 'tod') ?? '')], [null, true]);
 });
 
 test('along the line no time that was seen or is about is earlier than one behind it, and a time of the plan that breaks it says so', () => {

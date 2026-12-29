@@ -40,7 +40,7 @@ function takeOffValue(s: Snapshot, page: Page): StageValue | null {
 }
 
 export function taxiOut(s: Snapshot, page: Page): StageDrawing {
-  const off = live.figures(s)?.offBlocksAt, { runway: name } = inUse(s, 'from'), plan = live.plan(s), place = taxiPlace(s, page, 'out'), waits = place.at === gateAt.off, pushed = waits && live.ground(s)?.part === 'pushback';
+  const off = live.figures(s)?.offBlocksAt, { runway: name } = inUse(s, 'from'), plan = live.plan(s), place = taxiPlace(s, page, 'out'), waits = place.at === gateAt.off, pushed = live.ground(s)?.part === 'pushback';
   return drawingOf(s, page, {
     // Told by the movement alone, the pushback stands under its stop.
     says: [!pushed ? { tone: 'plain', icon: 'stage-taxi-out', text: name ? `Taxi to runway ${name}.` : 'Taxi to the runway.' } : live.ground(s)!.from === 'handling' ? { tone: 'plain', icon: 'off-blocks', text: say('{handling} pushes you back.') } : null], none: NO_SPEED,

@@ -93,10 +93,10 @@ export function takeOffAhead(s: Snapshot, taxis = true): Ahead | null {
   return Date.parse(takeOff) > now ? { at: takeOff, kind: 'plan' } : null;
 }
 
-/** The plan's time as much later or earlier as the aircraft left, while that is ahead. */
+/** The plan's time as much later or earlier as the aircraft left; null where that is not known. */
 function moved(s: Snapshot, plan: string): Ahead | null {
   const at = Date.parse(plan) + Date.parse(live.figures(s)?.offBlocksAt ?? '') - Date.parse(live.plan(s)?.times.offBlocks ?? '');
-  return at > Date.parse(live.now(s)) ? { at: new Date(at).toISOString(), kind: 'estimate' } : null;
+  return Number.isNaN(at) ? null : { at: new Date(at).toISOString(), kind: 'estimate' };
 }
 
 /** The gate at the end of a taxi that has begun: with a time that is still ahead, or without one. */
