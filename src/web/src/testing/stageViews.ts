@@ -91,6 +91,12 @@ function grounded(s: Snapshot): Snapshot {
   s.flight!.network!.departure.online = [{ name: 'XEXA Tower', frequency: '120.500' }, { name: 'XEXA Ground', frequency: '121.900' }];
   return s;
 }
+/** Just off blocks, with the handling at work. */
+function pushed(s: Snapshot): Snapshot {
+  s.now = s.flight!.figures.offBlocksAt!;
+  s.flight!.ground = { part: 'pushback', since: s.now, from: 'handling' };
+  return s;
+}
 /** At the stand: the departure's Tower first, and Control soon after the take-off, so that the next sector is in the picture. */
 function leaving(s: Snapshot): Snapshot {
   const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = Math.round(toGo * 0.2 * 10) / 10, tower = station('XEXA_TWR', 'XEXA Tower', '120.500');
@@ -106,6 +112,7 @@ export const stageViews = {
   },
   stages: {
     stand: () => [load('plan-loading'), false], taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
+    pushback: () => [pushed(setting(grounded(stations(load('vatsim-taxi-out'))), {})), false],
     descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
     warned: () => [rough(stations(load('vatsim-descent'))), false],
     altimeter: () => [setting(stations(load('vatsim-climb')), { wrong: 'setStandard' }), false],

@@ -12,8 +12,8 @@ const at = (own: Partial<LineStop>, more = {}) => {
 };
 const texts = (d: ReturnType<typeof at>) => [...d.place.querySelectorAll('text')].map((t) => t.textContent);
 
-test('its name and its last line: the time, else the note, else what its state says', () => {
-  assert.deepEqual(texts(at({ time: '10:03Z', note: 'the network' })), ['Start', '10:03Z']);
+test('its name and its last line: the time and the note, or the one that is there, else what its state says', () => {
+  assert.deepEqual(texts(at({ time: '10:03Z', note: 'the network' })), ['Start', '10:03Z, the network']);
   assert.deepEqual(texts(at({ note: '2 of 4' })), ['Start', '2 of 4']);
   assert.deepEqual(texts(at({})), ['Start']);
   assert.deepEqual((['failed', 'turn', 'skipped'] as const).map((state) => texts(at({ state }))[1]), ['failed', 'your turn', 'skipped']);

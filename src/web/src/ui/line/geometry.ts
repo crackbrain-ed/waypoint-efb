@@ -9,7 +9,7 @@ export interface LineStop {
   id: string; at: number; icon: string; label: string; state: NodeState;
   /** Its time as words, "10:39Z". */
   time?: string | null;
-  /** Its last line where there is no time: a program, where a taxi leads, "filed". */
+  /** Its last line, or the end of it after the time: a program, where a taxi leads, "filed". */
   note?: string | null;
   /** Its words stand above the line. */
   above?: boolean;
@@ -169,8 +169,8 @@ const GATES = ['gateOut', 'gateIn'], isGate = (n: LineStop) => GATES.includes(n.
 const half = (n: LineStop, words: LineWords) => Math.max(MARK, Math.max(wide(n.label), wide(lastLine(n, words))) / 2);
 /** The gates of the flight have a time, or may get one. The picture has room for the longest, "about 10:39Z", so it stands still when a time changes its words. */
 const TIMED = ['off', 'to', 'toc', 'tod', 'ld', 'on'], LONGEST = 12;
-const roomOf = (n: LineStop, words: LineWords) => Math.max(half(n, words), TIMED.includes(n.id) ? (LONGEST * TEXT) / 2 : 0);
-export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : n.time ?? n.note ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));
+const roomOf = (n: LineStop, words: LineWords) => Math.max(half(n.time ? { ...n, note: null } : n, words), TIMED.includes(n.id) ? (LONGEST * TEXT) / 2 : 0);
+export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : (n.time && n.note ? `${n.time}, ${n.note}` : n.time ?? n.note) ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));
 /** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
 
