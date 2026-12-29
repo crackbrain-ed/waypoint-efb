@@ -89,9 +89,10 @@ public sealed class SimBriefTests
     {
         var p = SimBriefPlugged.Plan("""
             {"params":{"request_id":"1","time_generated":"2026-01-10T10:00:00Z","units":"lbs"},"origin":{"icao_code":"XEXA"},
-             "destination":{"icao_code":"XEXB"},"fuel":{"plan_ramp":1000},"navlog":{"fix":[{"ident":"TOC","pos_lat":"1","pos_long":"2","fuel_totalused":"100"}]}}
+             "destination":{"icao_code":"XEXB"},"fuel":{"plan_ramp":12340},"navlog":{"fix":[{"ident":"TOC","pos_lat":"1","pos_long":"2","fuel_totalused":"100"}]}}
             """);
-        Assert.Equal(453.59237, p.Fuel.RampKg!.Value, 3);
+        Assert.Equal(5597.33, p.Fuel.RampKg!.Value, 2);
+        Assert.Equal("12,340 lb", Weight.Text(p.Fuel.RampKg!.Value, p.InPounds));
         Assert.Equal(45.359237, Assert.Single(p.Fixes).FuelUsedKg!.Value, 3);
     }
 

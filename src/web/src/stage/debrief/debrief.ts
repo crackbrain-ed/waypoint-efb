@@ -14,7 +14,7 @@ import type { StageButton, StageButtons } from '../buttons.ts';
 import { headOf } from '../head.ts';
 import { touchOf } from '../insights/touch.ts';
 import { gateAt, type LineModel, type LineStretch } from '../linePlace.ts';
-import { measured, planKilos, planRow, row, type StageList, type StageRow } from '../more.ts';
+import { measured, planRow, planWeight, row, type StageList, type StageRow } from '../more.ts';
 import { netOf, type StageNet } from '../net.ts';
 import { pictureOf, type StagePicture } from '../picture.ts';
 import { planSource } from '../planPart.ts';
@@ -167,7 +167,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   ].filter((v) => v !== null);
   const distance = live.flown(told), rows: StageRow[] = [
     ...(word ? [] : saved), ...(distance == null ? [] : [row('more.flown', 'Flown', `${formatNumber(distance)} NM`)]),
-    ...planRow('more.fuel.landing', 'Landing fuel', planKilos(live.planLandingFuel(told))),
+    ...planRow('more.fuel.landing', 'Landing fuel', planWeight(told, live.planLandingFuel(told))),
   ];
   // The list of the flight hangs on the large value, and on the first one where no landing was recorded.
   const list: StageList = { title: 'Debrief', rows }, values = all.map((v, i) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : i === 0 ? { ...v, more: { ...v.more, rows: [...v.more.rows, ...rows] } } : v));

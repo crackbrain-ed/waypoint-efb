@@ -5,7 +5,7 @@ import { afterEach, test } from 'node:test';
 import type { GroundPart, PluginCatalogue, Snapshot, Value } from '../state.ts';
 import { silence } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
-import { around, stageViews } from '../testing/stageViews.ts';
+import { around, inPounds, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
 import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
 import { interruptedOf, lastStage } from './interrupted.ts';
@@ -35,7 +35,7 @@ test('each stage leads with its own value and has its own sentence', () => {
     stand: ['Off blocks in', 'Boarding and refuelling.'], late: ['Not off blocks yet', 'Still boarding.'], loaded: ['Off blocks in', 'Loaded. Push back when cleared.'], unread: ['Off blocks in', 'Loaded. Push back when cleared.'], taxiOut: ['Runway', 'Taxi to the runway.'], pushback: ['Runway', 'GSX pushes you back.'], climb: ['Level', 'Top of climb in 4 min.'],
     descent: ['Runway 34 in', '1,700 ft above the planned descent.'], approach: ['Runway 34 in', 'Approach to runway 34.'], taxiIn: ['On blocks', 'Taxi to the stand.'],
     warned: ['Runway 34 in', 'Severe turbulence warned here near XAAAE.'], altimeter: ['Level', 'Set standard. You are above the transition level.'],
-    inches: ['To go', 'Set standard. You are above the transition level.'], around: ['Level', 'Going around.'],
+    inches: ['To go', 'Set standard. You are above the transition level.'], around: ['Level', 'Going around.'], pounds: ['Off blocks in', 'Boarding and refuelling.'],
   });
 });
 
@@ -60,7 +60,7 @@ test('risk 1: a wind ahead is the plan\'s and says so, and without a plan there 
 
 test('risk 3: where the lead cannot be read the next value leads or a short sign stands, never an empty place', () => {
   const missing: Record<View, ((s: Snapshot) => void)[]> = {
-    stand: [(s) => { s.flight!.plan!.scheduledOut = null; }, noPlan], late: [noPlan], loaded: [noPlan], unread: [noPlan],
+    stand: [(s) => { s.flight!.plan!.scheduledOut = null; }, noPlan], late: [noPlan], loaded: [noPlan], unread: [noPlan], pounds: [noPlan],
     taxiOut: [(s) => { s.flight!.network = null; s.flight!.plan!.originRunway = null; s.flight!.weather = null; }, noPlan], pushback: [noPlan],
     climb: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan],
     descent: [(s) => { s.flight!.place = null; }, noPlan], approach: [(s) => { s.flight!.place = null; }, noPlan], warned: [(s) => { s.flight!.place = null; }, noPlan], altimeter: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan], inches: [(s) => { s.flight!.place = null; }, noPlan], around: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan],
@@ -186,7 +186,7 @@ test('after a go-around the aircraft climbs near the end of the line, and what i
 });
 
 test('each stage has its own stop with its words in every width, beside the aircraft too', () => {
-  const own: Partial<Record<View, string>> = { stand: 'off', late: 'off', loaded: 'off', unread: 'off', taxiOut: 'taxiOut', pushback: 'off', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'ld' };
+  const own: Partial<Record<View, string>> = { stand: 'off', late: 'off', loaded: 'off', unread: 'off', pounds: 'off', taxiOut: 'taxiOut', pushback: 'off', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'ld' };
   for (const view of all) for (const told of view === 'pushback' ? ['handling', 'movement'] as const : [null]) {
     const model = pictureOf(at(view, (s) => { if (told) part(s, 'pushback', told); }).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
 
@@ -427,9 +427,33 @@ test('a figure of the plan that stands on top is not said again in the lists of 
   assert.deepEqual(at('loaded').values.flatMap((v) => v.more.rows.filter((r) => r.label === 'On the plan').map((r) => [v.wire, r.tag])), [['std.fuel', 'plan']]);
 });
 
-test('the fuel of the taxi in says that its weights were converted, where they were', () => {
-  const read = (from: boolean) => at('taxiIn', (s) => { s.flight!.plan!.converted = from; }).values.find((v) => v.wire === 'txi.fuel')!.more.rows.some((r) => /Weights converted from pounds\./.test(r.text ?? ''));
-  assert.deepEqual([read(true), read(false)], [true, false]);
+test('every weight of a flight stands in the unit of its plan, in all its figures, lists and rows, and never in both', () => {
+  let told = 0;
+  for (const [scene, views] of Object.entries(stageViews)) for (const [view, make] of Object.entries(views as Record<string, () => [Snapshot, boolean]>)) for (const pounds of [false, true]) {
+    if (view === 'pounds') continue;
+    const [s, lost] = make(), planned = !!s.flight?.plan, m = stageModel(pounds && planned ? inPounds(s) : s, { lost });
+    if (!m.built) continue;
+    const drawn = JSON.stringify(m), [own, other] = pounds && planned ? [/\blb\b/, /\bkg\b/] : [/\bkg\b/, /\blb\b/];
+    assert.doesNotMatch(drawn, other, `${scene}/${view}`);
+    if (own.test(drawn)) told++;
+  }
+  assert.ok(told > 60, `${told}`);
+});
+
+test('a plan made in pounds reads as it was written, and the unit goes with the plan', () => {
+  const told = (s: Snapshot, wire: string) => { const m = stageModel(s, here); assert.ok(m.built); return [...m.values.filter((v) => v.wire === wire).map((v) => `${v.figure} ${v.unit}`), ...[...m.list.rows, ...m.values.flatMap((v) => v.more.rows)].filter((r) => r.wire === wire).map((r) => r.text)]; };
+  const stand = stageViews.stages.pounds()[0], cruise = stageViews.cruise.pounds()[0];
+  assert.deepEqual([told(stand, 'std.fuel')[0], told(stand, 'more.fuel.trip')[0], told(stand, 'more.fuel.landing')[0]], ['11,790 of 14,320 lb', '6,400 lb', '7,490 lb']);
+  assert.deepEqual([told(cruise, 'air.fuel')[0], told(cruise, 'more.fuel.landing')[0]], ['11,900 lb', '7,490 lb']);
+  assert.equal(told(inPounds(stageViews.stages.taxiOut()[0]), 'more.fuel.tow')[0], '13,890 lb');
+  assert.equal(told(inPounds(stageViews.stages.taxiIn()[0]), 'txi.fuel')[0], '7,490 lb');
+  // The plan is read anew, now in kilograms.
+  Object.assign(cruise.flight!.plan!, { converted: false, landingFuelKg: 3400 });
+  assert.equal(told(cruise, 'more.fuel.landing')[0], '3,400 kg');
+  // Without a plan the sim's own figure is in kilograms.
+  stand.flight!.plan = null;
+  Object.assign(stand.flight!.loading!, { fuelPlanKg: null, fuelNowKg: 5355 });
+  assert.equal(told(stand, 'std.fuel')[0], '5,350 kg');
 });
 
 test('the line has a gate at both ends, without a time, and every timed gate keeps its place', () => {

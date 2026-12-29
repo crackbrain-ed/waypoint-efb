@@ -7,7 +7,7 @@ import { altitudeText, formatNumber, formatTime, verticalSpeedText } from '../wi
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { altimeterTag } from './altimeter.ts';
-import { ownList, underRows, type StageList } from './more.ts';
+import { ownList, planFigure, underRows, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
 import { allOldSince } from './sentence.ts';
 
@@ -157,7 +157,7 @@ export function fuel(s: Snapshot, page: Page): StageValue | null {
   if (!live.plan(s) && !hasPlan(live.start(s)?.scenario)) return null;
   const more = ownList.fuel(s, kg == null);
   return kg == null ? { wire: 'air.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more }
-    : { wire: 'air.fuel', label: 'Fuel, plan', figure: formatNumber(kg), unit: 'kg', ...placedNow(s, page), more };
+    : { wire: 'air.fuel', label: 'Fuel, plan', ...planFigure(s, kg), ...placedNow(s, page), more };
 }
 
 /** An estimate from where the aircraft is, and it says so. */

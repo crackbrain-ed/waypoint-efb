@@ -5,7 +5,7 @@ import { live } from '../wire/select.ts';
 import { drawingOf, NO_LEVEL } from './drawing.ts';
 import { airPlace, DOWN } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
-import { airList, flaps, planKilos, planRow, threeDegrees } from './more.ts';
+import { airList, flaps, planRow, planWeight, threeDegrees } from './more.ts';
 import { inUse, runway, runwayAside } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { airspeed, groundSpeed, landing, level, offPlan, ON_PLAN, placedNow, runwayAhead, verticalSpeed, wind, type Page } from './values.ts';
@@ -26,7 +26,7 @@ function down(s: Snapshot, page: Page, title: string, says: StageSentence | null
   const first = runwayAhead(s, page), alone = first?.wire === 'air.run' ? null : runway(s, page, 'to'), rate = verticalSpeed(s, page, 'Descent rate', three);
   return drawingOf(s, page, {
     says: [says], none: NO_LEVEL,
-    list: airList(s, page, title, { more: [...(first?.wire === 'air.run' || alone ? [] : runwayAside(s, page, 'to')), ...(three && !rate ? threeDegrees(s, page) : []), ...flaps(s, page), ...planRow('more.fuel.landing', 'Landing fuel', planKilos(live.planLandingFuel(s))), ...planRow('more.alternate', 'Alternate', live.plan(s)?.alternate)] }),
+    list: airList(s, page, title, { more: [...(first?.wire === 'air.run' || alone ? [] : runwayAside(s, page, 'to')), ...(three && !rate ? threeDegrees(s, page) : []), ...flaps(s, page), ...planRow('more.fuel.landing', 'Landing fuel', planWeight(s, live.planLandingFuel(s))), ...planRow('more.alternate', 'Alternate', live.plan(s)?.alternate)] }),
     values: [first, level(s, page, true), airspeed(s, page), groundSpeed(s, page), wind(s, page), rate, landing(s, page), alone],
     place: airPlace(s, page, 'descent'), shape: { camera: DOWN, points: 'level', along: live.track(s) ?? null },
   });

@@ -620,6 +620,7 @@ late
 later
 latest
 latitude
+lb
 lbs
 leads
 leave

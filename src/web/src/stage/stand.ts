@@ -33,7 +33,7 @@ function method(s: Snapshot, id: Service['id'], count: Service['count']): string
   const planned = count?.planned;
   if (id === 'cargo') return 'A percentage: nothing gives the weight.';
   if (id === 'boarding') return planned ? `The plan's passengers.${count!.now === '0' ? '' : ' No count was read.'}` : 'As the ground handling counts it.';
-  return planned ? `The plan's block fuel. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}` : "The sim's fuel, which rose with the refuelling.";
+  return planned ? `The plan's block fuel. ${FUEL_UNPROVEN}` : "The sim's fuel, which rose with the refuelling.";
 }
 
 /** Loaded, the fuel is what is on board alone; the plan's stands in its list. */

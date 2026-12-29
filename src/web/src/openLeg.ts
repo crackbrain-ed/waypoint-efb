@@ -6,7 +6,7 @@ import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, t
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import { hasPlan, networkOf, reasonText, waitingForFlight } from './viewModel.ts';
-import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, staleWords, verticalSpeedText } from './wire/format.ts';
+import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, inPlanUnit, staleWords, verticalSpeedText, weight, weightText } from './wire/format.ts';
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
 export interface Service {
@@ -103,14 +103,15 @@ export function services(s: Snapshot): Service[] {
     }];
   };
   const { boarding, refuel } = loading;
-  const fuel = figure(loading.fuelNowKg, 1);
-  const target = figure(loading.fuelPlanKg, 1);
+  const pounds = s.flight?.plan?.converted, shown = (kg: number | null) => (kg === null ? null : inPlanUnit(kg, pounds));
+  const fuelKg = figure(loading.fuelNowKg, 1), targetKg = figure(loading.fuelPlanKg, 1), fuel = shown(fuelKg), target = shown(targetKg);
   const cargo = figure(loading.cargoPercent, 1, 100);
   return [
-    // Fuel in whole 10 kg, rounded down so it never says more than is loaded: the last digit would flip with every reading
+    // Fuel in whole tens, rounded down so it never says more than is loaded: the last digit would flip with every reading
     // and tell nothing. Once the plan's fuel is there, no less than that is said. The bar goes by the reading itself.
-    ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel, target, 'kg',
-      fuel === null ? null : Math.max(Math.floor(fuel / 10) * 10, target !== null && fuel >= target ? target : 0)),
+    ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel, target, weight(0, pounds).unit,
+      // The hair keeps a whole ten that went through kilograms.
+      fuel === null ? null : Math.max(Math.floor(fuel / 10 + 1e-6) * 10, targetKg !== null && fuelKg! >= targetKg ? target! : 0)),
     // GSX loads the cargo with the boarding and has no state for it.
     ...of('cargo', 'briefcase', 'Cargo', boarding, 'Loading', cargo, null, '%'),
     ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 0), null),
@@ -122,7 +123,6 @@ export const level = (ft: number | null | undefined): string | null => {
   return t && [t.text, t.unit].filter(Boolean).join(' ');
 };
 const asText = (t: { text: string; unit: string } | null): Text[] | null => t && [{ text: t.text, unit: t.unit || undefined }];
-const kg = (n: number) => `${formatNumber(n)} kg`;
 const topIdents = ['TOC', 'TOD'];
 
 /** The Mach number stands under the airspeed from this flight level up. A placeholder. */
@@ -191,11 +191,11 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   };
   const planMeasure = (method: string): Measure => ({
     source: 'SimBrief plan', age: plan ? `Plan read ${formatTime(plan.pickedAt)}` : undefined, stale: false,
-    method: plan?.converted ? `${method} Weights converted from pounds.` : method,
+    method,
   });
   const planned = (key: string, label: string, icon: string, shown: Text[] | null, method: string, line?: string) =>
     tile(key, label, icon, shown, planMeasure(method), shown ? { plan: line } : { flag: 'Not on the plan' });
-  const kilos = (n: number | null | undefined): Text[] | null => (n == null ? null : [{ text: formatNumber(n), unit: 'kg' }]);
+  const weighed = (kg: number | null | undefined): Text[] | null => (kg == null ? null : [weight(kg, plan?.converted)]);
 
   // What the sim reads.
   const pressure = num('pressureAltitude');
@@ -283,7 +283,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     if (text != null) also.push({ key, icon, label, value: text, ...more });
   };
   const tagged = (key: string, icon: string, label: string, text: string | null | undefined) => row(key, icon, label, text, { state: 'plan' });
-  const planKg = (key: string, label: string, n: number | null | undefined) => tagged(key, 'fuel', label, n == null ? null : kg(n));
+  const planKg = (key: string, label: string, n: number | null | undefined) => tagged(key, 'fuel', label, n == null ? null : weightText(n, plan?.converted));
   const running = (at: string) => durationText(until - Date.parse(at));
   const lasting = (a: string, b: string) => durationText(Date.parse(b) - Date.parse(a));
   const first = plan?.fixes.find((f) => !topIdents.includes(f.ident) && (f.minutesFromTakeOff ?? 0) > 0)?.ident;
@@ -393,7 +393,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
           qnh(departure),
           ...(plan ? [
             planned('cruiseLevel', 'Cruise level', 'altitude', asText(cruiseFt === null ? null : altitudeText(cruiseFt, cruiseFt)), "The plan's first cruise level."),
-            planned('blockFuel', 'Block fuel', 'fuel', kilos(plan.blockFuelKg), "The plan's block fuel."),
+            planned('blockFuel', 'Block fuel', 'fuel', weighed(plan.blockFuelKg), "The plan's block fuel."),
           ] : []),
         ],
         group: plan ? `From your flight plan, read ${formatTime(plan.pickedAt)}` : null,
@@ -443,7 +443,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const toGo = tile('toGo', 'To go', 'route', place && [{ text: formatNumber(place.toGoNm), unit: 'NM' }], {
         source: "Planned route and the sim's position", stale, method: "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.",
       }, place ? { plan: toGoIn, ...(stale && { state: 'stale', flag: staleFlag }) } : { plan: unplaced });
-      const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${kg(plan.landingFuelKg)}`;
+      const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${weightText(plan.landingFuelKg, plan.converted)}`;
       // Beside the title until it is passed; what stopped the flight comes first.
       // Without the core nobody sees that a warning has ended.
       const warning = planless || lost ? null : flight?.warning ?? null;
@@ -452,7 +452,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
         ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
         values: [
           ...(planless ? [] : [toGo]), altitude({ label: high ? 'Level' : 'Altitude', plan: planFt === null ? undefined : `plan ${level(planFt)}` }),
-          ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', kilos(place?.planFuelHereKg), `The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`, landingFuel)]),
+          ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', weighed(place?.planFuelHereKg), `The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`, landingFuel)]),
           aloft(), autopilot(),
         ],
         also: planless ? also.filter((r) => r.key !== 'groundSpeed') : also,

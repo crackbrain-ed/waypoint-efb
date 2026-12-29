@@ -265,7 +265,7 @@ export interface Plan {
   takeoffFuelKg: number | null;
   landingFuelKg: number | null;
   paxCount: number | null;
-  /** The plan was made in pounds. */
+  /** The plan was made in pounds: the page shows every weight of its flight in them (wire/format.ts). */
   converted: boolean;
   times: PlanTimes;
   fixes: PlanFix[];
@@ -391,7 +391,7 @@ export interface DebriefPlan {
   durations: { taxiOutMin: number | null; airMin: number | null; taxiInMin: number | null; blockMin: number | null };
   initialAltitudeFt: number | null;
   callsign: string | null;
-  fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null };
+  fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null; /** The plan was made in pounds. */ converted: boolean };
   fixes: PlanFix[];
 }
 
