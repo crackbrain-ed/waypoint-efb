@@ -30,6 +30,20 @@ test('the picture has its width with one stop on the line, with two and with non
   }
 });
 
+test('the picture stands still when a time gets other words, or goes', () => {
+  for (const [name, { model }] of Object.entries(STAGES)) for (const size of ROOMS) {
+    const places = [null, '10:39Z', 'plan 10:39Z', 'about 10:39Z'].map((time) => { const { v } = laid({ ...model, nodes: model.nodes.map((n) => (['off', 'to', 'toc', 'tod', 'ld', 'on'].includes(n.id) ? { ...n, note: null, time } : n)) }, size); return [v.x(0), v.x(1)]; });
+    for (const one of places) assert.deepEqual(one, places[0], `${name} at ${size.width}`);
+  }
+});
+
+test('the room kept for a time brings no further stop into the picture of a phone', () => {
+  for (const width of [360, 390]) for (const at of [5, 6.2, 6.9, 7.6]) {
+    const { all } = laid({ ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at } }, { width, height: 364 });
+    assert.deepEqual(all.stops.map((s) => s.stop.id), ['toc', 'tod', 'ld'], `${at} at ${width}`);
+  }
+});
+
 test('risk 1: on its way to a reading the aircraft is never ahead of the newest one, and ends on it exactly', () => {
   const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), now = drawnOf(flight(6.9, [4.5, 12, 0.7], { pitch: 1.1 }));
   let last = was.at;

@@ -1148,9 +1148,13 @@
    },
    {
     "wire": "txo.toff",
-    "label": "Take-off in",
-    "figure": "3",
-    "unit": "min",
+    "label": "Take-off",
+    "under": {
+     "wire": "txo.toff",
+     "text": "plan 10:08"
+    },
+    "figure": "about 10:08",
+    "unit": "Z",
     "more": {
      "press": "more.value",
      "open": false
@@ -1441,6 +1445,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -1561,7 +1575,7 @@
      "above": false,
      "note": "to runway 16",
      "time": null,
-     "state": "ahead"
+     "state": "at"
     },
     {
      "id": "to",
@@ -1570,7 +1584,7 @@
      "label": "Take-off",
      "above": false,
      "note": null,
-     "time": "10:08Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -1705,12 +1719,12 @@
    "stretches": [
     {
      "from": -0.7,
-     "to": 0.40989690721649485,
+     "to": 0.5,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 0.40989690721649485,
+     "from": 0.5,
      "to": 5.735840285636902,
      "kind": "aheadAtc",
      "label": null
@@ -1735,7 +1749,7 @@
     }
    ],
    "aircraft": {
-    "at": 0.40989690721649485,
+    "at": 0.5,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -1768,7 +1782,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between Off blocks and Taxi out",
+   "The aircraft is here: Taxi out",
    "No ATC seen online between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing"
@@ -2732,7 +2746,7 @@
      "label": "Top of climb",
      "above": true,
      "note": null,
-     "time": "10:19Z",
+     "time": "about 10:19Z",
      "state": "ahead"
     },
     {
@@ -2742,7 +2756,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -2752,7 +2766,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:41Z",
+     "time": "about 10:41Z",
      "state": "ahead"
     },
     {
@@ -2772,7 +2786,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:45Z",
+     "time": "about 10:45Z",
      "state": "ahead"
     },
     {
@@ -3960,7 +3974,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:42Z",
+     "time": "about 10:42Z",
      "state": "ahead"
     },
     {
@@ -3980,7 +3994,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:46Z",
+     "time": "about 10:46Z",
      "state": "ahead"
     },
     {
@@ -5148,7 +5162,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:44Z",
+     "time": "about 10:44Z",
      "state": "ahead"
     },
     {
@@ -5168,7 +5182,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:48Z",
+     "time": "about 10:48Z",
      "state": "ahead"
     },
     {
@@ -6183,7 +6197,7 @@
      "above": false,
      "note": "to the stand",
      "time": null,
-     "state": "ahead"
+     "state": "at"
     },
     {
      "id": "on",
@@ -6192,7 +6206,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:48Z",
+     "time": "about 10:48Z",
      "state": "ahead"
     },
     {
@@ -6260,7 +6274,7 @@
    "stretches": [
     {
      "from": -0.7,
-     "to": 11.771333333333333,
+     "to": 12.05,
      "kind": "flown",
      "label": null
     },
@@ -6272,7 +6286,7 @@
     }
    ],
    "aircraft": {
-    "at": 11.771333333333333,
+    "at": 12.05,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -6305,7 +6319,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 0 NM to go",
   "list": [
-   "The aircraft is between Landing and Taxi in"
+   "The aircraft is here: Taxi in"
   ],
   "around": {
    "sky": {
@@ -7298,7 +7312,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:42Z",
+     "time": "about 10:42Z",
      "state": "ahead"
     },
     {
@@ -7318,7 +7332,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:46Z",
+     "time": "about 10:46Z",
      "state": "ahead"
     },
     {
@@ -8504,7 +8518,7 @@
      "label": "Top of climb",
      "above": true,
      "note": null,
-     "time": "10:19Z",
+     "time": "about 10:19Z",
      "state": "ahead"
     },
     {
@@ -8514,7 +8528,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -8524,7 +8538,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:41Z",
+     "time": "about 10:41Z",
      "state": "ahead"
     },
     {
@@ -8544,7 +8558,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:45Z",
+     "time": "about 10:45Z",
      "state": "ahead"
     },
     {
@@ -9746,7 +9760,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -9756,7 +9770,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:39Z",
+     "time": "about 10:39Z",
      "state": "ahead"
     },
     {
@@ -9776,7 +9790,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -10929,7 +10943,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:44Z",
+     "time": "about 10:44Z",
      "state": "ahead"
     },
     {
@@ -10949,7 +10963,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:48Z",
+     "time": "about 10:48Z",
      "state": "ahead"
     },
     {
