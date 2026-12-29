@@ -332,7 +332,7 @@ public sealed partial class WorldTests : IDisposable
         first.End();
         Assert.Null(await a.AskAsync(Looks, false));
         Assert.NotNull(await b.AskAsync(Looks, false));
-        Assert.Equal(["core", "second", "core"], _world.Ledger.All.Where(e => e.On == "airline").Select(e => e.Who));
+        Assert.Equal(["core", "second", "core"], _world.Ledger.All.Where(e => e.On == "airline" && e.Act != Act.Read).Select(e => e.Who));
     }
 
     /// <summary>Each press, once: a stand-in that keeps one to itself would hide a second booking.</summary>

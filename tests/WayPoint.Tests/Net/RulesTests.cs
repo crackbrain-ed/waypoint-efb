@@ -227,7 +227,9 @@ public sealed class RulesTests
 
     private static Tale Book(Tale t) => Books(Looks(t));
     private static Tale Files(Tale t) => Reads(t).Core("network", "file").Filed().Wait();
-    private static Tale Looks(Tale t, string on = "airline") => t.Do("core", Act.Go, on, AirlineStand.Held).Wait();
+    private static Tale Looks(Tale t, string on = "airline") => Look(Opens(t, on), on).Wait();
+    private static Tale Opens(Tale t, string on = "airline") => t.Do("core", Act.Go, on, AirlineStand.Held);
+    private static Tale Look(Tale t, string on = "airline") => t.Do("core", Act.Read, on, t.Unread.Contains($"page {on}") ? Ledger.NoPage : Ledger.Page);
     private static Tale Reads(Tale t) => Looks(Asked(t.Asks(null).Wait(), Feed, "network"), "network").Wait(15);
     private static Tale OnLine(Tale t, string line) => t.Asks(AskId.TrackerRefresh, a => Tale.Works(a, "waiting") with { Line = line }).Wait(3);
     private static Tale Stops(Tale t) => t.Do("core", Act.Stop, "progTracker", "pegasus");
@@ -319,6 +321,8 @@ public sealed class RulesTests
         ["6b asked to start the tracker"] = ($"6b ask {AskIds.Shown(AskId.TrackerStart)}", t => t.Booked().Tracks().Wait().Dispatched().Asks(AskId.TrackerStart).Wait(), t => t.Booked().Dispatched().Tracks().Asks(AskId.TrackerStart).Wait()),
         ["6b a page"] = ("6b page MakePlan", t => t.Booked().Wait().Dispatched().Asks(null).Wait().Do("core", Act.Browser, "pc", $"https://{AirlineStand.Host}{AirlineStand.Routes}"), t => t.Booked().Wait().Dispatched().Asks(null).Wait().Do("core", Act.Open, "airline", AirlineStand.Routes)),
         ["6c a page"] = ("6c airline book", t => { t.Dispatched().Unread = ["page airline"]; Looks(t).Unread = []; Books(t); }, t => { t.Dispatched().Unread = ["page airline"]; Looks(t).Unread = []; Book(t.Wait(2)); }),
+        ["6c a page opened again"] = ("6c airline book", t => Books(Opens(Looks(t.Dispatched()).Wait()).Wait()), t => Books(Look(Opens(Looks(t.Dispatched()).Wait()).Wait()).Wait())),
+        ["6c a page that could be read later"] = ("6c airline book", t => { t.Dispatched().Unread = ["page airline"]; Looks(Looks(t).Wait()).Unread = []; Books(t.Wait()); }, t => { t.Dispatched().Unread = ["page airline"]; Looks(t).Unread = []; Books(Look(t).Wait()); }),
         ["6c no look"] = ("6c airline book", t => { t.Flight = null; Looks(t).Flight = "flight-1"; Books(t.Dispatched()); }, t => Books(Looks(t.Dispatched()))),
         ["6c the feed"] = ("6c network file", t => { t.Planned().Dispatched().Unread = ["call network"]; Files(t); }, t => { t.Planned().Dispatched().Unread = ["page airline"]; Files(t); }),
         ["6c the page beside the feed"] = ("6c network file", t => { t.Planned().Dispatched().Unread = ["page network"]; Files(t); }, t => { t.Planned().Dispatched().Unread = ["call airline"]; Files(t); }),
