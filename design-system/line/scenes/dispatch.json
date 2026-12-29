@@ -37,6 +37,31 @@
     "work": true,
     "all": true
    },
+   "small": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Find the flight",
+      "state": "done"
+     },
+     {
+      "name": "Open the form",
+      "state": "done"
+     },
+     {
+      "name": "Aircraft X-EXMP",
+      "state": "work"
+     },
+     {
+      "name": "Network and time",
+      "state": "toCome"
+     }
+    ],
+    "work": true,
+    "before": "1 done",
+    "after": "2 to come",
+    "all": true
+   },
    "phone": {
     "under": "book",
     "steps": [
@@ -26658,6 +26683,30 @@
      }
     ],
     "work": true,
+    "all": true
+   },
+   "small": {
+    "under": "book",
+    "steps": [
+     {
+      "name": "Aircraft X-EXMP",
+      "state": "done"
+     },
+     {
+      "name": "Network and time",
+      "state": "done"
+     },
+     {
+      "name": "Check the form",
+      "state": "done"
+     },
+     {
+      "name": "Booked in vAMSYS",
+      "state": "work"
+     }
+    ],
+    "work": true,
+    "before": "3 done",
     "all": true
    },
    "phone": {

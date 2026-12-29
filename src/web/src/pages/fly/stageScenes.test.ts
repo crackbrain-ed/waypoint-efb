@@ -38,13 +38,13 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   const one = ({ press, label, icon, disabled }: Pressed) => ({ press, label, icon: icon ?? undefined, disabled, ...(press === VALUES.press && { opens: false }) });
   const asked = askedOf(m, () => true), notesDrawn = notesOf(asked, lost).map(({ filled, quiet, outs }) => ({ filled: filled ? one(filled) : undefined, quiet: quiet ? one(quiet) : undefined, outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } })), halt = haltOf(m.stop);
-  const under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, ...x }) => x), all: m.step!.steps.length > 1 }; };
+  const under = (room: boolean | 'small') => { const u = underStop(m.step, room, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, ...x }) => x), all: m.step!.steps.length > 1 }; };
   // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href, icon, opens }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined, icon, outside: opens ?? undefined });
   const notes = (phone: boolean) => eventNotes(s, eventsOf(scene, s), m.stage, phone).map(({ links, ...n }) => ({ ...n, links: links.map(({ press, text, name }) => ({ press, text, name })) }));
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
-    ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
+    ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), ...(JSON.stringify(under('small')) !== JSON.stringify(under(false)) && { small: under('small') }), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
     ...(m.apps && { apps: m.apps }), title: m.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     sentence: sentence && said(sentence),
     ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: notesDrawn[0] }),

@@ -62,7 +62,7 @@
     .wl-app-shell__between + .wl-app-shell__notes { padding-bottom: var(--wl-space-10); }
   }
   /* Their column is narrow there: larger letters would need more lines than the weather beside them. */
-  @media (min-width: 1000px) and (max-width: 1160px) { .wl-app-shell__notes { font: var(--wl-type-small); } }
+  @media (min-width: 1000px) and (max-width: 1160px) { .wl-app-shell__notes { font: var(--wl-type-small); } .wl-app-shell__between + .wl-app-shell__notes { padding-bottom: var(--wl-space-8); } }
   .wl-app-shell__between { position: absolute; left: 50%; bottom: var(--wl-space-6); transform: translateX(-50%); pointer-events: auto; }
   /* A long name in the route breaks. */
   .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { grid-template-columns: minmax(min-content, 1fr) auto; }

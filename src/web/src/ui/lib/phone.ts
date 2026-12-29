@@ -6,6 +6,8 @@ const NARROW = '(max-width: 700px)';
 const LOW = '(max-height: 700px)';
 /** The width at which the head has no room for the ways out. */
 const HEAD = '(max-width: 1000px)';
+/** The window of a small PC, where a long list of small steps would push the weather out of it. */
+const SMALL = '(max-width: 1160px)', FLAT = '(max-height: 900px)';
 const use = (media: string) => {
   const query = () => window.matchMedia?.(media);
   const subscribe = (told: () => void) => {
@@ -18,6 +20,8 @@ const use = (media: string) => {
 
 /** Whether the window is as narrow as a phone; again when it is turned. */
 export const usePhone = use(NARROW);
+const useSmall = use(SMALL), useFlat = use(FLAT);
+export const useSmallPc = () => { const phone = usePhone(), small = useSmall(), flat = useFlat(); return !phone && small && flat; };
 /** Whether the ways out stand in the menu of the online state and not in the head. Both places ask here, so that they are always in one of the two. */
 export const useOutsInMenu = use(HEAD);
 const useLow = use(LOW);

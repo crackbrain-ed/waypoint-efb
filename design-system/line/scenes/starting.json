@@ -41,6 +41,34 @@
     "work": true,
     "all": true
    },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "work",
+      "said": "starting"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     }
+    ],
+    "work": true,
+    "after": "2 more",
+    "all": true
+   },
    "phone": {
     "under": "start",
     "steps": [
@@ -1175,6 +1203,35 @@
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Pegasus",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": {
@@ -2315,6 +2372,34 @@
      }
     ],
     "work": true,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     }
+    ],
+    "work": true,
+    "after": "2 more",
     "all": true
    },
    "phone": {
@@ -3886,6 +3971,34 @@
     "after": "9 more",
     "all": true
    },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Example App 2",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Example App 3",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Example App 4",
+      "state": "work",
+      "said": "starting"
+     },
+     {
+      "name": "Example Application with a very long name indeed",
+      "state": "toCome",
+      "said": "waiting for Example App 4"
+     }
+    ],
+    "work": true,
+    "after": "10 more",
+    "all": true
+   },
    "phone": {
     "under": "start",
     "steps": [
@@ -5152,6 +5265,34 @@
     ],
     "work": false,
     "after": "9 more",
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Example Application with a very long name indeed",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Pegasus",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Example App 6",
+      "state": "done",
+      "said": "running"
+     }
+    ],
+    "work": false,
+    "after": "10 more",
     "all": true
    },
    "phone": {
@@ -6430,6 +6571,34 @@
     ],
     "work": true,
     "after": "9 more",
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Example App 3",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Example App 4",
+      "state": "work",
+      "said": "starting"
+     },
+     {
+      "name": "Example Application with a very long name indeed",
+      "state": "toCome",
+      "said": "waiting for Example App 4"
+     }
+    ],
+    "work": true,
+    "after": "10 more",
     "all": true
    },
    "phone": {
@@ -8615,6 +8784,34 @@
     "work": false,
     "all": true
    },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Pegasus",
+      "state": "done",
+      "said": "already running"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
+    "all": true
+   },
    "phone": {
     "under": "start",
     "steps": [
@@ -9751,6 +9948,35 @@
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "vPilot",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "Pegasus",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": null
@@ -10890,6 +11116,34 @@
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "unknown",
+      "said": "not known"
+     },
+     {
+      "name": "Pegasus",
+      "state": "done",
+      "said": "running"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": {
@@ -16080,6 +16334,34 @@
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running, last read 10:00Z"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running, last read 10:00Z"
+     },
+     {
+      "name": "vPilot",
+      "state": "work",
+      "said": "starting, last read 10:00Z"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot, last read 10:00Z"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": {
