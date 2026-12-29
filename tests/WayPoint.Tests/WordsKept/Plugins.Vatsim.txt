@@ -1,1 +1,0 @@
-Manifest.cs: over 14 words: wayPoint fills in your flight plan at myVATSIM and presses File Plan once, when every value matches your plan.

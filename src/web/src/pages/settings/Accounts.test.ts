@@ -114,7 +114,7 @@ test('risk 7: Remove asks first; only the answer Remove sends, and Keep it, Esca
 test('F7.12: a key whose plugin is out has one row and one Remove, which asks too; on a device it says where', async () => {
   const kept = (canChange: boolean): PluginCatalogue => { const c = catalogueFor(full()); c.page!.kept = [{ id: 'gone', name: 'Example Gone', label: 'Key', remove: { route: '/api/plugins/gone/settings', with: { key: 'key' } }, canChange }]; return c; };
   const pc = await openSettings({ holds: core(full(), kept(true)) });
-  assert.match(pc.text('kept-gone'), /^Example Gone: KeySaved, but this plugin can't be used now\.Remove$/);
+  assert.match(pc.text('kept-gone'), /^Example Gone: KeySaved, but its plugin is not working now\.Remove$/);
   await pc.press('kept-gone', 'acct.key.remove');
   pc.page.click(answerIn('Remove'));
   await tick();

@@ -8,9 +8,9 @@ public sealed partial class VPilotPlugin : IPlugin
     private const int FirstLine = VPilotProtocol.Longest * 4;
 
     public PluginManifest Manifest { get; } = new("vpilot", "vPilot", PluginKind.App, "1.0.17", PluginManifest.CurrentContract, "headset", "indigo",
-        "Started for you after MSFS is ready.")
+        "wayPoint starts it after MSFS is ready.")
     {
-        WhenOff = "Not started for you. Connecting has its own switch.",
+        WhenOff = "wayPoint does not start it. Connecting has its own switch.",
         Capabilities =
         [
             Capability.InstallRead, Capability.PluginFile, Capability.PipeOwn, Capability.ProgramStart, Capability.ProgramClose, Capability.Connect,
@@ -35,7 +35,7 @@ public sealed partial class VPilotPlugin : IPlugin
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },
             new("connectForMe", SettingKind.Info, "Connect vPilot for me")
             {
-                Help = "wayPoint connects vPilot when your flight plan is on VATSIM and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+                Help = "On stand, with your flight plan on VATSIM, wayPoint connects vPilot. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
                 Saved = "connectForMe", SavedBy = "connectForMe", Use = SettingUse.Connect, Link = "flows",
             },
         ],

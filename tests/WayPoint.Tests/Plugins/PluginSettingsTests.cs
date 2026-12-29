@@ -219,9 +219,9 @@ public sealed class PluginSettingsTests
         {
             ["gsx"] = ("GSX", "truck", "sand", "Boarding, refuelling and pushback progress."),
             ["any2gsx"] = ("Any2GSX", "fuel", "copper", "The loading phase, and which plan it holds."),
-            ["activeSky"] = ("Active Sky", "cloud", "cyan", "Started for you before MSFS, so the weather is ready."),
-            ["vpilot"] = ("vPilot", "headset", "indigo", "Started for you after MSFS is ready."),
-            ["pegasus"] = ("vAMSYS Pegasus", "pulse", "rose", "Started for you after MSFS is ready."),
+            ["activeSky"] = ("Active Sky", "cloud", "cyan", "wayPoint starts it before MSFS, so the weather is ready."),
+            ["vpilot"] = ("vPilot", "headset", "indigo", "wayPoint starts it after MSFS is ready."),
+            ["pegasus"] = ("vAMSYS Pegasus", "pulse", "rose", "wayPoint starts it after MSFS is ready."),
             ["simbrief"] = ("SimBrief", "route", "olive", "The plan and its waypoints, and the prefilled planning page."),
             ["vamsys"] = ("vAMSYS", "ticket", "plum", "Your airline's booking page."),
             ["vatsim"] = ("VATSIM", "globe", "teal", "Flight plan check, connect check, ATIS, who is online, your squawk."),

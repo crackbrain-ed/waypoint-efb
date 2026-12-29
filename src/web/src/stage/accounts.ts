@@ -174,7 +174,7 @@ export function accountRows(told: Told): SettingRow[] {
     ...kept.map((one): SettingRow => {
       const may = one.canChange && told.place === 'pc' && isRoute(one.remove);
       return {
-        key: `kept-${one.id}`, sign: { icon: 'lock' }, label: `${one.name}: ${one.label}`, note: "Saved, but this plugin can't be used now.", elsewhere: may ? undefined : PC_ONLY,
+        key: `kept-${one.id}`, sign: { icon: 'lock' }, label: `${one.name}: ${one.label}`, note: "Saved, but its plugin is not working now.", elsewhere: may ? undefined : PC_ONLY,
         control: may ? { kind: 'button', press: 'acct.key.remove', args: { remove: one.remove, name: one.name }, text: 'Remove', name: `Remove: ${one.name}, ${one.label}` } : undefined,
       };
     }),

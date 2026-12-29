@@ -15,7 +15,7 @@
           "key": "site",
           "kind": "account",
           "label": "Your airline's site address",
-          "help": "Copy it from the address bar. wayPoint opens it in a window of its own, where you sign in. wayPoint never sees your password. If you fly for several airlines, wayPoint lists them here once you are signed in.",
+          "help": "Copy it from the address bar. wayPoint opens it in a window of its own, where you sign in. wayPoint never sees your password. Several airlines: wayPoint lists them here once you are signed in.",
           "save": {"route":"/api/setup/airline","field":"value"},
           "canChange": true
         },
@@ -64,7 +64,7 @@
           "key": "makePlan",
           "kind": "info",
           "label": "Generate the plan for me",
-          "help": "wayPoint opens SimBrief in a window you can see, checks the values it filled in and generates the plan once. Off, you generate it there.",
+          "help": "wayPoint opens SimBrief in a window you can see. It checks the values it filled in and generates the plan once. Off: you generate it there.",
           "value": true,
           "link": "flows"
         }
@@ -94,7 +94,7 @@
           "key": "fileForMe",
           "kind": "info",
           "label": "File the plan for me",
-          "help": "wayPoint fills in your flight plan at myVATSIM and presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
+          "help": "wayPoint fills in your flight plan at myVATSIM. It presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
           "value": true,
           "link": "flows"
         },
@@ -116,7 +116,7 @@
           "key": "key",
           "kind": "secret",
           "label": "Flightradar24 API token",
-          "help": "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The token stays on this PC.",
+          "help": "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The key stays on this PC.",
           "value": "not set",
           "save": {"route":"/api/setup/fr24","field":"token"},
           "canChange": true
@@ -202,7 +202,7 @@
       "group": "apps",
       "icon": "cloud",
       "tint": "cyan",
-      "benefit": "Started for you before MSFS, so the weather is ready.",
+      "benefit": "wayPoint starts it before MSFS, so the weather is ready.",
       "state": "off",
       "reason": null,
       "version": "1.0.0",
@@ -218,13 +218,13 @@
       "group": "apps",
       "icon": "headset",
       "tint": "indigo",
-      "benefit": "Started for you after MSFS is ready.",
+      "benefit": "wayPoint starts it after MSFS is ready.",
       "state": "off",
       "reason": null,
       "version": "1.0.0",
       "programVersion": "1.2.3",
       "ticked": false,
-      "whenOff": "Not started for you. Connecting has its own switch.",
+      "whenOff": "wayPoint does not start it. Connecting has its own switch.",
       "isOff": true,
       "settings": [
         {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
@@ -232,7 +232,7 @@
           "key": "connectForMe",
           "kind": "info",
           "label": "Connect vPilot for me",
-          "help": "wayPoint connects vPilot when your flight plan is on VATSIM and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+          "help": "On stand, with your flight plan on VATSIM, wayPoint connects vPilot. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
           "value": true,
           "link": "flows"
         }
@@ -244,7 +244,7 @@
       "group": "apps",
       "icon": "pulse",
       "tint": "rose",
-      "benefit": "Started for you after MSFS is ready.",
+      "benefit": "wayPoint starts it after MSFS is ready.",
       "state": "off",
       "reason": null,
       "version": "1.0.0",

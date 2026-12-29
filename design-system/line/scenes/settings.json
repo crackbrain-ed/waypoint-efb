@@ -1558,7 +1558,7 @@
      "icon": "lock"
     },
     "label": "Example Routes: Key for the route search",
-    "note": "Saved, but this plugin can't be used now.",
+    "note": "Saved, but its plugin is not working now.",
     "control": {
      "kind": "button",
      "press": "acct.key.remove",
@@ -2008,7 +2008,7 @@
      "icon": "lock"
     },
     "label": "Example Routes: Key for the route search",
-    "note": "Saved, but this plugin can't be used now.",
+    "note": "Saved, but its plugin is not working now.",
     "elsewhere": "Changed on the PC only."
    }
   ],
@@ -2958,7 +2958,7 @@
      "icon": "lock"
     },
     "label": "Example Routes: Key for the route search",
-    "note": "Saved, but this plugin can't be used now.",
+    "note": "Saved, but its plugin is not working now.",
     "control": {
      "kind": "button",
      "press": "acct.key.remove",

@@ -29,7 +29,7 @@ test('V1b.3: Events, Flows, the first start, the Logbook and Insights have no pr
 
 test('V1b.3: neither has a group of Settings', async () => {
   // What each of two plugins does.
-  const known = ['Started for you after MSFS is ready.'], groups = (root: Element) => [...root.querySelectorAll('.wl-row-group')];
+  const known = ['wayPoint starts it after MSFS is ready.'], groups = (root: Element) => [...root.querySelectorAll('.wl-row-group')];
   let looked = 0;
   const look = (root: Element, name: string) => { for (const group of groups(root)) { assert.deepEqual(viewFaults(group, known), [], `${name}: ${group.textContent!.slice(0, 40)}`); looked++; } };
   // One reason for all that could not be read is the test's own answer.

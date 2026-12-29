@@ -1,2 +1,0 @@
-Manifest.cs: over 14 words: The page shows it only once you are signed in; wayPoint couldn't check its wording from outside.
-Manifest.cs: over 14 words: wayPoint opens SimBrief in a window you can see, checks the values it filled in and generates the plan once.
