@@ -41,7 +41,7 @@ test('F7.4: the groups and rows are the catalogue\'s, in its order, each with it
 test('each state has its word, and one that failed says why and what wayPoint does meanwhile', async () => {
   const { text, row, end } = await show(...(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'] as const).map((state) => plugin({ id: state, state, reason: state === 'failed' ? 'It stopped answering.' : state === 'notUsed' ? 'Its file can not be read.' : null })));
   const word = (id: string) => row(`plugin-${id}`).querySelector('.wl-row__state')!.textContent;
-  assert.deepEqual(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'].map(word), ['On', 'Off', 'Not found on this PC', 'Not set up', 'Sign-in needed', 'Failed', 'Not used']);
+  assert.deepEqual(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'].map(word), ['On', 'Off', 'Not found on this PC', 'Not set up', 'Sign-in needed', 'Not working', 'Not used']);
   assert.match(text('plugin-failed'), /It stopped answering\. Its values are not known\.(?! )/, 'no step is its own');
   assert.match(text('plugin-notUsed'), /Its file can not be read\./);
   end();
@@ -330,7 +330,7 @@ test('risk 2: a name, a benefit, a version, a reason and what is refused are tex
 test('a refused description gives no group, sign or line, and the row still stands', async () => {
   const { text, page, end } = await show({ id: 'bare', name: 'Bare', state: 'failed', reason: 'Its description was refused.' } as Plugin);
   assert.equal(page.text('[data-v="plg.rows"] h3'), 'Other plugins');
-  assert.match(text('plugin-bare'), /^BareFailedIts description was refused\./);
+  assert.match(text('plugin-bare'), /^BareNot workingIts description was refused\./);
   end();
 });
 

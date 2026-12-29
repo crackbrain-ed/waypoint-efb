@@ -27,10 +27,10 @@ const chat = line('chat', 'wayPoint starts it and connects it', { place: 'after'
 const report = (on: boolean) => line('report', on ? 'wayPoint submits it in Example Tracker' : 'You press Submit', { byWayPoint: on, control: { kind: 'switch', on, enabled: true } });
 const flows = (): NonNullable<SetupView['flows']> => {
   const airline = (online: boolean) => [
-    service('site', 'wayPoint books the flight'), service('plans', 'Example Air makes the plan, wayPoint reads it'), ...(online ? [service('live', 'wayPoint files the plan once every value matches')] : []),
+    service('site', 'wayPoint books the flight'), service('plans', 'Example Air generates the plan. wayPoint reads it'), ...(online ? [service('live', 'wayPoint files the plan once every value matches')] : []),
     ...apps(), ...(online ? [chat] : []), line('track', 'wayPoint handles it', { place: 'after' }), report(false), real,
   ];
-  const planned = (online: boolean) => [service('plans', 'wayPoint makes the plan'), ...(online ? [service('live', 'wayPoint files the plan once every value matches')] : []), ...apps(), ...(online ? [chat] : []), real];
+  const planned = (online: boolean) => [service('plans', 'wayPoint generates the plan'), ...(online ? [service('live', 'wayPoint files the plan once every value matches')] : []), ...apps(), ...(online ? [chat] : []), real];
   return JSON.parse(JSON.stringify({ vamsysVatsim: airline(true), vamsysOffline: airline(false), simbriefVatsim: planned(true), simbriefOffline: planned(false), justFly: [...apps(), real] }));
 };
 const app = (id: string, name: string, more: Partial<AppRow> = {}): AppRow => ({ id, name, tool: false, on: false, moment: 'beforeSim', close: false, state: 'notRunning', ...more });

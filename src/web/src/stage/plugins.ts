@@ -79,7 +79,7 @@ function row(p: Plugin, told: Told): SettingRow {
   const lead = leadOf(p, told), control = switchOf(p, told), off = p.state === 'off' || (!!p.isOff && p.state !== 'notFound');
   const infos = (p.settings ?? []).filter((one) => one.kind === 'info'), inside = [...infos.map((one) => info(p, one, told)), ...(hasAccount(p) ? [] : fields({ ...p, settings: p.settings?.filter((one) => one.kind !== 'info') }, key, told))];
   const open = told.open.has(key), text = open ? 'Close' : 'Details';
-  const state = lead ? undefined : p.state === 'notFound' ? 'Not found on this PC' : p.state === 'failed' ? 'Failed' : p.state === 'notUsed' ? 'Not used' : p.state === 'notSetUp' ? 'Not set up' : p.state === 'signInNeeded' ? 'Sign-in needed'
+  const state = lead ? undefined : p.state === 'notFound' ? 'Not found on this PC' : p.state === 'failed' ? 'Not working' : p.state === 'notUsed' ? 'Not used' : p.state === 'notSetUp' ? 'Not set up' : p.state === 'signInNeeded' ? 'Sign-in needed'
     // The switch says it. Without one its word does.
     : control ? undefined : p.state === 'on' ? 'On' : p.reason ?? 'Off';
   const whose = p.yours ? ['Yours', state && state[0].toLowerCase() + state.slice(1)].filter(Boolean).join(', ') : state;

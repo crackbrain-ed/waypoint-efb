@@ -30,7 +30,7 @@ test('risk 7: with other names the sentences have those, and none of the shipped
   }
   const f = flow();
   assert.deepEqual([step(f, 'book').by, step(f, 'plan').by, step(f, 'file').by, step(f, 'connect').by], ['Example Air', 'Example Plans', 'ExNet', 'Example Client']);
-  assert.match(step(f, 'connect').says[0], /^wayPoint connects Example Client when your flight plan is on ExNet/);
+  assert.match(step(f, 'connect').says[0], /^On stand, with your flight plan on ExNet, wayPoint connects Example Client\./);
 });
 
 test('risk 7: without a catalogue, with an empty one and with one plugin missing the plain word stands there', () => {
@@ -42,13 +42,13 @@ test('risk 7: without a catalogue, with an empty one and with one plugin missing
     learn(known);
     const f = flowOf(told({ view: bare, catalogue: empty }));
     for (const one of words(f)) assert.doesNotMatch(one, /\{|undefined|null/);
-    for (const s of f.steps.filter((s) => s.id !== 'start')) assert.match(s.by, /^\S.*, plugin missing$/, s.id);
+    for (const s of f.steps.filter((s) => s.id !== 'start')) assert.match(s.by, /^\S.*, no plugin$/, s.id);
   }
   const c = flowsCatalogue();
   c.plugins = c.plugins.filter((p) => p.id !== 'live');
   c.page!.about = c.page!.about.filter((a) => a.id !== 'live');
   const f = flow({ catalogue: c });
-  assert.match(step(f, 'file').by, /plugin missing$/);
+  assert.match(step(f, 'file').by, /no plugin$/);
   assert.equal(step(f, 'book').by, 'Example Air', 'the others keep their names');
   for (const one of [...words(f), ...words(flowHead('vamsysVatsim'))]) assert.doesNotMatch(one, /ExNet|\{|undefined/);
 });
@@ -81,6 +81,8 @@ test('risk 1: what a switch says is what is saved, also where the flight could n
   }
   view.pegasus.submit = true;
   assert.equal(savedOf(view, 'report'), false, 'the report goes only with the handling');
+  assert.equal(step(flow({ view }), 'file').says[1], 'On: wayPoint files it when you press Dispatch, once every value matches.');
+  assert.equal(step(flow(), 'file').says[1], 'Off: you file on ExNet yourself.');
   const f = flow({ view });
   assert.deepEqual([step(f, 'report').still, step(f, 'report').on, step(f, 'report').by], [true, false, 'You press Submit']);
 });
@@ -88,7 +90,7 @@ test('risk 1: what a switch says is what is saved, also where the flight could n
 test("the plan of an airline's flight has a word, one made in the pilot's browser a link to its account", () => {
   assert.equal(step(flow(), 'plan').word, 'By itself');
   const view = flowsSetup();
-  change(view, 'plans', { byWayPoint: false, does: 'You make the plan in Example Plans, wayPoint reads it' });
+  change(view, 'plans', { byWayPoint: false, does: 'You generate the plan in Example Plans. wayPoint reads it' });
   assert.deepEqual([step(flow({ view }), 'plan').word, step(flow({ view }), 'plan').on], ['Yours', false]);
   view.simBriefInBrowser = true;
   const own = step(flow({ view, scenario: 'simbriefVatsim' }), 'plan');
@@ -153,7 +155,7 @@ test('the rule for all of them says which apps close without it, true on and off
     const f = flow({ view });
     return { note: step(f, 'start').rows.find((r) => r.key === 'flow-closing')!.note, shown: step(f, 'start').apps!.filter((a) => a.rows.some((r) => r.key === `app-${a.id}-close`)).map((a) => a.id) };
   };
-  for (const closes of [true, false]) assert.equal(at(closes).note, 'Switched off, apps from your own list still close by their own switch.');
+  for (const closes of [true, false]) assert.equal(at(closes).note, 'Off: apps from your own list still close by their own switch.');
   assert.ok(['wx', 'load'].every((id) => at(true).shown.includes(id)));
   // The core leaves its own tools open then: none of them shows its switch.
   assert.ok(at(false).shown.includes('x-1') && !['wx', 'load', 'chat', 'track'].some((id) => at(false).shown.includes(id)));
@@ -200,7 +202,7 @@ test('a line of a plugin is found again: its step, its app or its row; and an op
 
 // ---- The row "Version" and the word on the row (P2)
 
-const WAITS = "wayPoint can't tell if a newer one is out.", OUT = '1.1 is out. wayPoint does not install it.', AGAIN = 'After an update wayPoint asks once before it starts it again: its file has changed.', PAGE = 'https://example.com/app';
+const WAITS = 'Not known if a newer version is out.', OUT = '1.1 is out. wayPoint does not install it.', AGAIN = 'After an update wayPoint asks once before it starts it again: its file has changed.', PAGE = 'https://example.com/app';
 const ground = () => ({ ...load('start-empty'), flight: null });
 /** An app, a tool with a switch and one that comes with the sim, each with what the core says of its version. */
 const saying = (said: Partial<AppRow>, more: Partial<FlowTold> = {}) => {
@@ -224,7 +226,7 @@ test('the row "Version" says what the core judged, and is the first of its app',
   assert.deepEqual(plain({ ...newer, verdict: 'leftOut', saysItself: 'showsIt' }), ['1.0', OUT, undefined, undefined, 1]);
   assert.deepEqual(plain({ version: '1.1', verdict: 'same', listed: true, page: PAGE }), ['1.1', 'No newer version is out.', undefined, undefined, undefined]);
   assert.deepEqual(plain({ version: '1.0-x', verdict: 'cantTell', listed: true, unread: true, page: PAGE }), ['1.0-x', WAITS, undefined, undefined, undefined]);
-  assert.deepEqual(plain({ verdict: 'cantTell', listed: true, unread: true }), ['not read', WAITS, undefined, undefined, undefined]);
+  assert.deepEqual(plain({ verdict: 'cantTell', listed: true, unread: true }), ['not read', undefined, undefined, undefined, undefined]);
   // Ahead of the list, or a list that is too old; the switch off.
   assert.deepEqual(plain({ version: '2.0', verdict: 'cantTell', listed: true, page: PAGE }), ['2.0', undefined, undefined, undefined, undefined]);
   assert.deepEqual(plain({ version: '2.0', listed: true }), ['2.0', undefined, undefined, undefined, undefined]);
@@ -291,7 +293,7 @@ test('newer versions change neither the count of the apps nor their order, and t
 
 // ---- The project on GitHub of an app added by hand (H2)
 
-const PROJECT = 'https://github.com/example/moving-map/releases/latest', APART = "wayPoint can't compare this project's versions with the program's.";
+const PROJECT = 'https://github.com/example/moving-map/releases/latest', APART = "wayPoint can't compare this project's versions with the app's.";
 const field = (rows: { key: string }[]) => rows.find((r) => r.key.endsWith('-project')) as import('./settings.ts').SettingRow | undefined;
 
 test('risk H2-R1: the field of the project stands only with the note of what GitHub sees, at an app added by hand alone, on or off', () => {
@@ -300,7 +302,7 @@ test('risk H2-R1: the field of the project stands only with the note of what Git
     for (const [id, { rows }] of Object.entries(saying({ ...more, project: 'example/moving-map' }))) {
       const row = field(rows);
       if (id !== 'x-1') { assert.equal(row, undefined, id); continue; }
-      assert.match(row!.note!, /asks GitHub about this project once a day, and GitHub sees that this PC follows it\. Empty: nothing is asked\./);
+      assert.match(row!.note!, /asks GitHub about this project once a day\. GitHub sees that this PC follows it\. Empty: nothing is asked\./);
       assert.deepEqual([row!.label, row!.control!.kind === 'field' && [row!.control!.value, row!.control!.hint, row!.control!.press]], ['Its project on GitHub', ['example/moving-map', 'owner/project', 'flows.app.project']]);
       assert.equal(rows.at(-1)!.key, 'app-x-1-forget');
       assert.ok(rows.at(-2) === row, 'right before "Forget this app"');

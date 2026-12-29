@@ -241,7 +241,7 @@ test('the sign-in follows the live session, is a press where the site has one, a
   failed.catalogue.plugins.find((p) => p.id === 'vatsim')!.state = 'failed';
   const broken = await openSettings({ snapshot, holds: failed });
   await broken.press('account-vatsim', 'acct.open');
-  assert.match(broken.text(at), /Can't tell while it has failed\./);
+  assert.match(broken.text(at), /Not known while the plugin is not working\./);
   assert.equal(broken.row(at).querySelectorAll('button').length, 0);
   broken.end();
 });

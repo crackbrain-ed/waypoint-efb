@@ -39,7 +39,7 @@ public sealed class FlowLinesTests
     public void With_everything_on_the_words_say_what_wayPoint_does()
     {
         var lines = Lines(Tools.VamsysVatsim);
-        Assert.Equal(["wayPoint books the flight", "vAMSYS makes the plan, wayPoint reads it", "wayPoint files the plan once every value matches",
+        Assert.Equal(["wayPoint books the flight", "vAMSYS generates the plan. wayPoint reads it", "wayPoint files the plan once every value matches",
             "wayPoint starts it", "wayPoint starts it and waits until it is ready", "Starts with the sim; wayPoint follows boarding",
             "Starts with the sim; wayPoint follows boarding", "wayPoint starts it and connects it",
             "wayPoint completes the flight; you press Refresh and Start", "wayPoint submits it in Pegasus",
@@ -88,7 +88,7 @@ public sealed class FlowLinesTests
         var programs = Registries.Start([() => new Plugins.ExampleAir(), () => new Plugins.ExamplePlanner(), () => new Plugins.ExampleNet(), .. WayPoint.Plugins.BuiltIn.All], _ => { },
             scenarios: Registries.With("exampleair", "exampleplanner", "examplenet")).Programs;
         var lines = FlowLines.For(programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []);
-        Assert.Equal(["exampleair Example Air: You book at Example Air (account, False)", "exampleplanner Example Planner: You make the plan in Example Planner, wayPoint reads it (account, False)",
+        Assert.Equal(["exampleair Example Air: You book at Example Air (account, False)", "exampleplanner Example Planner: You generate the plan in Example Planner. wayPoint reads it (account, False)",
             "examplenet Example Net: You file your plan; wayPoint checks it (notSetUp, True)"], lines.Take(3).Select(l => $"{l.Id} {l.Name}: {l.Does} ({l.State}, {l.ByWayPoint})"));
         Assert.Equal([null, null, new("account", true)], lines.Take(3).Select(l => l.Control));
         // The saved values of the shipped three are there and on, and no line says one of them.
@@ -102,7 +102,7 @@ public sealed class FlowLinesTests
         FlowLine Planner(string airline) => FlowLines.For(Registries.Start([() => new Plugins.ExampleAir(), .. WayPoint.Plugins.BuiltIn.All], _ => { }, scenarios: Registries.With(airline)).Programs,
             Tools.VamsysVatsim, On, All, AppsFacts.None, []).Single(l => l.Id == "simbrief");
         Assert.True(On.MakePlan);
-        Assert.Equal([("vAMSYS makes the plan, wayPoint reads it", true), ("You make the plan in SimBrief, wayPoint reads it", false), ("wayPoint reads your plan", true)],
+        Assert.Equal([("vAMSYS generates the plan. wayPoint reads it", true), ("You generate the plan in SimBrief. wayPoint reads it", false), ("wayPoint reads your plan", true)],
             new[] { "vamsys", "exampleair", "gone" }.Select(Planner).Select(l => (l.Does, l.ByWayPoint)));
     }
 

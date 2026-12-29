@@ -99,7 +99,7 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
         ...(has && isRoute(one.remove) ? [{ key: `${at}-saved`, label: saved, control: { kind: 'button', press: 'acct.key.remove', args: { remove: one.remove, name: p.name }, text: 'Remove', name: `Remove: ${label}` } } satisfies SettingRow] : []),
         {
           key: at, label, wide: true, control: typing('acct.key.save', 'secret'),
-          note: refused ? say('{realFlights} did not accept the saved key. A new one is checked with {realFlights} before it replaces it. The token stays on this PC.') : one.help,
+          note: refused ? say('{realFlights} did not accept the saved key. A new one is checked with {realFlights} before it replaces it. The key stays on this PC.') : one.help,
         },
         ...steps(p, key, told),
       ];
@@ -117,7 +117,7 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
     }
     case 'signIn': {
       const now = sessionOf(one, told);
-      if (failed) return [{ key: at, label, note: "Can't tell while it has failed." }];
+      if (failed) return [{ key: at, label, note: 'Not known while the plugin is not working.' }];
       // Nothing is looked for there: nothing is said.
       if (!now) return [];
       const text = now === 'signedOut' ? 'Sign in' : now === 'cantTell' ? 'Check sign-in' : null;
@@ -161,7 +161,7 @@ function account(p: Plugin, told: Told): SettingRow {
   const may = p.settings?.some((one) => one.canChange && (one.kind !== 'secret' || told.place === 'pc')), first = why && p.settings!.find(lacks)!.canChange && (why !== 'key' || told.place === 'pc');
   const text = open ? 'Close' : first ? (why === 'key' ? 'Add key' : 'Add') : may ? 'Change' : 'Details';
   return {
-    ...base, state: p.state === 'failed' ? 'Failed' : undefined, tone: p.state === 'failed' ? 'caution' : undefined, note: saved(p, told), more: (p.state === 'failed' && p.reason) || undefined,
+    ...base, state: p.state === 'failed' ? 'Not working' : undefined, tone: p.state === 'failed' ? 'caution' : undefined, note: saved(p, told), more: (p.state === 'failed' && p.reason) || undefined,
     control: under.length ? { kind: 'button', press: 'acct.open', args: { key, plugin: p.id }, text, name: `${text}: ${p.name} account`, opens: open } : undefined, under: open ? under : undefined,
   };
 }
