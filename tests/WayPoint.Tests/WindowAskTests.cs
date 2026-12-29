@@ -130,7 +130,7 @@ public sealed class WindowAskTests
     public void After_the_press_the_button_only_looks()
     {
         Assert.Equal((null, true), (Booking(BookingAt.Differs, pressed: true).Open, Booking(BookingAt.Differs, pressed: true).CanRetry));
-        Assert.EndsWith("Press Try again: wayPoint only looks for the booking.", Booking(BookingAt.Differs, pressed: true).Line);
+        Assert.EndsWith("wayPoint books nothing now.", Booking(BookingAt.Differs, pressed: true).Line);
         Assert.True(Booking(BookingAt.NoPlanYet).Reads);
         Assert.False(Booking(BookingAt.Booked).Reads);
     }

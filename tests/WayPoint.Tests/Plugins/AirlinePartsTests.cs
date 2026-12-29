@@ -231,7 +231,7 @@ public sealed class AirlinePartsTests
             Said(new(BookingAt.NoRuntime) { NoPart = true }));
         Assert.Equal("wayPoint did not press Create Booking. Press it on the form, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
         // A press may have booked: nothing invites another.
-        Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", Said(new(BookingAt.NotPressed) { NoPart = true }, used: true));
+        Assert.Equal("wayPoint pressed Create Booking once, so your flight may already be booked. wayPoint books nothing now.", Said(new(BookingAt.NotPressed) { NoPart = true }, used: true));
     }
 
     /// <summary>The same plans match as by the pattern of before, for every tag near it.</summary>

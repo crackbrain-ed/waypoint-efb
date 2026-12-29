@@ -123,7 +123,7 @@ test('an airport near the aircraft is not another one, and a position of an earl
 
 test('risk 2: after an unclear answer wayPoint only looks, and nothing on the page asks for a booking', async () => {
   const { dispatchViews } = await import('../../testing/dispatchViews.ts');
-  const views = { unsure: 'Try again', looked: 'Try again', lookedAt: 'Look at vAMSYS', pageUnknown: 'Look at vAMSYS', refused: 'Look at vAMSYS', lookHeld: 'Do the security check', earlier: 'Try again', earlierLooked: 'Try again', earlierLookedAt: 'Look at vAMSYS',
+  const views = { unsure: 'Look for the booking', looked: 'Look for the booking', lookedAt: 'Look at vAMSYS', pageUnknown: 'Look at vAMSYS', refused: 'Look at vAMSYS', lookHeld: 'Do the security check', earlier: 'Look for the booking', earlierLooked: 'Look for the booking', earlierLookedAt: 'Look at vAMSYS',
     inOwnBrowser: 'Look at vAMSYS', locked: 'Try again', unread: 'Look at vAMSYS' } as const;
   for (const [view, button] of Object.entries(views) as [keyof typeof views, string][]) {
     const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
