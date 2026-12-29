@@ -87,8 +87,8 @@ export const activities = {
   // Two states more than in the map: changed, where the flight or the ID is another than the form was filled in for; inBrowser, where the
   // page is in the pilot's own browser and the pilot makes the plan there.
   'act.plan': {
-    does: 'Make the plan', under: 'Plan', state: 'making',
-    steps: [{ name: 'Fill in the form and press Generate', at: ['working'] }, { name: 'The planner makes the plan', at: ['pressed'] }, { name: 'Read the plan', at: ['reading'] }],
+    does: 'Generate the plan', under: 'Plan', state: 'making',
+    steps: [{ name: 'Fill in the form and press Generate', at: ['working'] }, { name: 'The planner generates the plan', at: ['pressed'] }, { name: 'Read the plan', at: ['reading'] }],
     // Done is no state of the making: the plan is there.
     done: [], yours: ['signedOut', 'robotCheck', 'yours', 'inBrowser'],
     failed: ['differs', 'missing', 'noButton', 'pageChanged', 'noAnswer', 'notRecorded', 'notFound'], stopped: ['closed', 'noRuntime', 'limited', 'changed'],

@@ -1,5 +1,2 @@
 AirlineSite.cs: three dots: airline site (…{})
-FlowLines.cs: "make the plan": You make the plan in {}, wayPoint reads it
-FlowLines.cs: "makes the plan": wayPoint makes the plan
-FlowLines.cs: "makes the plan": {} makes the plan, wayPoint reads it
 FlowLines.cs: over 14 words: Finds the real flight on your route for the debrief; without a key a free source is used

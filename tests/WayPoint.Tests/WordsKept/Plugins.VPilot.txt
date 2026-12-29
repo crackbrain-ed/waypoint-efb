@@ -1,2 +1,0 @@
-Manifest.cs: "countdown": Each after a countdown you can stop.
-Manifest.cs: over 14 words: wayPoint connects vPilot when your flight plan is on VATSIM and you are on stand, and disconnects it once you are parked.

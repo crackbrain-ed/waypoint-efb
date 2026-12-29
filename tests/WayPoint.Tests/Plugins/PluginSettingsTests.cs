@@ -219,9 +219,9 @@ public sealed class PluginSettingsTests
         {
             ["gsx"] = ("GSX", "truck", "sand", "Boarding, refuelling and pushback progress."),
             ["any2gsx"] = ("Any2GSX", "fuel", "copper", "The loading phase, and which plan it holds."),
-            ["activeSky"] = ("Active Sky", "cloud", "cyan", "Started for you before MSFS, so the weather is ready."),
-            ["vpilot"] = ("vPilot", "headset", "indigo", "Started for you after MSFS is ready."),
-            ["pegasus"] = ("vAMSYS Pegasus", "pulse", "rose", "Started for you after MSFS is ready."),
+            ["activeSky"] = ("Active Sky", "cloud", "cyan", "wayPoint starts it before MSFS, so the weather is ready."),
+            ["vpilot"] = ("vPilot", "headset", "indigo", "wayPoint starts it after MSFS is ready."),
+            ["pegasus"] = ("vAMSYS Pegasus", "pulse", "rose", "wayPoint starts it after MSFS is ready."),
             ["simbrief"] = ("SimBrief", "route", "olive", "The plan and its waypoints, and the prefilled planning page."),
             ["vamsys"] = ("vAMSYS", "ticket", "plum", "Your airline's booking page."),
             ["vatsim"] = ("VATSIM", "globe", "teal", "Flight plan check, connect check, ATIS, who is online, your squawk."),
@@ -232,6 +232,18 @@ public sealed class PluginSettingsTests
         var tile = Assert.Single(CataloguePage.Of(registry).Tiles);
         Assert.Equal(("myVatsim", "myVATSIM", "radio-tower", "teal"), (tile.Id, tile.Name, tile.Icon, tile.Tint));
     }
+
+    [Fact]
+    public void The_own_risk_note_of_booking_keeps_every_fact() =>
+        Assert.Equal("wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. "
+            + "wayPoint has no approval from them yet, so your account could be affected.",
+            BuiltIn.All.Select(make => make().Manifest).Single(m => m.Id == "vamsys").Settings.Single(s => s.Key == "bookForMe").Help);
+
+    [Theory]
+    [InlineData("fr24", "key", "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The key stays on this PC.")]
+    [InlineData("vpilot", "connectForMe", "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.")]
+    public void A_note_of_privacy_or_of_stopping_keeps_every_fact(string plugin, string key, string help) =>
+        Assert.Equal(help, BuiltIn.All.Select(make => make().Manifest).Single(m => m.Id == plugin).Settings.Single(s => s.Key == key).Help);
 
     /// <summary>K2b.3, K2b.8: nothing a flow does is a switch here, and every link leads to a plugin there is.</summary>
     [Fact]

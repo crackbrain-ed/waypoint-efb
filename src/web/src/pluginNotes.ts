@@ -31,7 +31,7 @@ const notes: Record<string, FieldNote> = {
   [SITE.network]: { placeholder: 'VATSIM ID', numeric: true, bad: (typed) => (isVatsimId(typed) ? null : BAD_VATSIM_ID) },
   airline: { placeholder: 'https://' },
   // The source's own count of credits used, which costs nothing.
-  [KEY.save]: { look: [KEY.usage], refused: 'Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.' },
+  [KEY.save]: { look: [KEY.usage], refused: 'Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The key stays on this PC.' },
   [KEY.ceiling]: {
     bad: (typed) => (/^\d{1,6}$/.test(typed) && Number(typed) <= 100000 ? null : BAD_CEILING),
     help: ({ realWorld: r }) => (r?.hasKey ? `Credits left this month: ${credits(r.left)} of your ${credits(r.ceiling)}` : undefined),

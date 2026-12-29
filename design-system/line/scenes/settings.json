@@ -229,7 +229,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "control": {
        "kind": "switch",
@@ -1558,7 +1558,7 @@
      "icon": "lock"
     },
     "label": "Example Routes: Key for the route search",
-    "note": "Saved, but this plugin can't be used now.",
+    "note": "Saved, but its plugin is not working. Look in Settings, Plugins.",
     "control": {
      "kind": "button",
      "press": "acct.key.remove",
@@ -1693,7 +1693,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "control": {
        "kind": "switch",
@@ -2008,7 +2008,7 @@
      "icon": "lock"
     },
     "label": "Example Routes: Key for the route search",
-    "note": "Saved, but this plugin can't be used now.",
+    "note": "Saved, but its plugin is not working. Look in Settings, Plugins.",
     "elsewhere": "Changed on the PC only."
    }
   ],
@@ -2107,7 +2107,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "links": [],
       "more": "It stopped answering. Its values are not known.",
@@ -2958,7 +2958,7 @@
      "icon": "lock"
     },
     "label": "Example Routes: Key for the route search",
-    "note": "Saved, but this plugin can't be used now.",
+    "note": "Saved, but its plugin is not working. Look in Settings, Plugins.",
     "control": {
      "kind": "button",
      "press": "acct.key.remove",
@@ -3093,7 +3093,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "control": {
        "kind": "switch",
@@ -3412,7 +3412,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "control": {
        "kind": "switch",
@@ -3804,7 +3804,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "links": [],
       "more": "It stopped answering. Its values are not known.",
@@ -5035,7 +5035,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "links": [],
       "more": "It stopped answering. Its values are not known.",
@@ -7199,7 +7199,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "links": [],
       "more": "It stopped answering. Its values are not known.",
@@ -8143,7 +8143,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "links": [],
       "more": "It stopped answering. Its values are not known.",
@@ -9114,7 +9114,7 @@
       },
       "note": "The forecast and the SIGMETs.",
       "version": "plugin 1.0.14",
-      "state": "Failed",
+      "state": "Not working",
       "tone": "caution",
       "links": [],
       "more": "It stopped answering. Its values are not known.",
