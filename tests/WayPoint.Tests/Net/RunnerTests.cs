@@ -467,7 +467,7 @@ public sealed class RunnerTests
             evening.Guard = TimeSpan.Zero;
             return new TaskCompletionSource().Task;
         });
-        Assert.Equal(("hung at step 3", true), (run.Hung, run.Red));
+        Assert.Equal(("hung at step 3: The operation has timed out.", true), (run.Hung, run.Red));
         Assert.Contains("HANGS hung at step 3", RunReport.Of(run));
     }
 }

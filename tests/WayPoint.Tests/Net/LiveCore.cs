@@ -289,9 +289,14 @@ internal sealed class LiveCore : IAsyncDisposable
     /// <summary>Until the core stands still. A command is answered before the steps that follow all work are over; the state is told at their end.</summary>
     private async Task Idle()
     {
+        using CancellationTokenSource limit = new(Support.Hung);
         var before = await _worker.Command((_, _) => State);
         // Steps that broke off tell no state, and their line makes the run wrong.
-        while (ReferenceEquals(State, before) && !Log.Any(l => l.Contains("Session error", StringComparison.Ordinal))) await Task.Yield();
+        while (ReferenceEquals(State, before) && !Log.Any(l => l.Contains("Session error", StringComparison.Ordinal)))
+        {
+            if (limit.IsCancellationRequested) throw new TimeoutException("the core never told its state");
+            await Task.Yield();
+        }
     }
 
     /// <summary>A press as a page sends it.</summary>
