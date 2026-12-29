@@ -22,6 +22,6 @@ export const stable: QuestionWords<'stable'> = {
     const out = values.out.map((id) => OUT[id as CheckId]).filter(Boolean);
     return `Not ${onFlight(answer, view)}${out.length ? `: ${out.join(', ')}` : ''}.`;
   },
-  measure: 'Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. '
-    + 'The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out.',
+  measure: 'Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. '
+    + 'The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out.',
 };

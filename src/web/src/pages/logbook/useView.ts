@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { InsightsCalls } from '../../book.ts';
 import type { Insights } from '../../state.ts';
 import type { Changed } from './tab.ts';
+import { whyOf } from './useRead.ts';
 
 /** How long to wait while flights are still to be read, and while they are being worked out: what is read then is the whole book. */
 export const SOON = 250, LATER = 15_000;
@@ -26,7 +27,7 @@ export function useView({ insights }: Pick<InsightsCalls, 'insights'>, newest: s
     const mine = ++turn.current, asked = insights();
     fresh.current = asked;
     queueMicrotask(() => { fresh.current = null; });
-    asked.then((next) => { if (mine === turn.current) { held.current = next; setView(next); setFailed(null); } }, (e: Error) => { if (mine === turn.current) setFailed(e.message); });
+    asked.then((next) => { if (mine === turn.current) { held.current = next; setView(next); setFailed(null); } }, (e: Error) => { if (mine === turn.current) setFailed(whyOf(e)); });
     return asked;
   }, [insights]);
   useEffect(() => { void read().catch(() => {}); }, [read, newest]);

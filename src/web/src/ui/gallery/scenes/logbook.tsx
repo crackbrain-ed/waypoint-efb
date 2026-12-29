@@ -12,7 +12,7 @@ import { PickersPart, type PickersData } from '../setPart.tsx';
 /** The Logbook on its flights, from data that was worked out once. pages/logbook/logbookScene.test.ts holds the data to the page. */
 interface Drawn {
   waiting?: string; working?: { rests: boolean; says: string; left: string };
-  unread?: { says: string; why: string; again: string };
+  unread?: { says: string; why?: string; again: string };
   landings?: Last20Data;
   first?: string;
   start?: string;

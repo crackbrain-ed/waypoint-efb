@@ -96,6 +96,9 @@ export const PIECE_WORDS = { waypoint: 'A wayPoint step', tool: 'Waiting for an 
 export const SOURCE = "wayPoint's recordings of your flights in the sim";
 export const FOOTER = "Only ever your own flights. Never compared with other pilots or with the airline's points.";
 
+/** The core calls it "draft 3". */
+export const methodNumber = (method: string) => method.replace(/^draft /, '');
+
 /** How a number was worked out, with the day the logbook reaches and the method's version. */
 export function measure(view: Insights, method: string, options: { age?: string; footer?: boolean; imported?: boolean } = {}) {
   const through = view.through ? `Through ${dayText(view.through, view.today)}`
@@ -103,6 +106,6 @@ export function measure(view: Insights, method: string, options: { age?: string;
   const left = view.unreadable ? ` ${plural(view.unreadable, 'flight')} not read and left out.` : '';
   return {
     source: options.imported && view.imported ? `${SOURCE}, and VATSIM's public history, imported` : SOURCE, age: options.age ? `${options.age}, ${lower(through)}` : through,
-    method: `${method}${left} Method ${view.method}, scores ${view.scoreMethod}.`, stale: false, footer: options.footer ? FOOTER : undefined,
+    method: `${method}${left} Method ${view.method}, scores ${methodNumber(view.scoreMethod)}.`, stale: false, footer: options.footer ? FOOTER : undefined,
   };
 }

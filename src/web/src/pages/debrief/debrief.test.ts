@@ -111,7 +111,7 @@ test('risk 7: a note is muted from its menu, and the message says where it comes
   const before = reads;
   await sent[0].answer({});
   await settle();
-  assert.match(document.body.textContent!, /For good\. Turn them on again under You\./);
+  assert.match(document.body.textContent!, /For good\. Switch them on again under You\./);
   assert.equal(reads, before + 1, 'the notes are read again');
   end();
 });

@@ -21,5 +21,5 @@ export const answerCases = {
   airframes: () => ({ insights: latest(), id: 'descent', page: 'there', sub: { range: 'all', split: 'reg' }, asked: askedOf('descent', type, 114, 'all', 'reg', airframes()), answer: answer('descent', { type, count: 114, of: 114, values: { minutes: null, within: 51, late: 40, early: 23, level: { value: 5, count: 114, of: 114, toGo: 0 } } }) }),
   unknown: () => ({ insights: latest(), id: 'landing', page: 'unknown', sub: { range: '51' } }),
   reading: () => ({ insights: latest(), id: 'landing', page: 'reading' }),
-  unread: () => ({ insights: latest(), id: 'landing', page: { refused: "Your flights file was not read." } }),
+  unread: () => ({ insights: latest(), id: 'landing', page: { refused: "wayPoint can't read your flights file." } }),
 } satisfies Record<string, () => AnswerCase>;

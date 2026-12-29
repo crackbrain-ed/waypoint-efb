@@ -18,11 +18,11 @@ afterEach(async () => { end(); end = () => {}; await settle(); window.history.re
 const open = async (one: PlanCase, options: Parameters<typeof openPlan>[1] = {}) => { const line = await openPlan(one, options); ({ end } = line); return line.page; };
 
 test('risk 1: where the weather of the sim may not be that of the plan the pages say so, and that those flights count', async () => {
-  for (const name of ['plan', 'told'] as const) {
+  for (const [name, other] of [['plan', 'the plan was made for other weather'], ['told', 'the briefing told of other weather']] as const) {
     const page = await open(planCases[name]());
     page.click(page.find('[data-v="ins.answer.how"] button'));
     await settle();
-    assert.match(page.app.ownerDocument.body.textContent!, /with live weather off, or a preset, it is not the weather the .*wayPoint can't tell which was set, so those flights count too\./, name);
+    assert.ok(page.app.ownerDocument.body.textContent!.includes(`With live weather off or a preset, ${other}. wayPoint doesn't know which was set, so those flights count too.`), name);
     end();
   }
 });

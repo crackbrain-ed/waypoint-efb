@@ -14,6 +14,6 @@ export const night: QuestionWords<'night'> = {
     const day = values && values.touchdown.second.count < values.touchdown.first.count;
     return `After ${need} landings ${day ? 'by day' : 'at night in the sim'}. ${count} so far, counted from version 1.0.16.`;
   },
-  measure: 'Night: the sun is more than 6 degrees under the horizon at the airport, by the date and time of the sim. Never by the clock of your PC. '
+  measure: "Night: the sun is more than 6° under the horizon at the airport. It goes by the sim's date and time, never by your PC's clock. "
     + 'Both rows show the middle value. Landings before 1.0.16 have no sim time and are left out. It says what goes together, not why.',
 };

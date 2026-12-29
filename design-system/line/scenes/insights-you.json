@@ -31,7 +31,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": {
    "top": {
     "when": "Since 15 May 2025",
@@ -44,7 +44,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
+      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -200,7 +200,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -253,7 +253,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Through 9 Jan",
-       "method": "Time connected in sessions imported from VATSIM, without the flights wayPoint recorded. Method imported 1. Method insights 1, scores draft 3.",
+       "method": "Time connected in sessions imported from VATSIM, without the flights wayPoint recorded. Method imported 1. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -274,7 +274,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XTRI: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XQUD: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -286,7 +286,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores draft 3.",
+       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -326,7 +326,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores draft 3.",
+       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -990,7 +990,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Sessions imported from VATSIM count here too. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Sessions imported from VATSIM count here too. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -1415,7 +1415,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "The hour is your local time when you pressed Dispatch. Sessions imported from VATSIM count here too. Method insights 1, scores draft 3.",
+      "method": "The hour is your local time when you pressed Dispatch. Sessions imported from VATSIM count here too. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -1767,7 +1767,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores 3.",
        "stale": false,
        "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
       }
@@ -2056,7 +2056,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Block time is off blocks to on blocks. Method insights 1, scores draft 3.",
+       "method": "Block time is off blocks to on blocks. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2158,7 +2158,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2210,7 +2210,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": {
    "top": {
     "when": "Since 15 May 2025",
@@ -2223,7 +2223,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
+      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2435,7 +2435,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -2492,7 +2492,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XTRI: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XQUD: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2504,7 +2504,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores draft 3.",
+       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -2544,7 +2544,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores draft 3.",
+       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -3184,7 +3184,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -3444,7 +3444,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores draft 3.",
+      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -3796,7 +3796,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores 3.",
        "stale": false,
        "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
       }
@@ -4085,7 +4085,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Block time is off blocks to on blocks. Method insights 1, scores draft 3.",
+       "method": "Block time is off blocks to on blocks. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -4187,7 +4187,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -4228,7 +4228,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": {
    "top": {
     "when": "Since 15 May 2025",
@@ -4241,7 +4241,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
+      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -4397,7 +4397,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -4440,7 +4440,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores draft 3.",
+       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -4485,7 +4485,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores draft 3.",
+       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -5125,7 +5125,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -5385,7 +5385,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores draft 3.",
+      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -5737,7 +5737,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores 3.",
        "stale": false,
        "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
       }
@@ -6026,7 +6026,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Block time is off blocks to on blocks. Method insights 1, scores draft 3.",
+       "method": "Block time is off blocks to on blocks. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6128,7 +6128,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6169,7 +6169,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": {
    "top": {
     "when": "Since 15 May 2025",
@@ -6182,7 +6182,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
+      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -6228,7 +6228,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -6251,7 +6251,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6263,7 +6263,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores draft 3.",
+       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -6303,7 +6303,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores draft 3.",
+       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6418,7 +6418,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -6613,7 +6613,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores draft 3.",
+      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -6628,7 +6628,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores 3.",
        "stale": false,
        "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
       }
@@ -6812,7 +6812,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Block time is off blocks to on blocks. Method insights 1, scores draft 3.",
+       "method": "Block time is off blocks to on blocks. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6869,7 +6869,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6910,7 +6910,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": {
    "top": {
     "when": "Since 9 Jan",
@@ -6923,7 +6923,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
+      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -6954,7 +6954,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -6977,7 +6977,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6989,7 +6989,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores draft 3.",
+       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -7022,7 +7022,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores draft 3.",
+       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -7092,7 +7092,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7259,7 +7259,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores draft 3.",
+      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7274,7 +7274,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores 3.",
        "stale": false,
        "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
       }
@@ -7289,7 +7289,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Block time is off blocks to on blocks. Method insights 1, scores draft 3.",
+       "method": "Block time is off blocks to on blocks. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -7328,7 +7328,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -7369,7 +7369,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": {
    "top": {
     "when": "Since 9 Jan",
@@ -7382,7 +7382,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
+      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7413,7 +7413,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7427,7 +7427,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores draft 3.",
+       "method": "The median vertical speed at main wheel contact, over your last 10 landings. Method insights 1, scores 3.",
        "stale": false
       }
      },
@@ -7454,7 +7454,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores draft 3.",
+       "method": "The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -7524,7 +7524,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7689,7 +7689,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores draft 3.",
+      "method": "The hour is your local time when you pressed Dispatch. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7704,7 +7704,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores draft 3.",
+       "method": "Your usual is the median of the last 5 landing scores. Flights without a score are not drawn. Method insights 1, scores 3.",
        "stale": false,
        "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
       }
@@ -7719,7 +7719,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Block time is off blocks to on blocks. Method insights 1, scores draft 3.",
+       "method": "Block time is off blocks to on blocks. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -7758,7 +7758,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -7799,7 +7799,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": {
    "top": {
     "when": null,
@@ -7812,7 +7812,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Imported 10 Jan",
-      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores draft 3.",
+      "method": "Hours are block time, off blocks to on blocks. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7827,7 +7827,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Imported 10 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -7846,7 +7846,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
-       "method": "Time connected in sessions imported from VATSIM, without the flights wayPoint recorded. Method imported 1. Method insights 1, scores draft 3.",
+       "method": "Time connected in sessions imported from VATSIM, without the flights wayPoint recorded. Method imported 1. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -7933,7 +7933,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Imported 10 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Sessions imported from VATSIM count here too. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Sessions imported from VATSIM count here too. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -8257,7 +8257,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Imported 10 Jan",
-      "method": "The hour is your local time when you pressed Dispatch. Sessions imported from VATSIM count here too. Method insights 1, scores draft 3.",
+      "method": "The hour is your local time when you pressed Dispatch. Sessions imported from VATSIM count here too. Method insights 1, scores 3.",
       "stale": false
      }
     }
@@ -8297,7 +8297,7 @@
   },
   "left": null,
   "start": "Start a flight",
-  "first": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "first": "No flights yet.",
   "you": null
  },
  "year": {
@@ -8584,7 +8584,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "A flight counts in the year it began, in your own time zone. Air time is take-off to landing. A route counts both directions together. Touchdown and landing rate are medians per type, from 5 landings on. Softer is not better. The time before off blocks begins with Dispatch. Method insights 1, scores draft 3.",
+     "method": "A flight counts in the year it began, in your own time zone. Air time is take-off to landing. A route counts both directions together. Touchdown and landing rate are medians per type, from 5 landings on. Softer is not better. The time before off blocks begins with Dispatch. Method insights 1, scores 3.",
      "stale": false
     }
    }
@@ -8843,7 +8843,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan 2026",
-     "method": "A flight counts in the year it began, in your own time zone. Air time is take-off to landing. A route counts both directions together. Touchdown and landing rate are medians per type, from 5 landings on. Softer is not better. The time before off blocks begins with Dispatch. Method insights 1, scores draft 3.",
+     "method": "A flight counts in the year it began, in your own time zone. Air time is take-off to landing. A route counts both directions together. Touchdown and landing rate are medians per type, from 5 landings on. Softer is not better. The time before off blocks begins with Dispatch. Method insights 1, scores 3.",
      "stale": false
     }
    }

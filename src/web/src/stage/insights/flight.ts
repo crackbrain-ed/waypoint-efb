@@ -1,7 +1,7 @@
 // The page of one flight: its top as on Insights, what was told and what came, the landing in parts and on the runway, its pauses, and the
 // real flight. The core judges it by the flights before it (Insights/FlightPage.cs); what can't be told says why.
 import type { Sub } from '../../book.ts';
-import { TRY_AGAIN } from '../../phrases.ts';
+import { READ_AGAIN } from '../../phrases.ts';
 import { pointsText, REASON_WORDS, whyOf as partWhy } from '../../score.ts';
 import type { Debrief, FlightPage, Gap, Insights, MeasureId, Part, PartId, Reason, Score, ToldSide } from '../../state.ts';
 import { stageName } from '../../viewModel.ts';
@@ -16,7 +16,7 @@ import { G_METHOD, limitSay, touchOf } from './touch.ts';
 export const unknown = 'not known', LATER = 'Not worked out yet.';
 const NONE_KEPT = 'not kept';
 export const words = {
-  title: 'Flight', unread: "This flight was not read.", again: TRY_AGAIN, open: 'Open debrief', before: 'Flight before', after: 'Flight after', how: 'How this is measured',
+  title: 'Flight', unread: "This flight was not read.", again: READ_AGAIN, open: 'Open debrief', before: 'Flight before', after: 'Flight after', how: 'How this is measured',
   told: 'Told and met', runway: 'On the runway', gaps: 'Pauses and lost contact', real: 'The real flight', table: ['Value', 'You', 'Real flight'] as [string, string, string],
   parts: 'The parts of the landing score', partsHead: ['Part', 'Points', 'Why'] as [string, string, string],
 };

@@ -15,7 +15,7 @@ test('risk 1: online is never said as a contact, and the measure says that it ca
     const one = make(), { question, title, how } = pageOf('atc', one.insights);
     assert.doesNotMatch(JSON.stringify([question, title, drawn(one), lanes, positions]), /spoke|speak|talk|contact|called|heard|help|controlled|handled|worked|in touch|with you/i, name);
     assert.match(how.measure.method, /That you were in it is only likely: the airspaces have no heights here\./);
-    assert.match(how.measure.method, /Whether you spoke to it, wayPoint can't tell\./);
+    assert.match(how.measure.method, /wayPoint doesn't know if you spoke to it\./);
   }
 });
 

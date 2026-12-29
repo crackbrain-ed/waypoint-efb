@@ -249,7 +249,7 @@ test('one airport with little: no landing yet, one visit, and a way that was nev
 test('how it is measured: what is counted, how a G is read and the limits of the types that landed there', () => {
   const { map, airports, routes } = tab(), one = airportOf(full(), 'XEXA', infoOf)!;
   assert.match(map.how.measure.source, /VATSIM's public history, imported/);
-  for (const { measure } of [airports.how, one.how]) assert.match(measure.method, /A landing counts where you landed, also where the plan went elsewhere\..*G is the highest the sim reported.*hard from/);
+  for (const { measure } of [airports.how, one.how]) assert.match(measure.method, /A landing counts where you landed, also where the plan went elsewhere\..*G is the highest from just before.*hard from/);
   assert.match(one.how.measure.method, /The gate at 1,000 ft is above your touchdown point\. Taxi in is landing to on blocks\. Taxi out is off blocks to take-off\./);
   assert.match(routes!.how.measure.method, /^A flight that landed elsewhere is not compared with its plan\./);
   assert.doesNotMatch(airportOf(airportsViews['one flight']().view, 'XEXA', infoOf)!.how.measure.method, /hard from/, 'nobody landed there');
