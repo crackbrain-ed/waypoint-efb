@@ -36,6 +36,8 @@ export interface Told {
   shape: Shape;
 }
 
+/** The values with a time of the line, by the stop it is of. */
+const TIMES: Partial<Record<string, string>> = { 'dis.dep': 'off', 'std.off': 'off', 'txo.toff': 'to', 'air.tod': 'tod', 'air.eta': 'ld', 'txi.onb': 'on' };
 const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
@@ -47,8 +49,8 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(shows ? [] : atc?.value.more.rows ?? []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ], ...underRows(stage) };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
-  // Where a value has the time of the take-off, or of off blocks, or the name under a stop, the stop has none.
-  const timed = ({ id }: { id: string }) => there.some((v) => (v.wire === 'txo.toff' && id === 'to') || (v.wire === 'dis.dep' && id === 'off')), named = ({ note }: { note: string | null }) => note !== null && there.some((v) => v.figure === note);
+  // Where a value has the time of a stop, or the name under it, the stop has none. A countdown is no time.
+  const timed = ({ id }: { id: string }) => there.some((v) => TIMES[v.wire] === id && (v.unit === 'Z' || (v.wire === 'std.off' && !!v.under))), named = ({ note }: { note: string | null }) => note !== null && there.some((v) => v.figure === note);
   const drawn = { ...line, nodes: line.nodes.map((n) => (timed(n) || named(n) ? { ...n, time: timed(n) ? null : n.time, note: named(n) ? null : n.note } : n)) };
   // An altimeter that is wrong is wrong now, so it is said before the warning on the route, which may stand for an hour.
   const cautions = [altimeterSentence(s, page), warningSentence(s, page)];

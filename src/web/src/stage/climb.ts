@@ -38,6 +38,6 @@ export function climb(s: Snapshot, page: Page): StageDrawing {
     // The plan's first cruise level is behind it then.
     values: [level(s, page, around), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
     // After a go-around it climbs near the end of the line.
-    place, shape: { camera: place.at > gateAt.toc ? DOWN : [-0.2, 6], points: 'distance', along: live.track(s) ?? null },
+    place, shape: { camera: place.at > gateAt.toc ? DOWN : [-0.2, 7], points: 'distance', along: live.track(s) ?? null },
   });
 }

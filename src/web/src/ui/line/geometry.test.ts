@@ -11,7 +11,7 @@ const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }
 const hanging = (steps: (typeof STAGES)[string]['steps']): Hanging | null => (steps ? { under: steps.under, height: steps.steps.length * 28 + (steps.before ? 28 : 0) + (steps.steps.some((s) => s.press) ? 72 : 0), width: 28 + Math.max(...steps.steps.map((s) => s.name.length)) * 8.6 } : null);
 const laid = (p: LinePicture, size: Size, h: Hanging | null = null) => { const now = drawnOf(p), v = viewOf(p, now, size, h); return { now, v, all: layoutOf(p, now, v, h) }; };
 const wide = (text: string) => text.length * 7.1;
-const wordsOf = ({ stop, last, look, wordsX, wordY, timeY }: PlacedStop): Box | null => { const k = Math.max(wide(stop.label), wide(last)) / 2; return look === 'dot' ? null : { left: wordsX - k, right: wordsX + k, top: wordY - 12, bottom: timeY + 5 }; };
+const wordsOf = ({ stop, last, look, wordsX, wordY, timeY }: PlacedStop): Box | null => { const k = Math.max(wide(stop.label), wide(last)) / 2; return look === 'dot' ? null : { left: wordsX - k, right: wordsX + k, top: wordY - 12, bottom: (last ? timeY : wordY) + 5 }; };
 
 test('the picture of the stage model fits the line: only the words are added by the page', () => {
   const taken = (m: LineModel): LinePicture => ({ ...m, words: WORDS, nodes: m.nodes.map((n) => ({ ...n, time: n.time?.at ?? null })) });
@@ -344,9 +344,9 @@ test('on a low phone the words of a short stretch between the aircraft and the l
     const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC online')!, box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
     for (const s of all.stops) { const words = wordsOf(s); assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
   }
-  // With more height a stop that is passed gives its name to one that is ahead.
+  // With more height all of them have their names but the taxi.
   const { stops } = laid(p, { width: 375, height: 150, edge: 18 }).all;
-  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Landing', 'On blocks', 'At the gate']);
+  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing', 'On blocks', 'At the gate']);
   assert.ok(stops.filter((s) => !wordsOf(s) && s.stop.label !== 'Taxi in').every((s) => s.stop.state === 'done'));
 });
 

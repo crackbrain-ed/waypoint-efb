@@ -1,0 +1,25 @@
+{
+  "fixture": "hangs.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "no reading for 40 seconds in the cruise, and the flight goes on"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut",
+      "climb",
+      "cruise",
+      "descent",
+      "approach",
+      "taxiIn",
+      "onStand"
+    ],
+    "parked": {
+      "airport": "XEXB"
+    }
+  }
+}

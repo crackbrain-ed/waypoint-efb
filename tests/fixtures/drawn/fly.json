@@ -1,7 +1,6 @@
 {
  "values": [
   "air.flaps",
-  "air.toc",
   "atc.calls",
   "atc.here",
   "atc.line",
@@ -141,8 +140,8 @@
   "": []
  },
  "scenes": {
-  "pc": 724,
-  "device": 787,
+  "pc": 714,
+  "device": 777,
   "book": 0
  }
 }

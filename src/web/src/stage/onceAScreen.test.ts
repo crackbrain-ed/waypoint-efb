@@ -10,7 +10,7 @@ interface View {
   lead?: Value; values: Value[]; sentence?: Said | null; questions?: { sentence: Said }[]; header: { meta?: string };
   steps?: { wide: { steps: { name: string; said?: string; words?: string }[] } | null }; line: { nodes: { label: string; note: string | null; time: string | null }[] };
 }
-interface Value { label?: string; figure?: string | null; unit?: string; under?: string; sign?: string }
+interface Value { label?: string; figure?: string | null; unit?: string; under?: { text: string }; sign?: string }
 
 /** The phrases that another one stands for, whole. */
 const NEVER = [/can't see ATC/i, /no ATC seen online/i, /nobody is online/i, /can't be read/i, /\bunavailable\b/i, /\bno data\b/i, /\bapprox\b/i, /\best\.\s/i, /nothing to press/i, /\bcountdown\b/i, /\bpress in\b/i];
@@ -22,9 +22,10 @@ const drawn = scenes.map(([scene, all]) => [scene, Object.entries(all).filter(([
 const texts = (all: (string | null | undefined)[]): string[] => all.filter((t): t is string => !!t);
 function faultsOf(v: View): string[] {
   const top = [...(v.lead ? [v.lead] : []), ...v.values], said = [...(v.sentence ? [v.sentence] : []), ...(v.questions ?? []).map((q) => q.sentence)], rows = v.steps?.wide?.steps ?? [], nodes = besideRows(v.line.nodes, rows);
-  const values = top.map((x) => texts([x.figure, x.unit, x.under, x.sign]).join(' ')), sentences = [...new Set(said.map((x) => texts([x.words, x.second]).join(' ')))], notes = nodes.flatMap((n) => texts([n.note, n.time])), head = texts([v.header.meta]);
+  const values = top.map((x) => texts([x.figure, x.unit, x.under?.text, x.sign]).join(' ')), sentences = [...new Set(said.map((x) => texts([x.words, x.second]).join(' ')))], notes = nodes.flatMap((n) => texts([n.note, n.time])), head = texts([v.header.meta]);
   const places = [...values, ...sentences, ...notes, ...head], times = places.flatMap((t) => [...new Set(t.match(/\b\d\d:\d\d/g))]);
-  const has = (text: string, name: string) => ` ${text.replace(/[.,:]/g, ' ')} `.includes(` ${name} `);
+  // The hour of a time is no figure of its own.
+  const has = (text: string, name: string) => ` ${text.replace(/[.,]|:(?!\d)/g, ' ')} `.includes(` ${name} `);
   // A single figure is often another fact with the same number.
   const names = [...top.flatMap((x) => (x.figure && /^[A-Z\d][A-Z\d.,]+$/.test(x.figure) ? [x.figure] : [])), ...rows.map((x) => x.name)];
   const twice = rows.map((x) => x.name).filter((n, i, all) => all.indexOf(n) < i);
@@ -38,11 +39,7 @@ function faultsOf(v: View): string[] {
 
 /** What a scene still says twice, in its words. One that is mended is taken out; a scene that is not named has none. */
 const OPEN: Record<string, string[]> = {
-  atc: ['10:39 stands twice', '16 stands twice'], carried: ['10:39 stands twice', '16 stands twice'], cruise: ['10:39 stands twice'], light: ['10:39 stands twice'],
-  away: ['10:26 stands twice', '10:28 stands twice', '10:39 stands twice', '10:42 stands twice'],
-  dispatch: ['120 stands twice', '16 stands twice', 'VATSIM stands twice', 'XTWN stands twice'], foot: ['10:39 stands twice', '16 stands twice'],
-  missing: ['10:03 stands twice', '10:28 stands twice', '10:39 stands twice', 'No data from MSFS for 2 min'],
-  stages: ['10 stands twice', '10:39 stands twice', '10:41 stands twice', '10:42 stands twice', '10:44 stands twice', '16 stands twice'], starting: ['16 stands twice', 'VATSIM stands twice'],
+  dispatch: ['120 stands twice', 'VATSIM stands twice', 'XTWN stands twice'], missing: ['No data from MSFS for 2 min'], starting: ['VATSIM stands twice'],
 };
 
 test('no figure, time or name stands twice on a drawn screen, and no text has a word another one stands for', () => {

@@ -1,5 +1,4 @@
 [
-  "Taxi to runway {runway}.",
   "Taxi to the runway.",
   { "says": "{handling} pushes you back.", "reads": "GSX pushes you back." },
   "Altimeter",
