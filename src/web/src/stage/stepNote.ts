@@ -1,7 +1,7 @@
 // A step of the flight as the core tells it, in two lines: what happened or what to do, then why and what comes next. Its presses stand in one
 // order. It decides nothing: which step stands where, since when and what leads on is the core's.
 import { ASK } from '../oldNames.ts';
-import { TRY_AGAIN } from '../phrases.ts';
+import { LOOK_FOR, TRY_AGAIN } from '../phrases.ts';
 import type { AskId, Interruption, Snapshot, StepId, StepOn, StepOut, StepState, StepWhy } from '../state.ts';
 import { SIM, toolOfAsk } from '../tools.ts';
 import { formatTime } from '../wire/format.ts';
@@ -154,17 +154,17 @@ const asks: Partial<Record<StepId, AskId>> = {
 const startAsks: readonly AskId[] = ['startMsfs', ASK.startWeather, ASK.startClient, ASK.startTracker];
 
 /** What a press of a way out needs beside the step. */
-export interface OutCase { flight: string; lost: boolean; scenario?: string | null; /** The round of the closing, for "Leave them open". */ round?: number; /** The core can start what is missing now. */ rest?: boolean; question?: Interruption; /** The open press of the booking. */ press?: string | null; /** Whether the core takes the press now. */ takes?: (p: NotePress) => boolean }
+export interface OutCase { flight: string; lost: boolean; scenario?: string | null; /** The round of the closing, for "Leave them open". */ round?: number; /** The core can start what is missing now. */ rest?: boolean; question?: Interruption; /** The open press of the booking. */ press?: string | null; /** Trying the booking again only looks for it. */ looks?: boolean; /** Whether the core takes the press now. */ takes?: (p: NotePress) => boolean }
 /**
  * The press of a way out, in the state its step is in. Null: the core takes none there, so nothing is drawn; a button that is refused is worse
  * than none. The test over the core's own table holds the list of those.
  */
-export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'on' | 'why' | 'program'>, { flight, lost, scenario, round, rest, question, press = null }: OutCase): NotePress | null {
+export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'on' | 'why' | 'program'>, { flight, lost, scenario, round, rest, question, press = null, looks }: OutCase): NotePress | null {
   const { step, program } = st, ask = asks[step] ?? (step === 'program' ? startAsks.find((id) => toolOfAsk(id, scenario) === program) : undefined), tracker = asks[step] === ASK.refresh || asks[step] === ASK.start || asks[step] === ASK.complete;
   const go = (id: string, label: string, icon: string, args: object = {}): NotePress => ({ press: id, label: fill(label, st), icon, args: { flight, ...args }, disabled: lost });
   const skip = (label: string) => (ask ? go('dis.skip', label, 'skipped', { ask }) : null), done = (label: string) => (ask ? go('dis.done', label, 'check', { ask }) : null);
   switch (out) {
-    case 'lookAgain': return step === 'look' ? go('found.look', 'Look again', 'refresh') : step === 'book' ? go('dis.retry', press ? 'Look at {place}' : TRY_AGAIN, 'refresh') : step === 'file' ? go('dis.filingRead', 'Look again', 'refresh') : null;
+    case 'lookAgain': return step === 'look' ? go('found.look', 'Look again', 'refresh') : step === 'book' ? go('dis.retry', looks ? LOOK_FOR : TRY_AGAIN, 'refresh') : step === 'file' ? go('dis.filingRead', 'Look again', 'refresh') : null;
     // With the network's plugin on only its data closes the filing and the connection.
     case 'didItMyself': return step === 'book' ? go('dis.read', "I've booked it", 'check') : step === 'plan' ? go('dis.read', "I've generated it", 'check') : tracker ? done('Done') : null;
     case 'notThere': return step === 'book' ? go('dis.notBooked', 'No booking there', 'eye-off', { press }) : null;

@@ -11727,7 +11727,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "vAMSYS shows no booking.",
-   "second": "wayPoint will look once more, then fill in the form and press Create Booking once.",
+   "second": "Once you press, wayPoint looks again and books once, if none is there.",
    "state": "Went wrong.",
    "work": true
   },
@@ -14733,7 +14733,7 @@
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Look at vAMSYS",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -15346,15 +15346,15 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking yet, and wayPoint books nothing.",
-   "second": "Is vAMSYS at the right airline? Press No booking there only if none comes.",
+   "words": "vAMSYS shows no booking yet, so wayPoint books nothing.",
+   "second": "Look again in a few minutes. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Look at vAMSYS",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -15973,8 +15973,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking yet, and wayPoint books nothing.",
-   "second": "Is vAMSYS at the right airline? Press No booking there only if none comes.",
+   "words": "vAMSYS shows no booking yet, so wayPoint books nothing.",
+   "second": "Look again in a few minutes. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
@@ -16595,7 +16595,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint can't read vAMSYS's page, so it doesn't know if you are booked.",
-   "second": "Press No booking there only if it shows none.",
+   "second": "Press No booking there only if vAMSYS shows none.",
    "state": "Went wrong.",
    "work": true
   },
@@ -16610,7 +16610,7 @@
     "on": [
      {
       "press": "dis.retry",
-      "label": "Look again",
+      "label": "Look for the booking",
       "icon": "refresh",
       "disabled": false
      },
@@ -17237,7 +17237,7 @@
     "on": [
      {
       "press": "dis.retry",
-      "label": "Look again",
+      "label": "Look for the booking",
       "icon": "refresh",
       "disabled": false
      },
@@ -17864,7 +17864,7 @@
     "on": [
      {
       "press": "dis.retry",
-      "label": "Look at vAMSYS",
+      "label": "Look for the booking",
       "icon": "refresh",
       "disabled": false
      },
@@ -18471,15 +18471,15 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "XEXC to XEXD may already be booked since 28 Sep, 10:00Z.",
-   "second": "wayPoint books nothing.",
+   "words": "wayPoint tried to book XEXC to XEXD on 28 Sep, 10:00Z.",
+   "second": "It may already be booked. wayPoint books nothing.",
    "state": "Went wrong.",
    "work": true
   },
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Look at vAMSYS",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -19092,15 +19092,15 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking XEXC to XEXD since 28 Sep, 10:00Z, and wayPoint books nothing.",
-   "second": "Is vAMSYS at the right airline? Press No booking there only if none comes.",
+   "words": "XEXC to XEXD may already be booked.",
+   "second": "vAMSYS shows none yet, so wayPoint books nothing. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Look at vAMSYS",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -19719,8 +19719,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking XEXC to XEXD since 28 Sep, 10:00Z, and wayPoint books nothing.",
-   "second": "Is vAMSYS at the right airline? Press No booking there only if none comes.",
+   "words": "XEXC to XEXD may already be booked.",
+   "second": "vAMSYS shows none yet, so wayPoint books nothing. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
@@ -20340,7 +20340,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "XEXC to XEXD may already be booked since 28 Sep, 10:00Z.",
+   "words": "wayPoint tried to book XEXC to XEXD on 28 Sep, 10:00Z, so it may already be booked.",
    "second": "Look in vAMSYS in your browser. Press No booking there only if it shows none.",
    "state": "Went wrong.",
    "work": true

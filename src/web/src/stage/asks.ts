@@ -3,7 +3,7 @@
 import { asksAgain } from '../askPlace.ts';
 import { askWorks, withoutPress } from '../dispatchRun.ts';
 import { ASK } from '../oldNames.ts';
-import { TRY_AGAIN } from '../phrases.ts';
+import { LOOK_FOR, TRY_AGAIN } from '../phrases.ts';
 import { clock } from '../startFields.ts';
 import type { PlanAsk, Snapshot, StepState } from '../state.ts';
 import { toolOfAsk, withRole, type Role } from '../tools.ts';
@@ -73,8 +73,11 @@ const saidBooked = (ask: PlanAsk): boolean =>
 
 /** The core's own word for the one button that makes wayPoint book. */
 const BOOK = 'Book it for me';
-/** Only an open press with its time makes trying again a mere look: beside an open booking, or once the note of presses is read again, wayPoint may book. */
-const retryLabel = (ask: PlanAsk): string => (!ask.openPress?.at ? TRY_AGAIN : ask.open?.startsWith('Look at ') ? 'Look again' : say('Look at {airline}'));
+/**
+ * Trying again only looks: after a press with its time, or after "I've booked it", told by the title. Beside an open booking alone, or once
+ * the note of presses is read again, wayPoint may book.
+ */
+const onlyLooks = (ask: PlanAsk): boolean => (ask.openPress ? !!ask.openPress.at : !!ask.mayBeBooked && /^Check your booking\b/.test(ask.title));
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
@@ -84,7 +87,7 @@ const makePlan = (c: AskCase): AskPresses => {
     read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
-  const retry = airline && ask.canRetry ? press(c, 'dis.retry', retryLabel(ask), 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
+  const retry = airline && ask.canRetry ? press(c, 'dis.retry', onlyLooks(ask) ? LOOK_FOR : TRY_AGAIN, 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
   const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
     filled, copies: airline ? bookingCopies(s, ask) : [],
@@ -150,7 +153,7 @@ const takes = ({ s, ask }: AskCase) => (p: AskPress): boolean => {
 };
 /** The ways on from an ask: those of its step by the core's table, in its order, then what only the ask itself knows. Where both have a press it has the ask's words. */
 export function waysOut(c: AskCase, st: StepState | null, main: AskPress | null, own: AskPress[]): AskPress[] {
-  const { filled, outs } = st ? noteOuts(st, { flight: c.flight, lost: c.lost, scenario: scenario(c.s), press: c.ask.openPress?.at ?? null, takes: takes(c) }) : { filled: null, outs: inOrder<AskPress>([]) };
+  const { filled, outs } = st ? noteOuts(st, { flight: c.flight, lost: c.lost, scenario: scenario(c.s), press: c.ask.openPress?.at ?? null, looks: onlyLooks(c.ask), takes: takes(c) }) : { filled: null, outs: inOrder<AskPress>([]) };
   const table = [filled, ...outs.on, ...outs.without, ...outs.stop].filter((p) => p !== null).map((p) => own.find((o) => same(o, p)) ?? { ...p, ...((p.press === 'dis.skip' || p.press === 'dis.done') && asksAgain({ type: p.press === 'dis.skip' ? 'skip' : 'done', ask: c.ask.id }) && { again: true as const }) });
   const all = [...table, ...own], { on, without, stop } = inOrder(all.filter((p, i) => !(main && same(main, p)) && all.findIndex((x) => same(x, p)) === i));
   return [...on, ...without, ...stop];

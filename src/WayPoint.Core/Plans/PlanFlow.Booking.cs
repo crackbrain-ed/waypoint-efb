@@ -254,9 +254,9 @@ public sealed partial class PlanFlow
         {
             if (step.Works || step.Waits || step.At is BookingAt.AlreadyBooked or BookingAt.ListUnread or BookingAt.PageChanged or BookingAt.NoAnswer or BookingAt.OtherAirline)
                 return LookWords(step);
-            if (step.At == BookingAt.Limited) return Check($"{step.Shown} {BooksNothing}");
-            if (SaidButNone) return Check($"{_site.Name} shows no booking. wayPoint will look once more, then fill in the form and press {BookButton} once.");
-            if (step.Looked) return Check(NoneYet);
+            if (step.At == BookingAt.Limited) return Check($"{step.Shown} {(NoWindow(step) ? "" : $"{BookingLookWords} then: ")}{BooksNothing}");
+            if (SaidButNone) return Check($"{_site.Name} shows no booking. Once you press, wayPoint looks again and books once, if none is there.");
+            if (step.Looked) return Check($"{NoneYet} {(NoWindow(step) ? $"Look in {_site.Name} in your browser, then press I've booked it." : LookLater)}");
         }
         if (BookingUnseen) return Check(AirlineOut || Booking is { InBrowser: true } or { At: BookingAt.NoRuntime } ? $"wayPoint doesn't know if your flight is booked. Look in {_site.Name} in your browser, then press I've booked it."
             : "wayPoint doesn't know if your flight is booked, so it books nothing.");
@@ -288,20 +288,21 @@ public sealed partial class PlanFlow
     private string EarlierWords(BookingPress press, BookingStep step)
     {
         var (route, at) = (press.RouteKnown ? $"{press.From} to {press.To}" : null, press.At.UtcDateTime.ToString("d MMM, HH:mm'Z'", System.Globalization.CultureInfo.InvariantCulture));
-        return step.Looked
-            ? $"{_site.Name} shows no booking {(route is null ? "" : route + " ")}since {at}, and wayPoint books nothing. {RightAirline} {IfNoneComes}"
-            : $"{route ?? "A flight"} may already be booked since {at}. {(NoWindow(step) ? InBrowserWords : BooksNothing)}";
+        var tried = $"wayPoint tried to book {route ?? "a flight"} on {at}";
+        return NoWindow(step) ? $"{tried}, so it may already be booked. {InBrowserWords}"
+            : step.Looked ? $"{route ?? "A flight"} may already be booked. {_site.Name} shows none yet, so wayPoint books nothing. {IfNoneComes}"
+            : $"{tried}. It may already be booked. {BooksNothing}";
     }
 
     private const string BooksNothing = "wayPoint books nothing.";
     private const string NoneWords = "No booking there", IfNoneComes = $"Press {NoneWords} only if none comes.";
     private string InBrowserWords => $"Look in {_site.Name} in your browser. Press {NoneWords} only if it shows none.";
-    private string RightAirline => $"Is {_site.Name} at the right airline?";
-    private string NoneYet => $"{_site.Name} shows no booking yet, and wayPoint books nothing. {RightAirline}";
+    private const string LookLater = "Look again in a few minutes.";
+    private string NoneYet => $"{_site.Name} shows no booking yet, so wayPoint books nothing.";
 
     private string CantTellWords(BookingStep step) =>
         EarlierPress is { } earlier ? EarlierWords(earlier, step)
-        : step.Looked ? $"{NoneYet} {IfNoneComes}"
+        : step.Looked ? $"{NoneYet} {(NoWindow(step) ? InBrowserWords : $"{LookLater} {IfNoneComes}")}"
         : $"wayPoint pressed {BookButton} once, so your flight may already be booked. {(NoWindow(step) ? InBrowserWords : "wayPoint books nothing now.")}";
 
     /// <summary>
@@ -312,7 +313,7 @@ public sealed partial class PlanFlow
     {
         const string Then = "looks for the booking";
         // Said only where a press stands that this ends.
-        var none = OnlyLooked ? $" Press {NoneWords} only if it shows none." : "";
+        var none = OnlyLooked ? $" Press {NoneWords} only if {_site.Name} shows none." : "";
         // The form is still being pressed, or the airline's answer waited for: the job that books has this.
         if (step.At is BookingAt.FormOpening or BookingAt.Aircraft or BookingAt.Setting or BookingAt.Checking)
             return ("Booking your flight", "Checking the form.");
@@ -325,11 +326,11 @@ public sealed partial class PlanFlow
             BookingAt.ChooseAirline => WhichAirline(Then),
             BookingAt.RobotCheck => Core.Words.SecurityCheck(_site.Name, Then),
             BookingAt.AlreadyBooked => HasBooking,
-            BookingAt.Refused => $"{_site.Name} says: {Ended(step.Shown)} wayPoint pressed {BookButton} once and does not press again. Press {NoneWords} only if {_site.Name} shows none.",
+            BookingAt.Refused => $"{_site.Name} says: {Ended(step.Shown)} wayPoint pressed {BookButton} once and does not press again.{none}",
             BookingAt.ListUnread => $"The flight list was not read, so wayPoint doesn't know if you are booked.{none}",
             BookingAt.PageChanged => $"wayPoint can't read {_site.Name}'s page, so it doesn't know if you are booked.{none}",
-            BookingAt.NoAnswer => $"{_site.Name} didn't answer.{(OnlyLooked && EarlierPress is null ? $" wayPoint pressed {BookButton} once and does not press again." : "")}",
-            BookingAt.OtherAirline => $"{_site.Name} is at another airline, so wayPoint can't look for the booking. Switch back there first.",
+            BookingAt.NoAnswer => $"{_site.Name} didn't answer.{(OnlyLooked && EarlierPress is null ? $" wayPoint pressed {BookButton} once and does not press again." : "")}{none}",
+            BookingAt.OtherAirline => $"{_site.Name} is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there.{none}",
             _ => CantTellWords(step),
         });
     }

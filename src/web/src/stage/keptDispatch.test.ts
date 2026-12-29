@@ -88,19 +88,20 @@ test('risk 2: it is not named where a booking is there or may be, while wayPoint
   for (const name of ['vamsys-window-working', 'vamsys-window-booked', 'vamsys-submit', 'plan-make', 'vatsim-connect'] as const) none(load(name), name);
 });
 
-test('trying again is called a look only after a press with its time, and no two presses of the booking have one name', () => {
+test('trying again is called a look only where it books nothing, and no two presses of the booking have one name', () => {
   const said = (s: Snapshot) => { const { buttons, step } = now(s); return [buttons.filled, buttons.quiet, ...(step?.ways ?? [])].flatMap((p) => (p ? [{ press: p.press, label: p.label }] : [])); };
-  const retry = (s: Snapshot) => said(s).find((p) => p.press === 'dis.retry')?.label, look = 'Look at vAMSYS';
-  for (const view of ['unsure', 'looked', 'earlier', 'earlierLooked'] as const) assert.equal(retry(dispatchViews[view]()[0]), look, view);
-  for (const view of ['refused', 'pageUnknown'] as const) assert.equal(retry(dispatchViews[view]()[0]), 'Look again', view);
+  const retry = (s: Snapshot) => said(s).find((p) => p.press === 'dis.retry')?.label, look = 'Look for the booking', page = 'Look at vAMSYS';
+  for (const view of ['unsure', 'looked', 'earlier', 'earlierLooked', 'refused', 'pageUnknown'] as const) assert.equal(retry(dispatchViews[view]()[0]), look, view);
   // These may book: no press was made, or the note is read again first.
   for (const view of ['notPressed', 'locked', 'unread'] as const) assert.equal(retry(dispatchViews[view]()[0]), 'Try again', view);
-  const at = (state: string, more: Partial<PlanAsk> = {}) => asks('vamsys-window-stopped', { line: 'Example line.', open: look, canRetry: true, mayBeBooked: true, activity: { at: state, since: '2026-01-10T10:00:00+00:00' }, ...more });
+  const at = (state: string, more: Partial<PlanAsk> = {}) => asks('vamsys-window-stopped', { line: 'Example line.', open: page, canRetry: true, mayBeBooked: true, activity: { at: state, since: '2026-01-10T10:00:00+00:00' }, ...more });
   const openPress = { of: 'flight', button: 'Create Booking', at: '2026-01-10T10:00:00+00:00', mayEnd: true } as const;
-  assert.deepEqual([retry(at('alreadyBooked')), retry(at('alreadyBooked', { openPress }))], ['Try again', 'Look again']);
+  const title = 'Check your booking in vAMSYS', note = { of: 'note', button: 'Create Booking', at: null, mayEnd: false } as const;
+  assert.deepEqual([{}, { openPress: note, title }, { openPress }, { title }].map((more) => retry(at('alreadyBooked', more))), ['Try again', 'Try again', look, look]);
+  assert.equal(retry(at('otherAirline', { title, open: undefined })), look);
   // While the plan is read the step's own table has the press.
   const reads = (more: Partial<PlanAsk>) => { const s = dispatchViews.looked()[0]; Object.assign(current(s), more); s.flight!.planRead = { state: 'checking' } as never; return retry(s); };
-  assert.deepEqual([reads({}), reads({ openPress: undefined })], [look, 'Try again']);
+  assert.deepEqual([reads({}), reads({ openPress: undefined, title: 'Book your flight in vAMSYS' })], [look, 'Try again']);
   for (const [view, make] of Object.entries(dispatchViews)) { const labels = said(make()[0]).map((p) => p.label); assert.equal(new Set(labels).size, labels.length, `${view}: ${labels.join(', ')}`); }
 });
 
@@ -286,5 +287,5 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
   // With an open press the core's words are of that press.
   const [s] = dispatchViews.looked();
   current(s).stalled = true;
-  assert.match(now(s).sentence!.text, /^vAMSYS shows no booking yet, and wayPoint books nothing\./);
+  assert.match(now(s).sentence!.text, /^vAMSYS shows no booking yet, so wayPoint books nothing\./);
 });

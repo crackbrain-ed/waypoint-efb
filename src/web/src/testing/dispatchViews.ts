@@ -21,7 +21,7 @@ const rests = (name: Name, at: string, line: string, more: Partial<PlanAsk> = {}
   toldFor(s, ask, more.openPress && !held ? (at === 'cantTell' && more.openPress.mayEnd ? 'nothingThere' : 'pressUnknown') : at);
 });
 /** The booking after a press without an answer: what the core says of the press, and with which button it looks. */
-const NONE_COMES = 'Press No booking there only if none comes.', NONE_YET = 'vAMSYS shows no booking yet, and wayPoint books nothing. Is vAMSYS at the right airline?', LOOK = { open: 'Look at vAMSYS', canRetry: false };
+const NONE_COMES = 'Press No booking there only if none comes.', NONE_YET = 'vAMSYS shows no booking yet, so wayPoint books nothing. Look again in a few minutes.', LOOK = { open: 'Look at vAMSYS', canRetry: false };
 const open = (line: string, press: Partial<NonNullable<PlanAsk['openPress']>> = {}, { at = 'cantTell', ...more }: { open?: string; canRetry?: boolean; at?: string } = {}): Snapshot =>
   rests('vamsys-window-working', at, line, { title: 'Check your booking in vAMSYS', canRetry: true, mayBeBooked: true, openPress: { of: 'flight', button: 'Create Booking', at: '2026-09-28T10:00:00+00:00', mayEnd: true, ...press }, ...more });
 /** What the core says of a plan that was looked for and is not there. */
@@ -56,7 +56,7 @@ export const dispatchViews = {
     title: 'SimBrief has an older plan', stalled: true, mayBeBooked: true, offers: { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' } }), false],
   // After "I've booked it" wayPoint only looks: before that look, as after a restart, and once it found no booking.
   bookedSaid: () => [rests('vamsys-window-working', 'closed', "You said it is booked. wayPoint books nothing.", { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Look at vAMSYS' }), false],
-  bookedNone: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking. wayPoint will look once more, then fill in the form and press Create Booking once.', { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Book it for me' }), false],
+  bookedNone: () => [rests('vamsys-window-working', 'cantTell', 'vAMSYS shows no booking. Once you press, wayPoint looks again and books once, if none is there.', { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Book it for me' }), false],
   changed: () => [rests('plan-window-working', 'changed', 'This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.', { open: 'Fill in SimBrief' }), false],
   notPressed: () => [rests('vamsys-window-working', 'notPressed', 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.', { canRetry: true }), false],
   alreadyConnected: () => [after('vatsim-connect-sent', 5, (s, ask) => { delete ask.window; Object.assign(ask, { canRetry: true, line: 'vPilot says it is already connected: look in vPilot.', activity: { at: 'alreadyConnected', since: s.now } }); toldFor(s, ask); }), false],
@@ -65,15 +65,15 @@ export const dispatchViews = {
   unsure: () => [open("wayPoint pressed Create Booking once, so your flight may already be booked. wayPoint books nothing now.", { mayEnd: false }), false],
   looked: () => [open(`${NONE_YET} ${NONE_COMES}`), false],
   lookedAt: () => [open(`${NONE_YET} ${NONE_COMES}`, {}, LOOK), false],
-  pageUnknown: () => [open("wayPoint can't read vAMSYS's page, so it doesn't know if you are booked. Press No booking there only if it shows none.", {}, { ...LOOK, canRetry: true, at: 'pageChanged' }), false],
+  pageUnknown: () => [open("wayPoint can't read vAMSYS's page, so it doesn't know if you are booked. Press No booking there only if vAMSYS shows none.", {}, { ...LOOK, canRetry: true, at: 'pageChanged' }), false],
   refused: () => [open('vAMSYS says: This aircraft is in maintenance. wayPoint pressed Create Booking once and does not press again. Press No booking there only if vAMSYS shows none.', {}, { ...LOOK, canRetry: true, at: 'refused' }), false],
   lookHeld: () => [open('vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', {}, { open: 'Do the security check', at: 'robotCheck' }), false],
   // The same for a press of an earlier flight, which is named by its route and time.
-  earlier: () => [open('XEXC to XEXD may already be booked since 28 Sep, 10:00Z. wayPoint books nothing.', { of: 'earlier', mayEnd: false }), false],
-  earlierLooked: () => [open(`vAMSYS shows no booking XEXC to XEXD since 28 Sep, 10:00Z, and wayPoint books nothing. Is vAMSYS at the right airline? ${NONE_COMES}`, { of: 'earlier' }), false],
-  earlierLookedAt: () => [open(`vAMSYS shows no booking XEXC to XEXD since 28 Sep, 10:00Z, and wayPoint books nothing. Is vAMSYS at the right airline? ${NONE_COMES}`, { of: 'earlier' }, LOOK), false],
+  earlier: () => [open('wayPoint tried to book XEXC to XEXD on 28 Sep, 10:00Z. It may already be booked. wayPoint books nothing.', { of: 'earlier', mayEnd: false }), false],
+  earlierLooked: () => [open(`XEXC to XEXD may already be booked. vAMSYS shows none yet, so wayPoint books nothing. ${NONE_COMES}`, { of: 'earlier' }), false],
+  earlierLookedAt: () => [open(`XEXC to XEXD may already be booked. vAMSYS shows none yet, so wayPoint books nothing. ${NONE_COMES}`, { of: 'earlier' }, LOOK), false],
   // The airline is switched off: no look can be made here.
-  inOwnBrowser: () => [open('XEXC to XEXD may already be booked since 28 Sep, 10:00Z. Look in vAMSYS in your browser. Press No booking there only if it shows none.', { of: 'earlier' }, LOOK), false],
+  inOwnBrowser: () => [open('wayPoint tried to book XEXC to XEXD on 28 Sep, 10:00Z, so it may already be booked. Look in vAMSYS in your browser. Press No booking there only if it shows none.', { of: 'earlier' }, LOOK), false],
   // The note of earlier presses is in use, or says nothing: wayPoint can't tell whether there is one.
   locked: () => [open("wayPoint doesn't know if it pressed Create Booking before, so it does not press now.", { of: 'note', at: null, mayEnd: false }), false],
   unread: () => [open("wayPoint doesn't know if it pressed Create Booking before, so it does not press. Press No booking there only if vAMSYS shows none.", { of: 'note', at: null }, { ...LOOK, canRetry: true }), false],

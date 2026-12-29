@@ -188,7 +188,7 @@
   "Go on without {it}",
   "Not this time",
   "Sign in to {place}",
-  "Look at {place}",
+  { "says": "Look for the booking", "from": "phrases.ts" },
   "Open {place}",
   "Read plan again",
   "File it myself",

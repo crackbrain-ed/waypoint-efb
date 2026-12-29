@@ -56,7 +56,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
 
 - **Button** `button`: `{verb} {object}`. A step of an action is named the same way: "Read the plan". It is named after what is done at that moment, never after what comes next.
   - Must: the verb of section 4; what the press does. It may be the pilot's own words: "I've booked it". Never "OK" or "Yes". A dangerous answer is never the filled button.
-  - Good: "Open Pegasus" · "Book it for me" **Not:** "Stop the countdown" (names a step inside the app; "Stop" says it)
+  - Good: "Open Pegasus" · "Book it for me" · "Look for the booking" **Not:** "Stop the countdown" (names a step inside the app; "Stop" says it)
 - **After a press** `pressed`: `{result in one word}. {what happens next}.`
   - Must: the verb of the button; the value or the reference where there is one; what wayPoint will not do again where a press must not be made twice.
   - Good: "Sent. wayPoint checks that it is filed." **Not:** "wayPoint pressed Send and waits for VATSIM to show your flight plan. Nothing to press."
@@ -144,7 +144,8 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
 | Read again: a source, anew | Read again | Reading your flights | Read 10:00Z |
 | Try again: only the act named above it, once more | Try again | as the act | as the act |
-| Look at {site}: wayPoint only reads there | Look at vAMSYS | Looking for your booking | what it found |
+| Look for the booking: wayPoint looks by itself, and books nothing | Look for the booking | Looking for your booking | what it found |
+| Look at {site}: its page opens for you | Look at vAMSYS | | the page |
 | Sign in · Sign out | Sign in to vAMSYS | Checking the sign-in | Signed out of vAMSYS. |
 | Choose | Choose | | the chosen value |
 | Save | Save | Saving | Saved |
@@ -186,7 +187,7 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | Try again | retry | repeat an act that did not work |
 | Your turn | needs you | the pilot must act |
 | Press I've booked it | come back and press | the pilot was in another product |
-| wayPoint books nothing | only looks for the booking | beside the button "Look at {site}" |
+| wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |
 | Forecast | expected: | what a forecast says |
 
 These depend on the meaning, so the reviewer holds them.

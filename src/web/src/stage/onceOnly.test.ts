@@ -146,16 +146,16 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
   const LOOK = 'Look at vAMSYS';
   for (const [at, line, open, canRetry = false] of [
     ['closed', 'You said it is booked. wayPoint books nothing.', LOOK],
-    ['cantTell', 'vAMSYS shows no booking. wayPoint will look once more, then fill in the form and press Create Booking once.', 'Book it for me'],
-    ['cantTell', 'vAMSYS shows no booking yet, and wayPoint books nothing. Is vAMSYS at the right airline?', LOOK],
-    ['limited', 'wayPoint opens vAMSYS again at 10:20. wayPoint books nothing.', LOOK],
+    ['cantTell', 'vAMSYS shows no booking. Once you press, wayPoint looks again and books once, if none is there.', 'Book it for me'],
+    ['cantTell', 'vAMSYS shows no booking yet, so wayPoint books nothing. Look again in a few minutes.', LOOK],
+    ['limited', 'wayPoint opens vAMSYS again at 10:20. Look at vAMSYS then: wayPoint books nothing.', LOOK],
     ['signedOut', "You're signed out of vAMSYS. Once you are signed in, wayPoint looks for the booking.", 'Sign in to vAMSYS'],
     ['chooseAirline', 'vAMSYS asks which airline. Once it is chosen, wayPoint looks for the booking.', 'Choose the airline'],
     ['robotCheck', 'vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', 'Do the security check'],
     ['listUnread', "The flight list was not read, so wayPoint doesn't know if you are booked.", LOOK],
     ['pageChanged', "wayPoint can't read vAMSYS's page, so it doesn't know if you are booked.", LOOK],
     ['noAnswer', "vAMSYS didn't answer.", LOOK],
-    ['otherAirline', "vAMSYS is at another airline, so wayPoint can't look for the booking. Switch back there first.", null, true],
+    ['otherAirline', "vAMSYS is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there.", null, true],
   ] as const) {
     const [s] = stageViews.dispatch.bookedSaid(), ask = s.flight!.asks!.find((a) => a.state === 'current')!, waits = at === 'signedOut' || at === 'chooseAirline' || at === 'robotCheck';
     Object.assign(ask, { line, canRetry, title: waits ? 'Looking for your booking' : 'Check your booking in vAMSYS', activity: { ...ask.activity!, at } });
@@ -164,7 +164,7 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
     // Without a look that sees the booking this alone reads the planner: the plan may be there already.
     assert.deepEqual(reads, ['Read plan again'], at);
     assert.ok(!labels.includes(BOOKED), `${at}: ${labels.join(', ')}`);
-    assert.equal(filled?.label, open ?? 'Try again', at);
+    assert.equal(filled?.label, open ?? 'Look for the booking', at);
     assert.ok(!filled!.disabled && labels.includes('Skip booking'), at);
     assert.deepEqual(faults(s, seenOf(model(s) as Built)), [], at);
   }

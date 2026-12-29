@@ -497,7 +497,7 @@ public sealed class AirlinePressHostTests
         Assert.Equal((2, false), (b.Pages.Windows.Count, look.Closed));
         await b.Looks(20);
         Assert.Equal((Looked, 1), (await b.Said(), b.AllPresses));
-        Assert.EndsWith("and wayPoint books nothing. Is vAMSYS at the right airline? Press No booking there only if none comes.", (await b.Ask()).Line);
+        Assert.EndsWith("so wayPoint books nothing. Look again in a few minutes. Press No booking there only if none comes.", (await b.Ask()).Line);
         await Plugins.PluginSwitchHostTests.Use(b.Host, "vamsys", false);
         await b.Host.Command((_, _) => true);
         Assert.True(look.Closed);
@@ -657,7 +657,7 @@ public sealed class AirlinePressHostTests
             await b.Looks(20);
         }
         Assert.Equal((Looked, 0, 0), (await b.Said(), b.AllPresses, b.Acts));
-        Assert.Equal("vAMSYS shows no booking. wayPoint will look once more, then fill in the form and press Create Booking once.", (await b.Ask()).Line);
+        Assert.Equal("vAMSYS shows no booking. Once you press, wayPoint looks again and books once, if none is there.", (await b.Ask()).Line);
         // Not on the airline's form either.
         await b.LookAt();
         b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
