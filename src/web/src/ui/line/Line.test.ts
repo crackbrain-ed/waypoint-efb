@@ -91,7 +91,7 @@ for (const [name, stage] of Object.entries(STAGES)) {
 
 test('risk 7: a part with no ATC and one that was flown offline have their words; one that is not known does not say "none"', () => {
   const words = (name: string) => draw(line(STAGES[name].model)).find('svg').textContent!;
-  assert.match(words('cruise'), /No ATC seen online/);
+  assert.match(words('cruise'), /No ATC online/);
   assert.match(words('away'), /offline/);
   assert.doesNotMatch(words('offline'), /No ATC/);
 });

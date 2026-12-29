@@ -5,7 +5,7 @@ import type { Step, StepState, StepsWords } from '../line/StepsUnder.tsx';
 
 export const WORDS: LineWords = {
   states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
-  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC seen online', turbulence: 'turbulence', storms: 'thunderstorms' }, likely: 'likely',
+  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC online', turbulence: 'turbulence', storms: 'thunderstorms' }, likely: 'likely',
 };
 export const STEP_WORDS: StepsWords = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
 
@@ -66,9 +66,9 @@ export const STAGES: Record<string, Stage> = {
 /** The scenes' list for the screen reader. The page builds its own from its words. */
 export function said(p: LinePicture): string[] {
   const looks: Record<StretchKind, string> = {
-    flown: p.aircraft.at < 0 ? 'Done to here.' : 'Flown to here.', flownOffline: 'Flown offline.', aheadAtc: 'ATC online ahead.', aheadNoAtc: 'Then no ATC seen online.', aheadUnknown: 'The rest is still to come.', turbulence: 'Turbulence ahead.', storms: 'Storms ahead.', untold: 'Warnings not read.',
+    flown: p.aircraft.at < 0 ? 'Done to here.' : 'Flown to here.', flownOffline: 'Flown offline.', aheadAtc: 'ATC online ahead.', aheadNoAtc: 'Then no ATC online.', aheadUnknown: 'The rest is still to come.', turbulence: 'Turbulence ahead.', storms: 'Storms ahead.', untold: 'Warnings not read.',
   };
-  const lines = p.stretches.map((s) => ({ at: s.from, last: (s.kind === 'turbulence' || s.kind === 'storms'), text: s.kind === 'aheadNoAtc' && s.from <= p.aircraft.at ? 'No ATC seen online here.' : looks[s.kind] }));
+  const lines = p.stretches.map((s) => ({ at: s.from, last: (s.kind === 'turbulence' || s.kind === 'storms'), text: s.kind === 'aheadNoAtc' && s.from <= p.aircraft.at ? 'No ATC online here.' : looks[s.kind] }));
   const sectors = p.marks.filter((m) => m.kind === 'sector' && m.at > p.aircraft.at).map((m) => ({ at: m.at, last: false, text: `ATC ahead: ${[m.label, m.likely && 'likely', m.frequency].filter(Boolean).join(', ')}.` }));
   // A sector mark says more than the look of its stretch.
   const plain = sectors.length ? lines.filter((l) => l.text !== looks.aheadAtc) : lines;

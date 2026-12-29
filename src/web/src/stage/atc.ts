@@ -84,48 +84,50 @@ function stationsOf(s: Snapshot, page: Page) {
 const inNobodys = (s: Snapshot): boolean => { const at = live.atcSpans(s)?.find((x) => x.here || x.fromNm <= 0); return !at || at.kind === 'noneSeen'; };
 const aheadIsEmpty = (s: Snapshot, page: Page) => nobodyMissed(s, page) && live.atc(s) === 'none' && (live.atcSpans(s) ?? []).every((x) => x.kind === 'noneSeen');
 
+const NO_CONNECTION = 'No connection to {network}';
+/** The core tells why in words alone (Network/AtcAhead.cs). */
+const OFF_ROUTE = /from the planned route/;
 /** What stands in place of a frequency. Nothing is said of ATC that is not known. */
 function instead(s: Snapshot, page: Page, { all, airport, online, own }: ReturnType<typeof stationsOf>): { wire: 'atc.here' | 'atc.none'; sign: string } {
-  const unseen = { wire: 'atc.here', sign: "Can't see ATC" } as const, state = live.atc(s);
-  if (page.lost || !fresh(s)) return unseen;
-  if (own && online && !online.length && airport?.icao) return { wire: 'atc.none', sign: `Nobody is online at ${airport.icao}.` };
+  const state = live.atc(s), here = (sign: string) => ({ wire: 'atc.here', sign }) as const;
+  if (!fresh(s)) return here(say(NO_CONNECTION));
+  if (own && online && !online.length && airport?.icao) return { wire: 'atc.none', sign: `No ATC online at ${airport.icao}` };
   // Those who are online there are not called now, such as Delivery on the way in.
   const others = own && airport?.icao ? [...new Set(all.filter((x) => x.wire === 'txi.freq').map((x) => wordOf(airport.icao, x.name)))] : [];
   if (others.length) return { wire: 'atc.none', sign: `Only ${others.join(' and ')} online at ${airport!.icao}` };
-  if (!nobodyMissed(s, page) || !inNobodys(s)) return unseen;
-  return state === 'ok' ? { wire: 'atc.here', sign: 'You are between sectors' } : state === 'none' ? { wire: 'atc.none', sign: 'No ATC seen online here' } : unseen;
+  if (!nobodyMissed(s, page)) return here('ATC online near you, sector not known');
+  if (state === 'cantTell' && OFF_ROUTE.test(live.atcWhy(s) ?? '')) return here('ATC not known: off the planned route');
+  if (state === 'cantTell' || !inNobodys(s)) return here('ATC not known');
+  return state === 'ok' ? here('No ATC online here') : { wire: 'atc.none', sign: 'No ATC online' };
 }
 
 /** Everything that is known of who is online, why something is not, and when it was read. */
-function listOf(s: Snapshot, page: Page, { all, main, airport, online }: ReturnType<typeof stationsOf>): StageRow[] {
+function listOf(s: Snapshot, page: Page, { all, main, airport, online, own }: ReturnType<typeof stationsOf>): StageRow[] {
   const at = live.onlineReadAt(s) ?? null, unplaced = live.atcUnplaced(s) ?? [], why = live.atcWhy(s);
-  if (!fresh(s)) return [
-    row('atc.none', 'Who is online', 'not read'), ...(live.networkWhy(s) || why ? [row('more.why', 'Not read now', (live.networkWhy(s) || why)!)] : []),
-    ...(at ? [row('atc.none', 'Last read', formatTime(at))] : []), row('atc.none', 'Now', 'wayPoint keeps trying.'),
-  ];
+  if (!fresh(s)) return [row('atc.none', 'Who is online', say('no connection to {network}. wayPoint keeps trying.')), ...(at ? [row('atc.none', 'Last read', formatTime(at))] : [])];
   return [
     ...all.map((x) => row(x.wire, x.name, [x.frequency, x.wire === 'atc.here' && x === main ? 'likely here' : x.note].filter(Boolean).join(', '))),
     ...(airport?.icao && online === null ? [row('atc.none', `Who is online at ${airport.icao}`, 'not read')] : []),
-    ...(airport?.icao && online && !online.length ? [row('atc.none', 'At the airport', `Nobody is online at ${airport.icao}.`)] : []),
-    ...(live.atc(s) === 'cantTell' ? [row('atc.none', 'Next ATC', ['not known', why].filter(Boolean).join('. '))] : aheadIsEmpty(s, page) ? [row('atc.none', 'Next ATC', 'No ATC seen online ahead.')] : []),
-    ...(unplaced.length ? [row('more.why', 'Near you, not placed', `${unplaced.join(', ')}. wayPoint can't tell where it is.`)] : []),
-    from(say('{network}'), readText(at, live.now(s), page.lost)),
+    // Without a station to call the sign has said it already.
+    ...(airport?.icao && online && !online.length && (main || !own) ? [row('atc.none', 'At the airport', `No ATC online at ${airport.icao}.`)] : []),
+    ...(live.atc(s) === 'cantTell' ? [row('atc.none', 'Next ATC', ['not known', why].filter(Boolean).join('. '))] : aheadIsEmpty(s, page) ? [row('atc.none', 'Next ATC', 'No ATC online ahead.')] : []),
+    ...(unplaced.length ? [row('more.why', 'Near you, not placed', `${unplaced.join(', ')}.`)] : []),
+    from(say('{network}'), readText(at, live.now(s), false)),
     ...(all.some((x) => x.wire !== 'txi.freq') ? [measured('Worked out from the sectors on the map, so a station is only likely the one to call.')] : []),
   ];
 }
 
 export interface StageAtc { value: StageValue; /** The station after it. */ next: { figure: string; icon?: string; text: string } | null }
 
-/** The station to call, large, and the next one under it. Null for a flight that is not flown on the network. */
+/** The station to call, large, and the next one under it. Null for a flight that is not flown on the network, and without the core, which alone knows who is there. */
 export function atcOf(s: Snapshot, page: Page): StageAtc | null {
-  if (!flownOnline(s)) return null;
+  if (!flownOnline(s) || page.lost) return null;
   const all = stationsOf(s, page), { main, after } = all, more: StageList = { title: 'ATC', rows: listOf(s, page, all) };
-  // Without the core nobody knows who comes next, and in how many minutes.
   const text = after && (after.wire === 'txi.freq' ? `${wordOf(all.airport?.icao, after.name)}, next` : `${after.name}, ${after.wire === 'atc.here' ? 'likely next' : after.note}`);
-  const next = after && !page.lost && !silent(s) ? { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: text! } : null;
+  const next = after && !silent(s) ? { figure: after.frequency, ...(after.kind && { icon: stationSign[after.kind] }), text: text! } : null;
   if (!main) return { value: { ...instead(s, page, all), label: '', figure: null, state: 'sign', more }, next };
   return {
-    value: { wire: main.wire === 'atc.next' ? 'atc.here' : main.wire, label: main.wire !== 'txi.freq' ? `${main.name}, likely` : main.name, ...(main.kind && { icon: stationSign[main.kind] }), figure: main.frequency, code: true, ...(page.lost || silent(s) ? { state: 'stale' as const, at: (page.lost ? live.onlineReadAt(s) : live.simReadAt(s)) ?? null } : { state: 'ok' as const }), more },
+    value: { wire: main.wire === 'atc.next' ? 'atc.here' : main.wire, label: main.wire !== 'txi.freq' ? `${main.name}, likely` : main.name, ...(main.kind && { icon: stationSign[main.kind] }), figure: main.frequency, code: true, ...(silent(s) ? { state: 'stale' as const, at: live.simReadAt(s) ?? null } : { state: 'ok' as const }), more },
     next,
   };
 }

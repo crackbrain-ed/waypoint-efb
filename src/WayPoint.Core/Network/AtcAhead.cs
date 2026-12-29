@@ -19,7 +19,7 @@ public sealed record AtcAheadView(
 {
     public static AtcAheadView CantTell(string why) => new("cantTell", why, false, [], [], [], []);
     /// <param name="network">Its name.</param>
-    public static AtcAheadView Unread(string network) => CantTell($"{ClientNames.First(network)}'s data can't be read.");
+    public static AtcAheadView Unread(string network) => CantTell($"No connection to {network}.");
 }
 
 /// <summary>One look at who is online, from where the aircraft is. Pure.</summary>

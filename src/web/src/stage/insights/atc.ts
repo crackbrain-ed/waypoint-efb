@@ -7,8 +7,8 @@ import { formatTime } from '../../wire/format.ts';
 const KIND: Record<PositionOn['kind'], string> = { centre: 'Centre', approach: 'Approach', tower: 'Tower' };
 const STATES = ['online', 'noneSeen', 'unknown'] as const;
 export const lanes = {
-  signs: { online: 'ATC online where you were', noneSeen: 'none seen', unknown: 'not known' }, ends: ['take-off', 'landing'] as [string, string],
-  head: ['Flight', 'ATC online', 'None seen', 'Not known'] as [string, string, string, string], empty: 'No flight with an ATC record yet.',
+  signs: { online: 'ATC online where you were', noneSeen: 'none online', unknown: 'not known' }, ends: ['take-off', 'landing'] as [string, string],
+  head: ['Flight', 'ATC online', 'None online', 'Not known'] as [string, string, string, string], empty: 'No flight with an ATC record yet.',
 };
 export const positions = { label: 'ATC online on this flight', head: ['Position', 'From', 'To'], least: 420 };
 
@@ -26,7 +26,7 @@ function laneOf(flight: AtcOn, today: string) {
 /** Why there is no position: that none was seen is something else than that nobody knows. */
 function nobody({ along }: AtcOn): string {
   const none = along.some((a) => a.state === 'noneSeen'), unknown = along.some((a) => a.state === 'unknown');
-  return !none ? 'Not known for this flight.' : unknown ? 'None seen in the part of the flight that is known.' : 'None seen on this flight.';
+  return !none ? 'Not known for this flight.' : unknown ? 'None online in the part of the flight that is known.' : 'None online on this flight.';
 }
 
 export function atcDrawn({ flights, positions: all }: AtcPage, { logbook, today }: Pick<Insights, 'logbook' | 'today'>) {

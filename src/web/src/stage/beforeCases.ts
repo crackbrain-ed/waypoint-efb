@@ -147,7 +147,7 @@ function ofAccount(f: FormFly): BeforeCase | null {
 /** wayPoint can't choose for the pilot, or is not to: they book in the airline's window, and wayPoint goes on from their booking. */
 function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | null {
   if (!f.airline || f.listed) return null;
-  const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC." } as Partial<Record<ListsAt, string>>)[f.at] ?? "wayPoint can't read this page of {airline}.");
+  const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC." } as Partial<Record<ListsAt, string>>)[f.at] ?? "wayPoint doesn't know this page of {airline}.");
   // It is so only where the airline's page opens in wayPoint's own window and its plugin reads it.
   const seen = !['noWindow', 'notInUse', 'limited'].includes(f.at), plans = !live.needs(s)?.[f.scenario]?.includes(withRole('planner')), opens = !offers(others, 'fly.airline.open');
   const how = [say('Press Dispatch, then pick your flight in {airline} and book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.'),

@@ -76,7 +76,7 @@ test('away says top of descent and the next ATC, each as far as it can be told',
   const atc = { state: 'ok' as const, why: null, hereKnown: true, here: [], next: [next], nearUnplaced: [], spans: [] };
   assert.match(line('away', {}, { atc }), /^Top of descent in \d+ min · Next ATC LOVV_CTR, likely in 25 min$/);
   assert.match(line('away', {}, { atc: { ...atc, next: [{ ...next, minutes: null }] } }), /likely in 180 NM$/);
-  assert.match(line('away', {}, { atc: { ...atc, state: 'none', next: [] } }), /No ATC seen online ahead$/);
+  assert.match(line('away', {}, { atc: { ...atc, state: 'none', next: [] } }), /No ATC online ahead$/);
   assert.equal(line('away', {}, { place: null }), 'Top of descent: not known · Next ATC: not known');
   assert.match(line('away', { here }), /^LOVV_CTR is online where you are · /);
   const down = away('away');
@@ -94,7 +94,7 @@ test('an airline flight is told its airline may not count the time: at the quest
 
 test('back names the squawk and who is online, or that it cannot be told', () => {
   assert.equal(line('back', { squawk: '4521', online: [here] }), 'Back on VATSIM as WPT101. Check your squawk: 4521 as last assigned. Online here: LOVV_CTR 134.350.');
-  assert.equal(line('back', { online: [] }), 'Back on VATSIM as WPT101. Check your squawk. Online here: nobody.');
+  assert.equal(line('back', { online: [] }), 'Back on VATSIM as WPT101. Check your squawk. Online here: no ATC.');
   assert.equal(line('back'), "Back on VATSIM as WPT101. Check your squawk. Online here: not known.");
 });
 

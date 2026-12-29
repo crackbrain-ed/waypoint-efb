@@ -115,12 +115,12 @@ test('risk 3: under three minutes the sentence is amber and calls the pilot back
 test('risk 3: where neither the descent nor the next ATC is known, that is said, with why', () => {
   const both = built(awayViews.untold()[0]).sentence!;
   assert.deepEqual([both.tone, both.text], ['caution', "wayPoint can't tell when to call you back."]);
-  assert.equal(both.second, "How far top of descent and next ATC are is not known. The aircraft is more than 50 NM from the planned route. The network's data can't be read.");
+  assert.equal(both.second, "Top of descent and next ATC: not known. The aircraft is more than 50 NM from the planned route. No connection to the network.");
   // One of them still calls the pilot; the other is in the list.
   const list = (m: Built) => m.list.rows.map((r) => `${r.label}: ${r.text}`).join(' | '), descent = built(awayOthers.untoldDescent()[0]), atc = built(awayOthers.untoldAtc()[0]);
   assert.deepEqual([descent.sentence!.text, atc.sentence!.text], ['You are away. wayPoint watches the flight and calls you.', 'You are away. wayPoint watches the flight and calls you.']);
   assert.match(list(descent), /Top of descent: distance not known\. The aircraft is more than 50 NM/);
-  assert.match(list(atc), /Next ATC: not known\. The network's data/);
+  assert.match(list(atc), /Next ATC: not known\. No connection to the network/);
   // It is not covered by a warning on the route.
   const s = awayViews.untold()[0];
   s.flight!.warning = load('vatsim-cruise').flight!.warning;

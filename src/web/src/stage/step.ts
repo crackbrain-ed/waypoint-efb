@@ -182,7 +182,7 @@ const reads = (s: Snapshot, acts: Activities | undefined, step: StageStep): Stag
   return { ...step, act: 'act.read', look: 'work', activity, steps: activity.steps, filled: null, sentence: { ...kinds.waits, text: working(s, undefined, 'act.read', null, '') } };
 };
 const notRead = (s: Snapshot, page: Page, flight: string, step: StageStep): StageStep => {
-  const filled = readPress({ flight, lost: page.lost }), text = live.planRead(s)?.message ?? 'The plan could not be read.';
+  const filled = readPress({ flight, lost: page.lost }), text = live.planRead(s)?.message ?? 'The plan was not read.';
   return { ...step, act: 'act.read', look: 'failed', activity: { state: 'failed', steps: [], moves: 'nothing' }, steps: [], filled, sentence: { ...kinds.failed, text, ...(kept(s) && { second: kept(s)! }) } };
 };
 

@@ -2,7 +2,7 @@
   "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.",
   "Your airline's tracker may show a different figure: it measures in its own way.",
   "wayPoint didn't see the sim's touchdown values change.",
-  "wayPoint can't read the recorded track.",
+  "The recorded track was not read.",
   "MSFS, recorded by wayPoint at touchdown",
   "from {from}{to}",
   "to {to}",

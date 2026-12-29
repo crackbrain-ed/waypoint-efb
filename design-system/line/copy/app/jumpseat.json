@@ -21,7 +21,7 @@
   "wayPoint pressed Submit but could not read where vAMSYS has you now. It will not press again before it knows.",
   "vAMSYS does not say where you are. Look there before you jumpseat again.",
   "It did not go through",
-  "vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.",
+  "vAMSYS is open at another airline, or wayPoint doesn't know which, so it pressed nothing. It reads your flights again.",
   "vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.",
   "vAMSYS has you at {to} already.",
   "wayPoint did not find {to} in vAMSYS's list of airports for a jumpseat.",
@@ -36,5 +36,5 @@
   "wayPoint can't open its window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again.",
   "Jumpseat to another airport",
   "MSFS is not running yet.",
-  "wayPoint can't tell where your aircraft stands."
+  "wayPoint doesn't know where your aircraft stands."
 ]

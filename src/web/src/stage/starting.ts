@@ -131,7 +131,7 @@ function lacks(run: Starting): string {
   if (run.sim === 'notReady') return 'MSFS was not ready in time.';
   if (run.sim === 'closed') return 'MSFS closed.';
   if (every((t) => t.why === 'changed')) return `${opens(all)} changed.`;
-  if (every((t) => t.state === 'cantTell')) return `Can't tell if ${list(names)} ${names.length > 1 ? 'run' : 'runs'}.`;
+  if (every((t) => t.state === 'cantTell')) return `wayPoint doesn't know if ${list(names)} ${names.length > 1 ? 'run' : 'runs'}.`;
   if (all.some((t) => t.state === 'cantTell')) return 'Not all your apps are seen running.';
   if (names.length > NAMED) return `${names.length} of your apps are not running.`;
   if (every((t) => t.state === 'didntStart' && tried.concat('notRecorded').includes(t.why ?? ''))) return `${opens(all)} didn't start.`;
@@ -144,7 +144,7 @@ function whyOf(run: Starting, line: string): string {
   const rest = named ? line.replace(/^Still to start: .*?\.(?:\s|$)/, '') : line;
   // That they ran is said by "are not running".
   return rest.replace(/(It|They) ran before and (is|are) not running now\.\s*/, (said) => (/not running\.$/.test(lacks(run)) ? '' : said)).replace(/MSFS (was not ready in time|closed)\.\s*/, (said) => (lacks(run) === said.trim() ? '' : said))
-    .replace("wayPoint can't tell if it is running, so it started nothing.", (said) => (lacks(run).startsWith("Can't tell") ? 'wayPoint started nothing.' : said)).trim();
+    .replace("wayPoint can't tell if it is running, so it started nothing.", (said) => (lacks(run).startsWith("wayPoint doesn't know") ? 'wayPoint started nothing.' : said)).trim();
 }
 
 /** Those that didn't start so far, while the others go on. */

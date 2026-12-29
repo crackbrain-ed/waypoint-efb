@@ -36,7 +36,7 @@ public sealed partial class PlanSessionTests
         Online();
         Assert.Null(Flight(_t).Atc);
         Taxi();
-        Assert.Equal("VATSIM's data can't be read.", Flight(_t).Atc!.Why);
+        Assert.Equal("No connection to VATSIM.", Flight(_t).Atc!.Why);
         Feed(Pilot(), "SUEO_FSS", "XEXB_TWR", "SU_OBS");
         Assert.Equal("SUEO_FSS", Assert.Single(Flight(_t).Atc!.Here).Callsign);
         Climb();

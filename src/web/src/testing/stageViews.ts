@@ -82,8 +82,8 @@ function between(s: Snapshot): Snapshot {
 }
 /** The network's data can't be read. */
 function unseen(s: Snapshot): Snapshot {
-  Object.assign(s.flight!.network!, { state: 'unknown', why: "VATSIM's data can't be read.", canTrack: undefined });
-  s.flight!.atc = { state: 'cantTell', why: "VATSIM's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
+  Object.assign(s.flight!.network!, { state: 'unknown', why: 'No connection to VATSIM.', canTrack: undefined });
+  s.flight!.atc = { state: 'cantTell', why: 'No connection to VATSIM.', hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
   return s;
 }
 /** The departure has a Ground and a Tower. */

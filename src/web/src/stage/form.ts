@@ -205,7 +205,7 @@ function withLine(s: Snapshot, f: FormFly): FormLine[] {
     ...(own ? [{ press: 'fly.ownRoute', text: say('Fly it with {planner}'), args: { icao: f.eventAirport } }] : []), { press: 'fly.lists.all', text: 'Show all flights' }] }];
 }
 /** Where a reading of the airline's site stands, where it is not at work. */
-const stateOf = (at: ListsAt): string => say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint can't read this page of {airline}." } as Partial<Record<ListsAt, string>>)[at] ?? 'Not read yet.');
+const stateOf = (at: ListsAt): string => say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}." } as Partial<Record<ListsAt, string>>)[at] ?? 'Not read yet.');
 
 /** Why the last reading brought nothing, where older flights are still shown; null while they are the newest. */
 function endedOf(f: FormFly): string | null {
@@ -241,7 +241,7 @@ function craftBox({ s, fly: f }: FormTold): FormBox {
   })));
   return {
     ...base, press: 'fly.pick.craft', value, options, free: 'registration', empty: 'Type the registration.',
-    explain: { looking: 'wayPoint is still looking for the aircraft in your sim.', read: 'One choice gives the registration and the type. Any other registration can be typed.', notFound: 'No aircraft was found in your sim. Type the registration.', cantTell: "wayPoint can't tell which aircraft your sim has. Type the registration." }[scan ?? 'read'],
+    explain: { looking: 'wayPoint is still looking for the aircraft in your sim.', read: 'One choice gives the registration and the type. Any other registration can be typed.', notFound: 'No aircraft was found in your sim. Type the registration.', cantTell: "wayPoint doesn't know which aircraft your sim has. Type the registration." }[scan ?? 'read'],
   };
 }
 
@@ -311,7 +311,7 @@ function callBox({ s, fly: f }: FormTold): FormBox {
 }
 
 /** Why the profiles can't be read. Then the planner's own default is sent. */
-const noProfiles = ({ profiles: { view, problem } }: FormFly): string | undefined => problem ?? (view?.state === 'cantRead' ? view.limit || say("{planner}'s profiles can't be read now.") : undefined);
+const noProfiles = ({ profiles: { view, problem } }: FormFly): string | undefined => problem ?? (view?.state === 'cantRead' ? view.limit || say("{planner}'s profiles were not read.") : undefined);
 
 function profBox({ s, fly: f }: FormTold): FormBox {
   const { view, reading, rereading, again } = f.profiles, label = say('{planner} profile'), wait = f.waits.profiles, said = f.profiles.problem ?? wait ?? noProfiles(f);

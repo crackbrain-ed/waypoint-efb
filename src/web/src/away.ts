@@ -40,7 +40,7 @@ function ahead(s: Snapshot, away: AwayView): string {
   const tod = down ? 'Your aircraft has started down'
     : route?.todMinutes != null ? `Top of descent in ${durationText(route.todMinutes * 60000)}` : 'Top of descent: not known';
   const next = atc?.next[0];
-  const station = atc?.state === 'none' || atc?.state === 'ok' && !next ? 'No ATC seen online ahead'
+  const station = atc?.state === 'none' || atc?.state === 'ok' && !next ? 'No ATC online ahead'
     : next && next.minutes !== null ? `Next ATC ${next.callsign}, likely in ${durationText(next.minutes * 60000)}`
       : next && next.distanceNm !== null ? `Next ATC ${next.callsign}, likely in ${formatNumber(next.distanceNm)} NM` : ['Next ATC: not known', atc?.why?.replace(/\.$/, '')].filter(Boolean).join('. ');
   return [away.here && `${away.here.callsign} is online where you are`, tod, station].filter(Boolean).join(' · ');
@@ -132,7 +132,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     };
     case 'lookingForPlan': return { title: back, line: readingWords('filedPlan', net), reads: true, main: mine, others: mine && [carryOn], waits: !mine };
     case 'planUnread': return {
-      title: "Can't tell if your flight plan is attached", line: `${net}'s data can't be read. wayPoint keeps looking.`, main: mine, others: [carryOn], waits: !mine,
+      title: "Can't tell if your flight plan is attached", line: `No connection to ${net}. wayPoint keeps looking.`, main: mine, others: [carryOn], waits: !mine,
     };
     case 'planWaits': return { title: back, line: 'A plan is filed, not attached yet.', main: mine, others: [carryOn], waits: true };
     case 'planChanged': return {
@@ -150,7 +150,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     };
     case 'filingUnknown': return { title: "Can't tell if the plan was filed.", line: `${net} does not show it yet. wayPoint keeps looking.`, main: look, others: [carryOn] };
     case 'back': {
-      const online = !away.online ? 'not known' : away.online.length === 0 ? 'nobody' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
+      const online = !away.online ? 'not known' : away.online.length === 0 ? 'no ATC' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
       return { title: back, line: `${back}.${away.filed ? ' wayPoint filed your flight plan again.' : ''} Check your squawk${away.squawk ? `: ${away.squawk} as last assigned` : ''}. Online here: ${online}.`, quiet: true };
     }
   }

@@ -100,7 +100,7 @@ test('risk 4: "Start it again" only where the press starts that one alone; else 
 test('risk 5: one the core can\'t tell about has its own mark and word, and is never lit or counted as running', () => {
   const d = view('unknown'), step = d.step!.steps.find((x) => x.name === 'vPilot')!;
   assert.deepEqual([step.state, step.said, step.app!.state], ['unknown', 'Not known', 'dim']);
-  assert.deepEqual([d.sentence!.text, d.sentence!.tone], ["Can't tell if vPilot runs.", 'turn']);
+  assert.deepEqual([d.sentence!.text, d.sentence!.tone], ["wayPoint doesn't know if vPilot runs.", 'turn']);
   const signs = appSigns(startingViews.unknown()[0] as Snapshot);
   assert.deepEqual(signs.map((a) => a.state), ['running', 'running', 'unknown', 'running']);
   // Also where the newest look can't tell of one that ran.
@@ -241,7 +241,7 @@ test('with one closed by the pilot or left out, one that ran and is gone is stil
 
 test('that nobody can tell is said once', () => {
   const { text, second } = view('unknown').sentence!;
-  assert.deepEqual([text, second], ["Can't tell if vPilot runs.", "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM."]);
+  assert.deepEqual([text, second], ["wayPoint doesn't know if vPilot runs.", "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM."]);
 });
 
 for (const at of moving) test(`${at}: with the core's question about the apps open, the sentence of the flight stands with it`, () => {

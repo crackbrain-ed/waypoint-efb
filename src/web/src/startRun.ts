@@ -30,7 +30,7 @@ export function missingWords(run: Starting): string | null {
   if (run.missing.length > 1 || run.live) return `${run.up} of ${run.of} running`;
   const t = run.tools.find((x) => x.id === run.missing[0])!;
   if (t.why === 'changed') return `${startName(t)} changed`;
-  return t.state === 'cantTell' ? `Can't tell if ${startName(t)} runs` : t.state === 'didntStart' ? `${startName(t)} didn't start` : `${startName(t)} is not running`;
+  return t.state === 'cantTell' ? `Not known if ${startName(t)} runs` : t.state === 'didntStart' ? `${startName(t)} didn't start` : `${startName(t)} is not running`;
 }
 
 /** The run with nothing missing: "3 running, 2 closed by you". */

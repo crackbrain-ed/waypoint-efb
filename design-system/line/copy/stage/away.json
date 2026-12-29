@@ -51,7 +51,7 @@
   "wayPoint goes on once you are connected.",
   "Looking for your flight plan.",
   "Can't tell if your flight plan is attached.",
-  { "says": "{network}'s data can't be read. wayPoint keeps looking.", "reads": "VATSIM's data can't be read. wayPoint keeps looking." },
+  { "says": "No connection to {network}. wayPoint keeps looking.", "reads": "No connection to VATSIM. wayPoint keeps looking." },
   "Your flight plan is filed, not attached yet.",
   "wayPoint keeps looking.",
   { "says": "Your flight plan on {network} has changed.", "reads": "Your flight plan on VATSIM has changed." },
@@ -86,7 +86,7 @@
   "ask ATC",
   "Online here",
   "not known",
-  "none seen",
+  "no ATC",
   "aircraft",
   "Callsign",
   "Type",
@@ -98,8 +98,8 @@
   "Be back between {what} and {what}",
   "Be back here",
   "wayPoint can't tell when to call you back.",
-  "How far top of descent and next ATC are is not known. {what}",
-  "How far top of descent and next ATC are is not known.",
+  "Top of descent and next ATC: not known. {what}",
+  "Top of descent and next ATC: not known.",
   "You chose to stay off.",
   "distance not known."
 ]

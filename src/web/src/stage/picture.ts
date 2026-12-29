@@ -6,7 +6,7 @@ import type { LineMark, LineModel, LineNode, LineStretch } from './linePlace.ts'
 /** The words of the looks. The line has none of its own. */
 export const lineWords = {
   states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
-  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC seen online', turbulence: 'turbulence', storms: 'thunderstorms' },
+  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC online', turbulence: 'turbulence', storms: 'thunderstorms' },
   likely: 'likely',
 } as const;
 

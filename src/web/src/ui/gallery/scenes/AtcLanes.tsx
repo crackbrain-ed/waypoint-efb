@@ -2,7 +2,7 @@ import { AtcLanes, type AtcLane, type AtcState } from '../../data/AtcLanes.tsx';
 import { apart } from '../apart.ts';
 import { State } from '../State.tsx';
 
-const WORDS = { label: 'Where ATC was online', ends: ['take-off', 'landing'], head: ['Flight', 'ATC online', 'None seen', 'Not known'], signs: { online: 'ATC online where you were', noneSeen: 'none seen', unknown: 'not known' }, empty: 'No flight yet.' } as const;
+const WORDS = { label: 'Where ATC was online', ends: ['take-off', 'landing'], head: ['Flight', 'ATC online', 'None online', 'Not known'], signs: { online: 'ATC online where you were', noneSeen: 'none online', unknown: 'not known' }, empty: 'No flight yet.' } as const;
 const lane = (i: number, parts: [AtcState, number][]): AtcLane => {
   const all = parts.reduce((n, [, m]) => n + m, 0), long = (state: AtcState) => `${parts.filter(([s]) => s === state).reduce((n, [, m]) => n + m, 0)} min`; let at = 0;
   return { id: `f${i}`, name: `${9 - i} Jan, XEX${'ABC'[i % 3]} to XEX${'BCA'[i % 3]}`, short: `${9 - i} Jan`, spans: parts.map(([state, m]) => ({ state, from: at / all, to: (at += m) / all })), cells: [long('online'), long('noneSeen'), long('unknown')] };
