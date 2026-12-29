@@ -145,17 +145,17 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
   // What the core says after that press (PlanFlow.Booking.cs, SaidWords and LookWords): its state, its line, its button, and whether "Try again" is taken.
   const LOOK = 'Look at vAMSYS';
   for (const [at, line, open, canRetry = false] of [
-    ['closed', `You pressed ${BOOKED}. Press ${LOOK}: wayPoint only looks for the booking.`, LOOK],
-    ['cantTell', 'vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.', 'Book it for me'],
-    ['cantTell', `vAMSYS shows no booking yet. Check its airline, then press ${LOOK} in a few minutes: wayPoint only looks.`, LOOK],
-    ['limited', `wayPoint opens vAMSYS again at 10:20. Press ${LOOK} then: wayPoint only looks for the booking.`, LOOK],
+    ['closed', 'You said it is booked. wayPoint books nothing.', LOOK],
+    ['cantTell', 'vAMSYS shows no booking. Once you press, wayPoint looks again and books once, if none is there.', 'Book it for me'],
+    ['cantTell', 'vAMSYS shows no booking yet, so wayPoint books nothing. Look again in a few minutes.', LOOK],
+    ['limited', 'wayPoint opens vAMSYS again at 10:20. Look at vAMSYS then: wayPoint books nothing.', LOOK],
     ['signedOut', "You're signed out of vAMSYS. Once you are signed in, wayPoint looks for the booking.", 'Sign in to vAMSYS'],
     ['chooseAirline', 'vAMSYS asks which airline. Once it is chosen, wayPoint looks for the booking.', 'Choose the airline'],
     ['robotCheck', 'vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', 'Do the security check'],
-    ['listUnread', `wayPoint can't read the flight list, so it can't tell if the booking is there. Press ${LOOK} to see.`, LOOK],
-    ['pageChanged', `wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there. Press ${LOOK} to see.`, LOOK],
-    ['noAnswer', `vAMSYS has not answered in time. Press ${LOOK} to see why.`, LOOK],
-    ['otherAirline', "vAMSYS was switched to another airline, so wayPoint can't look for the booking. Switch back there, then press Try again.", null, true],
+    ['listUnread', "The flight list was not read, so wayPoint doesn't know if you are booked.", LOOK],
+    ['pageChanged', "wayPoint can't read vAMSYS's page, so it doesn't know if you are booked.", LOOK],
+    ['noAnswer', "vAMSYS didn't answer.", LOOK],
+    ['otherAirline', "vAMSYS is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there.", null, true],
   ] as const) {
     const [s] = stageViews.dispatch.bookedSaid(), ask = s.flight!.asks!.find((a) => a.state === 'current')!, waits = at === 'signedOut' || at === 'chooseAirline' || at === 'robotCheck';
     Object.assign(ask, { line, canRetry, title: waits ? 'Looking for your booking' : 'Check your booking in vAMSYS', activity: { ...ask.activity!, at } });
@@ -164,13 +164,13 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
     // Without a look that sees the booking this alone reads the planner: the plan may be there already.
     assert.deepEqual(reads, ['Read plan again'], at);
     assert.ok(!labels.includes(BOOKED), `${at}: ${labels.join(', ')}`);
-    assert.equal(filled?.label, open ?? 'Try again', at);
+    assert.equal(filled?.label, open ?? 'Look for the booking', at);
     assert.ok(!filled!.disabled && labels.includes('Skip booking'), at);
     assert.deepEqual(faults(s, seenOf(model(s) as Built)), [], at);
   }
   // Asked for once more, or the only way on: it stays.
   const [without] = stageViews.dispatch.bookedSaid(), its = without.flight!.asks!.find((a) => a.state === 'current')!;
-  Object.assign(its, { line: `You pressed ${BOOKED}. Press it again to go on.` }); delete its.open;
+  Object.assign(its, { line: `You said it is booked. Press ${BOOKED} again to go on.` }); delete its.open;
   assert.equal(all(without).filled?.label, BOOKED);
   assert.equal(all(stageViews.dispatch.bookedNotThere()[0]).filled?.label, BOOKED);
   // With the planner off nothing is read, and the pilot's own word goes on without the plan.
@@ -198,9 +198,9 @@ test('a plan that differs is joined with the ask that opens it too, and with non
   assert.ok(out[1].presses.includes('Sign in to vAMSYS') && !out.flatMap((q) => q.presses).includes('Open vAMSYS'));
   assert.match(seen('bookDiffersSignedOut', (ask) => Object.assign(ask, { open: 'Do the security check', line: 'vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', activity: { ...ask.activity!, at: 'robotCheck' } }))[1].said, /security check/);
   // After a restart no window stands, and that the pilot said it is booked is still told.
-  const said = seen('bookDiffers', (ask) => Object.assign(ask, { mayBeBooked: true, title: 'Check your booking in vAMSYS', open: 'Look at vAMSYS', line: "You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking." }));
+  const said = seen('bookDiffers', (ask) => Object.assign(ask, { mayBeBooked: true, title: 'Check your booking in vAMSYS', open: 'Look at vAMSYS', line: "You said it is booked. wayPoint books nothing." }));
   assert.equal(said.length, 2);
-  assert.match(said[1].said, /You pressed I've booked it\. Press Look at vAMSYS: /);
+  assert.match(said[1].said, /You said it is booked\. wayPoint books nothing\./);
   assert.ok(said[1].presses.includes('Look at vAMSYS') && !said.flatMap((q) => q.presses).includes('Open vAMSYS'));
   assert.equal(seen('planDiffers', (ask) => Object.assign(ask, { stalled: true, title: "The new plan isn't there yet" })).length, 2, 'a plan that is not there says so');
   assert.deepEqual(seen('bookDiffers', (ask) => Object.assign(ask, { open: 'Open vAMSYS', line: 'Press Open vAMSYS.' })), [], 'joined, and the read stands once');

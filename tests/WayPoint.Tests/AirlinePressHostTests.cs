@@ -497,7 +497,7 @@ public sealed class AirlinePressHostTests
         Assert.Equal((2, false), (b.Pages.Windows.Count, look.Closed));
         await b.Looks(20);
         Assert.Equal((Looked, 1), (await b.Said(), b.AllPresses));
-        Assert.EndsWith("then press Look at vAMSYS in a few minutes: wayPoint only looks. Press No booking there only if none comes.", (await b.Ask()).Line);
+        Assert.EndsWith("so wayPoint books nothing. Look again in a few minutes. Press No booking there only if none comes.", (await b.Ask()).Line);
         await Plugins.PluginSwitchHostTests.Use(b.Host, "vamsys", false);
         await b.Host.Command((_, _) => true);
         Assert.True(look.Closed);
@@ -519,7 +519,7 @@ public sealed class AirlinePressHostTests
         await b.Host.Command((_, _) => true);
         Assert.Equal((1, 1), (b.Host.Opener.Opened.Count, b.AllPresses));
         var (line, may) = await b.Ask();
-        Assert.EndsWith("can't tell if it was booked. Look in vAMSYS in your browser. Press No booking there only if it shows none.", line);
+        Assert.EndsWith("so your flight may already be booked. Look in vAMSYS in your browser. Press No booking there only if it shows none.", line);
         Assert.True(may);
     }
 
@@ -657,7 +657,7 @@ public sealed class AirlinePressHostTests
             await b.Looks(20);
         }
         Assert.Equal((Looked, 0, 0), (await b.Said(), b.AllPresses, b.Acts));
-        Assert.Equal("vAMSYS shows no booking. Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.", (await b.Ask()).Line);
+        Assert.Equal("vAMSYS shows no booking. Once you press, wayPoint looks again and books once, if none is there.", (await b.Ask()).Line);
         // Not on the airline's form either.
         await b.LookAt();
         b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
@@ -716,7 +716,7 @@ public sealed class AirlinePressHostTests
         await b.Yes.GoOn();
         await b.Looks(20);
         Assert.Equal((0, null, true), (b.AllPresses, (await b.Record())!.PressedAt, (await b.Record())!.PilotBooked));
-        Assert.Equal("You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", (await b.Ask()).Line);
+        Assert.Equal("You said it is booked. wayPoint books nothing.", (await b.Ask()).Line);
         b.Lists = true;
         await b.LookAt();
         await b.Looks(20);

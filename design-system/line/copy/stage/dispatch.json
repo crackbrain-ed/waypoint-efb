@@ -25,6 +25,7 @@
   "Book it for me",
   "File it myself",
   "Skip filing",
+  { "says": "Look for the booking", "from": "phrases.ts" },
   { "says": "Look at {network}", "reads": "Look at VATSIM" },
   "Look at the form",
   "Stop the countdown",
