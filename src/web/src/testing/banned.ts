@@ -93,12 +93,12 @@ export function overLimits(text: string, kind?: string): string[] {
 export const listed = (entries: string[]): string => `[\n${entries.map((e) => `  ${JSON.stringify(e)}`).join(',\n')}\n]\n`;
 /**
  * What differs between today's hits and the lists of what is still open: testing/kept/<part>.json, one entry on a line, sorted.
- * A new hit fails, and a mended one has to leave. `mine`: the parts this test holds.
+ * A new hit fails, a second copy of a listed one too, and a mended one has to leave. `mine`: the parts this test holds.
  */
 export function keptFaults(hits: [part: string, hit: string][], mine: (part: string) => boolean, lists = keptLists()): string[] {
   const found = Map.groupBy(hits, ([part]) => part), parts = new Set([...found.keys(), ...[...lists.keys()].filter(mine)]);
   return [...parts].flatMap((part) => {
-    const now = [...new Set((found.get(part) ?? []).map(([, hit]) => hit))].sort(), text = lists.get(part), kept = JSON.parse(text ?? '[]') as string[];
+    const now = (found.get(part) ?? []).map(([, hit], i, all) => { const nth = all.slice(0, i + 1).filter(([, one]) => one === hit).length; return nth > 1 ? `${hit} (${nth})` : hit; }).sort(), text = lists.get(part), kept = JSON.parse(text ?? '[]') as string[];
     const out = [...now.filter((hit) => !kept.includes(hit)).map((hit) => `new, ${hit}`), ...kept.filter((hit) => !now.includes(hit)).map((hit) => `mended, take it out: ${hit}`)];
     if (!out.length && text !== (now.length ? listed(now) : undefined)) out.push(now.length ? 'one entry on a line, sorted' : 'empty, delete it');
     return out.map((fault) => `kept/${part}.json: ${fault}`);
