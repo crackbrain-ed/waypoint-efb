@@ -12,6 +12,7 @@ import { activities } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { stageModel, type StageDrawing } from './model.ts';
+import { closes } from './asks.ts';
 import { inOrder } from './stepNote.ts';
 import type { Page } from './values.ts';
 
@@ -32,8 +33,9 @@ const stop = (d: StageDrawing, id: string) => Object.fromEntries((d.stops[id]?.r
 
 test('F3: each ask says how it ends', () => {
   const cases: [string, Snapshot, RegExp][] = [
-    ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after Submit\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after Submit\.$/],
-    ['filing stopped', dispatchViews.failed()[0], /wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
+    ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after you file it\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after you file it\.$/],
+    ['filing stopped', dispatchViews.failed()[0], /^Look over the form, then file it there\. wayPoint will see it\.$/], ['filed, perhaps', asks('vatsim-file-pressed', { window: 'stopped', mayBeFiled: true, open: 'Look at myVATSIM', line: "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", activity: { at: 'cantTell', since: '2026-01-10T10:00:00+00:00' } }), /^Look on myVATSIM first\. VATSIM doesn't show it yet\. wayPoint keeps looking\.$/],
+    ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
     ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /Press I've booked it here after that: wayPoint then reads the plan\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /Nothing is read until you press\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint will see a booking you make\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
@@ -42,6 +44,12 @@ test('F3: each ask says how it ends', () => {
     ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /or press Done if it is tracking\. wayPoint can't check this\.$/],
   ];
   for (const [name, s, says] of cases) assert.match(second(s), says, name);
+});
+
+test('a filing is looked for only until the aircraft moves', () => {
+  const says = (moved: boolean, mayBeFiled = true) => { const s = asks('vatsim-file-pressed', { window: mayBeFiled ? 'stopped' : undefined, mayBeFiled, line: 'Example line.' }, (x) => { x.flight!.active = moved; }); return closes({ s, ask: current(s), flight: s.flight!.id, lost: false, works: false }); };
+  assert.deepEqual([says(false), says(true)], ["VATSIM doesn't show it yet. wayPoint keeps looking.", "VATSIM doesn't show it yet."]);
+  assert.deepEqual([says(false, false), says(true, false)], ['wayPoint will see it, about 2 min after you file it.', null]);
 });
 
 const NOT_PRESSED = { line: 'Example line.', activity: { at: 'pageChanged', since: '2026-01-10T10:00:00+00:00' } };
@@ -232,12 +240,12 @@ test('F12: the countdown to off blocks says that it is no slot, while the tips a
 });
 
 test('B2: a plan that is not there yet is said first, and why it is not, once: without the browser runtime and in the pilot\'s own browser', () => {
-  const pressed = 'wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.';
+  const pressed = 'wayPoint does not press Generate Flight again for this Dispatch: look in SimBrief before you generate another.';
   for (const view of ['planNotThere', 'planNotThereOwn'] as const) {
     const [s] = dispatchViews[view](), d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", view);
     assert.match(d.sentence!.second!, /^SimBrief's latest was made 08:00Z, before you pressed Dispatch\. Press I've generated it again once it is made\./, view);
-    // B2-R1: the press that may have been made stands there, and the button reads.
+    // B2-R1: that wayPoint does not press again stands there, and the button reads.
     assert.equal(d.sentence!.second!.includes(pressed), view === 'planNotThere');
     assert.deepEqual([d.buttons.filled!.press, d.buttons.filled!.label], ['dis.read', "I've generated it"], view);
     assert.doesNotMatch(JSON.stringify(d.step), /Generate in your browser|Make the plan"/, view);
@@ -250,7 +258,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
     assert.equal(all.split('No answer from SimBrief').length, 2, all);
     assert.ok(all.includes(pressed));
     // A line of its own, without the reason, does not hide it.
-    Object.assign(current(s), { line: 'Press Fill in SimBrief: wayPoint fills in its form with this flight.' });
+    Object.assign(current(s), { line: 'The form is not filled in yet.' });
     assert.equal(now(s).sentence!.text, 'No answer from SimBrief.', view);
   }
   // In wayPoint's own window the line says how that stands.

@@ -29,7 +29,7 @@ function at(id: PlanAsk['id'], count: keyof typeof countdowns, differs: keyof ty
 const all = (host: ParentNode, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
 const label = (b: HTMLElement) => b.textContent!.trim();
 /** The page before said some of them in other words. */
-const same: Record<string, string> = { 'Read the plan again': 'Read plan again' };
+const same: Record<string, string> = { 'Read the plan again': 'Read plan again', 'Check again': 'Look for my plan' };
 const sorted = (words: string[]) => words.map((w) => same[w] ?? w).sort();
 const plain = (text: string) => text.replace(/\s+/g, ' ');
 

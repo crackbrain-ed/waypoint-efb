@@ -1,6 +1,4 @@
 [
   "inBrowser: \"come back and press\": Press Generate there, then come back and press I've generated it.",
-  "plan: \"makes the plan\": SimBrief makes the plan.",
-  "planDiffersUnread: \"has not answered\": SimBrief has not answered.",
-  "planNotThere: \"may have pressed\": wayPoint may have pressed Generate Flight for this Dispatch and does not press again:"
+  "planDiffersUnread: \"has not answered\": SimBrief has not answered."
 ]

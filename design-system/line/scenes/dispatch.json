@@ -766,7 +766,7 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "SimBrief makes the plan.",
+   "words": "SimBrief generates the plan.",
    "state": "Waits.",
    "time": "0:04",
    "work": true
@@ -1281,8 +1281,8 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "Waiting for SimBrief.",
-   "second": "If no plan comes, wayPoint says so here.",
+   "words": "Waiting for SimBrief's plan.",
+   "second": "If none comes, wayPoint says so here.",
    "state": "Waits.",
    "time": "0:13",
    "work": true
@@ -2993,7 +2993,7 @@
     "on": [
      {
       "press": "dis.filingRead",
-      "label": "Look again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -4218,7 +4218,7 @@
    "tone": "working",
    "icon": "hourglass",
    "words": "Sent. wayPoint checks that it is filed.",
-   "second": "If it does not show, wayPoint says so here.",
+   "second": "If your plan doesn't show, wayPoint says so here.",
    "state": "Waits.",
    "time": "0:12",
    "work": true
@@ -8277,7 +8277,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made. wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.",
+   "second": "SimBrief's latest was made 08:00Z, before you pressed Dispatch. Press I've generated it again once it is made. wayPoint does not press Generate Flight again for this Dispatch: look in SimBrief before you generate another.",
    "tag": "Your turn",
    "work": true
   },
@@ -12339,8 +12339,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight.",
-   "second": "Press Fill in SimBrief: wayPoint fills in its form with this flight.",
+   "words": "This flight or your SimBrief ID changed, so wayPoint did not press Generate Flight.",
+   "second": "SimBrief's form needs filling in again.",
    "tag": "Your turn",
    "work": true
   },
@@ -22209,7 +22209,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "Check it and file it there. wayPoint will see it.",
+   "second": "Look over the form, then file it there. wayPoint will see it.",
    "state": "Went wrong.",
    "work": true
   },
@@ -22224,7 +22224,7 @@
     "on": [
      {
       "press": "dis.filingRead",
-      "label": "Look again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -28671,7 +28671,7 @@
      "tone": "failed",
      "icon": "failed",
      "words": "SimBrief has not answered.",
-     "second": "Your flight goes on without its plan. Generate the plan. Press Fill in SimBrief: wayPoint fills in its form with this flight. Nothing is read until you press.",
+     "second": "Your flight goes on without its plan. Generate the plan. SimBrief's form is not filled in yet. Nothing is read until you press.",
      "state": "Went wrong.",
      "work": true
     },
@@ -31740,8 +31740,8 @@
     "sentence": {
      "tone": "turn",
      "icon": "hand",
-     "words": "Submit the flight plan.",
-     "second": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
+     "words": "File your flight plan.",
+     "second": "myVATSIM opens filled in from your plan. Press File Plan there. wayPoint will see it, about 2 min after you file it.",
      "tag": "Your turn",
      "work": true
     },
@@ -31756,7 +31756,7 @@
       "on": [
        {
         "press": "dis.filingRead",
-        "label": "Look again",
+        "label": "Look for my plan",
         "icon": "refresh",
         "disabled": false
        }
@@ -34265,7 +34265,7 @@
     "note": {
      "filled": {
       "press": "dis.filingRead",
-      "label": "Check again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -36463,7 +36463,7 @@
     "note": {
      "filled": {
       "press": "dis.filingRead",
-      "label": "Check again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -38866,7 +38866,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "Check it and file it there. wayPoint will see it.",
+   "second": "Look over the form, then file it there. wayPoint will see it.",
    "state": "Went wrong.",
    "work": true
   },
@@ -38877,7 +38877,7 @@
      "tone": "failed",
      "icon": "failed",
      "words": "wayPoint did not file: the page is not the form it knows.",
-     "second": "Check it and file it there. wayPoint will see it.",
+     "second": "Look over the form, then file it there. wayPoint will see it.",
      "state": "Went wrong.",
      "work": true
     },
@@ -38892,7 +38892,7 @@
       "on": [
        {
         "press": "dis.filingRead",
-        "label": "Look again",
+        "label": "Look for my plan",
         "icon": "refresh",
         "disabled": false
        },

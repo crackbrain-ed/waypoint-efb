@@ -84,6 +84,8 @@ public class ToastTests
         // Of a start that may be made the whole of it is told: to look first, and why.
         foreach (var line in new[] { "The flight may already be started. Look in vAMSYS Pegasus first.", "Look in vAMSYS Pegasus first. It may already be tracking." })
             Assert.Equal(line, ToastRules.NeedsBody(start with { Line = line }));
+        foreach (var line in new[] { "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", "wayPoint did not file: the flight or its plan changed. Look on myVATSIM first." })
+            Assert.Equal(line, ToastRules.NeedsBody(ask with { Line = line + " File your plan on the form only if none is there." }));
         Assert.Equal("Press Next there.", ToastRules.NeedsBody(start with { Line = "Start the flight in Pegasus. Press Next there." }));
         foreach (var line in new[] { "", "wayPoint needs you: start the flight in Pegasus." })
             Assert.Equal("wayPoint goes on after that.", ToastRules.NeedsBody(start with { Line = line }));

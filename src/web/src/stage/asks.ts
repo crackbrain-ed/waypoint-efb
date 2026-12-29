@@ -186,7 +186,7 @@ export const askRows: Record<PlanAsk['id'], AskRow> = {
   submitFiling: {
     stop: 'file', act: 'act.file', icon: 'globe', presses: submitFiling,
     says: ({ s, ask }) => (ask.window || live.filing(s)?.canOpen || (unseen(ask) && ask.mayBeFiled) ? null
-      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('Submit the flight plan at {network}.') }),
+      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('File your flight plan on {network}.') }),
   },
   // The pilot's alone: wayPoint loads nothing into the aircraft.
   loadAtOrigin: { stop: 'start', act: null, icon: 'plane', presses: (c) => own(c) },
@@ -283,5 +283,8 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (unseen(ask)) return !ask.canDone ? null : ask.id === ASK.refresh ? refreshEnds(ask) : UNSEEN;
   // The network's data can't be read now, and nobody knows when it can.
   if ((ask.id === 'submitFiling' || ask.id === 'connect' || ask.id === 'disconnect') && live.networkWhy(s)) return null;
-  return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after Submit.' : SEES;
+  // Once the aircraft moves the filings are not read any more. A plan that may be filed already: nothing promises that it will show.
+  if (ask.id === 'submitFiling' && live.active(s)) return ask.mayBeFiled ? say("{network} doesn't show it yet.") : null;
+  if (ask.id === 'submitFiling' && ask.mayBeFiled) return say("{network} doesn't show it yet. wayPoint keeps looking.");
+  return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after you file it.' : SEES;
 }

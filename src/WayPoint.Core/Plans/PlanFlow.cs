@@ -951,7 +951,7 @@ public sealed partial class PlanFlow
             // It takes no flight from wayPoint: no page was filled in.
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
-            AskId.SubmitFiling => ("Submit the flight plan", FileYourself),
+            AskId.SubmitFiling => ("File your flight plan", FileYourself),
             AskId.TrackerRefresh => ($"Refresh {TheTracker}", BookingReady),
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
                 ? $"wayPoint needs you: start the flight in {TheTracker} now, or press Done if it is tracking."

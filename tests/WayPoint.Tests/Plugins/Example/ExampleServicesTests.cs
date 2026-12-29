@@ -88,7 +88,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         [
             "makePlan: Book your flight with Example Air / Book it on your airline's site and generate its plan in Example Planner. Press I've booked it here after that: wayPoint then reads the plan.",
             "makePlan: wayPoint couldn't read the plan / No answer from Example Planner. Press I've booked it again in a moment.",
-            "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
+            "submitFiling: File your flight plan / File it on Example Net yourself.",
             "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
             "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.",
         ], run.Asks.Where(a => !a.StartsWith("makePlan: Reading your plan / ")));
@@ -133,7 +133,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
             Assert.Null(flight["plan"]!["alternate"]);
             Assert.Equal((false, 0), ((bool)flight["network"]!["filing"]!["same"]!, flight["network"]!["filing"]!["differences"]!.AsArray().Count));
             var filing = flight["checks"]!.AsArray().Single(c => (string?)c!["id"] == "filing")!;
-            Assert.Equal(("cantTell", "Can't tell: the alternate can't be compared"), ((string?)filing["state"], (string?)filing["note"]));
+            Assert.Equal(("cantTell", "Not known: the alternate can't be compared"), ((string?)filing["state"], (string?)filing["note"]));
         }
         // The network keeps no past and announces nothing.
         Assert.Equal(("failed", "Example Net doesn't give your history to read."), ((string?)run.Said["history"]["state"], (string?)run.Said["history"]["problem"]));

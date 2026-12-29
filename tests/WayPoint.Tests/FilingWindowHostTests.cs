@@ -634,7 +634,7 @@ public sealed class FilingWindowHostTests
         var state = await again.Host.State();
         Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
         var ask = Run.Filing(state);
-        Assert.Equal("Not known if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
+        Assert.Equal("wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", Line(ask));
         Assert.False(state.GetProperty("flight").GetProperty("network").GetProperty("filing").TryGetProperty("copy", out _));
         await again.Feed();
         await again.Host.Ok($"/api/flights/{id}/filing/open");
@@ -715,7 +715,7 @@ public sealed class FilingWindowHostTests
         else await run.Host.Setup("vatsim", new { value = OtherId });
         await run.Until(() => window.Closed);
         var ask = await run.Ask(a => Window(a) == "stopped");
-        Assert.Equal("The window was closed before wayPoint filed. Press Look at the form to check it and file it there.", Line(ask));
+        Assert.Equal("wayPoint did not file: myVATSIM's page was closed. File it on the form.", Line(ask));
         Assert.Equal("Look at the form", Words(ask));
         var before = run.Pages.Windows.Count;
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
@@ -750,7 +750,7 @@ public sealed class FilingWindowHostTests
         else await run.Host.Setup("vatsim", new { value = OtherId });
         await run.Until(() => window.Closed);
         var ask = await run.Ask(a => Window(a) == "stopped");
-        Assert.Equal("Not known if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
+        Assert.Equal("wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", Line(ask));
         Assert.Equal("Look at myVATSIM", Words(ask));
         var before = run.Pages.Windows.Count;
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
@@ -856,7 +856,7 @@ public sealed class FilingWindowHostTests
             window.Shown.Clear();
             window.SignIn = false;
             window.Load(window.Address);
-            await Looks(async () => Line(Run.Filing(await run.Host.State())) == "wayPoint did not file: the flight or its plan changed. Press Look at the form to check it and file it there.");
+            await Looks(async () => Line(Run.Filing(await run.Host.State())) == "wayPoint did not file: the flight or its plan changed. Look on myVATSIM first. File your plan on the form only if none is there.");
         }
         await run.Feed();
         // Past the settling time, with the look awaited: nothing more is pressed.
@@ -920,7 +920,7 @@ public sealed class FilingWindowHostTests
         await run.Feed();
         await Looks(TimeSpan.FromMinutes(1), () => run.Host.Log.Contains("VATSIM filing window: cant tell")
             || run.Host.Log.Contains("VATSIM filing window: can't tell"));
-        var ask = await run.Ask(a => Line(a) == "Not known if the plan was filed. Press Look at myVATSIM to see.");
+        var ask = await run.Ask(a => Line(a) == "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.");
         Assert.Equal(("current", "stopped"), (ask.GetProperty("state").GetString(), Window(ask)));
         Assert.Equal(1, run.Clicks);
     }

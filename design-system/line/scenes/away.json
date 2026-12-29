@@ -20786,8 +20786,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Submit the flight plan.",
-   "second": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
+   "words": "File your flight plan.",
+   "second": "myVATSIM opens filled in from your plan. Press File Plan there.",
    "tag": "Your turn",
    "work": true
   },
@@ -20797,8 +20797,8 @@
     "sentence": {
      "tone": "turn",
      "icon": "hand",
-     "words": "Submit the flight plan.",
-     "second": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
+     "words": "File your flight plan.",
+     "second": "myVATSIM opens filled in from your plan. Press File Plan there.",
      "tag": "Your turn",
      "work": true
     },

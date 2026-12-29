@@ -50,7 +50,12 @@ public sealed class NetworkFlowTests
         Feed(60, Pilot(), stamp: 10);
         Assert.Equal("unknown", View(71).State);
         _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(72));
-        Assert.Equal("VATSIM didn't answer in time.", View(72).Why);
+        Assert.Equal("VATSIM didn't answer.", View(72).Why);
+        // Only a network that was not reached has no connection.
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.BadAnswer)), Id, Plan, At(73));
+        Assert.Equal("VATSIM's answer was not read.", View(73).Why);
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Unreachable)), Id, Plan, At(74));
+        Assert.Equal("No connection to VATSIM.", View(74).Why);
     }
 
     [Fact]
@@ -301,7 +306,7 @@ public sealed class NetworkFlowTests
     /// <summary>An alternate that is empty was filed as none; one that is null was not told. Both come back as they were.</summary>
     [Theory]
     [InlineData("", "differs", "alternate filed no alternate, plan XEXC")]
-    [InlineData(null, "cantTell", "Can't tell: the alternate can't be compared")]
+    [InlineData(null, "cantTell", "Not known: the alternate can't be compared")]
     public void A_filing_without_an_alternate_and_one_that_does_not_tell_it_are_two_things(string? alternate, string state, string note)
     {
         Filings(50, Attached with { Alternate = alternate });
