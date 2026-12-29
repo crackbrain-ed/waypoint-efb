@@ -97,6 +97,7 @@ function pushed(s: Snapshot): Snapshot {
   s.flight!.ground = { part: 'pushback', since: s.now, from: 'handling' };
   return s;
 }
+const unloaded = (s: Snapshot): Snapshot => { Object.assign(s.flight!.loading!, { boarded: null, fuelNowKg: null, cargoPercent: null }); return s; };
 /** At the stand: the departure's Tower first, and Control soon after the take-off, so that the next sector is in the picture. */
 function leaving(s: Snapshot): Snapshot {
   const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = Math.round(toGo * 0.2 * 10) / 10, tower = station('XEXA_TWR', 'XEXA Tower', '120.500');
@@ -111,7 +112,10 @@ export const stageViews = {
     offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false],
   },
   stages: {
-    stand: () => [load('plan-loading'), false], taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
+    stand: () => [load('plan-loading'), false],
+    // All loaded: with its values, and with nothing read of them.
+    loaded: () => [load('plan-ready'), false], unread: () => [unloaded(load('plan-ready')), false],
+    taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
     pushback: () => [pushed(setting(grounded(stations(load('vatsim-taxi-out'))), {})), false],
     descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
     warned: () => [rough(stations(load('vatsim-descent'))), false],
