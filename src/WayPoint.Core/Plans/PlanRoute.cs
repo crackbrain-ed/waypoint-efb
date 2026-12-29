@@ -1,5 +1,6 @@
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 
 namespace WayPoint.Core.Plans;
 
@@ -160,6 +161,14 @@ public static class PlanRoute
         if (!start && leg == 0 && raw < 0) return new CantTellPlace("The aircraft is before the first waypoint of the planned route.");
         if (!end && leg == fixes.Count - 2 && raw > 1) return new CantTellPlace("The aircraft is past the last waypoint of the planned route.");
         return new Located(fixes, along, leg, share);
+    }
+
+    /// <summary>What the stage detector asks of the route; null when the aircraft can't be placed. A top that isn't on the plan is neither ahead nor behind.</summary>
+    public static RouteAhead? Ahead(PlanSummary plan, double? lat, double? lon)
+    {
+        if (Locate(plan, lat, lon) is not Located at) return null;
+        double? Along(string ident) => at.Fixes.FindIndex(f => f.Ident == ident) is >= 0 and var i ? at.Along[i] : null;
+        return new(at.Along[^1] - at.Here, Along("TOD") > at.Here, Along("TOC") <= at.Here);
     }
 
     /// <returns>A <see cref="RoutePlace"/> or a <see cref="CantTellPlace"/>.</returns>
