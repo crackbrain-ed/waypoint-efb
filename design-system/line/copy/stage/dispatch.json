@@ -133,8 +133,6 @@
   "Your booking is kept.",
   { "says": "your booking in {airline}", "reads": "your booking in vAMSYS" },
   "your choice on Fly",
-  "As Dispatch passes it on.",
-  "How it is used",
   "your airline",
   "{airport}, where {who} has you",
   "{airport}, from the flight you picked",

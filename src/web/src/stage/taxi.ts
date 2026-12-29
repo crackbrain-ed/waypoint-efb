@@ -23,7 +23,7 @@ function squawk(s: Snapshot): StageValue | null {
   if (!code) return null;
   const more: StageList = { title: 'Squawk', rows: [
     ...(sent ? [row('more.squawk.sent', 'The network sees', sent === code ? 'the same' : sent)] : []),
-    from(say('{network}'), at ? formatAge(at, live.now(s)) : null), measured('The code a controller assigned, and the one the network sees.'),
+    from(say('{network}'), at ? formatAge(at, live.now(s)) : null),
   ] };
   return { wire: 'txo.squawk', label: 'Squawk', figure: code, code: true, ...(sent && sent !== code && { under: { wire: 'more.squawk.sent', text: `sent ${sent}` } }), state: 'ok', more };
 }

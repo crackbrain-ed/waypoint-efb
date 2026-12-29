@@ -212,7 +212,12 @@ test('the stage\'s list goes with the large value, and stays where no value is l
   assert.ok(whole.built);
   assert.deepEqual([whole.values[0].more.title, whole.values[0].more.rows[0]], ['Cruise', { wire: 'more.togo.in', label: 'To go', text: 'in 15 min' }]);
   assert.deepEqual(whole.values.slice(1).map((v) => v.more.title), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel', 'Landing']);
-  for (const v of whole.values) assert.ok(['more.source', 'more.method'].every((w) => v.more.rows.some((r) => r.wire === w)), v.label);
+  // Read now, a value says only what its name does not: how it is worked out, or that it is the plan's.
+  const explains = (v: (typeof whole.values)[number]) => v.more.rows.flatMap((r) => (r.wire === 'more.source' || r.wire === 'more.method' ? [r.label] : []));
+  assert.deepEqual(whole.values.map((v) => [v.label, explains(v)]), [
+    ['To go', ['How the autopilot is read', 'How it is measured']], ['Level', ['How the altimeter is read']], ['IAS', []], ['Ground speed', []], ['Wind', []],
+    ['Fuel, plan', ['Read from', 'How it is measured']], ['Landing', ['How it is measured']],
+  ]);
 
   s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   const off = stageModel(s, { lost: false });
