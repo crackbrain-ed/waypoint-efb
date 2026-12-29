@@ -14,6 +14,9 @@ export default function Scene({ view = 'book' }: { view?: string }) {
 export const sizes: [number, number][] = [[360, 640], [1024, 500]];
 export function check(view = 'book'): string[] {
   const wrong = checkStage(), stage = document.querySelector('.wl-app-shell__stage')!, last = document.querySelector('.wl-app-shell__foot') ?? document.querySelector('.wl-app-shell__line')!;
+  // The ways out have their whole height: neither the row after them nor a press of the line begins before they end.
+  const presses = [...stage.querySelectorAll('.wl-app-shell__top .wl-button, .wl-line__press')].map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent, stop: e.matches('.wl-line__press'), at: e.getBoundingClientRect() }));
+  for (const [i, a] of presses.entries()) for (const b of presses.slice(i + 1)) if (!(a.stop && b.stop) && Math.min(a.at.right, b.at.right) - Math.max(a.at.left, b.at.left) > 0.5 && Math.min(a.at.bottom, b.at.bottom) - Math.max(a.at.top, b.at.top) > 0.5) wrong.push(`"${a.name}" lies over "${b.name}"`);
   stage.scrollTop = 1e6;
   if (last.getBoundingClientRect().bottom > stage.getBoundingClientRect().bottom + 0.5) wrong.push('the end is not reached');
   stage.scrollTop = 0;
