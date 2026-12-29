@@ -3856,7 +3856,7 @@
      "says": [
       "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
-      "wayPoint can't find Example Client on this PC."
+      "wayPoint can't find Example Client on this PC. Install it first."
      ],
      "rows": [],
      "does": false,

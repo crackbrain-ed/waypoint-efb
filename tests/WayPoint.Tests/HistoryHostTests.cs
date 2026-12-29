@@ -194,8 +194,8 @@ public sealed class HistoryHostTests : IDisposable
 
     [Theory]
     [InlineData(NoAnswerReason.Refused, "VATSIM refused the reading. Try again later.")]
-    [InlineData(NoAnswerReason.Unreachable, "No connection to VATSIM. If your internet works, try again later.")]
-    [InlineData(NoAnswerReason.BadAnswer, "VATSIM's answer was not read. Correct your VATSIM ID in Settings, Accounts if it is wrong.")]
+    [InlineData(NoAnswerReason.Unreachable, "No connection to VATSIM. Look at your internet connection, then try again.")]
+    [InlineData(NoAnswerReason.BadAnswer, "VATSIM's answer was not read. Look at your VATSIM ID in Settings, Accounts.")]
     public async Task A_read_with_no_session_fails_with_a_sentence(NoAnswerReason why, string sentence)
     {
         var past = new HandHistory().With(3);
@@ -224,7 +224,7 @@ public sealed class HistoryHostTests : IDisposable
 
         var view = await Read(host);
 
-        Assert.Equal("This is not all of it: VATSIM refused after 100 of 240 sessions. Bringing in again later adds the rest.",
+        Assert.Equal("This is not all of it: VATSIM refused, with 100 of 240 sessions read. Bringing in again later adds the rest.",
             view.GetProperty("preview").GetProperty("incomplete").GetString());
     }
 

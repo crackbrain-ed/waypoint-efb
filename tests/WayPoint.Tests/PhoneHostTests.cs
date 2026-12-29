@@ -500,7 +500,8 @@ public class PhoneHostTests
         Assert.Null(host.PhoneListener.Serving);
         host.Network.Nics.Clear();
         using var none = await TurnOn(host, pc);
-        Assert.Equal("no-address", (await none.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetProperty("code").GetString());
+        var error = (await none.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error");
+        Assert.Equal(("no-address", "This PC has no home-network address now. Connect it to your network, then try again."), (error.GetProperty("code").GetString(), error.GetProperty("message").GetString()));
     }
 
     [Fact]
@@ -514,6 +515,10 @@ public class PhoneHostTests
         var refused = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Contains("no longer has that address", refused.GetProperty("error").GetProperty("message").GetString());
         Assert.Equal("Switch phone access on again.", refused.GetProperty("fix").GetString());
+        // On since an earlier run: only off and on asks for an address anew.
+        await host.Setup.PhoneAccessAsync(true, "192.168.0.20");
+        await host.Phone.RestoreAsync();
+        Assert.Equal("Switch phone access off and on again.", host.Phone.View("pc").Problem!.Fix);
         Assert.Equal(HttpStatusCode.OK, (await host.Http.GetAsync("/api/lock")).StatusCode);
     }
 
@@ -653,7 +658,7 @@ public class PhoneHostTests
         await second.Phone.RestoreAsync();
         Assert.True(second.Setup.Settings.PhoneAccess);
         Assert.Null(second.PhoneListener.Serving);
-        Assert.Equal("This PC has no home-network address now. Connect it to your network, then try again.", second.Phone.View("pc").Problem!.Message);
+        Assert.Equal("This PC has no home-network address now. Connect it to your network, then switch phone access off and on again.", second.Phone.View("pc").Problem!.Message);
     }
 
     [Fact]

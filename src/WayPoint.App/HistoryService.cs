@@ -106,18 +106,18 @@ public sealed class HistoryService(
 
     private static string? Incomplete(HistoryRead read, string network)
     {
-        var after = read.Total is { } total ? $"after {read.Rows} of {total} sessions" : $"after {read.Rows} sessions";
+        var sofar = read.Total is { } total ? $"with {read.Rows} of {total} sessions read" : read.Rows == 1 ? "with 1 session read" : $"with {read.Rows} sessions read";
         var why = read.Stop switch
         {
             null => null,
-            HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for {network} {after}",
-            HistoryStop.Refused => $"{network} refused {after}",
-            HistoryStop.NoAnswer => $"{network} stopped answering {after}",
-            HistoryStop.Unreadable => $"{network}'s answer was not read {after}",
-            HistoryStop.Unreachable => $"no connection to {network} {after}",
-            HistoryStop.Pages => $"wayPoint stopped at its limit of pages {after}",
-            HistoryStop.Size => $"wayPoint stopped at its limit of data {after}",
-            _ => $"wayPoint stopped at its limit of time {after}",
+            HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for {network}, {sofar}",
+            HistoryStop.Refused => $"{network} refused, {sofar}",
+            HistoryStop.NoAnswer => $"{network} stopped answering, {sofar}",
+            HistoryStop.Unreadable => $"{network}'s answer was not read, {sofar}",
+            HistoryStop.Unreachable => $"no connection to {network}, {sofar}",
+            HistoryStop.Pages => $"wayPoint stopped at its limit of pages, {sofar}",
+            HistoryStop.Size => $"wayPoint stopped at its limit of data, {sofar}",
+            _ => $"wayPoint stopped at its limit of time, {sofar}",
         };
         var sentences = new[]
         {
@@ -132,9 +132,9 @@ public sealed class HistoryService(
         HistoryStop.Refused when held is not null => held.Words,
         HistoryStop.Refused => $"{ClientNames.First(network)} refused the reading. Try again later.",
         HistoryStop.NoAnswer => $"{ClientNames.First(network)} didn't answer. Try again later.",
-        HistoryStop.Unreadable => $"{ClientNames.First(network)}'s answer was not read. Correct your {network} ID in Settings, Accounts if it is wrong.",
+        HistoryStop.Unreadable => $"{ClientNames.First(network)}'s answer was not read. Look at your {network} ID in Settings, Accounts.",
         HistoryStop.NotGiven => $"{ClientNames.First(network)} doesn't give your history to read.",
-        HistoryStop.Unreachable => $"No connection to {network}. If your internet works, try again later.",
+        HistoryStop.Unreachable => $"No connection to {network}. Look at your internet connection, then try again.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
     };
 

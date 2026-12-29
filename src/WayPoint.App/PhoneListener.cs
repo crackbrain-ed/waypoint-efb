@@ -25,6 +25,8 @@ public sealed class PhoneListener(Func<IPEndPoint, WebApplication> build, Action
     /// <summary>The endpoint that is really bound, which a test that asked for port 0 reads.</summary>
     public IPEndPoint? Serving => _serving;
 
+    internal const string SwitchOn = "Switch phone access on again.";
+
     public async Task<ListenResult> StartAsync(IPEndPoint at)
     {
         await _one.WaitAsync();
@@ -91,7 +93,7 @@ public sealed class PhoneListener(Func<IPEndPoint, WebApplication> build, Action
             return new ListenResult(false, "phone-unavailable",
                 $"Phones can't reach wayPoint at {where}: another program uses port {at.Port}.", "Start wayPoint with another --port.");
         if (e is SocketException { SocketErrorCode: SocketError.AddressNotAvailable } || e.InnerException is SocketException { SocketErrorCode: SocketError.AddressNotAvailable })
-            return new ListenResult(false, "phone-unavailable", $"Phones can't reach wayPoint at {where}: this PC no longer has that address.", "Switch phone access on again.");
+            return new ListenResult(false, "phone-unavailable", $"Phones can't reach wayPoint at {where}: this PC no longer has that address.", SwitchOn);
         return new ListenResult(false, "phone-unavailable", $"Phones can't reach wayPoint at {where}: {e.Message}", null);
     }
 }

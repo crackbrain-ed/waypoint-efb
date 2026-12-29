@@ -92,7 +92,7 @@ test('E2.10: a flight on a page of today, and one that was interrupted, say it o
 
 test('risk 1: in a time away, with the flight not saved, a controller\'s message is on the page as its own question, and Clear is sent once', async () => {
   const s = unsaved(called(at('planWaits'))), { page, sent, end } = await openLine(s), words = page.all('.wl-sentence__words').map((e) => e.textContent!);
-  assert.match(words[0], /^wayPoint can't use the flight file\./);
+  assert.match(words[0], /^wayPoint can't use your flights file\./);
   assert.ok(words.some((w) => /wants to talk to you/.test(w)) && words.some((w) => /^Your flight plan is filed/.test(w)), words.join('\n'));
   page.click('[data-press="atc.clear"]');
   page.click('[data-press="atc.clear"]');

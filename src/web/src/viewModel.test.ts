@@ -163,7 +163,7 @@ test('a flight file that cannot be used is not said to be retried', () => {
   for (const problem of ['store-newer', 'store-unreadable']) {
     const [banner] = banners(snapshot({ recorder: { state: 'failed', lastSavedAt: null, problem } }), false);
     assert.equal(banner.body, 'Nothing is being saved.');
-    assert.equal(banner.title, "wayPoint can't use the flight file");
+    assert.equal(banner.title, "wayPoint can't use your flights file");
   }
   const [busy] = banners(snapshot({ recorder: { state: 'failed', lastSavedAt: null, problem: 'store-unavailable' } }), false);
   assert.equal(busy.body, 'It keeps trying.');

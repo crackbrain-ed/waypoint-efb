@@ -464,6 +464,7 @@ internal static class RealFlightRoutes
         RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = outcome.Words ?? "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
         RealResult.DailyLimit => Results.Json(new { error = new { code = $"{free}-daily-limit", message = "The free source's daily limit is reached. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
         // Also where what was fetched could not be written.
-        _ => Failure(503, "store-unavailable", "wayPoint can't use your flights file now." + (compare ? "" : " Nothing was saved.")),
+        _ => Failure(503, "store-unavailable", compare
+            ? "wayPoint can't use your flights file now. Try again later." : "wayPoint can't use your flights file now. Nothing was saved. Try again later."),
     };
 }
