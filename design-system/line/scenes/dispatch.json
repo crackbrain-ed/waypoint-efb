@@ -24042,7 +24042,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Refresh Pegasus.",
-   "second": "Your booking is ready. Press Done when it shows.",
+   "second": "Your booking is ready. wayPoint can't check this. Press Done when it shows.",
    "tag": "Your turn",
    "work": true
   },

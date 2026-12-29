@@ -242,7 +242,7 @@ public sealed class PegasusAskTests
         Assert.Equal("waiting", Ask(later, "refreshPegasus", true).State);
     }
 
-    private const string Doubted = "Pegasus hasn't started the flight. Start it there, or press Done again.";
+    private const string Doubted = "Pegasus hasn't started the flight. Start it there, or press Done again to close this.";
 
     [Fact]
     public void A_hidden_window_offers_open_pegasus_and_nothing_else_does()

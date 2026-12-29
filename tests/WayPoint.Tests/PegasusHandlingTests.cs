@@ -127,7 +127,7 @@ public sealed class PegasusHandlingTests
     private const string LandedElsewhere = "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.";
     private const string EndNotTold = "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
     private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
-    private const string MayBeStarted = "The flight may already be started in Pegasus. Look there before you start it.";
+    private const string MayBeStarted = "The flight may already be started. Look in Pegasus first.";
     private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
     private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
     private const string UnknownBooking = "wayPoint doesn't know this page of Pegasus. Press Start Flight there.";

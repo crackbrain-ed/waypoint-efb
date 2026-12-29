@@ -855,7 +855,7 @@ public sealed partial class PlanFlow
             var (title, line) = Words(id, amber);
             if (Handling is { On: true } handled && AskIds.Tracker(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
             if (id == AskId.TrackerStart && ask is { Open: true, Doubted: true } && _readable
-                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or press Done again.";
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or press Done again to close this.";
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = ask.Open && FiledUnseen ? FiledUnseenWords : FilingLine(ask.Open, line);
             AskView view = new(AskIds.Shown(id), state, ask.Open && Unseen(id) ? "done" : ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)

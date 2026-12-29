@@ -260,7 +260,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     }
 
     private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
-    private const string MayBeStarted = "The flight may already be started in Pegasus. Look there before you start it.";
+    private const string MayBeStarted = "The flight may already be started. Look in Pegasus first.";
     private const string OtherFlight = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
     private const string AsksYou = "Pegasus asks you something. Answer it there: wayPoint presses nothing until then.";
 
@@ -524,7 +524,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Reopened("neverMoved", byWayPoint: false);
         Look("listed", 3);
         Look("tray", 3);
-        Assert.Equal(("current", "wayPoint doesn't know if Pegasus is tracking. Look there first."), (Start().State, Start().Line));
+        Assert.Equal(("current", "Look in Pegasus first. It may already be tracking."), (Start().State, Start().Line));
         Assert.Single(_told);
     }
 

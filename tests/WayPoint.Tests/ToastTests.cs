@@ -81,6 +81,9 @@ public class ToastTests
         Assert.Equal("Your booking is ready.", ToastRules.NeedsBody(ask with { Line = "Your booking is ready." }));
         var start = ask with { Title = "Start the flight in Pegasus" };
         Assert.Equal("Start the flight in Pegasus now, or press Done if it is tracking.", ToastRules.NeedsBody(start with { Line = "wayPoint needs you: start the flight in Pegasus now, or press Done if it is tracking." }));
+        // Of a start that may be made the whole of it is told: to look first, and why.
+        foreach (var line in new[] { "The flight may already be started. Look in vAMSYS Pegasus first.", "Look in vAMSYS Pegasus first. It may already be tracking." })
+            Assert.Equal(line, ToastRules.NeedsBody(start with { Line = line }));
         Assert.Equal("Press Next there.", ToastRules.NeedsBody(start with { Line = "Start the flight in Pegasus. Press Next there." }));
         foreach (var line in new[] { "", "wayPoint needs you: start the flight in Pegasus." })
             Assert.Equal("wayPoint goes on after that.", ToastRules.NeedsBody(start with { Line = line }));

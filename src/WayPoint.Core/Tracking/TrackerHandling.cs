@@ -355,8 +355,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     private readonly string NoTracking = $"wayPoint pressed Start Flight but sees no tracking. Look in {name} first.";
-    private readonly string LookThere = $"wayPoint doesn't know if {name} is tracking. Look there first.";
-    private readonly string MayBeStarted = $"The flight may already be started in {name}. Look there before you start it.";
+    private readonly string LookThere = $"Look in {name} first. It may already be tracking.";
+    private readonly string MayBeStarted = $"The flight may already be started. Look in {name} first.";
 
     /// <summary>The one thing the pilot has to do before the flight moves; null while wayPoint goes on by itself.</summary>
     private string? NeedsYou(TrackerStep step, TrackerFacts f)

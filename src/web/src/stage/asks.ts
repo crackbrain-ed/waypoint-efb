@@ -238,6 +238,8 @@ export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
 
 /** The tracker's asks in the core's own words need their title: only what it says of wayPoint's handling stands alone. */
 const TITLED = /^(Your booking is ready|Press Next, then Start Flight there)\.$/;
+/** The refresh is what is left to do there. No state of the core tells it from the lines that ask for something else. */
+const REFRESH_LEFT = /^(Your booking is ready\.$|wayPoint needs you: (press refresh|refresh) )/;
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
   const { ask, s } = c, own = row.says?.(c);
@@ -257,22 +259,28 @@ export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
 
 /** Of the booking: wayPoint has no page of the airline open, so it sees none. */
 const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];
-const SEES = 'wayPoint will see it.', UNSEEN = "wayPoint can't check this. Press Done when it is done.";
+const SEES = 'wayPoint will see it.', CANT_CHECK = "wayPoint can't check this.", UNSEEN = "wayPoint can't check this. Press Done when it is done.";
+function refreshEnds({ line }: PlanAsk): string {
+  if (!REFRESH_LEFT.test(line)) return CANT_CHECK;
+  return TITLED.test(line) ? "wayPoint can't check this. Press Done when it shows." : line.includes('booking') ? 'Press Done when it shows.' : 'Press Done when your booking shows.';
+}
 /**
  * How what is asked ends: wayPoint sees it, or the pilot says it. Only where the core really looks (`kind`), and not beside a line that says so.
  * Null while wayPoint works, and without the core, which sees nothing then.
  */
 export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest') return null;
-  if (unseen(ask) && ask.amber) return "wayPoint can't check this.";
-  if (/\bpress Done\b|wayPoint (sees|will see|goes on by itself|files after that|reads the plan after that)/i.test(ask.line)) return null;
+  if (unseen(ask) && ask.amber) return CANT_CHECK;
+  if (/wayPoint (sees|will see|goes on by itself|files after that|reads the plan after that)/i.test(ask.line)) return null;
+  // Done there is for a flight that is tracking already: one that is started now wayPoint sees.
+  if (/\bpress Done\b/i.test(ask.line) && (ask.id !== ASK.start || unseen(ask))) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
   if (ask.id === 'makePlan') {
     if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.line) ? null : 'Nothing is read until you press.';
     const at = ask.activity?.at;
     return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint will see a booking you make.' : null;
   }
-  if (unseen(ask)) return !ask.canDone ? null : ask.id !== ASK.refresh ? UNSEEN : TITLED.test(ask.line) ? 'Press Done when it shows.' : 'Press Done when your booking shows.';
+  if (unseen(ask)) return !ask.canDone ? null : ask.id === ASK.refresh ? refreshEnds(ask) : UNSEEN;
   // The network's data can't be read now, and nobody knows when it can.
   if ((ask.id === 'submitFiling' || ask.id === 'connect' || ask.id === 'disconnect') && live.networkWhy(s)) return null;
   return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after Submit.' : SEES;
