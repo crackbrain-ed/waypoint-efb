@@ -2292,7 +2292,7 @@
      "links": [
       {
        "press": "fly.checkPlan",
-       "text": "Plan already made?"
+       "text": "Look for my plan"
       }
      ]
     },
@@ -3338,7 +3338,7 @@
      "links": [
       {
        "press": "fly.checkPlan",
-       "text": "Look again"
+       "text": "Look for my plan"
       }
      ]
     }
@@ -9276,7 +9276,7 @@
      "links": [
       {
        "press": "fly.checkPlan",
-       "text": "Plan already made?"
+       "text": "Look for my plan"
       }
      ]
     },
@@ -14297,7 +14297,7 @@
     "tone": "plain",
     "icon": null,
     "text": "Hi Captain, where do you want to go today?",
-    "second": "Choose how you fly, pick the flight, press Dispatch."
+    "second": "Choose how you fly and which flight, then press Dispatch."
    },
    "boxes": [
     {
@@ -15125,7 +15125,7 @@
     "tone": "plain",
     "icon": null,
     "text": "Hi Captain, where do you want to go today?",
-    "second": "Choose how you fly, pick the flight, press Dispatch."
+    "second": "Choose how you fly and which flight, then press Dispatch."
    },
    "boxes": [
     {
@@ -16491,7 +16491,7 @@
     "tone": "plain",
     "icon": null,
     "text": "Hi Captain, where do you want to go today?",
-    "second": "Choose how you fly, pick the flight, press Dispatch."
+    "second": "Choose how you fly and which flight, then press Dispatch."
    },
    "boxes": [
     {
@@ -18128,7 +18128,7 @@
      "links": [
       {
        "press": "fly.checkPlan",
-       "text": "Plan already made?"
+       "text": "Look for my plan"
       }
      ]
     },
@@ -18573,7 +18573,7 @@
       },
       {
        "press": "fly.checkPlan",
-       "text": "Look again"
+       "text": "Look for my plan"
       }
      ]
     },
@@ -18828,7 +18828,7 @@
     "tone": "plain",
     "icon": null,
     "text": "Hi Captain, where do you want to go today?",
-    "second": "Choose how you fly, say where from, press Dispatch."
+    "second": "Choose how you fly and where from, then press Dispatch."
    },
    "boxes": [
     {
@@ -21031,7 +21031,7 @@
     "tone": "plain",
     "icon": null,
     "text": "Hi, where do you want to go today?",
-    "second": "Choose how you fly, pick the flight, press Dispatch."
+    "second": "Choose how you fly and which flight, then press Dispatch."
    },
    "boxes": [
     {

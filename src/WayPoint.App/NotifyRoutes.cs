@@ -14,7 +14,7 @@ internal static class NotifyRoutes
     private const string OnThePc = "Where the notifications appear is changed on the PC.";
 
     /// <summary>Also a line of the page (stage/setNotify.ts).</summary>
-    private const string WindowsOff = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
+    private const string WindowsOff = "Windows doesn't show wayPoint's notifications. Switch them on in Windows Settings, System, Notifications.";
 
     private sealed record WhereBody(string? Where, string? Version);
 

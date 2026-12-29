@@ -23,7 +23,7 @@ const told = (view: EventsView, more: Partial<EventsTold> = {}): EventsTold => (
   s: before('vamsysVatsim').snapshot, view, flight: CHOSEN, served, airline: 'Example Air', connected: true, reads: true, flightOpen: false, signedIn: true, refused: { airline: null, network: null }, waits: { airline: null, network: null },
   networkReading: false, all: false, picked: null, infoOf: () => null, silent: false, ...more,
 });
-const states = Object.keys(eventsStates) as EventsAt[], bare = (text: string) => text.replace(/…/, '');
+const states = Object.keys(eventsStates) as EventsAt[];
 
 test("E13.5: every state of the airline's reading has today's sentence and presses, whatever stands around it", () => {
   let walked = 0;
@@ -34,7 +34,7 @@ test("E13.5: every state of the airline's reading has today's sentence and press
       const view = eventsView({ airline: { at, readAt, off, ...(!some && { events: [] }) } }), today = airlineState({ view, name, connected, reads, flightOpen, signedIn, refused, waits });
       const { state, read, again, beside } = eventsPage(told(view, { airline: name, connected, reads, flightOpen, signedIn, refused: { airline: refused, network: null }, waits: { airline: waits, network: null } })).airline;
       const say = JSON.stringify({ at, readAt, some, flightOpen, signedIn, connected, reads, refused, waits, name, off });
-      assert.deepEqual(state && { words: state.text, reads: state.reads, presses: state.links.map((l) => l.text) }, today && { words: bare(today.words), reads: !!today.reads, presses: today.presses.filter((p) => !(waits && connected && reads && (p === 'again' || p === 'read'))).map((p) => pressWords[p]) }, say);
+      assert.deepEqual(state && { words: state.text, reads: state.reads, presses: state.links.map((l) => l.text) }, today && { words: today.words, reads: !!today.reads, presses: today.presses.filter((p) => !(waits && connected && reads && (p === 'again' || p === 'read'))).map((p) => pressWords[p]) }, say);
       // One sentence and one press each: what stands in the state is not beside the time as well.
       assert.ok(!(again && state?.links.some((l) => l.text === again.text)), say);
       assert.ok(!(state && beside && state.text === beside.text), say);
