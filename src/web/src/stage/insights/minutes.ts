@@ -7,7 +7,7 @@ import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
 import { alongText } from './flight.ts';
 import { spanOf, STEPS, type PartId, type Slip } from './slip.ts';
 
-export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight…', unread: "The minutes of this flight can't be read now.", again: 'Try again', nothing: 'Nothing was recorded at this minute.' };
+export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight…', unread: "The minutes of this flight were not read.", again: 'Try again', nothing: 'Nothing was recorded at this minute.' };
 
 export interface Value { id: string; name: string; text: string; under?: string; air?: boolean }
 /** `wind`: against the way flown, where it is known in the air and at the touchdown. */

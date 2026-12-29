@@ -100,7 +100,7 @@ export const list = {
 
 export const countSay = (view: Insights) => plural(view.flights, 'flight');
 /** Null: every flight could be read. */
-export const leftOut = ({ unreadable }: Insights) => (unreadable ? `${plural(unreadable, 'flight')} can't be read and ${unreadable === 1 ? 'is' : 'are'} left out.` : null);
+export const leftOut = ({ unreadable }: Insights) => (unreadable ? `${plural(unreadable, 'flight')} not read and left out.` : null);
 
 export const howFlights = (view: Insights) => ({
   link: 'How this is measured', title: 'Flights',

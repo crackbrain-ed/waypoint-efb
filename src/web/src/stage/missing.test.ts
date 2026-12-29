@@ -78,14 +78,14 @@ test('risk 3: while nothing comes the aircraft stands, however late it gets', ()
 
 test('a silent sim: since when, that the flight is kept, and what is more urgent stays in front', () => {
   const d = draw(silence(flight()));
-  assert.deepEqual(d.sentence, { tone: 'plain', icon: 'stale', text: 'No data from MSFS for 2 min.', second: 'The flight is kept, and wayPoint keeps listening for the sim.' });
-  assert.equal(draw(silence(flight(), 20)).sentence!.text, 'No data from MSFS for under 1 min.');
+  assert.deepEqual(d.sentence, { tone: 'plain', icon: 'stale', text: 'No reading from MSFS for 2 min.', second: 'The flight is kept, and wayPoint keeps listening for the sim.' });
+  assert.equal(draw(silence(flight(), 20)).sentence!.text, 'No reading from MSFS for under 1 min.');
   assert.equal(rows(d).find((r) => r.label === 'Values')!.text, "MSFS isn't sending data since 10:22Z. Values read from the sim stopped at that moment.");
   // One that is not saved is not said to be kept, and neither is one that has not moved.
   const lost = draw(unsaved(silence(flight())));
-  assert.equal(text(lost), "wayPoint can't use the flight file. Nothing is being saved. No data from MSFS for 2 min. wayPoint keeps listening for the sim.");
+  assert.equal(text(lost), "wayPoint can't use the flight file. Nothing is being saved. No reading from MSFS for 2 min. wayPoint keeps listening for the sim.");
   assert.equal(draw(silence(load('plan-loading'))).sentence!.second!.includes('The flight is kept'), false);
-  assert.match(text(draw(calling(silence(flight())))), /wants to talk to you\..*No data from MSFS for 2 min\./);
+  assert.match(text(draw(calling(silence(flight())))), /wants to talk to you\..*No reading from MSFS for 2 min\./);
 });
 
 test('E2.4: without the sim the route and off blocks stand, the line stays, the aircraft is dim, and nothing of the sim is shown', () => {
@@ -230,11 +230,11 @@ test('E2.7: a flight that is not saved says so until it is, with the words of to
 });
 
 test('E2.10: settings that can\'t be read are said in a flight and on the start page, once, and go by themselves', () => {
-  assert.deepEqual(draw(settingsGone(flight())).sentence, { tone: 'failed', icon: 'failed', text: "Your settings can't be read.", second: 'No service is asked until they can.' });
-  assert.equal(text(draw(settingsGone(unsaved(flight())))), "wayPoint can't use the flight file. Nothing is being saved. Your settings can't be read. No service is asked until they can.", 'neither hides the other');
+  assert.deepEqual(draw(settingsGone(flight())).sentence, { tone: 'failed', icon: 'failed', text: "Your settings were not read.", second: 'No service is asked until they are.' });
+  assert.equal(text(draw(settingsGone(unsaved(flight())))), "wayPoint can't use the flight file. Nothing is being saved. Your settings were not read. No service is asked until they are.", 'neither hides the other');
   const lines = (s: Snapshot, page: 'start' | 'firstRun' | 'flight' | 'settings', lost = false) => linesOf(s, { lost, place: 'pc', page }).filter((l) => l.id === 'settings');
   for (const page of ['start', 'firstRun'] as const) {
-    assert.deepEqual(lines(settingsGone(load('start-empty')), page).map((l) => [l.title, l.body]), [["Your settings can't be read", 'No service is asked until they can.']]);
+    assert.deepEqual(lines(settingsGone(load('start-empty')), page).map((l) => [l.title, l.body]), [["Your settings were not read", 'No service is asked until they are.']]);
     assert.equal(lines(load('start-empty'), page).length, 0, 'once they are read it is gone');
     assert.equal(lines(settingsGone(load('start-empty')), page, true).length, 0, 'nothing is of now without the core');
   }
@@ -328,7 +328,7 @@ test('risk 1: in a time away, at every step, what is wrong stands in front and h
     if (lost || !s.flight!.away) continue;
     const d = draw(change(structuredClone(s))), said = d.step?.questions?.map((q) => q.sentence.text) ?? [];
     assert.equal(d.sentence!.tone, 'failed', `${name}, ${how}`);
-    assert.match(said[0], how === 'settings' ? /^Your settings can't be read\./ : /^wayPoint can't use the flight file\./, `${name}, ${how}`);
+    assert.match(said[0], how === 'settings' ? /^Your settings were not read\./ : /^wayPoint can't use the flight file\./, `${name}, ${how}`);
     for (const text of was.step?.questions?.map((q) => q.sentence.text) ?? [was.sentence!.text]) assert.ok(said.includes(text), `${name}, ${how}: ${text}`);
     assert.deepEqual([pressesOf(d), copiesOf(d)], [pressesOf(was), copiesOf(was)], `${name}, ${how}`);
     seen++;
@@ -363,14 +363,14 @@ test('a silent or paused sim takes no sentence of a time away, and without the s
     const before = said(s), m = stageModel(silence(view()[0]), { lost: false, last: null }) as StageDrawing;
     const all = m.step?.questions?.map((q) => q.sentence) ?? [m.sentence!];
     assert.ok(all.some((x) => x.text === before.text), name);
-    assert.ok(all.some((x) => /No data from MSFS for 2 min\./.test(`${x.text} ${x.second ?? ''}`)), `${name}: the silence is said too`);
+    assert.ok(all.some((x) => /No reading from MSFS for 2 min\./.test(`${x.text} ${x.second ?? ''}`)), `${name}: the silence is said too`);
     const held = view()[0];
     held.sim.state = 'paused';
     const paused = stageModel(held, { lost: false, last: null }) as StageDrawing, both = paused.step?.questions?.map((q) => q.sentence) ?? [paused.sentence!];
     assert.ok(both.some((x) => x.text === before.text) && both.some((x) => /Sim paused\./.test(`${x.text} ${x.second ?? ''}`)), `${name}, paused`);
   }
   assert.match(said(silence(awayViews.stayOff()[0])).text, /You chose to stay off\.$/);
-  for (const [s, why] of [[silence(at('away')), /No data from MSFS for 2 min\./], [simOff(at('away')), /Sim not connected\./]] as const) {
+  for (const [s, why] of [[silence(at('away')), /No reading from MSFS for 2 min\./], [simOff(at('away')), /Sim not connected\./]] as const) {
     assert.equal(said(s).text, "wayPoint doesn't know when to call you back.");
     assert.match(said(s).second!, why);
   }

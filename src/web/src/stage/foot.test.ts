@@ -232,7 +232,7 @@ test('the first line of the brief is the sentence where nothing else speaks, and
   assert.match(said(quiet(), true)!.text, /^wayPoint isn't answering/);
   const silent = quiet();
   silent.sim.state = 'noData';
-  assert.match(said(silent)!.text, /^No data from MSFS/);
+  assert.match(said(silent)!.text, /^No reading from MSFS/);
   const none = quiet();
   none.flight!.brief = undefined;
   assert.equal(said(none), null);

@@ -11,7 +11,7 @@
   { "says": "not in {network}'s history", "reads": "not in VATSIM's history" },
   "controller session",
   "{} not finished",
-  "{} that can't be read",
+  "{} not read",
   "Last session {}.",
   { "says": "{network}'s total for you: {}.", "reads": "VATSIM's total for you: {}." },
   "Left out: {}.",

@@ -15,7 +15,7 @@ import { G_METHOD, limitSay, touchOf } from './touch.ts';
 export const unknown = 'not known', LATER = 'Not worked out yet.';
 const NONE_KEPT = 'not kept';
 export const words = {
-  title: 'Flight', unread: "This flight can't be read now.", again: 'Try again', open: 'Open debrief', before: 'Flight before', after: 'Flight after', how: 'How this is measured',
+  title: 'Flight', unread: "This flight was not read.", again: 'Try again', open: 'Open debrief', before: 'Flight before', after: 'Flight after', how: 'How this is measured',
   told: 'Told and met', runway: 'On the runway', gaps: 'Pauses and lost contact', real: 'The real flight', table: ['Value', 'You', 'Real flight'] as [string, string, string],
   parts: 'The parts of the landing score', partsHead: ['Part', 'Points', 'Why'] as [string, string, string],
 };

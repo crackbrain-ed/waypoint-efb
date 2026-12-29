@@ -9,12 +9,12 @@
   "Repeat the PIN",
   "4 to 8 digits",
   "First start",
-  "Your setup could not be read.",
+  "Your setup was not read.",
   "Your setup is read when wayPoint is back.",
   "Reading your setup",
   "What you typed stays here until it is back.",
   "wayPoint isn't answering.",
-  "The apps could not be read.",
+  "The apps were not read.",
   "Skip",
   "Finish later"
 ]

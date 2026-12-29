@@ -6,7 +6,7 @@ import type { StageSentence } from './sentence.ts';
 import { settingsUnread } from './settings.ts';
 
 /** Without the settings nobody knows which service is switched on. */
-export const UNREAD = { title: "Your settings can't be read", body: 'No service is asked until they can.' } as const;
+export const UNREAD = { title: "Your settings were not read", body: 'No service is asked until they are.' } as const;
 
 /** That the flight is not saved, in one line: it stands under the sentence of a page that has lost the core, as nobody can say it is over. */
 export const notSaved = (s: Snapshot): string | undefined => banners({ ...s, backup: undefined }, false, false).map((b) => `${b.title}. ${b.body}`)[0];

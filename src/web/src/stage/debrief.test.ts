@@ -106,9 +106,9 @@ test('that the flight is not saved comes first, and no press goes for it', () =>
 test('settings that can\'t be read are said too', () => {
   const s = debriefViews.done().told;
   s.plugins = [{ id: 'example', on: false, runs: false, reason: 'The settings file can\'t be read.' }] as unknown as Snapshot['plugins'];
-  assert.equal(trouble(s)?.text, "Your settings can't be read.");
-  assert.equal(top(s).sentence!.text, "Your settings can't be read.");
-  assert.match(top(broken(s)).sentence!.second!, /Your settings can't be read\./);
+  assert.equal(trouble(s)?.text, "Your settings were not read.");
+  assert.equal(top(s).sentence!.text, "Your settings were not read.");
+  assert.match(top(broken(s)).sentence!.second!, /Your settings were not read\./);
 });
 
 test('without a recorded landing the list with the flight has its way in on the first value', () => {

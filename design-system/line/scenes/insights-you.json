@@ -200,7 +200,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -2159,7 +2159,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2436,7 +2436,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -4189,7 +4189,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -4399,7 +4399,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -6131,7 +6131,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6231,7 +6231,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -6873,7 +6873,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6958,7 +6958,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -7333,7 +7333,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7418,7 +7418,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -7764,7 +7764,7 @@
       "measure": {
        "source": "wayPoint's own logbook: its recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+       "method": "Firsts, runs and round numbers from your own logbook. A first is the first with wayPoint: what you flew before it doesn't count. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7833,7 +7833,7 @@
      "measure": {
       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
       "age": "Imported 10 Jan",
-      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
+      "method": "Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Method insights 1, scores draft 3.",
       "stale": false
      }
     }

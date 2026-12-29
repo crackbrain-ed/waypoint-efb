@@ -11,7 +11,7 @@ export interface FlightTable { label: string; head: string[]; rows: { id: string
 
 const LATER = 'It is still being worked out.', UNKNOWN = 'not known';
 export const toldWords = {
-  weather: 'Storms and rough air', unread: "The wind of this flight can't be read now.", again: 'Try again',
+  weather: 'Storms and rough air', unread: "The wind of this flight was not read.", again: 'Try again',
 };
 const whyOf = (reason: Reason | null) => (reason ? whyNot(reason) : LATER);
 export const alongText = (kt: number) => (Math.round(kt) ? `${Math.abs(Math.round(kt))} kt ${kt > 0 ? 'behind' : 'ahead'}` : 'none');

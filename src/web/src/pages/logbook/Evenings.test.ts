@@ -93,6 +93,6 @@ test('the note of a check is text and nothing else, and flights that cannot be r
   const { page, end } = await openEvenings(view);
   assert.equal(page.all('.wl-page-logbook__part img').length, 0);
   assert.ok(part(page, 'caught').includes(note));
-  assert.equal(page.text('[data-v="log.left"]'), "2 flights can't be read and are left out.");
+  assert.equal(page.text('[data-v="log.left"]'), "2 flights not read and left out.");
   end();
 });

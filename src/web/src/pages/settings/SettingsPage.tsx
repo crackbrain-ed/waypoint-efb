@@ -36,8 +36,8 @@ export default function SettingsPage(props: PageProps) {
           <Sections label="Sections" value={at} open={open} press="set.section" onPick={(id) => show(id as GroupId)} back={{ name: 'Back to the list', press: 'set.sections', onPress: () => setOpen(false) }}
             groups={groups.map((some) => some.map(({ draw: Group, ...one }) => ({ ...one, rows: <Group page={page} held={held} /> })))}
             over={<>
-              {problem.setup && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your settings could not be read.</Sentence>{again('setup', 'set.read')}</div>}
-              {problem.plugins && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={catalogue ? `${problem.plugins} Until they are read again their rows can't tell what is on.` : problem.plugins}>The plugins could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}
+              {problem.setup && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your settings were not read.</Sentence>{again('setup', 'set.read')}</div>}
+              {problem.plugins && <div className="wl-page-settings__problem"><Sentence tone="failed" icon="failed" second={catalogue ? `${problem.plugins} Until they are read again their rows can't tell what is on.` : problem.plugins}>The plugins were not read.</Sentence>{again('plugins', 'plg.read')}</div>}
               {(!view || !catalogue) && !problem.setup && !problem.plugins && <div className="wl-page-settings__reading"><Sentence tone={lost ? 'plain' : 'working'} work={!lost}>{lost ? "Your settings are read when wayPoint is back." : 'Reading your settings'}</Sentence></div>}
             </>} />
         </div>

@@ -42,7 +42,7 @@
   "{count} hours in your logbook",
   "Best landing score so far: {value}",
   "into {code}",
-  "A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G.",
+  "A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that was not read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G.",
   "The plan was not tonight's",
   "The filed plan differed from yours",
   "The aircraft was not at the departure airport",
@@ -64,7 +64,7 @@
   "Only ever your own flights. Never compared with other pilots or with the airline's points.",
   "Imported {today}",
   "No flights yet",
-  "{unreadable} can't be read and {unreadable} left out.",
+  "{unreadable} not read and left out.",
   "{SOURCE}, and VATSIM's public history, imported",
   "{method}{left} Method {method}, scores {scoreMethod}."
 ]

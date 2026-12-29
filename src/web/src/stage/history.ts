@@ -36,7 +36,7 @@ function previewLines(preview: HistoryPreview): string[] {
   if (preview.sessions === 0) return [told('{network} publishes no past sessions for this ID.')];
   const total = preview.pilotHours === null ? told("not in {network}'s history") : `${Math.round(preview.pilotHours)} h`;
   const left = [
-    preview.controllers > 0 && plural(preview.controllers, 'controller session'), preview.unfinished > 0 && `${preview.unfinished} not finished`, preview.unreadable > 0 && `${preview.unreadable} that can't be read`,
+    preview.controllers > 0 && plural(preview.controllers, 'controller session'), preview.unfinished > 0 && `${preview.unfinished} not finished`, preview.unreadable > 0 && `${preview.unreadable} not read`,
   ].filter(Boolean).join(', ');
   return [
     [preview.last && `Last session ${dayText(preview.last.slice(0, 10), preview.readAt.slice(0, 10))}.`, told(`{network}'s total for you: ${total}.`)].filter(Boolean).join(' '), left && `Left out: ${left}.`,

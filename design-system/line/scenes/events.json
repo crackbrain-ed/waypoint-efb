@@ -775,7 +775,7 @@
      "again": null,
      "beside": null,
      "state": {
-      "text": "VATSIM's events could not be read.",
+      "text": "VATSIM's events were not read.",
       "reads": false,
       "links": [
        {

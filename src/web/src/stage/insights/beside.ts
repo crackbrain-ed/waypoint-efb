@@ -7,7 +7,7 @@ import { lateBy, measures } from './measures.ts';
 import { whyNot } from './slip.ts';
 
 export const besideWords = {
-  title: 'Beside another flight', label: 'Beside', explain: 'Flights with the same type, newest first.', close: 'Close', reading: 'Reading the other flight', unread: "The other flight can't be read now.", again: 'Try again',
+  title: 'Beside another flight', label: 'Beside', explain: 'Flights with the same type, newest first.', close: 'Close', reading: 'Reading the other flight', unread: "The other flight was not read.", again: 'Try again',
   open: 'Open the other flight', value: 'Value',
 };
 const GROUPS = { sameRoute: 'Same route', sameLanding: 'Same landing' } as const;

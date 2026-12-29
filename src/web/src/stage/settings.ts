@@ -114,7 +114,7 @@ export function saidOnce(rows: readonly SettingRow[], could = rows): SettingRow[
 }
 /** Nothing was read: why, and the press that reads it again. Without a reason it is on its way. */
 export const unreadRow = (key: string, label: string, why: string | null, press: string): SettingRow => (
-  why === null ? { key, label, state: 'Not read yet' } : { key, label, state: 'Could not be read', tone: 'caution', note: why, control: { kind: 'button', press, args: {}, text: 'Read again', name: `Read again: ${label}` } });
+  why === null ? { key, label, state: 'Not read yet' } : { key, label, state: 'Not read', tone: 'caution', note: why, control: { kind: 'button', press, args: {}, text: 'Read again', name: `Read again: ${label}` } });
 
 /** How the core begins the reason of a plugin that waits for another one. */
 export const NEEDS = 'needs ';

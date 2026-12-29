@@ -160,7 +160,7 @@ test('risk 6: without an answer the switch stays as it was, and one that failed 
 });
 
 test('risk 6: with settings that can\'t be read no switch is drawn and nothing is claimed', async () => {
-  const snapshot = load('start-empty'), why = "Example is not used while your settings can't be read.";
+  const snapshot = load('start-empty'), why = "Example is not used while your settings are not read.";
   snapshot.plugins = [{ id: 'gsx', on: false, reason: why }] as unknown as Snapshot['plugins'];
   const { page, text, sent, end } = await openSettings({ snapshot, holds: core(full(), switches()) });
   await allOpen(page);
@@ -346,7 +346,7 @@ test('plugins that can\'t be read again say so on the page, and no row keeps wha
   await press('plugin-gsx', 'plg.use.app');
   await sent[0].answer(holds.view);
   await tick();
-  assert.match(page.text('.wl-page-settings__problem'), /The plugins could not be read\.\s*It is busy\. Until they are read again their rows can't tell what is on\./);
+  assert.match(page.text('.wl-page-settings__problem'), /The plugins were not read\.\s*It is busy\. Until they are read again their rows can't tell what is on\./);
   assert.ok(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').every((r) => /Can't tell: not read again$/.test(r.querySelector('.wl-row__state')!.textContent!)));
   assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row :is(input, button)').length, 0);
   delete holds.fails;
@@ -362,7 +362,7 @@ test('an empty list, one that fails and one that is slow each say so', async () 
   assert.match(empty.page.text('[data-v="plg.rows"]'), /wayPoint has no plugins to show\./);
   empty.end();
   const failing = await openSettings({ holds: { ...core(full()), fails: { setup: Response.json(refuse('The file is locked.'), { status: 500 }) } } });
-  assert.match(failing.page.text(), /Your settings could not be read\.\s*The file is locked\./);
+  assert.match(failing.page.text(), /Your settings were not read\.\s*The file is locked\./);
   assert.equal(failing.page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row, #window-onTop, #notify-needsYou').length, 0);
   delete failing.holds.fails;
   failing.page.click(failing.page.button('Read again'));

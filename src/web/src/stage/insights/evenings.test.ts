@@ -142,7 +142,7 @@ test('how each part is measured is said with the words of today', () => {
   view.unreadable = 1;
   const { last, bars, caught } = of(view);
   assert.deepEqual([last, bars, caught].map((p) => p.how.title), ['Evening timeline', 'Dispatch to off blocks', 'Caught']);
-  assert.match(last.how.measure.method, /^From pressing Dispatch to off blocks, split by what was stored: .* Where wayPoint doesn't know what a minute was, it is called not told apart\. The pushback itself comes after this time\. It is inside taxi out\. 1 flight can't be read and is left out\. Method /);
+  assert.match(last.how.measure.method, /^From pressing Dispatch to off blocks, split by what was stored: .* Where wayPoint doesn't know what a minute was, it is called not told apart\. The pushback itself comes after this time\. It is inside taxi out\. 1 flight not read and left out\. Method /);
   assert.match(bars.how.measure.method, /^Minutes from pressing Dispatch to off blocks, with the middle of the last 5\. Your first ten evenings are named from 60 evenings on\./);
   assert.match(caught.how.measure.method, /^A check that found a difference before off blocks, and each newer plan that was read\./);
 });

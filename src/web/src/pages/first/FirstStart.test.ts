@@ -163,13 +163,13 @@ test('without a connection it says so, keeps what is typed and sends nothing; wh
   gone.end();
   let broken = true;
   const told = firstViews.apps(), half = await openFirst(told, { gets: { '/api/setup': () => (broken ? new Response('', { status: 500 }) : { ...told.view, version: 'v1' }) } });
-  assert.match(half.page.text('.wl-page-first'), /Your setup could not be read\./);
+  assert.match(half.page.text('.wl-page-first'), /Your setup was not read\./);
   broken = false;
   await half.press('Read again');
   assert.equal(half.title(), '7 apps found');
   half.end();
   const plugins = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => new Response('', { status: 500 }) } });
-  assert.match(plugins.page.text('.wl-page-first'), /The apps could not be read\./);
+  assert.match(plugins.page.text('.wl-page-first'), /The apps were not read\./);
   await plugins.next();
   assert.equal(plugins.title(), NAME, 'nothing holds the pilot up');
   plugins.end();
@@ -522,7 +522,7 @@ test('while the plugins are read, or cannot be, the page never says that no app 
   slow.end();
   const failed = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => new Response('', { status: 500 }) } });
   assert.equal(failed.title(), "Can't tell which apps are here");
-  assert.match(failed.words(), /The apps could not be read\./);
+  assert.match(failed.words(), /The apps were not read\./);
   assert.ok(!/No app found|Add one here/.test(failed.words()));
   failed.end();
 });

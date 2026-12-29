@@ -280,7 +280,7 @@ function networkPart(told: EventsTold): EventsPart {
   if (networkOff(told)) return { ...base, rows: [], read: null, again: null, beside: null, state: off('network') };
   const listed = theirs(told), shown = new Set(listed.map((e) => e.id)), rows = listed.map((e) => rowOf(e, told)), hidden = networkFor(view, new Set(), true).filter((e) => !shown.has(ofNetwork(e).id)).length;
   const reading = say("Reading {network}'s events"), press = (text: string): EventsLink => ({ does: 'network', text, press: 'fly.events.read.network' });
-  const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say("{network}'s events could not be read.") : stand === 'none' ? 'Not read yet.' : null);
+  const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say("{network}'s events were not read.") : stand === 'none' ? 'Not read yet.' : null);
   const state: EventsSay | null = text === null ? null : { text, reads: networkReading, links: networkReading || waits.network ? [] : [press(stand === 'none' && !told.refused.network ? 'Read now' : words.again)] };
   return {
     ...base, rows, read: readAt(at, view.now), again: at && !networkReading && !waits.network && !state ? press(words.again) : null,

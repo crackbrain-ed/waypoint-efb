@@ -23,7 +23,7 @@ import { wayTo, type Way } from './ways.ts';
 const asked: { [Id in Question]: QuestionWords<Id> } = { landing, runway, stable, descent, wind, night, plan, told, route, fuel, evening, atc };
 const wordsFor = (id: Question) => asked[id] as unknown as QuestionWords<Question>;
 
-export const words = { title: 'Your flights answer', changed: 'changed', unread: "This answer can't be read now.", again: 'Try again', how: 'How this is measured' };
+export const words = { title: 'Your flights answer', changed: 'changed', unread: "This answer was not read.", again: 'Try again', how: 'How this is measured' };
 
 export const answerIn = ({ answers: { answers } }: Insights, id: Question): Answer | undefined => answers.find((a) => a.id === id);
 /** An approach was recorded, or may be in the older flights that are still being worked out. A touchdown that was seen has its approach before it. */

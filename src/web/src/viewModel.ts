@@ -94,7 +94,7 @@ export function navFoot(s: Snapshot): { name: string; state: string; icon: strin
   if (s.sim.mainMenu && s.sim.state === 'running') return { name, state: 'Main menu', icon: 'idle', status: 'idle' };
   if (s.sim.state === 'paused') return { name, state: 'Paused', icon: 'paused', status: 'running' };
   if (waitingForFlight(s)) return { name, state: 'Waiting for a flight', icon: 'idle', status: 'idle' };
-  if (s.sim.state === 'noData') return { name, state: 'No data', icon: 'stale', status: 'stale' };
+  if (s.sim.state === 'noData') return { name, state: 'No reading', icon: 'stale', status: 'stale' };
   return { name, state: 'Running', icon: null, status: 'ok' };
 }
 
@@ -151,15 +151,15 @@ export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true
 export const leftOpenReasons: Record<LeftOpen, string> = {
   notReported: "its flight isn't reported yet",
   reportUnproven: "its log doesn't show that the report went through",
-  [TRACKER_CANT_TELL]: "its log can't tell if the flight was reported",
+  [TRACKER_CANT_TELL]: "its log doesn't show whether the flight was reported",
   stillOpen: "didn't close",
   noWindow: 'has no window to close, only its tray icon',
   asking: 'is asking you something',
   otherPlace: 'runs from another folder',
-  noPath: "wayPoint can't tell where it is installed",
+  noPath: "wayPoint doesn't know where it is installed",
   cantRead: "wayPoint can't read it; it may run as administrator",
   refused: "Windows didn't let wayPoint ask it; it may run as administrator",
-  cantTell: "can't tell if it is running",
+  cantTell: 'not known if it is running',
   declined: "runs as administrator, and Windows' question wasn't answered with yes",
 };
 export const leftOpenReason = (why: LeftOpen | null) => leftOpenReasons[why ?? 'cantTell'] ?? leftOpenReasons.cantTell;

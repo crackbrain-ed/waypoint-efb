@@ -73,7 +73,7 @@ test('risk 4: minutes that can not be read say so once, the rest works, and they
   let failing = true;
   const one = view(), { page, end: close } = await openHome(one, { moments: async () => { if (failing) throw new Error('Example reason.'); return momentsOf(one.insights.home.latest!); } });
   end = close;
-  const said = () => page.text('main').split("The minutes of this flight can't be read now.").length - 1;
+  const said = () => page.text('main').split("The minutes of this flight were not read.").length - 1;
   assert.ok(said() > 0);
   assert.equal(page.all('[data-v="ins.last.now"] .wl-sentence').length, 1);
   await pressTop(page, 'ins.last', { value: 'pushback', part: 'air' });
@@ -212,7 +212,7 @@ test('risk 4: what is inside a part and can not be read says so, and is read aga
   const one = view(), { page, end: close } = await openHome(one, { flightPage: async () => { if (failing) throw new Error('Example reason.'); return pageOf(one.insights)!; } });
   end = close;
   await pressTop(page, 'ins.last', { part: 'out' });
-  assert.match(page.text('[data-v="ins.last.inside"]'), /The flights beside it can't be read now\..*Example reason\./);
+  assert.match(page.text('[data-v="ins.last.inside"]'), /The flights beside it were not read\..*Example reason\./);
   failing = false;
   page.click(page.find('[data-press="ins.last.inside.again"]'));
   await settle();

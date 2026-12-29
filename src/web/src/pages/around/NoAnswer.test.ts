@@ -70,7 +70,7 @@ test('E2.10: the start page and the first questions say once that the settings c
     const start = () => { const s = load('start-empty'); s.setup = { ...s.setup!, stored }; return s; };
     const { page, end } = await openLine(settingsGone(start()));
     const said = () => page.all('[data-v="set.unread"]').map((e) => e.querySelector('[role="status"]')!.textContent);
-    assert.deepEqual(said(), ["Your settings can't be read. No service is asked until they can."], stored ? 'start' : 'the first questions');
+    assert.deepEqual(said(), ["Your settings were not read. No service is asked until they are."], stored ? 'start' : 'the first questions');
     page.update(start(), false);
     await tick();
     assert.deepEqual(said(), []);
@@ -82,10 +82,10 @@ test('E2.10: a flight on a page of today, and one that was interrupted, say it o
   for (const [name, inLine] of [['vatsim-on-stand', 0], ['starting-tools', 0], ['interrupted-restart', 1], ['resume-waiting', 1], ['vatsim-cruise', 0]] as const) {
     const { page, end } = await openLine(settingsGone(load(name)));
     assert.equal(page.all('[data-v="set.unread"]').length, inLine, name);
-    assert.equal(document.body.textContent!.split("Your settings can't be read").length - 1 >= 1, true, name);
+    assert.equal(document.body.textContent!.split("Your settings were not read").length - 1 >= 1, true, name);
     page.update(load(name), false);
     await tick();
-    assert.doesNotMatch(document.body.textContent!, /settings can't be read/, name);
+    assert.doesNotMatch(document.body.textContent!, /settings were not read/, name);
     end();
   }
 });

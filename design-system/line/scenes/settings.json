@@ -6288,7 +6288,7 @@
    {
     "key": "phone-firewall",
     "label": "Windows Firewall",
-    "note": "Windows Firewall will probably stop phones. In an administrator terminal, run:",
+    "note": "Windows Firewall likely stops phones. In an administrator terminal, run:",
     "control": {
      "kind": "button",
      "press": "set.copy",

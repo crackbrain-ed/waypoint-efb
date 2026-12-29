@@ -85,7 +85,7 @@ test('E7.1b: a wind that can not be read is read again, and the flights under it
   const one = planCases['told mixed']();
   let ready = false;
   const page = await open(one, { flightPage: async () => { if (!ready) throw new Error('Gone.'); return one.flight as FlightPage; } });
-  assert.match(page.text('#logbook-part'), /The wind of this flight can't be read now\..*Gone\./);
+  assert.match(page.text('#logbook-part'), /The wind of this flight was not read\..*Gone\./);
   assert.equal(page.text('[data-v="ins.told.of"]'), 'The answer counts all 31 flights that kept a briefing. Here are those of the last 20 with a storm or rough air, told or met.');
   assert.equal(page.all('[data-press="ins.told.open"]').length, 10);
   page.click(page.find('[data-press="ins.told.all"]'));

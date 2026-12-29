@@ -19,7 +19,7 @@ const OPEN: Record<string, Partial<SelectBoxProps>> = {
   aircraft: { search, need: true }, chosen: { value: chosen, explain: 'The aircraft that is booked for this flight.' },
   services: { label: 'Fly with', options: AIRLINES, value: { id: 'a', text: 'Example Air' }, icon: 'ticket' },
   many: { search, options: Array.from({ length: 500 }, (_, i) => ({ id: String(i), text: `XAMPLE${i + 1}`, second: 'XEXA to XEXB' })), value: { id: '90', text: 'XAMPLE91' }, label: 'Flight' },
-  loading: { loading: true }, again: { value: chosen, again: { said: 'Read 09:50Z.', text: 'Read again', name: 'Read again', press: 'example', onAgain: () => {} } }, failed: { failed: { text: 'The list could not be read.', again: 'Read again', press: 'example', onAgain: () => {} } }, empty: { options: [], empty: 'No aircraft here.' },
+  loading: { loading: true }, again: { value: chosen, again: { said: 'Read 09:50Z.', text: 'Read again', name: 'Read again', press: 'example', onAgain: () => {} } }, failed: { failed: { text: 'The list was not read.', again: 'Read again', press: 'example', onAgain: () => {} } }, empty: { options: [], empty: 'No aircraft here.' },
   refused: { label: 'Alternate', options: [], search: { hint: 'Four letters' }, empty: 'Type an airport.', free: { check: () => 'Four letters, like XEXC.', onTake: () => {} } },
   long: { label: 'Profile', value: { id: 'l', text: LONG }, options: [{ id: 'l', text: LONG, second: `${LONG}, ${LONG}`, note: 'a long note at the right' }, { id: 'd', text: 'Default' }] },
 };

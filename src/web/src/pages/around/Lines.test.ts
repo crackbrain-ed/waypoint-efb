@@ -154,7 +154,7 @@ test('B1: a debrief from the Logbook says once that the core is lost and the fli
       const own = state === 'drawn' ? '[data-v="deb.say"]' : '[data-press="deb.back"]';
       await until(() => page.all(own).length);
       await settle();
-      assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief can't be read.", 'in use': "The debrief can't be read." }[state]!) > 0, true, at);
+      assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief was not read.", 'in use': "The debrief was not read." }[state]!) > 0, true, at);
       // What is about wayPoint itself stands over it as long as the core is there.
       assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
       // Why it can't be read is said while the core answers.
