@@ -546,8 +546,8 @@ public sealed partial class FlightSession
             || OnNetwork.Filing is not { } on) return null;
         if (_filing is { Step: { At: FilingAt.Limited, Until: { } until } } held && held.FlightId == flight.Id && _away.Filing && now >= until) _away.Filing = false;
         if (_away.Filing) return null;
-        // Asked for before the wait is over: it is made then, and the line says so far that wayPoint files.
-        if (Network?.FeedAt - flight.State.Away!.GoneAt < AwayRule.FeedLag)
+        // Asked for before the wait is over: it is made then. Without a list to wait for, the press is judged and says that it can't be read.
+        if (Network?.Fresh(now) == true && Network.FeedAt - flight.State.Away!.GoneAt < AwayRule.FeedLag)
         {
             _filing = null;
             return null;

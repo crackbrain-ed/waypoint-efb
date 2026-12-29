@@ -195,6 +195,23 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     }
 
     [Fact]
+    public void After_a_second_end_nobody_asked_for_its_entry_is_not_the_third_connection_s()
+    {
+        _since = At(0);
+        Cruise();
+        Drop();
+        Reconnect();
+        _since = At(_t);
+        Feeds(NoPlan, 1);
+        Drop();
+        Assert.Equal(("away", true), (Step, Away!.Unasked));
+        _plugin = Connected;
+        Second();
+        Feeds(Pilot(), 1);
+        Assert.Equal("lookingForPlan", Step);
+    }
+
+    [Fact]
     public void A_controller_here_is_asked_about_first_and_stay_connected_asks_vPilot_nothing()
     {
         Cruise(true, "SUEO_FSS");
@@ -766,6 +783,28 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Equal("filing", Step);
         Feeds(Pilot(), 1);
         Assert.Equal("back", Step);
+    }
+
+    /// <summary>File is pressed before the wait is over, and no list comes any more.</summary>
+    [Fact]
+    public void A_filing_asked_for_early_stops_when_the_list_does_and_files_nothing()
+    {
+        _since = At(0);
+        Cruise();
+        Leave();
+        Return();
+        _since = At(_t);
+        Feeds(Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" }), 1);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.File));
+        Second(5);
+        Assert.Equal(("filing", 0), (Step, _jobs.Count));
+        Second(300);
+        var job = Assert.Single(_jobs);
+        Assert.False(_session.MayFile(_session.FlightId!, job.PlanId, At(_t)));
+        Assert.NotNull(Flight(_t).Away!.Button);
+        Assert.Null(_store.LoadUnfinished()!.State.Away!.FiledAt);
+        Second(60);
+        Assert.Single(_jobs);
     }
 
     [Fact]
