@@ -3,12 +3,19 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { airlineLists, before, foundView, foundViews, type BeforeView } from '../../testing/beforeViews.ts';
-import { openBefore } from '../../testing/openBefore.ts';
+import { openBefore as openPage } from '../../testing/openBefore.ts';
 import { act, close, document, media, window } from '../../testing/dom.ts';
 import { tick } from '../../testing/line.ts';
 
 after(close);
-afterEach(() => { media.phone = false; });
+// A test that fails leaves its page open, and its clocks would keep the run from ending.
+const left = new Set<() => void>();
+afterEach(() => { media.phone = false; left.forEach((end) => end()); });
+async function openBefore(...how: Parameters<typeof openPage>) {
+  const b = await openPage(...how), end = () => { left.delete(end); b.end(); };
+  left.add(end);
+  return { ...b, end };
+}
 type Open = Awaited<ReturnType<typeof openBefore>>;
 type Name = keyof typeof foundViews;
 const names = Object.keys(foundViews) as Name[], STAGE = '.wl-app-shell__stage';
