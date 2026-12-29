@@ -333,6 +333,7 @@ export const notHeld: Record<string, string | Record<string, string>> = {
   themes: 'The scenes of the pages once more, under a sunset, by day and at night, which no core tells for all of them. Each page is held in its own scene, in every theme of the run.',
   weather: 'Every kind of weather on one sample flight, which no core tells at once. What the program draws of it is held in light, foot and stages.',
   'start-picture': 'The picture before the page is there, which no style of a page reaches. npm run test:start holds the built one.',
+  words: 'The good texts of wording.md, each alone on its component. No page shows them so.',
   behind: { 'settings-busy': 'The scene has a sky under the picture, and Settings without a flight has none. Settings over a picture is held in look.' },
   around: { closed: 'Only the frame before anything is open; it is held around every page.' },
 };
