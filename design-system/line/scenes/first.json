@@ -664,7 +664,7 @@
   },
   "book": {
    "label": "Book for me",
-   "note": "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+   "note": "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
    "on": true
   }
  },

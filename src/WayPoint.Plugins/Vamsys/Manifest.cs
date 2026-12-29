@@ -47,7 +47,7 @@ public sealed partial class VamsysPlugin : IPlugin
             new("signIn", SettingKind.SignIn, "vAMSYS sign-in") { Site = "vamsys" },
             new("bookForMe", SettingKind.Info, "Book for me in vAMSYS")
             {
-                Help = "wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+                Help = "wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
                 Saved = "bookForMe", SavedBy = "bookForMe", Use = SettingUse.Book, Link = "flows",
             },
             new("tracker", SettingKind.Info, "Tracker") { Words = "Pegasus", Link = "plugins/pegasus" },

@@ -82,7 +82,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -565,7 +565,7 @@
      "by": "Example Air",
      "on": false,
      "notes": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected."
      ],
      "says": [
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
@@ -1051,7 +1051,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -1536,7 +1536,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -2028,7 +2028,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -2523,7 +2523,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -3008,7 +3008,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -4275,7 +4275,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -4656,7 +4656,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -5222,7 +5222,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -5784,7 +5784,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -6299,7 +6299,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
@@ -6788,7 +6788,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
       "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [

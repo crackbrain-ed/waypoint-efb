@@ -13,6 +13,7 @@ import type { Flow, FlowTold } from './flows.ts';
 
 after(close);
 const { flowFor, flowHead, flowOf, lineAt, openFlight, savedOf } = await source('/src/stage/flows.ts') as typeof import('./flows.ts');
+const { bookSays } = await source('/src/stage/first.ts') as typeof import('./first.ts');
 const { learn } = await source('/src/tools.ts') as typeof import('../tools.ts');
 const told = (more: Partial<FlowTold> = {}): FlowTold => ({ s: load('start-empty'), view: flowsSetup(), catalogue: flowsCatalogue(), lost: false, place: 'pc', tablet: false, scenario: 'vamsysVatsim', open: new Set(), ...more });
 const flow = (more: Partial<FlowTold> = {}) => { const t = told(more); learn(t.catalogue); return flowOf(t); };
@@ -102,6 +103,15 @@ test('what booking brings is read before it is switched on, and in the opened st
   assert.deepEqual([step(flow({ view }), 'book').notes.length, step(flow({ view }), 'book').says.length], [0, 2]);
   view.bookForMe = false;
   assert.match(step(flow({ view }), 'book').notes[0], /could be affected\.$/);
+});
+
+test('the own-risk note keeps every fact, word for word, in Flows on and off and at the first start', () => {
+  const note = (airline: string) => `wayPoint reads your airport and flights, and books when you press Dispatch. ${airline}'s rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.`;
+  const view = flowsSetup();
+  assert.equal(step(flow({ view }), 'book').says[0], note('Example Air'));
+  view.bookForMe = false;
+  assert.equal(step(flow({ view }), 'book').notes[0], note('Example Air'));
+  assert.equal(bookSays().note, note('Example Air'));
 });
 
 test('what there is to know of the apps stands under them', () => {

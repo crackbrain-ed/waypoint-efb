@@ -68,7 +68,7 @@
   "Fly opens with {name}.",
   "When you press Dispatch, wayPoint books, plans and files in windows of its own, starts your apps and connects. You sign in there once. Any of it can be switched off in Flows.",
   "Book for me",
-  { "says": "wayPoint reads your airport and flights and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.", "reads": "wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected." },
+  { "says": "wayPoint reads your airport and flights, and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.", "reads": "wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected." },
   "Use 4 to 8 digits.",
   "The two PINs are different."
 ]

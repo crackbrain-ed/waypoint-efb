@@ -24,7 +24,7 @@
           "key": "bookForMe",
           "kind": "info",
           "label": "Book for me in vAMSYS",
-          "help": "wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+          "help": "wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
           "value": true,
           "link": "flows"
         },

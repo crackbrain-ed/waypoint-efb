@@ -218,7 +218,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   if (none) return { ...drawn, link: toAccount(line.id, 'Set up'), says: [ended(line.does)] };
   switch (id) {
     case 'book': {
-      const brings = say("wayPoint reads your airport and flights and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.");
+      const brings = say("wayPoint reads your airport and flights, and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.");
       // Read before it is switched on; then it is in the opened step.
       return { ...drawn, on: saved, does, notes: saved ? notes : [...notes, brings], says: [...(saved ? [brings] : []), 'Off: you choose the flight and book it yourself, in a window of wayPoint.'] };
     }

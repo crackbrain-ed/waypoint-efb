@@ -55,7 +55,7 @@
   "Saved",
   "Account",
   "Set up",
-  { "says": "wayPoint reads your airport and flights and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.", "reads": "wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected." },
+  { "says": "wayPoint reads your airport and flights, and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.", "reads": "wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected." },
   "Off: you choose the flight and book it yourself, in a window of wayPoint.",
   "By itself",
   "Yours",

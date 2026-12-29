@@ -233,6 +233,12 @@ public sealed class PluginSettingsTests
         Assert.Equal(("myVatsim", "myVATSIM", "radio-tower", "teal"), (tile.Id, tile.Name, tile.Icon, tile.Tint));
     }
 
+    [Fact]
+    public void The_own_risk_note_of_booking_keeps_every_fact() =>
+        Assert.Equal("wayPoint reads your airport and flights, and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access. "
+            + "wayPoint has no approval from them yet, so your account could be affected.",
+            BuiltIn.All.Select(make => make().Manifest).Single(m => m.Id == "vamsys").Settings.Single(s => s.Key == "bookForMe").Help);
+
     /// <summary>K2b.3, K2b.8: nothing a flow does is a switch here, and every link leads to a plugin there is.</summary>
     [Fact]
     public void The_twelve_declare_these_settings()

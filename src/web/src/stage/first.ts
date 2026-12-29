@@ -181,7 +181,7 @@ export const waysSay = (ways: readonly string[]) => [
 
 export const bookSays = () => ({
   label: 'Book for me',
-  note: say("wayPoint reads your airport and flights and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected."),
+  note: say("wayPoint reads your airport and flights, and books when you press Dispatch. {airline}'s rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected."),
 });
 
 const isPin = (typed: string) => /^[0-9]{4,8}$/.test(typed);
