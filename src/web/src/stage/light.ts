@@ -3,7 +3,7 @@
 import type { Snapshot } from '../state.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
-import { along, gateAt, type LineModel } from './linePlace.ts';
+import { along, gateAt, landsAt, leavesAt, type LineModel } from './linePlace.ts';
 import { HORIZON, isSpot, sunHeight, type Spot } from './sun.ts';
 
 /** The sun's height at the left edge, in the middle and at the right edge of the page; null where nobody knows it. */
@@ -47,6 +47,9 @@ export function endsOf(s: Snapshot, from: Lies, to: Lies): Ends {
 const fixesOf = (s: Snapshot): { minutes: number; spot: Spot }[] => (live.planFixes(s) ?? []).flatMap(({ lat, lon, minutesFromTakeOff }) =>
   (isSpot({ lat: lat ?? NaN, lon: lon ?? NaN }) && minutesFromTakeOff !== null ? [{ minutes: minutesFromTakeOff, spot: { lat: lat!, lon: lon! } }] : [])).sort((a, b) => a.minutes - b.minutes);
 
+/** What is still ahead is not before now, whatever its own time says. */
+export const notBefore = (now: number | null, at: number | null): number | null => (now === null || at === null ? at : Math.max(now, at));
+
 /** Before the flight: the departure at off blocks at the left, the arrival at the landing at the right. Without a landing the whole sky is the departure's. */
 export function heightsBefore(s: Snapshot, { from, to }: Ends, off: number | null, landing: number | null): Heights {
   const left = heightAt(s, from, off);
@@ -54,7 +57,10 @@ export function heightsBefore(s: Snapshot, { from, to }: Ends, off: number | nul
   const right = heightAt(s, to, landing);
   return right === null || !to || landing === null ? [left, left, left] : [left, heightAt(s, betweenSpots(from, to, 0.5), (off + landing) / 2), right];
 }
-export const heightsAtStand = (s: Snapshot, ends: Ends): Heights => heightsBefore(s, ends, ms(live.planOffBlocks(s)) ?? ms(live.now(s)), ms(live.planLanding(s)));
+export function heightsAtStand(s: Snapshot, ends: Ends): Heights {
+  const now = ms(live.now(s));
+  return heightsBefore(s, ends, ms(leavesAt(s)) ?? now, notBefore(now, ms(landsAt(s)?.at)));
+}
 
 /** Where the flight is, or will be, at each place of the line, and when. */
 export interface Way { spot: (at: number) => Spot | null; time: (at: number) => number | null }

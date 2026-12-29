@@ -9,11 +9,10 @@ import { localAt } from '../wire/zone.ts';
 import { factAt, factsOfAll, type AirportFact, type Fact, type Kind } from './facts.ts';
 import { listOf, shearOf, type AirportList } from './footList.ts';
 import { headOf } from './head.ts';
-import { heightAt, isDark, type Ends } from './light.ts';
-import { gateAt, type LineModel } from './linePlace.ts';
+import { heightAt, isDark, notBefore, type Ends } from './light.ts';
+import { gateAt, landsAt, leavesAt, type LineModel } from './linePlace.ts';
 import { oldText } from './old.ts';
 import { inUse, type End } from './runway.ts';
-import { unheard } from './sentence.ts';
 import type { Spot } from './sun.ts';
 import { fromProgram, thenOf } from './then.ts';
 import type { StageValue } from './values.ts';
@@ -26,8 +25,8 @@ export interface Cell {
   then?: string;
   mark?: string;
 }
-/** The clocks of an airport. Without its zone there is no local time. */
-export interface Times { local: { time: string; word: string } | null; zulu: string; note: string | null; said: string }
+/** The clocks of an airport. Without its zone there is no local time. `kind`: what goes before them where they are an estimate. */
+export interface Times { kind?: 'about'; local: { time: string; word: string } | null; zulu: string; note: string | null; said: string }
 export interface AirportView {
   end: End; icao: string;
   word: string | null; icon: string | null; age: string | null; none: string | null;
@@ -127,26 +126,25 @@ export function lightWord(s: Snapshot, spot: Spot | null, at: number): string | 
   return then === null ? null : then ? 'dark' : dark(at - NEAR) ? 'sun just up' : dark(at + NEAR) ? 'sun going down' : 'day';
 }
 /** `landing`: the clock is the one of the landing, else that of now. Without the connection nobody says "now". */
-function timesOf(s: Snapshot, zone: number | undefined, spot: Spot | null, landing: number | null, lost: boolean): Times {
+function timesOf(s: Snapshot, zone: number | undefined, spot: Spot | null, landing: number | null, lost: boolean, kind?: Times['kind']): Times {
   const at = landing ?? ms(live.now(s)), time = localAt(at, zone), zulu = landing === null ? formatTime(live.now(s)) : formatTime(new Date(landing).toISOString());
-  const light = landing === null ? null : lightWord(s, spot, landing), note = landing === null ? (lost ? null : 'now') : light ? `landing, ${light}` : 'landing';
-  return { local: time === null ? null : { time, word: 'local' }, zulu, note, said: [time && `Local ${time}`, `${zulu.slice(0, -1)} UTC`, note].filter(Boolean).join(', ') };
+  const light = landing === null ? null : lightWord(s, spot, landing), of = kind ? `${kind} ` : '', note = landing === null ? (lost ? null : 'now') : light ? `landing, ${light}` : 'landing';
+  return { ...(kind && { kind }), local: time === null ? null : { time, word: 'local' }, zulu, note, said: [time && `Local ${of + time}`, `${of + zulu.slice(0, -1)} UTC`, note].filter(Boolean).join(', ') };
 }
 
 export interface FootOptions { lost?: boolean; /** The values at the top of the page. */ top?: readonly StageValue[]; /** How the pilot has each airport told. */ modes?: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } }
 /** The airports of the foot. Both are given; where one alone has room it is the one that is `first`. */
 export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends, names: { from: string | null; to: string | null }, { lost = false, top = [], modes = {} }: FootOptions = {}): FootAirport[] {
   const { from, to } = headOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', landed = stage === 'taxiIn', now = ms(live.now(s)), facts = factsOfAll(top);
-  // The plan's time counts until the take-off. One that is over is no landing to come.
-  // What was expected by the last reading of a sim that is silent or gone is not said as if it were of now.
-  const about = unheard(s) ? null : ms(live.landingAbout(s)), expected = about ?? (onGround ? ms(live.planLanding(s)) : null), landing = landed || expected === null || (now !== null && expected < now) ? null : expected;
-  const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, stage === 'prepare' ? ms(live.planOffBlocks(s)) ?? now : now)), { lost, top: facts, raw: modes.from === 'metar' });
-  const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, landed ? now : about ?? ms(live.planLanding(s)))), { lost, top: facts, raw: modes.to === 'metar', landed });
+  // One that is over is no landing to come.
+  const lands = landsAt(s), expected = ms(lands?.at), landing = landed || expected === null || (now !== null && expected < now) ? null : expected;
+  const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, (stage === 'prepare' ? ms(leavesAt(s)) : null) ?? now)), { lost, top: facts, raw: modes.from === 'metar' });
+  const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, landed ? now : notBefore(now, expected ?? ms(live.planLanding(s))))), { lost, top: facts, raw: modes.to === 'metar', landed });
   const one = (view: AirportView | null, first: boolean, gate: number, parked: boolean, times: Times): FootAirport[] => (view ? [{
     ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: stage !== 'unknown' && (parked || (gate >= line.camera.from && gate <= line.camera.to)) ? view.picture : {},
   }] : []);
   return [
     ...one(left, onGround || !right, gateAt.to, stage === 'prepare', timesOf(s, live.zoneFrom(s), ends.from, null, lost)),
-    ...one(right, !onGround || !left, gateAt.ld, stage === 'prepare' || landed, timesOf(s, live.zoneTo(s), ends.to, landing, lost)),
+    ...one(right, !onGround || !left, gateAt.ld, stage === 'prepare' || landed, timesOf(s, live.zoneTo(s), ends.to, landing, lost, landing !== null && lands!.kind === 'estimate' ? 'about' : undefined)),
   ];
 }
