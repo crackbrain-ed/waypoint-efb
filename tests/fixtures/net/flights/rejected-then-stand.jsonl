@@ -1,0 +1,20 @@
+{"type":"header","version":1,"name":"Example rejected take-off, then the stand","startUtc":"2026-01-10T10:00:00Z","sim":"Example sim"}
+{"t":0,"type":"connected"}
+{"t":1,"type":"flightLoaded"}
+{"t":2,"type":"running","value":true}
+{"t":3,"type":"state","mach":0,"autopilot":false,"flapPositions":5,"flapsIndex":0,"aircraft":"Example Twinjet","atcModel":"ATCCOM.AC_MODEL_XTWN.0.text","atcType":"EXAMPLE","atcId":"X-EXMP","atcAirline":"XMP","atcFlightNumber":"123","parkingBrake":true,"lat":-35,"lon":-25,"altitudeFt":500,"pressureAltitudeFt":500,"heightAboveGroundFt":0,"indicatedSpeedKt":0,"groundSpeedKt":0,"verticalSpeedFpm":0,"headingMagneticDeg":90,"windFromDeg":250,"windSpeedKt":8,"temperatureC":7,"visibilityM":16000,"seaLevelPressureHpa":1012,"fuelKg":6500,"onGround":true,"engines":[false,false],"touchdownVelocityFps":4.1,"touchdownPitchDeg":-2.1,"touchdownBankDeg":-0.6,"any2gsxPort":10001,"altimeterHpa":1013.25,"pitchDeg":0,"simTimeUtc":"2026-01-10T10:00:05Z"}
+{"t":20,"type":"state","engines":[true,false]}
+{"t":25,"type":"state","engines":[true,true]}
+{"t":30,"type":"state","groundSpeedKt":0,"parkingBrake":false}
+{"t":35,"type":"state","groundSpeedKt":3}
+{"t":55,"type":"state","groundSpeedKt":3}
+{"t":60,"type":"state","groundSpeedKt":0,"flapsIndex":2}
+{"t":65,"type":"state","groundSpeedKt":15,"lon":-25}
+{"t":130,"type":"state","mach":0,"groundSpeedKt":15,"indicatedSpeedKt":0,"lon":-24.99}
+{"t":148,"type":"state","groundSpeedKt":120,"indicatedSpeedKt":120,"lon":-24.978}
+{"t":162,"type":"state","groundSpeedKt":12,"indicatedSpeedKt":0,"lon":-24.972,"flapsIndex":2}
+{"t":262,"type":"state","groundSpeedKt":12,"lon":-25}
+{"t":266,"type":"state","groundSpeedKt":0}
+{"t":268,"type":"state","parkingBrake":true}
+{"t":272,"type":"state","engines":[false,false]}
+{"t":430,"type":"state"}

@@ -1,0 +1,25 @@
+{
+  "fixture": "slew-over-landing.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "slew from the approach to the taxi in"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut",
+      "climb",
+      "cruise",
+      "descent",
+      "approach",
+      "taxiIn",
+      "onStand"
+    ],
+    "parked": {
+      "airport": "XEXB"
+    }
+  }
+}

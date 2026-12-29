@@ -1,0 +1,19 @@
+{
+  "fixture": "rejected-then-stand.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "a roll rejected at 120 kt, and back to the stand with the engines off"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut"
+    ],
+    "parked": {
+      "airport": "XEXA"
+    }
+  }
+}

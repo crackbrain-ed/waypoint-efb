@@ -1,0 +1,35 @@
+{"type":"header","version":1,"name":"Example flight moved by hand in the air","startUtc":"2026-01-10T10:00:00Z","sim":"Example sim"}
+{"t":0,"type":"connected"}
+{"t":1,"type":"flightLoaded"}
+{"t":2,"type":"running","value":true}
+{"t":3,"type":"state","mach":0,"autopilot":false,"flapPositions":5,"flapsIndex":0,"aircraft":"Example Twinjet","atcModel":"ATCCOM.AC_MODEL_XTWN.0.text","atcType":"EXAMPLE","atcId":"X-EXMP","atcAirline":"XMP","atcFlightNumber":"123","parkingBrake":true,"lat":-35,"lon":-25,"altitudeFt":500,"pressureAltitudeFt":500,"heightAboveGroundFt":0,"indicatedSpeedKt":0,"groundSpeedKt":0,"verticalSpeedFpm":0,"headingMagneticDeg":90,"windFromDeg":250,"windSpeedKt":8,"temperatureC":7,"visibilityM":16000,"seaLevelPressureHpa":1012,"fuelKg":6500,"onGround":true,"engines":[false,false],"touchdownVelocityFps":4.1,"touchdownPitchDeg":-2.1,"touchdownBankDeg":-0.6,"any2gsxPort":10001,"altimeterHpa":1013.25,"pitchDeg":0,"simTimeUtc":"2026-01-10T10:00:05Z"}
+{"t":20,"type":"state","engines":[true,false]}
+{"t":25,"type":"state","engines":[true,true]}
+{"t":30,"type":"state","groundSpeedKt":0,"parkingBrake":false}
+{"t":35,"type":"state","groundSpeedKt":3}
+{"t":55,"type":"state","groundSpeedKt":3}
+{"t":60,"type":"state","groundSpeedKt":0,"flapsIndex":2}
+{"t":65,"type":"state","groundSpeedKt":15,"lon":-25}
+{"t":130,"type":"state","mach":0,"groundSpeedKt":15,"indicatedSpeedKt":0,"lon":-24.99}
+{"t":150,"type":"state","mach":0.22,"groundSpeedKt":145,"indicatedSpeedKt":145,"altitudeFt":500,"pressureAltitudeFt":500,"heightAboveGroundFt":0,"verticalSpeedFpm":0,"lon":-24.97,"pitchDeg":0,"fuelKg":6400}
+{"t":151,"type":"state","onGround":false,"verticalSpeedFpm":3000}
+{"t":160,"type":"state","pitchDeg":10}
+{"t":180,"type":"state","flapsIndex":0}
+{"t":261,"type":"state","mach":0.5,"altitudeFt":6000,"pressureAltitudeFt":6000,"heightAboveGroundFt":5500,"verticalSpeedFpm":3000,"groundSpeedKt":300,"indicatedSpeedKt":250,"pitchDeg":5}
+{"t":262,"type":"state","autopilot":true,"verticalSpeedFpm":0,"pitchDeg":2}
+{"t":290,"type":"state","slew":true}
+{"t":310,"type":"state","slew":false}
+{"t":330,"type":"state","altitudeFt":6000,"pressureAltitudeFt":6000,"heightAboveGroundFt":5500,"verticalSpeedFpm":0,"groundSpeedKt":300,"indicatedSpeedKt":250}
+{"t":331,"type":"state","verticalSpeedFpm":-2500,"pitchDeg":-1}
+{"t":390,"type":"state","altitudeFt":3500,"pressureAltitudeFt":3500,"heightAboveGroundFt":3000,"verticalSpeedFpm":-2500,"groundSpeedKt":200,"indicatedSpeedKt":190,"flapsIndex":1}
+{"t":391,"type":"state","verticalSpeedFpm":-1200}
+{"t":420,"type":"state","flapsIndex":3,"pitchDeg":2}
+{"t":539,"type":"state","autopilot":false,"mach":0.21,"verticalSpeedFpm":-1100,"groundSpeedKt":135,"indicatedSpeedKt":135,"pitchDeg":4.5}
+{"t":540,"type":"state","onGround":true,"altitudeFt":500,"pressureAltitudeFt":500,"heightAboveGroundFt":0,"verticalSpeedFpm":0,"groundSpeedKt":130,"indicatedSpeedKt":130,"lon":-20.99,"touchdownVelocityFps":2.5,"touchdownPitchDeg":-3.2,"touchdownBankDeg":1.1}
+{"t":545,"type":"state","pitchDeg":0}
+{"t":560,"type":"state","mach":0.02,"groundSpeedKt":15,"indicatedSpeedKt":0,"lon":-20.975,"fuelKg":5600}
+{"t":580,"type":"state","flapsIndex":0,"groundSpeedKt":15}
+{"t":590,"type":"state","mach":0,"groundSpeedKt":0,"lon":-20.965}
+{"t":592,"type":"state","parkingBrake":true}
+{"t":595,"type":"state","engines":[false,false]}
+{"t":610,"type":"state","groundSpeedKt":0}

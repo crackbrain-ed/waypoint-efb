@@ -1,0 +1,25 @@
+{
+  "fixture": "go-around.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "an approach broken off 700 ft over the field, a circuit, and a landing at the destination"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut",
+      "climb",
+      "cruise",
+      "descent",
+      "approach",
+      "taxiIn",
+      "onStand"
+    ],
+    "parked": {
+      "airport": "XEXB"
+    }
+  }
+}

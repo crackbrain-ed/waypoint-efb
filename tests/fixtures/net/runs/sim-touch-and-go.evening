@@ -1,0 +1,13 @@
+# A touch and go at the destination, and then a full stop.
+run     sim-touch-and-go
+cases   none
+start   scenario=justFly startTools=off closeTools=off
+flight  net/flights/touch-and-go
+pilot   script
+limit   1300
+at 5    pilot press Dispatch from=XEXA to=XEXB
+at +10  pilot flies from=26
+when    flight=completed
+at +20  world msfs=closed
+at +5   pilot press Done
+end     done by 1200
