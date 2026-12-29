@@ -249,8 +249,9 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                 ?? (held is not null && Content(held) == Content(newest) ? held.Alternate : null),
         };
         var corrects = ReferenceEquals(after[first], connected);
+        var told = connected is not null && Content(connected) == Content(taken);
         // An older one read again never replaces what was taken, nor does the filing itself what the connection corrected in it.
-        if (held is not null && (taken.FiledAt < held.FiledAt || _corrected && !corrects && taken.FiledAt == held.FiledAt
+        if (held is not null && (taken.FiledAt < held.FiledAt || _corrected && !told && taken.FiledAt == held.FiledAt
             || Content(held) == Content(taken) && taken.Callsign == held.Callsign && taken.FiledAt == held.FiledAt
             && taken.Alternate == held.Alternate && taken.OffBlock == held.OffBlock)) return;
         var other = held is null || Content(held) != Content(taken);
