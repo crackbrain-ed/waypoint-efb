@@ -1,6 +1,7 @@
 // The Settings page: the list of its sections, from the files in groups/, and the one that is chosen. What the setup and the plugins say is
 // read here once for all of them, and every press of a row goes out from here.
 import { useContext, useEffect, useRef, useState } from 'react';
+import { READ_AGAIN } from '../../phrases.ts';
 import { ArrivalContext } from '../../places.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
@@ -28,7 +29,7 @@ export default function SettingsPage(props: PageProps) {
     if (here.current !== arrived && !opening) setOpen(false);
     here.current = arrived;
   }, [arrived]);
-  const again = (what: 'setup' | 'plugins', press: 'set.read' | 'plg.read') => <Button kind="quiet" press={press} onPress={() => held.read(what)}>Read again</Button>;
+  const again = (what: 'setup' | 'plugins', press: 'set.read' | 'plg.read') => <Button kind="quiet" press={press} onPress={() => held.read(what)}>{READ_AGAIN}</Button>;
   return (
     <div className="wl-root">
       <AppShell title="Settings" place={page.place} nav={nav} header={<Head told={told} lost={lost} />} fixed>

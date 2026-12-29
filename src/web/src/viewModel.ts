@@ -1,4 +1,5 @@
 // All formatting and wording, as pure functions.
+import { TRY_AGAIN } from './phrases.ts';
 import type { LeftOpen, Snapshot, StageId } from './state.ts';
 import { SCENARIO, TRACKER_CANT_TELL, UNTIL_TOLD } from './oldNames.ts';
 import { flownWith, knownTool, toolOf, withRole } from './tools.ts';
@@ -250,7 +251,7 @@ export function appBanner(
   // The core takes a second try of this one alone.
   if (n.kind === 'failed' && n.why === 'needsAdmin') return {
     ...base, ...(!said && { offer: 'Start it yourself, or let wayPoint try again.' }),
-    action: { label: 'Try again', run: () => answer(n.key, true) }, second: { label: 'Not now', run: () => answer(n.key, false) },
+    action: { label: TRY_AGAIN, run: () => answer(n.key, true) }, second: { label: 'Not now', run: () => answer(n.key, false) },
   };
   if (n.kind === 'failed') return { ...base, action: { label: 'OK', run: () => answer(n.key, false) } };
   return {

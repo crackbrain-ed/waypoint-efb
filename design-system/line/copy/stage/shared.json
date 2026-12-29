@@ -114,7 +114,7 @@
   "In the air",
   "Flown",
   "OAT",
-  "wayPoint isn't answering.",
+  { "says": "wayPoint isn't answering.", "from": "phrases.ts" },
   "This page can't be loaded.",
   "This page can't be shown.",
   "This page is not loaded yet.",

@@ -26,7 +26,6 @@
   "Credits left this month: {left} of your {limit}.",
   { "says": "{realFlights} counts {used} credits used in the last 30 days", "reads": "Flightradar24 counts {used} credits used in the last 30 days" },
   { "says": "Credits used in the last 30 days: not read from {realFlights}", "reads": "Credits used in the last 30 days: not read from Flightradar24" },
-  "Read again",
   "Read again: credits used",
   "Can't tell while it has failed.",
   "Sign in",

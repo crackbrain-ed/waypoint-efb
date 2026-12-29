@@ -1,6 +1,7 @@
 // What the Start screen asks of the pilot for a plan: cleaning of typed text, the shapes the core checks again,
 // the reason Start waits, and the times. Pure: the screen holds only what was typed.
 import { SITE } from './oldNames.ts';
+import { UNANSWERED } from './phrases.ts';
 import type { OfferedAircraft, Snapshot, StartOffer } from './state.ts';
 import { isOnline, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from './viewModel.ts';
 
@@ -170,7 +171,7 @@ export function withRoute(draft: StartDraft, setup: Snapshot['setup'], { from, t
   return shown === kind ? next : { ...next, scenario: scenarioFor(kind, networkOn(draft, setup, kind)), ...(kind === 'planned' && { nets: { ...draft.nets, planned: networkOn(draft, setup, kind) } }) };
 }
 
-const NOT = { held: 'Something else is filled in there. It stays as you left it.', unknown: "wayPoint doesn't know both airports.", unanswered: "wayPoint isn't answering." };
+const NOT = { held: 'Something else is filled in there. It stays as you left it.', unknown: "wayPoint doesn't know both airports.", unanswered: UNANSWERED };
 /** Said on Fly where an idea was not taken. */
 export const notTaken = (from: string, to: string, why: keyof typeof NOT) => ({ title: `${from} to ${to} is not filled in`, body: NOT[why], lasting: true });
 

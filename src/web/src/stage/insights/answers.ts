@@ -2,6 +2,7 @@
 // whether there is an answer (Insights/Answers.cs); the words of each question are in a file of its own in answers/.
 import type { Question } from '../../book.ts';
 import { plural } from '../../insights.ts';
+import { TRY_AGAIN } from '../../phrases.ts';
 import type { Answer, AnswerOf, AnswerValues, Insights } from '../../state.ts';
 import { atc } from './answers/atc.ts';
 import { descent } from './answers/descent.ts';
@@ -23,7 +24,7 @@ import { wayTo, type Way } from './ways.ts';
 const asked: { [Id in Question]: QuestionWords<Id> } = { landing, runway, stable, descent, wind, night, plan, told, route, fuel, evening, atc };
 const wordsFor = (id: Question) => asked[id] as unknown as QuestionWords<Question>;
 
-export const words = { title: 'Your flights answer', changed: 'changed', unread: "This answer was not read.", again: 'Try again', how: 'How this is measured' };
+export const words = { title: 'Your flights answer', changed: 'changed', unread: "This answer was not read.", again: TRY_AGAIN, how: 'How this is measured' };
 
 export const answerIn = ({ answers: { answers } }: Insights, id: Question): Answer | undefined => answers.find((a) => a.id === id);
 /** An approach was recorded, or may be in the older flights that are still being worked out. A touchdown that was seen has its approach before it. */

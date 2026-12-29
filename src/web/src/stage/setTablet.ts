@@ -1,4 +1,5 @@
 // The app for the tablet inside the sim: how it stands, and the one press that fits. On the PC only.
+import { TRY_AGAIN } from '../phrases.ts';
 import type { tablet as reader } from '../wire/select.ts';
 import { tablet } from '../wire/select.ts';
 import { unreadRow, type RowPress, type SettingRow } from './settings.ts';
@@ -33,7 +34,7 @@ export function tabletRows(view: TabletView | null, why: string | null): Setting
   const main = now === 'off' || now === 'someLeft' ? button('set.tablet.add', 'Add to the tablet')
     : now === 'adds' ? button('set.tablet.remove', 'Cancel')
       : now === 'notFound' ? button('set.tablet.folder', 'Choose the folder')
-        : now === 'failed' ? button(wanted ? 'set.tablet.add' : 'set.tablet.remove', 'Try again')
+        : now === 'failed' ? button(wanted ? 'set.tablet.add' : 'set.tablet.remove', TRY_AGAIN)
           : remove ? button('set.tablet.remove', 'Remove') : null;
   return [{
     key: KEY, label: LABEL, wide: true, note: tabletWords(view), ...(remove && { more: 'Remove it here before you uninstall wayPoint.' }),

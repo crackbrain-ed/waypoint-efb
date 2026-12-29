@@ -1,5 +1,6 @@
 // The look of the pages: the name, the theme, what is behind the page, how it moves. Every row is drawn from the setup as it was read;
 // what a slider stands at before it is saved comes from the page.
+import { UNREAD_STATE } from '../phrases.ts';
 import type { PluginCatalogue, SetupView, Snapshot, WallpaperTint } from '../state.ts';
 import { nameOf } from '../wire/names.ts';
 import { plugins, setup } from '../wire/select.ts';
@@ -91,7 +92,7 @@ function charts({ view, catalogue }: LookTold): SettingRow {
 
 /** While the settings' file can't be read, what the core holds is only the default: a row says that, and nothing can be changed. */
 const unread = (s: Snapshot, rows: SettingRow[]): SettingRow[] => (settingsUnread(s) ? rows.map(({ key, label, control, pictures, ...row }) => (
-  key === THEME || (!control && !pictures) ? { ...row, key, label, control } : { key, label, state: 'Not read' })) : rows);
+  key === THEME || (!control && !pictures) ? { ...row, key, label, control } : { key, label, state: UNREAD_STATE })) : rows);
 
 export function lookRows(told: LookTold): SettingRow[] {
   const { s, view, where, choice } = told, name = setup.callMe(view);

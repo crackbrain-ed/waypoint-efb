@@ -42,6 +42,5 @@
   "Opens the route in {charts}, in your browser. Needs your own account there.",
   "{charts} is off in Plugins.",
   "Plugins",
-  "Plugins: {charts}",
-  "Not read"
+  "Plugins: {charts}"
 ]
