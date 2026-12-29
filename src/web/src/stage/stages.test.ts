@@ -151,6 +151,12 @@ test('loaded, each service has its value; one not read has the plan\'s, marked s
   assert.deepEqual(rows('loaded', 'State'), Array(3).fill(['Done', undefined]));
   assert.deepEqual(rows('loaded', 'Read from'), [['GSX', undefined], ['the sim', undefined], ['GSX', undefined]]);
   assert.deepEqual(rows('unread', 'Read from'), [['the plan from SimBrief', 'plan'], ['the plan from SimBrief', 'plan'], ['GSX', undefined]]);
+  assert.deepEqual(rows('unread', 'State'), Array(3).fill(['Done', undefined]));
+  // A flight without passengers misses no count.
+  const empty = (more: object) => drawn('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: 0 }, more))[0], how = empty({}).more.rows.find((r) => r.label === 'How it is measured')!.text;
+  assert.deepEqual([empty({}).figure, empty({}).unit, empty({}).tag?.text, how], ['0', undefined, 'plan', "The plan's passengers."]);
+  const runs = empty({ boarded: 0, boarding: { state: 'running', words: 'Boarding' } });
+  assert.deepEqual([runs.figure, runs.unit, runs.tag], ['0', undefined, undefined]);
   // The plan's does not grow old with the sim.
   assert.deepEqual(drawn('unread', (s) => silence(s)).slice(0, 2).map((v) => v.state), ['ok', 'ok']);
 });

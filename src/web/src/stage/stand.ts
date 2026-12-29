@@ -29,9 +29,10 @@ const shown = {
 } as const;
 
 /** How the figure is measured: the fuel is the sim's own, the rest the handling counts. */
-function method(s: Snapshot, id: Service['id'], planned?: true): string {
+function method(s: Snapshot, id: Service['id'], count: Service['count']): string {
+  const planned = count?.planned;
   if (id === 'cargo') return 'A percentage: nothing gives the weight.';
-  if (id === 'boarding') return planned ? "The plan's passengers. No count was read." : 'As the ground handling counts it.';
+  if (id === 'boarding') return planned ? `The plan's passengers.${count!.now === '0' ? '' : ' No count was read.'}` : 'As the ground handling counts it.';
   return planned ? `The plan's block fuel. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}` : "The sim's fuel, which rose with the refuelling.";
 }
 
@@ -40,7 +41,7 @@ function service(s: Snapshot, page: Page, { id, state, word, count }: Service): 
   const { at: _, ...drawn } = shown[id], good = placedNow(s, page), planned = count?.planned;
   const more: StageList = { title: drawn.label, rows: [
     row(drawn.wire, 'State', word), ...(count?.plan ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
-    ...(planned ? ofPlan(s) : [from(id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null)]), ...(count || state !== 'done' ? [measured(method(s, id, planned))] : []),
+    ...(planned ? ofPlan(s) : [from(id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null)]), ...(count || state !== 'done' ? [measured(method(s, id, count))] : []),
   ] };
   if (state === 'cantTell' || (state === 'done' && !count)) return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
   if (!count) return { ...drawn, figure: word, ...good, more };

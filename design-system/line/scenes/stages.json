@@ -2347,17 +2347,12 @@
      {
       "wire": "std.cargo",
       "label": "State",
-      "text": "Not known"
+      "text": "Done"
      },
      {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
      }
     ]
    },

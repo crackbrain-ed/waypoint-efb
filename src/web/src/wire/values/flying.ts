@@ -8,7 +8,7 @@ export const flying = {
   'std.pax': { shows: 'On board, of how many', reads: ['live.loading', 'live.boarded', 'live.passengersPlanned'], shape: ['openLeg.services'], missing: { says: "once done the plan's, marked as the plan's, or the sign; before, the state as a word" }, stale: 'mute', pace: 'snap' },
   'std.fuel': { shows: "Fuel, of the plan; once loaded what is on board, or the plan's, marked as the plan's", reads: ['live.fuelNow', 'live.fuelPlanned'], shape: ['openLeg.services'], missing: FUEL, stale: 'mute', pace: 'snap' },
   // No field gives a weight: it is a percentage.
-  'std.cargo': { shows: 'Cargo, in per cent', reads: ['live.cargo'], shape: ['openLeg.services'], missing: { says: 'the state as a word' }, stale: 'mute', pace: 'snap' },
+  'std.cargo': { shows: 'Cargo, in per cent', reads: ['live.cargo'], shape: ['openLeg.services'], missing: { says: 'once done its sign; before, the state as a word' }, stale: 'mute', pace: 'snap' },
   'std.rwy': { shows: 'Runway, and the wind against it', reads: ['live.networkFrom', 'live.atisFrom', 'live.runwayFrom', 'live.planRunwayFrom', 'live.weatherReport'], shape: ['openLeg.runwayOf', 'weatherWords.alongKt', 'weatherWords.noseWords'], missing: 'hide', pace: '15 s' },
   'txo.gs': { shows: 'Ground speed', reads: ['live.groundSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'txo.wind': { shows: 'Wind, with its arrow', reads: ['live.windFrom', 'live.windSpeed'], shape: ['wire/format.ts', 'stage/wind.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },

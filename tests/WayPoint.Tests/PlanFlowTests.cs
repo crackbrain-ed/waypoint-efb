@@ -185,6 +185,21 @@ public sealed partial class PlanFlowTests
         Assert.Equal(((int?)0, (int?)null), (After(5, 5).Boarded, After(6, 6).Boarded));
     }
 
+    [Theory]
+    [InlineData("5:180 5:10 5:120 6:120", 120)]
+    [InlineData("5:180 5:10 5:120 6:0", 120)]
+    [InlineData("5:165 6:165 5:20 5:120 6:120", 120)]
+    [InlineData("5:165 6:165 1:0 5:0 5:20 5:120 6:0 1:0", 120)]
+    [InlineData("5:110 6:120 6:0 1:0", 120)]
+    [InlineData("5:110 0:0 5:0 6:0", 110)]
+    public void The_count_held_is_this_boardings_own(string series, int held)
+    {
+        var flow = Picked();
+        foreach (var one in series.Split(' ').Select(x => x.Split(':').Select(int.Parse).ToArray()))
+            flow.Sample(AtStand.Own("gsx.boarding", one[0]).Own("gsx.boarded", one[1]), true, At(50));
+        Assert.Equal(("done", (int?)held), (flow.Loading()!.Boarding.State, flow.Loading()!.Boarded));
+    }
+
     [Fact]
     public void GSX_zero_is_cant_tell_and_absent_outside_the_flow()
     {

@@ -94,11 +94,11 @@ export function services(s: Snapshot): Service[] {
     if (!state) return [];
     const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words.startsWith('Bypassed') ? 'Skipped' : 'Not available', cantTell: 'Not known' }[state];
     const done = state === 'done', aim = plan === null ? null : formatNumber(plan);
-    const count: Service['count'] = (done || state === 'running') && now !== null ? { now: formatNumber(shown!), unit, plan: aim } : done && aim !== null ? { now: aim, unit, plan: null, planned: true } : null;
+    const count: Service['count'] = (done || state === 'running') && now !== null ? { now: formatNumber(shown!), unit, plan: plan ? aim : null } : done && aim !== null ? { now: aim, unit, plan: null, planned: true } : null;
     const [whole, tail] = [id === 'cargo' ? 100 : plan, unit ? ` ${unit}` : ''];
     return [{
       id, icon, name, state, word, count,
-      share: done ? 1 : count && whole ? Math.min(1, now! / whole) : null,
+      share: done ? (count ? 1 : null) : count && whole ? Math.min(1, now! / whole) : null,
       spoken: `${name}${count?.planned ? ', plan' : ''}: ${!count ? (done ? 'no reading' : word) : count.plan === null || (done && id === 'fuel') ? `${count.now}${tail}` : `${count.now} of the ${count.plan}${tail} on the plan`}.`,
     }];
   };
@@ -111,8 +111,8 @@ export function services(s: Snapshot): Service[] {
     // and tell nothing. Once the plan's fuel is there, no less than that is said. The bar goes by the reading itself.
     ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel, target, 'kg',
       fuel === null ? null : Math.max(Math.floor(fuel / 10) * 10, target !== null && fuel >= target ? target : 0)),
-    // GSX loads the cargo with the boarding and has no state for it: done without a percent ever read is not known.
-    ...of('cargo', 'briefcase', 'Cargo', boarding.state === 'done' && cargo === null ? { ...boarding, state: 'cantTell' } : boarding, 'Loading', cargo, null, '%'),
+    // GSX loads the cargo with the boarding and has no state for it.
+    ...of('cargo', 'briefcase', 'Cargo', boarding, 'Loading', cargo, null, '%'),
     ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 0), null),
   ];
 }
