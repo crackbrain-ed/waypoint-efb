@@ -34,6 +34,8 @@ public sealed record DetectorState
     public DateTimeOffset? EnginesOffSince { get; set; }
     public bool EnginesWereOn { get; set; }
     public bool? PressureSource { get; set; }
+    /// <summary>Pressure altitude less altitude, when both were last read.</summary>
+    public double? PressureOffsetFt { get; set; }
     public double? LevelAltitude { get; set; }
     /// <summary>Since the climb began, in cruise since the last level held.</summary>
     public double? Highest { get; set; }
@@ -187,7 +189,7 @@ public sealed class StageDetector
         if (length > _rules.LongGapSeconds)
         {
             _s.Grounded = null;
-            (_s.LevelAltitude, _s.Highest, _s.Lowest) = (null, null, null);
+            (_s.LevelAltitude, _s.Highest, _s.Lowest, _s.PressureOffsetFt) = (null, null, null, null);
             ForgetLevels();
             Enter(null, null, StageBasis.Inferred, changes);
             return;
@@ -248,8 +250,11 @@ public sealed class StageDetector
 
     private double? TrackAltitude(DateTimeOffset at, SimSample sample, bool first)
     {
-        var pressure = sample.PressureAltitudeFt is not null;
-        if ((sample.PressureAltitudeFt ?? sample.AltitudeFt) is not { } feet) return null;
+        if (sample.PressureAltitudeFt - sample.AltitudeFt is { } offset) _s.PressureOffsetFt = offset;
+        // Without its pressure altitude the aircraft is followed by the other one, however long: the two drift apart by far less than a descent.
+        var read = sample.PressureAltitudeFt ?? sample.AltitudeFt + _s.PressureOffsetFt;
+        var pressure = read is not null;
+        if ((read ?? sample.AltitudeFt) is not { } feet) return null;
         if (_s.PressureSource is { } source && source != pressure)
         {
             _s.Trend.Clear();
@@ -343,7 +348,7 @@ public sealed class StageDetector
         var level = _s.Level[^1].Time - _s.Level[0].Time >= _rules.LevelSeconds;
         var levelSince = _s.Level[0].Seen ? _s.Level[0].At : (DateTimeOffset?)null;
 
-        // With another source of the altitude the level it left is gone, and nothing tells the way down from the descent.
+        // With another source of the altitude, and no word on how the two differ, the level it left is gone, and nothing tells the way down from the descent.
         var lost = _s.Leaving is not null && _s.Highest is null;
         _s.Highest = Math.Max(_s.Highest ?? feet, feet);
         _s.Lowest = Math.Min(_s.Lowest ?? feet, feet);

@@ -13,7 +13,7 @@ public partial class StageDetectorTests
 {
     /// <summary>
     /// A flight from the stand, told in words. A number is the flight level it goes to, "=150" holds it for 150 seconds.
-    /// The place: "far" 610 NM to go, "nm150" that many, "tod" past the top of descent, "off" not on the route.
+    /// "loss5" are 5 seconds without a pressure altitude, on the way to the next word or in it. The place: "far" 610 NM to go, "nm150" that many, "tod" past the top of descent, "off" not on the route.
     /// </summary>
     private sealed class Evening
     {
@@ -22,7 +22,7 @@ public partial class StageDetectorTests
         private RouteAhead? _ahead;
         private double _feet = 500, _fpm = 2000, _ground;
         private bool _slew, _unread, _indicated;
-        private int _t;
+        private int _t, _loss;
 
         public StageDetector Detector { get; private set; } = new(new StageRules());
         /// <summary>The stages after the taxi out. A descent has the level its time stands for, and the one it was told at.</summary>
@@ -31,7 +31,7 @@ public partial class StageDetectorTests
 
         public Evening(string words)
         {
-            for (var i = 0; i < 15; i++) Give(Ground(i < 5 ? 0 : 10, i >= 5, lon: -25 + _t * 1e-5), false);
+            for (var i = 0; i < 15; i++) Give(Ground(i < 5 ? 0 : 10, i >= 5, lon: -25 + _t * 1e-5) with { PressureAltitudeFt = words.StartsWith("indicated") ? null : 500 }, false);
             _rows.Clear();
             Fly(words);
         }
@@ -52,7 +52,8 @@ public partial class StageDetectorTests
             else if (word.StartsWith("ground")) _ground = Number(word, 6);
             else if (word is "unread" or "read") _unread = word == "unread";
             else if (word is "slew" or "noslew") _slew = word == "slew";
-            else if (word == "indicated") _indicated = true;
+            else if (word is "indicated" or "pressure") _indicated = word == "indicated";
+            else if (word.StartsWith("loss")) _loss = (int)Number(word, 4);
             else if (word.StartsWith("fpm")) _fpm = Number(word, 3);
             else if (word.StartsWith("gap")) _t += (int)Number(word, 3);
             else if (word is "save" or "old") Restart(word == "old");
@@ -80,7 +81,8 @@ public partial class StageDetectorTests
 
         private void Air(bool paused = false) => Give(Support.Air(_feet, _t, _feet - _ground) with
         {
-            HeightAboveGroundFt = _unread ? null : _feet - _ground, Slew = _slew, PressureAltitudeFt = _indicated ? null : _feet,
+            HeightAboveGroundFt = _unread ? null : _feet - _ground, Slew = _slew,
+            PressureAltitudeFt = _indicated || _loss-- > 0 ? null : _feet, AltitudeFt = _feet * 1.04,
         }, paused);
 
         private void Give(SimSample sample, bool paused)
@@ -144,7 +146,9 @@ public partial class StageDetectorTests
     // From a height it held no level at.
     [InlineData("far 200 =150 380 200", "Climb Cruise Descent:370>330")]
     [InlineData("nm150 360 =150 403.5 360 =150", "Climb Cruise Descent:393>393")]
+    [InlineData("far 200 =150 270 150", "Climb Cruise Descent:260>180")]
     [InlineData("off 380 200", "Climb Descent:370>330")]
+    [InlineData("off 360 =150 403.5 360 fpm130 361 nm150 365", "Climb Cruise Climb Descent:393>363")]
     // Near, past the top of descent, or a height that can't be read: at once, and it stays.
     [InlineData("nm150 360 =150 340 =150 320 =150", "Climb Cruise Descent:347>347")]
     [InlineData("nm150 360 =150 150 nm60 =900 15", "Climb Cruise Descent:347>347 Approach")]
@@ -164,10 +168,23 @@ public partial class StageDetectorTests
     [InlineData("nm150 ground500 360 =150 15 40 =300 10", "Climb Cruise Descent:347>347 Approach Climb Descent:30>30 Approach")]
     // Readings that say less.
     [InlineData("far 360 =150 345 pause600 =10 360 =150", "Climb Cruise")]
-    [InlineData("far 360 =150 343 indicated 320", "Climb Cruise Descent:347>343")]
+    [InlineData("indicated far 360 =150 343 pressure 320", "Climb Cruise Descent:347>343")]
     [InlineData("far 360 =150 343 gap1900 300 =300", "Climb Cruise - Descent:?>334")]
     [InlineData("far slew 360 =150 340 =300", "Climb Cruise Descent:347>347")]
     public void A_way_down_is_the_descent_when_it_leaves_the_cruise_levels_or_can_be_nothing_else(string flown, string rows) => Gives(rows, new(flown));
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    [InlineData(100_000)]
+    public void Without_a_pressure_altitude_a_level_change_stays_one_and_a_descent_is_told_as_soon(int seconds)
+    {
+        Gives("Climb Cruise", new($"far 360 =150 403.5 392 loss{seconds} 360 =300"));
+        Gives("Climb Cruise", new($"far 360 =150 403.5 380 loss{seconds} 360 =300"));
+        Gives("Climb Cruise", new($"far 360 =150 403.5 360 =60 loss{seconds} =300"));
+        Gives("Climb Cruise Descent:347>310", new($"far 360 =150 343 loss{seconds} 100"));
+        Gives("Climb Cruise Descent:347>347", new($"nm150 360 =150 355 loss{seconds} 330"));
+    }
 
     [Theory]
     [InlineData("far 360 =150 343 | 100", "Climb Cruise Descent:347>310")]
