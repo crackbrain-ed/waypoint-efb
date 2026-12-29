@@ -278,8 +278,8 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
     [InlineData("state90", "flight/plan/originRunway", ExampleRun.Img)]
     [InlineData("state90", "flight/plan/destinationRunway", ExampleRun.Img)]
     [InlineData("oddPlan", "flight/planRead/latest/requestId", ExampleRun.Img)]
-    [InlineData("state90", "flight/network/filing/differences/2/planned", ExampleRun.Img)]
-    [InlineData("state90", "flight/network/filing/differences/4/planned", $"XAAAB {ExampleRun.Img} XAAAC")]
+    [InlineData("state90", "flight/network/filing/differences/0/planned", ExampleRun.Img)]
+    [InlineData("state90", "flight/network/filing/differences/2/planned", $"XAAAB {ExampleRun.Img} XAAAC")]
     [InlineData("state90", "flight/network/departure/atis/letter", ExampleRun.Img)]
     [InlineData("state90", "flight/network/departure/online/0/frequency", ExampleRun.Bold)]
     [InlineData("state90", "flight/weather/arrival/text", $"{ExampleRun.Img} RUNWAY 27")]
@@ -296,8 +296,8 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
     {
         var differences = flights.Marked.Said["state90"]["flight"]!["network"]!["filing"]!["differences"]!.AsArray();
         var bold = ExampleRun.Filed(ExampleRun.Bold);
-        // Codes are compared in capitals, and a type is what stands before the first stroke.
-        Assert.Equal([("departure", bold.ToUpperInvariant()), ("arrival", bold.ToUpperInvariant()), ("alternate", bold), ("aircraft", bold.Split('/')[0].ToUpperInvariant()),
+        // A type is compared in capitals, and it is what stands before the first stroke.
+        Assert.Equal([("alternate", bold), ("aircraft", bold.Split('/')[0].ToUpperInvariant()),
             ("route", $"XAAAB {ExampleRun.Filed(ExampleRun.Img)} XAAAC")], differences.Select(d => ((string?)d!["field"], (string?)d["filed"])));
     }
 

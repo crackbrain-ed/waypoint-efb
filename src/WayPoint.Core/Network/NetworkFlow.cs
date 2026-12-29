@@ -90,6 +90,10 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     /// <summary>A feed received since then, and still fresh.</summary>
     public bool ReadSince(DateTimeOffset since, DateTimeOffset now) => Fresh(now) && _feedAt >= since;
 
+    /// <summary>The newest filing is another flight's, made after this plan. Filing now could replace it, so the pilot is asked.</summary>
+    public FilingAt? Another(PlanSummary plan) => Newer(plan) is not { } filed || filed.CanBeOf(plan, Pressed) ? null
+        : filed.SameAirports(plan) ? FilingAt.OtherFiling : FilingAt.CantTell;
+
     /// <summary>
     /// A plan of the pilot's that already stands on the network for this plan's airports and is no filing made after it: a
     /// prefile not newer than the plan, or any plan on their connection. Filing over it could replace it.
@@ -206,9 +210,16 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
 
     /// <summary>
     /// The filing held, unless it is not newer than the plan: that one was filed for the plan this one replaced, so it
-    /// counts for nothing.
+    /// counts for nothing. Nor does one that can only be another flight's, until this flight's own was seen: from then on it is compared.
     /// </summary>
-    public Filing? FiledFor(PlanSummary? plan) => plan is null || Filed?.FiledAt > Since(plan) ? Filed : null;
+    public Filing? FiledFor(PlanSummary? plan) => plan is null || (Newer(plan) is { } filed && (Seen || filed.CanBeOf(plan, Pressed))) ? Filed : null;
+    private Filing? Newer(PlanSummary plan) => Filed?.FiledAt > Since(plan) ? Filed : null;
+
+    /// <summary>wayPoint pressed for this flight's filing.</summary>
+    public bool Pressed { get; set; }
+
+    /// <summary>This flight's filing was seen on the network.</summary>
+    public bool Seen { get; set; }
 
     /// <summary>A filing after this is the flight's, also when its plan was made later.</summary>
     public DateTimeOffset? FiledSince { get; set; }
@@ -218,7 +229,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private void Take(PlanSummary? plan, DateTimeOffset now)
     {
         if (plan is null) return;
-        var held = FiledFor(plan);
+        var held = Newer(plan);
         // The connected entry's plan carries the callsign connected with, which is what the filed one is checked against.
         // Its time is the last position update, not the filing, so it only corrects a filing already taken.
         var connected = held is not null && _pilot?.Plan is { } own ? own with { Callsign = null } : null;
@@ -231,15 +242,19 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         var taken = after[first] with
         {
             Callsign = after.Skip(first).Select(f => f.Callsign).LastOrDefault(c => c is not null) ?? held?.Callsign,
+            OffBlock = after.Skip(first).Select(f => f.OffBlock).LastOrDefault(o => o is not null) ?? (held is not null && Content(held) == Content(newest) ? held.OffBlock : null),
             // One place may tell that there is none where another says nothing of it.
             Alternate = after.Skip(first).Select(f => f.Alternate).LastOrDefault(a => a is not null)
                 ?? (held is not null && Content(held) == Content(newest) ? held.Alternate : null),
         };
-        // An older one read again never replaces what was taken.
-        if (held is not null && (taken.FiledAt < held.FiledAt || Content(held) == Content(taken) && taken.Callsign == held.Callsign && taken.FiledAt == held.FiledAt
-            && taken.Alternate == held.Alternate)) return;
-        if (held is null || Content(held) != Content(taken)) _seenAt = now;
-        else taken = taken with { FiledAt = held.FiledAt };
+        var corrects = ReferenceEquals(after[first], connected);
+        // An older one read again never replaces what was taken, nor does the filing itself what the connection corrected in it.
+        if (held is not null && (taken.FiledAt < held.FiledAt || !corrects && Content(held) != Content(taken) && taken.FiledAt == held.FiledAt
+            || Content(held) == Content(taken) && taken.Callsign == held.Callsign && taken.FiledAt == held.FiledAt
+            && taken.Alternate == held.Alternate && taken.OffBlock == held.OffBlock)) return;
+        var other = held is null || Content(held) != Content(taken);
+        if (other) _seenAt = now;
+        if (held is not null && (corrects || !other)) taken = taken with { FiledAt = held.FiledAt };
         Filed = taken;
     }
 
@@ -331,6 +346,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         /// <summary>The network did not tell it. A null without this, as wayPoint 1.0.12 and before wrote it, says that there is none.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool AlternateUntold { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? OffBlock { get; init; }
     }
     private sealed record CallsignDetail(string? Callsign, bool PlanAttached);
 
@@ -352,7 +369,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         List<ExternalRecord> records = [];
         if (Filed is { FiledAt: { } filed } f)
             records.Add(new(on.Id + FilingRow, filed, on.Name, _seenAt ?? filed, false, JsonSerializer.Serialize(
-                new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route) { AlternateUntold = f.Alternate is null }, Json)));
+                new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route) { AlternateUntold = f.Alternate is null, OffBlock = f.OffBlock }, Json)));
         var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached), Json);
         if (_connectedAt is { } connected) records.Add(new(on.Id + ConnectedRow, connected, on.Name, connected, false, callsign));
         if (_disconnectedAt is { } gone) records.Add(new(on.Id + DisconnectedRow, gone, on.Name, gone, false, callsign));
@@ -373,7 +390,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                     case FilingRow when JsonSerializer.Deserialize<FilingDetail>(record.Detail, Json) is { } f:
                         // This run may have read since (a read-back tried again): the file fills only what is missing.
                         if (Filed is not null) break;
-                        Filed = new(f.Callsign, f.Departure, f.Arrival, f.Alternate ?? (f.AlternateUntold ? null : ""), f.Level, f.Aircraft, f.Route, record.At);
+                        Filed = new(f.Callsign, f.Departure, f.Arrival, f.Alternate ?? (f.AlternateUntold ? null : ""), f.Level, f.Aircraft, f.Route, record.At) { OffBlock = f.OffBlock };
                         _seenAt = record.FetchedAt;
                         break;
                     case ConnectedRow when JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json) is { } c:

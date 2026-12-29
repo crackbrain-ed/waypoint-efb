@@ -52,7 +52,7 @@ public sealed partial class WorldTests
         ["file"] = "on: True | off: False",
         ["filing"] =
             "none: 0, feed False | filed: 2 at 25000 of 09:58, feed True | differs: 2 at 24000 of 09:58, feed True | earlier: 2 at 25000 of 09:10, feed True | old: 2 at 25000 of 05:00, feed False | " +
-            "pressed: 0, feed False | stillConnected: 2 at 25000 of 09:58, feed True",
+            "pressed: 0, feed False | stillConnected: 2 at 25000 of 09:58, feed True | foreign: 2 at 25000 of 10:00, feed False",
         ["flight"] = "interrupted: off, 1 at -35/-25.0, 300 kt in the air x Example Twinjet, told Connected load runs True Closed",
         ["handle"] = "on: True True | noSubmit: True False | off: False False",
         ["handling"] =

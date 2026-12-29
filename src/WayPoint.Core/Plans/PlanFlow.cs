@@ -604,7 +604,8 @@ public sealed partial class PlanFlow
     {
         if (!_online || StateOf(AskId.MakePlan) != "seen") return;
         if (!_asks.ContainsKey(AskId.SubmitFiling)) _asks[AskId.SubmitFiling] = new() { RaisedAt = now };
-        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > (FiledSince is { } since && since < _picked!.MadeAt ? since : _picked!.MadeAt))
+        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > (FiledSince is { } since && since < _picked!.MadeAt ? since : _picked!.MadeAt)
+            && filed.CanBeOf(_picked, FilingPressed))
             Close(events, AskId.SubmitFiling, "seen",
                 $"Filed on {_names.Network}{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
         if (!IsOpen(AskId.SubmitFiling) && _connectDue is null && Loaded())

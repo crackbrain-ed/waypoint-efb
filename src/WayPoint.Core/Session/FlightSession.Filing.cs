@@ -107,6 +107,7 @@ public sealed partial class FlightSession
         if (_filingChecked?.FlightId != flight.Id) _filingChecked = (flight.Id, now);
         var since = _filingChecked.Value.At;
         if (!network.ReadSince(since, now)) return Stop(new(now - since >= FeedWait ? FilingAt.Unread : FilingAt.Checking));
+        if (network.Another(picked) is { } another) return Stop(new(another));
         // A filing newer than the plan closes the ask by itself.
         if (network.Filed?.FiledAt > picked.MadeAt) return null;
         // The flight before is still on the network: filing waits until a fresh feed shows the pilot offline.
@@ -170,6 +171,7 @@ public sealed partial class FlightSession
         if (flight.State.Filing?.PlanId != planId || _filingByHand == flight.Id || unfit is not null
             || plan.Picked is not { } picked || Network is not { } network) return FilingAt.NoLongerFits;
         if (!network.Fresh(now)) return FilingAt.Unread;
+        if (network.Another(picked) is { } another) return another;
         return network.Filed?.FiledAt > picked.MadeAt || network.StandingFor(picked) is not null ? FilingAt.NoLongerFits : null;
     }
 
