@@ -39,6 +39,7 @@ export function check(): string[] {
     if (outs && !pair && (phone || outs.closest('.wl-sentence')) && Math.abs(box(outs).left - box(phone ? note : words).left) > 1) wrong.push(`the links of "${name}" begin at ${Math.round(box(outs).left)}`);
     if (filled && (stacked ? box(filled).top < box(words).bottom - 12 : box(filled).right < box(note).right - 1)) wrong.push(`the button of "${name}" is not in its place`);
     if (filled && outs && phone && !pair && box(outs).top < box(filled).bottom) wrong.push(`the links of "${name}" stand over its button`);
+    if (filled && outs && stacked && outs.closest('.wl-sentence')) for (const b of outs.querySelectorAll('.wl-button')) if (box(b).bottom > box(filled).top + 0.5) wrong.push(`"${b.textContent}" lies over the button of "${name}"`);
     for (const b of note.querySelectorAll('.wl-button')) if (box(b).height < 44 || box(b).right > innerWidth) wrong.push(`"${b.textContent}" is ${Math.round(box(b).height)} high and ends at ${Math.round(box(b).right)}`);
   }
   return wrong;
