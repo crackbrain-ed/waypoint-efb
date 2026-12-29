@@ -73,13 +73,19 @@ const late = (name: 'vatsim-ready' | 'vatsim-taxi-out', minutes: number, change:
   return s;
 };
 test('a landing that is an estimate says about, one of the plan is the plan\'s, and late at the gate it is the core\'s', () => {
-  const told = (s: Snapshot) => { const { kind, zulu } = both(s)[1].times; return [kind, zulu]; }, asked = (at: string) => (s: Snapshot) => { arrivalOf(s).atLanding!.for = `2026-01-10T${at}:00Z`; };
+  const told = (s: Snapshot) => { const { kind, zulu } = both(s)[1].times; return [kind, zulu]; }, asked = (at: string) => (s: Snapshot) => { arrivalOf(s).atLanding!.for = `2026-01-10T${at}:00Z`; }, unasked = (s: Snapshot) => { delete arrivalOf(s).atLanding; };
   assert.deepEqual(told(late('vatsim-ready', -10)), [undefined, '10:43Z']);
   assert.deepEqual(told(late('vatsim-ready', 30, asked('11:13'))), ['about', '11:13Z']);
-  assert.deepEqual(told(late('vatsim-ready', 30, (s) => { delete arrivalOf(s).atLanding; })), ['plan', '10:43Z']);
-  assert.deepEqual(told(late('vatsim-ready', 60, (s) => { delete arrivalOf(s).atLanding; })), [undefined, '11:03Z'], 'the plan\'s has gone by');
+  assert.deepEqual(told(late('vatsim-ready', -10, unasked)), [undefined, '10:43Z']);
+  // Without the core's own time it is now and the plan's time from off blocks to the landing.
+  for (const [minutes, at] of [[30, '11:13Z'], [36, '11:19Z'], [60, '11:43Z'], [90, '12:13Z']] as const) assert.deepEqual(told(late('vatsim-ready', minutes, unasked)), ['about', at]);
+  const night = (s: Snapshot) => { unasked(s); const { times } = s.flight!.plan!; for (const k of Object.keys(times) as (keyof typeof times)[]) times[k] = new Date(Date.parse(times[k]!) + 13 * 3600000).toISOString(); s.now = '2026-01-10T23:33:00Z'; };
+  assert.deepEqual(told(late('vatsim-ready', 0, night)), ['about', '00:13Z'], 'over midnight');
+  // Off blocks on time, and still taxiing after the planned take-off: it is not off the ground before now.
+  const slow = late('vatsim-taxi-out', 0, (s) => { unasked(s); s.now = '2026-01-10T10:33:00Z'; });
+  assert.deepEqual([told(slow), draw(slow).m.line.nodes.find((n) => n.id === 'ld')!.time!.at.slice(11, 16)], [['about', '11:08Z'], '11:08']);
   // Off blocks it is the time of the line, late and early.
-  for (const [minutes, at] of [[30, '11:13Z'], [-10, '10:33Z']] as const) { const s = late('vatsim-taxi-out', minutes, asked('09:00')), { m, foot } = draw(s); assert.deepEqual([foot[1].times.kind, foot[1].times.zulu, m.picture.model.nodes.find((n) => n.id === 'ld')!.time], ['about', at, `about ${at}`]); }
+  for (const [minutes, at] of [[30, '11:13Z'], [-10, '10:33Z']] as const) { const s = late('vatsim-taxi-out', minutes, unasked), { m, foot } = draw(s); assert.deepEqual([foot[1].times.kind, foot[1].times.zulu, m.picture.model.nodes.find((n) => n.id === 'ld')!.time], ['about', at, `about ${at}`]); }
   assert.equal(both(late('vatsim-taxi-out', 30))[0].times.kind, undefined, 'now is no estimate');
 });
 

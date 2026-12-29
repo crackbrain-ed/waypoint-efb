@@ -94,10 +94,16 @@ export function takeOffAhead(s: Snapshot, taxis = true): Ahead | null {
   return Date.parse(takeOff) > now ? { at: takeOff, kind: 'plan' } : null;
 }
 
-/** The plan's time as much later or earlier as the aircraft left; null where that is not known. */
+const plus = (at: string, ms: number) => new Date(Date.parse(at) + ms).toISOString();
+/** So much later than the plan the flight goes before the take-off, in ms, by the rule of the core (PlanTimes.OnGround): as the aircraft left, at the gate as if it left now, and never off the ground before now. */
+function lateBy(s: Snapshot): number {
+  const { offBlocks, takeOff } = live.plan(s)?.times ?? {}, now = Date.parse(live.now(s)), planned = Date.parse(offBlocks ?? ''), left = Date.parse(live.figures(s)?.offBlocksAt ?? '');
+  const late = (screenStage(s) === 'prepare' ? Math.max(0, now - planned) : left - planned) || 0;
+  return Math.max(late, takeOff ? now - Date.parse(takeOff) : late);
+}
+/** The plan's time as much later or earlier as the flight goes; null where it was not seen to leave. */
 function moved(s: Snapshot, plan: string): Ahead | null {
-  const at = Date.parse(plan) + Date.parse(live.figures(s)?.offBlocksAt ?? '') - Date.parse(live.plan(s)?.times.offBlocks ?? '');
-  return Number.isNaN(at) ? null : { at: new Date(at).toISOString(), kind: 'estimate' };
+  return live.figures(s)?.offBlocksAt && live.planOffBlocks(s) ? { at: plus(plan, lateBy(s)), kind: 'estimate' } : null;
 }
 
 /** The gate at the end of a taxi that has begun: with a time that is still ahead, or without one. */
@@ -128,13 +134,13 @@ export const gateOf = (s: Snapshot, id: GateId): Gate => gatesOf(s, false, gateA
 const lateAtGate = (s: Snapshot): boolean => screenStage(s) === 'prepare' && Date.parse(live.planOffBlocks(s) ?? '') < Date.parse(live.now(s));
 /** When it left or will leave. Null: now, or not known. */
 export const leavesAt = (s: Snapshot): string | null => (lateAtGate(s) ? null : gateOf(s, 'off').at ?? live.planOffBlocks(s) ?? null);
-/** When it will land. Late at the gate it is the time the core asked the forecast for, and without that the plan's, `passed`. A silent sim tells none in the air. */
-export function landsAt(s: Snapshot): { at: string; kind: TimeKind; passed?: true } | null {
+/** When it will land. Late or early on the ground the time the core asked the forecast for comes first. A silent sim tells none in the air. */
+export function landsAt(s: Snapshot): { at: string; kind: TimeKind } | null {
   const stage = screenStage(s), about = live.landingAbout(s);
   if (stage !== 'prepare' && stage !== 'taxiOut') return about && !unheard(s) ? { at: about, kind: 'estimate' } : null;
-  const late = lateAtGate(s), told = live.weatherAtLanding(s)?.for, { at, kind } = gateOf(s, 'ld');
-  if (late && told) return { at: told, kind: 'estimate' };
-  return at && kind ? { at, kind, ...(late && { passed: true }) } : null;
+  const plan = live.planLanding(s), late = lateBy(s), { at, kind } = gateOf(s, 'ld');
+  if (plan && late) return { at: live.weatherAtLanding(s)?.for ?? plus(plan, late), kind: 'estimate' };
+  return at && kind ? { at, kind } : null;
 }
 
 /** The two ends, the gates and the two taxis; a taxi is done with the gate after it. `stands`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */

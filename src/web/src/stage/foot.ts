@@ -25,8 +25,8 @@ export interface Cell {
   then?: string;
   mark?: string;
 }
-/** The clocks of an airport. Without its zone there is no local time. `kind`: what goes before them where they are no reading. */
-export interface Times { kind?: 'about' | 'plan'; local: { time: string; word: string } | null; zulu: string; note: string | null; said: string }
+/** The clocks of an airport. Without its zone there is no local time. `kind`: what goes before them where they are an estimate. */
+export interface Times { kind?: 'about'; local: { time: string; word: string } | null; zulu: string; note: string | null; said: string }
 export interface AirportView {
   end: End; icao: string;
   word: string | null; icon: string | null; age: string | null; none: string | null;
@@ -145,6 +145,6 @@ export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: E
   }] : []);
   return [
     ...one(left, onGround || !right, gateAt.to, stage === 'prepare', timesOf(s, live.zoneFrom(s), ends.from, null, lost)),
-    ...one(right, !onGround || !left, gateAt.ld, stage === 'prepare' || landed, timesOf(s, live.zoneTo(s), ends.to, landing, lost, landing === null ? undefined : lands!.kind === 'estimate' ? 'about' : lands!.passed && 'plan')),
+    ...one(right, !onGround || !left, gateAt.ld, stage === 'prepare' || landed, timesOf(s, live.zoneTo(s), ends.to, landing, lost, landing !== null && lands!.kind === 'estimate' ? 'about' : undefined)),
   ];
 }

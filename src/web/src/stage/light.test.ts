@@ -47,14 +47,14 @@ test('before the flight the left is the departure at off blocks and the right th
   assert.deepEqual(endsOf(s, { lat: 1, lon: 2 }, null).from, { lat: 1, lon: 2 }, 'where the airport lies comes before the plan\'s point');
 });
 
-test('late at the gate the departure has the light of now, and the arrival that of the landing the core expects, never one before now', () => {
+test('late at the gate the departure has the light of now, and the arrival that of the landing to expect, with the core\'s time and without', () => {
   const s = load('vatsim-ready'), ends = endsOf(s, null, null);
   s.now = '2026-01-10T11:33:00Z';
   s.flight!.weather!.arrival!.atLanding!.for = '2026-01-10T12:13:00Z';
   const [left, , right] = heightsAtStand(s, ends);
   assert.deepEqual([left, right], [heightAt(s, ends.from, minute('11:33')), heightAt(s, ends.to, minute('12:13'))]);
   delete s.flight!.weather!.arrival!.atLanding;
-  assert.equal(heightsAtStand(s, ends)[2], heightAt(s, ends.to, minute('11:33')));
+  assert.equal(heightsAtStand(s, ends)[2], heightAt(s, ends.to, minute('12:13')));
 });
 
 test('90 min late off blocks the sunset stands at the time of the late flight, and by times of the plan that have gone by there is none', () => {

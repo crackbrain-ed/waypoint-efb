@@ -36,7 +36,7 @@ export interface WeatherBlockProps {
   cells: readonly WeatherCell[];
   wires?: WeatherWires;
   /** The clocks as they are read out are one sentence. Without a local time only the Zulu time stands there. */
-  times?: { /** "about" or "plan", before the clocks. */ kind?: string; local?: { time: string; word: string } | null; zulu: string; note?: string | null; said: string } | null;
+  times?: { /** "about", before the clocks. */ kind?: string; local?: { time: string; word: string } | null; zulu: string; note?: string | null; said: string } | null;
   /** The report as it was sent, and the ATIS: it stands in the report's place when there is none. */
   metar?: string | null;
   atis?: string | null;
