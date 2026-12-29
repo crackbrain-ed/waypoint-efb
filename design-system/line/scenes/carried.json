@@ -64,7 +64,8 @@
     "wire": "std.pax",
     "label": "On board",
     "icon": "passengers",
-    "figure": "Done",
+    "figure": "120",
+    "unit": "of 120",
     "more": {
      "press": "more.value",
      "open": false
@@ -74,7 +75,8 @@
     "wire": "std.fuel",
     "label": "Fuel",
     "icon": "fuel-truck",
-    "figure": "Done",
+    "figure": "6,490",
+    "unit": "kg",
     "more": {
      "press": "more.value",
      "open": false
@@ -84,7 +86,8 @@
     "wire": "std.cargo",
     "label": "Cargo",
     "icon": "briefcase",
-    "figure": "Done",
+    "figure": "100",
+    "unit": "%",
     "more": {
      "press": "more.value",
      "open": false
@@ -233,6 +236,12 @@
       "text": "Done"
      },
      {
+      "wire": "std.pax",
+      "label": "On the plan",
+      "text": "120",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
       "text": "GSX"
@@ -253,14 +262,20 @@
       "text": "Done"
      },
      {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
       "wire": "more.source",
       "label": "Read from",
-      "text": "GSX"
+      "text": "the sim"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "As the ground handling counts it."
+      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -593,7 +608,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -703,7 +718,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "done",
@@ -1269,13 +1284,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:43",
        "word": "local"
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -2526,13 +2542,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -3747,13 +3764,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",

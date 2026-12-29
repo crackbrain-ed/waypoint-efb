@@ -170,7 +170,11 @@ const half = (n: LineStop, words: LineWords) => Math.max(MARK, Math.max(wide(n.l
 /** The gates of the flight have a time, or may get one. The picture has room for the longest, "about 10:39Z", so it stands still when a time changes its words. */
 const TIMED = ['off', 'to', 'toc', 'tod', 'ld', 'on'], LONGEST = 12;
 const roomOf = (n: LineStop, words: LineWords) => Math.max(half(n.time ? { ...n, note: null } : n, words), TIMED.includes(n.id) ? (LONGEST * TEXT) / 2 : 0);
-export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : (n.time && n.note ? `${n.time}, ${n.note}` : n.time ?? n.note) ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));
+/** The mark of the stop that starts the apps is red, and what failed is said by their own rows. */
+const saysState = (n: LineStop) => n.state === 'turn' || (n.state === 'failed' && n.id !== 'start');
+export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : (n.time && n.note ? `${n.time}, ${n.note}` : n.time ?? n.note) ?? (saysState(n) ? states[n.state] : ''));
+/** The stops without the note that a row under the line has as its name. */
+export const besideRows = <N extends { note?: string | null }>(nodes: readonly N[], rows: readonly { name: string }[] = []): N[] => nodes.map((n) => (rows.some((r) => r.name === n.note) ? { ...n, note: null } : n));
 /** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
 

@@ -143,6 +143,14 @@ test('services only as GSX says them: a bar where it counts, none without it', (
   Object.assign(s.flight!.loading!, { fuelNowKg: 7000, boarded: 12, paxPlanned: null });
   assert.deepEqual(services(s).map((l) => [l.spoken, l.share]), [['Fuel: 7,000 of the 6,500 kg on the plan.', 1], ['Cargo: Loading.', null], ['Passengers: 12.', null]]);
   assert.equal(openLeg(s, false).title, 'Loading at the stand');
+  // Done, the line says what is on board, and whose the figure is where none was read.
+  const done = { state: 'done' as const, words: 'Done' }, said = (more: object) => { Object.assign(s.flight!.loading!, { boarding: done, refuel: done, paxPlanned: 120 }, more); return services(s).map((l) => l.spoken); };
+  assert.deepEqual(said({ fuelNowKg: 6489, boarded: 118, cargoPercent: 100 }), ['Fuel: 6,480 kg.', 'Cargo: 100 %.', 'Passengers: 118 of the 120 on the plan.']);
+  assert.deepEqual(said({ fuelNowKg: null, boarded: null, cargoPercent: null }), ['Fuel, plan: 6,500 kg.', 'Cargo: no reading.', 'Passengers, plan: 120.']);
+  assert.deepEqual(said({ fuelPlanKg: null, paxPlanned: null }), ['Fuel: no reading.', 'Cargo: no reading.', 'Passengers: no reading.']);
+  assert.equal(said({ paxPlanned: 0 })[2], 'Passengers, plan: 0.');
+  Object.assign(s.flight!.loading!, { boarding: { state: 'running', words: 'Boarding' }, boarded: 0 });
+  assert.equal(services(s)[2].spoken, 'Passengers: 0.');
   s.flight!.loading = null;
   assert.deepEqual(services(s), []);
 });
@@ -154,14 +162,14 @@ test('the fuel never says more than is loaded, and its bar is full only once the
   assert.deepEqual([fuel(6494, 6495), fuel(6495, 6495), fuel(6499, 6495)], [['6,490', false], ['6,495', true], ['6,495', true]]);
 });
 
-test('the cargo goes with the boarding, and is done only when a percent was read', () => {
+test('the cargo goes with the boarding, and its figure is there only when a percent was read', () => {
   const s = load('plan-loading');
   const loading = s.flight!.loading!;
-  const cargo = () => services(s).find((l) => l.id === 'cargo')!.word;
+  const of = () => services(s).find((l) => l.id === 'cargo')!, cargo = () => of().word;
   Object.assign(loading, { boarding: { state: 'done', words: 'Boarding done in GSX' }, cargoPercent: null });
-  assert.equal(cargo(), 'Not known');
+  assert.deepEqual([cargo(), of().count, of().share], ['Done', null, null]);
   loading.cargoPercent = 100;
-  assert.equal(cargo(), 'Done');
+  assert.deepEqual([cargo(), of().count?.now], ['Done', '100']);
   Object.assign(loading, { boarding: { state: 'unavailable', words: 'Bypassed in GSX' }, cargoPercent: null });
   assert.equal(cargo(), 'Skipped');
 });
