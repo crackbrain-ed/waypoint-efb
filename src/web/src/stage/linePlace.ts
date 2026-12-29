@@ -36,7 +36,7 @@ export interface LineNode {
   id: GateId | 'gateOut' | 'gateIn' | 'taxiOut' | 'taxiIn' | StopId; at: number; icon: string; label: string;
   /** Under the label: where a taxi leads, that the gate was passed or not seen, or beside its time what goes on there. */
   note: string | null;
-  /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it. */
+  /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it, or it can't be so beside a time that was seen or estimated. */
   time: { at: string; kind: 'seen' | 'estimate' | 'plan'; passed?: true } | null;
   state: 'done' | 'ahead' | 'at' | 'working' | 'turn' | 'failed' | 'skipped';
   /** Its plugin is off: the step is the pilot's. */
@@ -93,6 +93,12 @@ export function takeOffAhead(s: Snapshot, taxis = true): Ahead | null {
   return Date.parse(takeOff) > now ? { at: takeOff, kind: 'plan' } : null;
 }
 
+/** The plan's time as much later or earlier as the aircraft left, while that is ahead. */
+function moved(s: Snapshot, plan: string): Ahead | null {
+  const at = Date.parse(plan) + Date.parse(live.figures(s)?.offBlocksAt ?? '') - Date.parse(live.plan(s)?.times.offBlocks ?? '');
+  return at > Date.parse(live.now(s)) ? { at: new Date(at).toISOString(), kind: 'estimate' } : null;
+}
+
 /** The gate at the end of a taxi that has begun: with a time that is still ahead, or without one. */
 function afterTaxi(s: Snapshot, g: Gate, next: Ahead | null): Gate {
   if (!next || Date.parse(next.at) <= Date.parse(live.now(s))) return { ...g, at: null, kind: null, note: '', difference: null };
@@ -105,6 +111,8 @@ export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
   return gates.map((g) => {
     if (g.state === 'done' || g.state === 'missed') return g;
     if (g.id === 'to' && f?.offBlocksAt && here <= gateAt.to) return afterTaxi(s, g, takeOffAhead(s, stage === 'taxiOut'));
+    const later = stage === 'taxiOut' && g.id !== 'to' && g.plan ? moved(s, g.plan) : null;
+    if (later) return afterTaxi(s, g, later);
     if (g.id === 'on' && g.at && g.kind === 'estimate' && stage === 'taxiIn') return afterTaxi(s, g, { at: g.at, kind: g.kind });
     if (gateAt[g.id] >= here) return g;
     const seen = g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
@@ -125,6 +133,8 @@ export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true)
       state: behind ? 'done' : 'ahead',
     };
   });
+  const time = (n: LineNode | undefined) => (n?.time ? Date.parse(n.time.at) : NaN), told = nodes.filter((n) => n.time && n.time.kind !== 'plan');
+  for (const n of nodes) if (n.time?.kind === 'plan' && told.some((x) => (x.at < n.at ? time(x) > time(n) : time(x) < time(n)))) n.time.passed = true;
   // Seen, and the aircraft still stands there.
   const stop = nodes.find((n) => (n.id === 'off' || n.id === 'ld') && n.at === here && n.state === 'done'), ground = live.ground(s);
   if (stop && stands) stop.state = 'at';
