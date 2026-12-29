@@ -12,8 +12,8 @@ import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from
 export interface Service {
   id: 'fuel' | 'cargo' | 'boarding'; icon: string; name: string;
   state: 'notYet' | 'called' | 'running' | 'done' | 'none' | 'cantTell'; word: string;
-  /** How much is loaded, while it runs; `plan` is how much the plan has, never a reading. Null: not told, so the word stands. */
-  count: { now: string; unit: string | null; plan: string | null } | null;
+  /** How much is loaded, while it runs and once it is done; `plan` is how much the plan has, never a reading. `planned`: `now` itself is the plan's, as none was read. Null: not told. */
+  count: { now: string; unit: string | null; plan: string | null; planned?: true } | null;
   /** 0 to 1, only where the count has something to be a part of. */
   share: number | null;
   /** The one sentence a screen reader gets. */
@@ -93,12 +93,13 @@ export function services(s: Snapshot): Service[] {
     const state = loadStates[item.state];
     if (!state) return [];
     const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words.startsWith('Bypassed') ? 'Skipped' : 'Not available', cantTell: 'Not known' }[state];
-    const count = state === 'running' && now !== null ? { now: formatNumber(shown!), unit, plan: plan === null ? null : formatNumber(plan) } : null;
+    const done = state === 'done', aim = plan === null ? null : formatNumber(plan);
+    const count: Service['count'] = (done || state === 'running') && now !== null ? { now: formatNumber(shown!), unit, plan: aim } : done && aim !== null ? { now: aim, unit, plan: null, planned: true } : null;
     const [whole, tail] = [id === 'cargo' ? 100 : plan, unit ? ` ${unit}` : ''];
     return [{
       id, icon, name, state, word, count,
-      share: state === 'done' ? 1 : count && whole ? Math.min(1, now! / whole) : null,
-      spoken: `${name}: ${!count ? word : count.plan === null ? `${count.now}${tail}` : `${count.now} of the ${count.plan}${tail} on the plan`}.`,
+      share: done ? 1 : count && whole ? Math.min(1, now! / whole) : null,
+      spoken: `${name}${count?.planned ? ', plan' : ''}: ${!count ? (done ? 'no reading' : word) : count.plan === null || (done && id === 'fuel') ? `${count.now}${tail}` : `${count.now} of the ${count.plan}${tail} on the plan`}.`,
     }];
   };
   const { boarding, refuel } = loading;
@@ -112,7 +113,7 @@ export function services(s: Snapshot): Service[] {
       fuel === null ? null : Math.max(Math.floor(fuel / 10) * 10, target !== null && fuel >= target ? target : 0)),
     // GSX loads the cargo with the boarding and has no state for it: done without a percent ever read is not known.
     ...of('cargo', 'briefcase', 'Cargo', boarding.state === 'done' && cargo === null ? { ...boarding, state: 'cantTell' } : boarding, 'Loading', cargo, null, '%'),
-    ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 1), null),
+    ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 0), null),
   ];
 }
 
@@ -398,7 +399,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
         group: plan ? `From your flight plan, read ${formatTime(plan.pickedAt)}` : null,
         instrument: {
           view: { kind: 'stand', aircraft, services: lines, parked: false }, ias: null, mach: null, faint: stale,
-          label: aircraft ? ['The aircraft at its stand.', ...lines.map((l) => l.spoken), ...(stale && lines.some((l) => l.count) ? ['The numbers are the last ones read.'] : [])].join(' ') : 'An empty stand: no aircraft in the sim yet.',
+          label: aircraft ? ['The aircraft at its stand.', ...lines.map((l) => l.spoken), ...(stale && lines.some((l) => l.count && !l.count.planned) ? ['The numbers are the last ones read.'] : [])].join(' ') : 'An empty stand: no aircraft in the sim yet.',
         },
       };
     }

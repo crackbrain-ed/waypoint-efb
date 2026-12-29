@@ -143,6 +143,11 @@ test('services only as GSX says them: a bar where it counts, none without it', (
   Object.assign(s.flight!.loading!, { fuelNowKg: 7000, boarded: 12, paxPlanned: null });
   assert.deepEqual(services(s).map((l) => [l.spoken, l.share]), [['Fuel: 7,000 of the 6,500 kg on the plan.', 1], ['Cargo: Loading.', null], ['Passengers: 12.', null]]);
   assert.equal(openLeg(s, false).title, 'Loading at the stand');
+  // Done, the line says what is on board, and whose the figure is where none was read.
+  const done = { state: 'done' as const, words: 'Done' }, said = (more: object) => { Object.assign(s.flight!.loading!, { boarding: done, refuel: done, paxPlanned: 120 }, more); return services(s).map((l) => l.spoken); };
+  assert.deepEqual(said({ fuelNowKg: 6489, boarded: 118, cargoPercent: 100 }), ['Fuel: 6,480 kg.', 'Cargo: 100 %.', 'Passengers: 118 of the 120 on the plan.']);
+  assert.deepEqual(said({ fuelNowKg: null, boarded: null, cargoPercent: null }), ['Fuel, plan: 6,500 kg.', 'Cargo: Not known.', 'Passengers, plan: 120.']);
+  assert.deepEqual(said({ fuelPlanKg: null, paxPlanned: null }), ['Fuel: no reading.', 'Cargo: Not known.', 'Passengers: no reading.']);
   s.flight!.loading = null;
   assert.deepEqual(services(s), []);
 });
