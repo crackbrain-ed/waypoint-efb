@@ -218,6 +218,7 @@ export const live = {
   messages: (s: Snapshot) => s.flight?.messages,
   alerts: (s: Snapshot) => s.flight?.alerts,
   altimeter: (s: Snapshot) => s.flight?.altimeter,
+  ground: (s: Snapshot) => s.flight?.ground,
   offSince: (s: Snapshot) => s.flight?.offSince,
 
   away: (s: Snapshot) => s.flight?.away,
