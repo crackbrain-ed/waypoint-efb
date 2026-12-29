@@ -1752,41 +1752,9 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             "the departure" => parked.Sample with { Latitude = gate.Latitude, Longitude = gate.Longitude },
             _ => parked.Sample with { Longitude = parked.Sample.Longitude + 0.5 },
         };
-        var clock = new ManualClock();
-        void OpenAgain()
-        {
-            _session.Shutdown(_now);
-            _now = _now.AddSeconds(90);
-            clock.Advance(_now - clock.GetUtcNow());
-            var plugins = SimBriefPlugged.QuietWithTracker;
-            _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, null,
-                ReportKeeperFile.For(plugins, _folder.Path, _ => { }), clock, plugins);
-            var found = Support.Programs.All.ToDictionary(t => t, _ => true);
-            _session.ToolsFound(found);
-            _session.ToolsSeen(found.ToDictionary(t => t.Key, _ => (bool?)false));
-        }
-        void SimThere()
-        {
-            _session.Handle(new SimConnected(_now, "Example sim"));
-            _session.Handle(new SimFlightLoaded(_now, false, true));
-            _session.Handle(new SimRunning(_now, true));
-        }
-        void Seconds(int count) { for (var i = 0; i < count; i++) Feed(parked, _ => place); }
-        TrackerStep? Press(PegasusLook page)
-        {
-            for (var i = 0; i < 40; i++)
-            {
-                Seconds(1);
-                var turn = TimeSpan.FromSeconds(++_turns);
-                if (_session.TrackerTurn(_now, turn, true, true, page.Told(), _session.TrackerLogNow()) is not { } press) continue;
-                _session.TrackerAnswered(press.FlightId, press.Step, new(PressResult.Pressed), turn);
-                return press.Step;
-            }
-            return null;
-        }
-        void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new(true, signs), _now);
-        Core.Session.FlightView Flight() => _session.Snapshot(_now).Flight!;
-        var end = Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same) with { MayEnd = true };
+        void Seconds(int count) => this.Seconds(parked with { Sample = place }, count);
+        TrackerStep? Press(PegasusLook page) => PressOn(parked with { Sample = place }, page);
+        var end = TheEnd;
 
         _now = example.StartUtc.AddSeconds(-90);
         OpenAgain();
@@ -1836,6 +1804,113 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         // The pilot's own press in the tracker is still seen.
         Log(TrackerSign.ReportSending);
         Assert.Null(Flight().Report);
+    }
+
+    private static readonly PegasusLook TheEnd = Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same) with { MayEnd = true };
+    private readonly ManualClock _clock = new();
+
+    private Core.Session.FlightView Flight() => _session.Snapshot(_now).Flight!;
+
+    private void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new(true, signs), _now);
+
+    private void OpenAgain()
+    {
+        _session.Shutdown(_now);
+        _now = _now.AddSeconds(90);
+        _clock.Advance(_now - _clock.GetUtcNow());
+        var plugins = SimBriefPlugged.QuietWithTracker;
+        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, null,
+            ReportKeeperFile.For(plugins, _folder.Path, _ => { }), _clock, plugins);
+        var found = Support.Programs.All.ToDictionary(t => t, _ => true);
+        _session.ToolsFound(found);
+        _session.ToolsSeen(found.ToDictionary(t => t.Key, _ => (bool?)false));
+    }
+
+    private void SimThere(DateTimeOffset? started = null)
+    {
+        _session.Handle(new SimConnected(_now, "Example sim") { StartedAt = started });
+        _session.Handle(new SimFlightLoaded(_now, false, true));
+        _session.Handle(new SimRunning(_now, true));
+    }
+
+    private void Seconds(SimSampled stands, int count) { for (var i = 0; i < count; i++) Feed(stands, s => s); }
+
+    private TrackerStep? PressOn(SimSampled stands, PegasusLook page)
+    {
+        for (var i = 0; i < 40; i++)
+        {
+            Seconds(stands, 1);
+            var turn = TimeSpan.FromSeconds(++_turns);
+            if (_session.TrackerTurn(_now, turn, true, true, page.Told(), _session.TrackerLogNow()) is not { } press) continue;
+            _session.TrackerAnswered(press.FlightId, press.Step, new(PressResult.Pressed), turn);
+            return press.Step;
+        }
+        return null;
+    }
+
+    private void StillYours()
+    {
+        const string yours = "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
+        Assert.Equal((false, yours), (Flight().Report!.CanSend, Flight().Report!.Held));
+        Assert.Equal(yours, Flight().Asks.Single(a => a.Id == "completePegasus" && a.ClosedAt is null).Line);
+    }
+
+    /// <summary>All from the approach to the destination. Nothing but wayPoint's own restart, or a wheel seen on the ground, lets the report go by itself.</summary>
+    [Theory]
+    [InlineData("silent until parked", false)]
+    [InlineData("silent until it taxis", false)]
+    [InlineData("silent from the touchdown on", true)]
+    [InlineData("connected anew", false)]
+    [InlineData("restarted", true)]
+    [InlineData("restarted, the sim is the old one", true)]
+    [InlineData("restarted, and so was the sim", false)]
+    [InlineData("restarted, with more fuel", false)]
+    [InlineData("restarted in a silence", false)]
+    [InlineData("restarted, then a silence", false)]
+    [InlineData("restarted, silent until Resume", false)]
+    public void A_landing_hidden_by_the_sim_leaves_the_report_to_the_pilot(string how, bool sent)
+    {
+        _setup = _setup with { SubmitReport = true };
+        var example = Support.Example();
+        var parked = example.Signals().OfType<SimSampled>().Last(s => s.At <= example.StartUtc.AddSeconds(2880));
+        void Quiet(int seconds) => _session.Tick(_now = _now.AddSeconds(seconds));
+        _now = example.StartUtc.AddSeconds(-90);
+        OpenAgain();
+        var last = Stand(p => p, seconds: 2600);
+        var (id, read) = (_session.FlightId!, _now);
+        Assert.Equal((FlightStage.Approach, false), (_session.Snapshot(_now).Stage.Id, last.Sample.OnGround));
+        if (how == "silent from the touchdown on") Feed(last, s => s with { OnGround = true });
+        if (how == "restarted in a silence") Quiet(15);
+        if (how.StartsWith("restarted", StringComparison.Ordinal))
+        {
+            OpenAgain();
+            var waits = how != "restarted, silent until Resume";
+            if (waits) Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
+            SimThere(how switch { "restarted, and so was the sim" => read.AddSeconds(30), "restarted, the sim is the old one" => example.StartUtc.AddHours(-1), _ => null });
+            if (how == "restarted, then a silence") Quiet(15);
+            if (!waits)
+            {
+                Feed(last, s => s);
+                Quiet(30);
+                Seconds(parked, 2);
+                Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
+            }
+        }
+        else Quiet(90);
+        if (how == "connected anew") SimThere();
+        if (how == "silent until it taxis") for (var i = 0; i < 10; i++) Feed(parked, s => s with { GroundSpeedKt = 12, EnginesRunning = [true, true, null, null] });
+        if (how == "restarted, with more fuel") parked = parked with { Sample = parked.Sample with { FuelKg = last.Sample.FuelKg + 100 } };
+        Seconds(parked, 15);
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        Log(TrackerSign.TrackingStarted, TrackerSign.Completed);
+
+        Assert.Equal(sent ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
+        Assert.Equal(sent ? TrackerStep.Submit : null, PressOn(parked, Summary));
+        if (sent) return;
+        StillYours();
+        // The press on the phone and on the PC is the same one.
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
+        Assert.Null(PressOn(parked, TheEnd));
     }
 
     private void Feed(SimSampled last, Func<SimSample, SimSample> change)

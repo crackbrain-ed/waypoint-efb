@@ -443,7 +443,9 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
     private readonly ConcurrentQueue<string> _log = new();
     private Task? _run;
 
-    private void Start() => _run = new SimLinkSource(_factory, Support.Reads, _clock, new SimLinkTiming(), _log.Enqueue).RunAsync(_signals.Writer, _stop.Token);
+    private static readonly DateTimeOffset SimStartedAt = new(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
+
+    private void Start() => _run = new SimLinkSource(_factory, Support.Reads, _clock, new SimLinkTiming(), _log.Enqueue) { SimStarted = () => SimStartedAt }.RunAsync(_signals.Writer, _stop.Token);
 
     public async ValueTask DisposeAsync()
     {
@@ -466,7 +468,8 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         });
         _factory.Links.Enqueue(link);
         Start();
-        Assert.Equal("MSFS 2024", Assert.IsType<SimConnected>(await Next()).SimName);
+        var connected = Assert.IsType<SimConnected>(await Next());
+        Assert.Equal(("MSFS 2024", SimStartedAt), (connected.SimName, connected.StartedAt!.Value));
         Assert.IsType<SimSampled>(await Next());
     }
 

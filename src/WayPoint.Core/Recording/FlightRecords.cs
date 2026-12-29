@@ -93,6 +93,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool OnlyRestartHid { get; set; }
 
+    /// <summary>The sim went silent with the aircraft in the air, and no reading has come since.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SilentInAir { get; set; }
+
     /// <summary>The landing was concluded, and more than wayPoint's own restart hid it: its report is the pilot's to send.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool LandingUnknown { get; set; }

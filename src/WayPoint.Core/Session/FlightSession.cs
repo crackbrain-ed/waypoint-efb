@@ -697,6 +697,7 @@ public sealed partial class FlightSession
         _recorder.Touch();
         _recorder.Flush(saved, stamp: false);
         RebuildFigures();
+        _beforeRestart = (flight.State.Detector.LastAt, _figures?.LastFuelKg);
         RestorePlan(flight);
         KeepPress();
         // A run still held must not be let go after Resume: the flight was under way without it.
@@ -715,7 +716,7 @@ public sealed partial class FlightSession
         _recorder.AddEvent(at, EventKind.Interrupted, 0, nameof(InterruptionCause.CoreRestart));
         ContactLost(flight, at);
         // Without its last place nothing tells whether it can have flown to where it is seen next.
-        if (flight.State.Detector is { Grounded: false } seen) flight.State.OnlyRestartHid = seen is { Latitude: not null, Longitude: not null, LastAt: not null };
+        if (flight.State.Detector is { Grounded: false } seen) flight.State.OnlyRestartHid = !flight.State.SilentInAir && seen is { Latitude: not null, Longitude: not null, LastAt: not null };
     }
 
     /// <summary>Works the figures out again from the file and what is not saved yet.</summary>
@@ -748,7 +749,7 @@ public sealed partial class FlightSession
                     Disconnected();
                     if (_flight is { } cut && !Finished) cut.State.OnlyRestartHid = false;
                 }
-                (_connected, _simName, _since) = (true, c.SimName, c.At);
+                (_connected, _simName, _since, _simStartedAt) = (true, c.SimName, c.At, c.StartedAt);
                 break;
             case SimClosed c:
                 if (!_connected) break;
@@ -914,6 +915,8 @@ public sealed partial class FlightSession
     {
         var previous = _lastSampleAt;
         _clockNow = at;
+        // Before the first reading counted from the connection, or from the end of a pause since.
+        _afterSilence = at - (previous ?? _since) > _rules.NoDataAfter;
         if (previous is null || at - previous > _rules.NoDataAfter) _since = _pause != 0 ? _since : at;
 
         if (sample is { Latitude: { } lat, Longitude: { } lon })
@@ -1071,8 +1074,10 @@ public sealed partial class FlightSession
             }
         }
 
-        var unnamed = _detector!.Stage is null;
-        var changes = _detector.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample), open ? Plan?.Pushing : null,
+        var before = flight.State.Detector;
+        var touched = before.Grounded == false && before.Confirmations.ContainsKey("flip");
+        var landed = flight.Stages.LastOrDefault(s => s.Stage is not null)?.Stage == FlightStage.TaxiIn;
+        var changes = _detector!.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample), open ? Plan?.Pushing : null,
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
@@ -1082,11 +1087,12 @@ public sealed partial class FlightSession
             saveNow = true;
         }
         flight.State.Detector = _detector.Save();
-        var silent = previous is { } before && at - before > _rules.NoDataAfter;
-        if (silent) flight.State.OnlyRestartHid = false;
-        if (open && flight.State.Detector.Grounded == false) (flight.State.OnlyRestartHid, flight.State.LandingUnknown) = (false, false);
-        // Right after a silence the detector compares both sides of it, which is no landing concluded from where the aircraft is.
-        else if (open && unnamed && !silent && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
+        flight.State.SilentInAir = false;
+        if (_afterSilence || AnotherSim(sample)) flight.State.OnlyRestartHid = false;
+        if (flight.State.Detector.Grounded == false) flight.State.LandingUnknown = false;
+        if (open && flight.State.Detector.Grounded == false) flight.State.OnlyRestartHid = false;
+        // An observed landing, or a wheel on the ground in the last reading before the gap, was seen.
+        if (!landed && !touched && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
             flight.State.LandingUnknown = !flight.State.OnlyRestartHid;
         if (offBlocks) FreezeChecks(flight, at);
         FollowLanding(flight, at, sample, previous);
@@ -1121,6 +1127,26 @@ public sealed partial class FlightSession
         }
         // A fast replay runs far ahead of the tick, so the 5 s are also counted on the samples. A failed save waits for the tick.
         else if (!_recorder.Failed) _recorder.SaveIfDue(at);
+    }
+
+    /// <summary>What was last read before the restart the flight was taken up in.</summary>
+    private (DateTimeOffset? At, double? FuelKg) _beforeRestart;
+    private DateTimeOffset? _simStartedAt;
+    private bool _afterSilence;
+    /// <summary>More than what a tank's reading swings by.</summary>
+    private const double FuelAddedKg = 50;
+
+    /// <summary>The sim was started, or has more fuel, since what was read before the restart: not the flight that was left there.</summary>
+    private bool AnotherSim(SimSample sample) => _simStartedAt > _beforeRestart.At || sample.FuelKg > _beforeRestart.FuelKg + FuelAddedKg;
+
+    /// <summary>In the file, so that a restart that follows is not taken for all that hid the flight.</summary>
+    private void KeepSilence(DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open, State: { SilentInAir: false, Detector.Grounded: false } state } || StateAt(now) != SimState.NoData || _lastSampleAt is null) return;
+        state.SilentInAir = true;
+        _recorder.Touch();
+        // Not stamped: the time of the last save is that of the last reading.
+        _recorder.Flush(now, stamp: false);
     }
 
     /// <summary>
@@ -1181,6 +1207,7 @@ public sealed partial class FlightSession
         _clockNow = now;
         if (_recorder.Store is ReopeningStore store && store.TryOpen(now)) Adopt(now);
         _recorder.SaveIfDue(now);
+        KeepSilence(now);
         RetryReadBack(now);
         LateArrival(now);
         EndOverdue(now);
