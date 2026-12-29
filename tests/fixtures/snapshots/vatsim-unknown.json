@@ -501,7 +501,7 @@
         "differs": null,
         "zone": -120,
         "atLanding": {
-          "for": "2026-01-10T10:43:00\u002B00:00",
+          "for": "2026-01-10T10:45:00\u002B00:00",
           "issuedAt": "2026-01-10T05:00:00\u002B00:00",
           "readAt": "2026-01-10T10:00:00\u002B00:00",
           "storms": "atTimes",
@@ -533,7 +533,7 @@
         },
         {
           "id": "arrival",
-          "text": " 10 to 12Z, rain and gusts. Landing 10:43Z.",
+          "text": " 10 to 12Z, rain and gusts. Landing about 10:45Z.",
           "before": "XEXB: ",
           "strong": "thunderstorms at times",
           "warn": true
@@ -550,14 +550,14 @@
         {
           "id": "turbulence",
           "name": "Severe turbulence",
-          "value": "XAAAC, 10:25Z",
+          "value": "XAAAC, about 10:25Z",
           "plan": false,
           "warn": true
         },
         {
           "id": "storms",
           "name": "Thunderstorms",
-          "value": "XAAAE, 10:35Z",
+          "value": "XAAAE, about 10:35Z",
           "plan": false,
           "warn": true
         },

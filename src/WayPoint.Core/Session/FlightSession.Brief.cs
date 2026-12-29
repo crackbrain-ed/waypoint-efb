@@ -178,21 +178,30 @@ public sealed partial class FlightSession
         };
     }
 
-    private DateTimeOffset LandingAbout(PlanSummary plan, DateTimeOffset now) => LandingTime(plan, now) ?? now;
+    private DateTimeOffset LandingAbout(StoredFlight flight, PlanSummary plan, DateTimeOffset now) => LandingTime(flight, plan, now) ?? now;
 
     /// <summary>The landing time the forecast is asked for, in the brief and in the weather. See <see cref="LandingForecast.Asked"/>.</summary>
     private DateTimeOffset? HeldLanding(StoredFlight flight, PlanSummary plan, DateTimeOffset now)
     {
-        if (LandingTime(plan, now) is not { } time) return null;
+        if (LandingTime(flight, plan, now) is not { } time) return null;
         var state = BriefOf(flight);
         var asked = LandingForecast.Asked(state.Landing is { } held && held.RequestId == plan.RequestId ? held.At : null, time);
         state.Landing = (plan.RequestId, asked);
         return asked;
     }
 
+    /// <summary>Null once it is in the air, also before its stage says so.</summary>
+    private LeavingTimes? BeforeTakeOff(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
+        _sample is { } sample && FlightPresence.InAir(sample) ? null : PlanTimes.OnGround(plan, flight.Stages, now);
+
+    /// <summary>The landing is the one the forecast is asked for: the brief and the weather name the same.</summary>
+    private LeavingTimes? ForBrief(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
+        BeforeTakeOff(flight, plan, now) is not { } times ? null : times.About ? times with { Landing = HeldLanding(flight, plan, now) } : times;
+
     /// <summary>The estimate, else the plan's time; null without both.</summary>
-    private DateTimeOffset? LandingTime(PlanSummary plan, DateTimeOffset now) =>
-        PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
+    private DateTimeOffset? LandingTime(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
+        BeforeTakeOff(flight, plan, now)?.Landing is { } expected ? expected
+        : PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
 
     /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
@@ -205,7 +214,7 @@ public sealed partial class FlightSession
         switch (_detector?.Stage)
         {
             case null or FlightStage.Prepare:
-                return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read), null);
+                return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read, ForBrief(flight, plan, now)), null);
             case FlightStage.Cruise:
                 return (null, read is not null && PlannedOn(state, plan, now) is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
             case FlightStage.Descent or FlightStage.Approach:
@@ -213,7 +222,7 @@ public sealed partial class FlightSession
                 // A box made before the first answer was in is no box to hold.
                 if (state.Arrival is { } held && (read is not null || state.Reading.Tries >= MostTries)
                     && (_sample?.HeightAboveGroundFt is { } height ? _detector.Stage == FlightStage.Approach && height < StillBelowFt
-                        : _detector.Stage == FlightStage.Approach || LandingAbout(plan, now) - now < NearLanding)) return (held, null);
+                        : _detector.Stage == FlightStage.Approach || LandingAbout(flight, plan, now) - now < NearLanding)) return (held, null);
                 var runway = RunwayOf(view.Network?.Arrival, plan.DestinationRunway, landing: true);
                 // A report that fails leaves the last line standing, with its time in the foot.
                 if (view.Weather?.Arrival is { Report: not null, Given: true } weather) state.Wind = (weather, runway);
