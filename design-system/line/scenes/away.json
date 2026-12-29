@@ -110,21 +110,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -239,11 +231,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "atc.here",
       "label": "Example Control",
       "text": "126.700"
@@ -285,11 +272,6 @@
     "title": "To go",
     "rows": [
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
@@ -308,16 +290,6 @@
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
      },
      {
       "head": true,
@@ -339,33 +311,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -379,27 +329,12 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -1319,21 +1254,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -1454,16 +1381,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -1514,16 +1431,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -1543,33 +1450,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -1583,16 +1468,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -1622,11 +1497,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -2538,11 +2408,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -2651,11 +2517,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "away.need",
       "label": "Be back",
       "text": "about 10:28Z, at the top of descent"
@@ -2721,16 +2582,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -2750,18 +2601,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -2779,16 +2619,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -3708,11 +3538,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -3821,11 +3647,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "away.need",
       "label": "Be back",
       "text": "about 10:26Z, at the top of descent"
@@ -3891,16 +3712,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -3920,18 +3731,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -3949,16 +3749,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -4905,21 +4695,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -5044,16 +4826,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -5104,16 +4876,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -5133,33 +4895,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -5173,16 +4913,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -5212,11 +4942,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -6189,11 +5914,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -6302,11 +6023,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "away.need",
       "label": "Be back",
       "text": "about 10:28Z, at the top of descent"
@@ -6372,16 +6088,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -6401,18 +6107,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -6430,16 +6125,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -7403,11 +7088,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -7516,11 +7197,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "away.need",
       "label": "Be back",
       "text": "about 10:28Z, at the top of descent"
@@ -7586,16 +7262,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -7615,18 +7281,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -7644,16 +7299,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -8617,11 +8262,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -8735,11 +8376,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "atc.here",
       "label": "Example Control",
       "text": "126.700"
@@ -8805,16 +8441,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -8834,18 +8460,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -8863,16 +8478,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -9829,11 +9434,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -9942,11 +9543,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "away.need",
       "label": "Be back",
       "text": "about 10:28Z, at the top of descent"
@@ -10012,16 +9608,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -10041,18 +9627,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -10070,16 +9645,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -11026,21 +10591,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -11165,16 +10722,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -11225,16 +10772,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -11254,33 +10791,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -11294,16 +10809,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -11333,11 +10838,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -12307,11 +11807,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -12420,11 +11916,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "away.need",
       "label": "Be back",
       "text": "about 10:28Z, at the top of descent"
@@ -12490,16 +11981,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -12519,18 +12000,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -12548,16 +12018,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -13498,21 +12958,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -13638,16 +13090,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -13698,16 +13140,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -13727,33 +13159,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -13767,16 +13177,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -13806,11 +13206,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -14758,21 +14153,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -14898,16 +14285,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -14958,16 +14335,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -14987,33 +14354,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -15027,16 +14372,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -15066,11 +14401,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -16024,21 +15354,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -16164,16 +15486,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -16224,16 +15536,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -16253,33 +15555,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -16293,16 +15573,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -16332,11 +15602,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -17292,21 +16557,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -17432,16 +16689,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -17492,16 +16739,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -17521,33 +16758,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -17561,16 +16776,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -17600,11 +16805,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -18556,21 +17756,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -18679,16 +17871,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -18743,16 +17925,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -18772,33 +17944,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -18812,27 +17962,12 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -19850,21 +18985,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -19990,11 +19117,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -20031,11 +19153,6 @@
     "title": "To go",
     "rows": [
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
@@ -20054,16 +19171,6 @@
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
      },
      {
       "head": true,
@@ -20085,33 +19192,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -20125,27 +19210,12 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -21054,11 +20124,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -21172,11 +20238,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -21212,33 +20273,12 @@
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
      }
     ]
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -21256,16 +20296,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -22164,11 +21194,7 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "away.gone",
@@ -22281,11 +21307,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "away.need",
       "label": "Be back",
       "text": "about 10:28Z, at the top of descent"
@@ -22351,16 +21372,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -22380,18 +21391,7 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "away.gone": {
     "title": "Away for",
@@ -22409,16 +21409,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }
@@ -23322,21 +22312,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -23461,16 +22443,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -23521,16 +22493,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -23550,33 +22512,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -23590,16 +22530,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -23629,11 +22559,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -24537,21 +23462,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -24676,16 +23593,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -24736,16 +23643,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -24765,33 +23662,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -24805,16 +23680,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -24844,11 +23709,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -25753,21 +24613,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "280",
-    "unit": "kt, M .74",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt, M .74"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "420",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -25897,16 +24749,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
-     {
-      "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
      },
@@ -25957,16 +24799,6 @@
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -25986,33 +24818,11 @@
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -26026,16 +24836,6 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 30 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -26065,11 +24865,6 @@
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -26967,21 +25762,13 @@
     "wire": "air.ias",
     "label": "IAS",
     "figure": "253",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.gs",
     "label": "Ground speed",
     "figure": "353",
-    "unit": "kt",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "kt"
    },
    {
     "wire": "air.wind",
@@ -26998,11 +25785,7 @@
     "wire": "air.vs",
     "label": "Descending",
     "figure": "1,800",
-    "unit": "ft/min",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "ft/min"
    },
    {
     "wire": "air.eta",
@@ -27084,11 +25867,6 @@
       "text": "-34 °C"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "air.flaps",
       "label": "Flaps",
       "text": "Up"
@@ -27117,16 +25895,6 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The runway is taken from the ATIS text as given."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
      },
      {
       "wire": "more.method",
@@ -27179,48 +25947,16 @@
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Altitude as the sim reads it."
      }
     ]
    },
    "air.ias": {
     "title": "IAS",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.gs": {
     "title": "Ground speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Ground speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.wind": {
     "title": "Wind",
@@ -27234,42 +25970,16 @@
       "wire": "more.wind.nose",
       "label": "Against the track",
       "text": "tailwind 19 kt"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
    "air.vs": {
     "title": "Vertical speed",
-    "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the sim, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Vertical speed as the sim reads it."
-     }
-    ]
+    "rows": []
    },
    "air.eta": {
     "title": "Landing",
     "rows": [
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the planned route and the sim's position, just now"
-     },
      {
       "wire": "more.method",
       "label": "How it is measured",
@@ -28231,11 +26941,6 @@
       "text": "-34 °C, last read 10:24Z"
      },
      {
-      "wire": "more.method",
-      "label": "How the outside air temperature is read",
-      "text": "The outside air temperature the sim has at the aircraft."
-     },
-     {
       "wire": "more.why",
       "label": "Altimeter, not read now",
       "text": "An old setting is not shown."
@@ -28244,11 +26949,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, last read 10:24Z"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Pressure altitude, shown as a flight level."
      },
      {
       "head": true,
@@ -28300,11 +27000,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, last read 10:24Z"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Indicated airspeed and Mach number as the sim reads them."
      }
     ]
    },
@@ -28320,11 +27015,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the sim, last read 10:24Z"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    }

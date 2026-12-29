@@ -93,7 +93,7 @@ export function level(s: Snapshot, page: Page, down = false): StageValue | null 
   return {
     wire: 'air.level', label: 'Level', figure: text.text, ...(text.unit && { unit: text.unit }), ...read.good,
     tag: altimeterTag(s, page),
-    ...(under && { under }), more: ownList.level(s, page, read, high, down),
+    ...(under && { under }), more: ownList.level(s, page, read, down),
   };
 }
 
@@ -105,13 +105,13 @@ export function airspeed(s: Snapshot, page: Page): StageValue | null {
   const text = pressure && Math.round(pressure.n / 100) * 100 >= MACH_FROM ? machText(mach?.n) : null;
   return {
     wire: 'air.ias', label: 'IAS', figure: formatNumber(ias.n), unit: text ? `kt, ${text}` : 'kt', ...(text ? oldest(ias.good, mach!.good) : ias.good),
-    more: ownList.airspeed(s, page, ias, !!text),
+    more: ownList.airspeed(s, ias, ...(text ? [mach!] : [])),
   };
 }
 
 export function groundSpeed(s: Snapshot, page: Page, wire: 'air.gs' | 'txo.gs' = 'air.gs'): StageValue | null {
   const gs = reading(live.groundSpeed(s), page);
-  return gs && { wire, label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, page, gs) };
+  return gs && { wire, label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, gs) };
 }
 
 /** Where a wind blows to, against a direction: 0 is along it. */

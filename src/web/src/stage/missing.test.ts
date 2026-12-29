@@ -194,10 +194,31 @@ test('E2.1: every value of a flight has its missing and its stale case, as its r
   assert.deepEqual([...drawn].filter((w) => mutes.includes(w) && !stale.has(w)), [], 'an old one is muted');
 });
 
-test('the handling at the stand says when it was read last, once the sim is silent', () => {
-  const from = (s: Snapshot) => draw(s).values.find((v) => v.wire === 'std.pax')!.more.rows.find((r) => r.label === 'Read from')!.text;
-  assert.doesNotMatch(from(load('plan-loading')), /last read/);
-  assert.match(from(silence(load('plan-loading'))), /, last read \d\d:\d\dZ$/);
+test('an opened value says where it is read from only while it is old, and then always, with the time or as an old reading', () => {
+  const READ = ['air.togo', 'air.level', 'air.ias', 'air.gs', 'txo.gs', 'air.wind', 'txo.wind', 'air.vs', 'air.eta', 'air.run', 'std.pax', 'std.cargo'], seen = new Set<string>();
+  const from = (s: Snapshot, page?: Page) => draw(s, page).values.filter((v) => READ.includes(v.wire) && v.state !== 'sign').map((v) => [v, v.more.rows.filter((r) => r.label === 'Read from' && !r.tag).map((r) => r.text)] as const);
+  const old = (s: Snapshot) => { silence(s); for (const v of Object.values(s.values) as Value[]) if (v.state === 'ok') v.state = 'stale'; return s; };
+  const untimed = (s: Snapshot) => { old(s); s.sim.lastSampleAt = null; for (const v of Object.values(s.values) as Value[]) v.at = null; return s; };
+  for (const name of stagesOf) {
+    for (const [v, said] of from(load(name))) assert.deepEqual(said, [], `${name}: ${v.label}`);
+    for (const [s, page, ends] of [[old(load(name)), here, /, last read \d\d:\d\dZ$/], [load(name), gone, /, last read \d\d:\d\dZ$/], [untimed(load(name)), here, /, old reading$/]] as const) for (const [v, said] of from(s, page)) {
+      if (v.tag?.text === 'plan' && v.wire.startsWith('std.')) continue;
+      assert.equal(v.state, 'stale', `${name}: ${v.label}`);
+      assert.equal(said.length, 1, `${name}: ${v.label}`);
+      assert.match(said[0], ends, `${name}: ${v.label}`);
+      seen.add(v.wire);
+    }
+  }
+  assert.deepEqual(READ.filter((w) => !seen.has(w)), []);
+});
+
+test('a value made of two readings has the age of the old one in its list', () => {
+  for (const [name, wire] of [['mach', 'air.ias'], ['indicatedSpeed', 'air.ias'], ['windFrom', 'air.wind'], ['windSpeed', 'air.wind']]) {
+    const s = flight();
+    set(s, name, { state: 'stale', at: '2026-01-02T03:04:00Z' });
+    const v = draw(s).values.find((x) => x.wire === wire)!;
+    assert.deepEqual([v.state, v.more.rows.find((r) => r.label === 'Read from')?.text], ['stale', 'the sim, last read 03:04Z'], name);
+  }
 });
 
 test('E2.7: a flight that is not saved says so until it is, with the words of today for each cause', () => {

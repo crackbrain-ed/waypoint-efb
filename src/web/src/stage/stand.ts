@@ -14,9 +14,8 @@ import { beforeOf, readAgain } from './before.ts';
 import { AT_STAND } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
-import { readText } from './old.ts';
 import { planFacts } from './planFacts.ts';
-import { aboutTime, from, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
+import { aboutTime, fromOld, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, planTag, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { throughSays } from './starting.ts';
@@ -28,11 +27,10 @@ const shown = {
   cargo: { wire: 'std.cargo', label: 'Cargo', icon: 'briefcase', at: 'Loading cargo' },
 } as const;
 
-/** How the figure is measured: the fuel is the sim's own, the rest the handling counts. */
-function method(s: Snapshot, id: Service['id'], count: Service['count']): string {
-  const planned = count?.planned;
+/** What explains the figure. The passengers the handling counts need nothing. */
+function method(s: Snapshot, id: Service['id'], { now, planned }: NonNullable<Service['count']>): string | null {
   if (id === 'cargo') return 'A percentage: nothing gives the weight.';
-  if (id === 'boarding') return planned ? `The plan's passengers.${count!.now === '0' ? '' : ' No count was read.'}` : 'As the ground handling counts it.';
+  if (id === 'boarding') return planned ? `The plan's passengers.${now === '0' ? '' : ' No count was read.'}` : null;
   return planned ? `The plan's block fuel. ${FUEL_UNPROVEN}${live.planConverted(s) ? ' Weights converted from pounds.' : ''}` : "The sim's fuel, which rose with the refuelling.";
 }
 
@@ -40,10 +38,10 @@ function method(s: Snapshot, id: Service['id'], count: Service['count']): string
 const saysWhole = ({ id, state }: Pick<Service, 'id' | 'state'>) => !(id === 'fuel' && state === 'done');
 /** How much is loaded, of how much; while it runs without a count, its state as a word. */
 function service(s: Snapshot, page: Page, { id, state, word, count }: Service): StageValue {
-  const { at: _, ...drawn } = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state });
+  const { at: _, ...drawn } = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state }), how = count && method(s, id, count);
   const more: StageList = { title: drawn.label, rows: [
     row(drawn.wire, 'State', word), ...(count?.plan && !ofWhole ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
-    ...(planned ? ofPlan(s) : [from(id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null)]), ...(count || state !== 'done' ? [measured(method(s, id, count))] : []),
+    ...(planned ? ofPlan(s) : fromOld(s, id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? good.at : null, good.state === 'stale')), ...(how ? [measured(how)] : []),
   ] };
   if (state === 'cantTell' || (state === 'done' && !count)) return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
   if (!count) return { ...drawn, figure: word, ...good, more };
