@@ -140,7 +140,7 @@ test('the source, the age and the brief stand in the list of their airport', () 
 test('one airport comes first: the departure until take-off, then the arrival; the city is there at the stand and from the taxi in', () => {
   const foot = (name: Parameters<typeof load>[0]) => { const s = load(name), m = stageModel(s, { lost: false }); assert.ok(m.built); return footOf(s, m.stage, m.line, endsOf(s, null, null), { from: null, to: null }).map((a) => [a.end, a.first, a.city, a.onLine]); };
   assert.deepEqual(foot('plan-loading'), [['from', true, 'bright', null], ['to', false, 'bright', null]]);
-  assert.deepEqual(foot('vatsim-taxi-out'), [['from', true, 'off', 1], ['to', false, 'off', 11.5]]);
-  for (const name of ['vatsim-climb', 'vatsim-cruise', 'vatsim-approach'] as const) assert.deepEqual(foot(name), [['from', false, 'off', 1], ['to', true, 'off', 11.5]], name);
-  assert.deepEqual(foot('vatsim-taxi-in'), [['from', false, 'off', 1], ['to', true, 'bright', null]]);
+  assert.deepEqual(foot('vatsim-taxi-out'), [['from', true, 'off', 2], ['to', false, 'off', 12.5]]);
+  for (const name of ['vatsim-climb', 'vatsim-cruise', 'vatsim-approach'] as const) assert.deepEqual(foot(name), [['from', false, 'off', 2], ['to', true, 'off', 12.5]], name);
+  assert.deepEqual(foot('vatsim-taxi-in'), [['from', false, 'off', 2], ['to', true, 'bright', null]]);
 });

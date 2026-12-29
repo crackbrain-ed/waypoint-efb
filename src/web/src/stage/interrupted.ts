@@ -7,7 +7,7 @@ import { live } from '../wire/select.ts';
 import type { StageButtons } from './buttons.ts';
 import { headOf } from './head.ts';
 import { lineOf } from './line.ts';
-import { AT_STAND, DOWN, type Place } from './linePlace.ts';
+import { AT_STAND, DOWN, IN, OUT, TAXI_IN, TAXI_OUT, type Place } from './linePlace.ts';
 import { row, type StageList, type StageRow } from './more.ts';
 import { pictureOf, type StagePicture } from './picture.ts';
 import { notAnswering, type StageSentence } from './sentence.ts';
@@ -28,10 +28,10 @@ export interface InterruptedDrawing {
 
 /** The part of the line for the stage before it, and where the aircraft is held when this page never saw it placed. */
 const shapes: Record<string, { camera: [number, number]; at: number; ground?: true }> = {
-  taxiOut: { camera: [-1.2, 3.2], at: 0.5, ground: true }, climb: { camera: [-0.2, 6], at: 2.7 }, cruise: { camera: [4, 11.9], at: 6.3 },
-  descent: { camera: DOWN, at: 9.4 }, approach: { camera: DOWN, at: 10.9 }, taxiIn: { camera: [10.6, 14.1], at: 12.05, ground: true },
+  taxiOut: { camera: OUT, at: TAXI_OUT, ground: true }, climb: { camera: [-0.2, 7], at: 3.7 }, cruise: { camera: [5, 12.9], at: 7.3 },
+  descent: { camera: DOWN, at: 10.4 }, approach: { camera: DOWN, at: 11.9 }, taxiIn: { camera: IN, at: TAXI_IN, ground: true },
 };
-const STAND = { camera: [-1.6, 5.4] as [number, number], at: AT_STAND, ground: true as const };
+const STAND = { camera: OUT, at: AT_STAND, ground: true as const };
 /** Where a flight stands on the line whose stage is not known now, by the last stage that was. */
 export const lastStage = (id: string | null | undefined) => shapes[id ?? ''] ?? STAND;
 

@@ -33,15 +33,15 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual([d.net, d.activity], [{ state: 'online', text: 'On VATSIM', stale: false }, null]);
   const { line } = d;
   assert.deepEqual(line.nodes.map((n) => `${n.label} ${n.time ? n.time.at.slice(11, 16) : n.note} ${n.state}`), [
-    'At the gate null done', 'Off blocks 10:03 done', 'Taxi out to runway 16 done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing 10:39 ahead', 'Taxi in to the stand ahead', 'On blocks 10:43 ahead', 'At the gate null ahead',
+    'At the gate null done', 'Off blocks 10:03 done', 'Taxi out null done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing null ahead', 'Taxi in null ahead', 'On blocks 10:43 ahead', 'At the gate null ahead',
   ]);
   const { at } = line.aircraft;
-  assert.ok(at > 6.2 && at < 6.4, `${at}`);
-  assert.deepEqual([line.aircraft.pitch, line.aircraft.type, line.start], [2.5, 'XTWN', -0.7]);
+  assert.ok(at > 7.2 && at < 7.4, `${at}`);
+  assert.deepEqual([line.aircraft.pitch, line.aircraft.type, line.start], [2.5, 'XTWN', -1]);
   assert.deepEqual(line.stretches.map((s) => [s.kind, s.label]), [['flown', null], ['aheadAtc', null], ['aheadUnknown', null], ['turbulence', 'turbulence']]);
   const [flown, ahead, , rough] = line.stretches;
-  assert.ok(flown.to === at && ahead.from === at && rough.from > at && rough.to > rough.from && rough.to < 8.2);
-  assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 4.4), line.heights.at(-1)], [[0, 0], [4.4, 1], [12.6, 0]]);
+  assert.ok(flown.to === at && ahead.from === at && rough.from > at && rough.to > rough.from && rough.to < 9.2);
+  assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 5.4), line.heights.at(-1)], [[0, 0], [5.4, 1], [14.5, 0]]);
 });
 
 test('an offline cruise has no way to step away, and a free flight has nothing of a plan', () => {
@@ -124,13 +124,13 @@ test('the warning: no minutes without a ground speed of now, and storms have the
   const storms = cruise((s) => { s.flight!.warning!.kind = 'storms'; });
   assert.deepEqual([storms.sentence!.icon, storms.line.stretches.at(-1)!.kind], ['weather-storm', 'storms']);
   const far = cruise((s) => { Object.assign(s.flight!.warning!, { fromNm: -4, toNm: 9000 }); });
-  assert.deepEqual([far.line.stretches.at(-1)!.from, far.line.stretches.at(-1)!.to], [far.line.aircraft.at, 11.5], 'from the aircraft, and no further than the landing');
+  assert.deepEqual([far.line.stretches.at(-1)!.from, far.line.stretches.at(-1)!.to], [far.line.aircraft.at, 12.5], 'from the aircraft, and no further than the landing');
   assert.equal(cruise((s) => { s.flight!.warning = null; }).sentence, null);
 });
 
 test('past the top of descent the aircraft stands there, and nothing of the line turns back', () => {
   const d = cruise((s) => { Object.assign(s.flight!.place!, { todNm: null, todMinutes: null, todAbout: null, toGoNm: 60 }); });
-  assert.deepEqual([d.line.aircraft.at, d.line.aircraft.placed], [8.2, true]);
+  assert.deepEqual([d.line.aircraft.at, d.line.aircraft.placed], [9.2, true]);
   const node = d.line.nodes.find((n) => n.id === 'tod')!;
   assert.deepEqual([node.state, node.time, node.note], ['done', null, 'passed']);
   for (const all of [d, cruise()]) assert.ok(all.line.heights.every(([x], i, list) => i === 0 || x >= list[i - 1][0]));
@@ -164,8 +164,8 @@ test('an aircraft that can\'t be placed is held, dim, and never moves by the pla
     const off = (x: Snapshot) => { gone(x); x.now = new Date(Date.parse(x.now) + later * 60000).toISOString(); };
     const held = (page: Parameters<typeof cruise>[1]) => { const { aircraft: a, stretches } = cruise(off, page).line; return [a.at, a.placed, a.dim, stretches[0].to]; };
     assert.deepEqual(held({ lost: false, last }), [at, false, true, at], 'where it was');
-    assert.deepEqual(held(here), [4.4, false, true, 4.4], 'never placed');
-    assert.deepEqual(held({ lost: false, last: { flight: 'another', at: 7 } }), [4.4, false, true, 4.4], 'the place of another flight is not its');
+    assert.deepEqual(held(here), [5.4, false, true, 5.4], 'never placed');
+    assert.deepEqual(held({ lost: false, last: { flight: 'another', at: 7 } }), [5.4, false, true, 5.4], 'the place of another flight is not its');
   }
   const lost = load('vatsim-cruise');
   lose[0](lost);

@@ -198,9 +198,9 @@ test('risk 6: a stored flight has no press that sends, ends or disconnects, what
 
 test('the whole line is flown; a part off the network and a part that was not recorded lie on it', () => {
   const off: LineStretch = { from: 5, to: 6, kind: 'flownOffline', label: null }, t = top(debriefViews.done().told, {}, whole(), true, [off]);
-  assert.deepEqual(t.line.stretches, [{ from: -0.7, to: 13.9, kind: 'flown', label: null }, off]);
+  assert.deepEqual(t.line.stretches, [{ from: -1, to: 15.5, kind: 'flown', label: null }, off]);
   const { told, debrief } = debriefViews.stored(), missed = top(told, {}, debrief, false).line.stretches.find((x) => x.kind !== 'flown')!;
-  assert.ok(missed.kind === 'aheadUnknown' && missed.from > 4.4 && missed.to < 8.2 && missed.label === 'not recorded 10:21Z to 10:26Z', JSON.stringify(missed));
+  assert.ok(missed.kind === 'aheadUnknown' && missed.from > 5.4 && missed.to < 9.2 && missed.label === 'not recorded 10:21Z to 10:26Z', JSON.stringify(missed));
 });
 
 test('of a flight of which nothing was recorded no part of the line is drawn as flown', () => {
@@ -246,9 +246,9 @@ test('the touchdown point says about until the sim gave the place, and why where
 
 test('a flight that parked ends at the gate, and one that nobody saw on blocks ends at On blocks', () => {
   const s = debriefViews.done().told, d = whole(), end = (t: ReturnType<typeof top>) => [t.line.aircraft.at, t.line.nodes.at(-1)!.id, t.line.nodes.at(-1)!.state];
-  assert.deepEqual(end(top(s)), [13.9, 'gateIn', 'at']);
+  assert.deepEqual(end(top(s)), [15.5, 'gateIn', 'at']);
   d.figures.onBlocksAt = null;
-  assert.deepEqual(end(top(s, {}, d)).slice(0, 2), [12.6, 'on']);
+  assert.deepEqual(end(top(s, {}, d)).slice(0, 2), [14.5, 'on']);
 });
 
 test('on every width the flight that ended has its gate with the sign, and off blocks and on blocks with their times', () => {

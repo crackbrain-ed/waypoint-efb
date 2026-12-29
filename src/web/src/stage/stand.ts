@@ -11,8 +11,8 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { drawingOf } from './drawing.ts';
 import { beforeOf, readAgain } from './before.ts';
-import { AT_STAND } from './linePlace.ts';
-import { untilGate } from './minutes.ts';
+import { AT_STAND, OUT } from './linePlace.ts';
+import { untilOffBlocks } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { readText } from './old.ts';
 import { planFacts } from './planFacts.ts';
@@ -23,9 +23,9 @@ import { throughSays } from './starting.ts';
 import { placedNow, reading, type Page, type StageValue } from './values.ts';
 
 const shown = {
-  boarding: { wire: 'std.pax', label: 'On board', icon: 'passengers', at: 'Boarding' },
-  fuel: { wire: 'std.fuel', label: 'Fuel', icon: 'fuel-truck', at: 'Refuelling' },
-  cargo: { wire: 'std.cargo', label: 'Cargo', icon: 'briefcase', at: 'Loading cargo' },
+  boarding: { wire: 'std.pax', label: 'On board', icon: 'passengers' },
+  fuel: { wire: 'std.fuel', label: 'Fuel', icon: 'fuel-truck' },
+  cargo: { wire: 'std.cargo', label: 'Cargo', icon: 'briefcase' },
 } as const;
 
 /** How the figure is measured: the fuel is the sim's own, the rest the handling counts. */
@@ -40,7 +40,7 @@ function method(s: Snapshot, id: Service['id'], count: Service['count']): string
 const saysWhole = ({ id, state }: Pick<Service, 'id' | 'state'>) => !(id === 'fuel' && state === 'done');
 /** How much is loaded, of how much; while it runs without a count, its state as a word. */
 function service(s: Snapshot, page: Page, { id, state, word, count }: Service): StageValue {
-  const { at: _, ...drawn } = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state });
+  const drawn = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state });
   const more: StageList = { title: drawn.label, rows: [
     row(drawn.wire, 'State', word), ...(count?.plan && !ofWhole ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
     ...(planned ? ofPlan(s) : [from(id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? readText(good.at, live.now(s), true) : null)]), ...(count || state !== 'done' ? [measured(method(s, id, count))] : []),
@@ -52,24 +52,30 @@ function service(s: Snapshot, page: Page, { id, state, word, count }: Service): 
   return id === 'fuel' ? { ...value, label: 'Fuel, plan', state: 'ok' } : { ...value, tag: planTag('plan', drawn.wire), state: 'ok' };
 }
 
-const COUNTDOWN = "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.";
+const LATE = "Minutes after the plan's off blocks. A plan time, not a slot.", COUNTDOWN = "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.";
 
+/** What runs, before the plan's off blocks and after it. */
+const running = {
+  boarding: ['Boarding.', 'Still boarding.'], fuel: ['Refuelling.', 'Still refuelling.'], cargo: ['Loading cargo.', 'Still loading cargo.'], both: ['Boarding and refuelling.', 'Still boarding and refuelling.'],
+} as const;
 /** What the handling is at. The ring fills by the passengers, and by the fuel where nobody boards. */
-function atWork(all: Service[]): StageSentence | null {
+function atWork(all: Service[], late: boolean): StageSentence | null {
   const busy = (['boarding', 'fuel', 'cargo'] as const).flatMap((id) => all.filter((x) => x.id === id && (x.state === 'running' || x.state === 'called')));
   // The cargo is loaded with the boarding.
   const said = busy.filter((x, _, { length }) => x.id !== 'cargo' || length === 1), [first] = said;
   if (!first) return null;
-  const running = said.filter((x) => x.state === 'running').map((x) => shown[x.id].at), text = running.length ? running.map((w, i) => (i ? w.toLowerCase() : w)).join(' and ') : say('{handling} is called');
+  const [one, other] = said.filter((x) => x.state === 'running'), text = one ? running[other ? 'both' : one.id][late ? 1 : 0] : say('{handling} is called.');
   const { share } = said.find((x) => x.share !== null) ?? {};
-  return { tone: 'working', icon: shown[first.id].icon, text: `${text}. Nothing for you now.`, second: say('If {handling} asks, answer it in the sim.'), ...(share != null && { share }) };
+  return { tone: 'working', icon: shown[first.id].icon, text, second: say('If {handling} asks, answer it in the sim.'), ...(share != null && { share }) };
 }
 
-function next(s: Snapshot, all: Service[]): StageSentence | null {
+/** "Loaded" only where every service was read as done. Late, and with less than that read, the value says all there is. */
+function next(s: Snapshot, all: Service[], late: boolean): StageSentence | null {
   const plain = (text: string): StageSentence => ({ tone: 'plain', icon: 'stage-prepare', text });
   if (live.start(s)?.scenario === 'justFly') return plain('Load any aircraft anywhere.');
   if (all.some((x) => x.state === 'notYet')) return plain(say('Call {handling} in the sim when you are ready to load.'));
-  return live.plan(s) && hasPlan(live.start(s)?.scenario) ? plain('Push back when cleared. wayPoint follows from the aircraft.') : null;
+  if (!live.plan(s) || !hasPlan(live.start(s)?.scenario)) return null;
+  return all.length === 3 && all.every((x) => x.state === 'done') ? plain('Loaded. Push back when cleared.') : late ? null : plain('Push back when cleared.');
 }
 
 /** The sim's wind at the aircraft, where no report tells the one at the airport. */
@@ -84,10 +90,11 @@ export function prepare(s: Snapshot, page: Page): StageDrawing {
   const loaded = live.sim(s) !== 'off' && live.simHasFlight(s), all = loaded ? services(s) : [], use = runway(s, page), planned = !!live.plan(s), untimed = planned && !live.planOffBlocks(s), of = (id: Service['id']) => { const x = all.find((y) => y.id === id); return x ? service(s, page, x) : null; };
   // "10 of 120" on the page has the plan's figure already.
   const onTop = new Set(all.flatMap((x) => { const whole = x.count?.planned ? x.count.now : saysWhole(x) && x.count?.plan; return whole ? [[whole, x.count!.unit].filter(Boolean).join(' ')] : []; }));
+  const off = untilOffBlocks(s, page, (late) => ({ title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [aboutTime(late ? LATE : COUNTDOWN)])] })), late = !!off?.under;
   const list: StageList = { title: 'On stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s).filter((r) => !(['more.pax', 'more.fuel.block'].includes(r.wire) && onTop.has(r.text)))], ...readAgain(s, page) };
   return drawingOf(s, page, {
-    says: [atWork(all) ?? (loaded ? next(s, all) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
-    values: [untilGate(s, page, 'off', 'std.off', { title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [aboutTime(COUNTDOWN)])] }), of('boarding'), of('fuel'), of('cargo'), use],
-    place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), camera: [-1.6, 5.4], own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
+    says: [atWork(all, late) ?? (loaded ? next(s, all, late) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
+    values: [off, of('boarding'), of('fuel'), of('cargo'), use],
+    place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), camera: OUT, own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
 }
