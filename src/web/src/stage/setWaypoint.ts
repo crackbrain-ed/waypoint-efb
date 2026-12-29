@@ -34,7 +34,7 @@ function versionRow({ s, where, early }: WaypointTold): SettingRow {
   const press = (what: 'check' | 'install', text: string): RowPress => ({ press: 'update.press', args: { press: what }, text });
   // A newer one that can wait is not looked for again during the flight.
   const look = pc && idle && !early && !(flying && state === 'newer') ? press('check', 'Check now') : null, install = pc && puts ? press('install', state === 'ready' ? 'Restart' : 'Update and restart') : null;
-  const note = [says, couldNotCheck && (early ? "Couldn't check." : "Couldn't check. Try again later."), early].filter(Boolean).join(' ');
+  const note = [says, couldNotCheck && (early ? 'Not checked.' : 'Not checked. Try again later.'), early].filter(Boolean).join(' ');
   return {
     ...row, note: note || undefined, ...(puts && !pc && { elsewhere: PC_ONLY }), ...(idle && checkedAt && { more: `Last checked ${formatTime(checkedAt)}` }),
     ...((install || look) && { control: { kind: 'button', quiet: true, ...(install ?? look)! } }), ...(install && look && { links: [look] }),
@@ -48,7 +48,7 @@ function appVersionsRows({ s, view, where }: WaypointTold): SettingRow[] {
   if (where === 'tablet') return [pcRow(key, label)];
   if (!view) return [];
   const { on = true, made, tooOld, projects } = setup.appVersions(view) ?? {};
-  const row = switchRow({ key, label, note: `wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC. ${projects ? 'GitHub is asked only about the projects you named in Flows.' : 'Nothing about your apps is sent.'}`, on, press: 'set.appVersions', mayPress: where === 'pc' });
+  const row = switchRow({ key, label, note: `Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. ${projects ? 'GitHub is asked only about the projects you named in Flows.' : 'Nothing about your apps is sent.'}`, on, press: 'set.appVersions', mayPress: where === 'pc' });
   return orUnread(s, [made ? { ...row, more: tooOld ? `List of ${shortDate(made)}, too old to use.` : `List of ${shortDate(made)}.` } : row]);
 }
 
@@ -58,7 +58,7 @@ const RESETS: readonly { kind: ResetKind; label: string; text: string; note: str
 ];
 export const resetKey = (kind: ResetKind) => `reset-${kind}`;
 export const resetTitle = (kind: ResetKind): string => RESETS.find((r) => r.kind === kind)!.label;
-export const resetSays = (kind: ResetKind): string => (kind === 'everything' ? 'wayPoint deletes everything it keeps on this PC and goes back to its first start.'
+export const resetSays = (kind: ResetKind): string => (kind === 'everything' ? "wayPoint erases everything it keeps on this PC, and that can't be taken back. It goes back to its first start."
   : 'wayPoint goes back to its first start. Your flights stay.');
 
 function resetRows({ where, reset, why }: WaypointTold): SettingRow[] {

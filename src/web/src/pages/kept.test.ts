@@ -87,7 +87,7 @@ const KINDS: Record<FlightAlert['kind'], boolean> = {
 
 test('the landing and the top of descent say their own text under the title, word for word and once', async () => {
   const landing = recorded('on-stand', 'landing'), descent = recorded('vatsim-cruise', 'topOfDescent'), { page, end } = await openLine(alerted());
-  const missing = { ...landing, id: 'missing', body: "Landing rate 182 ft/min. wayPoint can't tell the G." }, all: FlightAlert[] = [];
+  const missing = { ...landing, id: 'missing', body: "Landing rate 182 ft/min. G: no reading." }, all: FlightAlert[] = [];
   for (const a of [landing, descent, missing]) {
     all.unshift(a);
     page.update(alerted(...all));

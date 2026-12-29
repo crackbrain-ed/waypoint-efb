@@ -309,7 +309,7 @@ public sealed partial class FlightSession
             Send = able ? new(true, away.Callsign, away.Type, PassSelcal ? away.Selcal : null) : null,
             Failed = !able, WaitsSince = now, EndsOther = _away.EndsOther, Watch = _away.Watch,
             Reason = OnNetwork.Names.LinkLine(_link) ?? (able ? null : FlightNetwork.IsCallsign(away.Callsign)
-                ? $"wayPoint can't tell the aircraft type: connect in {OnNetwork.Names.Client}." : $"{OnNetwork.Names.Client} does not take this callsign: connect in {OnNetwork.Names.Client}."),
+                ? "wayPoint doesn't know the aircraft type." : $"{OnNetwork.Names.Client} does not take this callsign."),
         };
         return true;
     }

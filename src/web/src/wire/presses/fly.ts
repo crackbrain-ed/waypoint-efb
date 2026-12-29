@@ -26,7 +26,7 @@ export const fly = {
   'fly.ownRoute': { on: 'Button "Fly it with" the planner', does: 'go on with an own route to the same airport', who: 'all' },
   'fly.missing': { on: 'Quiet "Dispatch" while something is missing', does: 'open the box that is missing; send nothing', who: 'all' },
   'fly.dispatch': { on: 'Button "Dispatch"', does: 'start the flight', who: 'all', opens: 'may', snapshot: true, works: 'act.book', send: (typed: StartRequest) => postStart(typed) },
-  'fly.checkPlan': { on: 'Link "Plan already made?"', does: "one read of the planner's latest plan", who: 'all', snapshot: true, send: () => postCheckPlan() },
+  'fly.checkPlan': { on: 'Link "Look for my plan"', does: "one read of the planner's latest plan", who: 'all', snapshot: true, send: () => postCheckPlan() },
   'fly.sessions': { on: 'The first screen, once a visit', does: 'look whether the pilot is signed in', who: 'all', snapshot: true, works: 'act.sessions', send: () => postCheckSessions() },
   'fly.signIn': { on: 'Button "Sign in"', does: "show the site's sign-in", who: 'all', opens: 'yes', snapshot: true, send: ({ site }: { site: SessionSite }) => postSignIn(site) },
   'fly.lists.read': { on: 'Opening the flight list; "Read again"', does: "read the airline's lists", who: 'all', works: 'act.lists', send: ({ again }: { again: boolean }) => lists.read(again) },

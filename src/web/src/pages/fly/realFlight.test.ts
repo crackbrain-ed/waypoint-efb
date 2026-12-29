@@ -102,7 +102,7 @@ test('E14.3: a refused key leads to the field for a new one, and only it has a p
   page.click(page.all('.wl-nav-rail__place').find((e) => e.textContent === 'Fly')!);
   await tick();
   openMore(page);
-  assert.equal(panel().querySelector('[data-press="more.key"]')!.textContent, 'Enter a new key');
+  assert.equal(panel().querySelector('[data-press="more.key"]')!.textContent, 'Paste a new key');
   pressThere('more.key');
   await until(() => document.activeElement?.tagName === 'INPUT');
   assert.ok(!panel(), 'the list has closed');
@@ -125,7 +125,7 @@ test('risk 2: on a device there is no press, and no part of a key stands in the 
     const { page, end } = await openLine(refusedKey(), { lock: { here }, setup: { ...loadSetup('connections'), realWorld: { hasKey: true, last4: 'WXYZ', ceiling: 2000 } } as ReturnType<typeof loadSetup> });
     openMore(page);
     assert.equal(!!panel().querySelector('[data-press="more.key"]'), here === 'pc');
-    assert.equal(/Enter a new key on the PC\./.test(panel().textContent!), here === 'device');
+    assert.equal(/Paste a new key on the PC\./.test(panel().textContent!), here === 'device');
     assert.ok(!panel().querySelector('input[type="password"], input[type="text"]'));
     assert.doesNotMatch(document.body.innerHTML, /WXYZ/);
     end();

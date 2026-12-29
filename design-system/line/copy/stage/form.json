@@ -99,7 +99,7 @@
   "Set by {name}:",
   "Hi {name}, where do you want to go today?",
   "Hi, where do you want to go today?",
-  "Plan already made?",
+  "Look for my plan",
   { "says": "Reading your plan from {planner}", "reads": "Reading your plan from SimBrief" },
   "Your plan {from} to {to}, {made}.",
   "Don't use it",

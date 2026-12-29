@@ -68,20 +68,20 @@ test('what comes next', () => {
     trend('tempo', { visibilityM: 3000, weather: ['SHRA'] }, { until: '11:30' }),
     trend('becoming', { windFromDeg: 250, windKt: 20, visibilityM: 10000, visibilityOrMore: true, noClouds: true }, { from: '10:30' }),
     trend('chance', { visibilityM: 800, weather: ['FG'] }, { chance: 30 }),
-  ] }), 'Expected: at times 3,000 m in rain showers, until 11:30Z; becoming wind from the west, 250°, 20 kt, more than 10 km, no significant cloud, from 10:30Z; 30% chance of 800 m in fog');
+  ] }), 'Forecast: at times 3,000 m in rain showers, until 11:30Z; becoming wind from the west, 250°, 20 kt, more than 10 km, no significant cloud, from 10:30Z; 30% chance of 800 m in fog');
   // PROB40 TEMPO AT1200 NSW XYZ
   assert.equal(said('trend', { trend: [trend('tempo', { noWeather: true, notGiven: ['//'], unread: ['XYZ'] }, { chance: 40, at: '12:00' })] }),
-    'Expected: 40% chance, at times no significant weather, not measured: //, XYZ, at 12:00Z');
+    'Forecast: 40% chance, at times no significant weather, not measured: //, XYZ, at 12:00Z');
 });
 
 test('only a METAR without times of its own speaks of two hours', () => {
   const next = { trend: [trend('tempo', { visibilityM: 3000, weather: ['SHRA'] })] };
   assert.equal(said('trend', next), 'Next two hours: at times 3,000 m in rain showers');
   // TEMPORARILY 3000 METRES IN SHOWERS; NOSIG
-  assert.equal(said('trend', next, { source: 'atis' }), 'Expected: at times 3,000 m in rain showers');
-  assert.equal(said('trend', { noChange: true }, { source: 'atis' }), 'Expected: no significant change');
+  assert.equal(said('trend', next, { source: 'atis' }), 'Forecast: at times 3,000 m in rain showers');
+  assert.equal(said('trend', { noChange: true }, { source: 'atis' }), 'Forecast: no significant change');
   // TEMPO 2017/2019 3000: times nobody here reads
-  assert.match(said('trend', { trend: [trend('tempo', { unread: ['2017/2019', '3000'] })] })!, /^Expected: /);
+  assert.match(said('trend', { trend: [trend('tempo', { unread: ['2017/2019', '3000'] })] })!, /^Forecast: /);
 });
 
 test('storms of their own kind have their own words', () => {

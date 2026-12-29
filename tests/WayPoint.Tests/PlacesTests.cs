@@ -209,8 +209,8 @@ public sealed class PlacesTests
                 sent.Service.Look(With([.. Enumerable.Range(1, 3).Select(n => Alert($"msg:{n}", ToastKind.AtcMessage, Sender, Words))]));
                 Assert.Equal(where == NotifyWhere.Windows || where == NotifyWhere.Automatic ? 0 : 1, sent.Sim.Shown.Count);
                 Assert.Equal(where == NotifyWhere.Sim && !ours ? 0 : 1, sent.Windows.Shown.Count);
-                Assert.All(sent.Windows.Shown, t => Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read it."), (t.Title, t.Body)));
-                Assert.All(sent.Sim.Shown, c => Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read it."), (c.Title, c.Text)));
+                Assert.All(sent.Windows.Shown, t => Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read them."), (t.Title, t.Body)));
+                Assert.All(sent.Sim.Shown, c => Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read them."), (c.Title, c.Text)));
                 var all = JsonSerializer.Serialize(new { w = sent.Windows.Shown, s = sent.Sim.Shown, sent.Log });
                 Assert.DoesNotContain(Sender, all);
                 Assert.DoesNotContain("secretwords", all);
@@ -258,9 +258,11 @@ public sealed class PlacesTests
     {
         static (string, string) Card(ToastKind kind, string title, string body) => Cards.Of(new("t", kind, title, body, [])) is var c ? (c.Title, c.Text) : default;
         Assert.Equal(("ATC ahead in 5 min", "XEXA_CTR 124.000"), Card(ToastKind.AtcAhead, "ATC ahead in 5 min", "XEXA_CTR 124.000"));
-        Assert.Equal(("wayPoint needs you", "Sign in. Open wayPoint."), Card(ToastKind.NeedsYou, "wayPoint needs you", "Sign in."));
-        Assert.Equal(("wayPoint needs you", "Sign in. Open wayPoint."), Card(ToastKind.NeedsYou, "wayPoint needs you", "Sign in"));
-        var full = Card(ToastKind.NeedsYou, "wayPoint needs you", string.Join(" ", Enumerable.Repeat("word", 18))).Item2;
+        Assert.Equal(("Book your flight", "Sign in. Open wayPoint."), Card(ToastKind.NeedsYou, "Book your flight", "Sign in."));
+        Assert.Equal(("Book your flight", "Sign in. Open wayPoint."), Card(ToastKind.NeedsYou, "Book your flight", "Sign in"));
+        // Its own words name wayPoint: not said again.
+        Assert.Equal("Open wayPoint, or press refresh in Pegasus yourself.", Card(ToastKind.NeedsYou, "Refresh Pegasus", "Open wayPoint, or press refresh in Pegasus yourself.").Item2);
+        var full = Card(ToastKind.NeedsYou, "Book your flight", string.Join(" ", Enumerable.Repeat("word", 18))).Item2;
         Assert.True(full.Length <= ToastRules.BodyLength, full);
         Assert.EndsWith("… Open wayPoint.", full);
     }

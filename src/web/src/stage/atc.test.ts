@@ -29,7 +29,7 @@ test('risk 1: every station from an outline is "likely", here, next, in the list
   assert.deepEqual(next, { figure: '124.200', icon: 'atc-approach', text: 'XEXB Approach, likely in 9 min' });
   const rows = value.more.rows.filter((r) => /^\d{3}\.\d{3}/.test(r.text));
   assert.deepEqual([rows.length, rows.every((r) => /likely/.test(r.text))], [3, true]);
-  assert.match(says(d), /only likely the one to call/);
+  assert.match(says(d), /The station to call is only likely\./);
   const marks = d.line.marks.filter((m) => m.kind === 'sector');
   assert.deepEqual(marks.map((m) => [m.label, m.frequency, m.station, m.likely]), [['XEXB Approach', '124.200', 'approach', true], ['XEXB Tower', '122.100', 'tower', true]]);
   const far = cruise((s) => { s.flight!.atc!.next[0].minutes = null; });
@@ -156,7 +156,7 @@ test('risk 4: a lost connection is the amber sentence with its way back, and the
   assert.deepEqual([d.buttons.filled?.label, d.buttons.filled?.args, d.buttons.link?.press], ['Reconnect', { flight: 'example', press: 'back' }, 'away.stay']);
   // Only the time is known: the core has no ask open, so there is nothing to press.
   const only = cruise((s) => { s.flight!.offSince = s.now; s.flight!.network!.state = 'notConnected'; });
-  assert.deepEqual([only.net.state, only.buttons.filled, only.sentence?.second], ['lost', null, 'Check vPilot and connect again.']);
+  assert.deepEqual([only.net.state, only.buttons.filled, only.sentence?.second], ['lost', null, 'Look in vPilot and connect again.']);
   // It comes before a call and a warning.
   const both = drawn(calling(droppedOut(stations(load('vatsim-cruise')))));
   assert.deepEqual([both.sentence?.tone, both.values[0].wire, both.calls, both.list.rows[0].wire, both.clear?.press, both.buttons.link?.press], ['caution', 'air.togo', false, 'atc.calls', 'atc.clear', 'away.stay']);

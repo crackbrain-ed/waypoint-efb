@@ -134,6 +134,8 @@ test('a runway that only the plan names is tagged so in a list too', () => {
   const s = stageViews.stages.stand()[0], rows = runwayAside(s, here, 'from');
   assert.deepEqual([rows[0].text, rows[0].tag], ['16', 'plan']);
   const why = (view: View) => at(view).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.flatMap((r) => (/^(Runway read from|How the runway is read)$/.test(r.label) ? [r.label] : []));
+  const source = (view: View) => at(view).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.find((r) => r.label === 'Runway read from')!.tag;
+  assert.deepEqual([source('stand'), source('approach')], ['plan', undefined]);
   assert.deepEqual([why('stand'), why('approach')], [['Runway read from', 'How the runway is read'], ['Runway read from']], 'one an ATIS names needs no more');
 });
 
@@ -155,7 +157,7 @@ test('loaded, each service has its value; one not read has the plan\'s, marked s
   const explained = (view: View, change?: (s: Snapshot) => void) => drawn(view, change).map((v) => v.more.rows.find((r) => r.wire === 'more.method')?.text);
   assert.deepEqual(rows('loaded', 'Read from'), Array(3).fill(undefined));
   assert.deepEqual(explained('loaded'), [undefined, "The sim's fuel, which rose with the refuelling.", 'A percentage: nothing gives the weight.']);
-  assert.deepEqual(rows('unread', 'Read from'), [['the plan from SimBrief', 'plan'], ['the plan from SimBrief', 'plan'], undefined]);
+  assert.deepEqual(rows('unread', 'From the plan'), [['SimBrief', undefined], ['SimBrief', undefined], undefined]);
   assert.deepEqual(explained('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: null, fuelPlanKg: null })), Array(3).fill(undefined), 'without a figure nothing explains one');
   assert.deepEqual(rows('unread', 'State'), Array(3).fill(['Done', undefined]));
   // A flight without passengers misses no count.

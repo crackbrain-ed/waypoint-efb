@@ -42,7 +42,7 @@ export interface BeforeCase {
 export interface JumpseatPick { opened: boolean; to: string }
 export interface JumpseatStep { stop: 'book'; steps: SmallStep[]; work: boolean; look: 'working' | 'turn' | 'failed' | 'stopped' | 'done' }
 
-const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replaceAll('*', '').replace(/…$/, '.'));
+const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replaceAll('*', ''));
 const caution = (text: string, second?: string): StageSentence => ({ tone: 'caution', icon: 'needs-you', text, ...(second && { second }) });
 const airlineOf = (f: FormFly): string => f.identity?.name ?? 'Your airline';
 /** What the airline's site asks before its flights can be read. */
