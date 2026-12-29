@@ -127,7 +127,7 @@ export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true
     out.push(s.recorder.problem === 'backups-unavailable'
       ? needsYou("wayPoint can't read your backups", 'Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint.')
       : unusable
-      ? needsYou("wayPoint can't use the flight file", 'Nothing is being saved.')
+      ? needsYou("wayPoint can't use your flights file", 'Nothing is being saved.')
       : needsYou("wayPoint can't save the flight", 'It keeps trying.'));
   }
   if (!onFlight || !s) return out.slice(0, 2);

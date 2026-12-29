@@ -4830,7 +4830,7 @@
    "left": [],
    "points": null,
    "flights": null,
-   "unread": "wayPoint can't read the flight file."
+   "unread": "Your flights file was not read."
   }
  }
 }

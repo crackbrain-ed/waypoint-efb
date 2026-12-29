@@ -14,6 +14,26 @@ public sealed partial class WordsTests
         Assert.Equal("wayPoint didn't understand that. Nothing was changed.", Words.NotUnderstood);
     }
 
+    [Theory]
+    [InlineData("BackupRoutes.cs", "The disk has too little free space to put the backup in place. Nothing was changed.")]
+    [InlineData("BackupRoutes.cs", "That backup did not pass its check. Nothing was changed.")]
+    [InlineData("BackupRoutes.cs", "The backup did not open. Your flights file is back as it was.")]
+    [InlineData("BackupRoutes.cs", "The backup did not open, and your flights file could not be put back. Nothing was deleted: rename it back to waypoint.sqlite while wayPoint is closed.")]
+    [InlineData("BackupRoutes.cs", "The backup was not put in place. Nothing was changed. Try again.")]
+    [InlineData("WebServer.cs", "Type {} to erase everything. Nothing was changed.")]
+    [InlineData("WebServer.cs", "No place was chosen for the copy. Nothing was reset.")]
+    [InlineData("WebServer.cs", "The copy was not saved there. Nothing was reset. Choose another place.")]
+    [InlineData("WebServer.cs", "That app's file was not read. Nothing was changed.")]
+    [InlineData("HistoryService.cs", "Your {} ID is saved, but the imported history couldn't be removed. Remove it in the Logbook, on Flights.")]
+    [InlineData("RealWorldService.cs", "{} didn't answer. Nothing was saved. Try again.")]
+    [InlineData("RealWorldService.cs", "{} did not accept the key. Nothing was fetched. Paste a new key in Settings, Accounts.")]
+    [InlineData("RealWorldService.cs", "The key was not saved on this PC. Try again.")]
+    [InlineData("RealWorldService.cs", "This flight's plan was not read. Nothing was fetched. Try again.")]
+    [InlineData("SetupAnswers.cs", "wayPoint couldn't set this in Windows. Nothing was changed. Try again.")]
+    [InlineData("SetupAnswers.cs", "That file name can't be used. Nothing was saved. Rename the file, then choose it again.")]
+    public void An_answer_says_what_was_lost_and_what_stays(string file, string says) =>
+        Assert.Contains(says, Files("WayPoint.App").Where(f => Path.GetFileName(f) == file).SelectMany(f => SaidIn(File.ReadAllText(f))).Select(s => s.Text));
+
     /// <summary>"Can't tell" as a whole text or as its end, in all three spellings.</summary>
     [GeneratedRegex("(^|[^\\w])can('|’|&apos;)t tell( on either side)?\\.?\"", RegexOptions.IgnoreCase)]
     private static partial Regex Bare();

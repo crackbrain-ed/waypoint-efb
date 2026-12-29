@@ -41,5 +41,5 @@ export const setViews = {
   none: () => caseOf(book(20), 'type=XTWN;down=late;wind=2;word=hard', () => false, { type: 'XTWN' }),
   unknown: () => ({ insights: book(20), set: 'type=XTWN;flaps=1', view: 'unknown' as const }),
   reading: () => ({ insights: book(20), set: LATE, view: 'reading' as const }),
-  unread: () => ({ insights: book(20), set: LATE, view: { refused: "wayPoint can't read the flight file." } }),
+  unread: () => ({ insights: book(20), set: LATE, view: { refused: "Your flights file was not read." } }),
 } satisfies Record<string, () => SetCase>;

@@ -91,7 +91,7 @@ internal static class OpenRoutes
             var opened = opening.Opener.OpenClicked(checkedAddress);
             opening.Log($"Open on the PC: {name}, {(opened ? "opened" : "not opened")}.");
             return opened ? Results.Json(new { opened = true }, Snapshot.Json)
-                : WebServer.Refused(503, "not-opened", "The PC's browser could not be opened.");
+                : WebServer.Refused(503, "not-opened", "The browser on the PC didn't open. Open the page there yourself.");
         }).WithMetadata(new OpensWindow()), "This opens pages on the PC only.");
     }
 }

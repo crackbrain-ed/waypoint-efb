@@ -87,7 +87,7 @@ internal static class PluginRoutes
             }
             if (own is null) return Unknown();
             if ((id, key) is (OwnFolder, OpenKey))
-                return own.OpenFolder() ? Now(context) : WebServer.Refused(503, "folder-not-opened", "Windows could not open the folder.");
+                return own.OpenFolder() ? Now(context) : WebServer.Refused(503, "folder-not-opened", $"Windows didn't open the folder. It is in wayPoint's data folder as {OwnProfiles.FolderName}.");
             if (key != PluginCatalogue.UseKey) return Unknown();
             if (body.Value is not { ValueKind: JsonValueKind.True or JsonValueKind.False } value) return BadRequest();
             return await own.SwitchAsync(id, value.GetBoolean(), body.Version) switch

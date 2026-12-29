@@ -59,16 +59,17 @@ public sealed class PhoneAccess
         var noPin = NoPin();
         if (noPin is not null) return new PhoneAnswer(null, noPin);
         var ranked = HomeAddresses.Rank(_network.Read());
-        if (ranked.Count == 0) return new PhoneAnswer(null, new PhoneRefusal(409, "no-address", "This PC has no home-network address now."));
+        if (ranked.Count == 0) return new PhoneAnswer(null, new PhoneRefusal(409, "no-address", "This PC has no home-network address now. Connect it to your network, then " + (_setup.Settings.PhoneAccess ? "switch phone access off and on again." : "try again.")));
         var chosen = address is null ? (ranked.FirstOrDefault(a => a.Preferred) ?? ranked[0]) : ranked.FirstOrDefault(a => a.Address == address);
-        if (chosen is null) return new PhoneAnswer(null, new PhoneRefusal(400, "bad-address", "Pick one of this PC's home-network addresses."));
+        if (chosen is null) return new PhoneAnswer(null, new PhoneRefusal(400, "bad-address", "Choose one of this PC's home-network addresses."));
 
         var before = _listener.Serving;
         var started = await _listener.StartAsync(new IPEndPoint(IPAddress.Parse(chosen.Address), _port()));
         if (!started.Ok)
         {
-            _problem = new PhoneProblem(started.Code!, started.Message!, started.Fix);
-            return new PhoneAnswer(null, new PhoneRefusal(503, started.Code!, started.Message!, started.Fix));
+            var fix = started.Fix == PhoneListener.SwitchOn && _setup.Settings.PhoneAccess ? "Switch phone access off and on again." : started.Fix;
+            _problem = new PhoneProblem(started.Code!, started.Message!, fix);
+            return new PhoneAnswer(null, new PhoneRefusal(503, started.Code!, started.Message!, fix));
         }
         // The PIN may have been removed while the listener started.
         if (!_pin.PinHeld)
