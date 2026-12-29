@@ -31,8 +31,9 @@ const stop = (d: StageDrawing, id: string) => Object.fromEntries((d.stops[id]?.r
 
 test('F3: each ask says how it ends', () => {
   const cases: [string, Snapshot, RegExp][] = [
-    ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after Submit\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after Submit\.$/],
-    ['filing stopped', dispatchViews.failed()[0], /wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
+    ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after you file it\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after you file it\.$/],
+    ['filing stopped', dispatchViews.failed()[0], /^File it on the form\. wayPoint will see it\.$/], ['filed, perhaps', asks('vatsim-file-pressed', { window: 'stopped', mayBeFiled: true, open: 'Look at myVATSIM', line: "wayPoint doesn't know if the plan was filed.", activity: { at: 'cantTell', since: '2026-01-10T10:00:00+00:00' } }), /^VATSIM does not show it yet\. wayPoint keeps looking\.$/],
+    ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
     ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /Press I've booked it here after that: wayPoint then reads the plan\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /Nothing is read until you press\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint will see a booking you make\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],

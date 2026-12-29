@@ -164,7 +164,7 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
   const go = (id: string, label: string, icon: string, args: object = {}): NotePress => ({ press: id, label: fill(label, st), icon, args: { flight, ...args }, disabled: lost });
   const skip = (label: string) => (ask ? go('dis.skip', label, 'skipped', { ask }) : null), done = (label: string) => (ask ? go('dis.done', label, 'check', { ask }) : null);
   switch (out) {
-    case 'lookAgain': return step === 'look' ? go('found.look', 'Look again', 'refresh') : step === 'book' ? go('dis.retry', looks ? LOOK_FOR : TRY_AGAIN, 'refresh') : step === 'file' ? go('dis.filingRead', 'Look again', 'refresh') : null;
+    case 'lookAgain': return step === 'look' ? go('found.look', 'Look again', 'refresh') : step === 'book' ? go('dis.retry', looks ? LOOK_FOR : TRY_AGAIN, 'refresh') : step === 'file' ? go('dis.filingRead', 'Look for my plan', 'refresh') : null;
     // With the network's plugin on only its data closes the filing and the connection.
     case 'didItMyself': return step === 'book' ? go('dis.read', "I've booked it", 'check') : step === 'plan' ? go('dis.read', "I've generated it", 'check') : tracker ? done('Done') : null;
     case 'notThere': return step === 'book' ? go('dis.notBooked', 'No booking there', 'eye-off', { press }) : null;

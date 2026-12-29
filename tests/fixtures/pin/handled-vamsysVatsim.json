@@ -36,7 +36,7 @@
             "id": "submitFiling",
             "state": "current",
             "kind": "seen",
-            "title": "Submit the flight plan",
+            "title": "File your flight plan",
             "line": "wayPoint files your plan on VATSIM.",
             "raisedAt": "2026-01-10T10:00:03+00:00",
             "closedAt": null,
@@ -103,7 +103,7 @@
       "changed": {
         "asks": {
           "submitFiling": {
-            "line": "Sent. wayPoint checks that VATSIM has it. If it does not show, wayPoint says so here.",
+            "line": "Sent. Waiting for VATSIM to show your plan. If it doesn't show, wayPoint says so here.",
             "activity": {"at":"pressed","since":"2026-01-10T10:00:06+00:00","slowAfter":180}
           }
         }
@@ -131,7 +131,7 @@
         "asks": {
           "submitFiling": {
             "state": "seen",
-            "line": "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
+            "line": "Press Send to VATSIM on your booking at your airline's site.",
             "closedAt": "2026-01-10T10:00:18+00:00",
             "fact": "Filed on VATSIM as WPT101, 10:00Z",
             "window": "gone",
