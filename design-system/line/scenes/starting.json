@@ -756,7 +756,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -1189,39 +1189,13 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "vPilot",
-      "state": "done",
-      "said": "running"
-     },
-     {
       "name": "Pegasus",
       "state": "failed",
       "said": "did not start"
-     },
-     {
-      "name": "GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
-     },
-     {
-      "name": "Any2GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "after": "5 more",
     "all": true
    }
   },
@@ -1930,7 +1904,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -3074,7 +3048,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -4789,7 +4763,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -5216,33 +5190,13 @@
     "under": "start",
     "steps": [
      {
-      "name": "Example Application with a very long name indeed",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "vPilot",
-      "state": "done",
-      "said": "running"
-     },
-     {
       "name": "Pegasus",
       "state": "failed",
       "said": "did not start"
-     },
-     {
-      "name": "Example App 6",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "Example App 7",
-      "state": "done",
-      "said": "running"
      }
     ],
     "work": false,
-    "after": "9 more",
+    "after": "13 more",
     "all": true
    }
   },
@@ -6095,7 +6049,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -7372,7 +7326,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -7798,16 +7752,6 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "Volanta",
-      "state": "done",
-      "said": "running"
-     },
-     {
       "name": "MSFS 2024",
       "state": "work",
       "said": "loading, not ready yet"
@@ -7816,14 +7760,10 @@
       "name": "REX Atmos Core",
       "state": "stopped",
       "said": "not started"
-     },
-     {
-      "name": "BeyondATC",
-      "state": "stopped",
-      "said": "not started"
      }
     ],
     "work": false,
+    "after": "3 more",
     "all": true
    }
   },
@@ -8258,16 +8198,6 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "Volanta",
-      "state": "done",
-      "said": "running"
-     },
-     {
       "name": "MSFS 2024",
       "state": "stopped",
       "said": "closed"
@@ -8276,14 +8206,10 @@
       "name": "REX Atmos Core",
       "state": "stopped",
       "said": "not started"
-     },
-     {
-      "name": "BeyondATC",
-      "state": "stopped",
-      "said": "not started"
      }
     ],
     "work": false,
+    "after": "3 more",
     "all": true
    }
   },
@@ -8741,39 +8667,13 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "done",
-      "said": "running"
-     },
-     {
       "name": "vPilot",
       "state": "failed",
       "said": "did not start"
-     },
-     {
-      "name": "Pegasus",
-      "state": "done",
-      "said": "already running"
-     },
-     {
-      "name": "GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
-     },
-     {
-      "name": "Any2GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "after": "5 more",
     "all": true
    }
   },
@@ -9480,7 +9380,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -9909,45 +9809,7 @@
     "work": false,
     "all": true
    },
-   "phone": {
-    "under": "start",
-    "steps": [
-     {
-      "name": "Active Sky",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "stopped",
-      "said": "closed"
-     },
-     {
-      "name": "vPilot",
-      "state": "stopped",
-      "said": "closed"
-     },
-     {
-      "name": "Pegasus",
-      "state": "stopped",
-      "said": "closed"
-     },
-     {
-      "name": "GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
-     },
-     {
-      "name": "Any2GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
-     }
-    ],
-    "work": false,
-    "all": true
-   }
+   "phone": null
   },
   "moves": null,
   "route": 1,
@@ -10676,7 +10538,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -11099,39 +10961,13 @@
     "under": "start",
     "steps": [
      {
-      "name": "Active Sky",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "MSFS 2024",
-      "state": "done",
-      "said": "running"
-     },
-     {
       "name": "vPilot",
       "state": "unknown",
       "said": "not known"
-     },
-     {
-      "name": "Pegasus",
-      "state": "done",
-      "said": "running"
-     },
-     {
-      "name": "GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
-     },
-     {
-      "name": "Any2GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "after": "5 more",
     "all": true
    }
   },
@@ -11834,7 +11670,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false
@@ -12265,21 +12101,10 @@
       "name": "MSFS 2024",
       "state": "toCome",
       "said": "waiting"
-     },
-     {
-      "name": "GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
-     },
-     {
-      "name": "Any2GSX",
-      "state": "toCome",
-      "seen": true,
-      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "after": "2 more",
     "all": true
    }
   },
@@ -17083,7 +16908,7 @@
      "at": -2,
      "icon": "headset",
      "label": "Connect",
-     "note": null,
+     "note": "vPilot",
      "time": null,
      "state": "ahead",
      "above": false

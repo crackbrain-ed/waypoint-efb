@@ -7,6 +7,7 @@ import type { StageDrawing } from '../../stage/model.ts';
 import type { StageSentence } from '../../stage/sentence.ts';
 import type { SmallStep } from '../../stage/step.ts';
 import { inOrder } from '../../stage/stepNote.ts';
+import { SIM } from '../../tools.ts';
 import type { StepsWords } from '../../ui/line/StepsUnder.tsx';
 import type { PressId } from '../../wire/presses/index.ts';
 
@@ -22,19 +23,37 @@ export const signWords = { notRunning: 'not running', running: 'running', failed
 export const STEP_ROWS = { phone: 4, wide: 7 };
 /** All the apps up to so many; of more, one less and what is left as a count. */
 const APP_ROWS = 6;
+/** On a phone the ways out need the room while something is asked. The count is one of them. */
+const ASKED_ROWS = 3;
+/** The apps it is asked about, then those at work. */
+function askedApps(all: readonly SmallStep[], named: string): SmallStep[] {
+  if (all.length <= ASKED_ROWS) return [...all];
+  // The sentence calls the sim MSFS, whichever it is.
+  const isNamed = (x: SmallStep) => named.includes(x.name) || (x.app?.icon === SIM && /\bMSFS\b/.test(named));
+  const rank = (x: SmallStep) => (x.state === 'done' || x.state === 'toCome' ? 3 : isNamed(x) ? 0 : x.state === 'work' ? 2 : 1);
+  const first = all.filter((x) => rank(x) < 3).sort((a, b) => rank(a) - rank(b)), kept = (first.length ? first : all).slice(0, ASKED_ROWS - 1);
+  return all.filter((x) => kept.includes(x));
+}
+/** Several of them with a press by name over the line stand there, and the rows have no room beside those presses. */
+type Ask = Pick<StageAsk, 'under' | 'steps' | 'act' | 'work' | 'asks' | 'questions'> & Partial<Pick<StageAsk, 'ways'>>;
+const namedAbove = (step: Ask) => {
+  const own = [...(step.ways ?? []), ...(step.questions ?? []).flatMap((q) => q.ways)].filter((b) => b.press === 'more.bring');
+  return step.steps.filter((x) => own.some((b) => b.label.includes(x.name))).length > 1;
+};
 
 export interface UnderStop { under: string; steps: SmallStep[]; work: boolean; before?: string; after?: string }
 /** `said`: the sentence over the line, and what stands under it. A phone has no room to say the same twice. */
-export function underStop(step: Pick<StageAsk, 'under' | 'steps' | 'act' | 'work' | 'questions'> | null | undefined, phone: boolean, ...said: (string | undefined)[]): UnderStop | null {
+export function underStop(step: Ask | null | undefined, phone: boolean, ...said: (string | undefined)[]): UnderStop | null {
   if (!step || step.steps.length === 0) return null;
   const apps = step.steps.some((x) => x.app), stand = [...said, ...(step.questions ?? []).map((q) => q.sentence.text)];
-  const named = stand.join(' ');
+  const named = stand.join(' '), few = phone && apps && !!step.asks;
+  if (few && namedAbove(step)) return null;
   // The sentence is about the only one that failed, and says why.
   const one = apps && step.steps.filter((x) => x.words).length === 1 ? step.steps.find((x) => x.words && named.includes(x.name)) : undefined, row = one && { ...one, words: undefined };
-  const { shown, hidden } = shortened(step.steps.map((x) => (x === one ? row! : x)), apps ? (step.steps.length > APP_ROWS ? APP_ROWS - 1 : APP_ROWS) : phone ? STEP_ROWS.phone : STEP_ROWS.wide), more = hidden.done + hidden.toCome + hidden.stopped;
+  const all = step.steps.map((x) => (x === one ? row! : x)), { shown, hidden } = few ? { shown: askedApps(all, named), hidden: { done: 0, toCome: 0, stopped: 0 } } : shortened(all, apps ? (all.length > APP_ROWS ? APP_ROWS - 1 : APP_ROWS) : phone ? STEP_ROWS.phone : STEP_ROWS.wide), more = all.length - shown.length;
   const after = apps ? (more ? `${more} more` : '') : [hidden.toCome && `${hidden.toCome} to come`, hidden.stopped && `${hidden.stopped} ${stepWords.states.stopped}`].filter(Boolean).join(', ');
   // Within a row what is said goes on after the name.
-  const rows = shown.map(({ said, ...s }) => ({ ...s, ...(said && { said: s.state === 'failed' ? 'did not start' : said[0].toLowerCase() + said.slice(1) }) }));
+  const rows = shown.map(({ said, ...s }) => ({ ...s, ...(said && { said: s.state === 'failed' ? 'did not start'.concat(/, last read .*$/.exec(said)?.[0] ?? '') : said[0].toLowerCase() + said.slice(1) }) }));
   return { under: step.under, steps: phone ? rows.map(({ words, ...s }) => ({ ...s, ...(words && !stand.includes(words) && { words }) })) : rows, work: step.work, ...(!apps && hidden.done > 0 && { before: `${hidden.done} ${stepWords.states.done}` }), ...(after && { after }) };
 }
 

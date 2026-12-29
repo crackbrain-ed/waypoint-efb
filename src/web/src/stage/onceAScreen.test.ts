@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { besideRows } from '../ui/line/geometry.ts';
 
 interface Said { words: string; second?: string }
 interface View {
@@ -20,27 +21,37 @@ const drawn = scenes.map(([scene, all]) => [scene, Object.entries(all).filter(([
 
 const texts = (all: (string | null | undefined)[]): string[] => all.filter((t): t is string => !!t);
 function faultsOf(v: View): string[] {
-  const top = [...(v.lead ? [v.lead] : []), ...v.values], said = [...(v.sentence ? [v.sentence] : []), ...(v.questions ?? []).map((q) => q.sentence)], rows = v.steps?.wide?.steps ?? [], { nodes } = v.line;
+  const top = [...(v.lead ? [v.lead] : []), ...v.values], said = [...(v.sentence ? [v.sentence] : []), ...(v.questions ?? []).map((q) => q.sentence)], rows = v.steps?.wide?.steps ?? [], nodes = besideRows(v.line.nodes, rows);
   const values = top.map((x) => texts([x.figure, x.unit, x.under, x.sign]).join(' ')), sentences = [...new Set(said.map((x) => texts([x.words, x.second]).join(' ')))], notes = nodes.flatMap((n) => texts([n.note, n.time])), head = texts([v.header.meta]);
   const places = [...values, ...sentences, ...notes, ...head], times = places.flatMap((t) => [...new Set(t.match(/\b\d\d:\d\d/g))]);
   const has = (text: string, name: string) => ` ${text.replace(/[.,:]/g, ' ')} `.includes(` ${name} `);
   // A single figure is often another fact with the same number.
   const names = [...top.flatMap((x) => (x.figure && /^[A-Z\d][A-Z\d.,]+$/.test(x.figure) ? [x.figure] : [])), ...rows.map((x) => x.name)];
+  const twice = rows.map((x) => x.name).filter((n, i, all) => all.indexOf(n) < i);
   return [
+    ...twice.map((n) => `${n} has two rows`),
     ...[...new Set(times)].filter((t) => times.filter((x) => x === t).length > 1).map((t) => `${t} stands twice`),
     ...[...new Set(names)].filter((n) => [...notes, ...head, ...(rows.some((x) => x.name === n) ? values : sentences)].some((t) => has(t, n))).map((n) => `${n} stands twice`),
     ...[...places, ...nodes.map((n) => n.label), ...rows.flatMap((x) => texts([x.name, x.said, x.words]))].flatMap((t) => NEVER.filter((x) => x.test(t)).map((x) => `"${t}" has ${x.source}`)),
   ];
 }
 
-/** How many faults a scene still has. A number here only goes down; a scene that is not named has none. */
-const OPEN: Record<string, number> = { atc: 6, away: 24, carried: 3, cruise: 3, dispatch: 18, foot: 7, light: 7, missing: 7, stages: 15, starting: 2 };
+/** What a scene still says twice, in its words. One that is mended is taken out; a scene that is not named has none. */
+const OPEN: Record<string, string[]> = {
+  atc: ['10:39 stands twice', '16 stands twice'], carried: ['10:39 stands twice', '16 stands twice'], cruise: ['10:39 stands twice'], light: ['10:39 stands twice'],
+  away: ['10:26 stands twice', '10:28 stands twice', '10:39 stands twice', '10:42 stands twice', "The network's data can't be read"],
+  dispatch: ['120 stands twice', '16 stands twice', 'VATSIM stands twice', 'XTWN stands twice'], foot: ['10:39 stands twice', '16 stands twice'],
+  missing: ['10:03 stands twice', '10:28 stands twice', '10:39 stands twice', 'No data from MSFS for 2 min'],
+  stages: ['10 stands twice', '10:39 stands twice', '10:41 stands twice', '10:42 stands twice', '10:44 stands twice', '16 stands twice'], starting: ['16 stands twice', 'VATSIM stands twice'],
+};
 
 test('no figure, time or name stands twice on a drawn screen, and no text has a word another one stands for', () => {
   assert.ok(drawn.length > 10);
-  const found = drawn.map(([scene, all]) => [scene, all.flatMap(([view, v]) => faultsOf(v).map((f) => `${view}: ${f}`))] as const).filter(([, all]) => all.length > 0);
-  for (const [scene, all] of found) assert.ok(all.length <= (OPEN[scene] ?? 0), `${scene} has ${all.length}:\n${all.join('\n')}`);
-  assert.deepEqual(Object.fromEntries(found.map(([scene, all]) => [scene, all.length])), OPEN, 'fewer than are listed: lower the number');
+  for (const [scene, all] of drawn) {
+    const open = OPEN[scene] ?? [], found = all.flatMap(([view, v]) => faultsOf(v).map((f) => ({ view, f }))), listed = (f: string) => open.find((o) => (/ stands twice$/.test(o) ? f === o : f.includes(o)));
+    assert.deepEqual(found.filter(({ f }) => !listed(f)).map(({ view, f }) => `${view}: ${f}`), [], scene);
+    assert.deepEqual(open.filter((o) => !found.some(({ f }) => listed(f) === o)), [], `${scene}: mended, take it out of the list`);
+  }
 });
 
 test('it finds a time, a figure and a name that stand twice, and a word another one stands for', () => {
@@ -49,6 +60,7 @@ test('it finds a time, a figure and a name that stand twice, and a word another 
   assert.deepEqual(faultsOf(view({ sentence: { words: 'vPilot is starting.' } })), []);
   assert.deepEqual(faultsOf(view(node(null, '10:03Z'))), ['10:03 stands twice']);
   assert.deepEqual(faultsOf(view({ header: { meta: 'Example Air, XTWN' } })), ['XTWN stands twice']);
-  assert.deepEqual(faultsOf(view(node('vPilot'))), ['vPilot stands twice']);
+  assert.deepEqual(faultsOf(view(node('vPilot'))), [], 'the row has it, and the stop leaves it out');
+  assert.deepEqual(faultsOf(view({ steps: { wide: { steps: [{ name: 'vPilot' }, { name: 'vPilot' }] } } })), ['vPilot has two rows']);
   assert.equal(faultsOf(view({ sentence: { words: 'wayPoint files it. Nothing to press.' } })).length, 1);
 });

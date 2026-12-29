@@ -30,6 +30,8 @@ export interface StageAsk {
   under: StopId | 'aircraft';
   steps: SmallStep[];
   work: boolean;
+  /** The pilot has to answer it. */
+  asks?: boolean;
   /** What moves on the line, by places along it. */
   moves: { kind: 'run' | 'ask'; from: number; to: number; doneAt: number | null } | null;
   /** The presses without a button of their own, and the values for a form. */
@@ -60,7 +62,7 @@ function movesOf(step: StageStep, page: Page, last: number | null, here: number)
 
 const asked = (step: StageStep, page: Page, last: number | null, here: number): StageAsk => ({
   // Later in the flight the apps are a list in More, not steps under the aircraft.
-  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' && step.stop !== 'start' ? step.steps : [], work: step.look === 'work' && !page.lost,
+  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' && step.stop !== 'start' ? step.steps : [], work: step.look === 'work' && !page.lost, asks: step.look !== 'work' && step.look !== 'next',
   moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: !!step.wrong || step.look === 'failed',
 });
 

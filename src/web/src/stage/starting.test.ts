@@ -201,6 +201,12 @@ test('a countdown of the tracker has its sentence, its stop and a row of its own
   // One that did not start is not said to be at it.
   Object.assign(s.flight!.starting!.tools.find((t) => t.id === 'pegasus')!, { state: 'didntStart', why: 'refused' });
   assert.equal(now(s).step!.steps.find((x) => x.name === 'Pegasus')!.state, 'failed');
+  // Nor one that was closed or never started.
+  for (const why of ['closed', 'stopped'] as const) {
+    Object.assign(s.flight!.starting!.tools.find((t) => t.id === 'pegasus')!, { state: 'left', why });
+    const row = now(s).step!.steps.find((x) => x.name === 'Pegasus')!;
+    assert.deepEqual([row.state, /refreshing/i.test(row.said!)], ['stopped', false], why);
+  }
   // One that wayPoint does not start has its row while its step is there, and then alone.
   assert.deepEqual(now(load('vamsys-refresh')).step!.steps.map((x) => `${x.name}: ${x.said}`), ['Pegasus: Your turn']);
 });
@@ -213,15 +219,12 @@ test('while the tracker waits for the sim its row says how the app stands, and w
   assert.ok(labels(d).includes('Open Pegasus'));
 });
 
-test('under Launch stand the apps of the run and of the flow alone, and the client is not named again under Connect', () => {
+test('under Launch stand the apps of the run and of the flow alone', () => {
   for (const [name, make] of Object.entries(startingViews)) {
     const s = make()[0] as Snapshot, d = now(s), ids = [...live.starting(s)!.tools.map((t) => t.id), ...live.flow(s) ?? [], 'msfs2024'];
     if (d.step?.under !== 'start') continue;
     assert.ok(d.step.steps.length >= live.starting(s)!.tools.length && d.step.steps.every((x) => ids.includes(x.app!.icon)), name);
-    const client = d.line.nodes.find((n) => n.id === 'connect');
-    if (client && !client.yours) assert.equal(client.note, null, name);
   }
-  assert.equal(view('asked').line.nodes.find((n) => n.id === 'connect')!.note, 'vPilot');
   const s = startingViews.start()[0] as Snapshot;
   s.tools.push({ id: 'volanta', state: 'running' });
   assert.ok(!now(s).step!.steps.some((x) => x.app!.icon === 'volanta'));

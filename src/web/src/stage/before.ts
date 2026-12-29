@@ -48,7 +48,6 @@ function noteOf(s: Snapshot, id: StopId, state: LineNode['state'], step: StageSt
   if (pluginOff(s, id) && state !== 'done') return 'plugin off';
   if (state === 'turn' || state === 'failed' || state === 'skipped') return null;
   if (state === 'done' && byHand(s, id)) return 'you did it';
-  if (id === 'connect' && step?.stop === 'start' && step.steps.some((x) => x.app && roleOf(x.app.icon) === 'client')) return null;
   return nameFor(of[id]);
 }
 

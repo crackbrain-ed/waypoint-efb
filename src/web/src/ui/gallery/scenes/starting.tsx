@@ -8,9 +8,7 @@ const all = starting as unknown as Record<string, Drawn>;
 export const views = ['start', 'failed', 'goes', 'waits', 'twelve', 'twelveRest', 'twelveFailed', 'notReady', 'closed', 'admin', 'many', 'unknown', 'held', 'just', 'asked', 'through', 'before', 'after', 'lost'];
 export const kept = keptSizes.starting;
 export const sizes = low;
-/** On a phone every app keeps its row while the pilot is asked, so these pages scroll; that their end is reached is still looked at. */
-const ASKED = ['failed', 'twelveRest', 'closed', 'admin', 'many', 'unknown'];
-export const check = (view = 'start') => fits(view).filter((w) => !(innerWidth <= 700 && ASKED.includes(view) && /^\d+ px are cut off$/.test(w)));
+export const check = (view = 'start') => fits(view);
 
 export default function Scene({ view = 'start' }: { view?: string }) {
   return <StagePage drawn={all[view]} />;
