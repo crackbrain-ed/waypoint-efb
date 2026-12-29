@@ -16,7 +16,7 @@ export interface Now { values: Value[]; ground: boolean; says: string[]; words: 
 const stageOf = ({ stage, step }: MomentPhase) => (step ? STEPS[step] ?? PIECE_WORDS.unknown : stage && stageName(stage)) ?? CANT_TELL;
 const ATC: Record<NonNullable<AtcMoment['kind']>, string> = { centre: 'Centre', approach: 'Approach', tower: 'Tower' };
 const atcOf = ({ state, name, callsign, kind }: AtcMoment): string =>
-  ({ station: name ?? callsign ?? (kind && ATC[kind]) ?? CANT_TELL, noneSeen: 'none seen', unknown: CANT_TELL, notKept: 'not kept' })[state];
+  ({ station: name ?? callsign ?? (kind && ATC[kind]) ?? CANT_TELL, noneSeen: 'none online', unknown: CANT_TELL, notKept: 'not kept' })[state];
 const partsText = (along: number, across: number) => [along ? alongText(along) : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean).join(', ') || 'none';
 function windOf({ wind, along, across, plan }: Moment): Pick<Value, 'text' | 'under'> {
   const under = plan === null ? 'what was told not known' : `told ${alongText(plan)}`;

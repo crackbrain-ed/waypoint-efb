@@ -134,9 +134,9 @@ export function alignment(steps) {
     }
   }
 
-  // The times of the one airport in flight begin where the arrival's block begins before the flight.
-  const blocks = [...document.querySelectorAll('.wl-weather-block')].filter(shown), one = blocks.length === 1 && !phone && blocks[0].matches('.wl-weather-block--two') ? blocks[0].querySelector('.wl-weather-block__times') : null, starts = right - 2 * (px('--wl-size-axis') - pad);
-  if (one && box(blocks[0]).left > left + 1 && Math.abs(box(one).left - starts) > 1) wrong.push(`the times begin at ${off(box(one).left)}, the arrival's block at ${off(starts)}`);
+  // The one airport in flight begins where the arrival's block begins before the flight.
+  const blocks = [...document.querySelectorAll('.wl-weather-block')].filter(shown), one = blocks.length === 1 && !phone ? blocks[0] : null, starts = right - 2 * (px('--wl-size-axis') - pad);
+  if (one && box(one).left > left + 1 && Math.abs(box(one).left - starts) > 1) wrong.push(`the airport begins at ${off(box(one).left)}, the arrival's block at ${off(starts)}`);
 
   // The pages that are read. What begins or ends near an edge of its column does it on the edge; what is drawn as a box does it with that.
   const page = document.querySelector('.wl-app-shell__page');

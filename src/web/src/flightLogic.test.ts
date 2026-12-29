@@ -187,7 +187,7 @@ test('who is online: one station once, nobody in plain words, and a feed not rea
   assert.deepEqual(box.rows.map((r) => r.note), ['likely here', 'at destination', 'at destination']);
   s.flight!.atc = { ...s.flight!.atc!, here: [], next: [] };
   s.flight!.network!.arrival!.online = [];
-  assert.match(atcBox(s)!.empty!, /^Nobody is online at X/);
+  assert.match(atcBox(s)!.empty!, /^No ATC online at X/);
   s.flight!.network!.arrival!.online = null;
   assert.match(atcBox(s)!.empty!, /VATSIM not read/);
   s.flight!.network!.state = 'unknown';

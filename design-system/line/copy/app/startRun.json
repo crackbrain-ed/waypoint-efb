@@ -6,7 +6,7 @@
   "Checking what runs",
   "{up} of {of} running",
   "{t} changed",
-  "Can't tell if {t} runs",
+  "wayPoint doesn't know if {t} runs",
   "{t} didn't start",
   "{t} is not running",
   "{up} running",

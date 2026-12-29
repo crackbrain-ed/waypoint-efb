@@ -184,7 +184,7 @@ export function passLines(from: string, to: string, departure: string, view: Eve
 
 /** "ATC online: EHAM TWR, APP · EGLL none". */
 export function atcWords(airports: string[], atc: Record<string, string[]> | null): string {
-  if (!atc) return "ATC online: VATSIM's list could not be read.";
+  if (!atc) return `No connection to ${networkName()}.`;
   const parts = [...new Set(airports)].map((a) => (atc[a]?.length ? `${a} ${atc[a].join(', ')}` : `${a} none`));
   return `ATC online: ${parts.join(' · ')}`;
 }

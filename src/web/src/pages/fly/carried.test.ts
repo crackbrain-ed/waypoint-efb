@@ -75,7 +75,8 @@ test('risk 2: the flight time stands between the airports at the stand, as the p
     const { page, end } = await openLine(load('plan-loading')), middle = all('.wl-between');
     assert.deepEqual(middle.map((e) => e.textContent), phone ? [] : ['35 min plan']);
     page.click(lead());
-    assert.equal(list().querySelector('[data-v="more.flightTime"]')!.textContent, '35 min plan');
+    const row = list().querySelector('[data-v="more.flightTime"]')!;
+    assert.deepEqual([row.textContent, row.closest('[role="group"]')!.querySelector('h3')!.textContent], ['35 min', 'From the plan']);
     end();
   }
   media.phone = false;

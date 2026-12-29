@@ -318,7 +318,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const touched = (key: string, label: string, icon: string, shown: Text[] | null, missing: string): Vital => {
     const touch = figures?.touchdown;
     return shown ? tile(key, label, icon, shown, { source: 'MSFS, recorded by wayPoint at touchdown', age: formatAge(touch!.at, s.now), stale: false, method: TOUCH, footer: TOUCH_FOOT })
-      : tile(key, label, icon, null, { ...none(TOUCH), footer: TOUCH_FOOT }, { flag: 'Not recorded', plan: figures && !figures.readable ? "wayPoint can't read the recorded track." : missing });
+      : tile(key, label, icon, null, { ...none(TOUCH), footer: TOUCH_FOOT }, { flag: 'Not recorded', plan: figures && !figures.readable ? "The recorded track was not read." : missing });
   };
   const between = (key: string, label: string, icon: string, a: string | null | undefined, b: string | null | undefined, planA: string | null | undefined, planB: string | null | undefined): Vital => {
     const measure: Measure = { source: 'wayPoint, from the recorded track', stale: false, method: 'The time between the two gates.' };
@@ -534,6 +534,6 @@ export function atcBox(s: Snapshot): AtcBox | null {
   }
   for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at destination', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()
-    : airport?.icao ? `Nobody is online at ${airport.icao}.` : 'No ATC seen online ahead.';
+    : airport?.icao ? `No ATC online at ${airport.icao}` : 'No ATC online ahead';
   return { rows: rows.slice(0, 6), empty, foot: read && `${net} read ${read}` };
 }

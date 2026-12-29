@@ -26,7 +26,7 @@ function taxi(s: Snapshot, page: Page, node: LineNode): StageRow[] {
   const lasts = (from: string | null | undefined, to: string | null | undefined) => (from && to && Date.parse(to) >= Date.parse(from) ? durationText(Date.parse(to) - Date.parse(from)) : null);
   const planned = lasts(planA, planB), took = lasts(a, b);
   return [
-    ...(node.note ? [row(WIRE, 'Way', node.note)] : []), row(WIRE, 'Plan', planned ?? (times ? 'not on the plan' : 'no plan')),
+    row(WIRE, 'Plan', planned ?? (times ? 'not on the plan' : 'no plan')),
     ...(took ? [row(WIRE, 'Actual', took)] : a && !b ? [simRow(s, page, WIRE, 'Until now', durationText(runsUntil(s) - Date.parse(a)))] : node.state === 'done' ? [row(WIRE, 'Actual', 'not seen')] : []),
   ];
 }

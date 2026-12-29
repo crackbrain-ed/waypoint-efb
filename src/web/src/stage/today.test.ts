@@ -73,6 +73,7 @@ function passOf({ paxCount, times: { takeOff, landing } }: NonNullable<NonNullab
   ];
 }
 
+const TIMED: Partial<Record<string, string>> = { 'gate off': 'std.off', 'gate to': 'txo.toff', 'gate tod': 'air.tod', 'gate ld': 'air.eta', 'gate on': 'txi.onb' };
 type Drawing = StageDrawing & { stage: Parameters<typeof footOf>[1] };
 /** The airport of the stage alone: the other one's equal figure is no place. */
 const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage, d.line, endsOf(s, null, null), { from: null, to: null }, { lost, top: d.values }).filter((a) => a.first);
@@ -80,12 +81,16 @@ const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage,
 function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}${r.tag === 'plan' ? ' plan' : ''}`);
+  // "of 120" beside the count is the plan's figure, and the list does not say it again.
+  const [counted, name] = { 'pass aboard': ['std.pax', 'Passengers'], 'value blockFuel': ['std.fuel', 'Block fuel'] }[key] ?? [], ofAll = d.values.find((v) => v.wire === counted)?.unit;
+  if (ofAll?.startsWith('of ')) return [`${name} ${ofAll.slice('of '.length)} plan`];
   if (at === 'link') return key.endsWith('foot') ? footThere(s, lost, d).flatMap((a) => a.list.ofp?.href ?? []) : d.values.flatMap((v) => v.more.ofp?.href ?? []);
   if (at === 'press') return d.values.flatMap((v) => v.more.presses ?? []).filter((p) => has(p.press)).map((p) => p.label);
   if (at === 'list') return rows;
   if (at === 'foot') return footThere(s, lost, d).flatMap((a) => [...a.cells.filter((c) => has(c.wire)).map((c) => `${c.label ?? ''} ${c.text}`), ...a.list.rows.filter((r) => has(r.wire ?? '')).map((r) => `${r.label} ${r.text}`)]);
-  // The time of the take-off stands once: under its value, or on the line where no value has it.
-  if (key === 'gate to' && d.values.some((v) => v.wire === 'txo.toff')) return found(s, lost, d, 'value takeOff', { wires: ['txo.toff'], at: 'screen' });
+  // The time of a gate stands once: with its value, or on the line where no value has it.
+  const timed = d.values.find((v) => v.wire === TIMED[key] && /\d\d:\d\d/.test(`${v.figure} ${v.under?.text}`));
+  if (timed) return [`${timed.figure} ${timed.under?.text ?? ''}`];
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
   return [
     ...(has('say.text') && d.sentence ? [[d.sentence.text, d.sentence.second].join(' ')] : []),

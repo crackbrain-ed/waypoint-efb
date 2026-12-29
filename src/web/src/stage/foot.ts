@@ -112,8 +112,8 @@ export function airportAt(s: Snapshot, end: End, icao: string | null, name: stri
     ]),
   ];
   return {
-    end, icao: w.icao, ...(old ? { word: null, icon: null } : wordOf(w, dark)), age: old ? (lost && w.at && madeAt(w) === w.at ? `report of ${formatTime(w.at)}` : oldText(madeAt(w), now, lost)) : null, none: r ? null : 'No report',
-    forecast: forecast?.weather ?? null, cells, sent: w.text, sentAs: fromProgram(w) ? 'METAR' : 'ATIS', ...(shear && { caution: shear }), differs: lost ? null : differsWords(w), picture: lost ? {} : pictureOf(w, now), list: listOf(s, end, w, name, lost),
+    end, icao: w.icao, ...(old ? { word: null, icon: null } : wordOf(w, dark)), age: old ? (lost && w.at && madeAt(w) === w.at ? `report of ${formatTime(w.at)}` : oldText(madeAt(w), now, lost)) : null, none: r ? null : 'No weather report',
+    forecast: forecast?.weather ? `then ${forecast.weather}` : null, cells, sent: w.text, sentAs: fromProgram(w) ? 'METAR' : 'ATIS', ...(shear && { caution: shear }), differs: lost ? null : differsWords(w), picture: lost ? {} : pictureOf(w, now), list: listOf(s, end, w, name, lost, forecast?.listed),
   };
 }
 

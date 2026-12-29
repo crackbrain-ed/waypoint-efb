@@ -4,7 +4,7 @@ import type { ValueRow } from '../rows.ts';
 // Each airport is read by its own report; the departure's reader stands for both, as the two hold the same fields.
 const NOTHING = { says: 'nothing drawn' } as const;
 const GROUND = { says: 'the ground tone' } as const;
-const NONE = { sign: 'No report' } as const;
+const NONE = { sign: 'No weather report' } as const;
 
 export const weather = {
   'wx.name': { shows: 'Airport code and name', reads: ['live.weatherIcao', 'airports.name'], page: "the draft's airports, before a flight", shape: ['airports.airportLine'], missing: { says: 'the code only' }, pace: 'once' },
@@ -43,7 +43,7 @@ export const weather = {
   },
   'foot.vis': { shows: 'Visibility', reads: ['live.visibility', 'live.visibilityLowest'], shape: ['weatherWords.visibilityWords'], missing: 'hide', pace: '15 s' },
   'foot.cloud': { shows: 'Cloud: the lowest broken or overcast base', reads: ['live.clouds'], shape: ['weatherWords.cloudWords'], missing: 'hide', pace: '15 s' },
-  'foot.then': { shows: 'What the forecast has for the landing, where it differs', reads: ['live.weatherAtLanding'], shape: ['stage/foot.ts'], missing: { says: 'nothing beside it' }, pace: '15 s' },
+  'foot.then': { shows: 'What the forecast has for the landing, where it differs', reads: ['live.weatherAtLanding'], shape: ['stage/foot.ts', 'stage/footList.ts'], missing: { says: 'nothing beside it' }, pace: '15 s' },
   'foot.rwy': { shows: 'Runway and approach', reads: ['live.weatherReport', 'live.approaches', 'live.atisFrom', 'live.atisTo'], shape: ['weatherWords.approachWords', 'openLeg.runwayOf'], missing: 'hide', pace: '15 s' },
   'foot.qnh': { shows: 'QNH, with the transition level at the destination', reads: ['live.qnh', 'live.transitionLevel'], shape: ['weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
   'foot.atis': { shows: 'ATIS letter, and that it is new', reads: ['live.weatherLetter', 'live.weatherWas', 'live.weatherSource', 'live.online'], shape: ['stage/foot.ts'], missing: 'hide', stale: { says: 'hidden' }, pace: '15 s' },

@@ -395,7 +395,7 @@ test('while the flights are read "Show the window" shows it', async () => {
 
 test('a reading that brought nothing is said beside the older flights, with "Read again" where it helps', async () => {
   const view = (at: string, more = {}) => ({ ...beforeViews.first(), lists: airlineLists({ at: at as never, ...more }) });
-  for (const [at, says, again, more] of [['noAnswer', 'vAMSYS did not answer.', 1, {}], ['noWindow', "wayPoint can't open its window on this PC.", 0, {}], ['unreadable', "wayPoint can't read this page of vAMSYS.", 1, {}], ['limited', 'Ask again at 10:05Z.', 0, { limit: 'Ask again at 10:05Z.', limitSeconds: 600 }], ['notInUse', 'Its plugin does not work.', 0, { off: 'Its plugin does not work.' }], ['ready', null, 0, {}]] as const) {
+  for (const [at, says, again, more] of [['noAnswer', 'vAMSYS did not answer.', 1, {}], ['noWindow', "wayPoint can't open its window on this PC.", 0, {}], ['unreadable', "wayPoint doesn't know this page of vAMSYS.", 1, {}], ['limited', 'Ask again at 10:05Z.', 0, { limit: 'Ask again at 10:05Z.', limitSeconds: 600 }], ['notInUse', 'Its plugin does not work.', 0, { off: 'Its plugin does not work.' }], ['ready', null, 0, {}]] as const) {
     const b = await openBefore(view(at, more)), under = b.page.find('.wl-page-before__under').textContent!;
     assert.equal(under.includes(`${says} These are the flights from before.`), says !== null, `${at}: ${under}`);
     assert.equal(b.page.all('.wl-page-before__under [data-press="fly.lists.read"]').length, again, at);

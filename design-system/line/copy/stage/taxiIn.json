@@ -1,6 +1,5 @@
 [
   "Taxi to the stand.",
-  "On blocks in",
   "G",
   "G, {rate} ft/min",
   "not recorded",
@@ -20,7 +19,7 @@
   "{from}. Source: {source}, {quality}.",
   "an official report",
   "{quality} quality",
-  "wayPoint can't read the recorded track.",
+  "The recorded track was not read.",
   "wayPoint didn't see the sim's touchdown values change.",
   "This flight has no G reading.",
   "the sim, recorded by wayPoint at touchdown",

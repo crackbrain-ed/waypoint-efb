@@ -90,8 +90,8 @@
       { "file": "src/pages/flows/FlowsPage.test.ts", "test": "risk 4: \"Not found\", \"Not set up\" and \"Not signed in\" keep their sign and their words, at a step and at an app" },
       { "file": "src/stage/starting.test.ts", "test": "risk 5: one the core can't tell about has its own mark and word, and is never lit or counted as running" }
     ] },
-    { "id": "HV21", "rule": "Off blocks that is late says \"late\" with the tone of a caution. Without its time, or without the core, nothing is counted.", "by": [
-      { "file": "src/stage/minutes.test.ts", "test": "off blocks that is late says so with a caution, and before that it has neither" },
+    { "id": "HV21", "rule": "After the plan's time the value says \"Not off blocks yet\", how long after, and the plan's time. Without its time, or without the core, nothing is counted.", "by": [
+      { "file": "src/stage/minutes.test.ts", "test": "after the plan's time the value says that the aircraft is not off blocks yet, from the first minute, and its stop has no time" },
       { "file": "src/stage/stages.test.ts", "test": "at the stand the plan's time stands while the core is lost" },
       { "file": "src/stage/minutes.test.ts", "test": "a plan without its time off blocks: nothing is counted, and the list says why" }
     ] },

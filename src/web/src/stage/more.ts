@@ -16,7 +16,7 @@ import { offPlan, ON_PLAN, type Page } from './values.ts';
 import type { Ofp } from './ways.ts';
 
 /** One that comes from the plan and not from a reading carries its tag, so that nobody takes it for one. */
-export interface StageRow { wire: string; label: string; text: string; tag?: 'plan'; /** What it was, for a moment after it changed. */ was?: string; /** A sign before the label, and its name for a screen reader. */ icon?: string; iconSaid?: string; /** The sign of the app it is about. */ app?: AppSign }
+export interface StageRow { wire: string; label: string; text: string; tag?: 'plan'; /** What it was, for a moment after it changed. */ was?: string; /** A sign before the label, and its name for a screen reader. */ icon?: string; iconSaid?: string; /** The sign of the app it is about. */ app?: AppSign; /** Only that the plan was read, and when: the heading of the plan's rows says it (planPart.ts). */ source?: true; /** It explains the time the list is about. */ about?: true }
 export interface AppSign { icon: string; state: 'dim' | 'lit' | 'failed' }
 /** `presses` stand under the rows; `charts` and `ofp`: the ways to the charts and to the printed plan too. */
 export interface StageList { title: string; rows: StageRow[]; presses?: StageButton[]; charts?: boolean; /** The address of the printed plan. */ ofp?: Ofp }
@@ -29,6 +29,7 @@ export const planRow = (wire: string, label: string, text: string | null | undef
 export const planKilos = (n: number | null | undefined) => (n == null ? null : kilos(n));
 export const from = (source: string, when: string | null): StageRow => row('more.source', 'Read from', when ? `${source}, ${when}` : source);
 export const measured = (text: string, label = 'How it is measured'): StageRow => row('more.method', label, text);
+export const aboutTime = (text: string): StageRow => ({ ...measured(text), about: true });
 
 type Read = { at: string | null; good: { state: string } };
 export const ofSim = (s: Snapshot, r: Read): StageRow => from('the sim', readText(r.at, live.now(s), r.good.state === 'stale'));
@@ -75,7 +76,7 @@ export const ownList = {
 };
 
 /** The plan, and when it was read. */
-export const ofPlan = (s: Snapshot): StageRow[] => { const taken = live.planTakenAt(s); return taken ? [{ ...from(say('the plan from {planner}'), `read ${formatTime(taken)}`), tag: 'plan' }] : []; };
+export const ofPlan = (s: Snapshot): StageRow[] => { const taken = live.planTakenAt(s); return taken ? [{ ...from(say('the plan from {planner}'), `read ${formatTime(taken)}`), tag: 'plan', source: true }] : []; };
 /** How far the aircraft is above or below the plan. Of an old reading nothing is compared. */
 function againstPlan(s: Snapshot, page: Page): StageRow[] {
   const off = old(s, page) ? null : offPlan(s, page);

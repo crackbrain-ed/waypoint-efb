@@ -119,7 +119,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
 
   // The pilot's own word on an ask that is open stands in the list of the report, or of the large value.
   const holder = values.find((v) => v.wire === 'deb.report') ?? values[0], words = top.open.flatMap((o) => o.presses);
-  const listed = useMemo(() => ({ list: top.list, stops: top.stops, values: values.map((v) => ({ ...v, lead: v === holder ? true as const : undefined })) }), [top]);
+  const listed = useMemo(() => ({ list: top.list, stops: top.stops, planSource: top.planSource, values: values.map((v) => ({ ...v, lead: v === holder ? true as const : undefined })) }), [top]);
   // On a phone the presses lie under the thumb: one that can't be taken back asks once more.
   const phone = usePhone(), [sure, setSure] = useState<string | null>(null), asksOnce = words.find((b) => b.press === sure);
   const more = useMore(listed, words.length > 0 && (asksOnce ? <div className="wl-page-around__sure"><p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button>{button(asksOnce, 'quiet')}</div>

@@ -80,7 +80,7 @@ test('the pass says the airline’s event, its restriction offline, the VATSIM e
   const offline = passLines('XEXA', 'XEXD', '2026-01-10T11:40:00Z', view({ airline: { at: 'ready', readAt: NOW, events: [own({ vatsimRequired: true })] } }), false, served);
   assert.deepEqual(offline.map((l) => l.kind), ['airline', 'restriction']);
   assert.equal(offline[1].words, 'Counts for Invented Horizons only on VATSIM');
-  assert.equal(atcWords(['XEXA'], null), "ATC online: VATSIM's list could not be read.");
+  assert.equal(atcWords(['XEXA'], null), 'No connection to VATSIM.');
   assert.deepEqual(passLines('XEXA', 'XEXD', NOW, null, true, served), []);
 });
 

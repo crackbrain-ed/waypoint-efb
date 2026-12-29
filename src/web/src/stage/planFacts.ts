@@ -17,8 +17,9 @@ export function planFacts(s: Snapshot): StageRow[] {
   if (!plan) return [];
   const { takeoffFuelKg: off, landingFuelKg: left } = plan, first = plan.fixes.find((f) => !['TOC', 'TOD'].includes(f.ident) && (f.minutesFromTakeOff ?? 0) > 0);
   return [
-    ...(last?.state === 'failed' ? [row('more.planStatus', 'Read last', `${(last.message ?? say("{planner} can't be read")).replace(/\.$/, '')}.`)] : []),
-    ...planRow('more.planRead', 'From your flight plan', `read ${formatTime(plan.pickedAt)}${plan.converted ? '. Weights converted from pounds.' : ''}`),
+    ...(last?.state === 'failed' ? [row('more.planStatus', 'Read last', `${(last.message ?? say("{planner} was not read")).replace(/\.$/, '')}.`)] : []),
+    ...planRow('more.planRead', 'From your flight plan', `read ${formatTime(plan.pickedAt)}`).map((r) => ({ ...r, source: true as const })),
+    ...planRow('more.planRead', 'Weights', plan.converted && 'converted from pounds'),
     ...planRow('more.flightTime', 'Air time', flightTime(s)), ...planRow('more.pax', 'Passengers', aboard == null ? null : formatNumber(aboard)), ...planRow('more.cruise', 'Cruise level', level(plan.initialAltitudeFt)), ...planRow('more.fuel.block', 'Block fuel', planKilos(plan.blockFuelKg)),
     ...planRow('more.fuel.trip', 'Trip fuel', off == null || left == null ? null : `${formatNumber(off - left)} kg`), ...planRow('more.fuel.landing', 'Landing fuel', planKilos(left)),
     ...planRow('more.alternate', 'Alternate', plan.alternate), ...planRow('more.first', 'First waypoint', first?.ident),

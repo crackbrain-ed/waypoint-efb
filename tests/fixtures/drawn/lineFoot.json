@@ -9,7 +9,6 @@
   "air.level",
   "air.level.plan",
   "air.next",
-  "air.toc",
   "air.tod",
   "air.togo",
   "air.turb",
@@ -53,13 +52,13 @@
   "more.cruise",
   "more.first",
   "more.flightTime",
+  "more.flown",
   "more.fuel.block",
   "more.fuel.landing",
   "more.fuel.trip",
   "more.level.off",
   "more.method",
   "more.oat",
-  "more.pax",
   "more.planRead",
   "more.rwy.note",
   "more.sector",
@@ -122,8 +121,8 @@
   "": []
  },
  "scenes": {
-  "pc": 287,
-  "device": 279,
+  "pc": 327,
+  "device": 317,
   "book": 0
  }
 }

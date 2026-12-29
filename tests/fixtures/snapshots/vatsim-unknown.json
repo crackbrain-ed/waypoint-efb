@@ -597,7 +597,7 @@
     ],
     "atc": {
       "state": "cantTell",
-      "why": "VATSIM\u0027s data can\u0027t be read.",
+      "why": "No connection to VATSIM.",
       "hereKnown": false,
       "here": [],
       "next": [],
