@@ -50,7 +50,13 @@ internal static class Rule6
         foreach (var kind in e.On == "network" || looks["call"].Any() ? new[] { "call", "page" } : ["page"])
         {
             if (looks[kind].LastOrDefault() is not { } look) return $"no {kind} was read before the press";
-            if (evening.During(look.At, e.Who)?.Unread.Contains($"{kind} {e.On}") == true) return $"the last {kind} could not be read, and wayPoint pressed";
+            if (kind == "page")
+            {
+                var read = evening.Between(look, e).LastOrDefault(l => l.Who == e.Who && l.On == e.On && l.Act == Act.Read);
+                if (read is null) return "no page was read before the press";
+                if (read.What != Ledger.Page) return "the last page could not be read, and wayPoint pressed";
+            }
+            else if (evening.During(look.At, e.Who)?.Unread.Contains($"{kind} {e.On}") == true) return $"the last {kind} could not be read, and wayPoint pressed";
         }
         return null;
     }
