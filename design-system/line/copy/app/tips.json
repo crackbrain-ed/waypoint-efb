@@ -16,7 +16,7 @@
   "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
   "wayPoint reads your past sessions from VATSIM's public data for your VATSIM ID. They are marked Imported and never used for landing or fuel notes.",
   "A phone or tablet asks for the PIN before it shows anything.",
-  "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.",
+  "The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change or remove it.",
   "Your turn",
   "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
   "Before wayPoint connects",
