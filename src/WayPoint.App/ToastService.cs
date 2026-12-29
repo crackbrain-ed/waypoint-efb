@@ -147,7 +147,7 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
             _tested = now;
         }
         var on = settings();
-        var toast = new Toast(TestTag, ToastKind.Test, "Test from wayPoint", "This is how a notification looks here.", []) { Silent = !on.Sound };
+        var toast = new Toast(TestTag, ToastKind.Test, "Test notification", "This is how a notification looks here.", []) { Silent = !on.Sound };
         var place = Places.OfTest(on.Where, CardPossible(hub.Latest));
         var off = false;
         var windows = place.Windows && await InWindows();

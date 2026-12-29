@@ -10,18 +10,18 @@ import { orUnread, PC_ONLY, pcRow, saidOnce, settingsUnread, switchRow, type Set
 type Kind = Exclude<keyof SetupView['notifications'], 'sound' | 'where'>;
 /** The words of today, by the place of each in its list. A product's name comes from the catalogue. */
 const first: Record<(typeof noteSettings)[number]['key'], [label: string, note: string]> = {
-  needsYou: ['wayPoint needs you', "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it."],
-  countdown: ['Countdown starting', 'Before wayPoint connects or starts something by itself. Stop is on the notification.'],
+  needsYou: ['Your turn', "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it."],
+  countdown: ['Before wayPoint connects', 'A few seconds before wayPoint connects or disconnects you. Stop is on the notification.'],
   flightDone: ['Flight done', 'The report was sent through {tracker}, with the landing rate and the air time.'],
   updates: ['Updates', 'A newer wayPoint is out.'],
 };
 const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
   atcAhead: ['ATC ahead', 'About 10 minutes before a sector with ATC online, and when you leave one.'],
-  atcOnline: ['ATC online or offline', 'A station on the rest of your route or at your airports comes or goes.'],
+  atcOnline: ['ATC online or offline', 'At your airports and on the rest of your route.'],
   atcMessages: ['ATC messages me', 'A controller writes to you, names your callsign or sends a SELCAL.'],
   away: ["While I'm away", 'After Step away: before top of descent and before ATC.'],
   landing: ['Your landing', 'The landing rate and G, once you taxi in.'],
-  topOfDescent: ['Top of descent', "5 minutes before the plan's top of descent."],
+  topOfDescent: ['Top of descent', "5 minutes before it, by your plan and your speed."],
   arrivalChanged: ['Arrival changed', 'A new ATIS at your destination with another runway or QNH.'],
   standReady: ['Ready at the stand', 'Boarding and fuelling are done.'],
 };
@@ -53,7 +53,7 @@ const SIM: Record<ReturnType<typeof reader.sim>, string> = {
   updates: 'MSFS: close MSFS once, wayPoint then replaces its app',
 };
 /** Windows' own settings hide them all; the core says the same of a test that went nowhere (NotifyRoutes.cs). */
-const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
+const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Switch them on in Windows Settings, System, Notifications.";
 const WHERE = { key: 'notify-where', label: 'Where' }, TEST = 'Send a test';
 
 function whereRow(s: Snapshot, view: SetupView, where: Where, { sim, why }: Placed): SettingRow {
@@ -82,7 +82,7 @@ export const SAMPLES = 'notify-samples';
 const sample = (title: string, body: string, when: string, ...buttons: string[]) => ({ app: 'wayPoint', title: say(title), body: say(body), when, buttons, label: `Windows notification: ${say(title)}. ${say(body)}` });
 /** As the core tells them (Notifications/Toasts.cs, and the ask in Plans/PlanFlow.cs): a test holds the words to it. */
 export const samples = () => [
-  sample('wayPoint needs you', 'Refresh {tracker}. Your booking is ready.', '19:21', 'Open wayPoint'),
+  sample('Refresh {tracker}', 'Your booking is ready.', '19:21', 'Open wayPoint'),
   sample('Connecting {client} in 10 s', 'XAMPLE1 goes on {network} unless you stop it.', '19:37', 'Stop', 'Open wayPoint'),
   sample('Flight done · XAMPLE1', 'Report sent through {tracker}. Landing 182 ft/min, air time 2 h 31 min.', '22:19', 'Open debrief'),
   sample('wayPoint 1.0.2 is out', 'Open wayPoint to update. Your flights and settings stay.', '09:05', 'Open wayPoint'),
@@ -96,7 +96,7 @@ export function notifyRows(s: Snapshot, view: SetupView, open: ReadonlySet<strin
     flight: [
       ...orUnread(s, [
         ...flightNotes.map(({ key }) => row(view, key, inFlight[key] ?? lost)),
-        row(view, 'wrongAltimeter', ['Wrong altimeter setting', 'The altimeter should be on standard, or on the QNH of the airport, and is not.']),
+        row(view, 'wrongAltimeter', ['Wrong altimeter setting', "Not on standard, or not on the airport's QNH, when it should be."]),
       ]),
       {
         key: SAMPLES, label: 'How they look in Windows', control: { kind: 'button', press: 'set.notify.samples', args: {}, text: opens ? 'Close' : 'Show', name: `${opens ? 'Close' : 'Show'}: How they look in Windows`, opens },

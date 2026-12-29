@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { emptyDraft, neverByItself, withRoute } from '../startFields.ts';
 import { loadSetup } from '../testing/snapshots.ts';
 import { planned } from '../testing/start.ts';
+import { formOf, type FormTold } from './form.ts';
 import { aroundForm, fromSetup } from './formLine.ts';
 
 const told = (now = '2026-06-10T09:50:00Z') => { const s = planned({}); s.now = now; if (s.values) Object.assign(s.values, { simTime: undefined }); return s; };
@@ -66,4 +67,17 @@ test('an idea of Insights is filled in where nothing is, and never over what the
     [{ free: { ...free, from: 'XEXD', to: 'XEXC', fromBy: 'kept', toBy: 'kept' } }, 'justFly', true, null], [{ airline: { ...airline, row: { to: 'XEXC', callsign: null, departs: null } } }, 'vamsysVatsim', true, null],
   ] as const) assert.deepEqual(into(draft, featured, plans), there, JSON.stringify(draft) + featured);
   assert.equal(withRoute({ ...emptyDraft, planned: { ...planned, airframe: 'a1' } }, setup('simbriefVatsim'), idea, true)!.planned.airframe, 'a1');
+});
+
+test('while the airline is being switched its sentence is a wait beside the ring, and a switch that ended is none', () => {
+  const list = [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }];
+  const said = (at: string) => formOf({
+    s: told(), lost: false, name: null, asked: null, typed: '', unknown: null, place: () => ({ line: null, town: null, find: '' }), far: () => null, jumpseat: { opened: false, to: '' }, act: {},
+    fly: {
+      ...(fly as object), accounts: { airline: true, planner: true, inBrowser: false, generates: false }, lists: { view: null }, waits: {}, profiles: { view: null }, fields: {}, served: new Set(), badgesOf: () => [], simElsewhere: () => null,
+      from: 'XEXA', to: 'XEXB', departureAt: '', registration: '', identity: { name: 'Example Air', from: 'select', choices: 2, list, switch: { at, name: 'Sample Wings' } },
+    },
+  } as unknown as FormTold).sentence;
+  assert.deepEqual([said('working')?.tone, said('working')?.text], ['working', 'Switching to Sample Wings']);
+  for (const at of ['done', 'notPressed', 'signedOut']) assert.notEqual(said(at)?.tone, 'working', at);
 });

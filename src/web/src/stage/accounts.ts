@@ -64,7 +64,7 @@ export const airlineOf = (s: Snapshot, id: unknown) => live.listsAirline(s)?.lis
 function airlines(key: string, { s }: Told): SettingRow[] {
   const identity = live.listsAirline(s);
   if (!identity) return [];
-  const says = airlineSays(identity), words = says.words && say(says.words.replaceAll(UNTIL_TOLD.airline, '{airline}').replace(/…$/, '.')), at = `${key}-airline`;
+  const says = airlineSays(identity), words = says.words && say(says.words.replaceAll(UNTIL_TOLD.airline, '{airline}').replace(/\.?$/, '.')), at = `${key}-airline`;
   return [
     says.list ? {
       key: at, label: 'Airline', wide: true, note: say('Switching changes the airline in every {airline} window you have open.'), more: words ?? undefined, still: says.working || live.listsAt(s) === 'reading',

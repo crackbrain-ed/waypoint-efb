@@ -707,7 +707,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -715,21 +715,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -792,7 +792,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -862,7 +862,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -904,7 +904,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2478,7 +2478,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -2486,21 +2486,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -2558,7 +2558,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2628,7 +2628,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2670,7 +2670,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4176,7 +4176,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -4184,21 +4184,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -4256,7 +4256,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4326,7 +4326,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4368,7 +4368,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4631,7 +4631,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -4639,21 +4639,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -4716,7 +4716,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4786,7 +4786,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4828,7 +4828,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5407,7 +5407,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -5415,21 +5415,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -5487,7 +5487,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5557,7 +5557,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5599,7 +5599,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5864,7 +5864,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -5872,21 +5872,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -5949,7 +5949,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6019,7 +6019,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6061,7 +6061,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -6090,13 +6090,13 @@
        "samples": [
         {
          "app": "wayPoint",
-         "title": "wayPoint needs you",
-         "body": "Refresh Example Tracker. Your booking is ready.",
+         "title": "Refresh Example Tracker, your booking is ready",
+         "body": "In Example Tracker press refresh, so your booking shows.",
          "when": "19:21",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: wayPoint needs you. Refresh Example Tracker. Your booking is ready."
+         "label": "Windows notification: Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows."
         },
         {
          "app": "wayPoint",
@@ -7571,7 +7571,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -7579,21 +7579,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -7651,7 +7651,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -7721,7 +7721,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -7763,7 +7763,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -8515,7 +8515,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -8523,21 +8523,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -8595,7 +8595,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -8665,7 +8665,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -8707,7 +8707,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -9486,7 +9486,7 @@
     },
     {
      "key": "notify-needsYou",
-     "label": "wayPoint needs you",
+     "label": "Your turn",
      "note": "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
      "control": {
       "kind": "switch",
@@ -9494,21 +9494,21 @@
       "args": {
        "which": "needsYou"
       },
-      "name": "wayPoint needs you",
+      "name": "Your turn",
       "on": true
      }
     },
     {
      "key": "notify-countdown",
-     "label": "Countdown starting",
-     "note": "Before wayPoint connects or starts something by itself. Stop is on the notification.",
+     "label": "Before wayPoint connects",
+     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
       "args": {
        "which": "countdown"
       },
-      "name": "Countdown starting",
+      "name": "Before wayPoint connects",
       "on": true
      }
     },
@@ -9566,7 +9566,7 @@
     {
      "key": "notify-atcOnline",
      "label": "ATC online or offline",
-     "note": "A station on the rest of your route or at your airports comes or goes.",
+     "note": "At your airports and on the rest of your route.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -9636,7 +9636,7 @@
     {
      "key": "notify-topOfDescent",
      "label": "Top of descent",
-     "note": "5 minutes before the plan's top of descent.",
+     "note": "5 minutes before it, by your plan and your speed.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -9678,7 +9678,7 @@
     {
      "key": "notify-wrongAltimeter",
      "label": "Wrong altimeter setting",
-     "note": "The altimeter should be on standard, or on the QNH of the airport, and is not.",
+     "note": "Not on standard, or not on the airport's QNH, when it should be.",
      "control": {
       "kind": "switch",
       "press": "set.notify",

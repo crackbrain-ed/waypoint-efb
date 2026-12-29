@@ -1793,7 +1793,7 @@
         "id": "landing:1768041860000",
         "kind": "landing",
         "title": "Your landing",
-        "body": "Landing rate 150 ft/min. wayPoint can\u0027t tell the G.",
+        "body": "Landing rate 150 ft/min. G: no reading.",
         "at": "2026-01-10T10:44:57\u002B00:00"
       }
     ]

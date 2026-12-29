@@ -182,7 +182,7 @@ test('nothing recorded is said, never a zero', async () => {
 
 test('H5.2: the ring while read, the refusal with its reason, and Read again', async () => {
   const { page: waits, end: stop } = await open(approachViews.reading());
-  assert.match(waits.text('[role="tabpanel"]'), /Reading your approaches…/);
+  assert.match(waits.text('[role="tabpanel"]'), /Reading your approaches/);
   stop();
   const good = approachViews.ten();
   let broken = true;
