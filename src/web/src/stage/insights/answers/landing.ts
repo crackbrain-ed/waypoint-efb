@@ -16,5 +16,5 @@ export const landing: QuestionWords<'landing'> = {
   },
   allTheSame: ({ type }, view) => { const n = ratesAlone(view, type); return n ? `${plural(n, 'landing')} on this type ${n === 1 ? 'has' : 'have'} a landing rate.` : null; },
   measure: "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. "
-    + "The G is the highest of every sim frame around the contact. A real recorder takes 8 to 16 values a second. It can be off by up to 0.4 G, so the two can differ.",
+    + "The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one.",
 };

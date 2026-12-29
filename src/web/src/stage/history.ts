@@ -84,7 +84,7 @@ export function broughtIn(view: ImportedView, now: string, state: HistoryState |
       title: 'Imported history',
       measure: {
         source: told("{network}'s public history for the {network} ID in your {network} connection"), age: `Brought in ${at}`,
-        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 flight plans.')} Hours are time connected, not block time. A session that matches a flight wayPoint recorded counts once, as that flight. They match when they overlap by half of either and callsign or route agrees. Without those, it is enough that nothing differs. If that is not clear, the session counts as a flight of its own. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method ${view.method}.`,
+        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 flight plans.')} Hours are time connected, not block time. A session that matches a flight wayPoint recorded counts once, as that flight. They match when they overlap by half of either and callsign or route agrees. Where neither agrees, they still match if nothing differs. If that is not clear, the session counts as a flight of its own. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method ${view.method}.`,
         footer: 'Imported history has routes, dates and hours only. It is never used for landing or fuel notes.',
       },
     },

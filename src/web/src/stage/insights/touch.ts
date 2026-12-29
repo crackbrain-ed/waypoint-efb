@@ -46,7 +46,7 @@ export function landingSay(touch: Touch, run: { now: number; longest: number } |
 
 /** How a G is read and what it can't say. It stands wherever a G is shown. */
 export const G_METHOD = "G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. "
-  + 'It has not been compared with a real recorder. Those take 8 to 16 samples a second. They can be off by up to 0.4 G. '
+  + 'It has not been compared with a real recorder. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. '
   + 'Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway.';
 
 const quality: Record<LandingLimit['quality'], string> = { official: 'an official source', good: 'a good source', medium: 'a source of medium quality', weak: 'a weak source', general: 'a general limit' };

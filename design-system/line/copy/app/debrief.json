@@ -1,5 +1,5 @@
 [
-  "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest from just before the contact to 2 seconds after it.",
+  "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it.",
   "Your airline's tracker may show a different figure: it measures in its own way.",
   "wayPoint didn't see the sim's touchdown values change.",
   "The recorded track was not read.",

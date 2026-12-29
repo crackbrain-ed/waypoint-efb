@@ -70,8 +70,8 @@ const TOUCHDOWN_RULE = (full: number) => `Touchdown goes by the G: full marks up
 /** The two parts for the place on the runway. */
 const PLACE_RULE = (p: Limits['place']) => `Aiming zone: full marks from ${formatNumber(p.aimingFullFrom)} to ${formatNumber(p.aimingFullTo)} ft past the threshold. They go evenly down to none at ${formatNumber(p.aimingNoneFrom)} and ${formatNumber(p.aimingNoneTo)} ft. `
   + `Centreline: full marks up to ${p.centrelineFull} ft off, evenly down to none at ${p.centrelineNone} ft. `
-  + `Some places are worked out from the recording. Their limits are ${p.aboutAlong} ft wider past the threshold, ${p.aboutAcross} ft beside the centreline. `
-  + 'Both count only for flights from 1.0.16 on.';
+  + `Some places are worked out from the recording. Aiming zone limits are then ${p.aboutAlong} ft wider, centreline limits ${p.aboutAcross} ft. `
+  + 'Aiming zone and centreline count only for flights from 1.0.16 on.';
 
 const NEVER_COMPARED = "Never compared with the airline's points or with other pilots.";
 

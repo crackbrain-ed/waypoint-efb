@@ -70,14 +70,14 @@ export function groupsOf(view: Insights): AnswerGroup[] {
 }
 
 /** When "changed" stands. */
-export const changedRule = '"Changed" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer.';
+export const changedRule = '"Changed" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer.';
 const canChange: readonly Question[] = ['landing', 'runway', 'descent', 'plan', 'evening'];
 
 /** The pages with a first ten beside the last ten. */
 const hasTens: readonly Question[] = ['landing', 'stable', 'descent', 'plan', 'evening'];
 export const tensRule = 'Your first 10 flights stand beside your last 10.';
 /** What both of them need, said once where both stand. */
-export const sixtyRule = (both: boolean) => `${both ? 'Both take' : 'It takes'} 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all.`;
+export const sixtyRule = (of: 'both' | 'tens' | 'changed') => `${{ both: 'Both comparisons take', tens: 'This takes', changed: '"Changed" takes' }[of]} 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all.`;
 
 /** A number and its unit stay on one line. */
 const together = (title: string) => title.replace(/(\d) (?=(ft|kt|G|min)\b)/g, '$1\u00a0');
@@ -101,7 +101,7 @@ function titleWays(answer: Answer, all: boolean): Way[] {
   return [];
 }
 
-const rulesOf = (id: Question) => { const tens = hasTens.includes(id), change = canChange.includes(id); return [...(tens ? [tensRule] : []), ...(change ? [changedRule] : []), ...(tens || change ? [sixtyRule(tens && change)] : [])]; };
+const rulesOf = (id: Question) => { const tens = hasTens.includes(id), change = canChange.includes(id); return [...(tens ? [tensRule] : []), ...(change ? [changedRule] : []), ...(tens || change ? [sixtyRule(tens && change ? 'both' : tens ? 'tens' : 'changed')] : [])]; };
 /** Its name, its answer and how it is measured. `all`: the answer is of every flight on the type. */
 export const pageOf = (id: Question, view: Insights, all = false) => ({
   question: wordsFor(id).question, title: together(answerSay(answerIn(view, id)!, view, all)), ways: titleWays(answerIn(view, id)!, all),

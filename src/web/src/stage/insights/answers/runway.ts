@@ -17,5 +17,5 @@ export const runway: QuestionWords<'runway'> = {
     return centreline.value === null && sceneryBeside ? `${said} ${BESIDE}` : said;
   },
   measure: "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. "
-    + 'The place is "about" before 1.0.16, and where the sim gave none itself. It then gave one position a second: at 140 kt that is 240 ft.',
+    + 'Without the sim\'s touchdown point, as before 1.0.16, the place is "about". The sim then gave one position a second: 240 ft at 140 kt.',
 };

@@ -7,7 +7,7 @@ import { typeName } from './answers/words.ts';
 
 export const words = {
   type: 'Type', flying: 'Flying the', pick: 'Choose a type', range: 'Flights', split: 'Split by', waits: 'No answer yet',
-  cant: "wayPoint can't show this answer", cantWhy: 'The address names a choice that this question or your flights do not have.', cantType: 'The address names a type that none of your flights has. These are the answers for the type flown last.', plain: 'Show it without this choice',
+  cant: "wayPoint can't show this answer", cantWhy: "The address names a choice that your flights or this question doesn't have.", cantType: 'The address names a type that none of your flights has. These are the answers for the type flown last.', plain: 'Show it without this choice',
 };
 /** The questions that are answered for one type, those of so many flights, and those that can be split. */
 const SPLIT: Question[] = ['landing', 'runway', 'stable', 'descent'], RANGED: Question[] = [...SPLIT, 'plan'], OF_TYPE: Question[] = [...RANGED, 'wind', 'night'];

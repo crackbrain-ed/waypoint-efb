@@ -17,7 +17,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Air time is take-off to touchdown. The wind part is the wind met against the plan's, over the same way. One type at a time: types are never mixed. The wind you met is the sim's. With live weather off or a preset, the plan was made for other weather. wayPoint doesn't know which was set, so those flights count too. Fuel is left out: the sim's fuel may not be your aircraft's own. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the plan's, over the same way. One type at a time: types are never mixed. The wind you met is the sim's. With live weather off or a preset, the plan was made for other weather. wayPoint doesn't know which was set, so those flights count too. Fuel is left out: the sim's fuel may not be your aircraft's own. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -521,7 +521,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Air time is take-off to touchdown. The wind part is the wind met against the plan's, over the same way. One type at a time: types are never mixed. The wind you met is the sim's. With live weather off or a preset, the plan was made for other weather. wayPoint doesn't know which was set, so those flights count too. Fuel is left out: the sim's fuel may not be your aircraft's own. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the plan's, over the same way. One type at a time: types are never mixed. The wind you met is the sim's. With live weather off or a preset, the plan was made for other weather. wayPoint doesn't know which was set, so those flights count too. Fuel is left out: the sim's fuel may not be your aircraft's own. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -624,7 +624,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Air time is take-off to touchdown. The wind part is the wind met against the plan's, over the same way. One type at a time: types are never mixed. The wind you met is the sim's. With live weather off or a preset, the plan was made for other weather. wayPoint doesn't know which was set, so those flights count too. Fuel is left out: the sim's fuel may not be your aircraft's own. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the plan's, over the same way. One type at a time: types are never mixed. The wind you met is the sim's. With live weather off or a preset, the plan was made for other weather. wayPoint doesn't know which was set, so those flights count too. Fuel is left out: the sim's fuel may not be your aircraft's own. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }

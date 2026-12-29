@@ -109,7 +109,7 @@ test('the two parts for the place say about where it is only about, and their li
   d.limits!.place.aimingFullFrom = 900;
   const { method } = scorePanel(d, d.landing!).measure;
   assert.match(method, /from 900 to 2,000 ft past the threshold\. They go evenly down to none at 500 and 3,500 ft\. Centreline: full marks up to 15 ft off, evenly down to none at 60 ft\./);
-  assert.match(method, /150 ft wider past the threshold, 15 ft beside the centreline\. Both count only for flights from 1\.0\.16 on\./);
+  assert.match(method, /Aiming zone limits are then 150 ft wider, centreline limits 15 ft\. Aiming zone and centreline count only for flights from 1\.0\.16 on\./);
 });
 
 test('a gate that fails on something else names it, speed first', () => {

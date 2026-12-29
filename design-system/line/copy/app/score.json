@@ -57,7 +57,7 @@
   "the time off blocks",
   "the time on blocks",
   "Touchdown goes by the G: full marks up to {full} G, soft and good alike. From there it goes evenly down to none at the type's limit. Without a G reading, the landing rate is judged against the healthy band. Pitch and bank are half of their part each. Every flight is judged this way, so an older score can have changed once.",
-  "Aiming zone: full marks from {aimingFullFrom} to {aimingFullTo} ft past the threshold. They go evenly down to none at {aimingNoneFrom} and {aimingNoneTo} ft. Centreline: full marks up to {centrelineFull} ft off, evenly down to none at {centrelineNone} ft. Some places are worked out from the recording. Their limits are {aboutAlong} ft wider past the threshold, {aboutAcross} ft beside the centreline. Both count only for flights from 1.0.16 on.",
+  "Aiming zone: full marks from {aimingFullFrom} to {aimingFullTo} ft past the threshold. They go evenly down to none at {aimingNoneFrom} and {aimingNoneTo} ft. Centreline: full marks up to {centrelineFull} ft off, evenly down to none at {centrelineNone} ft. Some places are worked out from the recording. Aiming zone limits are then {aboutAlong} ft wider, centreline limits {aboutAcross} ft. Aiming zone and centreline count only for flights from 1.0.16 on.",
   "Never compared with the airline's points or with other pilots.",
   "the speed was still coming back",
   "the speed was not steady",

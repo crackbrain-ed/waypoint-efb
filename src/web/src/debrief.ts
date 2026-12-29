@@ -5,7 +5,7 @@ import { delayText, FUEL_UNPROVEN } from './plan.ts';
 import { scenarioName } from './viewModel.ts';
 import { altitudeText, angleText, durationText, formatNumber, formatTime, longDate, weightText } from './wire/format.ts';
 
-const METHOD = "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest from just before the contact to 2 seconds after it.";
+const METHOD = "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it.";
 const FOOTER = "Your airline's tracker may show a different figure: it measures in its own way.";
 const UNCHANGED = "wayPoint didn't see the sim's touchdown values change.";
 const UNREADABLE = "The recorded track was not read.";

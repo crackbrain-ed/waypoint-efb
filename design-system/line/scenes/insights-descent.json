@@ -68,7 +68,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
+      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -314,7 +314,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
+      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -543,7 +543,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
+      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }
@@ -599,7 +599,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must lie beyond 30 of the 40, all on one side. It goes once you have opened the answer. Both take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
+      "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
       "stale": false,
       "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
      }

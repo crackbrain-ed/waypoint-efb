@@ -102,7 +102,7 @@ test('E4.3: a page that can not be read says so and is read again', async () => 
 });
 
 test('a page with a first ten beside the last ten says from how many flights', () => {
-  const saying = questions.filter((id) => /first 10 flights stand beside your last 10\. .*take 60 flights|first 10 flights stand beside your last 10\. It takes 60 flights/.test(pageOf(id, loadInsights('full')).how.measure.method));
+  const saying = questions.filter((id) => pageOf(id, loadInsights('full')).how.measure.method.includes(`Your first 10 flights stand beside your last 10. ${id === 'stable' ? 'This takes 60 flights with that value on one type.' : '"Changed" compares'}`));
   assert.deepEqual([...saying].sort(), ['descent', 'evening', 'landing', 'plan', 'stable']);
 });
 

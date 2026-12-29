@@ -24,7 +24,6 @@ export const muted = (topic: MuteTopic, forGood: boolean) => ({ title: `${MUTE_L
 const NOT_RECORDED = 'Not recorded', NOT_KNOWN = 'Not known';
 const MINUTE = 60_000;
 const APPROACH = {
-  sub: "The two gates with a verdict each.",
   method: "One sample a second: height, speed, sink rate, gear, flaps, and the NAV 1 needles where received. Height is above the touchdown point. Flaps are the handle's position number. Judged at 1,000 ft and 500 ft: speed, sink rate, configuration and path. Speed is judged by trend and spread, as the sim gives no approach speed.",
 };
 
@@ -121,7 +120,7 @@ export function belowOf(d: Debrief, figures: boolean): Below {
     scores: [d.landing, d.flight].flatMap((s) => (s ? [score(d, s)] : [])),
     notes: notesOf(d), touch: touch(d, text.touchdown),
     approach: {
-      sub: APPROACH.sub, how: { title: 'Approach', measure: { source: "wayPoint's recording of the sim", age: 'This flight', method: APPROACH.method, stale: false } },
+      how: { title: 'Approach', measure: { source: "wayPoint's recording of the sim", age: 'This flight', method: APPROACH.method, stale: false } },
       verdicts: verdicts(d).map((v) => ({ heading: v.heading, stable: v.stable, rows: v.rows.map((r) => ({ id: r.name, label: r.name, text: r.text, ...(r.off && { note: 'outside' }) })) })),
     },
     path: {

@@ -176,8 +176,11 @@ test('risk 3: every score has its parts and how it is made', () => {
   assert.deepEqual(scores.map((s) => s.id), ['landing', 'flight']);
   for (const s of scores) {
     assert.ok(s.parts.length >= 4 && s.how.measure.method.length > 0, s.id);
-    for (const p of s.parts) assert.ok(p.points ? p.points !== '0' && p.why : p.why && !/^Left out\. ./.test(p.why), JSON.stringify(p));
+    for (const p of s.parts) assert.ok(p.points !== '0' && p.why, JSON.stringify(p));
   }
+  const why = (d: Debrief) => belowOf(d, false).scores.flatMap((s) => s.parts.filter((p) => p.points === null).map((p) => [p.id, p.why]));
+  const old = 'Not counted for flights before 1.0.16.';
+  assert.deepEqual(why(whole()), [['aiming', old], ['centreline', old], ['onTime', 'There is no schedule to be on.'], ['fuel', "wayPoint can't read fuel yet."]]);
 });
 
 test('risk 4: where the next flight also disconnects, the sentence says it and the press carries it', () => {

@@ -5,5 +5,5 @@
   "{value} off the centreline",
   "wayPoint doesn't know enough of your last landings.",
   "about",
-  "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. The place is \"about\" before 1.0.16, and where the sim gave none itself. It then gave one position a second: at 140 kt that is 240 ft."
+  "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. Without the sim's touchdown point, as before 1.0.16, the place is \"about\". The sim then gave one position a second: 240 ft at 140 kt."
 ]
