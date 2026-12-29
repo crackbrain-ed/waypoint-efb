@@ -1274,7 +1274,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "Pegasus didn't start.",
-   "second": "wayPoint started it, but didn't see it running. Without Pegasus, no report will be sent.",
+   "second": "wayPoint started it but can't see it. Without Pegasus, no report will be sent.",
    "state": "Went wrong.",
    "work": true
   },
@@ -3467,7 +3467,7 @@
      {
       "name": "MSFS 2024",
       "state": "work",
-      "said": "loading, not ready yet"
+      "said": "still loading"
      },
      {
       "name": "REX Atmos Core",
@@ -3499,7 +3499,7 @@
      {
       "name": "MSFS 2024",
       "state": "work",
-      "said": "loading, not ready yet"
+      "said": "still loading"
      },
      {
       "name": "REX Atmos Core",
@@ -3641,7 +3641,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -3703,7 +3703,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -5287,7 +5287,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "Pegasus didn't start.",
-   "second": "wayPoint started it, but didn't see it running. Without Pegasus, no report will be sent.",
+   "second": "wayPoint started it but can't see it. Without Pegasus, no report will be sent.",
    "state": "Went wrong.",
    "work": true
   },
@@ -6727,7 +6727,7 @@
      {
       "wire": "dis.apps.failed",
       "label": "MSFS 2024",
-      "text": "Didn't start: Windows didn't start it",
+      "text": "Windows didn't start it",
       "app": {
        "icon": "msfs2024",
        "state": "failed"
@@ -7148,7 +7148,7 @@
      {
       "wire": "dis.apps.failed",
       "label": "MSFS 2024",
-      "text": "Didn't start: Windows didn't start it",
+      "text": "Windows didn't start it",
       "app": {
        "icon": "msfs2024",
        "state": "failed"
@@ -7757,7 +7757,7 @@
      {
       "name": "MSFS 2024",
       "state": "work",
-      "said": "loading, not ready yet"
+      "said": "not ready"
      },
      {
       "name": "REX Atmos Core",
@@ -7779,7 +7779,7 @@
      {
       "name": "MSFS 2024",
       "state": "work",
-      "said": "loading, not ready yet"
+      "said": "not ready"
      },
      {
       "name": "REX Atmos Core",
@@ -7938,7 +7938,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Not ready",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -8000,7 +8000,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Not ready",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -11073,7 +11073,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "wayPoint doesn't know if vPilot runs.",
+   "words": "wayPoint doesn't know if vPilot is running.",
    "second": "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM.",
    "tag": "Your turn",
    "work": true
@@ -15262,7 +15262,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Your apps have not started yet",
-      "text": "They start in this order once the flight is planned. Stop now and nothing was started."
+      "text": "They start in this order once the flight is planned. Stop now, and none of them starts."
      },
      {
       "wire": "dis.apps.row",
@@ -15570,7 +15570,7 @@
     "name": "MSFS 2024",
     "icon": "msfs2024",
     "state": "notRunning",
-    "said": "Loading, not ready yet"
+    "said": "Still loading"
    },
    {
     "id": "vpilot",
@@ -15838,7 +15838,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"

@@ -1,14 +1,3 @@
-PlanFlow.Booking.cs: "has not answered": {} has not answered in time.
-PlanFlow.Booking.cs: "make the plan": Make the plan on the booking's page in your browser, then press I've booked it.
-PlanFlow.Booking.cs: "make the plan": Make the plan on the booking's page:
-PlanFlow.Booking.cs: "may have booked": wayPoint may have booked {} on {} UTC.
-PlanFlow.Booking.cs: "only looks for the booking": wayPoint only looks for the booking.
-PlanFlow.Booking.cs: "only looks for the booking": wayPoint only looks for the booking. (2)
-PlanFlow.Booking.cs: "only looks for the booking": wayPoint only looks for the booking. (3)
-PlanFlow.Booking.cs: over 14 words: Make the plan on the booking's page in your browser, then press I've booked it.
-PlanFlow.Booking.cs: over 14 words: wayPoint can't open its note of earlier presses right now, so it does not press.
-PlanFlow.Booking.cs: over 14 words: wayPoint can't read the flight list, so it can't tell if the booking is there.
-PlanFlow.Booking.cs: over 14 words: wayPoint doesn't know the page {} shows, so it can't tell if the booking is there.
 PlanFlow.Making.cs: "and waits for": wayPoint {}pressed {} and waits for {}'s plan.
 PlanFlow.Making.cs: "come back and press": Press Generate there, then come back and press I've generated it.
 PlanFlow.Making.cs: "has not answered": {} has not answered in time.
@@ -26,7 +15,6 @@ PlanFlow.cs: "come back and press": Make the plan in {} for this flight, then co
 PlanFlow.cs: "come back and press": Press Generate there, then come back and press I've generated it.
 PlanFlow.cs: "make the plan": Make the plan in {} for this flight, then come back and press I've generated it.
 PlanFlow.cs: "needs you": wayPoint needs you:
-PlanFlow.cs: "pick": In the World Map pick a gate there, then Fly.
 PlanFlow.cs: "picked": plan has {}, you picked {} {}
 PlanFlow.cs: "tap": start the flight in {} now, or tap Done if it already tracks.
 PlanFlow.cs: "tap": {} Start it there, or tap Done again to close this.

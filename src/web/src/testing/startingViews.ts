@@ -25,12 +25,12 @@ function twelve(s: Snapshot, failed = false): Snapshot {
   Object.assign(run, { live: true, held: false, up: failed ? 4 : 5, of: 12, missing: failed ? [run.tools[1].id] : [] });
   return s;
 }
-const refused = () => lacks(load('starting-one-refused'), ['pegasus'], "Still to start: vAMSYS Pegasus. wayPoint started it, but didn't see it running.");
+const refused = () => lacks(load('starting-one-refused'), ['pegasus'], "Still to start: vAMSYS Pegasus. wayPoint started it but can't see it.");
 
 /** Twelve that are through, and one of them didn't start. */
 function twelveRest(): Snapshot {
   const s = twelve(load('starting-one-refused')), id = s.flight!.starting!.tools[8].id;
-  return lacks(s, [id], "Still to start: Pegasus. wayPoint started it, but didn't see it running.");
+  return lacks(s, [id], "Still to start: Pegasus. wayPoint started it but can't see it.");
 }
 
 export const startingViews = {
@@ -38,7 +38,7 @@ export const startingViews = {
   // One has failed while the others go on, the sim that is waited for, and twelve apps.
   goes: () => [alone(load('starting-one-failed')), false], waits: () => [load('starting-waits-sim'), false], twelve: () => [alone(twelve(load('starting-tools'))), false], twelveRest: () => [twelveRest(), false], twelveFailed: () => [alone(twelve(load('starting-tools'), true)), false],
   notReady: () => [load('starting-sim-not-ready'), false], closed: () => [load('starting-sim-closed'), false], admin: () => [load('starting-ask'), false], many: () => [load('starting-gone'), false],
-  unknown: () => [lacks(load('starting-one-refused'), ['vpilot'], "Still to start: vPilot. wayPoint can't tell if it is running, so it started nothing.", { state: 'cantTell', why: null }), false],
+  unknown: () => [lacks(load('starting-one-refused'), ['vpilot'], "Still to start: vPilot. wayPoint doesn't know if it is running, so it started nothing.", { state: 'cantTell', why: null }), false],
   held: () => [load('starting-held-skipped'), false], just: () => [load('starting-just-fly'), false],
   // Something else is asked while they start, and all of them run.
   asked: () => [load('starting-tools'), false], through: () => [change('starting-tools', (s) => { alone(s); s.sim.state = 'off'; const run = s.flight!.starting!; for (const t of run.tools) Object.assign(t, { state: 'running', why: null }); Object.assign(run, { live: false, up: 4, of: 4, missing: [] }); for (const t of s.tools) if (run.tools.some((x) => x.id === t.id)) t.state = 'running'; }), false],

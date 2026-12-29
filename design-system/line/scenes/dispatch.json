@@ -332,7 +332,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -357,7 +357,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -935,7 +935,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -1451,7 +1451,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -2186,7 +2186,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -3376,7 +3376,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -4603,7 +4603,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -7971,7 +7971,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -8470,7 +8470,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -8957,7 +8957,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -9486,7 +9486,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -9511,7 +9511,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -10097,7 +10097,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -10122,7 +10122,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -10714,7 +10714,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -10739,7 +10739,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -11106,8 +11106,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "You pressed I've booked it.",
-   "second": "Press Look at vAMSYS: wayPoint only looks for the booking.",
+   "words": "You said it is booked.",
+   "second": "wayPoint books nothing.",
    "tag": "Your turn",
    "work": true
   },
@@ -11331,7 +11331,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -11356,7 +11356,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -11724,7 +11724,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "vAMSYS shows no booking.",
-   "second": "Press Book it for me: wayPoint looks once more, then fills in the form and presses Create Booking once.",
+   "second": "Once you press, wayPoint looks again and books once, if none is there.",
    "state": "Went wrong.",
    "work": true
   },
@@ -11948,7 +11948,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -11973,7 +11973,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -12533,7 +12533,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -13068,7 +13068,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -13093,7 +13093,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -14722,15 +14722,15 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint pressed Create Booking once and can't tell if it was booked.",
-   "second": "Press Try again: wayPoint only looks for the booking.",
+   "words": "wayPoint pressed Create Booking once, so your flight may already be booked.",
+   "second": "wayPoint books nothing now.",
    "state": "Went wrong.",
    "work": true
   },
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Try again",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -14953,7 +14953,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -14978,7 +14978,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -15343,15 +15343,15 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking yet.",
-   "second": "Check its airline, then press Try again in a few minutes: wayPoint only looks. Press No booking there only if none comes.",
+   "words": "vAMSYS shows no booking yet, so wayPoint books nothing.",
+   "second": "Look again in a few minutes. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Try again",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -15580,7 +15580,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -15605,7 +15605,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -15970,8 +15970,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "vAMSYS shows no booking yet.",
-   "second": "Check its airline, then press Look at vAMSYS in a few minutes: wayPoint only looks. Press No booking there only if none comes.",
+   "words": "vAMSYS shows no booking yet, so wayPoint books nothing.",
+   "second": "Look again in a few minutes. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
@@ -16201,7 +16201,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -16226,7 +16226,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -16591,8 +16591,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint doesn't know the page vAMSYS shows, so it can't tell if the booking is there.",
-   "second": "Press No booking there only if it shows none.",
+   "words": "wayPoint can't read vAMSYS's page, so it doesn't know if you are booked.",
+   "second": "Press No booking there only if vAMSYS shows none.",
    "state": "Went wrong.",
    "work": true
   },
@@ -16607,7 +16607,7 @@
     "on": [
      {
       "press": "dis.retry",
-      "label": "Try again",
+      "label": "Look for the booking",
       "icon": "refresh",
       "disabled": false
      },
@@ -16828,7 +16828,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -16853,7 +16853,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -17219,7 +17219,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "vAMSYS says: This aircraft is in maintenance.",
-   "second": "wayPoint pressed Create Booking once and does not press again. Press No booking there only if vAMSYS shows no booking.",
+   "second": "wayPoint pressed Create Booking once and does not press again. Press No booking there only if vAMSYS shows none.",
    "state": "Went wrong.",
    "work": true
   },
@@ -17234,7 +17234,7 @@
     "on": [
      {
       "press": "dis.retry",
-      "label": "Try again",
+      "label": "Look for the booking",
       "icon": "refresh",
       "disabled": false
      },
@@ -17455,7 +17455,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -17480,7 +17480,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -17861,7 +17861,7 @@
     "on": [
      {
       "press": "dis.retry",
-      "label": "Try again",
+      "label": "Look for the booking",
       "icon": "refresh",
       "disabled": false
      },
@@ -18076,7 +18076,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -18101,7 +18101,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -18468,15 +18468,15 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC.",
-   "second": "Press Try again: wayPoint only looks for the booking.",
+   "words": "wayPoint tried to book XEXC to XEXD on 28 Sep, 10:00Z.",
+   "second": "It may already be booked. wayPoint books nothing.",
    "state": "Went wrong.",
    "work": true
   },
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Try again",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -18699,7 +18699,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -18724,7 +18724,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -19089,15 +19089,15 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC.",
-   "second": "Check its airline, then press Try again: wayPoint only looks. Press No booking there only if none comes.",
+   "words": "XEXC to XEXD may already be booked.",
+   "second": "vAMSYS shows none yet, so wayPoint books nothing. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
   "note": {
    "filled": {
     "press": "dis.retry",
-    "label": "Try again",
+    "label": "Look for the booking",
     "icon": "refresh",
     "disabled": false
    },
@@ -19326,7 +19326,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -19351,7 +19351,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -19716,8 +19716,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "Not in vAMSYS yet: XEXC to XEXD, 28 Sep at 10:00 UTC.",
-   "second": "Check its airline, then press Look at vAMSYS: wayPoint only looks. Press No booking there only if none comes.",
+   "words": "XEXC to XEXD may already be booked.",
+   "second": "vAMSYS shows none yet, so wayPoint books nothing. Press No booking there only if none comes.",
    "state": "Went wrong.",
    "work": true
   },
@@ -19947,7 +19947,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -19972,7 +19972,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -20337,7 +20337,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC.",
+   "words": "wayPoint tried to book XEXC to XEXD on 28 Sep, 10:00Z, so it may already be booked.",
    "second": "Look in vAMSYS in your browser. Press No booking there only if it shows none.",
    "state": "Went wrong.",
    "work": true
@@ -20568,7 +20568,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -20593,7 +20593,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -20958,7 +20958,7 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint can't open its note of earlier presses right now, so it does not press.",
+   "words": "wayPoint doesn't know if it pressed Create Booking before, so it does not press now.",
    "state": "Went wrong.",
    "work": true
   },
@@ -21188,7 +21188,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -21213,7 +21213,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -21578,8 +21578,8 @@
   "sentence": {
    "tone": "failed",
    "icon": "failed",
-   "words": "wayPoint can't read its note of earlier presses, so it does not press.",
-   "second": "Look in vAMSYS. Press No booking there only if it shows no booking.",
+   "words": "wayPoint doesn't know if it pressed Create Booking before, so it does not press.",
+   "second": "Press No booking there only if vAMSYS shows none.",
    "state": "Went wrong.",
    "work": true
   },
@@ -21815,7 +21815,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -21840,7 +21840,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -22613,7 +22613,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -23625,7 +23625,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -23650,7 +23650,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -24439,7 +24439,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -26342,7 +26342,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -26367,7 +26367,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -27160,7 +27160,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -28101,7 +28101,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -29064,7 +29064,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -30090,7 +30090,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -31133,7 +31133,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -32135,7 +32135,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -34282,7 +34282,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick a gate there, then Fly. wayPoint will see it.",
+     "second": "In the World Map choose a stand there, then press Fly. wayPoint will see it.",
      "tag": "Your turn",
      "work": true
     },
@@ -34703,7 +34703,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -36480,7 +36480,7 @@
      "tone": "turn",
      "icon": "hand",
      "words": "Load the XTWN at XEXA.",
-     "second": "In the World Map pick a gate there, then Fly. wayPoint will see it.",
+     "second": "In the World Map choose a stand there, then press Fly. wayPoint will see it.",
      "tag": "Your turn",
      "work": true
     },
@@ -36891,7 +36891,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -39335,7 +39335,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -41681,7 +41681,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -42859,7 +42859,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -43875,7 +43875,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -43900,7 +43900,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -44476,7 +44476,7 @@
      {
       "wire": "dis.facts",
       "label": "Next",
-      "text": "The plan. It brings the cruise level, the fuel and the runway."
+      "text": "The plan."
      }
     ]
    },
@@ -44491,7 +44491,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -45255,7 +45255,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet, last read 10:00Z",
+      "text": "Still loading, last read 10:00Z",
       "app": {
        "icon": "msfs2024",
        "state": "dim"

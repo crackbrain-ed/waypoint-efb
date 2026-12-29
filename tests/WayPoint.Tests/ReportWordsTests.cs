@@ -10,7 +10,7 @@ public class ReportWordsTests
     [InlineData("Failed failed Refused", "Failed failed Refused")]
     // In capitals only when the list has it so.
     [InlineData("MSFS VATSIM ATC", "MSFS VATSIM ATC")]
-    [InlineData("the XEXA FAILED gate", "the … gate")]
+    [InlineData("the XEXA FAILED stand", "the … stand")]
     [InlineData("wAypoint faileD", "…")]
     // Not a word of wayPoint's.
     [InlineData("the Zorvak flight", "the … flight")]

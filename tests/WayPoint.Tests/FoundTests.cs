@@ -216,7 +216,7 @@ public sealed class FoundTests : IDisposable
         Go(plan, 3);
         _session.StartFound(Tools.VamsysOffline, At(3));
         Assert.Null(_session.Snapshot(At(4)).Flight!.Plan);
-        Assert.StartsWith("Make the plan on the booking's page", _session.Snapshot(At(4)).Flight!.Asks.Single(a => a.Id == "makePlan").Line);
+        Assert.StartsWith("Generate the plan on the booking's page", _session.Snapshot(At(4)).Flight!.Asks.Single(a => a.Id == "makePlan").Line);
     }
 
     [Theory]

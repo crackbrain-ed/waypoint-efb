@@ -170,7 +170,7 @@ public class PhoneHostTests
         ["POST /api/found/look"] = "Look again at the question before a flight, which a phone shows too, like Dispatch; the reading works in a window on the PC",
         ["POST /api/found/back"] = "The same look when the page is in front again after Open bookings",
         ["POST /api/found/fly"] = "Fly this booking at that question; it starts the flight as Dispatch does, and books nothing",
-        ["POST /api/found/not-its-plan"] = "No, it is not at that question; it opens nothing and presses nothing",
+        ["POST /api/found/not-its-plan"] = "Not this plan at that question; it opens nothing and presses nothing",
         ["POST /api/found/other"] = "Another flight at that question; it opens nothing and changes no booking",
         ["POST /api/found/go-on"] = "Go on at that question; it starts the flight as Dispatch does, and books nothing before a look",
         ["POST /api/found/sign-in"] = "Sign in at that question; it shows the airline's window on the PC, like Sign in on Fly",

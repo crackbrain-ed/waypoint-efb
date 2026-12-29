@@ -125,7 +125,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
             ...passed('departure', 'Off blocks', 'off-blocks', off, clock, isTime(off?.value) ? away(off.value) : undefined),
             ...passed('aircraft', 'Aircraft', 'plane', type ? values?.aircraftType : values?.registration, type ?? reg ?? null, type ? reg ?? undefined : undefined),
             tile('network', 'Network', 'globe', [{ text: online ? net : 'Offline' }], { source: 'Your choice on Fly', stale: false, method: 'As Dispatch passes it on.' }, { words: true, plan: online ? 'The plan will be filed' : 'Nothing is filed' }),
-          ], next: 'The plan. It brings the cruise level, the fuel and the runway.',
+          ], next: 'The plan.',
         };
       }
       case 'plan': {

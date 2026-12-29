@@ -960,7 +960,7 @@ public sealed partial class PlanFlow
             AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",
-                "In the World Map pick a gate there, then Fly."),
+                "In the World Map choose a stand there, then press Fly."),
             _ => throw new ArgumentOutOfRangeException(nameof(id)),
         };
     }

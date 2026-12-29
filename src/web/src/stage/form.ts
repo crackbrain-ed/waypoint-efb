@@ -362,14 +362,14 @@ function linesOf({ s, fly: f }: FormTold, lead: BeforeCase | null, listed: boole
   // Then the sentence has the route of the plan already.
   const said = lead?.id === 'otherPlan';
   const lines: FormLine[] = [], look = f.offer?.planLook, plan = f.madePlan, ended = f.airline && listRead(f) ? endedOf(f) : null;
-  if (f.signedOut && f.signedOut !== SITE.airline) lines.push({ key: 'signedOut', text: say(f.signedOut === SITE.network ? 'You are signed out of {network}.' : 'You are signed out of {planner}.'), tone: 'caution', links: [{ press: 'fly.signIn', text: 'Sign in' }] });
+  if (f.signedOut && f.signedOut !== SITE.airline) lines.push({ key: 'signedOut', text: say(f.signedOut === SITE.network ? "You're signed out of {network}." : "You're signed out of {planner}."), tone: 'caution', links: [{ press: 'fly.signIn', text: 'Sign in' }] });
   if (f.airline && f.at === 'reading' && !f.silent) lines.push({ key: 'reading', text: say('Reading your flights in {airline}'), work: true, links: [{ press: 'fly.lists.show', text: 'Show the window' }] });
   if (ended) lines.push({ key: 'ended', text: listed ? `${ended} These are the flights from before.` : ended, tone: 'caution', links: !readsUnder(s, f, read) ? [] : [{ press: 'fly.lists.read', text: READ_AGAIN }] });
   if (f.kind === 'planned') {
     const again = f.waits.plan || look?.state === 'checking' || f.lacks === 'planner' ? [] : [{ press: 'fly.checkPlan', text: plan ? 'Look again' : 'Plan already made?' }];
     if (look?.state === 'checking') lines.push({ key: 'plan', text: say('Reading your plan from {planner}'), work: true, links: [] });
     else if (plan) {
-      const away = planElsewhere(plan, f.offered, live.offerNear(s)), made = list(planMeta(plan, live.now(s)).replace(/^Made/, 'made').replace(' · ', ', '), look?.readAt && readWords(look.readAt, live.now(s)).words);
+      const away = planElsewhere(plan, f.offered, live.offerNear(s)), made = list(planMeta(plan, live.now(s)).replace(/^From/, 'from').replace(' · ', ', '), look?.readAt && readWords(look.readAt, live.now(s)).words);
       lines.push({ key: 'plan', text: said && made ? `${made[0].toUpperCase()}${made.slice(1)}.` : `Your plan ${plan.from} to ${plan.to}, ${made}.`, links: [...(f.otherFlight ? [] : [{ press: 'fly.plan.use', text: f.plan ? "Don't use it" : 'Use this plan', args: { use: !f.plan } }]), ...again] });
       if (away) lines.push({ key: 'plan-away', text: away, tone: 'caution', links: [] });
     } else if (again.length || look?.state === 'failed') lines.push({ key: 'plan', text: look?.state === 'failed' ? look.message ?? say('{planner} gave no plan.') : '', links: again });
@@ -442,6 +442,7 @@ export function formOf(told: FormTold): Form {
     : f.wrong ? { tone: 'failed', icon: 'failed', text: f.wrong, ...(lead && { second: lead.sentence.text }) }
       : needs ? caution(needs.text)
         : turn?.tone === 'working' ? { tone: 'working', icon: null, text: turn.text, ...(lead && { second: lead.sentence.text }) } : null;
+  const all = plain('Ready.', [f.airline && live.found(s)?.noBooking && `No booking open, read ${formatTime(live.found(s)!.noBooking!)}.`, more].filter(Boolean).join(' ') || undefined);
   const step: StageSentence | null = lead ? lead.sentence : none && empty ? caution(noneFrom, own ? say(noneTo ? 'You can fly it with {planner}.' : 'You can fly your own route with {planner}.') : undefined)
     : none ? caution(`${airlineOf(f)} has no flight ${f.leaves ? `from ${f.leaves} ` : ''}to ${asked}.`, [f.lists.view?.cut && 'The list is longer than wayPoint keeps.', own ? say('Take one of these, or fly it with {planner}.') : 'Take one of these.'].filter(Boolean).join(' '))
     : unknown?.why === 'looking' ? { tone: 'working', icon: null, text: `Looking up ${unknown.code}` }
@@ -452,12 +453,13 @@ export function formOf(told: FormTold): Form {
         : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))
           : missing ? plain(asks(f)[missing])
             : f.airline && f.from.length < 4 ? { tone: 'working', icon: null, text: "Waiting for the flight's departure airport" }
-              : lost ? null : plain('Ready.', [f.airline && live.found(s)?.noBooking && `No booking open, read ${formatTime(live.found(s)!.noBooking!)}.`, more].filter(Boolean).join(' ') || undefined);
+              : lost ? null : all;
   // What became of a switch leads where it went wrong, and stands under a plain sentence else. Where neither is there it has a line of its own.
-  const joined = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' ') || undefined, leads = !ours && bad && !lead, under = !ours && !bad && !lead && step?.tone === 'plain';
-  const sentence: StageSentence | null = ours ?? (leads ? { tone: turn!.tone as 'failed' | 'caution', icon: turn!.tone === 'failed' ? 'failed' : 'needs-you', text: turn!.text, ...(step && { second: joined(step.text, step.second) }) }
+  const joined = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ') || undefined, leads = !ours && bad && !lead, under = !ours && !bad && !lead && step?.tone === 'plain';
+  const sentence: StageSentence | null = ours ?? (leads ? { tone: turn!.tone as 'failed' | 'caution', icon: turn!.tone === 'failed' ? 'failed' : 'needs-you', text: turn!.text, ...(step && { second: joined(step === all ? !f.disabled && 'You can still press Dispatch.' : step.text, step.second) }) }
     : under && turn ? plain(step.text, joined(turn.text, step.second)) : step);
-  const window = { press: 'fly.airline.choose', text: 'Open the window' }, apart: FormLine[] = turn && turn.tone !== 'working' && !leads && !under ? [{ key: 'switch', text: turn.text, ...(bad && { tone: 'caution' as const }), links: turn.window ? [window] : [] }] : [];
+  const outSaid = f.identity?.switch?.at === 'signedOut' && cases.some((c) => c.id === 'signedOut' || (c.id === 'jumpseat' && live.jumpseatAt(s) === 'signedOut') || (c.id === 'found' && (live.found(s)?.rows[0]?.case === 'signedOut' || live.found(s)?.places.some((p) => p.why === 'signedOut'))));
+  const window = { press: 'fly.airline.choose', text: 'Open the window' }, apart: FormLine[] = turn && turn.tone !== 'working' && !leads && !under ? [{ key: 'switch', text: outSaid ? 'wayPoint pressed nothing and did not switch your airline.' : turn.text, ...(bad && { tone: 'caution' as const }), links: turn.window ? [window] : [] }] : [];
   // What was found is about its own flight: no other one is picked beside it, also where another case stands in front.
   const boxed = !(off || lead?.bare || (alone && !lead?.holds) || booked), boxes = lead?.found?.looks ? [] : [wayBox(told, lead?.id === 'unknownWay'), jumpBox(told), ...(!boxed ? [] : f.airline ? [flightBox(told, read || readsUnder(s, f, read)), craftBox(told), depBox(told)] : f.kind === 'free' ? [fromBox(told), toBox(told)] : [fromBox(told), toBox(told), craftBox(told), typeBox(told), depBox(told), callBox(told), profBox(told)])]
     .flatMap((b) => (b ? [{ ...b, ...(b.id === missing && !f.busy && { need: true as const }), ...((f.busy || b.disabled) && { disabled: true as const }) }] : []));
