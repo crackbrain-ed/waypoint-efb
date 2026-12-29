@@ -17,8 +17,8 @@ public sealed partial class FlightSession
     /// <summary>A read that failed is tried again after this, and so often.</summary>
     private static readonly TimeSpan ReadAgain = TimeSpan.FromMinutes(5);
     private const int MostTries = 3;
-    /// <summary>However many descents there are: the first can be a change of level.</summary>
-    private const int MostDescents = 2;
+    /// <summary>One that was a change of level doesn't count, but there is an end to the reads of one plan.</summary>
+    private const int MostDescents = 2, MostDescentsRead = 4;
     private static readonly TimeSpan KeepAgain = TimeSpan.FromMinutes(1);
     /// <summary>Without a height this long before the landing is the approach.</summary>
     private static readonly TimeSpan NearLanding = TimeSpan.FromMinutes(10);
@@ -39,7 +39,7 @@ public sealed partial class FlightSession
         public IReadOnlyList<AreaWarning> Touching = [];
         public IReadOnlyList<LyingWarning> Lying = [];
         public (int Count, DateTimeOffset? TakeOff, IReadOnlyList<RouteWarning>? Planned)? Holding;
-        public (bool AtDescent, int Descents, int Tries, DateTimeOffset Last, bool Over) Reading;
+        public (bool AtDescent, int Descents, int DescentsRead, int Tries, DateTimeOffset Last, bool Over) Reading;
         /// <summary>The last arrival brief, and the report its wind came from.</summary>
         public BriefView? Arrival;
         public (AirportWeatherView Weather, BriefRunway? Runway)? Wind;
@@ -71,8 +71,13 @@ public sealed partial class FlightSession
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Touching, state.Lying, state.Holding, state.Reading, state.Arrival) = (plan.RequestId, null, null, [], [], null, default, null);
         var descent = flight.Stages.Descends();
-        if (!descent) state.Reading.AtDescent = false;
-        else if (!state.Reading.AtDescent && state.Reading.Descents < MostDescents) state.Reading = (true, state.Reading.Descents + 1, 0, default, false);
+        if (!descent)
+        {
+            if (state.Reading.AtDescent && flight.Stages.LevelChanged()) state.Reading.Descents--;
+            state.Reading.AtDescent = false;
+        }
+        else if (state.Reading is { AtDescent: false, Descents: < MostDescents, DescentsRead: < MostDescentsRead })
+            state.Reading = (true, state.Reading.Descents + 1, state.Reading.DescentsRead + 1, 0, default, false);
         if (state.Reading.Over || state.Reading.Tries >= MostTries || state.Reading.Tries > 0 && now - state.Reading.Last < ReadAgain) return null;
         // A code that can't be asked for leaves the warnings, which need none.
         return new(flight.Id, plan.RequestId, descent, RealWeatherRead.Code(plan.Destination.Icao) ? [plan.Destination.Icao] : []);
