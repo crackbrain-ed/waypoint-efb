@@ -41,6 +41,9 @@ public sealed record Filing(
 /// <param name="Cid">Whose it is; empty for everybody but the pilot.</param>
 public sealed record NetworkPilot(string Cid, string Callsign, string? Transponder, string? AssignedTransponder, Filing? Plan)
 {
+    /// <summary>When the connection began, by the network's clock; null when it is not told, and for everybody but the pilot.</summary>
+    public DateTimeOffset? Since { get; init; }
+
     /// <summary>Without whose it is.</summary>
     public override string ToString() => Callsign;
 }

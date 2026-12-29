@@ -62,6 +62,9 @@ public sealed record AwayRecord(
     /// <summary>"Stay off" came after the connect went out: it may still come.</summary>
     public bool ConnectMayCome { get; init; }
 
+    /// <summary>When the connection that ended had begun, by the network's clock. Null when that is not known.</summary>
+    public DateTimeOffset? SeenSince { get; init; }
+
     [JsonIgnore] public bool Over => EndedAt is not null;
     [JsonIgnore] public bool Offline => GoneAt is not null && !Over;
 }
@@ -99,8 +102,11 @@ public static class AwayRule
 {
     public static readonly TimeSpan CheckLimit = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan BackShown = TimeSpan.FromMinutes(2);
-    /// <summary>the network's data still shows a pilot for a while after they left. Placeholder value.</summary>
+    /// <summary>The network's data still shows the connection before for a while. An entry is believed after it, or when its logon proves it new.</summary>
     public static readonly TimeSpan FeedLag = TimeSpan.FromMinutes(2);
+
+    /// <summary>Both by the network's clock, never by this PC's. A time that is missing proves nothing.</summary>
+    public static bool IsNewer(DateTimeOffset? logon, DateTimeOffset? before) => logon > before;
 
     /// <param name="online">Connected under this flight's callsign.</param>
     public static bool CanLeave(FlightStage? stage, bool online, AwayRecord? away) =>

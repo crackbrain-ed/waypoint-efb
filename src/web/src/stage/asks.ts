@@ -239,7 +239,7 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
   if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
-  if (ask.window || ask.activity || ask.said) return { text: line };
+  if (line && (ask.window || ask.activity || ask.said)) return { text: line };
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
 }
 

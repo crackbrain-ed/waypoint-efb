@@ -446,6 +446,7 @@ public sealed partial class FlightSession
         }
         _generation++;
         _booking = null;
+        _flight!.State.TrackedBefore = _beforeStart is { Tracker.Tracks: true };
         LeaveLook();
         // What Fly looked up was for this Start: the next one is asked for again.
         PlanLooked(null, null);
@@ -697,6 +698,7 @@ public sealed partial class FlightSession
         _recorder.Touch();
         _recorder.Flush(saved, stamp: false);
         RebuildFigures();
+        _beforeRestart = (flight.State.SimStartedAt, _figures?.LastFuelKg);
         RestorePlan(flight);
         KeepPress();
         // A run still held must not be let go after Resume: the flight was under way without it.
@@ -715,7 +717,7 @@ public sealed partial class FlightSession
         _recorder.AddEvent(at, EventKind.Interrupted, 0, nameof(InterruptionCause.CoreRestart));
         ContactLost(flight, at);
         // Without its last place nothing tells whether it can have flown to where it is seen next.
-        if (flight.State.Detector is { Grounded: false } seen) flight.State.OnlyRestartHid = seen is { Latitude: not null, Longitude: not null, LastAt: not null };
+        if (flight.State.Detector is { Grounded: false } seen) flight.State.OnlyRestartHid = !flight.State.SilentInAir && seen is { Latitude: not null, Longitude: not null, LastAt: not null };
     }
 
     /// <summary>Works the figures out again from the file and what is not saved yet.</summary>
@@ -748,7 +750,7 @@ public sealed partial class FlightSession
                     Disconnected();
                     if (_flight is { } cut && !Finished) cut.State.OnlyRestartHid = false;
                 }
-                (_connected, _simName, _since) = (true, c.SimName, c.At);
+                (_connected, _simName, _since, _simStartedAt) = (true, c.SimName, c.At, c.StartedAt);
                 break;
             case SimClosed c:
                 if (!_connected) break;
@@ -882,6 +884,7 @@ public sealed partial class FlightSession
             {
                 Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking,
                 Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
+                TrackedBefore = flight.State.TrackedBefore,
             },
             Plan = flight.Plan, External = flight.External, Checks = flight.Checks, Asks = flight.Asks,
             // A list of its own is written, also an empty one: it clears the rows in the file where they are not deleted.
@@ -914,6 +917,8 @@ public sealed partial class FlightSession
     {
         var previous = _lastSampleAt;
         _clockNow = at;
+        // Before the first reading counted from the connection, or from the end of a pause since.
+        _afterSilence = at - (previous ?? _since) > _rules.NoDataAfter;
         if (previous is null || at - previous > _rules.NoDataAfter) _since = _pause != 0 ? _since : at;
 
         if (sample is { Latitude: { } lat, Longitude: { } lon })
@@ -1071,8 +1076,10 @@ public sealed partial class FlightSession
             }
         }
 
-        var unnamed = _detector!.Stage is null;
-        var changes = _detector.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample), open ? Plan?.Pushing : null,
+        var before = flight.State.Detector;
+        var touched = before.Grounded == false && before.Confirmations.ContainsKey("flip");
+        var landed = flight.Stages.LastOrDefault(s => s.Stage is not null)?.Stage == FlightStage.TaxiIn;
+        var changes = _detector!.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample), open ? Plan?.Pushing : null,
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
@@ -1082,11 +1089,12 @@ public sealed partial class FlightSession
             saveNow = true;
         }
         flight.State.Detector = _detector.Save();
-        var silent = previous is { } before && at - before > _rules.NoDataAfter;
-        if (silent) flight.State.OnlyRestartHid = false;
-        if (open && flight.State.Detector.Grounded == false) (flight.State.OnlyRestartHid, flight.State.LandingUnknown) = (false, false);
-        // Right after a silence the detector compares both sides of it, which is no landing concluded from where the aircraft is.
-        else if (open && unnamed && !silent && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
+        (flight.State.SilentInAir, flight.State.SimStartedAt) = (false, _simStartedAt);
+        if (_afterSilence || AnotherSim(sample)) flight.State.OnlyRestartHid = false;
+        if (flight.State.Detector.Grounded == false) flight.State.LandingUnknown = false;
+        if (open && flight.State.Detector.Grounded == false) flight.State.OnlyRestartHid = false;
+        // An observed landing, or a wheel on the ground in the last reading before the gap, was seen.
+        if (!landed && !touched && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
             flight.State.LandingUnknown = !flight.State.OnlyRestartHid;
         if (offBlocks) FreezeChecks(flight, at);
         FollowLanding(flight, at, sample, previous);
@@ -1121,6 +1129,27 @@ public sealed partial class FlightSession
         }
         // A fast replay runs far ahead of the tick, so the 5 s are also counted on the samples. A failed save waits for the tick.
         else if (!_recorder.Failed) _recorder.SaveIfDue(at);
+    }
+
+    /// <summary>What was last read before the restart the flight was taken up in.</summary>
+    private (DateTimeOffset? SimStartedAt, double? FuelKg) _beforeRestart;
+    private DateTimeOffset? _simStartedAt;
+    private bool _afterSilence;
+    /// <summary>More than what a tank's reading swings by.</summary>
+    private const double FuelAddedKg = 50;
+
+    /// <summary>Not known to be the sim of before the restart, or it has more fuel: not the flight that was left there.</summary>
+    private bool AnotherSim(SimSample sample) => _simStartedAt is null || _simStartedAt != _beforeRestart.SimStartedAt || sample.FuelKg > _beforeRestart.FuelKg + FuelAddedKg;
+
+    /// <summary>In the file, so that a restart that follows is not taken for all that hid the flight.</summary>
+    private void KeepSilence(DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open or FlightStatus.Interrupted, State: { SilentInAir: false, Detector.Grounded: false } state }
+            || StateAt(now) != SimState.NoData || !(now - (_lastSampleAt ?? _since) > _rules.NoDataAfter)) return;
+        (state.SilentInAir, state.OnlyRestartHid) = (true, false);
+        _recorder.Touch();
+        // Not stamped: the time of the last save is that of the last reading.
+        _recorder.Flush(now, stamp: false);
     }
 
     /// <summary>
@@ -1181,6 +1210,7 @@ public sealed partial class FlightSession
         _clockNow = now;
         if (_recorder.Store is ReopeningStore store && store.TryOpen(now)) Adopt(now);
         _recorder.SaveIfDue(now);
+        KeepSilence(now);
         RetryReadBack(now);
         LateArrival(now);
         EndOverdue(now);
@@ -1392,7 +1422,8 @@ public sealed partial class FlightSession
             State = new SavedState
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
-                Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown, Starts = flight.State.Starts,
+                Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
+                SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
             },
         };
@@ -1705,8 +1736,13 @@ public sealed partial class FlightSession
     private FlightView View(StoredFlight flight, DateTimeOffset now)
     {
         var entries = new List<StageEntry>();
-        foreach (var row in flight.Stages)
+        StageRow? before = null;
+        foreach (var row in flight.Stages.Standing())
         {
+            // With the descent between them gone, it is one cruise.
+            var goesOn = row.Stage == FlightStage.Cruise && before?.Stage == FlightStage.Cruise;
+            before = row;
+            if (goesOn) continue;
             if (row.Stage is not { } stage) continue;
             var repeat = entries.RemoveAll(e => e.Id == stage) > 0;
             entries.Add(new(stage, stage is FlightStage.Cruise or FlightStage.Descent ? TopAt(flight, stage) : row.At, repeat));

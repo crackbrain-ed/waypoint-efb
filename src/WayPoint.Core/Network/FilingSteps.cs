@@ -24,6 +24,8 @@ public enum FilingAt
 /// <param name="Until">On <see cref="FilingAt.Limited"/>: from then on wayPoint files by itself. Null when it will not.</param>
 public sealed record FilingStep(FilingAt At, string? Label = null, string? Sent = null, string? Shown = null, DateTimeOffset? Until = null)
 {
+    /// <summary>On <see cref="FilingAt.Unread"/>: the network answered, and the pilot is not in it.</summary>
+    public bool NotShown { get; init; }
     public bool Works => At is FilingAt.Checking or FilingAt.Working or FilingAt.Pressed;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
     public bool Waits => At is FilingAt.SignedOut or FilingAt.RobotCheck;

@@ -236,7 +236,7 @@ public sealed class NoDeadEndsTests
     [InlineData("simGone", "Waiting for MSFS to run. Then wayPoint refreshes Pegasus.")]
     [InlineData("notRunning", "Waiting for Pegasus to run. Then wayPoint refreshes Pegasus.")]
     [InlineData("unseen", "wayPoint needs you: open wayPoint, or press refresh in Pegasus yourself.")]
-    [InlineData("ready", "wayPoint refreshes Pegasus.")]
+    [InlineData("ready", "")]
     public void The_refresh_ask_says_that_wayPoint_presses_and_on_what_it_waits(string what, string said)
     {
         var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);

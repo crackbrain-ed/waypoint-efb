@@ -55,7 +55,7 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
         _received is { At: var at } && at >= asked && at <= now ? at : asked <= now ? asked : now;
 
     private static IEnumerable<NetworkPilot> Own(MemberId? id, OwnConnection? mine) => id is not null && mine is not null && IsName(mine.Callsign)
-        ? [new(id.Value, mine.Callsign, Text(mine.Squawk, NetworkLimits.LongestCode), Text(mine.AssignedSquawk, NetworkLimits.LongestCode), mine.Plan is { } plan ? FilingOf(plan) : null)] : [];
+        ? [new(id.Value, mine.Callsign, Text(mine.Squawk, NetworkLimits.LongestCode), Text(mine.AssignedSquawk, NetworkLimits.LongestCode), mine.Plan is { } plan ? FilingOf(plan) : null) { Since = mine.Since }] : [];
 
     /// <summary>Off the session's thread: the outlines take a moment the first time.</summary>
     /// <param name="unread">A station is online that can't be read, or is of a kind that can't be told.</param>

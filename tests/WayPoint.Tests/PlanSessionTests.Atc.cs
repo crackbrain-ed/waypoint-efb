@@ -25,7 +25,7 @@ public abstract partial class PlanSessionSetUp
     {
         var ticket = _session.NetworkRequest()!;
         _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(
-            Plugins.VatsimPlugged.Online(At(_t), pilot, online) with { Places = places }, At(_t))), At(_t));
+            Plugins.VatsimPlugged.Online(At(_t), Dated(pilot), online) with { Places = places }, At(_t))), At(_t));
     }
 }
 

@@ -25,7 +25,7 @@ internal static class SwitchedOffWords
     [
         .. Regex.Matches(line, $@"wayPoint (then )?({string.Join('|', Does(id).DefaultIfEmpty("(?!)"))})\b(?! no plan)").Select(m => m.Value),
         // Its sentences at work that don't name wayPoint.
-        .. Regex.Matches(line, id switch { "simbrief" => "is open in your browser|Reading it\\.", "vamsys" => "^Booking: |^Looking for the booking", "vatsim" => "^Checking your plan", _ => "(?!)" }).Select(m => m.Value),
+        .. Regex.Matches(line, id switch { "simbrief" => "is open in your browser|Reading it\\.", "vamsys" => "^(Opening|Finding|Choosing|Setting|Checking) (the|network) ?|^Looking in ", "vatsim" => "^Checking your plan", _ => "(?!)" }).Select(m => m.Value),
     ];
 }
 

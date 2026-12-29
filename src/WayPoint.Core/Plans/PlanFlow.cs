@@ -777,14 +777,14 @@ public sealed partial class PlanFlow
         if (!WithTracker || !booked) return;
         if (!_asks.ContainsKey(AskId.TrackerRefresh)) _asks[AskId.TrackerRefresh] = new() { RaisedAt = now, Kind = "done" };
         // Tracking says the booking shows: closed here, whichever loop read the line.
-        if (_trackedLines > 0 && Handling is { On: true } && IsOpen(AskId.TrackerRefresh))
+        if ((_trackedLines > 0 || _seenRunning) && Handling is { On: true } && IsOpen(AskId.TrackerRefresh))
             Close(events, AskId.TrackerRefresh, "seen", $"Your booking shows in {TheTracker}", now);
         if (!_asks.ContainsKey(AskId.TrackerStart) && StateOf(AskId.LoadAtOrigin) is not (null or "open"))
             _asks[AskId.TrackerStart] = new() { RaisedAt = now };
         if (_asks.TryGetValue(AskId.TrackerStart, out var start) && start.Open)
         {
             start.Kind = _readable ? "seen" : "done";
-            if (LogTracks || RestsInFlight) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
+            if (LogTracks || RestsInFlight || _seenRunning) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
         }
         if (_onStand && StateOf(AskId.TrackerStart) is not (null or "skipped") && !_asks.ContainsKey(AskId.TrackerComplete))
             _asks[AskId.TrackerComplete] = new() { RaisedAt = now };

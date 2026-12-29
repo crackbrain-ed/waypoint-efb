@@ -9,6 +9,7 @@ Bypassed
 Cancel
 Cancelling
 Card
+Choosing
 Clear
 Community
 Complete
@@ -24,6 +25,7 @@ Enter
 Exception
 Explorer
 Fill
+Finding
 Forgot
 GitHub
 I'm
@@ -40,6 +42,7 @@ MSFS
 Microsoft
 Minimise
 Networks
+Opening
 Operate
 Orchestrate
 PIN
@@ -254,7 +257,6 @@ checking
 checks
 choices
 choose
-choosing
 chose
 chosen
 cid
@@ -443,7 +445,6 @@ filled
 fills
 final
 find
-finding
 finds
 finish
 finished
@@ -785,7 +786,6 @@ online
 only
 open
 opened
-opening
 opens
 operator
 optional
@@ -1148,6 +1148,7 @@ touched
 tour
 trace
 track
+tracked
 tracker
 tracking
 tracks

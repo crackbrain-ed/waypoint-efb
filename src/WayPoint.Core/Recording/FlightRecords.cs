@@ -93,6 +93,18 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool OnlyRestartHid { get; set; }
 
+    /// <summary>The sim went silent with the aircraft in the air, and no reading has come since.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SilentInAir { get; set; }
+
+    /// <summary>When the sim's program was started that is read. Null when that can't be told, and in older files: then a restart can't tell it is the same one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? SimStartedAt { get; set; }
+
+    /// <summary>The tracker followed a flight already at Dispatch, and none was started in it since: its report is the pilot's to send.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool TrackedBefore { get; set; }
+
     /// <summary>The landing was concluded, and more than wayPoint's own restart hid it: its report is the pilot's to send.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool LandingUnknown { get; set; }

@@ -69,7 +69,7 @@ public sealed class WindowAskTests
     {
         Assert.Equal(("Making your plan", "wayPoint fills in SimBrief's form and generates the plan once."),
             (Making(MakingAt.Working).Title, Making(MakingAt.Working).Line));
-        Assert.Equal(("Booking your flight", "Booking: finding the flight."),
+        Assert.Equal(("Booking your flight", "Finding the flight."),
             (Booking(BookingAt.Finding).Title, Booking(BookingAt.Finding).Line));
         Assert.Equal("You are not signed in to SimBrief. Press Sign in to SimBrief: wayPoint goes on by itself after that.", Making(MakingAt.SignedOut).Line);
         Assert.Equal("You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint goes on by itself after that.", Booking(BookingAt.SignedOut).Line);
@@ -101,7 +101,7 @@ public sealed class WindowAskTests
             if (works)
             {
                 Assert.Null(ask.Open);
-                Assert.DoesNotMatch("\\b[Pp]ress [A-Z]", ask.Line);
+                Assert.DoesNotMatch("\\b[Pp]ress \\w", ask.Line);
             }
             else if (ask.Open is { } words) Assert.Contains(words, ask.Line);
         }

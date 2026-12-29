@@ -112,7 +112,7 @@
     "wayPoint could not press Create Booking. Press Look at the form and press it there, or press Try again.",
     "wayPoint could not press Create Booking. Press Look at the form and press it there.",
     "wayPoint did not file. The site was opened too often. wayPoint may open it again at 10:20Z. Press File it myself to file it now, or Look at the form after that time.",
-    "wayPoint did not file: VATSIM can't be read right now. Press Look at the form to check it and file it there.",
+    "wayPoint did not file: VATSIM's data was not read. Press Look at the form to check it and file it there.",
     "wayPoint did not file: it can't compare the route, XAAAC in the link and XAAAB in the plan. Press Look at the form to check it and file it there.",
     "wayPoint did not file: it can't find one File Plan button. Press Look at the form to check it and file it there.",
     "wayPoint did not file: it can't find the route on the page. Press Look at the form to check it and file it there.",
