@@ -126,7 +126,7 @@ test("where the scenery doesn't fit, the landings leave the centreline out and t
   for (const name of ['runway odd', 'wind odd', 'night odd'] as const) {
     const one = landingCases[name](), { notes } = drawnFor(one), at = new Set(one.insights.logbook.filter((r) => r.runway === '15').map((r) => r.id));
     const shown = (one.given.page as { landings: { id: string }[] }).landings.filter((l) => at.has(l.id)).length;
-    assert.deepEqual(notes, [`The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at ${shown} landings.`], name);
+    assert.deepEqual(notes, [`The scenery of runway 15 at XEXB doesn't fit wayPoint's data. The centreline is not judged there, at ${shown} landings.`], name);
     for (const { id, said: words } of pointsOf(one).filter((p) => at.has(p.id))) assert.doesNotMatch(words, / ft (left|right|off)|on the centreline/, words);
   }
 });

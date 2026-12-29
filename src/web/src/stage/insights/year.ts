@@ -62,7 +62,7 @@ function monthOf(m: Chapter, nameOf: NameOf): Month {
 }
 const firstsSay = ({ firstLandings: firsts }: Chapter, most: number, nameOf: NameOf) => (firsts.length ? `${firstLandings(firsts.map((f) => placeOf(f.code, nameOf)), most)}.` : null);
 /** Where an earlier flight landed can't be told: it may have been there. */
-const UNSURE = "wayPoint can't tell where an earlier flight landed, so a first landing here may not be the first.";
+const UNSURE = 'Where an earlier flight landed is not known. A first landing may not be the first.';
 
 export function storyOf(view: Insights, nameOf: NameOf) {
   const { months, unreadable } = view.chapters;
@@ -72,7 +72,7 @@ export function storyOf(view: Insights, nameOf: NameOf) {
     notes: some([months.some((m) => m.firstLandings.some((f) => f.earlierUnknown)) && UNSURE, leftOut(unreadable, 'month')]),
     how: {
       title: 'Months and marks',
-      measure: measuredBy(view, `Counted from the flights wayPoint recorded. A flight belongs to the day it began on, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown, turned to the runway. Wind ahead is the average over the flight. A route counts both directions together. ${RUN_RULE}`),
+      measure: measuredBy(view, `A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. ${RUN_RULE}`),
     },
   };
 }
@@ -146,7 +146,7 @@ export function yearOf(view: Insights, key?: string) {
     ] as Fact[],
     how: {
       title: `${year.year}`,
-      measure: measuredBy(view, 'Counted from the flights wayPoint recorded that began in this year, in your own time zone. Air time is take-off to landing. The touchdown is the median G of the landings on a type, with the median landing rate of the same landings; types are never mixed, and under 5 landings nothing is said. Softer is not better. The time before off blocks runs from Dispatch to the aircraft moving.'),
+      measure: measuredBy(view, 'A flight counts in the year it began, in your own time zone. Air time is take-off to landing. A route counts both directions together. Touchdown and landing rate are medians per type, from 5 landings on. Softer is not better. The time before off blocks begins with Dispatch.'),
     },
   };
 }

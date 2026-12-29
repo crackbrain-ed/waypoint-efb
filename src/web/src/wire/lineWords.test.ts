@@ -65,7 +65,7 @@ test('risk 2: every sentence of the insights has a value it comes from', () => {
   assert.deepEqual(sourceFaults(files, kept), [], 'run UPDATE_SOURCES=1 node --test src/wire/lineWords.test.ts, then name the value of each new sentence in the list');
   const more = (path: string, code: string): Files => files.map(([p, text]) => [p, p === path ? text + code : text]), you = 'stage/insights/you.ts';
   assert.deepEqual(sourceFaults(more(you, "\nexport const planted = 'You are softer than most pilots.';"), kept), [`no value: ${you} planted: You are softer than most pilots.`]);
-  assert.deepEqual(sourceFaults(files.map(([p, text]) => [p, p === you ? text.replace("const LOGBOOK = 'Counted", "const LOGBOOK = 'Nobody knows. Counted") : text]), kept).length, 2);
+  assert.deepEqual(sourceFaults(files.map(([p, text]) => [p, p === you ? text.replace("const LOGBOOK = 'Hours", "const LOGBOOK = 'Nobody knows. Hours") : text]), kept).length, 2);
   assert.deepEqual(sourceFaults(files, kept.map((l, i) => (i ? l : { ...l, value: 'log.rows' }))).length, 1);
 });
 

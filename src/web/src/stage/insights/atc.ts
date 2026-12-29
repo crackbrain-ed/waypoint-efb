@@ -26,7 +26,7 @@ function laneOf(flight: AtcOn, today: string) {
 /** Why there is no position: that none was seen is something else than that nobody knows. */
 function nobody({ along }: AtcOn): string {
   const none = along.some((a) => a.state === 'noneSeen'), unknown = along.some((a) => a.state === 'unknown');
-  return !none ? 'Not known for this flight.' : unknown ? 'None online in the part of the flight that is known.' : 'None online on this flight.';
+  return !none ? 'Not known for this flight.' : unknown ? 'None online. Part of the flight is not known.' : 'None online on this flight.';
 }
 
 export function atcDrawn({ flights, positions: all }: AtcPage, { logbook, today }: Pick<Insights, 'logbook' | 'today'>) {

@@ -5,6 +5,8 @@ import type { AirportStats, Insights, LandingWord, LogRow, PageFlight } from '..
 import { formatNumber } from '../../wire/format.ts';
 import { touchOf } from './touch.ts';
 
+/** Beside every place the sim did not give. */
+export const ABOUT_PLACE = 'A place marked "about" is worked out from the recording.';
 const NONE = 'not known', RATED = 'or in your band';
 export const runwayWords = {
   title: 'On the runway', words: {
@@ -14,7 +16,7 @@ export const runwayWords = {
   head: ['Flight', 'Place', 'Touchdown'] as [string, string, string], empty: 'No landing has a place on its runway.', open: 'Open this flight',
 };
 export const roseWords = {
-  title: 'The wind when you landed here', lead: 'You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.', unit: 'kt',
+  title: 'The wind when you landed here', lead: 'You land upwards here. Each point is a landing, on the side its wind came from. Farther out is stronger.', unit: 'kt',
   beyond: 'Beyond the drawing:', more: ['and', 'more'] as [string, string], together: { ...runwayWords.words.together, place: 'landings with this wind.' }, head: ['Flight', 'Wind', 'Place and touchdown'] as [string, string, string],
   signs: { newest: 'newest', in: 'within 20 ft of the centreline', out: 'farther off', none: 'centreline not known' },
 };
@@ -55,7 +57,7 @@ const MOST = 3;
 /** The runways whose scenery lies beside wayPoint's data, each by its name: "24", or "24 at XEXB". `landings`: how many of those shown it is about. Null without one. */
 export const besideSay = (names: readonly string[], landings?: number): string | null => {
   const some = names.slice(0, MOST), left = names.length - some.length, all = left ? [...some, `${left} more`] : some;
-  return all.length ? `The scenery of runway ${all.length > 1 ? `${all.slice(0, -1).join(', ')} and ` : ''}${all.at(-1)} doesn't fit wayPoint's data, so nothing is said of the centreline there${landings === undefined ? '' : `, at ${plural(landings, 'landing')}`}.` : null;
+  return all.length ? `The scenery of runway ${all.length > 1 ? `${all.slice(0, -1).join(', ')} and ` : ''}${all.at(-1)} doesn't fit wayPoint's data. The centreline is not judged there${landings === undefined ? '' : `, at ${plural(landings, 'landing')}`}.` : null;
 };
 /** The same for these flights, wherever they landed. The airport's own page tells it by the core's count of its runways, and so does this. */
 export function besideOf(flights: readonly PageFlight[], view: Insights): string | null {

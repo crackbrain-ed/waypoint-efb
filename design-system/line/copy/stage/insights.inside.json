@@ -5,14 +5,14 @@
   "The middle of each step shows after {} evenings, over all aircraft. {} so far.",
   "Pushback",
   "{} of the {} min",
-  "Which airport it was is not known, so no other flight stands beside it.",
+  "The airport is not known, so nothing is compared.",
   "At {}, the middle",
   "Longest there",
   "Your flights there before this one. {}",
   "The wind",
   "The rest",
-  "There was a go-around, so the minutes are not cut into wind and the rest.",
-  "The minutes are not cut into wind and the rest. {}",
+  "There was a go-around, so wind and the rest are not split.",
+  "Wind and the rest are not split. {}",
   "of",
   "of {} of the"
 ]

@@ -230,9 +230,9 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
         SinceView At(int picked, IReadOnlyList<BookRow> rows) => FocusGoals.Since(goal, Day0.AddDays(picked), rows, All);
         var rows = Rows(27, i => Flight(i, stable: i % 3 != 0));
         Assert.Equal(new(new(2, 7, 0), new(7, 20, 0), "XTWN", false), At(20, rows));
-        Assert.Equal("Missed on 2 of 7 flights since you picked it. Before: on 7 of 20 flights. Counted on the XTWN alone. Too few to call it a change.", FocusGoals.Say(At(20, rows)));
-        Assert.Equal("Missed on 2 of 8 flights since you picked it. Before: on 7 of 19 flights. Counted on the XTWN alone. "
-            + "Two counts, not a change. A goal is often picked after a weak stretch, and then part of a difference comes by itself.", FocusGoals.Say(At(19, rows)));
+        Assert.Equal("Missed on 2 of 7 flights since you chose it. Before: on 7 of 20 flights. Counted on the XTWN alone. Too few to call it a change.", FocusGoals.Say(At(20, rows)));
+        Assert.Equal("Missed on 2 of 8 flights since you chose it. Before: on 7 of 19 flights. Counted on the XTWN alone. "
+            + "Two counts, not a change. A weak stretch often passes by itself.", FocusGoals.Say(At(19, rows)));
         // Too few before are too few as well.
         Assert.EndsWith(" Too few to call it a change.", FocusGoals.Say(At(7, rows)));
 
@@ -242,12 +242,12 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(new(new(9, 9, 0), new(3, 3, 0), "XQAD", false), At(30, other));
         // What can't be judged is said, and is "more" only beside some that can.
         List<BookRow> gaps = [.. Rows(10, i => Flight(i)), Flight(10, stable: false), Flight(11, stable: null)];
-        Assert.Equal("Missed on 1 of 1 flight since you picked it. Before: on 0 of 10 flights. Counted on the XTWN alone. 1 more can't be judged. Too few to call it a change.",
+        Assert.Equal("Missed on 1 of 1 flight since you chose it. Before: on 0 of 10 flights. Counted on the XTWN alone. 1 more can't be judged. Too few to call it a change.",
             FocusGoals.Say(At(10, gaps)));
-        Assert.Equal("No flight since you picked it that can be judged. None before it that can be judged. Counted on the XTWN alone. 1 flight can't be judged. Too few to call it a change.",
+        Assert.Equal("No flight since you chose it can be judged. None before it can be judged. Counted on the XTWN alone. 1 flight can't be judged. Too few to call it a change.",
             FocusGoals.Say(At(0, [Flight(0, stable: null)])));
         Assert.Contains(" 2 flights can't be judged. ", FocusGoals.Say(At(1, Rows(2, i => Flight(i, stable: null)))));
-        Assert.StartsWith("Missed on 1 of 11 flights since you picked it. None before it that can be judged.", FocusGoals.Say(At(0, gaps)));
+        Assert.StartsWith("Missed on 1 of 11 flights since you chose it. None before it can be judged.", FocusGoals.Say(At(0, gaps)));
 
         // The ground has nothing to do with the type, and a type that is not known is none: all flights, and it says so.
         var ground = FocusGoals.Since(new("pushback"), Day0, other, All);

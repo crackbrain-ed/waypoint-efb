@@ -9,7 +9,7 @@ import { flownRoute, tabNames } from '../logbook.ts';
 import { headOf, heroOf, type LastFlight } from './last.ts';
 import { measuredBy } from './measured.ts';
 import { USUAL_RULE } from './measures.ts';
-import { airOf } from './onRunway.ts';
+import { ABOUT_PLACE, airOf } from './onRunway.ts';
 import { G_METHOD, limitSay, touchOf } from './touch.ts';
 
 export const unknown = 'not known', LATER = 'Not worked out yet.';
@@ -50,7 +50,7 @@ function windLine({ wind: { told, met, ofOneWay } }: FlightPage): Line {
   const side = ({ value }: ToldSide) => (value === null ? unknown : alongText(value)), base = { id: 'wind', name: 'Wind on the way' };
   if (told.value === null && met.value === null) return { ...base, text: unknown, ...notesOf(told.reason, met.reason) };
   const missing = notesOf(told.value === null && told.reason, met.value === null && met.reason);
-  return { ...base, text: `told ${side(told)}, met ${side(met)}`, ...(!missing.note && !ofOneWay ? { note: 'The two are not of the same way.' } : missing) };
+  return { ...base, text: `told ${side(told)}, met ${side(met)}`, ...(!missing.note && !ofOneWay ? { note: 'Told and met cover different parts of the way.' } : missing) };
 }
 /** Storms and rough air: each side is said only where it was read. */
 function weatherLine(id: string, name: string, told: ToldSide, met: ToldSide): Line {
@@ -144,14 +144,13 @@ export function realOf({ real: { number, type, compared, rows, sentences } }: Fl
   return {
     who: [number, type].filter(Boolean).join(', ') || null, rows: rows.map((r) => ({ id: r.topic, name: TOPICS[r.topic] ?? r.topic, yours: figure(r.yours, r.unit), real: figure(r.real, r.unit), missing: r.real === null })),
     // Kept lines of an older form, as they stand.
-    sentences: sentences.map((s) => s.replace(/can't tell/g, unknown)), none: !empty ? null : compared ? 'Nothing of it was kept that can be set side by side.' : 'Not compared on this flight.',
+    sentences: sentences.map((s) => s.replace(/can't tell/g, unknown)), none: !empty ? null : compared ? 'Nothing was kept to compare.' : 'Not compared on this flight.',
   };
 }
 
 /** How it is measured, and as of this flight: nothing in it goes by the flights after it. */
 export const howFlight = (page: FlightPage, view: Insights) => {
   const { flight } = page, type = view.types.find((t) => t.key === flight.aircraft);
-  const measure = measuredBy(view, `${USUAL_RULE} Told is what the plan and the briefing had before the flight, met is what was recorded on it. `
-    + `Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. ${G_METHOD}${type ? ` ${limitSay(type.name ?? 'Type not told', type.limit)}` : ''}`, { footer: true });
+  const measure = measuredBy(view, `${USUAL_RULE} Told is from the plan and the briefing, met is what was recorded. ${ABOUT_PLACE} ${G_METHOD}${type ? ` ${limitSay(type.name ?? 'Type not told', type.limit)}` : ''}`, { footer: true });
   return { link: words.how, title: words.title, measure: { ...measure, age: `This flight, ${dayOf(flight.date)}` } };
 };

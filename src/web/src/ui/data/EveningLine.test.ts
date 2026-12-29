@@ -20,7 +20,7 @@ test('the pieces lie end to end, as long as their minutes, and the key names onl
   at.slice(1).forEach(([from], i) => assert.equal(from, at[i][1]));
   const minute = (at.at(-1)![1] - at[0][0]) / 24;
   at.forEach(([from, to], i) => assert.ok(Math.abs(to - from - evening[i].minutes * minute) < 0.01));
-  assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ["wayPoint's step", 'waiting for a tool', 'your own time']);
+  assert.deepEqual([...place.querySelectorAll('.wl-chart__key li')].map((k) => k.textContent), ["wayPoint's step", 'waiting for an app', 'your own time']);
 });
 
 test('risk 3: a piece too short for its word has it under the line and in the table, and the longest keeps its own', () => {

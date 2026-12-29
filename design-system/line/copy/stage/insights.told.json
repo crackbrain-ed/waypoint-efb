@@ -21,7 +21,7 @@
   "Rough air on the way",
   "Here is the last flight.",
   "Here are those of {} with a storm or rough air, told or met.",
-  "{}None of {} is known to have had a storm or rough air, told or met.",
+  "No storm or rough air is known for the last flight, told or met.",
   "Wind on the way, {}",
   "last flight",
   "wayPoint doesn't know what it did to the air time.{}",
@@ -31,7 +31,7 @@
   "That changed the air time by less than a minute.",
   "Met {}. What was told is not known. {}",
   "Told {}. wayPoint doesn't know what was met. {}",
-  "What was told and what was met are averages of different ways, so they are not set side by side.",
+  "{}No storm or rough air is known for any of {}, told or met.",
   "Told {}, met {}. {}",
   "{}, told and met.",
   "ahead",
@@ -40,5 +40,5 @@
   "Met",
   "told in the plan",
   "The wind along the way can't be drawn.",
-  "The last flight is not known to have had a storm or rough air, told or met."
+  "Told and met cover different parts of the way, so they are not compared."
 ]

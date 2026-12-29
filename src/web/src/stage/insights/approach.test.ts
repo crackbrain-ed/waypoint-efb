@@ -67,9 +67,9 @@ test('E5: 21 are read, so the usual leaves out two at each end; it gets narrow o
   // Of a longer range the band is of all of it, and what is usual stays that of the 20 before the last one.
   const longer = someApproaches(178).approaches, wide = (range: 'all' | '50', of = longer, flights = of.length): ApproachesView => ({ approaches: many, leftOut: 0, band: bandOf(of, range, flights) }), without = longer.map((a, i) => (i % 9 ? a : { ...a, touchdownSpeedKt: null }));
   assert.deepEqual([wide('all'), wide('50', longer.slice(0, 50)), wide('all', longer.slice(0, 170), 178), wide('50', without.slice(0, 40), 50)].map((v) => { const d = inDepth(v, TODAY)!; return [d.signs.band, d.over]; }),
-    ['all 178', 'your last 50', '170 of 178', '35 to 40 of your last 50'].map((n) => [{ key: `${n} approaches`, far: 'the edge of the band' }, 'What is usual is told from the 20 approaches before the last one.']));
+    ['all 178', 'your last 50', '170 of 178', '35 to 40 of your last 50'].map((n) => [{ key: `${n} approaches`, far: 'the edge of the band' }, 'Your usual is from the 20 approaches before the last one.']));
   assert.deepEqual(inDepth(wide('all'), TODAY)!.reads, depth(many).reads);
-  assert.equal(headOf(wide('all')).sub, 'All 178 approaches on one axis. Where the band gets narrow early, you are settled early.');
+  assert.equal(headOf(wide('all')).sub, 'All 178 approaches. Where the band gets narrow early, you are settled early.');
   assert.match(headOf({ ...wide('all'), band: bandOf(longer.slice(0, 60), 'all', 178, 118) }).line, / · 118 approaches still being worked out$/);
   // Too few for a band: what was read is drawn as it is.
   assert.equal(inDepth({ ...wide('all', longer.slice(0, 9), 60), approaches: longer.slice(0, 9) }, TODAY)!.signs.band, undefined);
@@ -80,7 +80,7 @@ test('E5: 21 are read, so the usual leaves out two at each end; it gets narrow o
 
 test('the head line: the type when it is one, and the flights that are left out', () => {
   const view = someApproaches(3, 2);
-  assert.deepEqual(headOf(view), { sub: 'Your last 3 approaches on one axis. Where the lines meet early, you are settled early.', line: 'XTRI · from 10 NM to the runway · 2 flights left out: no approach was recorded' });
+  assert.deepEqual(headOf(view), { sub: 'Your last 3 approaches. Where the lines meet early, you are settled early.', line: 'XTRI · from 10 NM to the runway · 2 flights left out: no approach was recorded' });
   view.approaches[1].aircraft = 'XTWN';
   assert.equal(headOf({ ...view, leftOut: 0 }).line, 'from 10 NM to the runway');
   assert.equal(headOf(someApproaches(1, 1)).sub, 'One approach so far. The next ones are drawn over it.');
@@ -138,9 +138,9 @@ test('what goes with it: two counts only from eight flights in each group, else 
   assert.deepEqual([of(7, 40), of(9, 3), of(20, 20, { waits: true })], [{ waits: 'After 8 flights that started down more than 2 min late. 7 so far.' }, { waits: 'After 8 flights that did not start down late. 3 so far.' }, { waits: 'Your older flights are still being worked out.' }]);
 });
 
-test('how it is measured: every sentence of today, and the rule of the speed', () => {
+test('how it is measured: from where, against what, and what is left out', () => {
   const view = last20Views.full(), { method } = howApproach(view).measure;
-  assert.match(method, /^A point every quarter of a nautical mile .* Settled is within 60 ft of the path\. Speed is above that flight's own touchdown speed, and settled within 10 kt of it\. Your usual is told from 10 approaches before the last one\. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on\. Method /);
-  assert.match(howGates(view).measure.method, /^Each approach is judged at 1,000 ft and at 500 ft above your touchdown point\. A small point means not recorded\. \d+ of \d+.* were stable at 1,000 ft\./);
+  assert.match(method, /^Distance and height are measured from your touchdown point\. The path is a geometric 3° path, not the runway's own glide path\. Settled is within 60 ft of it\. Flaps are the handle's position number\. Speed is above that flight's own touchdown speed\. It is settled within 10 kt of it\. Your usual needs 10 approaches before the last one\. The band leaves out the one or two highest and lowest values\. Method /);
+  assert.match(howGates(view).measure.method, /^The gates are 1,000 ft and 500 ft above your touchdown point\. Stable means speed trend, sink rate, configuration and path are inside their limits\./);
   assert.equal(words.few, 'Too little was recorded to say.');
 });

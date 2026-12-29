@@ -78,8 +78,8 @@ export const measures: Record<MeasureId, MeasureWords> = {
 export const EVENING_AIM = 45;
 
 /** What is usual, on every page that says it. */
-export const USUAL_RULE = 'Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. '
-  + 'Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual.';
+export const USUAL_RULE = 'Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. '
+  + 'Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside your usual stands on top, the flying first.';
 
 /** "18 of your last 20 started down between 4 min early and 5 min late." With more than one type flown it says of which flights the 20 are. */
 export function countSay({ id, usual }: Measure, types: number, noun = ''): string | null {
@@ -107,13 +107,13 @@ function noteOf({ onType, ready, waits, measures: all }: UsualOfFlight, { aircra
   const there = all.filter((m) => m.usual).length, typed = all.filter((m) => measures[m.id].oneType).length;
   if (waits && waiting && there < all.length) {
     // On a new type the older flights are not all that is missing.
-    const also = aircraft === null ? ` The type of this flight is not known, so ${typed} values are compared with no other flight.` : onType < USUAL_FROM ? ` For ${typed} values it also takes ${USUAL_FROM} flights on this type.` : '';
+    const also = aircraft === null ? ` This flight's type is not known, so ${typed} values are not compared.` : onType < USUAL_FROM ? ` For ${typed} values it also takes ${USUAL_FROM} flights on this type.` : '';
     return `${there ? `Your usual is there for ${there} of ${all.length} values. The rest` : 'Your usual'} comes when your older flights are worked out: ${toGo}.${also}`;
   }
   if (ready) return undefined;
   // Two of the values count the flights of all types, and may have their usual before the type has one.
   const rest = there + typed === all.length ? `the other ${typed}` : `${typed} of the other`;
-  if (aircraft === null) return there ? `The type of this flight is not known, so ${rest} values are compared with no other flight.` : 'The type of this flight is not known, so it is compared with no other.';
+  if (aircraft === null) return there ? `This flight's type is not known, so ${rest} values are not compared.` : "This flight's type is not known, so it is not compared.";
   return `${there ? `For ${rest} values your` : 'Your'} usual shows after ${USUAL_FROM} flights on this type. ${onType + 1} so far${onType + 1 === USUAL_FROM ? ', so it is there with the next one' : ''}.`;
 }
 

@@ -118,7 +118,7 @@ test('risk 3: where the flights were read again since the page of the number, bo
   const page = await openAt('Airports', view, async (set) => { const all = await core(set); return { ...all, count: all.count! - 1, ids: all.ids.slice(1) }; }), door = doors(page)[0], number = numberIn(door.textContent!);
   await press(page, door);
   assert.equal(numberIn(title(page)), number - 1);
-  assert.match(page.text('main'), new RegExp(`You pressed ${number}\\. Your flights have been read again since then, and now it is ${number - 1}\\.`));
+  assert.match(page.text('main'), new RegExp(`It was ${number} when you pressed\\. Your flights were read again: now it is ${number - 1}\\.`));
 });
 
 test('risk 1: under 8 flights nothing is a middle and nothing stands beside another, on either side', async () => {

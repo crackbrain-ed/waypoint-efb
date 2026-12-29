@@ -262,7 +262,7 @@
     "name": "Start down on the plan's point",
     "lines": [
      "Missed on 12 of 20 flights, 8 of them late. Started down more than 2 min late: stable at 1,000 ft on 26 of 63 flights. All others: on 104 of 116. Counted over 2 of your 3 types.",
-     "Missed on 5 of 9 flights since you picked it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. A goal is often picked after a weak stretch, and then part of a difference comes by itself."
+     "Missed on 5 of 9 flights since you chose it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. A weak stretch often passes by itself."
     ],
     "ways": [
      [
@@ -565,7 +565,7 @@
     "name": "Stable at 1,000 ft",
     "lines": [
      "Missed on 8 of 20 flights. The aim is all parts inside the gate.",
-     "Missed on 2 of 3 flights since you picked it. Before: on 6 of 17 flights. Counted on the XTWN alone. Too few to call it a change."
+     "Missed on 2 of 3 flights since you chose it. Before: on 6 of 17 flights. Counted on the XTWN alone. Too few to call it a change."
     ],
     "ways": [
      [
@@ -2013,7 +2013,7 @@
    "open": "Open this flight"
   },
   "said": [
-   "wayPoint names one thing once your older flights are worked out: 12 flights to go. You can already choose one with Change."
+   "wayPoint suggests a goal once your older flights are worked out: 12 flights to go. Or choose your own with Change."
   ],
   "change": true,
   "goals": []
@@ -2026,7 +2026,7 @@
    "open": "Open this flight"
   },
   "said": [
-   "wayPoint can't name one yet: in your last flights it found nothing missed 3 times. You can still choose one with Change."
+   "On your last flights nothing was missed 3 times. Choose your own goal with Change."
   ],
   "change": true,
   "goals": []
@@ -2039,7 +2039,7 @@
    "open": "Open this flight"
   },
   "said": [
-   "wayPoint names one thing after 10 flights on one type, or 20 in all. 7 so far."
+   "wayPoint suggests a goal after 10 flights on one type, or 20 in all. 7 so far."
   ],
   "change": false,
   "goals": []
@@ -2057,7 +2057,6 @@
    "second": "Second goal",
    "noSecond": "No second goal",
    "choose": "Choose",
-   "secondExplain": "A second thing to look for, beside the first.",
    "band": "Band",
    "bandExplain": "A landing rate in it counts. Softer is not better.",
    "save": "Save",
@@ -2065,9 +2064,9 @@
    "reading": "Reading the goals.",
    "none": "Nothing matches.",
    "lost": "wayPoint isn't answering. Nothing was changed.",
-   "other": "wayPoint is still at another change. Nothing was changed."
+   "other": "Another change is still being saved. Nothing was changed."
   },
-  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "lead": "What wayPoint looks for in each flight. Missed is counted on your last 20 flights on the XTWN.",
   "rows": [
    {
     "id": "descent",
@@ -2116,7 +2115,7 @@
    {
     "id": "none",
     "name": "No goal",
-    "aim": "wayPoint goes on naming one thing",
+    "aim": "wayPoint suggests one",
     "missed": ""
    }
   ],
@@ -2135,7 +2134,6 @@
    "second": "Second goal",
    "noSecond": "No second goal",
    "choose": "Choose",
-   "secondExplain": "A second thing to look for, beside the first.",
    "band": "Band",
    "bandExplain": "A landing rate in it counts. Softer is not better.",
    "save": "Save",
@@ -2143,9 +2141,9 @@
    "reading": "Reading the goals.",
    "none": "Nothing matches.",
    "lost": "wayPoint isn't answering. Nothing was changed.",
-   "other": "wayPoint is still at another change. Nothing was changed."
+   "other": "Another change is still being saved. Nothing was changed."
   },
-  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "lead": "What wayPoint looks for in each flight. Missed is counted on your last 20 flights on the XTWN.",
   "rows": [
    {
     "id": "descent",
@@ -2194,7 +2192,7 @@
    {
     "id": "none",
     "name": "No goal",
-    "aim": "wayPoint goes on naming one thing",
+    "aim": "wayPoint suggests one",
     "missed": ""
    }
   ],
@@ -2269,7 +2267,6 @@
    "second": "Second goal",
    "noSecond": "No second goal",
    "choose": "Choose",
-   "secondExplain": "A second thing to look for, beside the first.",
    "band": "Band",
    "bandExplain": "A landing rate in it counts. Softer is not better.",
    "save": "Save",
@@ -2277,9 +2274,9 @@
    "reading": "Reading the goals.",
    "none": "Nothing matches.",
    "lost": "wayPoint isn't answering. Nothing was changed.",
-   "other": "wayPoint is still at another change. Nothing was changed."
+   "other": "Another change is still being saved. Nothing was changed."
   },
-  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "lead": "What wayPoint looks for in each flight. Missed is counted on your last 20 flights on the XTWN.",
   "rows": [
    {
     "id": "descent",
@@ -2328,7 +2325,7 @@
    {
     "id": "none",
     "name": "No goal",
-    "aim": "wayPoint goes on naming one thing",
+    "aim": "wayPoint suggests one",
     "missed": ""
    }
   ],
@@ -2407,7 +2404,6 @@
    "second": "Second goal",
    "noSecond": "No second goal",
    "choose": "Choose",
-   "secondExplain": "A second thing to look for, beside the first.",
    "band": "Band",
    "bandExplain": "A landing rate in it counts. Softer is not better.",
    "save": "Save",
@@ -2415,9 +2411,9 @@
    "reading": "Reading the goals.",
    "none": "Nothing matches.",
    "lost": "wayPoint isn't answering. Nothing was changed.",
-   "other": "wayPoint is still at another change. Nothing was changed."
+   "other": "Another change is still being saved. Nothing was changed."
   },
-  "lead": "What wayPoint looks for in each of your flights. Missed is counted on your last 20 flights on the XTWN.",
+  "lead": "What wayPoint looks for in each flight. Missed is counted on your last 20 flights on the XTWN.",
   "rows": [
    {
     "id": "descent",
@@ -2466,7 +2462,7 @@
    {
     "id": "none",
     "name": "No goal",
-    "aim": "wayPoint goes on naming one thing",
+    "aim": "wayPoint suggests one",
     "missed": ""
    }
   ],

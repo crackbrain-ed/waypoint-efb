@@ -161,7 +161,7 @@ test('risk 1: a split has values and counts in the order of the core, and no wor
     const drawn = said(make), text = [drawn.what, ...drawn.notes, ...drawn.rows.flatMap((r) => [r.name, r.count.text, r.figure, r.values?.said ?? ''])].join(' ');
     assert.doesNotMatch(text, /better|worse|best|worst|highest|lowest|\bthan (the|at|to|in)\b|softer|harder|firmer|usual|because/i);
     assert.deepEqual(drawn.rows.map((r) => r.id), make().asked.split!.groups!.map((g) => g.id ?? ''));
-    assert.deepEqual(drawn.notes.slice(-1), ['Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why.']);
+    assert.deepEqual(drawn.notes.slice(-1), ['Groups differ by chance too. This says what goes together, not why.']);
   }
   assert.deepEqual(said(answerCases.split).rows[0], { id: 'XEXA', name: 'To XEXA', count: { text: '73 flights', ways: [{ before: '', text: '73', name: '73, show these flights: XTWN, to XEXA, for the split by airport', n: 73, set: 'type=XTWN;to=XEXA' }] }, figure: '49 of 73 stable', share: { count: 49, of: 73 } });
   const odd = splitDrawn('runway', askedOf('runway', 'XTWN', 178, 'all', 'wind', [group('0', 20, Array(7).fill(1600), { type: 'XTWN', by: 'wind', range: 'all' }), group('1', 12, Array(9).fill(-100), { type: 'XTWN', by: 'wind', range: 'all' }), group('2', 0, [], { type: 'XTWN', by: 'wind', range: 'all' })]), view)!;

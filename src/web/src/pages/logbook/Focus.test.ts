@@ -41,10 +41,10 @@ test('every state has its words: what is named, what is a goal, and why there is
     [focusViews['two goals'](), ['Stable at 1,000 ft', 'Missed on 8 of 20 flights. The aim is all parts inside the gate.', FEW_SINCE, 'Dispatch to off blocks', 'Missed on 6 of 20 flights. The aim is 45 min or less.'], true],
     [focusViews['not judged'](), ["Start down on the plan's point", 'Not known yet. The aim is 2 min around it.', "20 flights can't be judged and are not counted."], true],
     [focusViews['being counted'](), ['Past the threshold', 'Counted once your flights are worked out: 12 flights to go.', 'The aim is 2,500 ft or less.'], true],
-    [focusViews.waiting(), ['wayPoint names one thing once your older flights are worked out: 12 flights to go. You can already choose one with Change.'], true],
-    [focusViews['nothing missed'](), ["wayPoint can't name one yet: in your last flights it found nothing missed 3 times. You can still choose one with Change."], true],
-    [focusViews['too few'](), ['wayPoint names one thing after 10 flights on one type, or 20 in all. 7 so far.'], false],
-    [{ ...focusViews['too few'](), flights: 12, unreadable: 1 }, ['wayPoint names one thing after 10 flights on one type, or 20 in all. 7 on one type and 13 in all so far.'], false],
+    [focusViews.waiting(), ['wayPoint suggests a goal once your older flights are worked out: 12 flights to go. Or choose your own with Change.'], true],
+    [focusViews['nothing missed'](), ['On your last flights nothing was missed 3 times. Choose your own goal with Change.'], true],
+    [focusViews['too few'](), ['wayPoint suggests a goal after 10 flights on one type, or 20 in all. 7 so far.'], false],
+    [{ ...focusViews['too few'](), flights: 12, unreadable: 1 }, ['wayPoint suggests a goal after 10 flights on one type, or 20 in all. 7 on one type and 13 in all so far.'], false],
   ];
   for (const [view, says, change] of cases) {
     const { page, end } = await open(view);
@@ -110,7 +110,7 @@ test('what goes with a miss is the core\'s sentence alone, with the goals it spe
   const view = focusViews.goal(), with_ = (id: 'stable' | 'descent' | 'touchdown') => focusSay(coached(view, [named(view, id)])).goals[0].lines.join(' ');
   assert.ok(with_('stable').includes(GOES) && with_('descent').includes(GOES) && !with_('touchdown').includes('All others'));
   // With two types every count of misses says that it is over all of them, the core's sentence on it stands once, and the link under one goal.
-  const ALL = 'Counted over all your types.', PART = 'Counted over 2 of your 3 types.', times = (text: string, part: string) => text.split(part).length - 1, mixed = `Missed on 2 of 3 flights since you picked it. ${ALL} Too few to call it a change.`;
+  const ALL = 'Counted over all your types.', PART = 'Counted over 2 of your 3 types.', times = (text: string, part: string) => text.split(part).length - 1, mixed = `Missed on 2 of 3 flights since you chose it. ${ALL} Too few to call it a change.`;
   for (const over of [ALL, PART, null]) for (const inSince of [false, true]) for (const ids of [['descent'], ['stable'], ['descent', 'stable'], ['stable', 'descent'], ['touchdown', 'descent'], ['stable', 'pushback'], ['touchdown', 'pushback']] as const) {
     const two = focusViews.goal(), linked = !!over && ids.some((id) => id === 'descent' || id === 'stable'), name = `${over}, ${inSince}, ${ids}`;
     two.types = [two.types[0], { ...two.types[0], key: 'XJET' }];
@@ -175,7 +175,7 @@ test('the page of the goals lists the seven with their aim and how often each wa
   const rows = page.all('[data-press="ins.goals.first"]').map((r) => [...r.querySelectorAll('b, b + span, .wl-page-insights-focus__missed')].map((e) => e.textContent).filter(Boolean));
   assert.deepEqual(rows, [
     ["Start down on the plan's point", '2 min around it', 'missed 12 of 20'], ['Stable at 1,000 ft', 'all parts inside the gate', 'missed 8 of 20'], ['Touchdown', '1.5 G or less', "missed 2 of 182 can't be judged"], ['Landing rate', '150 to 250 ft/min', "missed 7 of 191 can't be judged"],
-    ['Past the threshold', '2,500 ft or less', 'missed 2 of 20'], ['Off the centreline', '20 ft or less', 'missed 5 of 20'], ['Dispatch to off blocks', '45 min or less', 'missed 6 of 20'], ['No goal', 'wayPoint goes on naming one thing'],
+    ['Past the threshold', '2,500 ft or less', 'missed 2 of 20'], ['Off the centreline', '20 ft or less', 'missed 5 of 20'], ['Dispatch to off blocks', '45 min or less', 'missed 6 of 20'], ['No goal', 'wayPoint suggests one'],
   ]);
   assert.deepEqual([chosen(), ...boxes()], ['touchdown', 'Landing rate', '150 to 250 ft/min']);
   // An arrow goes to the next one and takes it.
