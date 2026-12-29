@@ -1,8 +1,0 @@
-[
-  "stage/setNotify.ts: \"countdown\": Countdown starting",
-  "stage/setNotify.ts: \"needs you\": wayPoint needs you",
-  "stage/setNotify.ts: \"needs you\": wayPoint needs you (2)",
-  "stage/setNotify.ts: \"turn them on\": Turn them on in Windows Settings, System, Notifications.",
-  "stage/setNotify.ts: over 14 words: A station on the rest of your route or at your airports comes or goes.",
-  "stage/setNotify.ts: over 14 words: The altimeter should be on standard, or on the QNH of the airport, and is not."
-]

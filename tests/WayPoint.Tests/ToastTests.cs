@@ -73,11 +73,52 @@ public class ToastTests
     }
 
     [Fact]
-    public void What_the_pilot_has_to_do_in_pegasus_is_the_whole_body()
+    public void The_body_is_the_asks_line_and_never_its_title_again()
     {
         Core.Plans.AskView ask = new("refreshPegasus", "current", "done", "Refresh Pegasus, your booking is ready", "wayPoint needs you: press Continue in Pegasus.", Support.At(0), null, null);
         Assert.Equal("Press Continue in Pegasus.", ToastRules.NeedsBody(ask));
-        Assert.StartsWith(ask.Title, ToastRules.NeedsBody(ask with { Line = "In Pegasus press refresh, so your booking shows." }));
+        Assert.Equal("In Pegasus press refresh, so your booking shows.", ToastRules.NeedsBody(ask with { Line = "In Pegasus press refresh, so your booking shows." }));
+        var start = ask with { Title = "Start the flight in Pegasus" };
+        Assert.Equal("Now, or tap Done if it already tracks.", ToastRules.NeedsBody(start with { Line = "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks." }));
+        foreach (var line in new[] { "", "wayPoint needs you: start the flight in Pegasus." })
+            Assert.Equal("wayPoint goes on after that.", ToastRules.NeedsBody(start with { Line = line }));
+        Assert.Equal("Start the flight in Pegasus2.", ToastRules.NeedsBody(start with { Line = "Start the flight in Pegasus2." }));
+    }
+
+    /// <summary>What does not fit is left out by whole sentences: "it is not booked" never ends as "it is".</summary>
+    [Fact]
+    public void A_long_line_keeps_its_whole_sentences()
+    {
+        var ninety = new string('a', 40) + ". " + new string('b', 47) + ".";
+        Assert.Equal(ninety, ToastRules.Fit(ninety + " And more.", 90));
+        Assert.Equal(ninety[..41], ToastRules.Fit(ninety, 89));
+        Assert.Equal("one two three four…", ToastRules.Fit("one two three four five six.", 20));
+    }
+
+    /// <summary>Every ask of the kept answers, as it stands and with the longest product names there are, each as one word.</summary>
+    [Fact]
+    public void Every_kept_ask_fits_its_notification_and_says_nothing_twice()
+    {
+        static string[] Words(string text) => [.. text.ToLowerInvariant().Split([' ', '.', ',', ':', '?'], StringSplitOptions.RemoveEmptyEntries)];
+        static IEnumerable<string> Threes(string text) => Words(text) is var w ? Enumerable.Range(0, Math.Max(0, w.Length - 2)).Select(i => string.Join(' ', w[i..(i + 3)])) : [];
+        var kept = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots"), "*.json")
+            .SelectMany(f => JsonNode.Parse(File.ReadAllText(f))!["flight"]?["asks"]?.AsArray().Select(a => a!) ?? [])
+            .Where(a => (string?)a["state"] == "current").ToList();
+        Assert.Equal(["connect"], kept.Where(a => a["countdown"] is not null).Select(a => (string?)a["id"]).Distinct());
+        foreach (var node in kept.Where(a => (string?)a["window"] != "working"))
+            foreach (var longest in new[] { false, true })
+            {
+                string Text(string field) => longest ? ((string)node[field]!).Replace("Pegasus", "vAMSYS-Pegasus").Replace("Active Sky", "REX-Atmos-Core") : (string)node[field]!;
+                var shown = Connect(a => { a["title"] = Text("title"); a["line"] = Text("line"); });
+                var toast = Assert.Single(ToastRules.Wanted(shown), t => t.Kind == ToastKind.NeedsYou);
+                // The refresh of a tracker with a long name is cut at a word, and its body says it whole.
+                if (Text("title").Length <= ToastRules.TitleLength) Assert.Equal(Text("title"), toast.Title);
+                else Assert.StartsWith(toast.Title[..^1] + " ", Text("title"));
+                Assert.InRange(toast.Title.Length, 1, ToastRules.TitleLength);
+                Assert.InRange(toast.Body.Length, 1, ToastRules.BodyLength);
+                Assert.Empty(Threes(toast.Title).Intersect(Threes(toast.Body)));
+                Assert.InRange(Cards.Of(toast).Text.Length, 1, ToastRules.BodyLength);
+            }
     }
 
     [Fact]
@@ -105,9 +146,8 @@ public class ToastTests
         Apply(rules.Look(Connect(), AllOn, inFront: false), sent);
         var toast = Assert.Single(sent.Shown);
         Assert.Equal(ToastKind.NeedsYou, toast.Kind);
-        Assert.Equal("wayPoint needs you", toast.Title);
-        Assert.StartsWith("Connect to VATSIM in vPilot.", toast.Body);
-        Assert.True(toast.Body.Length <= ToastRules.BodyLength);
+        Assert.Equal(("Connect to VATSIM in vPilot", "Paste the callsign and the type in vPilot, then press Connect."), (toast.Title, toast.Body));
+        Assert.StartsWith("needs-example-connect-", toast.Tag);
         Assert.Equal([new ToastButton("Open wayPoint", "open")], toast.Buttons);
         // Answered: it is taken away.
         Apply(rules.Look(Quiet(), AllOn, inFront: false), sent);
@@ -215,6 +255,7 @@ public class ToastTests
         Assert.Equal(("1 message is waiting", "Unlock wayPoint to read it."), (Assert.Single(sent.Shown).Title, sent.Shown[0].Body));
         Apply(rules.Look(Alerted(two, one), AllOn, false, locked: true), sent);
         Assert.Equal(["1 message is waiting", "2 messages are waiting"], sent.Shown.Select(t => t.Title));
+        Assert.Equal("Unlock wayPoint to read them.", sent.Shown[1].Body);
         Apply(rules.Look(Alerted(two, one), AllOn, false), sent);
         Assert.Equal(2, sent.Shown.Count);
         Assert.Equal([sent.Shown[0].Tag], sent.Hidden);
@@ -295,11 +336,20 @@ public class ToastTests
     }
 
     [Fact]
-    public void A_landing_rate_not_read_says_cant_tell()
+    public void A_landing_rate_not_read_is_not_recorded()
     {
         var (rules, sent) = Started(Quiet());
         Apply(rules.Look(Done(rate: null), AllOn, false), sent);
         Assert.Contains("Landing not recorded", Assert.Single(sent.Shown).Body);
+    }
+
+    [Theory]
+    [InlineData(65, "1 h 05 min")]
+    [InlineData(42, "42 min")]
+    public void The_air_time_has_two_figures_after_the_hour(int minutes, string words)
+    {
+        var flight = Done().Flight!;
+        Assert.Equal(words, ToastRules.FlightTime(flight with { Figures = flight.Figures with { LandedAt = flight.Figures.TakeOffAt!.Value.AddMinutes(minutes) } }));
     }
 
     [Fact]

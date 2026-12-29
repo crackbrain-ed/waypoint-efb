@@ -1165,7 +1165,7 @@ public class ToolStartingTests
         Assert.Empty(w.Run.Asks());
     }
 
-    /// <summary>Longer than the body of a notification, the line would be left out and only the title shown.</summary>
+    /// <summary>Longer than the body of a notification, the line would lose its last sentence.</summary>
     [Theory]
     [InlineData("vAMSYS Pegasus")]
     [InlineData("REX Atmos Core")]
@@ -1173,7 +1173,7 @@ public class ToolStartingTests
     {
         var line = new World().Until(31).Ask(Sky)!.Line;
         Core.Plans.AskView ask = new("startPegasus", "current", "done", $"Start {name}", line, T0, null, null);
-        Assert.Equal($"Start {name}. {line}", WayPoint.Core.Notifications.ToastRules.NeedsBody(ask));
+        Assert.Equal(line, WayPoint.Core.Notifications.ToastRules.NeedsBody(ask));
     }
 
     [Fact]

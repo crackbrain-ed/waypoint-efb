@@ -142,6 +142,7 @@ public static class Cards
     public static SimCard Of(Toast toast) => new(toast.Tag, toast.Kind, toast.CardTitle ?? toast.Title, toast.Kind switch
     {
         ToastKind.Countdown => Ending(toast.Body, "Stop it in wayPoint."),
+        ToastKind.NeedsYou when toast.Body.Contains("Open wayPoint", StringComparison.OrdinalIgnoreCase) => toast.Body,
         ToastKind.NeedsYou => Ending(toast.Body, "Open wayPoint."),
         _ => toast.Body,
     }) { Connected = toast.Connected };
@@ -149,7 +150,7 @@ public static class Cards
     /// <summary>The sentence is never cut; what stands before it is.</summary>
     private static string Ending(string text, string sentence)
     {
-        text = ToastRules.Clip(text, ToastRules.BodyLength - sentence.Length - 1);
+        text = ToastRules.Fit(text, ToastRules.BodyLength - sentence.Length - 1);
         return text.Length == 0 ? sentence : $"{text}{(char.IsLetterOrDigit(text[^1]) ? "." : "")} {sentence}";
     }
 }

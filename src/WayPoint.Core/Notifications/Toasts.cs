@@ -83,7 +83,7 @@ public abstract record ToastPress
 public sealed class ToastRules
 {
     public const int TitleLength = 40, BodyLength = 90;
-    private const string NotRecorded = "not recorded";
+    private const string NotRecorded = "not recorded", GoesOn = "wayPoint goes on after that.";
 
     private readonly HashSet<string> _told = [];
     private readonly HashSet<string> _shown = [];
@@ -100,7 +100,7 @@ public sealed class ToastRules
         if (locked && now.Where(t => t.Kind == ToastKind.AtcMessage).ToList() is { Count: > 0 } messages)
         {
             now.RemoveAll(t => t.Kind == ToastKind.AtcMessage);
-            var count = new Toast(LockedMessages, ToastKind.AtcMessage, OpenAsks.MessagesWaiting(messages.Count), "Unlock wayPoint to read it.",
+            var count = new Toast(LockedMessages, ToastKind.AtcMessage, OpenAsks.MessagesWaiting(messages.Count), messages.Count == 1 ? "Unlock wayPoint to read it." : "Unlock wayPoint to read them.",
                 [new("Open wayPoint", ToastPress.OpenAction)]);
             now.Insert(0, count);
             // Told again for each new message, and the ones behind it not once more after the unlock.
@@ -172,7 +172,7 @@ public sealed class ToastRules
             // wayPoint working in its own window is not the pilot's to do.
             else if (ask.Window != "working")
             {
-                yield return new($"needs-{flight.Id}-{ask.Id}-{ask.RaisedAt.ToUnixTimeSeconds()}", ToastKind.NeedsYou, "wayPoint needs you",
+                yield return new($"needs-{flight.Id}-{ask.Id}-{ask.RaisedAt.ToUnixTimeSeconds()}", ToastKind.NeedsYou, Clip(ask.Title, TitleLength),
                     NeedsBody(ask), [new("Open wayPoint", ToastPress.OpenAction)]);
             }
         }
@@ -187,15 +187,24 @@ public sealed class ToastRules
                 [new("Open wayPoint", ToastPress.OpenAction)]) { Connected = alert.Connected };
     }
 
-    /// <summary>The ask's title, then what waits for it when that still fits. A line that says what the pilot has to do stands alone.</summary>
+    /// <summary>The ask's line, without the title where it begins with it: that is the notification's own title.</summary>
     public static string NeedsBody(AskView ask)
     {
-        // The notification's own title says this already.
         const string needs = "wayPoint needs you: ";
-        if (ask.Line.StartsWith(needs, StringComparison.Ordinal)) return Clip(char.ToUpperInvariant(ask.Line[needs.Length]) + ask.Line[(needs.Length + 1)..], BodyLength);
-        var title = ask.Title.TrimEnd('.') + ".";
-        var line = ask.Line.Trim();
-        return line.Length > 0 && title.Length + 1 + line.Length <= BodyLength ? $"{title} {line}" : Clip(title, BodyLength);
+        var (title, line) = (ask.Title.TrimEnd('.'), ask.Line.Trim());
+        var from = line.StartsWith(needs, StringComparison.Ordinal) ? needs.Length : 0;
+        if (line.AsSpan(from).StartsWith(title, StringComparison.OrdinalIgnoreCase) && !line.Skip(from + title.Length).Take(1).Any(char.IsLetterOrDigit)) from += title.Length;
+        if (from == 0) return line.Length == 0 ? GoesOn : Fit(line, BodyLength);
+        line = line[from..].TrimStart('.', ',', ':', ' ');
+        return line.Length == 0 ? GoesOn : Fit(char.ToUpperInvariant(line[0]) + line[1..], BodyLength);
+    }
+
+    /// <summary>The whole sentences that have room: half a sentence can say the opposite. Cut at a word only where not even the first fits.</summary>
+    public static string Fit(string text, int length)
+    {
+        if (text.Length <= length) return text;
+        var end = text.LastIndexOf(". ", length, StringComparison.Ordinal);
+        return end > 0 ? text[..(end + 1)] : Clip(text, length);
     }
 
     public static string Landing(FlightView flight) =>
@@ -207,7 +216,7 @@ public sealed class ToastRules
     {
         if (flight.Figures is not { TakeOffAt: { } up, LandedAt: { } down } || down < up) return NotRecorded;
         var minutes = (int)Math.Round((down - up).TotalMinutes);
-        return minutes >= 60 ? $"{minutes / 60} h {minutes % 60} min" : $"{minutes} min";
+        return minutes >= 60 ? $"{minutes / 60} h {minutes % 60:00} min" : $"{minutes} min";
     }
 
     /// <summary>Windows cuts what is longer; wayPoint cuts it first, at a word and never inside a character.</summary>

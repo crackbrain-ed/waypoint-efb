@@ -94,7 +94,7 @@ test('a switch of the window or of a notification goes through its route with th
 });
 
 const note = (row: HTMLElement) => row.querySelector('.wl-row__note')!.textContent;
-const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.";
+const WINDOWS_OFF = "Windows doesn't show wayPoint's notifications. Switch them on in Windows Settings, System, Notifications.";
 test('N4: the line under Where is what the core says of MSFS, and the tablet is added from there', async () => {
   const says = {
     ready: 'MSFS: ready', settling: 'MSFS: ready in a few seconds', silent: "MSFS: wayPoint's app in the tablet is not answering", noFlight: 'MSFS: waiting for a flight', notRunning: 'MSFS: not running',
