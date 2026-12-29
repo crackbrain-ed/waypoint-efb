@@ -109,7 +109,7 @@ test("risk 4: the booking's number is not on the page, whatever the core were to
   const rows = async (name: Name) => { const b = await openBefore(foundViews[name]()), all = b.page.all('.wl-step-note__row').map(said); b.end(); return all; };
   assert.deepEqual(await rows('proven'), ['Booking XEXA to XEXB vAMSYS, read 10:01Z', 'Plan XEXA to XEXB SimBrief, made 09:12Z']);
   assert.deepEqual(await rows('noPlan'), ['Booking XEXA to XEXB vAMSYS, read 10:01Z', 'Plan None for this booking SimBrief, read 10:01Z']);
-  assert.deepEqual(await rows('unread'), ['Booking vAMSYS did not answer']);
+  assert.deepEqual(await rows('unread'), ["Booking vAMSYS didn't answer"]);
   assert.deepEqual(await rows('looking'), ['vAMSYS Reading your bookings', 'Pegasus Read 10:01Z', 'SimBrief Not read yet']);
 });
 

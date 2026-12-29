@@ -96,8 +96,8 @@ public sealed partial class PlanFlow
             MakingAt.Yours => $"{planner} is filled in. Press {GenerateWords}, then {button} there; wayPoint reads the plan after that.",
             // With the planner switched off nothing more is said of its plan once the wait is over, so that is not promised.
             MakingAt.Pressed => $"wayPoint {(PressedInThisRun ? "" : "may have ")}pressed {button} and waits for {planner}'s plan. Nothing to press.{(PlannerOff ? "" : " If no plan comes, wayPoint says so here.")}",
-            MakingAt.SignedOut => $"You are not signed in to {planner}. Press {MakingSignInWords}: wayPoint goes on by itself after that.",
-            MakingAt.RobotCheck => $"{planner} asks for a security check. Press {CheckWords}: wayPoint goes on by itself after that.",
+            MakingAt.SignedOut => Core.Words.SignedOut(planner),
+            MakingAt.RobotCheck => Core.Words.SecurityCheck(planner),
             MakingAt.Differs => $"{step.Label} is {Or(step.Shown)} on {planner}'s page, and wayPoint sent {Or(step.Sent)}. Press {FormWords}, correct it, then press {button} there.",
             MakingAt.Missing => $"wayPoint can't find {step.Label} on {planner}'s page. Press {FormWords}, check it, then press {button} there.",
             MakingAt.NoButton => $"wayPoint can't find {button} on {planner}'s page. Press {FormWords} and generate the plan there.",

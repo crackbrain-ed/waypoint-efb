@@ -61,7 +61,7 @@ public sealed class VamsysRunTests
         var state = await host.Until(Calls.ReadIdle);
         var ask = state.GetProperty("flight").GetProperty("asks").EnumerateArray().First(a => a.GetProperty("id").GetString() == "makePlan");
         Assert.Equal("Book your flight in vAMSYS", ask.GetProperty("title").GetString());
-        Assert.StartsWith("Press Book it in vAMSYS. Pick your flight, set network Offline and SimBrief on, then press Create Booking there.", ask.GetProperty("line").GetString());
+        Assert.StartsWith("Choose your flight in vAMSYS, set network Offline and SimBrief on, then press Create Booking.", ask.GetProperty("line").GetString());
         // The callsign typed in the request is ignored.
         Assert.DoesNotContain("NOPE99", state.ToString());
     }

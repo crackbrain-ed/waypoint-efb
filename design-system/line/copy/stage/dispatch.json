@@ -42,6 +42,7 @@
   { "says": "Submit the flight plan at {network}.", "reads": "Submit the flight plan at VATSIM." },
   "wayPoint keeps listening for it.",
   "Parking brake released.",
+  { "says": "Waiting for {airline} to show your booking.", "reads": "Waiting for vAMSYS to show your booking." },
   { "says": "{tracker} flies your oldest open booking first.", "reads": "Pegasus flies your oldest open booking first." },
   "Book",
   "File",

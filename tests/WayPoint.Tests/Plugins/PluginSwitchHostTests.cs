@@ -335,7 +335,7 @@ public sealed class PluginSwitchHostTests
         var id = (await host.State()).GetProperty("flight").GetProperty("id").GetString()!;
         Assert.True(await host.Command((s, now) => s.Booked(id, "9000001", now)));
         // Booked by wayPoint, and the press that goes on without a plan is there.
-        Assert.Contains("Booked. SimBrief is switched off, so wayPoint reads no plan. Press I've booked it to go on.", Plan(await host.State()).GetProperty("line").GetString());
+        Assert.Equal("Booked. SimBrief is switched off, so wayPoint reads no plan.", Plan(await host.State()).GetProperty("line").GetString());
         Assert.True(Plan(await host.State()).GetProperty("reads").GetBoolean());
         // The pilot's word is taken, nothing is read, and the flight goes on.
         var asked = ((FixturePlans)host.SimBrief).Requests;

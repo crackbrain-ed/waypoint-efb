@@ -9,5 +9,5 @@ export const UNANSWERED = "wayPoint isn't answering.";
 export const UNCHANGED = "wayPoint isn't answering. Nothing was changed.";
 /** Why the airline's site was not read, by how the reading ended. */
 export const SITE_UNREAD: Partial<Record<ListsAt, string>> = {
-  noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
+  noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
 };

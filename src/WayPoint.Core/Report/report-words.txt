@@ -828,7 +828,6 @@ phone
 phones
 pick
 picked
-picks
 picture
 pictures
 pilot

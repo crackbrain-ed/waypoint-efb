@@ -281,7 +281,7 @@ public sealed class PluginOffBeforeTests
         var state = await run.State();
         var ask = AsksOf(state).Single(a => a["id"]!.GetValue<string>() == "makePlan");
         Assert.Equal(books ? "working" : "stopped", ask["window"]!.GetValue<string>());
-        Assert.Equal(!books, ask["line"]!.GetValue<string>().StartsWith("Press Book it in vAMSYS.", StringComparison.Ordinal));
+        Assert.Equal(!books, ask["line"]!.GetValue<string>().StartsWith("Choose your flight in vAMSYS,", StringComparison.Ordinal));
     }
 
     /// <summary>

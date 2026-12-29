@@ -175,8 +175,8 @@ public sealed class BackgroundRunTests : IDisposable
     }
 
     [RuntimeTheory]
-    [InlineData(Site.Vamsys, "signed-out", "not signed in to vAMSYS", "Sign in to vAMSYS")]
-    [InlineData(Site.Vamsys, "signed-out-later", "not signed in to vAMSYS", "Sign in to vAMSYS")]
+    [InlineData(Site.Vamsys, "signed-out", "signed out of vAMSYS", "Sign in to vAMSYS")]
+    [InlineData(Site.Vamsys, "signed-out-later", "signed out of vAMSYS", "Sign in to vAMSYS")]
     [InlineData(Site.Vamsys, "robot", "asks for a security check", "Do the security check")]
     [InlineData(Site.Vamsys, "choose-airline", "asks which airline", "Choose the airline")]
     public async Task A_stop_is_said_the_pilot_does_it_in_the_window_and_wayPoint_goes_on(Site site, string mode, string words, string button)
@@ -255,7 +255,7 @@ public sealed class BackgroundRunTests : IDisposable
             await using var run = await _runs.Ready(site, "no-answer");
             await Start(run, site);
             var state = await run.Host.Until(s => Of(Ask(s), "open") == "Look at vAMSYS", 240);
-            Assert.Contains("has not answered in time", Of(Ask(state), "line"));
+            Assert.Contains("vAMSYS didn't answer.", Of(Ask(state), "line"));
         }
     }
 }

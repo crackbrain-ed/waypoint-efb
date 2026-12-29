@@ -34,7 +34,7 @@ test('F3: each ask says how it ends', () => {
     ['filing by hand', asks('vatsim-submit'), /wayPoint will see it, about 2 min after Submit\.$/], ['on the booking', asks('vamsys-submit'), /wayPoint will see it, about 2 min after Submit\.$/],
     ['filing stopped', dispatchViews.failed()[0], /wayPoint will see it\.$/], ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
-    ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /press I've booked it: wayPoint then reads the plan\. Pegasus flies your oldest open booking first\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Pick your flight in your browser.' }), /Nothing is read until you press\.$/],
+    ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /Press I've booked it here after that: wayPoint then reads the plan\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /Nothing is read until you press\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint sees the booking\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
     ['the tracker', asks('vamsys-refresh'), /wayPoint can't check this\. Press Done when it is done\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
     ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't check this\.$/],
@@ -88,20 +88,22 @@ test('risk 2: it is not named where a booking is there or may be, while wayPoint
   for (const name of ['vamsys-window-working', 'vamsys-window-booked', 'vamsys-submit', 'plan-make', 'vatsim-connect'] as const) none(load(name), name);
 });
 
-test('F5: what the tracker does with an older booking stands before the press, at work, stopped and signed out', () => {
-  const says = 'Pegasus flies your oldest open booking first.';
-  for (const s of [asks('vamsys-book'), dispatchViews.book()[0], dispatchViews.notPressed()[0], asks('vamsys-window-stopped'), asks('vamsys-window-booked')]) {
-    assert.ok(second(s).includes(says), current(s).line);
-    assert.equal(second(s).split(says).length, 2);
-    const without = structuredClone(s);
-    without.flight!.flow = without.flight!.flow!.filter((id) => !/pegasus/.test(id));
-    assert.ok(!second(without).includes(says), 'no tracker is in the flow');
+test('F5: what the tracker does with an older booking stands where one is open, and nowhere else', () => {
+  const says = 'Pegasus flies your oldest open booking first.', at = (state: string, more: object = {}) => asks('vamsys-window-stopped', { line: 'Example line.', activity: { at: state, since: '2026-01-10T10:00:00+00:00' }, ...more });
+  for (const s of [at('bookingOpen'), at('alreadyBooked', { mayBeBooked: true })]) {
+    assert.equal(second(s).split(says).length, 2, current(s).activity!.at);
+    s.flight!.flow = s.flight!.flow!.filter((id) => !/pegasus/.test(id));
+    assert.ok(!second(s).includes(says), 'no tracker is in the flow');
   }
-  assert.ok(!second(asks('plan-make')).includes(says));
-  // A long wait does not take its place.
-  const long = dispatchViews.book()[0];
-  long.now = new Date(Date.parse(current(long).activity!.since) + 20 * 60000).toISOString();
-  assert.match(second(long), /longer.*Pegasus flies your oldest/i);
+  const others = ['yours', 'signedOut', 'noFlight', 'differs', 'closed', 'cantTell', 'notPressed'].map((state) => at(state));
+  for (const s of [...others, asks('vamsys-book'), dispatchViews.book()[0], dispatchViews.bookSent()[0], asks('vamsys-window-booked'), asks('plan-make')]) assert.ok(!second(s).includes(says), current(s).line);
+});
+
+test('the lines of a wait keep the words by which the page knows that wayPoint goes on', () => {
+  for (const view of ['file', 'bookYours'] as const) assert.doesNotMatch(second(dispatchViews[view]()[0]), /wayPoint (will see|sees)|Nothing is read/, view);
+  const sent = now(dispatchViews.bookSent()[0]).sentence!;
+  assert.deepEqual([sent.text, sent.second], ['Waiting for vAMSYS to show your booking.', 'If none shows within a minute, wayPoint says so here.']);
+  assert.doesNotMatch(now(dispatchViews.book()[0]).sentence!.text, /^Waiting/);
 });
 
 test('F17: a plan that could not be read says that the booking is kept, and only where one is made', () => {
@@ -259,9 +261,6 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
     const s = asks('vamsys-window-working', { window: 'stopped', stalled: true, title: 'Book XEXA to XEXB in vAMSYS', line: 'The site was opened too often.', activity: { at, since: '2026-01-10T10:00:00+00:00' } });
     assert.equal(now(s).sentence!.text, 'The site was opened too often.', at);
   }
-  // Where a look found no booking the tracker has none to fly first.
-  assert.doesNotMatch(JSON.stringify(now(dispatchViews.bookedNone()[0]).sentence), /oldest open booking/);
-  assert.match(JSON.stringify(now(dispatchViews.bookedSaid()[0]).sentence), /oldest open booking/);
   // Of the presses that open the airline's page only "Book it for me" says that it books, and it is the one filled button.
   const all = (view: 'bookedSaid' | 'bookedNone' | 'bookedNotThere') => { const d = now(dispatchViews[view]()[0]), filled = d.buttons.filled; return { filled, open: [filled, ...d.step!.ways].filter((p) => p?.press === 'dis.open') }; };
   assert.deepEqual(all('bookedNone').open.map((p) => [p!.label, p!.args]), [['Book it for me', { flight: 'example', book: true }]]);

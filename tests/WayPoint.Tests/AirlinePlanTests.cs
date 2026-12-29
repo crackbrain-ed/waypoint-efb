@@ -27,7 +27,7 @@ public sealed class AirlinePlanTests
     public void The_booking_ask_says_what_to_book_and_on_which_network()
     {
         var online = Ask(NewFlow(), "makePlan");
-        Assert.Equal(("Book your flight in vAMSYS", "Pick your flight in your browser, set network VATSIM and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan."), (online.Title, online.Line));
+        Assert.Equal(("Book your flight in vAMSYS", "Choose it in your browser, set network VATSIM and SimBrief on, then press Create Booking. Press I've booked it here after that: wayPoint then reads the plan."), (online.Title, online.Line));
         Assert.Contains("set network Offline and SimBrief on", Ask(NewFlow(Offline), "makePlan").Line);
     }
 
@@ -36,10 +36,10 @@ public sealed class AirlinePlanTests
     {
         var flow = NewFlow();
         flow.BooksInWindow = true;
-        Assert.Equal("Press Book it for me: wayPoint fills in vAMSYS's form and presses Create Booking once.",
+        Assert.Equal("On your press, wayPoint fills in vAMSYS's form and presses Create Booking once.",
             Ask(flow, "makePlan").Line);
         flow.BookPressed = true;
-        Assert.EndsWith("then Create Booking.", Ask(flow, "makePlan").Line);
+        Assert.EndsWith("then press Create Booking.", Ask(flow, "makePlan").Line);
     }
 
     [Fact]
