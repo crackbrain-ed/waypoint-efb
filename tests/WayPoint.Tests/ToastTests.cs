@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Notifications;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 
@@ -75,11 +76,13 @@ public class ToastTests
     [Fact]
     public void The_body_is_the_asks_line_and_never_its_title_again()
     {
-        Core.Plans.AskView ask = new("refreshPegasus", "current", "done", "Refresh Pegasus, your booking is ready", "wayPoint needs you: press Continue in Pegasus.", Support.At(0), null, null);
+        AskView ask = new("refreshPegasus", "current", "done", "Refresh Pegasus, your booking is ready", "wayPoint needs you: press Continue in Pegasus.", Support.At(0), null, null);
         Assert.Equal("Press Continue in Pegasus.", ToastRules.NeedsBody(ask));
         Assert.Equal("In Pegasus press refresh, so your booking shows.", ToastRules.NeedsBody(ask with { Line = "In Pegasus press refresh, so your booking shows." }));
         var start = ask with { Title = "Start the flight in Pegasus" };
-        Assert.Equal("Now, or tap Done if it already tracks.", ToastRules.NeedsBody(start with { Line = "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks." }));
+        Assert.Equal("Start the flight in Pegasus now, or press Done if it is tracking.", ToastRules.NeedsBody(start with { Line = "wayPoint needs you: start the flight in Pegasus now, or press Done if it is tracking." }));
+        Assert.Equal("Start the flight in Pegasus now, or tap Done if it already tracks.", ToastRules.NeedsBody(start with { Line = "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks." }));
+        Assert.Equal("Press Next there.", ToastRules.NeedsBody(start with { Line = "Start the flight in Pegasus. Press Next there." }));
         foreach (var line in new[] { "", "wayPoint needs you: start the flight in Pegasus." })
             Assert.Equal("wayPoint goes on after that.", ToastRules.NeedsBody(start with { Line = line }));
         Assert.Equal("Start the flight in Pegasus2.", ToastRules.NeedsBody(start with { Line = "Start the flight in Pegasus2." }));
@@ -93,6 +96,33 @@ public class ToastTests
         Assert.Equal(ninety, ToastRules.Fit(ninety + " And more.", 90));
         Assert.Equal(ninety[..41], ToastRules.Fit(ninety, 89));
         Assert.Equal("one two three four…", ToastRules.Fit("one two three four five six.", 20));
+        Assert.Equal("Seven eight. Nine.", ToastRules.Fit("one two three four five six. Seven eight. Nine.", 20));
+    }
+
+    /// <summary>What wayPoint does not do is told whole or not at all, on the notification and on the card in the sim.</summary>
+    [Fact]
+    public void A_promise_is_never_cut_inside_its_sentence()
+    {
+        string[] promises = ["sends no report", "did not press", "presses nothing", "books nothing"];
+        var kept = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots"), "*.json")
+            .SelectMany(f => JsonNode.Parse(File.ReadAllText(f))!["flight"]?["asks"]?.AsArray().Select(a => (string)a!["line"]!) ?? []);
+        string[] told =
+        [
+            "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.",
+            "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.",
+            "vAMSYS is open at another airline, so wayPoint did not press. Change to this flight's airline there, then press Try again.",
+            "vAMSYS is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there.",
+        ];
+        AskView ask = new("completePegasus", "current", "done", "Complete the flight in Pegasus", "", Support.At(0), null, null);
+        foreach (var line in kept.Concat(told).Distinct())
+        {
+            var body = ToastRules.NeedsBody(ask with { Line = line });
+            var card = Cards.Of(new("needs", ToastKind.NeedsYou, ask.Title, body, [])).Text;
+            foreach (var text in new[] { body, card })
+                if (text.EndsWith('…')) Assert.DoesNotContain(promises, p => line.Contains(p, StringComparison.Ordinal));
+        }
+        Assert.Equal("Finish it in Pegasus yourself.", ToastRules.NeedsBody(ask with { Line = told[1] }));
+        Assert.Equal(told[0][..76], Cards.Of(new("needs", ToastKind.NeedsYou, ask.Title, ToastRules.NeedsBody(ask with { Line = told[0] }), [])).Text);
     }
 
     /// <summary>Every ask of the kept answers, as it stands and with the longest product names there are, each as one word.</summary>
@@ -116,7 +146,8 @@ public class ToastTests
                 else Assert.StartsWith(toast.Title[..^1] + " ", Text("title"));
                 Assert.InRange(toast.Title.Length, 1, ToastRules.TitleLength);
                 Assert.InRange(toast.Body.Length, 1, ToastRules.BodyLength);
-                Assert.Empty(Threes(toast.Title).Intersect(Threes(toast.Body)));
+                // "Start the flight in Pegasus now, or ..." is one sentence with the title in it, and stays whole.
+                if (!toast.Body.StartsWith($"{toast.Title} now, or ", StringComparison.Ordinal)) Assert.Empty(Threes(toast.Title).Intersect(Threes(toast.Body)));
                 Assert.InRange(Cards.Of(toast).Text.Length, 1, ToastRules.BodyLength);
             }
     }

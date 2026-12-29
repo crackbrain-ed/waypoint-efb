@@ -187,24 +187,30 @@ public sealed class ToastRules
                 [new("Open wayPoint", ToastPress.OpenAction)]) { Connected = alert.Connected };
     }
 
-    /// <summary>The ask's line, without the title where it begins with it: that is the notification's own title.</summary>
+    /// <summary>The ask's line, without the title where that is its first whole sentence: it is the notification's own title.</summary>
     public static string NeedsBody(AskView ask)
     {
         const string needs = "wayPoint needs you: ";
         var (title, line) = (ask.Title.TrimEnd('.'), ask.Line.Trim());
         var from = line.StartsWith(needs, StringComparison.Ordinal) ? needs.Length : 0;
-        if (line.AsSpan(from).StartsWith(title, StringComparison.OrdinalIgnoreCase) && !line.Skip(from + title.Length).Take(1).Any(char.IsLetterOrDigit)) from += title.Length;
+        if (line.AsSpan(from).StartsWith(title, StringComparison.OrdinalIgnoreCase) && line.Skip(from + title.Length).FirstOrDefault('.') == '.') from += title.Length;
         if (from == 0) return line.Length == 0 ? GoesOn : Fit(line, BodyLength);
-        line = line[from..].TrimStart('.', ',', ':', ' ');
+        line = line[from..].TrimStart('.', ' ');
         return line.Length == 0 ? GoesOn : Fit(char.ToUpperInvariant(line[0]) + line[1..], BodyLength);
     }
 
-    /// <summary>The whole sentences that have room: half a sentence can say the opposite. Cut at a word only where not even the first fits.</summary>
+    /// <summary>The whole sentences that have room, from the first that fits: half a sentence can say the opposite. Cut at a word only where none fits.</summary>
     public static string Fit(string text, int length)
     {
         if (text.Length <= length) return text;
-        var end = text.LastIndexOf(". ", length, StringComparison.Ordinal);
-        return end > 0 ? text[..(end + 1)] : Clip(text, length);
+        var fits = "";
+        foreach (var sentence in text.Replace(". ", ".\n").Replace("? ", "?\n").Split('\n'))
+        {
+            var more = fits.Length == 0 ? sentence : $"{fits} {sentence}";
+            if (more.Length <= length) fits = more;
+            else if (fits.Length > 0) break;
+        }
+        return fits.Length > 0 ? fits : Clip(text, length);
     }
 
     public static string Landing(FlightView flight) =>

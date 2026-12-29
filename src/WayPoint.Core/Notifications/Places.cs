@@ -138,19 +138,23 @@ public interface ICardSender
 
 public static class Cards
 {
+    private const string OpenIt = "Open wayPoint.";
+
     /// <summary>The notification's own words. A card has no buttons, so it says where to press.</summary>
     public static SimCard Of(Toast toast) => new(toast.Tag, toast.Kind, toast.CardTitle ?? toast.Title, toast.Kind switch
     {
         ToastKind.Countdown => Ending(toast.Body, "Stop it in wayPoint."),
         ToastKind.NeedsYou when toast.Body.Contains("Open wayPoint", StringComparison.OrdinalIgnoreCase) => toast.Body,
-        ToastKind.NeedsYou => Ending(toast.Body, "Open wayPoint."),
+        ToastKind.NeedsYou => Ending(toast.Body, OpenIt),
         _ => toast.Body,
     }) { Connected = toast.Connected };
 
-    /// <summary>The sentence is never cut; what stands before it is.</summary>
+    /// <summary>The ending is never cut. A whole sentence is not cut for it either: it then stands alone.</summary>
     private static string Ending(string text, string sentence)
     {
+        var whole = text;
         text = ToastRules.Fit(text, ToastRules.BodyLength - sentence.Length - 1);
+        if (text.EndsWith('…') && whole.EndsWith('.') && sentence == OpenIt) return whole;
         return text.Length == 0 ? sentence : $"{text}{(char.IsLetterOrDigit(text[^1]) ? "." : "")} {sentence}";
     }
 }

@@ -391,7 +391,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
             }
             Assert.Equal(line is null ? "seen" : "current", Start().State);
             if (line is not null) Assert.Equal(line, Start().Line);
-            Assert.Equal(line is null ? [] : [ToastRules.NeedsBody(Start())], _told);
+            Assert.Equal(line is null ? [] : [line], _told);
             Assert.Equal(page switch
             {
                 "records" => null, "asks" => AsksYou, "tray" or "unread" or "loading" or "noStep" or "unknownLine" => MayBeStarted, _ => $"Pegasus hasn't started the flight. {line}",
