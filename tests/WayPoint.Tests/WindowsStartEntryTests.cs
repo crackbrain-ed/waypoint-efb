@@ -299,6 +299,6 @@ public sealed class WindowsStartEntryTests : IDisposable
         await SetupAnswers.Told(setup, null, SetupResult.NotInWindows).ExecuteAsync(context);
         context.Response.Body.Position = 0;
         var error = (await JsonDocument.ParseAsync(context.Response.Body)).RootElement.GetProperty("error");
-        Assert.Equal((503, "wayPoint couldn't set this in Windows."), (context.Response.StatusCode, error.GetProperty("message").GetString()));
+        Assert.Equal((503, "wayPoint couldn't set this in Windows. Nothing was changed. Try again."), (context.Response.StatusCode, error.GetProperty("message").GetString()));
     }
 }
