@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import type { PluginCatalogue, Snapshot, Value } from '../state.ts';
+import { silence } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { around, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
 import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
 import { interruptedOf } from './interrupted.ts';
-import { gateAt } from './linePlace.ts';
+import { gateAt, nodesOf } from './linePlace.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { pictureOf } from './picture.ts';
 import { runwayAside } from './runway.ts';
@@ -205,12 +206,35 @@ test('a time of the plan that has gone by says that it is the plan\'s, and so do
 test('the take-off is off blocks and the planned taxi while that is ahead, and then it has no time', () => {
   const taxi = (after: number) => at('taxiOut', (s) => { const { times } = s.flight!.plan!, f = s.flight!.figures; lateBy(s, 30); f.offBlocksAt = later(times.offBlocks!, 27); s.now = later(times.takeOff!, 27 + after); });
   const before = taxi(-1), value = before.values.find((v) => v.wire === 'txo.toff')!, over = taxi(1);
-  assert.match(timeOf(before, 'to')!, /^about \d\d:\d\dZ$/);
-  assert.equal(`${value.figure}Z`, timeOf(before, 'to'));
-  assert.match(value.under!.text, /^plan \d\d:\d\d$/);
+  const { takeOff } = stageViews.stages.taxiOut()[0].flight!.plan!.times;
+  assert.equal(value.figure, `about ${later(takeOff!, -3).slice(11, 16)}`);
+  assert.equal(value.under!.text, `plan ${later(takeOff!, -30).slice(11, 16)}`, 'the plan stands under it');
+  assert.equal(timeOf(before, 'to'), null, 'the value on top has it');
   assert.deepEqual([timeOf(over, 'to'), over.values.some((v) => v.wire === 'txo.toff')], [null, false]);
   for (const id of ['toc', 'tod', 'ld', 'on']) assert.match(timeOf(over, id)!, /^plan /, id);
   assert.equal(timeOf(at('taxiIn', (s) => { s.now = later(s.now, 60); }), 'on'), null, 'on blocks');
+});
+
+test('the plan\'s take-off stands as long as it is ahead and nothing better is known', () => {
+  const unseen = (s: Snapshot) => { s.now = later(s.flight!.plan!.times.takeOff!, -2); s.flight!.figures.offBlocksAt = null; };
+  const slow = (s: Snapshot) => { const { times } = s.flight!.plan!; s.now = later(times.takeOff!, -2); s.flight!.figures.offBlocksAt = later(times.offBlocks!, -10); };
+  const plan = stageViews.stages.taxiOut()[0].flight!.plan!.times.takeOff!.slice(11, 16);
+  for (const [why, change] of Object.entries({ unseen, slow })) {
+    const v = at('taxiOut', change).values.find((x) => x.wire === 'txo.toff');
+    assert.deepEqual([v?.figure, v?.tag?.text, v?.under], [plan, 'plan', undefined], why);
+    assert.equal(timeOf(at('taxiOut', (s) => { change(s); silence(s); }), 'to'), `${plan}Z`, why);
+  }
+});
+
+test('a silent sim has no take-off on top, and the stop has its time again', () => {
+  const d = at('taxiOut', silence);
+  assert.ok(!d.values.some((v) => v.wire === 'txo.toff'));
+  assert.match(timeOf(d, 'to')!, /^about \d\d:\d\dZ$/);
+});
+
+test('an aircraft that is not in the sim is not said to be at the taxi', () => {
+  const s = stageViews.stages.taxiOut()[0], state = (stands: boolean) => nodesOf(s, false, 0.5, stands).find((n) => n.id === 'taxiOut')!.state;
+  assert.deepEqual([state(true), state(false)], ['at', 'ahead']);
 });
 
 test('an estimate on the line says about, and what was seen does not', () => {

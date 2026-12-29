@@ -46,6 +46,8 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(call || gone || (away && !away.atc) ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ], ...underRows(stage) };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
+  // Where the value has the time of the take-off, its stop has none.
+  const drawn = there.some((v) => v.wire === 'txo.toff') ? { ...line, nodes: line.nodes.map((n) => (n.id === 'to' ? { ...n, time: null } : n)) } : line;
   // An altimeter that is wrong is wrong now, so it is said before the warning on the route, which may stand for an hour.
   const cautions = [altimeterSentence(s, page), warningSentence(s, page)];
   // What a time away says is the pilot's next step. Only while nothing is wanted does a caution come before it.
@@ -62,7 +64,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     // Not while a controller waits, nor where nothing of the sim could call the pilot back: it stays in the menu of the online state.
     buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: call || unheard(s) ? null : stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
-    list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
+    list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line: drawn, picture: pictureOf(drawn, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
     atc: atc && !call && !gone && (!away || away.atc) ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
   };
 }

@@ -7,7 +7,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeter } from './altimeter.ts';
 import { drawingOf } from './drawing.ts';
-import { takeOffAbout, taxiPlace } from './linePlace.ts';
+import { takeOffAhead, taxiPlace } from './linePlace.ts';
 import { untilGate } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { flaps, from, measured, ofPlan, planKilos, planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
@@ -31,11 +31,12 @@ function squawk(s: Snapshot): StageValue | null {
 /** The first point of the route after the take-off, without the plan's tops. */
 const firstPoint = (s: Snapshot) => live.planFixes(s)?.find((f) => f.ident !== 'TOC' && f.ident !== 'TOD' && (f.minutesFromTakeOff ?? 0) > 0)?.ident;
 
-/** An estimate while it is still ahead, with the plan's time under it. Where the sim gives nothing now its place closes. */
+/** An estimate with the plan's time under it, or the plan's alone. Where the sim gives nothing now its place closes. */
 function takeOffValue(s: Snapshot, page: Page): StageValue | null {
-  const about = takeOffAbout(s), plan = live.plan(s)?.times.takeOff;
-  if (!about || !plan || placedNow(s, page).state === 'stale') return null;
-  return { wire: 'txo.toff', label: 'Take-off', figure: `about ${formatTime(about).slice(0, -1)}`, unit: 'Z', under: { wire: 'txo.toff', text: `plan ${formatTime(plan).slice(0, -1)}` }, state: 'ok', more: { title: 'Take-off', rows: ofPlan(s) } };
+  const next = takeOffAhead(s), plan = live.plan(s)?.times.takeOff, wire = 'txo.toff';
+  if (!next || !plan || placedNow(s, page).state === 'stale') return null;
+  const figure = formatTime(next.at).slice(0, -1), kind = next.kind === 'plan' ? { figure, tag: { wire, text: 'plan', muted: false } } : { figure: `about ${figure}`, under: { wire, text: `plan ${formatTime(plan).slice(0, -1)}` } };
+  return { wire, label: 'Take-off', ...kind, unit: 'Z', state: 'ok', more: { title: 'Take-off', rows: ofPlan(s) } };
 }
 
 export function taxiOut(s: Snapshot, page: Page): StageDrawing {
