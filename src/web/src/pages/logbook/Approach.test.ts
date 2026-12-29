@@ -180,20 +180,21 @@ test('nothing recorded is said, never a zero', async () => {
   end();
 });
 
-test('H5.2: the ring while read, the refusal with its reason, and Try again', async () => {
+test('H5.2: the ring while read, the refusal with its reason, and Read again', async () => {
   const { page: waits, end: stop } = await open(approachViews.reading());
   assert.match(waits.text('[role="tabpanel"]'), /Reading your approaches…/);
   stop();
   const good = approachViews.ten();
   let broken = true;
   const { page, end } = await open(good, { approaches: () => (broken ? answerOf(approachViews.unread())() : answerOf(good)()) });
-  assert.match(page.text('[role="tabpanel"]'), /Your approaches were not read\. wayPoint can't read the flight file\./);
+  assert.match(page.text('[role="tabpanel"]'), /wayPoint can't read your flights file\./);
+  assert.doesNotMatch(page.text('[role="tabpanel"]'), /were not read/);
   assert.equal(lines(page), 0);
   broken = false;
   page.click(page.find('[data-press="app.again"]'));
   await settle();
   assert.equal(lines(page), 20);
-  assert.doesNotMatch(page.text('[role="tabpanel"]'), /Couldn't read/);
+  assert.doesNotMatch(page.text('[role="tabpanel"]'), /can't read/);
   end();
 });
 

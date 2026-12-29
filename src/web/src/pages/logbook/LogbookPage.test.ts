@@ -12,6 +12,7 @@ import { load, loadInsights } from '../../testing/snapshots.ts';
 import { newer } from '../../testing/standing.ts';
 
 const { csvOf } = await source('/src/stage/insights/csv.ts') as typeof import('../../stage/insights/csv.ts');
+const { CoreError } = await source('/src/answer.ts') as typeof import('../../answer.ts');
 after(close);
 afterEach(() => { pageTools.learn(wholeCatalogue()); window.history.replaceState(null, '', '/'); });
 const at = (insights: LogbookView['insights'], history = historyAt(), told: Snapshot = load('start-recent')): LogbookView => ({ told, insights, history });
@@ -161,10 +162,11 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   waiting.end();
 
   let broken = true;
-  const { page, go, end } = await openLogbook(logbookViews.unread(), null, { insights: async () => { if (broken) throw new Error("wayPoint can't read the flight file."); return loadInsights('full'); } });
+  const { page, go, end } = await openLogbook(logbookViews.unread(), null, { insights: async () => { if (broken) throw new CoreError("The core's own words.", 503, 'store-unavailable'); return loadInsights('full'); } });
   for (const tab of Object.values(names)) {
     await go(tab);
-    assert.match(main(page), /Couldn't read your flights\. ?wayPoint can't read the flight file\./, tab);
+    assert.match(main(page), /wayPoint can't read your flights file\./, tab);
+    assert.doesNotMatch(main(page), /were not read|own words/, 'said once');
     assert.doesNotMatch(main(page), /Reading/);
   }
   await go('Flights');
@@ -202,7 +204,7 @@ test('a read that fails later keeps the flights that are there', async () => {
   const { page, end } = await openLogbook(at('reading'), null, { insights: async () => { if (reads++) throw new Error('No answer.'); return twenty(); } });
   page.update({ ...load('start-recent'), recent: [{ ...load('start-recent').recent![0], id: 'another' }] });
   await settle();
-  assert.match(main(page), /Couldn't read your flights\. ?No answer\./);
+  assert.match(main(page), /Your flights were not read\. ?No answer\./);
   assert.equal(rows(page).length, 12);
   end();
 });
@@ -276,7 +278,7 @@ test('risk 3: the copy is made by its press alone, a refused one says so, and wi
     refused.page.click(refused.page.button('Copy as CSV'));
     await settle();
     assert.doesNotMatch(document.body.textContent!, /Copied/);
-    assert.equal(document.querySelector('.wl-toast__text')?.textContent, 'The flights could not be copied.');
+    assert.equal(document.querySelector('.wl-toast__text')?.textContent, 'The flights were not copied.');
     refused.end();
     give();
     const phone = await openLogbook(at(view));
@@ -291,7 +293,7 @@ test('without a line the list stands alone; no flight at all has its sentence an
   assert.equal(rows(one.page).length, 1);
   one.end();
   const { page, end } = await openLogbook(at(loadInsights('none')));
-  assert.match(main(page), /Nothing here yet, and that is fine/);
+  assert.match(main(page), /No flights yet\./);
   assert.match(main(page), /Start with the flying you have already done/);
   assert.equal(page.all('[data-v="log.rows"], [data-v="log.trend"], [data-v="log.how"]').length, 0);
   page.click(page.button('Start a flight'));
@@ -401,7 +403,7 @@ test('risk 3: looking sends nothing, the presses use the four routes of today, a
   assert.deepEqual(sent.map((s) => [s.url, s.body]), [['/api/history/read', null]], 'a second press is dropped');
   await sent[0].answer(historyAt({ state: 'reading', read: 120, total: 300 }));
   await settle();
-  assert.match(page.text('[data-act="act.history"]'), /Reading your VATSIM history….*120 of 300 sessions/);
+  assert.match(page.text('[data-act="act.history"]'), /Reading your VATSIM history\..*120 of 300 sessions/);
   assert.doesNotMatch(page.text('[data-act="act.history"] [role="status"]'), /120/, 'the count is not read out at each step');
   page.click(page.button('Stop'));
   await tick();
@@ -453,7 +455,7 @@ test('a refused press says why, a failed read can be tried again, and bringing i
   await tick();
   await again.sent[0].answer(historyAt({ state: 'reading', read: 1 }));
   await settle();
-  assert.match(again.page.text('[data-v="hist.in"]'), /Your VATSIM history is in.*Reading your VATSIM history….*1 session/);
+  assert.match(again.page.text('[data-v="hist.in"]'), /Your VATSIM history is in.*Reading your VATSIM history\..*1 session/);
   again.page.button('Stop');
   again.end();
 });
@@ -470,7 +472,7 @@ test('how the imported history was measured says what counts and what does not',
   const { page, end } = await openLogbook(at(loadInsights('imported')));
   page.click(page.find('[data-v="hist.in"] [data-press="log.measured"]'));
   const said = document.querySelector('[role="dialog"]')!.textContent!;
-  for (const words of ["VATSIM's public history", 'time connected, not block time', 'If that is not clear, it counts as a flight of its own', 'from the flight plan', 'never used for landing or fuel notes']) assert.ok(said.includes(words), words);
+  for (const words of ["VATSIM's public history", 'time connected, not block time', 'overlap by half of either and callsign or route agrees', 'If that is not clear, the session counts as a flight of its own', 'from the flight plan', 'never used for landing or fuel notes']) assert.ok(said.includes(words), words);
   end();
 });
 

@@ -101,7 +101,7 @@ export const approachViews = {
   waits: without({ state: 'waiting', toGo: 12 }, halfKnown),
   "can't tell": without({ state: 'cantTell', reason: 'notRecorded' }, lastUnjudged),
   reading: instead('reading'),
-  unread: instead({ refused: "wayPoint can't read the flight file." }),
+  unread: instead({ refused: "wayPoint can't read your flights file." }),
 } satisfies Record<string, () => ApproachCase>;
 
 /** Minutes against the plan and minutes flown level, the newest first. */

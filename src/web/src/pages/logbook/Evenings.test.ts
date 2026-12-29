@@ -79,7 +79,7 @@ test('few evenings and none: the sentences of today, and no chart', async () => 
 test('no flight and only brought-in ones have the words of today and the way to begin', async () => {
   for (const name of ['none', 'imported'] as const) {
     const { page, end } = await openEvenings(eveningsViews[name]());
-    assert.match(page.text('[data-v="log.empty"]'), /^Nothing here yet, and that is fine\./, name);
+    assert.match(page.text('[data-v="log.empty"]'), /^No flights yet\./, name);
     assert.equal(page.all('[data-press="log.start"]').length, 1, name);
     assert.equal(heads(page).length, 0, name);
     end();

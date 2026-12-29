@@ -49,13 +49,13 @@ function readOf(now: HistoryState): ReadStep | null {
   const { state, read, total, preview, problem } = now;
   if (state === 'reading') {
     const count = total === null ? plural(read ?? 0, 'session') : `${read ?? 0} of ${plural(total, 'session')}`;
-    return { reading: { text: told('Reading your {network} history…'), share: total ? (read ?? 0) / total : undefined, count }, lines: [], main: { press: 'hist.drop', text: 'Stop' } };
+    return { reading: { text: told('Reading your {network} history.'), share: total ? (read ?? 0) / total : undefined, count }, lines: [], main: { press: 'hist.drop', text: 'Stop' } };
   }
   if (state === 'preview' && preview) return {
     lines: previewLines(preview), alert: preview.incomplete ?? undefined, ...(preview.sessions > 0 && { caption: told('Preview: what {network} has'), facts: factsOf('Sessions', preview.sessions, preview.onlineMinutes, preview.withRoute, preview.first) }),
     main: preview.new > 0 || preview.gainRoute > 0 ? { press: 'hist.bring', text: told('Bring in my {network} history'), preview: preview.stamp } : undefined, leave: { press: 'hist.drop', text: 'Not now' },
   };
-  if (state === 'failed') return { lines: [], alert: problem ?? told("wayPoint couldn't read your {network} history."), main: { press: 'hist.read', text: READ_AGAIN } };
+  if (state === 'failed') return { lines: [], alert: problem ?? told('Your {network} history was not read.'), main: { press: 'hist.read', text: READ_AGAIN } };
   return null;
 }
 
@@ -84,7 +84,7 @@ export function broughtIn(view: ImportedView, now: string, state: HistoryState |
       title: 'Imported history',
       measure: {
         source: told("{network}'s public history for the {network} ID in your {network} connection"), age: `Brought in ${at}`,
-        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 flight plans.')} Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. If that is not clear, it counts as a flight of its own. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method ${view.method}.`,
+        method: `${told('Past sessions as {network} publishes them, with routes from your last 50 flight plans.')} Hours are time connected, not block time. A session that matches a flight wayPoint recorded counts once, as that flight. They match when they overlap by half of either and callsign or route agrees. Without those, it is enough that nothing differs. If that is not clear, the session counts as a flight of its own. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method ${view.method}.`,
         footer: 'Imported history has routes, dates and hours only. It is never used for landing or fuel notes.',
       },
     },

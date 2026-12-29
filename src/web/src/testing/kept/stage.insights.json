@@ -22,8 +22,6 @@
   "stage/insights/answers/told.ts: over 14 words: the sim's wind, the last report before landing, and the G in the warned stretch.",
   "stage/insights/answers/told.ts: over 14 words: with live weather off, or a preset, it is not the weather the briefing told of.",
   "stage/insights/changed.ts: over 14 words: {} of your last 20 {}{} were {} 30 of the 40 before them, since {}.",
-  "stage/insights/csv.ts: over 14 words: Copy as CSV puts the flights wayPoint recorded on your clipboard, one row each and empty where a value isn't known.",
-  "stage/insights/csv.ts: over 14 words: Imported flights are left out, since nothing of a landing is known of them, and so is a flight that was not read.",
   "stage/insights/touch.ts: over 14 words: A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G.",
   "stage/insights/touch.ts: over 14 words: G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame.",
   "stage/insights/touch.ts: over 14 words: Under 1.2 G a landing is soft, up to 1.5 G good, over it firm.",

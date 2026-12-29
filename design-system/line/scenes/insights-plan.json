@@ -4,7 +4,7 @@
   "all": "Show all",
   "air": "Air time",
   "unread": "The wind of this flight was not read.",
-  "again": "Try again",
+  "again": "Read again",
   "back": "Insights",
   "how": "How this is measured"
  },
@@ -17,7 +17,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: the sim's reading may not be your aircraft's own. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: the sim's reading may not be your aircraft's own. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -521,7 +521,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: the sim's reading may not be your aircraft's own. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: the sim's reading may not be your aircraft's own. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -624,7 +624,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: the sim's reading may not be your aircraft's own. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: the sim's reading may not be your aircraft's own. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1090,7 +1090,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1342,7 +1342,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1662,7 +1662,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1674,7 +1674,7 @@
      "table": null,
      "sub": "The answer counts all 31 flights that kept a briefing. No storm or rough air is known for any of the last 20, told or met."
     },
-    "unread": "wayPoint can't read the flight file."
+    "unread": "wayPoint can't read your flights file."
    }
   },
   "told reading": {
@@ -1685,7 +1685,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores draft 3.",
+     "method": "Told: the plan's winds, the forecast for the hour of landing and the warnings on the route. Met: the sim's wind, the last report before landing, and the G in the warned stretch. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the briefing told of. wayPoint can't tell which was set, so those flights count too. Before 1.0.16 only what was told was kept, so \"not told\" can not be said of older flights. Before 1.0.9 nothing was kept. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -1838,7 +1838,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside. Method insights 1, scores draft 3.",
+     "method": "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -2127,7 +2127,7 @@
     "measure": {
      "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside. Method insights 1, scores draft 3.",
+     "method": "Same way, same type of aircraft. Newest first. A flight counts to the airport it landed at. Where the plan went to another one, there is no plan to set it beside. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }

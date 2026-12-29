@@ -1,7 +1,7 @@
 // What is inside a part of the evening: the steps before off blocks, a taxi beside the earlier ones at its airport, the air time with its wind,
 // and the four parts of the sum. The minutes and the middles are the core's (Insights/EveningAccount.cs, InsideParts.cs).
 import { plural } from '../../insights.ts';
-import { TRY_AGAIN } from '../../phrases.ts';
+import { READ_AGAIN } from '../../phrases.ts';
 import type { Account, AccountPart, FlightPage, TaxiInside, ToldSide, UsualOfFlight } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { stepsOf } from './evenings.ts';
@@ -10,7 +10,7 @@ import { lateBy, measures, signed } from './measures.ts';
 import { NAMES, partsOf, whyNot, type PartId } from './slip.ts';
 import { having, wayTo, type Way } from './ways.ts';
 
-export const insideWords = { unread: "The flights beside it were not read.", again: TRY_AGAIN, few: 'too few to say', all: 'Over all aircraft.' };
+export const insideWords = { unread: "The flights beside it were not read.", again: READ_AGAIN, few: 'too few to say', all: 'Over all aircraft.' };
 /** From so many evenings on a step has its middle, and from so many flights a taxi (Insights/InsightsRules.cs). */
 const MIDDLE_FROM = 8;
 

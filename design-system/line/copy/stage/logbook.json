@@ -1,13 +1,13 @@
 [
   "Logbook",
   "Parts of the Logbook",
-  "Couldn't read your flights.",
+  "Your flights were not read.",
   "Your older flights are worked out again after this flight.",
   "Working out your older flights again.",
   "{} to go. Averages, runs and records come back when they are done.",
   "{} to go. What goes by the runway comes when they are done.",
   "Start a flight",
-  "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+  "The flights were not copied.",
   "Insights",
   "Flights",
   "You",
@@ -45,12 +45,11 @@
   "Flights, imported",
   "Show more",
   "Copy as CSV",
-  "The flights could not be copied.",
+  "One row per flight, with what stood out on it. That is judged by the flights before it. {} With too few, the row has the minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. {} {} {}",
   "Landing: {}.",
   "Landing: Not recorded.",
   "What stood out",
   "Block",
   "Landing score",
-  "{} not read and left out.",
-  "One row per flight, with what stood out on it, judged by the flights before it. {} With too few flights before it a flight has its minutes against the plan on stand. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own. No score: none of its parts could be measured. {} {} {}"
+  "{} not read and left out."
 ]
