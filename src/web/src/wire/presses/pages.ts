@@ -97,7 +97,7 @@ export const pages = {
   'set.reset': { on: 'Reset, with its typed word', does: 'set wayPoint back', who: 'pc', opens: 'may', works: 'act.backup', send: ({ kind, word, copy }: { kind: 'settings' | 'everything'; word: string; copy: boolean }) => resetCalls.reset(kind, word, copy) },
   'set.backup.on': { on: "Switch of the logbook's backup", does: 'on or off', who: 'pc', kind: 'switch', send: ({ on }: { on: boolean }) => backupCalls.turn(on) },
   'set.backup.again': { on: 'Button "Make one again"', does: 'make a backup', who: 'pc', works: 'act.backup', send: () => backupCalls.again() },
-  'set.backup.leave': { on: 'Link "Leave it"', does: 'close the notice', who: 'pc', send: () => backupCalls.leave() },
+  'set.backup.leave': { on: 'Link "Close"', does: 'close the notice', who: 'pc', send: () => backupCalls.leave() },
   'set.backup.use': { on: 'Button "Use this backup"', does: 'put the backup in place', who: 'pc', works: 'act.backup', send: ({ at }: { at: string }) => backupCalls.use(at) },
   'set.backup.folder': { on: 'Link "Open the folder"', does: 'show the folder in Windows', who: 'pc', opens: 'yes', send: () => backupCalls.folder() },
   // Not in the map: the card "In the sim's tablet" of Settings.

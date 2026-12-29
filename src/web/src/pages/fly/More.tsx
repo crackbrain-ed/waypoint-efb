@@ -64,11 +64,11 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
   const then = (go: () => void) => () => { onClose(); go(); };
   // The field for a new key is on the PC only. The tablet is another screen of that PC, and leaves it there too.
   const onPc = !__TABLET__ && may('more.key', place), toKey = then(() => go('settings', { plugin: withRole('realFlights'), refused: true }));
-  const rows: MoreRow[] = [...facts, ...(real ? [real.newKey && !onPc ? { ...real.row, text: `${real.row.text} Enter a new key on the PC.` } : real.row] : [])];
+  const rows: MoreRow[] = [...facts, ...(real ? [real.newKey && !onPc ? { ...real.row, text: `${real.row.text} Paste a new key on the PC.` } : real.row] : [])];
   return (
     <>
       {(callsign || route) && <p className="wl-page-around__whole">{callsign && <b>{callsign}</b>} {route && (typeof route === 'string' ? route : <span>{route.from}{route.to && <> to {route.to}</>}</span>)}</p>}
-      {rows.length > 0 && <MoreList rows={rows} actions={real?.newKey && onPc && <Button kind="link" press="more.key" onPress={toKey}>Enter a new key</Button>} />}
+      {rows.length > 0 && <MoreList rows={rows} actions={real?.newKey && onPc && <Button kind="link" press="more.key" onPress={toKey}>Paste a new key</Button>} />}
       <Briefing figures={more.figures} lost={lost} actions={actions} setupVersion={setupVersion} />
       <div className="wl-menu wl-page-around__entries">
         {more.asks && <Entry icon="list" press="more.asks" onPress={() => onView('asks')}>Asks and steps in this flight{more.count && <span className="wl-menu__note">{more.count.n} {more.count.words}</span>}</Entry>}

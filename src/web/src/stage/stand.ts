@@ -15,7 +15,7 @@ import { AT_STAND, OUT } from './linePlace.ts';
 import { untilOffBlocks } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { planFacts } from './planFacts.ts';
-import { aboutTime, fromOld, measured, ofPlan, row, simRow, type StageList, type StageRow } from './more.ts';
+import { aboutTime, fromOld, measured, ofPlan, row, saidAbove, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, planTag, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { throughSays } from './starting.ts';
@@ -41,7 +41,7 @@ function service(s: Snapshot, page: Page, { id, state, word, count }: Service): 
   const drawn = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state }), how = count && method(s, id, count);
   const more: StageList = { title: drawn.label, rows: [
     row(drawn.wire, 'State', word), ...(count?.plan && !ofWhole ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
-    ...(planned ? ofPlan(s) : fromOld(s, id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? good.at : null, good.state === 'stale')), ...(how ? [measured(how)] : []),
+    ...(planned ? ofPlan(s) : fromOld(s, id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? good.at : null, good.state === 'stale' && !saidAbove(s, page, good.at))), ...(how ? [measured(how)] : []),
   ] };
   if (state === 'cantTell' || (state === 'done' && !count)) return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
   if (!count) return { ...drawn, figure: word, ...good, more };

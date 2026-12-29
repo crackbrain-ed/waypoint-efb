@@ -55,7 +55,7 @@
    },
    {
     "kind": "quiet",
-    "label": "End as incomplete…",
+    "label": "End as incomplete",
     "press": "int.ask",
     "disabled": false
    }
@@ -220,7 +220,7 @@
    },
    {
     "kind": "quiet",
-    "label": "End as incomplete…",
+    "label": "End as incomplete",
     "press": "int.ask",
     "disabled": false
    }
@@ -385,7 +385,7 @@
    },
    {
     "kind": "quiet",
-    "label": "End as incomplete…",
+    "label": "End as incomplete",
     "press": "int.ask",
     "disabled": false
    }
@@ -817,7 +817,7 @@
    },
    {
     "kind": "quiet",
-    "label": "End as incomplete…",
+    "label": "End as incomplete",
     "press": "int.ask",
     "disabled": false
    }
@@ -1095,7 +1095,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "second": "Start MSFS, wayPoint keeps listening for it. Then do it on the world map. The time from 10:24Z stays marked as not recorded.",
+   "second": "Start MSFS, then use the World Map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.",
    "words": "Load your aircraft at the last position."
   },
   "values": [
@@ -1137,7 +1137,7 @@
    },
    {
     "kind": "quiet",
-    "label": "End as incomplete…",
+    "label": "End as incomplete",
     "press": "int.ask",
     "disabled": false
    }
@@ -1301,7 +1301,7 @@
    },
    {
     "kind": "quiet",
-    "label": "End as incomplete…",
+    "label": "End as incomplete",
     "press": "int.ask",
     "disabled": true
    }

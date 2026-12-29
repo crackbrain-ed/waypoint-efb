@@ -69,6 +69,7 @@ test('a switch of the window or of a notification goes through its route with th
   const { holds, sent, press, on, text, end } = await open();
   delete holds.view.appVersions; delete holds.view.window.closeToTray; delete holds.view.notifications.sound; delete holds.view.window.startWithWindows;
   assert.equal(on('window-startWithWindows'), 'false', 'a core that does not name it has it off');
+  assert.match(text('window-closeToTray'), /On: closing the window keeps wayPoint running in the tray\. Off: closing exits wayPoint, but not during a flight or while it is at work\./);
   for (const key of ['notify-wrongAltimeter', 'window-closeToTray', 'notify-sound', 'waypoint-appVersions']) assert.equal(on(key), 'true', `a core that does not name ${key} has it on`);
   for (const [key, id, url, body] of [
     ['window-onTop', 'set.window.onTop', '/api/setup/window', { on: !holds.view.window.onTop }], ['window-keepAwake', 'set.window.keepAwake', '/api/setup/window', { keepAwake: !holds.view.window.keepAwake }],
@@ -190,13 +191,13 @@ test('risk 3 and 9: a phone changes only the notifications and the look, reads n
 test('V1f.7: while the first PIN is typed at the phone, the row PIN offers it no second time; closed there, it does', async () => {
   const { page, press, control, end } = await open();
   const ways = () => page.all('[data-press="set.pin.open"]').map((e) => e.textContent);
-  assert.deepEqual(ways(), ['Set PIN and turn on', 'Set']);
+  assert.deepEqual(ways(), ['Set a PIN', 'Set']);
   await press('phone-on', 'set.pin.open');
   assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Close'], 1]);
   await press('phone-on', 'set.pin.open', 'Close');
-  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Set PIN and turn on', 'Set'], 0]);
+  assert.deepEqual([ways(), page.all('.wl-pin-form').length], [['Set a PIN', 'Set'], 0]);
   await press('pin', 'set.pin.open', 'Set');
-  assert.ok(control('phone-on', 'set.pin.open', 'Set PIN and turn on'), 'from its own row the other way stays');
+  assert.ok(control('phone-on', 'set.pin.open', 'Set a PIN'), 'from its own row the other way stays');
   end();
 });
 
@@ -311,12 +312,25 @@ test('a second press of the same group while the first is on its way says so at 
   end();
 });
 
+test('a phone without an address is told what to do, and away from the PC that it is done there', async () => {
+  const problem = { code: 'example', message: 'Example reason.', fix: 'Switch phone access off and on again.' }, said = async (phone: Partial<ReturnType<typeof phoneOn>>, device: boolean) => {
+    const { row, end } = await open({ phone: phoneOn({ url: null, ...phone }) }, { device }), text = row('phone-on').textContent!;
+    end();
+    return text;
+  };
+  const none = { address: null }, stopped = { listening: false, problem };
+  assert.match(await said(none, false), /wayPoint found no address for your phone\. Connect this PC to your network, then switch this off and on again\./);
+  assert.match(await said(none, true), /wayPoint found no address for your phone\. On the PC, connect to your network, then switch this off and on again\./);
+  assert.doesNotMatch(await said(stopped, false), /on the PC/);
+  assert.match(await said(stopped, true), /Example reason\. Switch phone access off and on again\. Do that on the PC\./);
+});
+
 /** The sentence and the presses of each state of the tablet's app. */
 const tabletSays: Record<TabletView['state'], (v: TabletView) => [words: string, presses: string[]]> = {
   off: () => ["Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.", ['Add to the tablet']],
-  adds: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint adds the app when MSFS is closed." : 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Cancel']],
-  updates: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint updates the app when MSFS is closed." : 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
-  removes: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint removes the app when MSFS is closed." : 'MSFS is running. wayPoint removes the app when MSFS is closed.', []],
+  adds: ({ unsure }) => [unsure ? "wayPoint doesn't know if MSFS is running. wayPoint adds the app when MSFS is closed." : 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Stop']],
+  updates: ({ unsure }) => [unsure ? "wayPoint doesn't know if MSFS is running. wayPoint updates the app when MSFS is closed." : 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
+  removes: ({ unsure }) => [unsure ? "wayPoint doesn't know if MSFS is running. wayPoint removes the app when MSFS is closed." : 'MSFS is running. wayPoint removes the app when MSFS is closed.', []],
   added: () => ['Added. MSFS shows it after its next start.', ['Remove']],
   notFound: ({ removing }) => [`wayPoint can't find your Community folder.${removing ? ' It removes the app once the folder is there.' : ''}`, ['Choose the folder']],
   foreign: ({ wanted }) => ["A folder named waypoint-efb is there and is not wayPoint's. wayPoint leaves it alone.", wanted ? ['Remove'] : []],
@@ -353,8 +367,9 @@ test('the backups: the words of today, Use it with the backup that was shown, an
     const row = backupRows({ view: backupNow({ notice: n }), why: null, where: 'pc', back: null }).find((r) => r.key === 'backup-notice')!;
     assert.deepEqual({ title: row.label, body: row.note }, backupWords(n), n.state);
   }
+  assert.match(backupWords(notices[4]).body, /^It is from .+\. The damaged file is kept\.$/);
   const { press, sent, text, control, end } = await open({ backup: backupNow({ notice: { state: 'damaged', at, flights: 12 } }) });
-  assert.ok(control('backup-notice', 'set.backup.leave', 'Leave it'));
+  assert.ok(control('backup-notice', 'set.backup.leave', 'Close'));
   await press('backup-notice', 'set.backup.use');
   assert.deepEqual([sent.at(-1)!.url, sent.at(-1)!.body], ['/api/backup/use', { at }]);
   await sent.pop()!.answer(backupNow());
@@ -397,6 +412,7 @@ test('risk 5: Erase everything needs the word and the second press; a refusal st
   await press('reset-everything', 'set.reset.open');
   assert.match(dialog().textContent!, /Goes.*Your settings.*Never touched.*nothing is cancelled/);
   assert.ok(!dialog().textContent!.includes('Stays'));
+  assert.ok(dialog().textContent!.includes("wayPoint erases everything it keeps on this PC, and that can't be taken back. It goes back to its first start."));
   answer('Erase everything').click();
   assert.deepEqual([sent.length, answer('Erase everything').disabled], [0, true]);
   into(dialog().querySelector('input')!, 'eras');
@@ -411,7 +427,7 @@ test('risk 5: Erase everything needs the word and the second press; a refusal st
   act(() => answer('Erase everything').click());
   await sent.pop()!.answer({ restarting: true, copy: null });
   await tick();
-  assert.match(dialog().textContent!, /wayPoint is restarting and opens its first start/);
+  assert.match(dialog().textContent!, /wayPoint restarts and opens its first start/);
   assert.ok(answer('Keep everything').disabled);
   end();
 });
@@ -455,6 +471,7 @@ test('the newer versions of the apps: the day of the list, that it is too old, a
     return text('waypoint-appVersions');
   };
   const says = 'Nothing about your apps is sent.';
+  assert.ok((await told({})).includes(`Every 6 hours wayPoint fetches one list of version numbers from its GitHub project. It compares them on this PC. ${says}`));
   assert.doesNotMatch(await told({}), /List of/);
   assert.ok((await told({ made: '2026-12-26' })).includes(`${says}List of 26 Dec.`));
   assert.ok((await told({ made: '2026-12-01', tooOld: true })).includes(`${says}List of 1 Dec, too old to use.`));
