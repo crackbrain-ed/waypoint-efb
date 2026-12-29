@@ -106,6 +106,12 @@ function pushed(s: Snapshot): Snapshot {
   s.flight!.ground = { part: 'pushback', since: s.now, from: 'handling' };
   return s;
 }
+/** Fuelled and still boarding, eight minutes after the plan's off blocks. */
+function late(s: Snapshot): Snapshot {
+  s.now = new Date(Date.parse(s.flight!.plan!.times.offBlocks!) + 8 * 60000).toISOString();
+  Object.assign(s.flight!.loading!, { refuel: { state: 'done', words: 'Done' }, fuelNowKg: s.flight!.loading!.fuelPlanKg });
+  return s;
+}
 const unloaded = (s: Snapshot): Snapshot => { Object.assign(s.flight!.loading!, { boarded: null, fuelNowKg: null, cargoPercent: null }); return s; };
 /** At the stand: the departure's Tower first, and Control soon after the take-off, so that the next sector is in the picture. */
 function leaving(s: Snapshot): Snapshot {
@@ -121,7 +127,7 @@ export const stageViews = {
     offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false],
   },
   stages: {
-    stand: () => [load('plan-loading'), false],
+    stand: () => [load('plan-loading'), false], late: () => [late(load('plan-loading')), false],
     // All loaded: with its values, and with nothing read of them.
     loaded: () => [load('plan-ready'), false], unread: () => [unloaded(load('plan-ready')), false],
     taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],

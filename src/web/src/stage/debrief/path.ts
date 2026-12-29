@@ -38,6 +38,6 @@ export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: r
     nodes, start, own: null, away: null, heights: (d && flownHeights(d, times)) ?? heightsOf(s), marks: [], winds: [],
     stretches: [...flown, ...missed, ...offline],
     aircraft: { at, placed: true, pitch: 0, type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: true, dim: false },
-    camera: { from: -1, to: 14.3, rise: 1.05 },
+    camera: { from: -1.3, to: 15.9, rise: 1.05 },
   };
 }
