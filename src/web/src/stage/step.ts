@@ -171,7 +171,7 @@ function ofChain(s: Snapshot, page: Page, flight: string): StageStep | null {
     key: 'chain', stop: now.stop, act: null, look: 'next', activity: null, steps: [], filled: null, quiet: null, ways: offPress(s, now.stop, page.lost), copies: [], sentence: { tone: 'plain', icon: 'stage-prepare', text }, ...more,
   });
   if (live.planReadAt(s) === 'checking') return reads(s, page.acts, step('', { stop: 'plan' }));
-  if (now.stop === 'start') return step(simComing(s) === 'loading' ? 'The sim is loading.' : 'No aircraft in the sim yet.');
+  if (now.stop === 'start') return step(simComing(s) === 'loading' ? 'MSFS is loading.' : 'No aircraft in the sim yet.');
   if (live.planReadAt(s) === 'failed' && !live.plan(s)) return notRead(s, page, flight, step('', { stop: 'plan' }));
   const through = throughSays(s);
   return through ? step(through) : { ...step(''), sentence: null };

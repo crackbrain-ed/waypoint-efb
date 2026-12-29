@@ -105,7 +105,7 @@ function nextOf(s: Snapshot, before: Before, stop: StopId, unread: boolean): { i
   const at = before.nodes.findIndex((n) => n.id === stop), next = before.nodes.slice(at + 1).find((n) => n.state !== 'done' && n.state !== 'skipped'), online = isOnline(live.start(s)?.scenario), net = calledFor('network'), as = live.callsign(s)?.value ?? live.planCallsign(s);
   if (next && next.state !== 'ahead') return null;
   const id = next ? next.id : 'off', says: Record<string, string> = {
-    plan: 'The plan. It brings the cruise level, the fuel and the runway.', file: `Filing on ${net}, with ${live.plan(s) ? 'this' : "the plan's"} level and route.`,
+    plan: 'The plan.', file: `Filing on ${net}, with ${live.plan(s) ? 'this' : "the plan's"} level and route.`,
     start: 'Your apps start.', connect: `Connecting to ${net}${as ? ` as ${as}` : ''}.`, off: 'The flight opens, at the stand.',
   };
   return (id === 'file' || id === 'connect') && !online ? null : { id, row: row('dis.facts', 'Next', unread ? 'Nothing until the plan is read.' : says[id]) };

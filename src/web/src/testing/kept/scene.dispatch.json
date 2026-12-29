@@ -8,12 +8,10 @@
   "byHand: \"your flight in\" stands twice",
   "earlier: \"may have booked\": wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC.",
   "earlier: \"only looks for the booking\": wayPoint only looks for the booking.",
-  "filed: \"pick\": In the World Map pick a gate there, then Fly.",
   "inBrowser: \"come back and press\": Press Generate there, then come back and press I've generated it.",
   "inOwnBrowser: \"may have booked\": wayPoint may have booked XEXC to XEXD on 28 Sep at 10:00 UTC.",
   "plan: \"makes the plan\": SimBrief makes the plan.",
   "planDiffersUnread: \"has not answered\": SimBrief has not answered.",
   "planNotThere: \"may have pressed\": wayPoint may have pressed Generate Flight for this Dispatch and does not press again:",
-  "three: \"pick\": In the World Map pick a gate there, then Fly.",
   "unsure: \"only looks for the booking\": wayPoint only looks for the booking."
 ]

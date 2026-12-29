@@ -222,6 +222,6 @@ test('V1b.3: in every scene of the lines what is offered in words has its press,
 
 test('V1-R1: every failed start has a way on at the PC, and a second try only where the core makes one', () => {
   for (const why of whys) assert.deepEqual(told(notice(why))[0].actions.map((a) => [a.label, a.args]), why === 'needsAdmin'
-    ? [['Try again', { key: 'n2', start: true }], ['Not now', { key: 'n2', start: false }]] : [['OK', { key: 'n2', start: false }]], why);
+    ? [['Try again', { key: 'n2', start: true }], ['Not now', { key: 'n2', start: false }]] : [['Close', { key: 'n2', start: false }]], why);
   assert.equal(lineText(told(failed, { place: 'device' })[0]), "Example Tracker didn't start. It asks for administrator rights and Windows' prompt was not accepted. Answer on the PC.");
 });

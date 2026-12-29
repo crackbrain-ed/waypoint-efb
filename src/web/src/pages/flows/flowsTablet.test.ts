@@ -14,7 +14,7 @@ test('risk 3: the tablet has no press for an app, no way to add one and no link,
     await press(`[data-opens="${id}"]`);
     assert.equal(step(page, 'start').querySelectorAll('[role="switch"], [data-press^="flows.app."]:not([data-press="flows.app.open"]), [data-press^="flows.add"], [data-press="flows.move"], [data-press="flows.scan"], a').length, 0, id);
   }
-  assert.match(step(page, 'start').textContent!, /is set on the PC\./);
+  assert.match(step(page, 'start').textContent!, /are set on the PC\./);
   assert.deepEqual(sent, []);
   end();
 });

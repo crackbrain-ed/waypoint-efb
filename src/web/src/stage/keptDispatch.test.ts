@@ -154,7 +154,7 @@ test('F19: each value of Dispatch says whose it is, and the network what becomes
 
 test('F20: the stop that comes next says what happens there, and no other does', () => {
   const next = (s: Snapshot) => { const d = now(s); return Object.keys(d.stops).flatMap((id) => (stop(d, id).Next ? [`${id}: ${stop(d, id).Next}`] : [])); };
-  assert.deepEqual(next(dispatchViews.book()[0]), ['plan: The plan. It brings the cruise level, the fuel and the runway.']);
+  assert.deepEqual(next(dispatchViews.book()[0]), ['plan: The plan.']);
   assert.deepEqual(next(load('vamsys-window-booked')), ["file: Filing on VATSIM, with the plan's level and route."]);
   assert.deepEqual(next(dispatchViews.plan()[0]), ['start: Your apps start.']);
   assert.deepEqual(next(dispatchViews.fill()[0]), ['start: Your apps start.']);
