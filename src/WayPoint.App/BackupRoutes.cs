@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
 using WayPoint.Core.Session;
 
 namespace WayPoint.App;
@@ -20,9 +21,9 @@ internal static class BackupRoutes
         IResult Now() => Results.Json(backups.View(), Snapshot.Json);
         app.MapGet("/api/backup", Now);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/switch", async (HttpRequest request) =>
-            await WebServer.Body<SwitchBody>(request) is not { On: { } on } ? WebServer.Refused(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.")
+            await WebServer.Body<SwitchBody>(request) is not { On: { } on } ? WebServer.Refused(400, "bad-request", Words.NotUnderstood)
                 : await backups.SwitchAsync(on) ? Now()
-                : WebServer.Refused(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed.")), OnThePc);
+                : WebServer.Refused(503, "settings-unavailable", Words.SetupNotSaved)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/again", async () => Answer(await backups.AgainAsync(), Now)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/leave", () =>
         {

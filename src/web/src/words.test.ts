@@ -5,6 +5,7 @@ import { inventory } from '../../../tools/words/inventory.mjs';
 import { keptFaults, listed, neverIn, overLimits, sentencesOf } from './testing/banned.ts';
 import { saidIn, TECHNICAL_TEXT, type Files } from './testing/copy.ts';
 import { file, pageFiles, under } from './testing/wire.ts';
+import { kindsOf } from './ui/gallery/kinds.ts';
 
 /** "Can't tell" alone, or after a colon at the end: what is missing and why is not said. In all three spellings. */
 const bare = (text: string) => /^\s*can('|’|&apos;)t (tell|be told)\.?\s*$|: can('|’|&apos;)t tell\.?\s*$/i.test(text);
@@ -70,10 +71,8 @@ test('a list is held exactly: a new hit fails, a mended one has to leave, one en
 });
 
 /** The texts the guide calls good, by their kind. */
-const goodTexts = (guide: string): [kind: string, text: string][] => guide.split('## 3.')[1].split('\n## ')[0].split(/\n(?=- \*\*)/).flatMap((block) => {
-  const kind = /^- \*\*[^`]*`(\w+)`/.exec(block)?.[1], good = /- Good:(.*?)(\*\*Not:\*\*|$)/m.exec(block)?.[1] ?? '';
-  return kind ? [...good.matchAll(/"([^"]+)"/g)].map((m, i): [string, string] => [kind === 'notification' ? `notification ${i % 2 ? 'body' : 'title'}` : kind, m[1]]) : [];
-});
+const goodTexts = (guide: string): [kind: string, text: string][] =>
+  kindsOf(guide).flatMap(({ id, good }) => good.map((text, i): [string, string] => [id === 'notification' ? `notification ${i % 2 ? 'body' : 'title'}` : id, text]));
 /** What may be filled in: no stop, colon or comma but those inside a figure. */
 const HOLE = '(?:[^.,:?]|(?<=\\d)[.,:](?=\\d))+';
 /** Those that no source says. A source may have a name or a figure filled in, or say it sentence by sentence; at least a third of the text is its own. */

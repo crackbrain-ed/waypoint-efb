@@ -1,5 +1,5 @@
 // The core never answered since the page was opened: nothing is known, so nothing is shown but that. A place can't be opened either.
-import { UNANSWERED } from '../../stage/sentence.ts';
+import { UNANSWERED } from '../../phrases.ts';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { NavRail } from '../../ui/shell/NavRail.tsx';

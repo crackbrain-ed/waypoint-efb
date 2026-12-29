@@ -1,5 +1,6 @@
 // The Logbook's own settings: the backups, how they stand, and where the history of the network is brought in.
 import { backupWhen, backupWords } from '../backupWords.ts';
+import { TRY_AGAIN } from '../phrases.ts';
 import type { BackupNotice, Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { backup, live } from '../wire/select.ts';
@@ -18,7 +19,7 @@ export interface BackupTold { view: BackupView | null; why: string | null; where
 const NOTICE = 'backup-notice';
 function noticeRow(n: BackupNotice, pc: boolean): SettingRow {
   const { title, body } = backupWords(n), button = (press: string, text: string, args = {}): RowPress => ({ press, args, text });
-  const does = n.state === 'failed' ? [button('set.backup.again', 'Try again'), button('set.backup.leave', 'Not now')]
+  const does = n.state === 'failed' ? [button('set.backup.again', TRY_AGAIN), button('set.backup.leave', 'Not now')]
     : n.state === 'damaged' ? [button('set.backup.use', 'Use it', { at: n.at, flights: n.flights }), button('set.backup.leave', 'Leave it')]
       : n.state === 'beside' ? [button('set.backup.leave', 'OK')] : [];
   const [main, other] = pc ? does : [];

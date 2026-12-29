@@ -3,6 +3,7 @@
 import { asksAgain } from '../askPlace.ts';
 import { askWorks, withoutPress } from '../dispatchRun.ts';
 import { ASK } from '../oldNames.ts';
+import { TRY_AGAIN } from '../phrases.ts';
 import { clock } from '../startFields.ts';
 import type { PlanAsk, Snapshot, StepState } from '../state.ts';
 import { toolOfAsk, withRole, type Role } from '../tools.ts';
@@ -81,7 +82,7 @@ const makePlan = (c: AskCase): AskPresses => {
     read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
-  const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
+  const retry = airline && ask.canRetry ? press(c, 'dis.retry', TRY_AGAIN, 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
   const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
     filled, copies: airline ? bookingCopies(s, ask) : [],
@@ -117,7 +118,7 @@ const connect = (c: AskCase): AskPresses => {
   if (ask.countdown) return { ways: [press(c, 'dis.stop', 'Stop the countdown', 'stopped', { round: ask.countdown.round })] };
   if (ask.anyway) return { filled: press(c, 'dis.connectAnyway', 'Connect anyway', 'headset'), ways: [skip(c)] };
   if (c.works) return { ways: [skip(c)] };
-  const again = ask.canRetry ? press(c, 'dis.connectAgain', 'Try again', 'refresh') : null, seen = unseen(ask) ? done(c) : null;
+  const again = ask.canRetry ? press(c, 'dis.connectAgain', TRY_AGAIN, 'refresh') : null, seen = unseen(ask) ? done(c) : null;
   return { filled: again ?? seen, ways: [again && seen, skip(c)], copies: [...copy('Callsign', callsign), ...copy('Type', type)] };
 };
 function connectSays({ s, ask }: AskCase) {

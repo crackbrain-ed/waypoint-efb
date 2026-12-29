@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
 using WayPoint.Core.Network;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Outside;
@@ -329,7 +330,7 @@ internal static class HistoryRoutes
         {
             var (result, view) = await history.ViewAsync();
             return result == HistoryResult.Ok ? Results.Json(view, Snapshot.Json)
-                : Failure(503, "store-unavailable", "wayPoint can't read the flight file.");
+                : Failure(503, "store-unavailable", Words.FlightFileUnread);
         });
         app.MapPost("/api/history/read", async () => Told(await history.ReadAsync(), 202));
         app.MapPost("/api/history/bring-in", async (HttpRequest request) =>
