@@ -70,6 +70,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     public IReadOnlyList<Outline> Areas { get; private set; } = [];
     /// <summary>The plan on the pilot's connection, by the last feed.</summary>
     public Filing? OwnPlan => _pilot?.Plan;
+    /// <summary>When the pilot's connection began, by the network's clock.</summary>
+    public DateTimeOffset? OwnSince => _pilot?.Since;
     /// <summary>The squawk last assigned to the pilot; null for none.</summary>
     public string? AssignedSquawk => _pilot?.AssignedTransponder is { Length: 4 } code && code != "0000" ? code : null;
     /// <summary>A plan is filed under the pilot's ID and not attached to a connection.</summary>

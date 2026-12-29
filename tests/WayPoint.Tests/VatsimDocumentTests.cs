@@ -71,6 +71,41 @@ public sealed class VatsimDocumentTests
         Assert.Empty(feed.Prefiles);
     }
 
+    /// <summary>Only the pilot's own leaves the plugin, and only a time that can be one.</summary>
+    [Theory]
+    [InlineData("\"2026-01-10T09:13:57.1234567Z\"", true)]
+    [InlineData("\"2026-01-10T09:13:57.123456789Z\"", true)]
+    [InlineData("\"2026-01-10T10:00:01Z\"", false)]
+    [InlineData("\"0001-01-01T00:00:00Z\"", false)]
+    [InlineData("\"soon\"", false)]
+    [InlineData("null", false)]
+    public void The_pilots_logon_is_told_when_it_can_be_one(string logon, bool told)
+    {
+        var feed = Plugins.VatsimPlugged.Feed($$"""
+            {"general":{"update_timestamp":"2026-01-10T10:00:00Z"},"controllers":[],"prefiles":[],"pilots":[
+             {"cid":9000001,"callsign":"XAMPLE1","logon_time":{{logon}}},{"cid":9000002,"callsign":"XOTHER9","logon_time":"2026-01-10T09:00:00Z"}]}
+            """);
+        Assert.Equal(told, feed.Pilots[0].Since is { Hour: 9, Minute: 13, Second: 57 });
+        Assert.Equal(told, feed.Pilots[0].Since is not null);
+        Assert.Equal(new NetworkPilot("", "XOTHER9", null, null, null), feed.Pilots[1]);
+    }
+
+    /// <summary>The connection before may still be listed: the later one is the pilot's, and without both times none is known.</summary>
+    [Theory]
+    [InlineData("\"2026-01-10T09:00:00Z\"", "\"2026-01-10T09:30:00Z\"", "2222", true)]
+    [InlineData("\"2026-01-10T09:30:00Z\"", "\"2026-01-10T09:00:00Z\"", "1111", true)]
+    [InlineData("null", "\"2026-01-10T09:30:00Z\"", "1111", false)]
+    [InlineData("\"2026-01-10T09:00:00Z\"", "null", "1111", false)]
+    public void Of_two_entries_of_the_pilot_the_later_connection_counts(string first, string second, string squawk, bool told)
+    {
+        var feed = Plugins.VatsimPlugged.Feed($$"""
+            {"general":{"update_timestamp":"2026-01-10T10:00:00Z"},"controllers":[],"prefiles":[],"pilots":[
+             {"cid":9000001,"callsign":"XAMPLE1","transponder":"1111","logon_time":{{first}}},{"cid":9000001,"callsign":"XAMPLE1","transponder":"2222","logon_time":{{second}}}]}
+            """);
+        var own = Assert.Single(feed.Pilots);
+        Assert.Equal((squawk, told), (own.Transponder, own.Since is not null));
+    }
+
     /// <summary>Who is online is taken as before; only that nobody else is can't be said.</summary>
     [Theory]
     [InlineData("""[{"callsign":"XEXA_TWR","frequency":"120.500","facility":4}]""", 1, true)]
