@@ -221,6 +221,96 @@ public sealed class ToldAtLandingTests
         Assert.Equal((false, false, null, null), (told.ForecastRead, told.WarningsRead, told.Forecast, told.Report));
     }
 
+    /// <summary>The flight itself leaves at 10:08 and is at the area from 10:24 on. The plan is the given minutes before it: a late flight.</summary>
+    private static Drive Late(int minutes, params AreaWarning[] warnings) => new Drive(() => Plans.Setup) { Weather = new Given(() => Read(Taf(), true, warnings)) }.StartOffline().ReadChanged(plan =>
+    {
+        foreach (var time in new[] { "est_out", "est_off", "est_on", "est_in" })
+            plan["times"]![time] = DateTimeOffset.Parse((string)plan["times"]![time]!).AddMinutes(-minutes).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+    }).Real();
+    private static AreaWarning Between(double fromMinute, double toMinute) => Rough(20000, 30000) with { From = At(fromMinute * 60), To = At(toMinute * 60) };
+
+    /// <summary>Flown on to the second given; what cruise says on the way, each once.</summary>
+    private static List<string> Ahead(Drive drive, int from, int to)
+    {
+        List<string> said = [];
+        for (var second = from; second <= to; second += 30)
+            if (drive.On(second).Snapshot.Flight!.Warning?.Text is { } text && said.LastOrDefault() != text) said.Add(text);
+        return said;
+    }
+
+    /// <summary>613 minutes: the plan is of the evening before.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(40)]
+    [InlineData(90)]
+    [InlineData(613)]
+    [InlineData(-30)]
+    [InlineData(40, 900)]
+    [InlineData(613, 900)]
+    public void In_the_air_a_warning_that_only_the_real_times_meet_is_told_and_kept(int late, int? restart = null)
+    {
+        using var drive = Late(late, Between(23.5, 27));
+        if (restart is { } at)
+        {
+            drive.On(at).Restart().Connect().On(at + 5);
+            if (drive.Snapshot.Flight!.Status == FlightStatus.Interrupted) drive.Resume();
+            drive.Real();
+        }
+        Assert.Equal(["Severe turbulence warned around XAAAC"], Ahead(drive, 960, 1590));
+        Assert.Equal(("XAAAC", drive.Briefing!.RoughToldOn), (drive.Briefing.Rough?.Near, drive.Briefing.Rough?.On));
+    }
+
+    /// <summary>It is over, or has not begun, when the aircraft is there. Left early, the gate told of it by the plan.</summary>
+    [Theory]
+    [InlineData(5)]
+    [InlineData(40)]
+    [InlineData(90)]
+    [InlineData(613)]
+    [InlineData(-30)]
+    public void One_that_only_the_planned_times_meet_is_not_told_in_the_air(int late)
+    {
+        using var drive = Late(late, Between(24 - late, 25.5 - late));
+        Assert.Empty(Ahead(drive, 30, 1590));
+        Assert.Equal((late < 0, null), (drive.Briefing?.RoughToldOn is not null, drive.Briefing?.Rough));
+    }
+
+    [Fact]
+    public void Late_it_is_told_at_the_gate_and_in_cruise_as_often_as_on_time()
+    {
+        (int, string) Told(int late)
+        {
+            using var drive = Late(late, Between(0, 240));
+            var gate = drive.On(150).Snapshot.Flight!.Brief!.Lines.Count(l => l.Id == "warnings" && l.More is null && l.Text.StartsWith(" near XAAAC, about 10:2", StringComparison.Ordinal));
+            var told = drive.Briefing!.RoughToldOn;
+            var said = (gate, string.Join('|', Ahead(drive, 180, 1590)));
+            Assert.Equal(told, drive.Briefing!.RoughToldOn);
+            Assert.DoesNotContain(drive.Snapshot.Flight!.Alerts ?? [], a => a.Body.Contains("turbulence", StringComparison.OrdinalIgnoreCase));
+            return said;
+        }
+        Assert.All(new[] { 0, 5, 40, 90 }, late => Assert.Equal((1, "Severe turbulence warned around XAAAC"), Told(late)));
+    }
+
+    /// <summary>What the stand comes to tell while the clock goes on, a read of the time before did not.</summary>
+    [Fact]
+    public void What_the_brief_comes_to_tell_at_the_stand_is_kept_with_it()
+    {
+        using var drive = Late(40, Between(60, 240));
+        Assert.Null(drive.On(60).Briefing?.RoughToldOn);
+        drive.Session.Tick(At(45 * 60));
+        Assert.Contains("near XAAAC", drive.Session.Snapshot(At(45 * 60)).Flight!.Brief!.Lines.Single(l => l.Id == "warnings").Text, StringComparison.Ordinal);
+        Assert.NotNull(drive.Briefing!.RoughToldOn);
+    }
+
+    /// <summary>Joined in the air: no take-off was seen, and the plan's stands.</summary>
+    [Fact]
+    public void Without_a_take_off_seen_the_warnings_go_by_the_plan_s()
+    {
+        using var drive = Late(40, Between(23.5, 27)).Play(960, from: 900);
+        Assert.Null(FlightFigures.Times(drive.Store.Load(drive.Session.FlightId!)!.Stages).TakeOff);
+        Assert.Empty(Ahead(drive, 990, 1590));
+    }
+
     /// <summary>C6: the four values of a flight are worked out once, as it completes, with what was kept at its landing.</summary>
     [Theory]
     [InlineData(true)]
