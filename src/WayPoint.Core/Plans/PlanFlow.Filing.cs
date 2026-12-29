@@ -118,7 +118,8 @@ public sealed partial class PlanFlow
             FilingAt.TextDiffers when step.Label?.StartsWith("?", StringComparison.Ordinal) == true =>
                 $"wayPoint did not file: it can't compare the {Field(step.Label[1..])}, {step.Shown} in the link and {step.Sent} in the plan.",
             FilingAt.TextDiffers => $"wayPoint did not file: the link has {Field(step.Label!)} {step.Shown}, the plan {step.Sent}.",
-            FilingAt.Unread => $"wayPoint did not file: {network} can't be read right now.",
+            FilingAt.Unread when step.NotShown => $"wayPoint did not file: {network} doesn't show you now.",
+            FilingAt.Unread => $"wayPoint did not file: {network}'s data was not read.",
             FilingAt.Differs => $"wayPoint did not file: the form shows {step.Label} {step.Shown}, not {step.Sent}.",
             FilingAt.Missing => $"wayPoint did not file: it can't find the {step.Label} on the page.",
             FilingAt.PageError => "wayPoint did not file: the page reports an error.",

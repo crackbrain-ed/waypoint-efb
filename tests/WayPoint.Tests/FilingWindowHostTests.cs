@@ -653,7 +653,7 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         await run.Feed();
         await run.Feed(61);
-        var ask = await run.Ask(a => Line(a).Contains("can't be read"));
+        var ask = await run.Ask(a => Line(a).StartsWith("wayPoint did not file: VATSIM's data was not read. "));
         Assert.Equal("stopped", Window(ask));
         Assert.Empty(run.Pages.Windows);
         run.Vatsim.Silent = false;

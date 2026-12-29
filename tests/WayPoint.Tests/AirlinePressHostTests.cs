@@ -634,7 +634,7 @@ public sealed class AirlinePressHostTests
         await b.BookForMe();
         await b.LookAt();
         Assert.Equal(2, b.Pages.Windows.Count);
-        Assert.Equal(("Looking for the booking in vAMSYS.", true), await b.Ask());
+        Assert.Equal(("Looking in vAMSYS.", true), await b.Ask());
         await b.Looks(20);
         if (sign == "late")
         {

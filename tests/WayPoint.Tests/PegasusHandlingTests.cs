@@ -440,7 +440,7 @@ public sealed class PegasusHandlingTests
         var other = Look(view: PegasusView.Other, cancels: 1);
         var unknown = new Run(Prepare);
         unknown.Turns(other, 30);
-        Assert.Equal((new TrackerOwnWords("wayPoint refreshes Pegasus", "wayPoint refreshes Pegasus.") { Works = true }, NotAsKnown),
+        Assert.Equal((new TrackerOwnWords("wayPoint refreshes Pegasus", "") { Works = true }, NotAsKnown),
             (unknown.Handling.Words.Refresh, unknown.Why));
         unknown.Turns(other, 10);
         Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: refresh Pegasus so your booking shows."), unknown.Handling.Words.Refresh);
@@ -448,7 +448,7 @@ public sealed class PegasusHandlingTests
         Assert.Equal(new TrackerOwnWords("wayPoint starts the flight in Pegasus", "wayPoint starts the flight in Pegasus once your booking shows there."),
             unknown.Handling.Words.Start);
         unknown.Turn(Empty);
-        Assert.Equal(("refresh", "wayPoint refreshes Pegasus."), (unknown.Handling.View!.Step, unknown.Line));
+        Assert.Equal(("refresh", ""), (unknown.Handling.View!.Step, unknown.Line));
         unknown.ToTheBookingPage();
         Assert.True(unknown.Until(TrackerStep.Start, Booking));
         Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], unknown.Presses);

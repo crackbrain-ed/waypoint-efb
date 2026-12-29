@@ -157,7 +157,7 @@ internal static class Waits
         if (known == Tracker && word == "pressed") limit = ask.Id == AskIds.Shown(AskId.TrackerRefresh) ? "tracker, its flight" : ask.Id == AskIds.Shown(AskId.TrackerComplete) ? "tracker, the sent report" : limit;
         var counts = known == Tracker && word == "counting" && s.Tracker is { } t && t.FlightId == flight.Id ? s.Tracker : null;
         // What the tracker waits on stands in its line alone.
-        var on = known == Tracker && word == "waiting" ? string.IsNullOrWhiteSpace(ask.Line) ? null : ask.Line : word;
+        var on = known == Tracker && word == "waiting" ? string.IsNullOrWhiteSpace(ask.Line) ? ask.Title is "" ? null : ask.Title : ask.Line : word;
         return new(at, on, counts is not null || ask.Until is not null || ask.Activity is { Since: not null, SlowAfter: > 0 }, limit is null ? [] : [limit])
         {
             Pilot = limit is Books or Makes or Files, First = ask.State == "current", Counts = counts?.Round, End = ask.Until,

@@ -71,6 +71,7 @@ public sealed record TrackerWords(bool On, bool HoldsReport)
 public sealed record TrackerStands(TrackerHandling.State At, TimeSpan? Longest);
 
 /// <param name="Title">Null leaves the ask's own.</param>
+/// <param name="Line">Empty where the title says all.</param>
 public sealed record TrackerOwnWords(string? Title, string Line)
 {
     /// <summary>It ends without the pilot: there is nothing to press.</summary>
@@ -299,8 +300,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return new(title, $"Waiting for {name} to find the sim. Then wayPoint starts the flight in {name}.") { Works = !Overdue };
         byItself &= needs is null;
         return new(title, (wait is not null ? $"{wait} Then wayPoint {(refresh ? "refreshes" : "starts the flight in")} {name}."
-            : refresh ? $"wayPoint refreshes {name}."
-            : BookingShows ? $"wayPoint starts the flight in {name}."
+            : refresh || BookingShows ? ""
             : $"wayPoint starts the flight in {name} once your booking shows there.")) { Works = byItself };
     }
 

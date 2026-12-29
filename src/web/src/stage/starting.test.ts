@@ -217,6 +217,9 @@ test('while the tracker waits for the sim its row says how the app stands, and w
   const d = now(s);
   assert.deepEqual([d.sentence!.text, d.sentence!.second, d.step!.steps.map((x) => x.said)], ['Waiting for MSFS.', undefined, ['Running']]);
   assert.ok(labels(d).includes('Open Pegasus'));
+  // With no line of its own the title is what is said.
+  Object.assign(ask, { title: 'wayPoint refreshes Pegasus', line: '' });
+  assert.deepEqual([now(s).sentence!.text, now(s).sentence!.second], ['wayPoint refreshes Pegasus.', undefined]);
 });
 
 test('under Launch stand the apps of the run and of the flow alone', () => {

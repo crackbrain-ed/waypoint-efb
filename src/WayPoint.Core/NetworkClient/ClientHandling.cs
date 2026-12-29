@@ -310,7 +310,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     private string? ConnectLine(ClientFacts f)
     {
         if (_counting is { Connect: true } counting)
-            return (f.Use == CallsignUse.CantTell ? $"Can't tell if {counting.Callsign} is free: {Network}'s data can't be read. " : "") + "Press Stop to connect yourself.";
+            return (f.Use == CallsignUse.CantTell ? $"Not known if {counting.Callsign} is free. " : "") + "Press Stop to connect yourself.";
         switch (_connect.End)
         {
             case End.Sent: return $"wayPoint asked {Client} to connect.";

@@ -371,7 +371,7 @@ public sealed class BookingRestartTests : IDisposable
             Assert.Null(ask.Differs);
             List<string> buttons = [ask.Open ?? "Open vAMSYS", .. ask.CanRetry ? ["Try again"] : Array.Empty<string>(), .. ask.OpenPress is { MayEnd: true } ? ["No booking there"] : Array.Empty<string>()];
             Assert.Equal((press is "own" ? "flight" : press is "earlier" or "no route" ? "earlier" : "note", press is "locked" or "unread" ? null : (DateTimeOffset?)At(1)), (ask.OpenPress?.Of, ask.OpenPress?.At));
-            if (ask.Window == "working") Assert.DoesNotMatch("\\b[Pp]ress [A-Z]", ask.Line);
+            if (ask.Window == "working") Assert.DoesNotMatch("\\b[Pp]ress \\w", ask.Line);
             else Assert.True(ask.Open is not null || ask.CanRetry, what);
             foreach (System.Text.RegularExpressions.Match named in System.Text.RegularExpressions.Regex.Matches(ask.Line, "\\b[Pp]ress ([A-Z][A-Za-z ]*?)(?=[:.,]| in a few| only if| to see)"))
                 Assert.True(buttons.Contains(named.Groups[1].Value), $"{what}: {named.Groups[1].Value}");
@@ -591,7 +591,7 @@ public sealed class BookingRestartTests : IDisposable
         Holds("You pressed I've booked it. Press Look at vAMSYS: wayPoint only looks for the booking.", "Look at vAMSYS");
         foreach (var (step, line, open) in new (BookingStep, string, string?)[]
         {
-            (new(BookingAt.Finding), "Looking for the booking in vAMSYS.", null),
+            (new(BookingAt.Finding), "Looking in vAMSYS.", null),
             (new(BookingAt.SignedOut), "You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.", "Sign in to vAMSYS"),
             (new(BookingAt.ListUnread), "wayPoint can't read the flight list, so it can't tell if the booking is there. Press Look at vAMSYS to see.", "Look at vAMSYS"),
             (new(BookingAt.NoAnswer), "vAMSYS has not answered in time. Press Look at vAMSYS to see why.", "Look at vAMSYS"),
@@ -1157,8 +1157,8 @@ public sealed class BookingRestartTests : IDisposable
             return (Ask().Title, Ask().Line);
         }
         Assert.Equal(("Booking your flight", "wayPoint pressed Create Booking and waits for vAMSYS. Nothing to press. If no booking shows within a minute, wayPoint says so here."), Said(new(BookingAt.Pressed)));
-        Assert.Equal(("Looking for your booking", "Looking for the booking in vAMSYS."), Said(new(BookingAt.Opening)));
-        Assert.Equal(("Looking for your booking", "Looking for the booking in vAMSYS."), Said(new(BookingAt.Finding)));
+        Assert.Equal(("Looking for your booking", "Looking in vAMSYS."), Said(new(BookingAt.Opening)));
+        Assert.Equal(("Looking for your booking", "Looking in vAMSYS."), Said(new(BookingAt.Finding)));
         Assert.Equal("You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint looks for the booking after that.", Said(new(BookingAt.SignedOut)).Line);
         Assert.Equal("vAMSYS asks which airline. Press Choose the airline: wayPoint looks for the booking after that.", Said(new(BookingAt.ChooseAirline)).Line);
         Assert.Equal("vAMSYS asks for a security check. Press Do the security check: wayPoint looks for the booking after that.", Said(new(BookingAt.RobotCheck)).Line);
@@ -1172,6 +1172,20 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal("vAMSYS has a booking open, so wayPoint did not book again. Press Look at vAMSYS to see it.", Said(new(BookingAt.AlreadyBooked)).Line);
         Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Look in vAMSYS in your browser. Press No booking there only if it shows none.", Said(new(BookingAt.NoRuntime)).Line);
         Assert.Equal(("Look at vAMSYS", false), (Ask().Open, Ask().CanRetry));
+    }
+
+    [Fact]
+    public void A_booking_nobody_saw_is_only_looked_for()
+    {
+        string Said(bool unseen, BookingStep? step) => new PlanFlow("f", new(Tools.VamsysOffline, "XEXA", "XEXB", At(0)), [], plugins: Plugins.SimBriefPlugged.Quiet)
+        {
+            PilotBooked = true, BookingUnseen = unseen, Booking = step,
+        }.Asks().Single(a => a.Id == "makePlan").Line;
+        Assert.Equal(
+        [
+            "wayPoint doesn't know whether you have a booking. Press Look at vAMSYS: wayPoint only looks.",
+            "vAMSYS shows no booking yet. Check its airline, then press Look at vAMSYS in a few minutes: wayPoint only looks.",
+        ], new[] { Said(true, null), Said(false, Looked) });
     }
 
     [Fact]
