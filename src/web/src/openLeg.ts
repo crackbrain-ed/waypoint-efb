@@ -141,7 +141,7 @@ export function flapsText(index: unknown, name: unknown, positions: unknown): st
   return `Position ${index}${Number.isInteger(positions) && (positions as number) >= (index as number) ? ` of ${positions}` : ''}`;
 }
 
-const TOUCH = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
+const TOUCH = "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest from just before the contact to 2 seconds after it.";
 const TOUCH_FOOT = "Your airline's tracker may show a different figure: it measures in its own way.";
 
 function runwayWords({ runway, from, note }: RunwayInUse, landing: boolean, wind: string | null, aloft: boolean): string {

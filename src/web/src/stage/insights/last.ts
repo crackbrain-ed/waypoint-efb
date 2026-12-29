@@ -132,7 +132,7 @@ export const importedSay = ({ onlineMinutes }: ImportedView) =>
 /** How the whole page is measured. */
 export const howHome = (view: Insights) => ({
   link: 'How this is measured', title: 'Insights',
-  measure: measuredBy(view, `${USUAL_RULE} ${tensRule} ${changedRule} ${sixtyRule(true)} Your first and last 10 landings over all types take 20 landings. `
+  measure: measuredBy(view, `${USUAL_RULE} ${tensRule} ${changedRule} ${sixtyRule(true)} The first 10 landings over all types show from 20. `
     + 'wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. '
     + `${RUN_RULE} ${ABOUT_PLACE} The landing score counts touchdown point and centreline only from 1.0.16 on. ${G_METHOD} ${view.types.map((t) => limitSay(t.name ?? 'Type not told', t.limit)).join(' ')}`.trim(), { footer: true }),
 });

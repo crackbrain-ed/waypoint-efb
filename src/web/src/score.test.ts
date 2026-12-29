@@ -21,7 +21,7 @@ const NOTES: Note[] = [
 test('a scored flight shows parts, the number in whole points and what it is from', () => {
   const d = scored();
   const landing = scorePanel(d, d.landing!);
-  assert.equal(landing.sub, 'The parts first, then the number. The softest landing is not the best one.');
+  assert.equal(landing.sub, 'The softest landing is not the best one.');
   assert.equal(landing.number, String(d.landing!.number));
   assert.equal(landing.of, 'of 100');
   assert.equal(landing.from, 'from 3 of 5 parts');
@@ -31,9 +31,9 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.deepEqual(landing.parts.map((p) => p.name).slice(0, 3), ['Stable at 1,000 ft and 500 ft', 'Touchdown', 'Pitch and bank']);
   assert.equal(why(d, d.landing!, 'touchdown'), '1.21 G, good. Up to 1.5 G gets full marks, soft and good alike.');
   assert.equal(why(d, d.landing!, 'attitude'), '3.2° nose up, 1.1° of bank: all inside the limits.');
-  assert.match(landing.measure.method, /The part Touchdown goes by the G: full marks up to 1\.5 G, soft and good alike, then evenly down to none at the type's limit\./);
-  assert.match(landing.measure.method, /without a G reading is judged by its landing rate .* the score of an older one can have changed once\./);
-  assert.match(landing.measure.method, /G no longer counts in Pitch and bank, which are half of that part each\./);
+  assert.match(landing.measure.method, /Touchdown goes by the G: full marks up to 1\.5 G, soft and good alike\. From there it goes evenly down to none at the type's limit\./);
+  assert.match(landing.measure.method, /Without a G reading, the landing rate is judged against the healthy band\..* an older score can have changed once\./);
+  assert.match(landing.measure.method, /Pitch and bank are half of their part each\./);
   assert.equal(why(d, d.landing!, 'aiming'), 'Not counted for flights before 1.0.16.');
   assert.deepEqual(landing.cond, [{ icon: 'wind', text: 'Wind 250° 10 kt at touchdown' }]);
 
@@ -43,7 +43,7 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.equal(why(d, d.flight!, 'airTime'), '35 min, as planned, with 8 kt more tailwind than the plan.');
   assert.equal(why(d, d.flight!, 'fuel'), "wayPoint can't read fuel yet.");
   assert.deepEqual(flight.cond, [{ icon: 'wind', text: 'Tailwind 23 kt, plan 15 kt' }]);
-  assert.equal(flight.measure.method.startsWith('Method: draft 3.'), true);
+  assert.equal(flight.measure.method.startsWith('Method 3.'), true);
   assert.doesNotMatch(flight.measure.method, /Touchdown/);
   assert.match(landing.measure.method, /not widened, because wayPoint doesn't know the gusts/);
   assert.equal(landing.measure.footer, "Never compared with the airline's points or with other pilots.");
@@ -108,8 +108,8 @@ test('the two parts for the place say about where it is only about, and their li
   assert.equal(why(d, d.landing!, 'centreline'), '40 ft right of the centreline. Up to 15 ft gets full marks.');
   d.limits!.place.aimingFullFrom = 900;
   const { method } = scorePanel(d, d.landing!).measure;
-  assert.match(method, /from 900 to 2,000 ft past the threshold, then evenly down to none at 500 and 3,500 ft\. The centreline gets full marks up to 15 ft off it, then evenly down to none at 60 ft\./);
-  assert.match(method, /150 ft of room past the threshold and 15 ft beside the centreline\. Both count only for flights from 1\.0\.16 on\./);
+  assert.match(method, /from 900 to 2,000 ft past the threshold\. They go evenly down to none at 500 and 3,500 ft\. Centreline: full marks up to 15 ft off, evenly down to none at 60 ft\./);
+  assert.match(method, /150 ft wider past the threshold, 15 ft beside the centreline\. Both count only for flights from 1\.0\.16 on\./);
 });
 
 test('a gate that fails on something else names it, speed first', () => {
@@ -198,8 +198,8 @@ test('the verdicts say what was looked at, and why where they can\'t', () => {
   }
   const [unknown] = verdicts(d);
   assert.equal(unknown.heading, "1,000 ft: not judged");
-  assert.equal(unknown.rows[0].text, "Can't tell: the recording has a gap");
-  assert.equal(unknown.rows[3].text, "Against the path: can't tell. No glide path signal was received.");
+  assert.equal(unknown.rows[0].text, "Not known: the recording has a gap");
+  assert.equal(unknown.rows[3].text, "Against the path: not known. No glide path signal was received.");
 });
 
 test('the path row says above or below the glide path', () => {

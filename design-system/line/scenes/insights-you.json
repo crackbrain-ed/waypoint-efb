@@ -274,7 +274,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Those take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XTRI: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XQUD: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -2492,7 +2492,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Those take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XTRI: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. XQUD: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6251,7 +6251,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Those take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }
@@ -6977,7 +6977,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The median G at touchdown over your last 10 landings. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores 3.",
+       "method": "The median G at touchdown over your last 10 landings. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. It has not been compared with a real recorder. Those take 8 to 16 samples a second. They can be off by up to 0.4 G. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
        "stale": false
       }
      }

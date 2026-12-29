@@ -76,7 +76,7 @@ test('without a glide slope the path lane says it cannot judge the path', () => 
   const chart = approachChart(d);
   assert.notEqual(chart.height, '');
   const quiet = chart.notes.filter((n) => n.quiet);
-  assert.deepEqual(quiet.map((n) => n.text), ["Against the path: can't tell. No glide path signal was received."]);
+  assert.deepEqual(quiet.map((n) => n.text), ["Against the path: not known. No glide path signal was received."]);
   assert.ok(!notes(chart).includes('on the glide path'));
 });
 

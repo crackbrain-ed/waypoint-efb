@@ -32,5 +32,5 @@ export const told: QuestionWords<'told'> = {
     return alone ? `${day ? `${capital(day)}: ` : ''}${said}` : `${said} ${count} flights kept a briefing.`;
   },
   measure: "Told: the plan's winds and route warnings, and the forecast for the landing hour. Met: the sim's wind, the last report before landing, and G in the warned stretch. The wind you met is the sim's. With live weather off or a preset, the briefing told of other weather. wayPoint doesn't know which was set, so those flights count too. "
-    + 'Before 1.0.16 only what was told was kept, so older flights never say "not told". Before 1.0.9 nothing was kept.',
+    + 'Before 1.0.16 only what was told was kept. Older flights never say "not told". Before 1.0.9 nothing was kept.',
 };

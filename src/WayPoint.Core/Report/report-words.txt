@@ -61,7 +61,6 @@ Saving
 Selection
 Simulator
 Sky
-Some
 Splash
 Store
 System
@@ -354,7 +353,6 @@ details
 device
 did
 didn't
-difference
 differs
 digits
 disabled
@@ -601,7 +599,6 @@ keeping
 keeps
 kept
 key
-key's
 keyboard
 kg
 kgs
@@ -678,7 +675,6 @@ made
 main
 maintenance
 make
-makes
 making
 management
 manifest
@@ -809,9 +805,11 @@ params
 parked
 parking
 part
+partly
 parts
 pass
 passengers
+passes
 password
 past
 paste
@@ -1176,7 +1174,6 @@ typical
 unable
 unauthorised
 unavailable
-unchecked
 under
 understand
 understood
@@ -1265,7 +1262,6 @@ with
 within
 without
 word
-wording
 words
 work
 worked
