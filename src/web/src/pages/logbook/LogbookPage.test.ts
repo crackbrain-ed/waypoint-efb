@@ -156,7 +156,7 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   const waiting = await openLogbook(logbookViews.reading());
   for (const tab of Object.values(names)) {
     await waiting.go(tab);
-    assert.match(main(waiting.page), /Reading your logbook…/, tab);
+    assert.match(main(waiting.page), /Reading your logbook/, tab);
     assert.equal(waiting.page.all('.wl-page-logbook__wait').length, 4, tab);
   }
   waiting.end();
@@ -182,7 +182,7 @@ test('a book that is read in part keeps the ring and is read again, and one that
   let reads = 0;
   const parts = [twenty({ unread: 60, waiting: 80, withoutValues: 60 }), twenty({ waiting: 20, withoutValues: 1 })];
   const { page, go, end } = await openLogbook(at('reading'), null, { insights: async () => parts[Math.min(reads++, 1)] });
-  assert.match(main(page), /Reading your logbook…/);
+  assert.match(main(page), /Reading your logbook/);
   assert.equal(rows(page).length, 0);
   for (const stop = Date.now() + 5000; reads < 2 && Date.now() < stop;) await act(async () => { await new Promise((ok) => setTimeout(ok, 50)); });
   await settle();

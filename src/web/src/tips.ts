@@ -7,14 +7,14 @@ export type PlaceId = 'fly' | 'flows' | 'logbook' | 'settings';
 
 /** The place's name and its one line: always shown, it is the place's title. */
 export const places: Record<Exclude<PlaceId, 'settings'>, { name: string; line: string }> = {
-  fly: { name: 'Fly', line: 'Choose how you fly, pick the flight, press Dispatch.' },
+  fly: { name: 'Fly', line: 'Choose how you fly and which flight, then press Dispatch.' },
   flows: { name: 'Flows', line: 'What wayPoint does for this kind of flight, in order.' },
   logbook: { name: 'Logbook', line: 'Every flight you flew, and what they show over time.' },
 };
 
 /** Fly's line for each kind of flight. */
 export const flyLines: Record<FlightKind, string> = {
-  airline: 'Choose how you fly, pick the flight, press Dispatch.', planned: 'Choose how you fly, set the route, press Dispatch.', free: 'Choose how you fly, say where from, press Dispatch.',
+  airline: 'Choose how you fly and which flight, then press Dispatch.', planned: 'Choose how you fly and your route, then press Dispatch.', free: 'Choose how you fly and where from, then press Dispatch.',
 };
 
 /** The "i" beside a control whose effect is not obvious. */

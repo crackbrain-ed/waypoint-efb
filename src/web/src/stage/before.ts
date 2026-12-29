@@ -86,7 +86,7 @@ export const ENDS = 'How it ends';
 function ends(s: Snapshot): StageRow[] {
   const { from: a, to: b, scenario } = live.start(s) ?? {}, wire = 'dis.facts', away = live.asks(s)?.some((x) => x.id === 'jumpseat' && (x.state === 'current' || x.state === 'waiting'));
   if (!isAirline(scenario) || live.plan(s)) return [];
-  return [...some(wire, 'From', away || !a ? null : `${a}, where ${live.listsAirline(s)?.name ?? 'your airline'} has you`), ...some(wire, 'To', b && `${b}, from the flight you picked`)];
+  return [...some(wire, 'From', away || !a ? null : `${a}, where ${live.listsAirline(s)?.name ?? 'your airline'} has you`), ...some(wire, 'To', b && `${b}, from the flight you chose`)];
 }
 
 function factsOf(s: Snapshot, id: StopId, lost: boolean, step: StageStep | null): StageRow[] {

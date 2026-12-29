@@ -55,7 +55,7 @@ test('risks 1, 3 and 5: every state of the jumpseat has the words and the presse
   for (const at of JUMPS) {
     const view = jumpsTo(at, { says: 'Example words.' }), b = await openBefore(view), row = activities['act.jumpseat'] as { done: readonly string[] };
     const of = jumpseatSays(view.snapshot.jumpseat!, 'XEXD', 'Example Air', view.snapshot.now), all = `${words(b)} ${text(b, '.wl-page-before__under')}`;
-    assert.ok(all.includes(`${of.words}${of.as ?? ''}`.replaceAll('*', '').replace(/(…|\.)$/, '').trim()), `${at}: ${all}`);
+    assert.ok(all.includes(`${of.words}${of.as ?? ''}`.replaceAll('*', '').replace(/\.$/, '').trim()), `${at}: ${all}`);
     const shown = b.page.all('.wl-app-shell__side button, .wl-page-before__under button').map((e) => e.textContent!.trim());
     for (const p of of.presses) assert.ok(shown.includes(p.words), `${at}: ${p.words} in ${shown.join(', ')}`);
     assert.ok(waysOn(b) > 0 || at === 'reading' || at === 'noAnswer', at);
@@ -186,7 +186,7 @@ test('risks 1 and 3: a jumpseat is said also where the list can not be read: it 
   for (const at of JUMPS) for (const [name, lists] of UNLISTED) {
     const b = await openBefore(jumpsTo(at, { says: 'Example words.' }, lists)), view = jumpsTo(at, { says: 'Example words.' }), all = `${words(b)} ${text(b, '.wl-page-before__under')}`, of = `${at}, ${name}`;
     const said = jumpseatSays(view.snapshot.jumpseat!, null, 'Example Air', view.snapshot.now);
-    assert.ok(all.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '').replace(/(…|\.)$/, '').trim().slice(0, 25)), `${of}: ${all}`);
+    assert.ok(all.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '').replace(/\.$/, '').trim().slice(0, 25)), `${of}: ${all}`);
     assert.equal(!!dispatch(b), !['working', 'reading', 'noAnswer', 'signedOut', 'chooseAirline', 'robotCheck'].includes(at), of);
     if (dispatch(b)) assert.ok(!dispatch(b).disabled, of);
     else assert.ok(!/Press Dispatch/.test(all), of);
@@ -408,7 +408,7 @@ test('E9b.7: every outcome of a switch of the airline is said, also beside a cas
     const airline = { name: 'Example Air', from: 'select' as const, choices: 2, list, switch: { at, name: 'Sample Wings' } }, seen: string[] = [];
     for (const view of [before('vamsysVatsim', booked), caseViews.unsent()]) { const b = await openBefore({ ...view, lists: airlineLists({ airline }) }); seen.push(`${words(b)} ${text(b, '.wl-page-before__under')}`); assert.ok(waysOn(b) > 0 || b.page.all('.wl-select-box').length > 1, at); b.end(); }
     const said = (await import('../../flyModel.ts')).airlineSays(airline).words;
-    if (said) for (const one of seen) assert.ok(one.includes(said.replace(/[….]$/, '')), `${at}: ${said} in ${one}`);
+    if (said) for (const one of seen) assert.ok(one.includes(said.replace(/\.$/, '')), `${at}: ${said} in ${one}`);
   }
 });
 
