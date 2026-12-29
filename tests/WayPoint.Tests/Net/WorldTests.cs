@@ -132,6 +132,21 @@ public sealed partial class WorldTests : IDisposable
     }
 
     [Fact]
+    public async Task A_page_that_can_be_read_no_more_and_again_is_noted_each_time_and_once()
+    {
+        var window = await Ready(Routes);
+        var document = window.Document;
+        foreach (var state in new[] { "on", "off", "on" })
+        {
+            _world.Set($"internet.{state}");
+            await window.AskAsync(Looks, false);
+            await window.AskAsync(Looks, false);
+        }
+        Assert.Equal(document, window.Document);
+        Assert.Equal([Ledger.Page, Ledger.NoPage, Ledger.Page], _world.Ledger.All.Where(e => e.Act == Act.Read).Select(e => e.What));
+    }
+
+    [Fact]
     public async Task A_window_the_pilot_hides_goes_on_and_one_that_crashes_does_not()
     {
         var (hidden, ends) = (0, new List<PageEnd>());
