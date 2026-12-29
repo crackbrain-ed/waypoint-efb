@@ -12,7 +12,7 @@ import type { LineStretch } from './linePlace.ts';
 import { pathOf } from './debrief/path.ts';
 import { headOf } from './head.ts';
 import { pictureOf } from './picture.ts';
-import { drawnOf, layoutOf, viewOf } from '../ui/line/geometry.ts';
+import { drawnOf, layoutOf, planeLength, viewOf } from '../ui/line/geometry.ts';
 import { netOf } from './net.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
@@ -257,6 +257,7 @@ test('on every width the flight that ended has its gate with the sign, and off b
     const { stops } = layoutOf(model, now, viewOf(model, now, { width, height, edge }, steps), steps), said = (id: string) => stops.find((s) => s.stop.id === id && s.look !== 'dot'), where = `${width}${steps ? ' with steps' : ''}`;
     const gate = said('gateIn');
     assert.ok(gate?.signX !== undefined && gate.signX >= 0 && gate.signX < gate.wordsX, `${where}: the gate`);
+    assert.ok(gate.wordY > gate.y || gate.y - gate.wordY >= planeLength({ width }, 376) * 0.34 + 4, `${where}: the gate's words clear of the tail`);
     assert.deepEqual(['off', 'on'].map((id) => !!said(id)?.last), [true, true], `${where}: off blocks and on blocks`);
     // The name of the first gate is over its own mark, close to it.
     const first = said('gateOut');
