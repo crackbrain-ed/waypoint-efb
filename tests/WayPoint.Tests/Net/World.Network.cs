@@ -84,11 +84,13 @@ internal sealed class NetworkStand(World world)
         var filed = Filed is { InFeed: true } f && f.At + ToReachFeed + Late <= stamp ? Filed : null;
         var online = world.Client.Online(stamp);
         var file = world.Is("client", "taken") ? "taken.json"
-            : world.Is("filing", "stillConnected") || online is { } other && other != ClientStand.Callsign ? "connected-other-callsign.json"
+            : world.Is("filing", "stillConnected") || online is { } other && other.Callsign != ClientStand.Callsign ? "connected-other-callsign.json"
             : online is not null ? world.Is("away", "planGone") ? "connected-no-plan.json" : world.Is("away", "planChanged") ? "connected-other-plan.json" : filed is null ? "connected-no-plan.json" : "connected.json"
             : filed is not null ? "feed-filed.json" : "feed-none.json";
         var feed = JsonNode.Parse(PinnedWeb.Read("vatsim", file))!;
         feed["general"]!["update_timestamp"] = Time(stamp);
+        if (online is { } on)
+            foreach (var own in feed["pilots"]!.AsArray().Where(p => p!["cid"]!.GetValue<int>() == 9000001)) own!["logon_time"] = Time(on.Logon);
         // The one that covers the way between the airports is there only for a pilot who comes back to it.
         if (!world.Is("away", "covered")) feed["controllers"]!.AsArray().RemoveAll(c => c!["callsign"]!.GetValue<string>() == "SUEO_FSS");
         else if (!feed["controllers"]!.AsArray().Any(c => c!["callsign"]!.GetValue<string>() == "SUEO_FSS"))

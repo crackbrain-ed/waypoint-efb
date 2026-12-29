@@ -395,9 +395,13 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
         Assert.Equal("checking", Step);
     }
 
-    [Fact]
-    public void Without_the_plugin_two_feeds_ask_and_the_pilots_own_connect_goes_on()
+    /// <summary>A later logon tells the pilot's own connect from the one that ended; else the wait does.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Without_the_plugin_two_feeds_ask_and_the_pilots_own_connect_goes_on(bool told)
     {
+        if (told) _since = At(0);
         Cruise();
         _plugin = new VPilotState.None();
         Feeds(Pilot(), 1);
@@ -409,7 +413,8 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
         Feed(null);
         Second();
         Assert.Equal("connectByHand", Step);
-        Feeds(null, 7);
+        if (told) _since = At(_t);
+        else Feeds(null, 7);
         Feeds(Pilot(), 1);
         Assert.Equal("back", Step);
         Assert.Empty(_asked);
@@ -1010,6 +1015,6 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
     {
         var old = System.Text.Json.JsonSerializer.Deserialize<AwayRecord>(
             """{"LeftAt":"2026-01-10T10:00:00+00:00","Callsign":"XAMPLE1","Type":"XTWN","Selcal":null,"Squawk":null,"Seen":null,"SeenDiffered":false}""")!;
-        Assert.Equal((false, false), (old.Unasked, old.SinceUnknown));
+        Assert.Equal((false, false, null), (old.Unasked, old.SinceUnknown, old.SeenSince));
     }
 }

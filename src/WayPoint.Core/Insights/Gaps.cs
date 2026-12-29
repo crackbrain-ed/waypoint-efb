@@ -15,8 +15,8 @@ public sealed record FlightGaps(IReadOnlyList<Gap> All, TimeSpan Total, bool Onl
 public static class Gaps
 {
     /// <summary>The stage at a moment; null where none was told yet.</summary>
-    public static FlightStage? StageAt(IEnumerable<StageRow> stages, DateTimeOffset at) =>
-        stages.LastOrDefault(s => (s.At ?? s.NoticedAt) <= at)?.Stage;
+    public static FlightStage? StageAt(IReadOnlyList<StageRow> stages, DateTimeOffset at) =>
+        stages.Standing().LastOrDefault(s => (s.At ?? s.NoticedAt) <= at)?.Stage;
 
     /// <summary>Contact is lost: a stretch begins. One that is open already goes on, now under <paramref name="segment"/>.</summary>
     public static IReadOnlyList<GapRow> Lost(IReadOnlyList<GapRow> rows, DateTimeOffset at, FlightStage? stage, int segment)

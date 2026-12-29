@@ -21,6 +21,9 @@ public sealed class SimLinkSource(ISimLinkFactory factory, Func<SimReadList> rea
     /// <summary>Whether a declared variable counts now, by its key.</summary>
     public Func<string, bool>? Counts { get; init; }
 
+    /// <inheritdoc cref="SimConnected.StartedAt"/>
+    public Func<DateTimeOffset?>? SimStarted { get; init; }
+
     private string? _lastFailure;
 
     public SimSourceKind Kind => SimSourceKind.Real;
@@ -90,7 +93,7 @@ public sealed class SimLinkSource(ISimLinkFactory factory, Func<SimReadList> rea
             SimSignal? signal = null;
             switch (message)
             {
-                case LinkOpened m: signal = new SimConnected(now, SimVariables.DisplayName(m.ApplicationName)); break;
+                case LinkOpened m: signal = new SimConnected(now, SimVariables.DisplayName(m.ApplicationName)) { StartedAt = SimStarted?.Invoke() }; break;
                 case LinkValue m:
                     if (assembler.Set(m.Field, m.Value, now) is { } sample) { signal = new SimSampled(now, sample); lastSample = now; }
                     break;

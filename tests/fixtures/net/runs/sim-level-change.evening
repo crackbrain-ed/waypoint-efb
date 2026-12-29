@@ -1,0 +1,13 @@
+# A step down in cruise that looks like the descent for two minutes, and then the descent.
+run     sim-level-change
+cases   none
+start   scenario=justFly startTools=off closeTools=off
+flight  net/flights/level-change
+pilot   script
+limit   1700
+at 5    pilot press Dispatch from=XEXA to=XEXB
+at +10  pilot flies from=26
+when    flight=completed
+at +20  world msfs=closed
+at +5   pilot press Done
+end     done by 1600

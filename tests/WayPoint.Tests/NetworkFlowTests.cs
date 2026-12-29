@@ -71,6 +71,15 @@ public sealed class NetworkFlowTests
     }
 
     [Fact]
+    public void The_logon_is_the_last_feeds_or_none()
+    {
+        Feed(10, Pilot() with { Since = At(5) });
+        Assert.Equal(At(5), _flow.OwnSince);
+        Feed(25, Pilot());
+        Assert.Null(_flow.OwnSince);
+    }
+
+    [Fact]
     public void The_callsign_waits_until_connected_and_is_gone_when_connecting_was_passed_over()
     {
         Assert.Equal(("waiting", "once connected"), (_flow.CallsignCheck(Plan, false)!.State, _flow.CallsignCheck(Plan, false)!.Note));

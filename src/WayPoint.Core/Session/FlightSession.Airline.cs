@@ -100,6 +100,11 @@ public sealed partial class FlightSession
         // the report first.
         JudgeOnStand(now);
         if (TrackerWatch() != flightId || Plan is not { } plan || _flight is not { } flight) return;
+        if (flight.State.TrackedBefore && !Moved(flight) && read.Signs.Contains(Plugins.Contracts.TrackerSign.TrackingStarted))
+        {
+            flight.State.TrackedBefore = false;
+            _recorder.Touch();
+        }
         Apply(plan.Tracker(read, Moved(flight), now), now);
     }
 

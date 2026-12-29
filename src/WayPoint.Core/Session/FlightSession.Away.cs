@@ -79,6 +79,8 @@ public sealed partial class FlightSession
         public bool On;
         public string? Reason;
         public DateTimeOffset? PressedAt, WaitsSince, AbsentSince, MissingSince;
+        /// <summary>The list that showed a pilot who connected by hand, without the client's word, once the wait was over.</summary>
+        public DateTimeOffset? ShownAt;
         public bool Missing, Anyway, Keep, File, Filing;
         public AwayStep? Stop;
         /// <summary>The controller and the connection <see cref="Stop"/> is about, so that the bar never names nobody.</summary>
@@ -150,17 +152,18 @@ public sealed partial class FlightSession
         }
     }
 
-    private bool FeedShows(string callsign, DateTimeOffset? since, DateTimeOffset now) =>
+    /// <param name="before">The logon of the connection that ended: a later one is the new connection's, however soon it shows.</param>
+    private bool FeedShows(string callsign, DateTimeOffset? since, DateTimeOffset now, DateTimeOffset? before = null) =>
         Network is { } n && n.OnlineNow(now) && callsign.Equals(n.NetworkCallsign, StringComparison.OrdinalIgnoreCase)
-        && (since is not { } at || n.FeedAt - at >= AwayRule.FeedLag);
+        && (since is not { } at || n.FeedAt - at >= AwayRule.FeedLag || AwayRule.IsNewer(n.OwnSince, before));
 
     private bool MayLeave(DateTimeOffset now) =>
         !_rowsUnread && FlownOnNetwork is { } flight && OnNetwork.MayStepAway && Plan?.Picked?.Callsign is { } callsign
-        && AwayRule.CanLeave(_detector?.Stage, Online(callsign, null, now), flight.State.Away);
+        && AwayRule.CanLeave(StageAway, Online(callsign, null, now), flight.State.Away);
 
     /// <summary>The plugin's word where there is one, else the feed's.</summary>
-    private bool Online(string callsign, DateTimeOffset? since, DateTimeOffset now) =>
-        OffNetwork.Knows(_link) ? ClientHandling.Ours(_link, callsign) : FeedShows(callsign, since, now);
+    private bool Online(string callsign, DateTimeOffset? since, DateTimeOffset now, DateTimeOffset? before = null) =>
+        OffNetwork.Knows(_link) ? ClientHandling.Ours(_link, callsign) : FeedShows(callsign, since, now, before);
 
     private AwayCover CoverNow(DateTimeOffset now) => AwayRule.Cover(AtcView(now));
 
@@ -247,7 +250,7 @@ public sealed partial class FlightSession
     {
         var picked = Plan!.Picked!;
         return new(at, picked.Callsign!.ToUpperInvariant(), (type ?? picked.AircraftIcao)?.ToUpperInvariant(),
-            OnNetwork.Filing?.TextOf(picked)?.Selcal, squawk, seen, differed);
+            OnNetwork.Filing?.TextOf(picked)?.Selcal, squawk, seen, differed) { SeenSince = _logon.Now };
     }
 
     /// <summary>The connection ended by itself: the one record made without a press. It sends nothing.</summary>
@@ -335,14 +338,14 @@ public sealed partial class FlightSession
         else if (away.Unasked && _away.On && Dropped(link, now))
         {
             var told = MayTellOff(now);
-            NoteAway(flight, told ? away with { GoneAt = now, BackAt = null, ConnectSentAt = null, SinceUnknown = false } : null);
+            NoteAway(flight, told ? away with { GoneAt = now, BackAt = null, ConnectSentAt = null, SinceUnknown = false, SeenSince = _logon.Now } : null);
             (_away, _askShown) = (new(), null);
             return null;
         }
         // The connection ended before the plan was found: the pilot connects again, or stays away.
         else if (_away.On && Dropped(link, now))
         {
-            NoteAway(flight, away = away with { GoneAt = now });
+            NoteAway(flight, away = away with { GoneAt = now, SeenSince = _logon.Now });
             _away = new() { Failed = true, Reason = OnNetwork.Names.LinkLine(link), Watch = _away.Watch };
         }
         if (_away.On)
@@ -364,14 +367,14 @@ public sealed partial class FlightSession
         return n.FeedAt > _away.AbsentSince;
     }
 
-    /// <summary>Nobody is at the controls: whoever is away is called at the first way down, not when it is sure to be the descent.</summary>
+    /// <summary>Nobody is at the controls: whoever is away is called at the first way down, not when it is sure to be the descent, and nobody is sent away then.</summary>
     private FlightStage? StageAway => _detector is { Leaving: true } ? FlightStage.Descent : _detector?.Stage;
 
     private void WatchAway(AwayRecord away, DateTimeOffset now) =>
         (_away.Watch ??= new(Alerts, away.LeftAt, now - away.GoneAt > TimeSpan.FromSeconds(5), OnNetwork.Names.Network))
             .Look(LoadedSample(now) is not null, TopOfDescentMinutes(now), AtcView(now), StageAway, now);
 
-    private bool Online(AwayRecord away, DateTimeOffset now) => Online(away.Callsign, away.GoneAt, now);
+    private bool Online(AwayRecord away, DateTimeOffset now) => Online(away.Callsign, away.GoneAt, now, away.SeenSince);
 
     private ClientCommand? Leaving(StoredFlight flight, AwayRecord away, ClientState link, DateTimeOffset now)
     {
@@ -467,7 +470,9 @@ public sealed partial class FlightSession
     private void FollowPlan(StoredFlight flight, AwayRecord away, DateTimeOffset now)
     {
         _away.WaitsSince ??= now;
-        var missing = PlanKnown(away, now) && Network!.OwnPlan is null;
+        // Without the client's word the first list after the wait only shows who is there: a plan is missing from the next on.
+        if (away.ConnectSentAt is null && !OffNetwork.Knows(_link) && FeedShows(away.Callsign, away.GoneAt, now)) _away.ShownAt ??= Network!.FeedAt;
+        var missing = Waited(away, now) && Network!.OwnPlan is null && Network.FeedAt != _away.ShownAt;
         if (!missing) _away.MissingSince = null;
         else _away.MissingSince ??= Network!.FeedAt;
         _away.Missing = missing && Network!.FeedAt > _away.MissingSince;
@@ -486,7 +491,10 @@ public sealed partial class FlightSession
 
     /// <summary>The pilot's own entry, read since they came back.</summary>
     private bool PlanKnown(AwayRecord away, DateTimeOffset now) =>
-        Network is { } n && n.ReadSince(away.BackAt!.Value, now) && FeedShows(away.Callsign, away.GoneAt, now);
+        Network is { } n && n.ReadSince(away.BackAt!.Value, now) && FeedShows(away.Callsign, away.GoneAt, now, away.SeenSince);
+
+    /// <summary>The same with the wait over. A plan can attach a moment after its connection shows: whatever files goes by this alone.</summary>
+    private bool Waited(AwayRecord away, DateTimeOffset now) => PlanKnown(away with { SeenSince = null }, now);
 
     private AwayStep AwayStepNow(StoredFlight flight, AwayRecord away, DateTimeOffset now)
     {
@@ -538,6 +546,12 @@ public sealed partial class FlightSession
             || OnNetwork.Filing is not { } on) return null;
         if (_filing is { Step: { At: FilingAt.Limited, Until: { } until } } held && held.FlightId == flight.Id && _away.Filing && now >= until) _away.Filing = false;
         if (_away.Filing) return null;
+        // Asked for before the wait is over: it is made then. Without a list to wait for, the press is judged and says that it can't be read.
+        if (Network?.Fresh(now) == true && Network.FeedAt - flight.State.Away!.GoneAt < AwayRule.FeedLag)
+        {
+            _filing = null;
+            return null;
+        }
         _away.Filing = true;
         if (on.AddressOf(picked) is not { } address || on.TextIn(address) is not { } text) Say(flight.Id, new(FilingAt.NoText));
         else if (FilingText.AgainstPlan(text, picked) is { } d)
@@ -554,7 +568,7 @@ public sealed partial class FlightSession
     private FilingAt? WhyNoPressAgain(AwayRecord away, string planId, DateTimeOffset now)
     {
         var plan = AwayPlan.Of(Network?.OwnPlan);
-        if (!PlanKnown(away, now)) return FilingAt.Unread;
+        if (!Waited(away, now)) return FilingAt.Unread;
         return Plan?.Picked?.RequestId != planId || away.ByHand || plan is not null && !(_away.Over is { } over && plan.Same(over)) || Network?.Prefiled == true
             ? FilingAt.NoLongerFits : null;
     }

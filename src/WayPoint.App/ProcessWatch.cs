@@ -50,6 +50,24 @@ public sealed class ProcessWatch(Func<string, string?> processName) : IProgramWa
     public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools) =>
         tools.ToDictionary(t => t, t => processName(t) is { } name ? Runs(name) : null);
 
+    /// <summary>When the program was started; null when it does not run, runs twice or can't be read.</summary>
+    public DateTimeOffset? StartedAt(string tool)
+    {
+        if (processName(tool) is not { } name) return null;
+        try
+        {
+            var found = Process.GetProcessesByName(name);
+            try
+            {
+                if (found is not [var only]) return null;
+                using var handle = ToolProcess.Open(only.Id, out _);
+                return !handle.IsInvalid && ToolProcess.MadeAt(handle) is { } made ? DateTimeOffset.FromFileTime(made).ToUniversalTime() : null;
+            }
+            finally { foreach (var process in found) process.Dispose(); }
+        }
+        catch (Exception e) when (e is InvalidOperationException or Win32Exception or ArgumentOutOfRangeException) { return null; }
+    }
+
     /// <summary>Whether a process of this name runs, whoever started it and wherever its file is.</summary>
     public static bool? Runs(string name)
     {
