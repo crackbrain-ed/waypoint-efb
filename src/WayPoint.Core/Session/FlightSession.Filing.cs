@@ -50,8 +50,36 @@ public sealed partial class FlightSession
     {
         if (_rowsUnread || flight.State.Filing is not null || plan.StateOf(AskId.SubmitFiling) is null || plan.Picked is not { } picked)
             return false;
-        flight.State.Filing = plan.PressedBefore(picked) is { } press ? press with { PlanId = picked.RequestId, Before = true } : new(picked.RequestId, null);
+        FilingRecord? press;
+        // Without the list nothing is kept, and a flight without a record is never filed by itself.
+        try { press = plan.PressedBefore(picked) ?? PressedForEnded(picked, flight.Id); }
+        catch (StoreException) { return false; }
+        flight.State.Filing = press is not null ? press with { PlanId = picked.RequestId, Before = true } : new(picked.RequestId, null);
         return true;
+    }
+
+    /// <summary>
+    /// What was filed, or may have been, for a flight that has ended: this very plan, or, where the flight was cut short before the
+    /// network showed the filing, one made again for the same flight.
+    /// </summary>
+    private FilingRecord? PressedForEnded(PlanSummary plan, string flight)
+    {
+        foreach (var ended in _recorder.Store.LoadNewest(_source, 10).Where(f => f.Id != flight))
+            if (ended.State.Filing is { MayBeFiled: true } press && (press.PlanId == plan.RequestId
+                || (ended.Status == FlightStatus.Incomplete && press.Of?.Same(plan) == true
+                    && !_recorder.Store.LoadNetwork(ended.Id).Asks.Any(a => a.Id == AskIds.Shown(AskId.SubmitFiling) && a.ClosedHow == "seen"))))
+                return press with { Of = press.Of ?? FiledFlight.Of(plan) };
+        return null;
+    }
+
+    /// <summary>The pilot files: kept with the flight, so that neither a restart nor the next flight files it too.</summary>
+    private void KeepByHand(StoredFlight flight, PlanFlow plan)
+    {
+        if (flight.State.Filing is { MayBeFiled: true } || plan.Picked is not { } picked) return;
+        // Without a record yet: the flights that ended can't be read.
+        flight.State.Filing = (flight.State.Filing ?? new(picked.RequestId, null)) with { ByHand = true, Of = FiledFlight.Of(picked) };
+        _recorder.Touch();
+        _recorder.Flush(_clockNow, stamp: false);
     }
 
     private bool AwaitsProof(StoredFlight flight) => flight.State.Filing?.PressedAt is { } at && _clockNow - at < ProofWait;
@@ -73,7 +101,7 @@ public sealed partial class FlightSession
         // wayPoint's own limit is over: the filing starts again by itself, with everything judged afresh.
         if (_filing is { Step: { At: FilingAt.Limited, Until: { } until } } limited && limited.FlightId == flight.Id && now >= until)
             (_filing, _filingStarted, _filingChecked) = (null, null, null);
-        if (flight.State.Filing is not { PressedAt: null } || _filingStarted == flight.Id || _filingByHand == flight.Id) return null;
+        if (flight.State.Filing is not { MayBeFiled: false } || _filingStarted == flight.Id || _filingByHand == flight.Id) return null;
         if (plan.Picked is not { } picked || Network is not { } network) return null;
         if (Unfit(flight, plan) is { } unfit) return Stop(unfit);
         if (_filingChecked?.FlightId != flight.Id) _filingChecked = (flight.Id, now);
@@ -118,7 +146,7 @@ public sealed partial class FlightSession
         if (!FilesForMe || !FilingHeld(id)) return false;
         if (AwayFiling(id) is { } away) return MayFileAgain(away, planId, now);
         if (FilingAsk(id) is not var (flight, plan)) return false;
-        if (flight.State.Filing is not { PressedAt: null } record) return false;
+        if (flight.State.Filing is not { MayBeFiled: false } record) return false;
         if (WhyNoPress(flight, plan, planId, now) is { } why) return Held(why);
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(FilingAt.NotRecorded);
         flight.State.Filing = record with { PressedAt = now, Of = plan.Picked is { } picked ? FiledFlight.Of(picked) : null };
@@ -187,6 +215,7 @@ public sealed partial class FlightSession
             return AwayFiling(id) is not { } away ? null : _filing is { } again && again.FlightId == id ? again.Step : away.FiledAt is null ? null : new(FilingAt.CantTell);
         if (FilingAsk(id, plan) is not var (flight, _)) return null;
         if (_filing is { } held && held.FlightId == id) return held.Step;
+        if (flight.State.Filing is { Before: true, PressedAt: null, ByHand: true }) return new(FilingAt.CantTell);
         if (flight.State.Filing is not { PressedAt: { } at } press) return null;
         // No window waits for the proof of a press made before the stop: the feed shows it by then, or the pilot is asked.
         return press.Before && AwaitsProof(flight) ? new(FilingAt.Pressed, Until: at + ProofWait) : new(FilingAt.CantTell);
@@ -233,6 +262,7 @@ public sealed partial class FlightSession
             if (result == CommandResult.Ok)
             {
                 _filingByHand = id;
+                if (_flight is { } its && Plan is { } asks && asks.StateOf(AskId.SubmitFiling) == "open") KeepByHand(its, asks);
                 // The filing is the pilot's now: no line promises that wayPoint files when its limit ends.
                 if (_filing is { } held && held.FlightId == id && held.Step.Until is not null) _filing = (id, held.Step with { Until = null });
             }
@@ -241,13 +271,17 @@ public sealed partial class FlightSession
         if (plan.Picked is not { } picked || OnNetwork.Filing is not { } on || on.AddressOf(picked) is not { } address)
             return (CommandResult.NoFilingLink, null, null);
         // Pressed: the held window as it stands, else the form without the values, so nothing invites a second filing.
-        if (flight.State.Filing?.PressedAt is not null)
+        if (flight.State.Filing is { PressedAt: not null } or { Before: true, ByHand: true })
             return (CommandResult.Ok, null, new(id, picked.RequestId, new UriBuilder(address) { Query = "" }.Uri, null, true, told) { On = on });
         var step = _filing is { } h && h.FlightId == id ? h.Step : null;
         if (_filingStarted == id && step is { } going && (going.Works || going.Waits) && on.TextIn(address) is { } text)
             return (CommandResult.Ok, null, new(id, picked.RequestId, address, text, false, told, FiledValues.From(text, picked)) { On = on });
         // A window that only looks, opened by the pilot: from here on the filing is theirs.
-        if (_filingStarted != id || step?.At is FilingAt.Closed or FilingAt.Limited) _filingByHand = id;
+        if (_filingStarted != id || step is not ({ Works: true } or { Waits: true }))
+        {
+            _filingByHand = id;
+            KeepByHand(flight, plan);
+        }
         return (CommandResult.Ok, null, new(id, picked.RequestId, address, null, true, told) { On = on });
     }
 }
