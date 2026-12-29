@@ -29,14 +29,14 @@ const { places } = await source('/src/pages/registry.ts') as typeof import('../r
 function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
   const m = stageModel(s, { lost, acts: activities });
   assert.ok(m.built);
-  const { callsign, from, to, meta, clock } = headOf(s), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
+  const { callsign, from, to, meta, clock } = headOf(s, m.values.some((v) => v.wire === 'dis.type')), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, app: x.app, words: x.text, second: x.second, tag: x.tag, state: x.state, share: x.share, time: x.time, ends: x.ends, work: !lost });
   type Pressed = { press: string; label: string; icon: string | null; disabled: boolean };
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   const one = ({ press, label, icon, disabled }: Pressed) => ({ press, label, icon: icon ?? undefined, disabled, ...(press === VALUES.press && { opens: false }) });
   const asked = askedOf(m, () => true), notesDrawn = notesOf(asked, lost).map(({ filled, quiet, outs }) => ({ filled: filled ? one(filled) : undefined, quiet: quiet ? one(quiet) : undefined, outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } })), halt = haltOf(m.stop);
-  const under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, said, ...x }) => x), all: m.step!.steps.length > 1 }; };
+  const under = (phone: boolean) => { const u = underStop(m.step, phone, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, ...x }) => x), all: m.step!.steps.length > 1 }; };
   // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href, icon, opens }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined, icon, outside: opens ?? undefined });
   const notes = (phone: boolean) => eventNotes(s, eventsOf(scene, s), m.stage, phone).map(({ links, ...n }) => ({ ...n, links: links.map(({ press, text, name }) => ({ press, text, name })) }));

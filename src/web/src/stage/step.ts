@@ -18,12 +18,12 @@ import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
 import type { StageSentence } from './sentence.ts';
-import { ofOne, ofRest, ofRun, throughSays } from './starting.ts';
+import { appsUnder, ofOne, ofRest, ofRun, throughSays, trackerAt } from './starting.ts';
 import type { Page } from './values.ts';
 import { isSlow, LONGER, workedFor } from './working.ts';
 
 /** `words`: why an app didn't start. What the pilot has to do, and the press for it, stand once: over the line. */
-export interface SmallStep { name: string; state: StepState; words?: string; /** Of an app: its sign, and its state in its own words. */ app?: AppSign; said?: string }
+export interface SmallStep { name: string; state: StepState; words?: string; /** Of an app: its sign, and its state in its own words. */ app?: AppSign; said?: string; /** What is said is seen too, where the sign does not tell it. */ seen?: true }
 export interface StageStep {
   /** What it is about: the id of an ask, or its own name. */
   key: string;
@@ -48,8 +48,7 @@ function namesOf(s: Snapshot, act: ActivityId | null): string[] {
     case 'act.book': return [say('Open {airline}'), callsign ? `Find ${callsign}` : 'Find the flight', 'Open the form', reg ? `Aircraft ${reg}` : 'Aircraft', 'Network and time', 'Check the form', off ? `Booked in ${off}` : 'Booked'];
     case 'act.plan': return [say('Fill in {planner}'), 'Generate', 'Read the plan'];
     case 'act.file': return ['Check it against the plan', 'Fill in the form', 'Send', say('{network} has it')];
-    case 'act.tracker': return ['Countdown', say('Press in {tracker}')];
-    case 'act.connect': { const as = live.connect(s)?.callsign ?? callsign; return ['Countdown', 'Connect', as ? `Connected as ${as}` : 'Connected']; }
+    case 'act.connect': { const as = live.connect(s)?.callsign ?? callsign; return ['Connect', as ? `Connected as ${as}` : 'Connected']; }
     default: return [];
   }
 }
@@ -104,13 +103,15 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const ahead = promise(at, ask.line), since2 = st && kind === 'waits' && (works || waits) && !counts ? waitText(st) : undefined, read = page.lost && readAtText(live.now(s));
   const second = joined(more, counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') : works ? joined(slow && LONGER, ahead && !text.includes(ahead) && !more?.includes(ahead) && ahead, !slow && ask.anyway === false && said.second, older)
     : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c)), since2, read);
+  // What the tracker does next is said when it comes.
+  const now = row.act === 'act.tracker' && (works || waits) && !page.lost ? second?.replace(/Then wayPoint [^.]*\.|Nothing to press\.|Since [^.]*\./g, '').replace(/\s+/g, ' ').trim() || undefined : second;
   // Where it stopped and only the pilot goes on, it is their turn.
   const turn = !waits && (stands === 'turn' || (stands === 'stopped' && !!filled)), its = works || waits ? kinds.waits : turn ? kinds.needs : stands === 'failed' ? kinds.failed : { tone: 'caution' as const, icon: 'stopped' };
   // Where the core has no words for a state the step's own are said.
   const told = st && (soon || again || (turn && st.why === 'signInExpired')) ? noteOfStep(soon ? { ...st, state: 'working', why: undefined } : st, { now: live.now(s), lost: page.lost, mine }) : null;
   const drawn = !told ? null : soon ? { ...kinds.waits, text: told.text, second: joined('wayPoint does it by itself. It has not begun yet.', read) } : told;
   const sentence: StageSentence = drawn ? { ...drawn, ...(drawn.second === undefined && { second: undefined }) } : {
-    ...its, ...(turn && ask.anyway && { icon: 'users' }), text, ...(second && { second }), ...(second && row.stop && second === closes(c) && { ends: true as const }),
+    ...its, ...(turn && ask.anyway && { icon: 'users' }), text, ...(now && { second: now }), ...(now && row.stop && now === closes(c) && { ends: true as const }),
     ...(works && !counts && workedFor(since, live.now(s)) && { time: workedFor(since, live.now(s))! }),
   };
   // The press is made, so what is waited for is that the network has it. Only its own data says that it does.
@@ -151,11 +152,10 @@ export const trackerSteps: readonly string[] = ['continue', 'refresh', 'next', '
 function ofTracker(s: Snapshot, page: Page): StageStep | null {
   const step = live.trackerStep(s), count = step && trackerSteps.includes(step) ? countdownOf(s, page.lost) : null;
   if (!count || count.press !== 'deb.leave') return null;
-  const names = namesOf(s, 'act.tracker'), activity = activityOf(page.acts?.['act.tracker'] ?? NO_STEPS, 'counting')!;
   return {
-    key: 'tracker', stop: 'start', act: 'act.tracker', look: 'work', activity, steps: activity.steps.map((x, i) => ({ name: names[i], state: x.state })), filled: null, copies: [],
-    sentence: { ...kinds.waits, text: count.text.replace(/([^.!?])$/, '$1.'), ...(count.second && { second: count.second }) },
-    quiet: { press: count.press, label: count.label, icon: 'stopped', args: { ...count.args }, disabled: page.lost }, ways: [],
+    key: 'tracker', stop: 'start', act: 'act.tracker', look: 'work', activity: activityOf(page.acts?.['act.tracker'] ?? NO_STEPS, 'counting'), steps: [], filled: null, copies: [],
+    sentence: { ...kinds.waits, text: (step === 'refresh' ? say(`Refresh {tracker} in ${live.trackerCountdown(s)!.secondsLeft} s`) : count.text).replace(/([^.!?])$/, '$1.'), ...(count.second && { second: count.second }) },
+    quiet: { press: count.press, label: 'Stop the countdown', icon: 'stopped', args: { ...count.args }, disabled: page.lost }, ways: [],
   };
 }
 
@@ -197,7 +197,7 @@ const ofSim = (item: AskItem, flight: string): StageStep => {
 
 const isStart = (item: AskItem): boolean => item.id === 'sim' || isStartAsk(item.id as PlanAsk['id']);
 /** An ask about the apps says what is missing and what will not happen without it. */
-const aboutApps = (s: Snapshot, page: Page, ask: PlanAsk, step: StageStep): StageStep => (step.look === 'work' ? step : ask.id === 'startRest' ? ofRest(s, ask, step, page.lost) : isStartAsk(ask.id) ? ofOne(s, ask, step) : step);
+const aboutApps = (s: Snapshot, page: Page, ask: PlanAsk, step: StageStep): StageStep => (step.look === 'work' ? step : ask.id === 'startRest' ? ofRest(s, ask, step) : isStartAsk(ask.id) ? ofOne(s, ask, step) : step);
 
 /** Nothing is asked: the step of Dispatch, or what became of the read of the plan. */
 function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {
@@ -251,7 +251,9 @@ export function stepOf(s: Snapshot, page: Page): StageStep | null {
   // Nothing is asked, so only a read that failed or runs is said beside another.
   if (plain && (all.length === 0 || plain.act === 'act.read')) all.push(plain);
   const [first, ...also] = all;
-  return first ? { ...once(first), ...(also.length > 0 && { also: also.map(once) }) } : null;
+  if (!first) return null;
+  const own = first.stop === 'start' ? { ...first, steps: appsUnder(s, page.lost, trackerAt(s, all)) } : first;
+  return { ...once(own), ...(also.length > 0 && { also: also.map(once) }) };
 }
 
 /** The step's word, large. */

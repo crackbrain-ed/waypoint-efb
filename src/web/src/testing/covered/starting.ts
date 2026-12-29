@@ -13,7 +13,7 @@ export default async function starting(): Promise<Scene[]> {
     const [s, lost] = startingViews[name]() as [Snapshot, boolean], { page, end } = await openLine(s, { lost, lock: { here: place } });
     const add = (what: string) => scenes.push({ name: `The apps, ${name}${what}, on ${place}`, place, markup: document.body.innerHTML });
     add('');
-    page.click(document.querySelector<HTMLElement>('.wl-app-shell [data-press="more.stop"][aria-label^="Start"]') ?? document.querySelector<HTMLElement>('.wl-app-shell [data-press="more.value"]')!);
+    page.click(document.querySelector<HTMLElement>('.wl-app-shell [data-press="more.stop"][aria-label^="Launch"]') ?? document.querySelector<HTMLElement>('.wl-app-shell [data-press="more.value"]')!);
     add(', a list');
     const scrim = document.querySelector<HTMLElement>('.wl-scrim');
     if (scrim) page.click(scrim);

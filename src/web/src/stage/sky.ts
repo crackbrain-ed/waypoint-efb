@@ -18,7 +18,8 @@ export function lightOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: 
   if (stage === 'unknown') return { heights: NO_LIGHT, mark: null, stars: nightAt(null) };
   const way = wayOf(s, line);
   const heights = stage === 'prepare' ? heightsAtStand(s, ends) : way ? heightsInFlight(s, way, line.camera) : allOver(heightAt(s, stage === 'taxiOut' ? ends.from : stage === 'taxiIn' ? ends.to : null, now(s)));
-  return { heights, mark: way && !line.away && stage !== 'prepare' && !heights.includes(null) ? sunMark(s, way, line) : null, stars: nightAt(heights[1]) };
+  // By a time of the plan that can't hold any more nobody knows where the sun will be.
+  return { heights, mark: way && !line.nodes.some((n) => n.time?.passed) && !line.away && stage !== 'prepare' && !heights.includes(null) ? sunMark(s, way, line) : null, stars: nightAt(heights[1]) };
 }
 
 /** The airports whose places the sky of any page needs: of the open flight, else where the last one began. */

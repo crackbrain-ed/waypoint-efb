@@ -13,11 +13,11 @@ export const weather = {
   'wx.source': { shows: 'Source and age', reads: ['live.weatherSource', 'live.weatherAt', 'live.weatherReadAt', 'live.weatherLetter'], shape: ['stage/weather.ts', 'wire/names.ts', 'wire/format.ts'], missing: 'hide', pace: '15 s' },
   'wx.differs': { shows: 'The sim differs from the report', reads: ['live.weatherDiffers'], shape: ['weatherWords.differsWords'], missing: 'hide', pace: '15 s' },
   'wx.light.dep': {
-    shows: "The light at the departure, at the planned off blocks; from off blocks on at the sim's time", reads: ['live.planOffBlocks', 'lists.departs', 'airports.lat', 'airports.lon', 'live.simTime'], page: "the draft's time, before a plan",
+    shows: "The light at the departure, at the planned off blocks, or now once that has gone by; from off blocks on at the sim's time", reads: ['live.planOffBlocks', 'lists.departs', 'airports.lat', 'airports.lon', 'live.simTime'], page: "the draft's time, before a plan",
     shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute',
   },
   'wx.light.arr': {
-    shows: 'The light at the arrival, at the planned landing', reads: ['live.planLanding', 'live.landingAbout', 'lists.arrives', 'airports.lat', 'airports.lon', 'live.simTime'],
+    shows: 'The light at the arrival, at the landing to expect', reads: ['live.planLanding', 'live.landingAbout', 'live.weatherAtLanding', 'lists.arrives', 'airports.lat', 'airports.lon', 'live.simTime'],
     shape: ['stage/sun.ts', 'stage/light.ts'], missing: GROUND, pace: 'minute',
   },
   'wx.clear': { shows: 'Clear sky: the light and nothing over it', reads: ['live.noClouds', 'live.clouds', 'live.weatherUnread'], shape: ['stage/weather.ts'], missing: NOTHING, stale: NOTHING, pace: '15 s' },
@@ -32,7 +32,7 @@ export const weather = {
   'foot.local': {
     shows: 'Local time at the airport', reads: ['live.now', 'live.zoneFrom', 'live.zoneTo'], shape: ['wire/zone.ts'], missing: { says: 'Zulu only' }, pace: 'minute',
   },
-  'foot.zulu': { shows: 'Zulu time at the airport: now, and the landing', reads: ['live.now', 'live.landingAbout', 'live.planLanding'], shape: ['stage/foot.ts'], missing: { says: 'now, with the word "now"' }, pace: 'minute' },
+  'foot.zulu': { shows: 'Zulu time at the airport: now, and the landing', reads: ['live.now', 'live.landingAbout', 'live.planLanding', 'live.figures', 'live.weatherAtLanding'], shape: ['stage/foot.ts', 'stage/linePlace.ts'], missing: { says: 'now, with the word "now"' }, pace: 'minute' },
   'foot.daydark': { shows: 'Landing by day, in the dark, with the sun just up or going down', reads: ['live.now', 'live.landingAbout', 'airports.lat', 'airports.lon', 'live.simTime'], shape: ['stage/foot.ts', 'stage/sun.ts'], missing: { says: 'only "landing"' }, pace: 'minute' },
   'foot.temp': { shows: 'Temperature and dew point, in the list of the foot', reads: ['live.weatherReport'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },
   'foot.qnh.inhg': { shows: 'QNH in inHg where the report gives it, in the list of the foot', reads: ['live.weatherReport'], shape: ['stage/footList.ts', 'weatherWords.weatherCard'], missing: 'hide', pace: '15 s' },

@@ -87,7 +87,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -103,7 +103,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "done",
@@ -937,7 +937,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -1047,7 +1047,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "done",
@@ -1636,13 +1636,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:43",
        "word": "local"
       },
       "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local 08:43, 10:43 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": false,
      "city": "bright",
@@ -2875,13 +2876,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -4036,13 +4038,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -5273,13 +5276,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -6550,13 +6554,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -7780,13 +7785,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -8928,13 +8934,14 @@
       ]
      },
      "times": {
+      "kind": "about",
       "local": {
        "time": "08:39",
        "word": "local"
       },
       "zulu": "10:39Z",
       "note": "landing, day",
-      "said": "Local 08:39, 10:39 UTC, landing, day"
+      "said": "Local about 08:39, about 10:39 UTC, landing, day"
      },
      "first": true,
      "city": "off",

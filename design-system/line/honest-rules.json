@@ -48,7 +48,7 @@
     { "id": "HV11", "rule": "What comes from the plan says \"plan\" and never stands for a reading.", "by": [
       { "file": "src/stage/stages.test.ts", "test": "risk 6: what comes from the plan is tagged so, in every list" },
       { "file": "src/stage/dispatch.test.ts", "test": "risk 9: the facts of the plan are tagged, and without a plan there are none" },
-      { "file": "src/stage/keptDispatch.test.ts", "test": "off blocks: the head has the one of the line, says that it is the plan's, and keeps the pilot's own in its list" }
+      { "file": "src/stage/keptDispatch.test.ts", "test": "off blocks: the head has the time of the plan, says that it is the plan's, and keeps the pilot's own in its list" }
     ] },
     { "id": "HV12", "rule": "An old reading keeps its figure, is muted, says its age and never looks as if it were of now.", "by": [
       { "file": "src/ui/base/Value.test.ts", "test": "${name}, risk 1: an old reading keeps its figure, is muted, does not roll and says its age with a sign" },

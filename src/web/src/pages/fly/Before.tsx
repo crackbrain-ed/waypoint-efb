@@ -33,7 +33,7 @@ import type { PageProps } from '../registry.ts';
 import { drawSentence, sentenceProps } from '../stageParts.tsx';
 import { StartContext } from '../../startView.ts';
 import { eventLines } from './footEvents.tsx';
-import { underStop, wordsOf } from './steps.ts';
+import { stepWords, underStop } from './steps.ts';
 import { useBefore } from './useBefore.ts';
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
@@ -113,7 +113,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             </div>
             {beside && atc}
           </>,
-          line: drawing !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={drawing} still={still} activity={activity} steps={small && { ...small, steps: small.steps.map(({ name, state }) => ({ name, state })), words: wordsOf('act.jumpseat') }} />, tight: !!small,
+          line: drawing !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={drawing} still={still} activity={activity} steps={small && { ...small, steps: small.steps.map(({ name, state }) => ({ name, state })), words: stepWords }} />, tight: !!small,
           [recent.says && !small && !phone ? 'free' : 'below']: (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>

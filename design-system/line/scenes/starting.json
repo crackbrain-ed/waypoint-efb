@@ -7,19 +7,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
@@ -30,19 +46,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
@@ -84,7 +116,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -195,7 +227,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -569,7 +601,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -704,7 +736,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -713,8 +745,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -746,7 +778,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -929,7 +961,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -1119,19 +1151,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
@@ -1141,16 +1189,13 @@
     "under": "start",
     "steps": [
      {
-      "name": "vPilot",
-      "state": "done"
-     },
-     {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      }
     ],
     "work": false,
-    "before": "2 more running",
+    "after": "5 more",
     "all": true
    }
   },
@@ -1183,7 +1228,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -1320,7 +1365,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -1699,7 +1744,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -1839,7 +1884,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -1848,7 +1893,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -1881,7 +1926,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -2064,7 +2109,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -2254,19 +2299,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
@@ -2277,19 +2338,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
@@ -2331,7 +2408,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -2442,7 +2519,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -2816,7 +2893,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -2951,7 +3028,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -2960,8 +3037,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -2993,7 +3070,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -3176,7 +3253,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -3366,23 +3443,28 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "work"
+      "state": "work",
+      "said": "loading, not ready yet"
      },
      {
       "name": "REX Atmos Core",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for MSFS"
      },
      {
       "name": "BeyondATC",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for MSFS"
      }
     ],
     "work": true,
@@ -3393,23 +3475,31 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "work"
+      "state": "work",
+      "said": "loading, not ready yet"
      },
      {
       "name": "REX Atmos Core",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for MSFS"
+     },
+     {
+      "name": "BeyondATC",
+      "state": "toCome",
+      "said": "waiting for MSFS"
      }
     ],
     "work": true,
-    "after": "1 to come",
     "all": true
    }
   },
@@ -3509,7 +3599,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      }
     ]
@@ -3567,7 +3657,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -3633,8 +3723,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "3 of 5",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -3792,28 +3882,32 @@
     "steps": [
      {
       "name": "Example App 2",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
      },
      {
       "name": "vPilot",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example Application with a very long name indeed"
      }
     ],
     "work": true,
-    "before": "3 more running",
-    "after": "4 to come",
+    "after": "9 more",
     "all": true
    },
    "phone": {
@@ -3821,24 +3915,32 @@
     "steps": [
      {
       "name": "Example App 2",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
+     },
+     {
+      "name": "vPilot",
+      "state": "toCome",
+      "said": "waiting for Example Application with a very long name indeed"
      }
     ],
     "work": true,
-    "before": "3 more running",
-    "after": "5 to come",
+    "after": "9 more",
     "all": true
    }
   },
@@ -3877,7 +3979,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -3988,7 +4090,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -4434,7 +4536,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -4641,7 +4743,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -4650,8 +4752,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "5 of 12",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -4683,7 +4785,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -4866,7 +4968,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -5056,43 +5158,45 @@
     "steps": [
      {
       "name": "Example Application with a very long name indeed",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Example App 6",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 7",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      }
     ],
     "work": false,
-    "before": "7 more running",
+    "after": "9 more",
     "all": true
    },
    "phone": {
     "under": "start",
     "steps": [
      {
-      "name": "vPilot",
-      "state": "done"
-     },
-     {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      }
     ],
     "work": false,
-    "before": "10 more running",
+    "after": "13 more",
     "all": true
    }
   },
@@ -5125,7 +5229,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -5262,7 +5366,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -5713,7 +5817,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -5925,7 +6029,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -5934,7 +6038,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -5967,7 +6071,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -6150,7 +6254,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -6340,28 +6444,32 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Example App 2",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
      }
     ],
     "work": true,
-    "before": "2 more running",
-    "after": "5 to come",
+    "after": "9 more",
     "all": true
    },
    "phone": {
@@ -6369,24 +6477,32 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Example App 2",
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
      }
     ],
     "work": true,
-    "before": "3 more running",
-    "after": "5 to come",
+    "after": "9 more",
     "all": true
    }
   },
@@ -6425,7 +6541,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -6537,7 +6653,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -6983,7 +7099,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -7190,7 +7306,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -7199,8 +7315,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "4 of 12",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -7232,7 +7348,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -7415,7 +7531,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -7605,23 +7721,28 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "work"
+      "state": "work",
+      "said": "loading, not ready yet"
      },
      {
       "name": "REX Atmos Core",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      },
      {
       "name": "BeyondATC",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      }
     ],
     "work": false,
@@ -7631,16 +7752,18 @@
     "under": "start",
     "steps": [
      {
-      "name": "Volanta",
-      "state": "done"
+      "name": "MSFS 2024",
+      "state": "work",
+      "said": "loading, not ready yet"
      },
      {
-      "name": "MSFS 2024",
-      "state": "work"
+      "name": "REX Atmos Core",
+      "state": "stopped",
+      "said": "not started"
      }
     ],
     "work": false,
-    "before": "1 more running",
+    "after": "3 more",
     "all": true
    }
   },
@@ -7761,7 +7884,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -7819,7 +7942,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -7885,7 +8008,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -8044,29 +8167,51 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
      },
      {
       "name": "REX Atmos Core",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      },
      {
       "name": "BeyondATC",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      }
     ],
     "work": false,
     "all": true
    },
-   "phone": null
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "REX Atmos Core",
+      "state": "stopped",
+      "said": "not started"
+     }
+    ],
+    "work": false,
+    "after": "3 more",
+    "all": true
+   }
   },
   "moves": null,
   "title": "Starting",
@@ -8191,7 +8336,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -8254,7 +8399,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -8325,7 +8470,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -8484,19 +8629,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Pegasus",
-      "state": "done"
+      "state": "done",
+      "said": "already running"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
@@ -8506,16 +8667,13 @@
     "under": "start",
     "steps": [
      {
-      "name": "MSFS 2024",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      }
     ],
     "work": false,
-    "before": "2 more running",
+    "after": "5 more",
     "all": true
    }
   },
@@ -8548,7 +8706,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -8683,7 +8841,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -9062,7 +9220,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -9211,7 +9369,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -9244,7 +9402,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -9617,19 +9775,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
      },
      {
       "name": "vPilot",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
      },
      {
       "name": "Pegasus",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
@@ -9666,7 +9840,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -9819,7 +9993,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "your turn"
      },
      {
@@ -10204,7 +10378,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -10353,7 +10527,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -10386,7 +10560,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -10569,7 +10743,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between Start and Connect"
+   "The aircraft is between Launch and Connect"
   ],
   "around": {
    "time": "35 min",
@@ -10749,19 +10923,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "unknown"
+      "state": "unknown",
+      "said": "not known"
      },
      {
       "name": "Pegasus",
-      "state": "done"
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
@@ -10771,16 +10961,13 @@
     "under": "start",
     "steps": [
      {
-      "name": "MSFS 2024",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
-      "state": "unknown"
+      "state": "unknown",
+      "said": "not known"
      }
     ],
     "work": false,
-    "before": "2 more running",
+    "after": "5 more",
     "all": true
    }
   },
@@ -10813,7 +11000,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -10944,7 +11131,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "your turn"
      },
      {
@@ -11323,7 +11510,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -11463,7 +11650,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -11472,7 +11659,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -11505,7 +11692,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -11688,7 +11875,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between Start and Connect"
+   "The aircraft is between Launch and Connect"
   ],
   "around": {
    "time": "35 min",
@@ -11878,11 +12065,25 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
@@ -11893,14 +12094,17 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
      }
     ],
     "work": false,
+    "after": "2 more",
     "all": true
    }
   },
@@ -11932,7 +12136,7 @@
    "callsign": "XMP123",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -12026,7 +12230,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "Waiting for the plan"
      }
     ]
@@ -12149,7 +12353,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -12230,7 +12434,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -12389,11 +12593,13 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Active Sky"
      }
     ],
     "work": true,
@@ -12404,11 +12610,13 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Active Sky"
      }
     ],
     "work": true,
@@ -12512,7 +12720,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      }
     ]
@@ -12543,7 +12751,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -12582,8 +12790,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "0 of 2",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -12798,7 +13006,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -12932,7 +13140,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -13253,7 +13461,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -13392,8 +13600,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -13425,7 +13633,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -13608,7 +13816,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -14265,7 +14473,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -14395,7 +14603,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -14404,8 +14612,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "4 apps",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "done",
      "above": false
@@ -14898,7 +15106,7 @@
    "callsign": "XMP123",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -14996,7 +15204,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "Waiting for the booking"
      }
     ]
@@ -15084,7 +15292,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -15193,8 +15401,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "4 apps",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "ahead",
      "above": false
@@ -15451,7 +15659,7 @@
    "callsign": "XMP123",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -15578,7 +15786,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -15666,7 +15874,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -15770,7 +15978,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -15929,19 +16137,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running, last read 10:00Z"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running, last read 10:00Z"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting, last read 10:00Z"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot, last read 10:00Z"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
      }
     ],
     "work": false,
@@ -15951,17 +16175,39 @@
     "under": "start",
     "steps": [
      {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running, last read 10:00Z"
+     },
+     {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running, last read 10:00Z"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting, last read 10:00Z"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot, last read 10:00Z"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
      }
     ],
     "work": false,
-    "before": "1 more running",
-    "after": "1 to come",
     "all": true
    }
   },
@@ -15994,7 +16240,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": true
   },
@@ -16123,7 +16369,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -16497,7 +16743,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -16632,7 +16878,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -16641,8 +16887,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -16674,7 +16920,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
@@ -16857,7 +17103,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",

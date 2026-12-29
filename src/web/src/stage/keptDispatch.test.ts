@@ -116,15 +116,15 @@ test('F17: a plan that could not be read says that the booking is kept, and only
   for (const name of ['plan-make', 'vamsys-window-stopped'] as const) assert.doesNotMatch(JSON.stringify(now(failed(load(name)))), /booking is kept/, name);
 });
 
-test('off blocks: the head has the one of the line, says that it is the plan\'s, and keeps the pilot\'s own in its list', () => {
+test('off blocks: the head has the time of the plan, says that it is the plan\'s, and keeps the pilot\'s own in its list', () => {
   let both = 0;
   for (const [name, answer] of answers().live) {
     const m = stageModel(answer as Snapshot, page);
     if (!m.built) continue;
-    const head = m.values.find((v) => v.wire === 'dis.dep'), gate = m.line.nodes.find((n) => n.id === 'off')?.time;
-    if (!head || !gate || gate.kind !== 'plan') continue;
+    const head = m.values.find((v) => v.wire === 'dis.dep'), gate = m.line.nodes.find((n) => n.id === 'off'), planned = live.planOffBlocks(answer as Snapshot);
+    if (!head || !gate || !planned) continue;
     both++;
-    assert.equal(head.figure, gate.at.slice(11, 16), name);
+    assert.deepEqual([head.figure, gate.time], [planned.slice(11, 16), null], `${name}: it stands once, in the value`);
     assert.equal(head.tag?.text, 'plan', name);
   }
   assert.ok(both > 5, `${both}`);

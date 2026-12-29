@@ -11,7 +11,7 @@ export const STEP_WORDS: StepsWords = { states: { toCome: 'to come', work: 'at w
 
 const stop = (id: string, at: number, icon: string, label: string, last: string, above = false): Omit<LineStop, 'state'> => ({ id, at, icon, label, note: last, above });
 const STOPS = [
-  stop('book', -10, 'ticket', 'Book', 'Example Air'), stop('plan', -8, 'route-plane', 'Plan', 'the planner'), stop('file', -6, 'globe', 'File', 'the network'), stop('start', -4, 'power', 'Start', '4 apps'), stop('connect', -2, 'headset', 'Connect', 'the client'),
+  stop('book', -10, 'ticket', 'Book', 'Example Air'), stop('plan', -8, 'route-plane', 'Plan', 'the planner'), stop('file', -6, 'globe', 'File', 'the network'), stop('start', -4, 'power', 'Launch', '4 apps'), stop('connect', -2, 'headset', 'Connect', 'the client'),
   stop('gateOut', -0.7, 'stand', 'At the gate', ''), stop('off', 0, 'off-blocks', 'Off blocks', '10:03Z'), stop('taxiOut', 0.5, 'stage-taxi-out', 'Taxi out', 'to runway 07'), stop('to', 1, 'takeoff', 'Take-off', '10:07Z'), stop('toc', 4.4, 'stage-cruise', 'Top of climb', '10:19Z', true),
   stop('tod', 8.2, 'stage-descent', 'Top of descent', '10:28Z', true), stop('ld', 11.5, 'landing', 'Landing', '10:39Z'), stop('taxiIn', 12.05, 'stage-taxi-in', 'Taxi in', 'to the stand'), stop('on', 12.6, 'on-blocks', 'On blocks', '10:43Z'), stop('gateIn', 13.9, 'stand', 'At the gate', ''),
 ];

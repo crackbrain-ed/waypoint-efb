@@ -21,7 +21,7 @@ test('a step says whether wayPoint does it, opens its rows by its name, and is s
 });
 
 test('what stands under a shut step gives its place to the rows', () => {
-  const at = (open: boolean) => h(StepList, { ...words, steps: [step('Start', true, { open, shut: 'add one' }), step('File', false)] }), { place, again } = draw(at(false));
+  const at = (open: boolean) => h(StepList, { ...words, steps: [step('Launch', true, { open, shut: 'add one' }), step('File', false)] }), { place, again } = draw(at(false));
   const told = () => [...place.querySelectorAll('li')].map((s) => [s.textContent!.includes('add one'), s.textContent!.includes('rows of')]);
   assert.deepEqual(told(), [[true, false], [false, false]]);
   again(at(true));

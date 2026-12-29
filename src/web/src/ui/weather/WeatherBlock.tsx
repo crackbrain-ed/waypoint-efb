@@ -36,7 +36,7 @@ export interface WeatherBlockProps {
   cells: readonly WeatherCell[];
   wires?: WeatherWires;
   /** The clocks as they are read out are one sentence. Without a local time only the Zulu time stands there. */
-  times?: { local?: { time: string; word: string } | null; zulu: string; note?: string | null; said: string } | null;
+  times?: { /** "about", before the clocks. */ kind?: string; local?: { time: string; word: string } | null; zulu: string; note?: string | null; said: string } | null;
   /** The report as it was sent, and the ATIS: it stands in the report's place when there is none. */
   metar?: string | null;
   atis?: string | null;
@@ -107,6 +107,7 @@ export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, 
         <div className="wl-weather-block__times">
           <span className="wl-said">{times.said}</span>
           <span className="wl-weather-block__clocks" aria-hidden="true">
+            {times.kind && <span className="wl-weather-block__word">{times.kind}</span>}
             {times.local && <><b className="wl-weather-block__time" data-v={wires?.local}>{times.local.time}</b><span className="wl-weather-block__word">{times.local.word}</span></>}
             <b className="wl-weather-block__time" data-v={wires?.zulu}>{times.zulu}</b>{times.note && <span className="wl-weather-block__word" data-v={wires?.light}>{times.note}</span>}
           </span>
