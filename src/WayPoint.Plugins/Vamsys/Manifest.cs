@@ -4,7 +4,7 @@ namespace WayPoint.Plugins.Vamsys;
 
 public sealed partial class VamsysPlugin : IPlugin
 {
-    public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.16", PluginManifest.CurrentContract, "ticket", "plum",
+    public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.17", PluginManifest.CurrentContract, "ticket", "plum",
         "Your airline's booking page.")
     {
         WhenOff = "Not offered under \"Fly with\". No booking, no report and no airline events.",

@@ -69,6 +69,8 @@ export const postAnswer = (flightId: string, action: 'resume' | 'end', question:
 
 export interface StartRequest {
   scenario: ScenarioId; from: string; to: string;
+  /** The page draws what the look before the flight found, and asks. Without it a look that saw no booking raises no question. */
+  asks?: boolean;
   /** The pilot's choices, sent for a flight with a plan only. */
   registration?: string; aircraftType?: string; callsign?: string; departureTime?: string;
   /** The row of the airline's list, the instant it departs, and the pilot's saved SimBrief airframe. */
@@ -121,6 +123,18 @@ export const listCalls: ListCalls = {
   readNetworkEvents: () => post<unknown>('/api/events/read'),
   profiles: (type, registration) => request<ProfilesView>(`${PROFILES}?type=${encodeURIComponent(type)}&registration=${encodeURIComponent(registration)}`),
   readProfiles: (type, registration) => post<ProfilesView>(`${PROFILES}/read`, { type, registration }),
+};
+
+/** The look before a flight of the airline. */
+export const foundCalls = {
+  fly: (scenario: ScenarioId, { from, to }: { from: string; to: string }, plan?: string) => post<Snapshot>('/api/found/fly', { scenario, from, to, plan }),
+  notItsPlan: (plan: string) => post<Snapshot>('/api/found/not-its-plan', { plan }),
+  other: () => post<Snapshot>('/api/found/other'),
+  look: () => post<Snapshot>('/api/found/look'),
+  back: () => post<Snapshot>('/api/found/back'),
+  goOn: () => post<Snapshot>('/api/found/go-on'),
+  signIn: () => post<Snapshot>('/api/found/sign-in'),
+  leave: () => post<Snapshot>('/api/found/leave'),
 };
 
 export const postStart = (typed: StartRequest) => post<Snapshot>('/api/flights', typed);

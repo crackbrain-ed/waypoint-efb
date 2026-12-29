@@ -3,6 +3,7 @@ using WayPoint.App;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using static WayPoint.Tests.Plugins.PluginOffFlightTests;
 
 namespace WayPoint.Tests.Plugins;
 
@@ -12,42 +13,42 @@ namespace WayPoint.Tests.Plugins;
 /// </summary>
 public sealed class PluginOffFlightTests
 {
-    private static readonly string[] Apps = ["gsx", "any2gsx", "activeSky", "vpilot", "pegasus"];
-    private static readonly string[] All = ["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", .. Apps];
+    internal static readonly string[] Apps = ["gsx", "any2gsx", "activeSky", "vpilot", "pegasus"];
+    internal static readonly string[] All = ["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", .. Apps];
     /// <summary>Those without a step of the flight.</summary>
-    private static readonly string[] Quiet = ["fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky"];
+    internal static readonly string[] Quiet = ["fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky"];
 
-    private static SetupSettings ByItself => PinnedRun.Everything with
+    internal static SetupSettings ByItself => PinnedRun.Everything with
     {
         HandleTracker = true, SubmitReport = true, FileForMe = true, ConnectForMe = true, BookForMe = true, MakePlan = true,
     };
 
-    private static SetupSettings Without(params string[] ids) => ByItself with
+    internal static SetupSettings Without(params string[] ids) => ByItself with
     {
         Tools = ByItself.Tools.ToDictionary(t => t.Key, t => !ids.Contains(t.Key)), PluginsOff = ids.Except(Apps).ToList() is { Count: > 0 } off ? off : null,
     };
 
     /// <summary>With a key for the real flights, so that their source is asked too. It is invented.</summary>
-    private static Task<PinnedRun> Start(SetupSettings settings, PinnedHands hands) =>
+    internal static Task<PinnedRun> Start(SetupSettings settings, PinnedHands hands) =>
         PinnedRun.Start(settings, new MemoryKeys(WayPoint.Core.Plugins.SecretKey.Parse(PinnedSetupTests.Key)), hands);
 
     /// <summary>The steps that would be done with this plugin.</summary>
-    private static string[] Steps(string id) => id switch
+    internal static string[] Steps(string id) => id switch
     {
         "vamsys" => ["makePlan", "refreshPegasus", "startPegasus", "completePegasus"], "pegasus" => ["refreshPegasus", "startPegasus", "completePegasus"],
         "simbrief" => ["makePlan"], "vatsim" => ["submitFiling", "connect", "disconnect"], "vpilot" => ["connect", "disconnect"], _ => [],
     };
 
     /// <summary>What would be asked of a program or a page for this plugin.</summary>
-    private static string[] Doing(string id) => id switch
+    internal static string[] Doing(string id) => id switch
     {
         "vamsys" or "pegasus" => ["Pegasus:"], "vatsim" => ["myVATSIM:", "vPilot:"], "vpilot" => ["vPilot:"], _ => [],
     };
 
-    private static IReadOnlyList<string> HostsOf(PinnedRun run, string id) => run.Plugins[0].Find(id)!.Manifest!.Sites.SelectMany(s => s.Hosts).Distinct().ToList();
+    internal static IReadOnlyList<string> HostsOf(PinnedRun run, string id) => run.Plugins[0].Find(id)!.Manifest!.Sites.SelectMany(s => s.Hosts).Distinct().ToList();
 
     /// <summary>What was asked, opened, started, pressed or shown of one plugin in a flight: the same count for all on and for each off.</summary>
-    private static int Used(PinnedRun run, string id, IEnumerable<string> asked, IEnumerable<string> states)
+    internal static int Used(PinnedRun run, string id, IEnumerable<string> asked, IEnumerable<string> states)
     {
         var hosts = HostsOf(run, id);
         var name = run.Plugins[0].Find(id)!.Name;
@@ -62,13 +63,13 @@ public sealed class PluginOffFlightTests
     private static string? Shows(string id) => id switch { "charts" => "navigraph", "gsx" => " in GSX", _ => null };
 
     /// <summary>wayPoint is at work on this step, or about to be. An activity may say that the step is the pilot's.</summary>
-    private static bool ByWayPoint(JsonNode ask) => ask["countdown"] is not null || ask["activity"] is { } activity && activity["at"]!.GetValue<string>() != "yours" || ask["window"]?.GetValue<string>() is "working" or "waiting";
+    internal static bool ByWayPoint(JsonNode ask) => ask["countdown"] is not null || ask["activity"] is { } activity && activity["at"]!.GetValue<string>() != "yours" || ask["window"]?.GetValue<string>() is "working" or "waiting";
 
     /// <summary>The state is read each second where the steps are, and now and then on the way.</summary>
     private static bool LookedAt(int second) => second is < 90 or > 2820 || second % 60 == 0;
 
     /// <summary>The flight second by second, whatever is missing for it.</summary>
-    private static async Task Fly(PinnedRun run, int until, Func<int, Task>? each = null)
+    internal static async Task Fly(PinnedRun run, int until, Func<int, Task>? each = null)
     {
         var flight = Support.Example();
         var all = flight.Signals().ToList();
@@ -81,8 +82,7 @@ public sealed class PluginOffFlightTests
                 flight.StartUtc.AddSeconds(second.Key));
             if (second.Key == 3)
             {
-                run.FlightId = (await run.Post("/api/flights", new { scenario = Tools.VamsysVatsim, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" }))
-                    ["flight"]!["id"]!.GetValue<string>();
+                await run.Dispatch(new { scenario = Tools.VamsysVatsim, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" });
                 await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle", "The first look");
                 run.Outside.Made = true;
                 // The pilot's press; with the planner off it is their own word that it is made.
@@ -98,7 +98,7 @@ public sealed class PluginOffFlightTests
     }
 
     /// <summary>One flight to the end, with what was asked of the programs and pages, the states on the way, and the pilot's press to compare.</summary>
-    private static async Task<(List<string> Asked, List<string> States)> Whole(PinnedRun run, PinnedHands hands, int until, Action<int, JsonNode> look)
+    internal static async Task<(List<string> Asked, List<string> States)> Whole(PinnedRun run, PinnedHands hands, int until, Action<int, JsonNode> look)
     {
         List<string> asked = [], states = [];
         await Fly(run, until, async second =>
@@ -115,9 +115,9 @@ public sealed class PluginOffFlightTests
         return (asked, states);
     }
 
-    private static IEnumerable<JsonNode> AsksOf(JsonNode state) => (state["flight"]?["asks"]?.AsArray() ?? []).Select(a => a!);
+    internal static IEnumerable<JsonNode> AsksOf(JsonNode state) => (state["flight"]?["asks"]?.AsArray() ?? []).Select(a => a!);
 
-    private static JsonNode UseOf(JsonNode state, string id) => state["plugins"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == id)!;
+    internal static JsonNode UseOf(JsonNode state, string id) => state["plugins"]!.AsArray().Single(p => p!["id"]!.GetValue<string>() == id)!;
 
     /// <summary>The source without a key is asked only where there is no key: it has a flight of its own, on and off.</summary>
     [Theory]
@@ -180,7 +180,11 @@ public sealed class PluginOffFlightTests
         // The others are used as ever.
         Assert.All(All.Except(Quiet), id => Assert.True(Used(run, id, asked, states) > 0, id));
     }
+}
 
+/// <summary>A plugin with steps of its own switched off before the flight: the steps are the pilot's, and their word counts.</summary>
+public sealed class PluginOffBeforeTests
+{
     /// <summary>Risks 4 and 10, and what the pages say to it: no sentence has wayPoint do what the plugin was for.</summary>
     [Theory]
     [InlineData("vamsys")]
@@ -217,8 +221,7 @@ public sealed class PluginOffFlightTests
     {
         var run = await PinnedRun.Start(PinnedRun.Everything with { PluginsOff = ["simbrief"], BookForMe = books, MakePlan = false });
         if (choose is not null) foreach (var plugins in run.Plugins) choose(plugins.Rules);
-        run.FlightId = (await run.Post("/api/flights", new { scenario = way, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" }))
-            ["flight"]!["id"]!.GetValue<string>();
+        await run.Dispatch(new { scenario = way, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" });
         await run.Pass(5);
         return run;
     }
@@ -318,7 +321,11 @@ public sealed class PluginOffFlightTests
         Assert.NotEmpty(run.Programs.Started);
         Assert.DoesNotContain("vpilot", run.Programs.Started);
     }
+}
 
+/// <summary>A plugin switched off in the flight and on again.</summary>
+public sealed class PluginOffInFlightTests
+{
     /// <summary>
     /// Risks 3 and 9: in the countdowns of the client and the tracker, and with the filing sent and not answered yet. By the switches alone
     /// nobody is asked, pressed, disconnected or closed.

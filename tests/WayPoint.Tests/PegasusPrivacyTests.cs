@@ -59,7 +59,7 @@ public sealed class PegasusPrivacyTests
             var pumped = VamsysRunTests.AtTheStart();
             await using var host = await Host.Start(pumped, folder: folder, pegasus: new DailyLogFiles("pegasus", "Pegasus", () => logs, fileLog.Write), tee: fileLog.Write);
             await VamsysRunTests.SetUp(host);
-            var id = (await host.Ok("/api/flights", VamsysRunTests.Booking())).GetProperty("flight").GetProperty("id").GetString()!;
+            var id = (await host.Dispatched(VamsysRunTests.Booking(), opens: true)).GetProperty("flight").GetProperty("id").GetString()!;
             await host.Until(Calls.ReadIdle);
             found.Append(await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" }));
             await host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");

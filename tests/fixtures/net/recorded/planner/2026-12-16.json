@@ -1,0 +1,8 @@
+{
+  "tool": "planner", "program": "SimBrief", "version": "no version", "seen": "2026-12-16",
+  "entries": [
+    { "id": "form", "what": "the options page with every value of its address in its fields; one press on \"Generate Flight\" makes the plan, found by its static id",
+      "shows": { "filled": ["orig", "dest", "type", "reg", "airline", "fltnum", "callsign", "deph", "depm", "static_id"], "buttons": ["Generate Flight"], "withinSeconds": [1, 20], "foundById": true } },
+    { "id": "durations", "what": "durations are texts", "shows": { "durations": "HH:MM:SS", "fields": ["navlog[].time_total", "times.est_time_enroute", "times.taxi_out"] } }
+  ]
+}

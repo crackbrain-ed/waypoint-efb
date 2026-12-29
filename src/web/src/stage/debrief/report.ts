@@ -10,7 +10,7 @@ import type { ActivityMap, Step, StepState } from '../activity.ts';
 import { askRows, askSays, lookOf, type AskCase, type AskPress } from '../asks.ts';
 import type { StageButton } from '../buttons.ts';
 import type { StageSentence } from '../sentence.ts';
-import { TURN } from '../step.ts';
+import { TURN } from '../stepNote.ts';
 
 /** The rows of the two actions, which the page gives. */
 export type Maps = Record<'act.report' | 'act.disconnect', ActivityMap>;

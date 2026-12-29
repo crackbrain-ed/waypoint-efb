@@ -21,7 +21,7 @@ import { prepare } from './stand.ts';
 import type { StageApp } from './starting.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
 import { untold } from './untold.ts';
-import type { StageWays } from './ways.ts';
+import { withMenu, type StageWays } from './ways.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
 
 export interface StageDrawing {
@@ -67,7 +67,7 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), draw = built[stage];
   if (!draw || elsewhere(s)) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...withCall(early ?? withStep(s, page, draw(s, page))) };
+  return { built: true, stage, ...withMenu(s, page, withCall(early ?? withStep(s, page, draw(s, page)))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */

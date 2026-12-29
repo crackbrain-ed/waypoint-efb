@@ -31,7 +31,7 @@ const ends: (() => void)[] = [];
 afterEach(() => { media.phone = false; ends.splice(0).forEach((end) => { try { end(); } catch { /* It has ended. */ } }); window.history.replaceState(null, '', '/'); });
 
 const held = <T extends { end: () => void }>(opened: T): T => { ends.push(opened.end); return opened; };
-const openLine: typeof line.openLine = async (...a) => held(await line.openLine(...a)), openLogbook: typeof logbook.openLogbook = async (...a) => held(await logbook.openLogbook(...a)), openBefore: typeof form.openBefore = async (...a) => held(await form.openBefore(...a)), { tick } = line, { write } = form;
+const openLine: typeof line.openLine = async (...a) => held(await line.openLine(...a)), openLogbook: typeof logbook.openLogbook = async (...a) => held(await logbook.openLogbook(...a)), openBefore: typeof form.openBefore = async (...a) => held(await form.openBefore(...a)), { tick, until } = line, { write } = form;
 
 const open: LockState = { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'pc' }, shut: LockState = { ...open, locked: true };
 const place = async (page: Page, name: string) => { page.click(page.all('.wl-nav-rail__place').find((e) => e.textContent === name)!); await tick(); };
@@ -219,7 +219,7 @@ test('risk R3: what was typed stays over a lock, Flows and Settings, and is nowh
   assert.ok(headed(), 'the heading has the focus after the unlock');
   for (const name of ['Flows', 'Settings']) {
     await place(page, name);
-    for (const end = Date.now() + 5000; Date.now() < end && page.all('[data-press="fly.dispatch"]').length;) await tick();
+    await until(() => !page.all('[data-press="fly.dispatch"]').length);
     assert.equal(page.all('[data-press="fly.dispatch"]').length, 0, name);
     await place(page, 'Fly');
     for (let i = 0; i < 6; i++) await tick();
@@ -267,13 +267,13 @@ test('R4: a read is asked about each second while it runs, a failed look is told
   const answers: (() => HistoryState)[] = [() => historyAt({ state: 'reading', read: 100, total: null }), () => { throw new Error("wayPoint isn't answering."); }, () => historyAt({ state: 'reading', read: 200, total: 900 })];
   let looks = 0;
   const { page, end } = await openLogbook(flights(), null, { history: async () => (answers[looks++] ?? answers[2])() });
-  for (const end = Date.now() + 5000; Date.now() < end && !page.all('[data-act="act.history"]').length;) await tick();
+  await until(() => page.all('[data-act="act.history"]').length);
   assert.match(page.text('[data-act="act.history"]'), /100 sessions/);
-  for (const end = Date.now() + 5000; Date.now() < end && looks < 2;) await tick();
+  await until(() => looks >= 2);
   await tick();
   assert.match(page.text('.wl-app-shell__page'), /wayPoint isn't answering/);
   const from = looks, began = Date.now();
-  for (const end = began + 5000; Date.now() < end && looks < from + 2;) await tick();
+  await until(() => looks >= from + 2);
   assert.ok(Date.now() - began > 900, 'not more often than once a second');
   assert.match(page.text('[data-act="act.history"]'), /200 of 900 sessions/);
   await place(page, 'Settings');
@@ -286,7 +286,7 @@ test('R4: a read is asked about each second while it runs, a failed look is told
 test('R4: an older look does not bring a stopped read back', async () => {
   let late: ((s: HistoryState) => void) | null = null, looks = 0;
   const { page, sent, end } = await openLogbook(flights(), null, { history: () => (looks++ ? new Promise<HistoryState>((done) => { late = done; }) : Promise.resolve(historyAt({ state: 'reading', read: 1 }))) });
-  for (const end = Date.now() + 5000; Date.now() < end && !late;) await tick();
+  await until(() => late);
   assert.ok(late);
   page.click(page.button('Stop'));
   await tick();
@@ -409,8 +409,11 @@ test("risk R12: locking lets go of the address of the pilot's own picture", asyn
 const press = async (b: Element, detail: number) => { act(() => { b.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, detail })); }); await tick(); };
 const f6 = () => act(() => { document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'F6', bubbles: true, cancelable: true })); });
 const passed = (ms = 420) => act(() => new Promise<void>((ok) => setTimeout(ok, ms)));
-/** The buttons that answer what is asked. */
-const answers = (page: Page) => page.all<HTMLButtonElement>('.wl-app-shell__stage :is(.wl-app-shell__side, .wl-app-shell__presses) button').filter((b) => !/^(more|atc)\./.test(b.dataset.press!));
+/** The buttons that answer what is asked, the main one of the first question before the links. */
+const answers = (page: Page) => {
+  const all = page.all<HTMLButtonElement>('.wl-app-shell__stage :is(.wl-app-shell__side, .wl-app-shell__ask, .wl-step-note__outs) button').filter((b) => !/^(more|atc)\./.test(b.dataset.press!)), its = all[0]?.closest('.wl-app-shell__ask'), main = all.find((b) => (!its || its.contains(b)) && !b.matches('.wl-button--link'));
+  return main ? [main, ...all.filter((b) => b !== main)] : all;
+};
 const asking = () => load('vatsim-differs'), calm = (): Snapshot => load('vatsim-cruise');
 
 test('risk R2: a question that has just come takes no press from a pointer, on the PC and on a phone, and one from the keyboard at once', async () => {
@@ -465,6 +468,17 @@ test('R7: F6 goes to the question and back, and it never takes the focus by itse
   assert.ok(document.activeElement === answers(page).find((b) => !b.disabled), document.activeElement?.outerHTML.slice(0, 160));
   f6();
   assert.ok(document.activeElement === rail, document.activeElement?.outerHTML.slice(0, 160));
+  end();
+});
+
+test('R7: a question with links alone is reached by F6 too', async () => {
+  const { page, end } = await openLine(load('vatsim-connect')), rail = page.all<HTMLElement>('.wl-nav-rail__place')[1];
+  assert.equal(page.all('.wl-app-shell__stage .wl-button--filled').length, 0);
+  rail.focus();
+  f6();
+  assert.equal((document.activeElement as HTMLElement).dataset.press, 'dis.values', 'the first of them');
+  f6();
+  assert.ok(document.activeElement === rail);
   end();
 });
 
@@ -625,7 +639,7 @@ test('risk R16 (debrief.test): after a restart, a report that may be sent alread
     const view = debriefViews['your turn']();
     view.told.flight!.report = { canSend, mayBeSent: true, afterRestart: true };
     const { page, sent, end } = await openLine(view.told, { debrief: async () => structuredClone(view.debrief) });
-    for (let i = 0; i < 100 && !page.all('[data-v="deb.say"]').length; i++) await logbook.settle();
+    await until(() => page.all('[data-v="deb.say"]').length);
     assert.match(page.text('[data-v="deb.say"]'), /Your report may already be sent\. Look in Pegasus before you press anything\./);
     assert.equal(sent.filter((x) => x.url.includes('report')).length, 0);
     if (!canSend) assert.equal(page.all('[data-press="deb.reportSend"]').length, 0);
@@ -681,7 +695,7 @@ test('R21 (plugins.test): Alt and Left go back from the row a step led to; Left 
   const { page, press, end } = held(await openFlowsPage(flowsViews.off()));
   const at = () => page.find('.wl-nav-rail__place[aria-current="page"]').textContent;
   await press('[data-step="file"] > [data-press="plg.toPlugins"]');
-  for (let i = 0; i < 200 && document.activeElement?.id !== 'plugin-live'; i++) await tick();
+  await until(() => document.activeElement?.id === 'plugin-live');
   assert.equal(at(), 'Settings');
   let left = 0;
   const count = () => { left++; };
@@ -689,8 +703,10 @@ test('R21 (plugins.test): Alt and Left go back from the row a step led to; Left 
   for (const [key, altKey] of [['ArrowLeft', false], ['ArrowRight', true]] as const) { page.key(key, { altKey }); await logbook.settle(); }
   assert.deepEqual([at(), left], ['Settings', 0]);
   page.key('ArrowLeft', { altKey: true });
-  for (let i = 0; i < 200 && at() !== 'Flows'; i++) await logbook.settle();
+  await until(() => at() === 'Flows');
   window.removeEventListener('popstate', count);
   assert.equal(at(), 'Flows');
+  // A step of the other keys would have come before this one.
+  assert.equal(left, 1);
   end();
 });

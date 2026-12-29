@@ -49,8 +49,7 @@ export const flight = {
   },
 
   'dis.later': { on: 'Link "Not this time" on the ask to start the sim', does: "put the page's own ask away", who: 'all' },
-  'dis.ways': { on: 'Button "Other ways" beside an ask', does: 'open the presses that have no button of their own', who: 'all' },
-  'dis.values': { on: 'Button "Values to copy"', does: 'open the values for the form', who: 'all' },
+  'dis.values': { on: 'Link "Values to copy"', does: 'open the values for the form', who: 'all' },
   'dis.copy': { on: 'A value in "Values to copy"', does: 'put it on the clipboard', who: 'all' },
   'dis.again': { on: 'Button "Go back" where a phone asks once more', does: 'leave the ask as it is', who: 'all' },
   'steps.all': { on: 'The steps under a stop', does: 'open all of them', who: 'all' },
@@ -64,12 +63,12 @@ export const flight = {
   },
   'out.charts': { on: 'Link "Charts" in the head, in the menu and at the Plan stop', does: 'open the route in the charts outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight] },
   'out.ofp': { on: 'Link "Open the OFP" in the list of the plan and of the departure', does: 'open the plan as its maker prints it, outside wayPoint', who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['ofp', flight] },
-  'net.reconnect': { ...ofFlight, on: 'Menu "Reconnect"; button "Connect again"', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }) },
+  'net.reconnect': { ...ofFlight, on: 'Button "Reconnect", in the menu where the page has none', does: 'come back, or connect, as the step says', works: 'act.back', send: ({ flight, press }: Flight & { press: 'back' | 'connect' }) => postPlan(flight, { type: 'away', press }) },
 
   'away.leave': { ...ofFlight, on: 'Button "Step away"', does: 'open the leave ask', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'leave' }) },
   'away.now': { ...ofFlight, on: 'Button "Leave", with the name of the network', does: 'disconnect', works: 'act.leave', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'now' }) },
   'away.stay': { ...ofFlight, on: 'Link "Stay online", "Stay off"', does: 'close the ask', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'stay' }) },
-  'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"; "Connect again" after "Stay off"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }) },
+  'away.back': { ...ofFlight, on: 'Button "I\'m back", "Look again"; "Reconnect" after "Stay off"', does: 'start the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'back' }) },
   'away.connect': { ...ofFlight, on: 'Button "Connect anyway", "Connect now"', does: 'connect all the same', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'connect' }) },
   // The map says that a window may open. The core does not mark the route so, and the tablet does not ask.
   'away.file': { ...ofFlight, on: 'Button "File it again"', does: 'file on the return', works: 'act.back', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'file' }) },

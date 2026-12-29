@@ -172,12 +172,12 @@ public static class FlyNext
     public static string Say(FlyNextOffer offer)
     {
         static string Since(FlyNextOffer o, string where) =>
-            (o.Unknown == 0 ? "" : BeforeYouGo.Text($" {o.Unknown} since then may have been {where}: it can't be told."))
+            (o.Unknown == 0 ? "" : BeforeYouGo.Text($" {o.Unknown} since then may have been {where}: wayPoint doesn't know."))
             + (o.Unreadable == 0 ? "" : BeforeYouGo.Text($" {BeforeYouGo.Of(o.Unreadable, "flight")} can't be read, and may have been {where} since."));
         static string Same(FlyNextOffer o, string what) => o.AsLong == 0 ? "" : BeforeYouGo.Text($" {o.AsLong} more {what} that day.");
         return offer.Kind switch
         {
-            Way => "The way you came, " + (offer.AirMinutes is { } air ? $"{BeforeYouGo.Hours(air)} in the air." : "the air time can't be told."),
+            Way => offer.AirMinutes is { } air ? $"The way you came, {BeforeYouGo.Hours(air)} in the air." : "The way you came. wayPoint doesn't know the air time.",
             Place => (offer.Of == 1 ? "The one other airport" : BeforeYouGo.Text($"Longest not seen of {offer.Of} airports"))
                 + (offer.LeftOut ? " wayPoint knows from your flights" : " from your flights with wayPoint")
                 // Without a known landing there is no number: one that was cut off may have landed there.

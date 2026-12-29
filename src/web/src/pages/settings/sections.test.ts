@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import type { OpenOnArrival } from '../../places.ts';
 import { act, close, document, media, shownSection, source, window } from '../../testing/dom.ts';
+import { until } from '../../testing/line.ts';
 import { allOpen, core, openSettings, tick } from '../../testing/settings.ts';
 import { invented, settingsViews } from '../../testing/settingsViews.ts';
 import { load, loadSetup } from '../../testing/snapshots.ts';
@@ -108,7 +109,7 @@ test('the first section is there at first; the one chosen last is there again af
   page.click(page.button('Fly'));
   await tick();
   page.click(page.button('Settings'));
-  for (let i = 0; i < 300 && !page.all('.wl-page-settings').length; i++) await tick();
+  await until(() => page.all('.wl-page-settings').length);
   assert.equal(shownSection(page), 'Plugins');
   end();
 });
@@ -143,7 +144,7 @@ test('after a press in the list the focus is on the name of the section, and aft
     const opener = control(key, id, text as string | undefined)!;
     opener.focus();
     page.click(opener);
-    for (let i = 0; i < 50 && !dialog(); i++) await tick();
+    await until(dialog);
     assert.ok(dialog()!.contains(document.activeElement), key);
     page.key('Escape');
     assert.ok(!dialog(), key);

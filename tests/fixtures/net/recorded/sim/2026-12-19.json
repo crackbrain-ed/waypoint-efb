@@ -1,0 +1,10 @@
+{
+  "tool": "sim", "program": "MSFS 2024", "version": "no version", "seen": "2026-12-19",
+  "entries": [
+    { "id": "load", "what": "a load by its seconds: engines off and no speed throughout, first at the place the sim has before a flight, then at the stand, and twice not on the ground; the heights above the sea are moved",
+      "shows": { "engines": false, "speed": 0, "loadedAt": 19,
+        "seen": [ { "at": 0, "onGround": true, "heightFt": 10.4, "paused": true, "stand": false }, { "at": 2, "to": 6, "onGround": false, "heightFt": 210.7, "altitudeFt": 504.13, "paused": false, "stand": false },
+          { "at": 7, "onGround": false, "heightFt": 210.7, "altitudeFt": 504.13, "paused": true, "stand": false }, { "at": 21, "onGround": true, "heightFt": 10.4, "altitudeFt": 500, "paused": false, "stand": true },
+          { "at": 25, "to": 36, "onGround": false, "heightFt": 10.4, "altitudeFt": 499.94, "paused": false, "stand": true }, { "at": 37, "onGround": true, "paused": false, "stand": true } ] } }
+  ]
+}

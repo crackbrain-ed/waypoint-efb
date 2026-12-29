@@ -52,6 +52,14 @@ public sealed record OpenBooking(string? From, string? To, string? ListName, str
     }
 }
 
+/// <summary>What tells the open booking from another one. Never in the view, a log or a notification.</summary>
+/// <param name="Number">From the address of its page; null when that has none.</param>
+/// <param name="PlanId">The plan its page links to; null when it links none.</param>
+public sealed record BookingMark(string? Number, string? PlanId)
+{
+    public override string ToString() => nameof(BookingMark);
+}
+
 public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset? ReadAt, string? From, bool Cut, IReadOnlyList<FlightRow> Flights,
     FleetView? Fleet)
 {
@@ -205,6 +213,9 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     public string? ListName { get; private set; }
     public string? BookedFrom { get; private set; }
     public string? BookedTo { get; private set; }
+    public string? BookedPlan { get; private set; }
+    /// <summary>The address the booking's page had.</summary>
+    public Uri? BookedAt { get; private set; }
     /// <summary>The flights are all read; only the open booking's page is still looked at, since then.</summary>
     private DateTimeOffset? _bookingSince;
     private bool _choiceAsked;
@@ -221,7 +232,8 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         if (_choiceSince is { } asked) return Choice(look, address, document, now, asked);
         if (_bookingSince is { } since)
         {
-            if (look is { Ready: true, SignIn: false, Robot: false } && look.Path == address?.AbsolutePath) (BookedFrom, BookedTo) = (look.BookedFrom, look.BookedTo);
+            if (look is { Ready: true, SignIn: false, Robot: false } && look.Path == address?.AbsolutePath)
+                (BookedFrom, BookedTo, BookedPlan, BookedAt) = (look.BookedFrom, look.BookedTo, look.BookedPlan, address);
             // Without the route the open booking is said all the same.
             return BookedFrom is not null && BookedTo is not null || now - since >= limits.Trouble ? Then(now, document) : Wait;
         }
@@ -370,7 +382,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         }
         _rows.Clear();
         _seenRows.Clear();
-        (Cut, From, BookingOpen, ListName, BookedFrom, BookedTo) = (false, null, false, null, null, null);
+        (Cut, From, BookingOpen, ListName, BookedFrom, BookedTo, BookedPlan, BookedAt) = (false, null, false, null, null, null, null, null);
         (_bookingSince, _choiceSince, _choiceAsked, _turnedFrom, _same, _sized, _signedOut, _chose) = (null, null, false, null, null, false, false, false);
         (_opened, _dispatched, Aircraft, Figures) = (false, false, [], null);
         (Cards, CardsWhy, ChangedElsewhere, At) = (null, null, true, ListsAt.Reading);

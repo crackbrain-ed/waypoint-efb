@@ -6,6 +6,7 @@ import type { Snapshot, Twin } from '../../state.ts';
 import { load, openLine, openMore, pressThere, refusedKey, tick } from '../../testing/aroundViews.ts';
 import { close, document, shownSection } from '../../testing/dom.ts';
 import { catalogue, wholeCatalogue } from '../../testing/plugins.ts';
+import { until } from '../../testing/line.ts';
 import { openSettings } from '../../testing/settings.ts';
 import { loadSetup, twinNames } from '../../testing/snapshots.ts';
 import { learn } from '../../tools.ts';
@@ -103,7 +104,7 @@ test('E14.3: a refused key leads to the field for a new one, and only it has a p
   openMore(page);
   assert.equal(panel().querySelector('[data-press="more.key"]')!.textContent, 'Enter a new key');
   pressThere('more.key');
-  for (let i = 0; i < 50 && document.activeElement?.tagName !== 'INPUT'; i++) await tick();
+  await until(() => document.activeElement?.tagName === 'INPUT');
   assert.ok(!panel(), 'the list has closed');
   const field = document.activeElement as HTMLInputElement;
   assert.equal(field.type, 'password');

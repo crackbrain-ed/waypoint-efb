@@ -399,10 +399,10 @@ public sealed class StageSnapshotTests
         }
 
         /// <summary>The same, second by second of the worker's own clock.</summary>
-        public Drive Clients(int turns)
+        public Drive Clients(int turns, bool screen = true)
         {
             for (var i = 0; i < turns; i++)
-                Session.ClientTurn(_now, _handling += TimeSpan.FromSeconds(1), true, new ClientState.Disconnected());
+                Session.ClientTurn(_now, _handling += TimeSpan.FromSeconds(1), screen, new ClientState.Disconnected());
             return this;
         }
 
@@ -955,7 +955,7 @@ public sealed class StageSnapshotTests
             $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
     }
 
-    private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
+    internal static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
 
     /// <summary>The repository, found from the test's own folder: a Release build writes no real path into the program.</summary>
     internal static string Root()

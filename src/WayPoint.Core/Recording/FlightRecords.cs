@@ -89,6 +89,14 @@ public sealed record SavedState
     /// </summary>
     public bool MovedUnseen { get; set; }
 
+    /// <summary>wayPoint stopped with the aircraft in the air, and nothing else has hidden it since.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OnlyRestartHid { get; set; }
+
+    /// <summary>The landing was concluded, and more than wayPoint's own restart hid it: its report is the pilot's to send.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LandingUnknown { get; set; }
+
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
@@ -106,7 +114,31 @@ public sealed record SavedState
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>
 /// <param name="PressedAt">Written before the click of File Plan.</param>
-public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt);
+public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt)
+{
+    /// <summary>With the press: what it filed.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FiledFlight? Of { get; init; }
+
+    /// <summary>The press was made for a stopped flight, and this one takes its plan: it is not made again.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Before { get; init; }
+}
+
+/// <summary>The flight a press filed.</summary>
+/// <param name="MadeAt">When its plan was made: a filing after that is of this press.</param>
+public sealed record FiledFlight(string? Callsign, string From, string To, DateTimeOffset? Departure, DateTimeOffset MadeAt)
+{
+    /// <summary>Less than the gap between a daily flight and the next: a plan made again may leave after midnight.</summary>
+    private static readonly TimeSpan OneDay = TimeSpan.FromHours(12);
+
+    public static FiledFlight Of(Plans.PlanSummary plan) => new(plan.Callsign, plan.Origin.Icao, plan.Destination.Icao, plan.Times.EstOut, plan.MadeAt);
+
+    /// <summary>What one side does not say does not make it another flight; the route alone is no flight.</summary>
+    public bool Same(Plans.PlanSummary plan) => (Callsign, Departure) is not (null, null) && (From, To) == (plan.Origin.Icao, plan.Destination.Icao)
+        && (Callsign is null || plan.Callsign is null || Callsign.Equals(plan.Callsign, StringComparison.OrdinalIgnoreCase))
+        && (Departure is not { } left || plan.Times.EstOut is not { } leaves || left.UtcDateTime.Date == leaves.UtcDateTime.Date || (left - leaves).Duration() < OneDay);
+}
 
 /// <summary>A step is used when its command was sent or the pilot stopped it. Written before the command.</summary>
 public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
@@ -116,7 +148,31 @@ public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset?
 /// <param name="Again">Written by older versions: an earlier press may have booked too.</param>
 /// <param name="PilotBooked">The pilot said "I've booked it", and has not asked for wayPoint's booking since. Older versions read a record without a press.</param>
 public sealed record BookingRecord(DateTimeOffset? PressedAt, string? Number, DateTimeOffset? BookedAt, DateTimeOffset? RetryAt = null, bool Again = false,
-    bool PilotBooked = false);
+    bool PilotBooked = false)
+{
+    /// <summary>The flight was started with this booking, read as open: wayPoint neither made it nor may make another.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Found { get; init; }
+
+    /// <summary>With <see cref="Found"/>: the plan the booking's page links to.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PlanId { get; init; }
+
+    /// <summary>The pilot went on while nobody could see whether a booking is open. It goes with "Book it for me" after a look that found none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unseen { get; init; }
+
+    /// <summary>The pilot said that the report of the flight is sent.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ReportSaid { get; init; }
+
+    /// <summary>A booking that is known to be there.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Known => Found || Number is not null;
+
+    /// <summary>The number is in no log.</summary>
+    public override string ToString() => nameof(BookingRecord);
+}
 
 /// <param name="Held">Nothing of it is started yet: the flight's booking, plan or filing is still to be seen.</param>
 public sealed record StartRun(IReadOnlyList<StartMark> Tools, bool Held = false);
@@ -197,7 +253,17 @@ public sealed record NetworkRows(IReadOnlyList<ExternalRecord> External, IReadOn
 }
 
 /// <summary>What is remembered of a cancelled flight, so its plan is never taken for another one.</summary>
-public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Airline, IReadOnlyList<string> RequestIds);
+public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Airline, IReadOnlyList<string> RequestIds)
+{
+    /// <summary>The number of its booking, where it was known: the booking stays at the airline.</summary>
+    public string? Booking { get; init; }
+
+    /// <summary>The press that filed it, where one was made: the filing stays on the network.</summary>
+    public FilingRecord? Filing { get; init; }
+
+    /// <summary>The number is in no log.</summary>
+    public override string ToString() => nameof(CancelledFlight);
+}
 
 /// <summary>The plan picked up for a flight, with the planner's document as it was read.</summary>
 public sealed record PlanRecord(string RequestId, string? StaticId, DateTimeOffset MadeAt, DateTimeOffset PickedAt, string RawJson);

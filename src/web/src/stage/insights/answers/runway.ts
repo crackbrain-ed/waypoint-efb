@@ -2,7 +2,7 @@ import { formatNumber } from '../../../wire/format.ts';
 import { capital, dayOf, feetOff } from './words.ts';
 import type { QuestionWords } from './words.ts';
 
-const BESIDE = "Off the centreline can't be told: the scenery there doesn't fit wayPoint's data.";
+const BESIDE = "wayPoint doesn't know how far off the centreline you come down: the scenery there doesn't fit its data.";
 
 export const runway: QuestionWords<'runway'> = {
   question: 'Where on the runway do I come down?',
@@ -12,7 +12,7 @@ export const runway: QuestionWords<'runway'> = {
       ...(point.value === null ? [] : [`${formatNumber(Math.abs(point.value))} ft ${point.value < 0 ? 'before' : 'past'} the threshold`]),
       ...(centreline.value === null ? [] : [`${feetOff(centreline.value)} off the centreline`]),
     ];
-    if (!places.length) return 'Too few of your last landings can be told.';
+    if (!places.length) return "wayPoint doesn't know enough of your last landings.";
     const said = `${capital(`${about && !places[0].startsWith('under') ? 'about ' : ''}${places.join(', ')}`)}${day ? ` ${day}` : ''}.`;
     return centreline.value === null && sceneryBeside ? `${said} ${BESIDE}` : said;
   },

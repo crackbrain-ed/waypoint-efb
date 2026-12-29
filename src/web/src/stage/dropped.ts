@@ -18,7 +18,7 @@ export const dropped = (s: Snapshot): boolean => !!asked(s) || (!live.away(s) &&
 /** Only where the core takes the press. */
 export function reconnect(s: Snapshot, page: Page): StageButton | null {
   const flight = live.flightId(s);
-  return flight && mayReturn(s) ? { press: 'net.reconnect', label: 'Connect again', icon: 'refresh', args: { flight, press: 'back' }, disabled: page.lost } : null;
+  return flight && mayReturn(s) ? { press: 'net.reconnect', label: 'Reconnect', icon: 'refresh', args: { flight, press: 'back' }, disabled: page.lost } : null;
 }
 export function stayOff(s: Snapshot, page: Page): StageButton | null {
   const flight = live.flightId(s);
@@ -38,7 +38,7 @@ export function droppedSentence(s: Snapshot): StageSentence | null {
   // Without the client's own word it is the network's data that says so.
   if (a?.observer) return {
     tone: 'caution', icon: 'users', text: otherConnection(a)!,
-    second: a.noPlugin ? 'wayPoint does not count that as this flight.' : 'wayPoint does not count that as this flight. Connect again asks before it ends that connection.',
+    second: a.noPlugin ? 'wayPoint does not count that as this flight.' : 'wayPoint does not count that as this flight. Reconnect asks before it ends that connection.',
   };
   return { tone: 'caution', icon: 'headset', text: say('{network} connection lost.'), ...(!a && { second: say('Check {client} and connect again.') }) };
 }
@@ -48,7 +48,7 @@ export function droppedRows(s: Snapshot): StageRow[] {
   return [
     row('atc.lost', say('Off {network}'), a?.sinceUnknown || !since ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(since)}`),
     row('atc.lost', 'Why', ["wayPoint doesn't see why the connection ended.", a?.noPlugin && a.why].filter(Boolean).join(' ')),
-    ...(a ? [row('atc.lost', 'Connect again', a.noPlugin ? say('wayPoint checks who is online, then shows what to enter in {client}.')
+    ...(a ? [row('atc.lost', 'Reconnect', a.noPlugin ? say('wayPoint checks who is online, then shows what to enter in {client}.')
       : [say('wayPoint connects {client} again and looks for your flight plan.'), a.ifGone && ifGone[a.ifGone]].filter(Boolean).join(' '))] : []),
     ...(isAirline(live.start(s)?.scenario) ? [row('atc.lost', 'Your airline', say('It may not count time off {network}.'))] : []),
   ];

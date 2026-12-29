@@ -45,7 +45,7 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.deepEqual(flight.cond, [{ icon: 'wind', text: 'Tailwind 23 kt, plan 15 kt' }]);
   assert.equal(flight.measure.method.startsWith('Method: draft 3.'), true);
   assert.doesNotMatch(flight.measure.method, /Touchdown/);
-  assert.match(landing.measure.method, /not widened, because gusts can't be told/);
+  assert.match(landing.measure.method, /not widened, because wayPoint doesn't know the gusts/);
   assert.equal(landing.measure.footer, "Never compared with the airline's points or with other pilots.");
 });
 
@@ -73,7 +73,7 @@ test('values outside a limit are named with it, and what is missing after the re
   d.metrics['landing.bank'].value = 0.8;
   assert.equal(why(d, d.landing!, 'attitude'), '4.5° nose up, 0.8° of bank: all inside the limits.');
   d.landing!.parts[0].missing = ['flaps', 'path'];
-  assert.match(why(d, d.landing!, 'stable'), /coming back\. Flaps and path can't be told\.$/);
+  assert.match(why(d, d.landing!, 'stable'), /coming back\. wayPoint doesn't know the flaps or the path\.$/);
 });
 
 test('the touchdown part names the G with its word and the limit, and the rate alone without a G', () => {
@@ -89,7 +89,7 @@ test('the touchdown part names the G with its word and the limit, and the rate a
   assert.equal(why(d, d.landing!, 'touchdown'), '2.30 G, hard. Up to 1.5 G gets full marks, from 2.2 G there are none.');
   Object.assign(landed, { g: null, word: null, limit: null });
   part.missing = ['g'];
-  assert.equal(why(d, d.landing!, 'touchdown'), "150 ft/min. Anywhere from 100 to 300 ft/min gets full marks. G can't be told.");
+  assert.equal(why(d, d.landing!, 'touchdown'), "150 ft/min. Anywhere from 100 to 300 ft/min gets full marks. wayPoint doesn't know the G.");
   Object.assign(part, { points: null, reason: 'touchdownUnseen', missing: [] });
   assert.equal(why(d, d.landing!, 'touchdown'), "wayPoint didn't see the touchdown.");
 });
@@ -143,7 +143,7 @@ test('on time says that the go-around is not in it', () => {
   assert.equal(why(d, d.flight!, 'onTime'), "Off blocks on time, on blocks 3 min late. The go-around's 12 min are not counted.");
   d.metrics['flight.onBlocksLate'].value = null;
   onTime.missing = ['onBlocks'];
-  assert.equal(why(d, d.flight!, 'onTime'), "Off blocks on time. On blocks can't be told.");
+  assert.equal(why(d, d.flight!, 'onTime'), "Off blocks on time. wayPoint doesn't know the time on blocks.");
 });
 
 test('a short window says what was short, and nothing measured promises no number', () => {
@@ -164,7 +164,7 @@ test('flew the plan, air time and go-arounds', () => {
   d.flight!.parts[0].missing = ['levels'];
   d.metrics['flight.level'].value = null;
   assert.equal(why(d, d.flight!, 'plan'),
-    "Top of climb 1 min quicker, top of descent 1 min later, counted from take-off. Levels can't be told.");
+    "Top of climb 1 min quicker, top of descent 1 min later, counted from take-off. wayPoint doesn't know the levels.");
 
   d.metrics['flight.airTime'].value = 129;
   d.metrics['flight.airTimePlan'].value = 129;

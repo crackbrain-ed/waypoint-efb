@@ -34,6 +34,7 @@ internal sealed class Host : IAsyncDisposable
     private readonly SnapshotHub _hub;
     private readonly WebApplication _web;
     private readonly ManualClock? _windows;
+    private readonly TimeProvider? _listsClock;
     private readonly Func<Task>[] _looks;
 
     private Host(ISimSource source, string webRoot, Func<TempFolder, IFlightStore>? store, TempFolder? folder,
@@ -89,6 +90,7 @@ internal sealed class Host : IAsyncDisposable
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
         _windows = windows as ManualClock;
+        _listsClock = listsClock ?? windows;
         _looks =
         [
             ((WayPoint.Core.Plans.PlanWindow)services.HandOver).LookAsync, ((WayPoint.Core.Network.FilingWindow)services.Filing).LookAsync,
@@ -100,6 +102,7 @@ internal sealed class Host : IAsyncDisposable
         FakeFiling = services.FakeFiling!;
         Filing = (WayPoint.Core.Network.FilingWindow)services.Filing;
         Lists = services.Lists!;
+        Airframes = services.Airframes;
         VPilot = (ScriptedVPilot)services.Client;
         if (pin is not null) { PinStore.Record = Pins.Cheap(pin); PinStore.State = PinFile.Held; }
         Lock = new PinLock(PinStore, LockClock, () => OpenAsks.Count(hub.Latest), messages: () => OpenAsks.Messages(hub.Latest));
@@ -161,7 +164,7 @@ internal sealed class Host : IAsyncDisposable
     public HttpClient PhoneClient()
     {
         var serving = PhoneListener.Serving ?? throw new InvalidOperationException("The phone listener is not serving.");
-        var client = new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = new Uri($"http://{serving}/"), Timeout = TimeSpan.FromSeconds(10) };
+        var client = new HttpClient(new HttpClientHandler { UseCookies = false }) { BaseAddress = new Uri($"http://{serving}/"), Timeout = Hung };
         client.DefaultRequestHeaders.Add("Origin", $"http://{serving}");
         return client;
     }
@@ -185,6 +188,7 @@ internal sealed class Host : IAsyncDisposable
     public FakeFilingPage FakeFiling { get; private set; } = null!;
     public WayPoint.Core.Network.FilingWindow Filing { get; private set; } = null!;
     public WayPoint.Core.Booking.Lists.AirlineListWindow Lists { get; private set; } = null!;
+    public WayPoint.Core.Aircraft.SavedAirframesFile Airframes { get; }
     public ScriptedVPilot VPilot { get; private set; } = null!;
     /// <summary>One turn of the connecting, as the 1 s poll takes it.</summary>
     public Task ConnectTurn() => _worker.PollClientAsync();
@@ -270,6 +274,31 @@ internal sealed class Host : IAsyncDisposable
             foreach (var look in _looks) await look();
         }
     }
+    /// <summary>A Dispatch of a test that is not about the look before it: the airline's list was just read, and no booking is open.</summary>
+    /// <returns>The state with the flight, which stands once the look has ended.</returns>
+    /// <param name="opens">Waits for the airline's page too: in the browser it opens by a command behind the start.</param>
+    public async Task<JsonElement> Dispatched(object request, bool opens = false)
+    {
+        var before = Opener.Opened.Count;
+        // Each reading has a time of its own, also where the clock stands.
+        JustRead(Lists, (_listsClock ?? TimeProvider.System).GetUtcNow().AddTicks(++_listsRead));
+        await this.Ok("/api/flights", request);
+        // The flight before may still stand there, completed, or one that was only seen in the sim.
+        var state = await this.Until(s => s.TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object && flight.GetProperty("status").GetString() == "open"
+            && flight.TryGetProperty("start", out var start) && start.ValueKind == JsonValueKind.Object);
+        for (var until = DateTime.UtcNow + Hung; opens && Pages is not ScriptedPages && Opener.Opened.Count == before; await Task.Delay(10))
+            Assert.True(DateTime.UtcNow < until, "The airline's page was not opened.");
+        return state;
+    }
+
+    /// <summary>The airline's list as after a reading that found no booking.</summary>
+    internal static void JustRead(WayPoint.Core.Booking.Lists.AirlineListWindow lists, DateTimeOffset at)
+    {
+        foreach (var (field, value) in new (string, object)[] { ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", at), ("_readShown", at), ("_readBegan", at) })
+            typeof(WayPoint.Core.Booking.Lists.AirlineListWindow).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(lists, value);
+    }
+
+    private int _listsRead;
     /// <summary>One turn of each of the worker's rounds, as they come by themselves in the program.</summary>
     public async Task Rounds()
     {
@@ -319,7 +348,7 @@ internal sealed class Host : IAsyncDisposable
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
-        host.Http = new HttpClient { BaseAddress = host.Address, Timeout = TimeSpan.FromSeconds(10) };
+        host.Http = new HttpClient { BaseAddress = host.Address, Timeout = Hung };
         return host;
     }
 
@@ -341,7 +370,7 @@ internal sealed class Host : IAsyncDisposable
         {
             await Round();
             if (Latest.Sim.LastSampleAt >= at) return;
-            Assert.True(began.Elapsed < TimeSpan.FromSeconds(30), $"the sample at {at:o} never arrived");
+            Assert.True(began.Elapsed < Hung, $"the sample at {at:o} never arrived");
             if (tries > 200) await Task.Delay(1);
         }
     }
@@ -372,7 +401,7 @@ internal sealed class Host : IAsyncDisposable
     {
         using var message = new MemoryStream();
         var buffer = new byte[4096];
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var timeout = new CancellationTokenSource(Hung);
         WebSocketReceiveResult part;
         do
         {

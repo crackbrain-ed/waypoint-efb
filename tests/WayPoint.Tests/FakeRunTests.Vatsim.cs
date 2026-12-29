@@ -157,7 +157,7 @@ public sealed class VatsimWorkerTests
 
         await host.Ok($"/api/flights/{id}/cancel");
         // The feed is held: only the cancel can end this round.
-        await reading.WaitAsync(TimeSpan.FromSeconds(10));
+        await reading.WaitAsync(Hung);
         await Task.Delay(100);
         Assert.Equal(["feed"], vatsim.Reads);
 

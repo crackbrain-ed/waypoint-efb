@@ -3,7 +3,7 @@ import type { LockState } from '../answer.ts';
 import type { PluginCatalogue, SetupView } from '../state.ts';
 import { document, type Page } from './dom.ts';
 import { flowsViews, type FlowsView } from './flowsViews.ts';
-import { openLine, tick } from './line.ts';
+import { openLine, tick, until } from './line.ts';
 
 export interface FlowsCore { view: SetupView; catalogue: PluginCatalogue; fails?: { setup?: Response; plugins?: Response }; reads: string[]; gets?: Record<string, () => unknown> }
 export const step = (page: Page, id: string) => page.find(`.wl-step-list__step[data-step="${id}"]`);
@@ -21,8 +21,8 @@ export async function openFlowsPage(told: FlowsView = flowsViews.line(), { lock,
   const opened = await openLine(told.snapshot, { lock: { here: told.device ? 'device' : 'pc', ...lock }, lost, setup: () => holds.view,
     gets: { '/api/setup': read('setup', () => holds.view), '/api/plugins?with=page': read('plugins', () => holds.catalogue), ...(told.found && { '/api/apps/choices?from=installed': () => ({ apps: told.found }) }), ...gets } }), { page } = opened;
   page.click(page.button('Flows'));
-  for (let i = 0; i < 100 && !page.all('.wl-page-flows').length; i++) await tick();
-  for (let i = 0; i < 300 && !page.all('.wl-step-list__step, .wl-page-flows__problem').length; i++) await tick();
+  await until(() => page.all('.wl-page-flows').length);
+  await until(() => page.all('.wl-step-list__step, .wl-page-flows__problem').length);
   await tick();
   const press = async (selector: string) => { page.click(page.find(selector)); await tick(); };
   if (told.step) await press(`[data-step="${told.step}"] [data-press="flows.step.open"]`);

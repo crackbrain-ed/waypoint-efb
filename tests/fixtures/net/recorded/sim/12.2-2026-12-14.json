@@ -1,0 +1,10 @@
+{
+  "tool": "sim", "program": "MSFS 2024", "version": "12.2", "seen": "2026-12-14",
+  "entries": [
+    { "id": "gate", "what": "a parked aircraft, read once a second", "shows": { "everySeconds": 1, "onGround": true, "moves": false, "engines": false } },
+    { "id": "taxi", "what": "an aircraft that taxis", "shows": { "everySeconds": 1, "onGround": true, "moves": true, "engines": true } },
+    { "id": "air", "what": "an aircraft in the air", "shows": { "everySeconds": 1, "onGround": false, "moves": true, "engines": true } },
+    { "id": "enginesOff", "what": "at the stand the engines read off from one reading to the next", "shows": { "everySeconds": 1, "onGround": true, "moves": false, "engines": false } },
+    { "id": "paused", "what": "readings go on while it is paused, and every value is frozen", "shows": { "everySeconds": 1, "flags": 8, "frozen": true, "flagsAfter": 0 } }
+  ]
+}

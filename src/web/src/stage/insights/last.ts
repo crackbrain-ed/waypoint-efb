@@ -50,14 +50,14 @@ function landingLead(row: LogRow, view: Pick<Around, 'band'>): Lead {
 /** Nothing stood out. Only a value that is told and has a usual can be inside it: a flight may lack the one, or the other. One under its usual is counted apart. */
 function insideSay({ counted, measures: all }: UsualOfFlight): string {
   const told = all.filter((m) => m.value !== null).length;
-  if (!told) return 'None of its values can be told.';
+  if (!told) return "wayPoint doesn't know any of its values.";
   if (!counted) return 'None of its values can be compared with a usual.';
-  const which = counted === told ? 'told' : 'compared', under = all.flatMap((m) => underUsual(m) ?? []), inside = counted - under.length;
+  const which = counted === told ? 'wayPoint knows' : 'that can be compared', under = all.flatMap((m) => underUsual(m) ?? []), inside = counted - under.length;
   const apart = under.map((u) => `${u.name} is ${u.word}`).join(', ');
-  if (under.length && !inside) return `Of the values that can be ${which} none is inside your usual: ${apart}.`;
-  if (under.length) return `${inside} of ${counted === all.length ? `${counted} values` : `the ${counted} values that can be ${which}`} ${inside === 1 ? 'is' : 'are'} inside your usual, ${apart}.`;
+  if (under.length && !inside) return `Of the values ${which} none is inside your usual: ${apart}.`;
+  if (under.length) return `${inside} of ${counted === all.length ? `${counted} values` : `the ${counted} values ${which}`} ${inside === 1 ? 'is' : 'are'} inside your usual, ${apart}.`;
   if (counted === all.length) return `All ${counted} values inside your usual.`;
-  return counted === 1 ? `The one value that can be ${which} is inside your usual.` : `All ${counted} values that can be ${which} are inside your usual.`;
+  return counted === 1 ? `The one value ${which} is inside your usual.` : `All ${counted} values ${which} are inside your usual.`;
 }
 
 /** What leads, the line under it, and the measure both speak of. */
@@ -69,7 +69,7 @@ function leadOf(row: LogRow, view: Around, last: Flown['last']): { lead: Lead; s
   if (usual.ready && usual.waits) return { ...landing, say: view.waiting ? `What was different shows when your older flights are worked out: ${plural(view.waiting, 'flight')} to go.` : null };
   if (usual.ready) return { ...landing, say: insideSay(usual) };
   const { atStand, parts } = account, far = farthestOf(account), why = parts.find((p) => p.reason)?.reason;
-  if (atStand === null || far === null) return { ...landing, say: why ? `The minutes against the plan can't be told. ${whyNot(why)}` : null };
+  if (atStand === null || far === null) return { ...landing, say: why ? `wayPoint doesn't know the minutes against the plan. ${whyNot(why)}` : null };
   const [figure, unit] = standSay(atStand);
   return {
     lead: { figure, unit, landing: false },

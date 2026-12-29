@@ -32,7 +32,7 @@ public static partial class RealComparison
         new("In the air", "nm", "yours can't tell", "the real flight can't tell", "can't tell on either side"),
     ];
 
-    private const string OldRunway = "wayPoint doesn't record which runway you used";
+    private const string OldRunway = "wayPoint doesn't record which runway you used", OldUnknown = "The runway you landed on can't be told";
     /// <summary>No flight has a value with more digits, and no line of ours is as long.</summary>
     private const int MostDigits = 6, MostLetters = 200;
 
@@ -87,20 +87,23 @@ public static partial class RealComparison
     }
 
     /// <summary>
-    /// The lines as they are shown. The runway line said until 1.0.15 that wayPoint doesn't record the runway: it is made anew from
+    /// The lines as they are shown. A runway line in the words of an earlier version is made anew from
     /// the flight's own values. Every other line stays as it was kept, and what is stored is not touched.
     /// </summary>
     /// <param name="planUnread">The flight's plan could not be read, so nothing is said of its runways.</param>
     public static IReadOnlyList<ComparisonLine> Shown(IReadOnlyList<ComparisonLine> kept, double? landingRunway, string? planOff, string? planOn, bool planUnread) =>
-        [.. kept.Select(l => l is { Topic: "runway", Words: { } words } && words.StartsWith(OldRunway, StringComparison.Ordinal)
-            ? l with { Words = Runway(landingRunway, planOff, planOn, planUnread) } : l)];
+        [.. kept.Select(l => l is not { Topic: "runway", Words: { } words } ? l
+            : words.StartsWith(OldRunway, StringComparison.Ordinal) ? l with { Words = Runway(landingRunway, planOff, planOn, planUnread) }
+            // What it says of the plan was true when it was kept, and stays also where the plan can't be read now.
+            : words.StartsWith(OldUnknown, StringComparison.Ordinal) ? l with { Words = Landed(landingRunway) + words[OldUnknown.Length..] } : l)];
+
+    private static string Landed(double? code) => End(code) is { } end ? $"You landed on runway {end}" : "wayPoint doesn't know which runway you landed on";
 
     private static string Runway(double? landed, string? planOff, string? planOn, bool planUnread = false)
     {
         var plan = new[] { planOff, planOn }.Where(r => r is not null).ToList();
-        var yours = End(landed) is { } end ? $"You landed on runway {end}" : "The runway you landed on can't be told";
         var planned = planUnread ? "" : plan.Count == 0 ? "; the plan names none" : $"; the plan names {string.Join(" and ", plan)} (plan)";
-        return $"{yours}{planned}. The real flight's runways show in its summary while it is kept.";
+        return $"{Landed(landed)}{planned}. The real flight's runways show in its summary while it is kept.";
     }
 
     /// <summary>The name of a runway end from its code: 241 is 24L, 60 is 06.</summary>

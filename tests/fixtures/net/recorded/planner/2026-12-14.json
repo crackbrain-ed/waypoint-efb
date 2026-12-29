@@ -1,0 +1,12 @@
+{
+  "tool": "planner", "program": "SimBrief", "version": "no version", "seen": "2026-12-14",
+  "entries": [
+    { "id": "plan", "what": "the latest plan, made for a booking of the airline: the paths that were there, the alternate a list",
+      "shows": { "status": 200, "fields": ["aircraft.icaocode", "aircraft.name", "aircraft.reg", "alternate[].icao_code", "alternate[].name", "atc.callsign", "atc.flightplan_text", "atc.route",
+        "destination.icao_code", "destination.name", "destination.plan_rwy", "fuel.extra", "fuel.plan_landing", "fuel.plan_ramp", "fuel.plan_takeoff", "fuel.taxi",
+        "general.flight_number", "general.icao_airline", "general.route", "navlog[].altitude_feet", "navlog[].ident", "navlog[].pos_lat", "navlog[].pos_long", "navlog[].time_total",
+        "origin.icao_code", "origin.name", "origin.plan_rwy", "params.request_id", "params.sequence_id", "params.static_id", "params.time_generated", "params.units",
+        "prefile.ivao.link", "prefile.vatsim.link", "times.dest_timezone", "times.est_in", "times.est_off", "times.est_on", "times.est_out", "times.est_time_enroute", "times.orig_timezone",
+        "times.sched_in", "times.sched_off", "times.sched_on", "times.sched_out", "weights.cargo", "weights.est_ldw", "weights.est_tow", "weights.est_zfw", "weights.pax_count", "weights.payload"] } }
+  ]
+}

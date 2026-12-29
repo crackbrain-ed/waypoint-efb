@@ -62,6 +62,19 @@ public sealed partial class FlightSession
     /// <summary>What sentences and the log call it.</summary>
     public string TrackerName => Tracker?.Called ?? "your tracker";
 
+    /// <summary>The pilot's own tracker, for a look before there is a flight; null when it is not in use.</summary>
+    public (string Id, string Called, FlightRoles Roles)? TrackerBefore
+    {
+        get
+        {
+            if (Scenarios.Pilots.Tracker is not { } its || KeptOut(its) || !Settings.Tools.GetValueOrDefault(its)
+                || _plugins?.Filler<IFlightTracker>(its)?.Plugin is not { Usable: true } plugin) return null;
+            var roles = new FlightRoles(_plugins);
+            roles.Choose<IFlightTracker>(plugin.Id);
+            return (plugin.Id, plugin.Called, roles);
+        }
+    }
+
     /// <summary>"wayPoint handles it" is on, and the pilot did not take the tracker's tick away in this flight.</summary>
     private bool HandlesTracker => Does(On.Tracker, SettingUse.Handle);
 
@@ -105,6 +118,7 @@ public sealed partial class FlightSession
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
             EndedAsPlanned = EndedAsPlanned(flight, plan.Picked),
+            LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
     }
 
@@ -118,6 +132,7 @@ public sealed partial class FlightSession
             || plan is not { Origin: var from, Destination: { Lat: { } toLat, Lon: { } toLon } to }) return null;
         var off = Geo.DistanceNm(lat, lon, toLat, toLon);
         if (off > PlanFlow.AtOriginNm) return false;
+        if (flight.State.LandingUnknown) return null;
         // A stand far out at the destination and a landing at its neighbour look the same from here.
         if (from.Icao != to.Icao && (from is not { Lat: { } fromLat, Lon: { } fromLon } || Geo.DistanceNm(lat, lon, fromLat, fromLon) <= off + SameDistanceNm)) return null;
         var nearer = off - SameDistanceNm;
@@ -148,6 +163,10 @@ public sealed partial class FlightSession
     {
         if (Handled() is not { } handling || Plan is not { } plan) return null;
         var given = handling.Step(Facts(plan, now, screenSeen, running, look, logAtLook), at);
+        // Nothing new is asked in a critical phase: it is asked at the first look after it.
+        if (plan.LooksAgain && _flight is { Status: FlightStatus.Open } flight && (handling.Still == StillTracks.Yes
+            || !(flight.Active && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules))))
+            Apply(plan.LookedAgain(handling.Still, now), now);
         // The log's line closes it too, where the line is applied.
         if (handling.BookingShows)
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Refresh), $"Your booking shows in {TrackerName}", now), now);

@@ -98,7 +98,7 @@ public sealed class BackgroundRunTests : IDisposable
 
     private static async Task<string> Start(Run run, Site site)
     {
-        var state = await run.Host.Ok("/api/flights", site == Site.SimBrief ? Calls.Offline : new
+        var state = await run.Host.Dispatched(site == Site.SimBrief ? Calls.Offline : new
         {
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         });

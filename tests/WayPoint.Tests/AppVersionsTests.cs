@@ -343,7 +343,7 @@ public sealed class AppVersionsTests : IDisposable
         installed.Start();
         _clock.Advance(AppVersions.First);
         await Until(() => _pc.Scans == 1);
-        await installed.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));
+        await installed.DisposeAsync().AsTask().WaitAsync(Support.Hung);
         Assert.Empty(_log);
     }
 

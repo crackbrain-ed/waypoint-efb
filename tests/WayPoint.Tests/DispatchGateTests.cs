@@ -51,7 +51,7 @@ public sealed class DispatchGateTests
             {
                 scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00",
             };
-            return Id = (await Host.Ok("/api/flights", request)).GetProperty("flight").GetProperty("id").GetString()!;
+            return Id = (await Host.Dispatched(request)).GetProperty("flight").GetProperty("id").GetString()!;
         }
 
         /// <summary>The seconds pass; a program that was started is then seen running.</summary>
@@ -338,7 +338,7 @@ public sealed class DispatchGateTests
         await using var e = await Evening.Ready();
         using var release = new ManualResetEventSlim();
         using var looking = new ManualResetEventSlim();
-        e.Pc.Pc.BeforeOpen = () => { looking.Set(); release.Wait(TimeSpan.FromSeconds(10)); };
+        e.Pc.Pc.BeforeOpen = () => { looking.Set(); release.Wait(Hung); };
         await e.Dispatch("justFly");
         for (var i = 0; i < 100 && !looking.IsSet; i++)
         {

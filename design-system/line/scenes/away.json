@@ -49,6 +49,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.now",
+    "label": "Leave VATSIM",
+    "icon": "coffee",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay online",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "atc.here",
    "label": "Contact on",
@@ -129,21 +148,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "coffee",
-    "label": "Leave VATSIM",
-    "press": "away.now",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay online",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -152,28 +157,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "atc.here": {
     "title": "Cruise",
@@ -409,6 +404,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -573,10 +584,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -650,15 +687,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -763,7 +810,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -776,7 +823,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -1215,6 +1262,19 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay online",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -1296,14 +1356,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Stay online",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -1312,28 +1365,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -1576,6 +1619,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -1740,10 +1799,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -1817,15 +1902,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -1930,7 +2025,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -1949,7 +2044,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -2358,6 +2453,19 @@
    "words": "You are away. wayPoint watches the flight and calls you.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -2430,15 +2538,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -2447,18 +2547,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "away.need": {
     "title": "Cruise",
@@ -2672,6 +2766,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -2836,10 +2946,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -2913,15 +3049,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -3030,7 +3176,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -3055,7 +3201,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -3466,6 +3612,19 @@
    "words": "Top of descent in 2 min. Come back.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -3538,15 +3697,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -3555,18 +3706,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "away.need": {
     "title": "Cruise",
@@ -3780,6 +3925,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -3944,10 +4105,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -4021,15 +4208,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -4138,7 +4335,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.789108910891089,
      "kind": "flown",
      "label": null
@@ -4163,7 +4360,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -4617,6 +4814,19 @@
    "words": "Looking who is online here.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -4698,14 +4908,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -4714,18 +4917,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -4978,6 +5175,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -5142,10 +5355,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -5219,15 +5458,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -5336,7 +5585,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -5361,7 +5610,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -5809,6 +6058,31 @@
    "words": "XAMPLE1 is online, flown by someone else.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "Look again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "quiet": {
+    "press": "away.connect",
+    "label": "Connect anyway",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -5881,28 +6155,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Look again",
-    "press": "away.back",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "icon": "headset",
-    "label": "Connect anyway",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -5911,18 +6164,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "away.need": {
     "title": "Cruise",
@@ -6136,6 +6383,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -6300,10 +6563,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -6377,15 +6666,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -6494,7 +6793,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -6519,7 +6818,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -6968,6 +7267,25 @@
    "second": "Connect now ends that and connects XAMPLE1.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.connect",
+    "label": "Connect now",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -7040,21 +7358,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "headset",
-    "label": "Connect now",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -7063,18 +7367,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "away.need": {
     "title": "Cruise",
@@ -7288,6 +7586,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -7452,10 +7766,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -7529,15 +7869,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -7646,7 +7996,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -7671,7 +8021,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -8121,6 +8471,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.connect",
+    "label": "Connect now",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "atc.here",
    "label": "Contact on",
@@ -8192,21 +8561,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "headset",
-    "label": "Connect now",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -8215,18 +8570,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "atc.here": {
     "title": "Cruise",
@@ -8445,6 +8794,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -8609,10 +8974,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -8686,15 +9077,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -8803,7 +9204,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -8822,7 +9223,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -9270,6 +9671,25 @@
    "second": "Look at vPilot's controller list before you connect.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.connect",
+    "label": "Connect now",
+    "icon": "headset",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -9342,21 +9762,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "headset",
-    "label": "Connect now",
-    "press": "away.connect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -9365,18 +9771,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "away.need": {
     "title": "Cruise",
@@ -9590,6 +9990,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -9754,10 +10170,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -9831,15 +10273,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -9948,7 +10400,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -9973,7 +10425,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -10427,6 +10879,19 @@
    "words": "Connecting as XAMPLE1.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -10508,14 +10973,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -10524,18 +10982,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -10788,6 +11240,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -10952,10 +11420,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -11029,15 +11523,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -11146,7 +11650,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -11171,7 +11675,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -11621,6 +12125,26 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [
+     {
+      "press": "away.cancel",
+      "label": "Stay away",
+      "disabled": false
+     },
+     {
+      "press": "dis.values",
+      "label": "Values to copy",
+      "icon": "copy",
+      "disabled": false,
+      "opens": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "away.need",
    "label": "Be back in",
@@ -11693,21 +12217,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "opens": false,
-    "press": "dis.values",
-    "label": "Values to copy",
-    "icon": "copy"
-   },
-   {
-    "kind": "link",
-    "label": "Stay away",
-    "press": "away.cancel",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -11716,18 +12226,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "away.need": {
     "title": "Cruise",
@@ -11941,6 +12445,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -12105,10 +12625,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -12182,15 +12728,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -12299,7 +12855,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -12324,7 +12880,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -12778,6 +13334,13 @@
    "words": "Looking for your flight plan.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -12868,28 +13431,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -13137,6 +13690,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -13301,10 +13870,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -13378,15 +13973,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -13491,7 +14096,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -13516,7 +14121,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -13965,6 +14570,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.keep",
+    "label": "Keep this plan",
+    "icon": "check",
+    "disabled": false
+   },
+   "quiet": {
+    "press": "away.file",
+    "label": "File it again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -14046,22 +14670,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "check",
-    "label": "Keep this plan",
-    "press": "away.keep",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "icon": "refresh",
-    "label": "File it again",
-    "press": "away.file",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -14070,28 +14679,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -14339,6 +14938,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -14503,10 +15118,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -14580,15 +15221,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -14693,7 +15344,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -14718,7 +15369,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -15167,6 +15818,31 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.file",
+    "label": "File it again",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "quiet": {
+    "press": "dis.filingOpen",
+    "label": "File it myself",
+    "icon": "external",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.end",
+      "label": "Carry on without it",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -15248,28 +15924,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "File it again",
-    "press": "away.file",
-    "disabled": false
-   },
-   {
-    "kind": "quiet",
-    "icon": "external",
-    "label": "File it myself",
-    "press": "dis.filingOpen",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Carry on without it",
-    "press": "away.end",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -15278,28 +15933,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -15547,6 +16192,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -15711,10 +16372,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -15788,15 +16475,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -15901,7 +16598,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -15926,7 +16623,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -16383,6 +17080,25 @@
    "tag": "Your turn",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "dis.filingOpen",
+    "label": "Look at the form",
+    "icon": "external",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.end",
+      "label": "Carry on without it",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -16464,21 +17180,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "external",
-    "label": "Look at the form",
-    "press": "dis.filingOpen",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Carry on without it",
-    "press": "away.end",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -16487,28 +17189,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -16756,6 +17448,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -16920,10 +17628,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -16997,15 +17731,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -17110,7 +17854,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -17135,7 +17879,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -17591,6 +18335,13 @@
    "second": "wayPoint filed your flight plan again.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -17693,28 +18444,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -17949,6 +18690,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -18113,10 +18870,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -18190,15 +18973,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -18303,7 +19096,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -18328,7 +19121,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -18794,14 +19587,19 @@
      "tag": "Your turn",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "link",
-      "label": "Clear",
-      "press": "atc.clear",
-      "disabled": false
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "atc.clear",
+        "label": "Clear",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    },
    {
     "key": "stage",
@@ -18812,14 +19610,19 @@
      "second": "wayPoint keeps looking.",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "link",
-      "label": "Carry on without it",
-      "press": "away.end",
-      "disabled": false
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "away.end",
+        "label": "Carry on without it",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    }
   ],
   "lead": {
@@ -18911,28 +19714,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "atc.calls": {
     "title": "Cruise",
@@ -19174,6 +19967,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -19338,10 +20147,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -19415,15 +20250,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -19528,7 +20373,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -19553,7 +20398,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -19964,6 +20809,19 @@
    "second": "How far top of descent and next ATC are is not known. The aircraft is more than 50 NM from the planned route. The network's data can't be read.",
    "work": true
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.tod",
    "label": "Top of descent",
@@ -20025,15 +20883,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -20042,18 +20892,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "air.tod": {
     "title": "Cruise",
@@ -20230,6 +21074,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -20354,10 +21214,36 @@
       "text": "10:47Z"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -20431,15 +21317,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:47Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -20501,14 +21397,14 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 4.4,
      "kind": "flown",
      "label": null
     },
     {
      "from": 4.4,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -20961,22 +21857,26 @@
      "tag": "Your turn",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "filled",
-      "icon": "external",
-      "label": "File it myself",
+    "note": {
+     "filled": {
       "press": "dis.filingOpen",
+      "label": "File it myself",
+      "icon": "external",
       "disabled": false
      },
-     {
-      "kind": "link",
-      "icon": "skipped",
-      "label": "Skip filing",
-      "press": "dis.skip",
-      "disabled": false
+     "outs": {
+      "on": [],
+      "without": [
+       {
+        "press": "dis.skip",
+        "label": "Skip filing",
+        "icon": "skipped",
+        "disabled": false
+       }
+      ],
+      "stop": []
      }
-    ]
+    }
    },
    {
     "key": "stage",
@@ -20986,28 +21886,31 @@
      "words": "XAMPLE1 is online, flown by someone else.",
      "work": true
     },
-    "presses": [
-     {
-      "kind": "quiet",
-      "icon": "refresh",
-      "label": "Look again",
-      "press": "away.back",
-      "disabled": false
-     },
-     {
-      "kind": "quiet",
-      "icon": "headset",
-      "label": "Connect anyway",
+    "note": {
+     "quiet": {
       "press": "away.connect",
+      "label": "Connect anyway",
+      "icon": "headset",
       "disabled": false
      },
-     {
-      "kind": "link",
-      "label": "Stay away",
-      "press": "away.cancel",
-      "disabled": false
+     "outs": {
+      "on": [
+       {
+        "press": "away.back",
+        "label": "Look again",
+        "icon": "refresh",
+        "disabled": false
+       },
+       {
+        "press": "away.cancel",
+        "label": "Stay away",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
      }
-    ]
+    }
    }
   ],
   "lead": {
@@ -21095,18 +21998,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
    }
   ],
+  "menu": [],
   "lists": {
    "away.need": {
     "title": "Cruise",
@@ -21320,6 +22217,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -21484,10 +22397,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -21561,15 +22500,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -21678,7 +22627,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -21703,7 +22652,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -22114,6 +23063,19 @@
    "words": "Off VATSIM since 10:21Z. You chose to stay off.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.back",
+    "label": "Reconnect",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -22195,15 +23157,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "refresh",
-    "label": "Connect again",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -22212,23 +23166,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
-   },
-   {
-    "text": "Reconnect",
-    "press": "net.reconnect",
-    "icon": "refresh"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -22481,6 +23424,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -22645,10 +23604,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -22722,15 +23707,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -22835,7 +23830,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -22860,7 +23855,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -23271,6 +24266,19 @@
    "second": "You chose to stay off.",
    "work": true
   },
+  "note": {
+   "quiet": {
+    "press": "away.back",
+    "label": "Reconnect",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.togo",
    "label": "To go",
@@ -23352,15 +24360,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "quiet",
-    "icon": "refresh",
-    "label": "Connect again",
-    "press": "away.back",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -23369,23 +24369,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
-   },
-   {
-    "text": "Reconnect",
-    "press": "net.reconnect",
-    "icon": "refresh"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -23638,6 +24627,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -23802,10 +24807,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -23879,15 +24910,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -23992,7 +25033,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -24017,7 +25058,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -24420,8 +25461,27 @@
    "tone": "caution",
    "icon": "users",
    "words": "vPilot is connected as XAMPLE9, not XAMPLE1.",
-   "second": "wayPoint does not count that as this flight. Connect again asks before it ends that connection.",
+   "second": "wayPoint does not count that as this flight. Reconnect asks before it ends that connection.",
    "work": true
+  },
+  "note": {
+   "filled": {
+    "press": "net.reconnect",
+    "label": "Reconnect",
+    "icon": "refresh",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "away.stay",
+      "label": "Stay off",
+      "disabled": false
+     }
+    ],
+    "without": [],
+    "stop": []
+   }
   },
   "lead": {
    "wire": "air.togo",
@@ -24504,21 +25564,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "refresh",
-    "label": "Connect again",
-    "press": "net.reconnect",
-    "disabled": false
-   },
-   {
-    "kind": "link",
-    "label": "Stay off",
-    "press": "away.stay",
-    "disabled": false
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -24527,23 +25573,12 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
-   },
-   {
-    "text": "Reconnect",
-    "press": "net.reconnect",
-    "icon": "refresh"
    }
   ],
+  "menu": [],
   "lists": {
    "air.togo": {
     "title": "Cruise",
@@ -24560,7 +25595,7 @@
      },
      {
       "wire": "atc.lost",
-      "label": "Connect again",
+      "label": "Reconnect",
       "text": "wayPoint connects vPilot again and looks for your flight plan. If the plan is gone, wayPoint files it once."
      },
      {
@@ -24801,6 +25836,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -24965,10 +26016,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -25042,15 +26119,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -25159,7 +26246,7 @@
    },
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -25184,7 +26271,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -25590,6 +26677,13 @@
    "words": "1,700 ft above the planned descent.",
    "work": true
   },
+  "note": {
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.run",
    "label": "Runway 34 in",
@@ -25694,28 +26788,18 @@
    {
     "text": "Charts",
     "press": "out.charts",
-    "href": "#"
-   },
-   {
-    "text": "Radar",
-    "press": "net.track"
-   }
-  ],
-  "menu": [
-   {
-    "text": "Track on VATSIM Radar",
-    "press": "net.track",
-    "icon": "target",
-    "outside": "Opens VATSIM Radar"
-   },
-   {
-    "text": "Route in Navigraph Charts",
-    "press": "out.charts",
     "href": "#",
     "icon": "map",
     "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
    }
   ],
+  "menu": [],
   "lists": {
    "air.run": {
     "title": "Descent",
@@ -25974,6 +27058,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -26133,10 +27233,36 @@
       "text": "on time"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -26210,15 +27336,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:46Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -26299,7 +27435,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 9.184940839858143,
      "kind": "flown",
      "label": null
@@ -26318,7 +27454,7 @@
     },
     {
      "from": 11.5,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -26739,6 +27875,19 @@
    "words": "wayPoint isn't answering. The values were read at 10:24Z.",
    "work": false
   },
+  "note": {
+   "filled": {
+    "press": "away.back",
+    "label": "I'm back",
+    "icon": "undo",
+    "disabled": true
+   },
+   "outs": {
+    "on": [],
+    "without": [],
+    "stop": []
+   }
+  },
   "lead": {
    "wire": "air.level",
    "label": "Level",
@@ -26783,15 +27932,7 @@
     }
    }
   ],
-  "buttons": [
-   {
-    "kind": "filled",
-    "icon": "undo",
-    "label": "I'm back",
-    "press": "away.back",
-    "disabled": true
-   }
-  ],
+  "buttons": [],
   "atc": null,
   "next": null,
   "calls": false,
@@ -26963,6 +28104,22 @@
    }
   },
   "stops": {
+   "gateOut": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
    "off": {
     "title": "Off blocks",
     "rows": [
@@ -27127,10 +28284,36 @@
       "text": "4 min early"
      }
     ]
+   },
+   "gateIn": {
+    "title": "At the gate",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "to come"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXB",
+      "tag": "plan"
+     }
+    ]
    }
   },
   "line": {
    "nodes": [
+    {
+     "id": "gateOut",
+     "at": -0.7,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
     {
      "id": "off",
      "at": 0,
@@ -27204,15 +28387,25 @@
     {
      "id": "on",
      "at": 12.6,
-     "icon": "stand",
+     "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "10:43Z",
      "state": "ahead"
+    },
+    {
+     "id": "gateIn",
+     "at": 13.9,
+     "icon": "stand",
+     "label": "At the gate",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "ahead"
     }
    ],
-   "start": 0,
+   "start": -0.7,
    "own": null,
    "heights": [
     [
@@ -27309,7 +28502,7 @@
    "away": null,
    "stretches": [
     {
-     "from": 0,
+     "from": -0.7,
      "to": 6.310402129717301,
      "kind": "flown",
      "label": null
@@ -27322,7 +28515,7 @@
     },
     {
      "from": 6.310402129717301,
-     "to": 12.6,
+     "to": 13.9,
      "kind": "aheadUnknown",
      "label": null
     }

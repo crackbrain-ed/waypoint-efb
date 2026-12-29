@@ -315,7 +315,7 @@ public sealed class StoreBackupTests : IDisposable
                 Assert.False(File.Exists(_folder.Db + "-journal"));
                 using var begun = new ManualResetEventSlim();
                 other = Task.Factory.StartNew(() => { begun.Set(); return FlightStore.Open(_folder.Db); }, TaskCreationOptions.LongRunning);
-                Assert.True(begun.Wait(TimeSpan.FromSeconds(30)));
+                Assert.True(begun.Wait(Hung));
                 // Long enough for an open that does not wait to have done its harm.
                 Assert.False(other.Wait(TimeSpan.FromMilliseconds(500)));
                 Assert.False(File.Exists(_folder.Db + "-journal"));
@@ -323,7 +323,7 @@ public sealed class StoreBackupTests : IDisposable
             },
         };
         Assert.Equal(RestoreResult.Restored, backup.Restore(First, out _));
-        using var store = await other!.WaitAsync(TimeSpan.FromSeconds(30));
+        using var store = await other!.WaitAsync(Hung);
         Assert.Equal(2, store.LoadCompleted("real").Count);
         var aside = _folder.Db + ".damaged-20260110T100000Z";
         Assert.Equal(damaged, File.ReadAllBytes(aside));
@@ -460,13 +460,13 @@ public sealed class StoreBackupTests : IDisposable
             {
                 using var begun = new ManualResetEventSlim();
                 other = Task.Factory.StartNew(() => { begun.Set(); StoreBackup.UndoCutOff(_folder.Db); }, TaskCreationOptions.LongRunning);
-                Assert.True(begun.Wait(TimeSpan.FromSeconds(30)));
+                Assert.True(begun.Wait(Hung));
                 Assert.False(other.Wait(TimeSpan.FromMilliseconds(500)));
                 Assert.Single(Directory.GetFiles(_folder.Path, "*.from-backup-*"));
             },
         };
         Assert.Equal(RestoreResult.Restored, backup.Restore(First, out _));
-        await other!.WaitAsync(TimeSpan.FromSeconds(30));
+        await other!.WaitAsync(Hung);
         using var store = FlightStore.Open(_folder.Db);
         Assert.Equal(2, store.LoadCompleted("real").Count);
     }

@@ -368,7 +368,7 @@ public sealed class LogbookWorkTests : IDisposable
         }
         async Task Until(Func<bool> done)
         {
-            for (var until = DateTime.UtcNow.AddSeconds(30); !done(); await Task.Delay(20)) Assert.True(DateTime.UtcNow < until);
+            for (var until = DateTime.UtcNow + Hung; !done(); await Task.Delay(20)) Assert.True(DateTime.UtcNow < until);
         }
         // No page has asked.
         await using (var host = await Host.Start(new QuietSource(), "none", store: _ => FlightStore.Open(_folder.Db)))

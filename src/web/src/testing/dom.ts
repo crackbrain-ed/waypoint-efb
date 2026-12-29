@@ -23,6 +23,18 @@ for (const name of ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLE
 const tablet = process.env.WAYPOINT_PAGE === 'tablet';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, __TABLET__: tablet });
 
+// A timer of 0 ms comes with the next turn, in its order: Windows would let the page wait 15 ms for each.
+const { setTimeout: later, clearTimeout: dropLater } = globalThis, soon = new WeakSet<object>();
+Object.assign(globalThis, {
+  setTimeout: (run: () => void, ms?: number, ...rest: []) => {
+    if (ms! > 0) return later(run, ms, ...rest);
+    const next = setImmediate(run, ...rest);
+    soon.add(next);
+    return next;
+  },
+  clearTimeout: (timer?: NodeJS.Timeout | NodeJS.Immediate) => { if (soon.has(timer as object)) clearImmediate(timer as NodeJS.Immediate); else dropLater(timer as NodeJS.Timeout); },
+});
+
 export const clipboard = { text: null as string | null, refuse: false };
 Object.defineProperty(window.navigator, 'clipboard', {
   value: {
@@ -34,19 +46,20 @@ Object.defineProperty(window.navigator, 'clipboard', {
   configurable: true,
 });
 
-/** How wide the window is said to be: a phone's width where a test asks for it, else no width rule holds. */
-export const media = { phone: false, low: false };
+/** How wide the window is said to be: a phone's width or the one a test asks for, else no width rule holds. */
+export const media = { phone: false, low: false, width: Infinity };
 Object.defineProperty(window, 'matchMedia', {
-  value: (query: string) => ({ get matches() { return (media.phone && /max-width/.test(query)) || (media.low && /max-height/.test(query)); }, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
+  value: (query: string) => ({ get matches() { return ((media.phone ? 0 : media.width) <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? -1)) || (media.low && /max-height/.test(query)); }, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
   configurable: true,
 });
 
 const { act, createElement } = await import('react');
 const { createRoot } = await import('react-dom/client');
 const server = await createServer({
-  root: fileURLToPath(new URL('../..', import.meta.url)),
-  server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
-  define: { __TABLET__: String(tablet) },
+  // Without the page's own config file: beside its `server` part Vite drops `watch: null` and watches the whole folder.
+  root: fileURLToPath(new URL('../..', import.meta.url)), configFile: false, define: { __TABLET__: String(tablet) },
+  oxc: { jsx: { runtime: 'automatic' } }, optimizeDeps: { noDiscovery: true },
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'silent',
 });
 const { AppView } = await server.ssrLoadModule('/src/App.tsx');
 /** A module of the page, for a test that renders one component by itself. */

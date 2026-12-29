@@ -123,6 +123,7 @@ internal static class Support
     /// <summary>
     /// What MSFS sends from its link until the aircraft stands at <paramref name="stand"/>, as recorded on 19 December 2026:
     /// engines off and speed 0 throughout, and twice "not on ground" for seconds.
+    /// Example heights above the sea.
     /// </summary>
     /// <param name="running">The sim's first word on whether it runs; null is none.</param>
     public static IEnumerable<SimSignal> MsfsLoads(DateTimeOffset from, SimSample stand, bool? running = true, bool menuFirst = false)
@@ -139,18 +140,18 @@ internal static class Support
         yield return new SimFlightLoaded(from, menuFirst, Initial: true);
         if (running is { } runs) yield return new SimRunning(from, runs);
         yield return new SimPaused(from, 8);
-        yield return Seen(0, nowhere, true, 27.5, 10.4);
+        yield return Seen(0, nowhere, true, 303.83, 10.4);
         yield return new SimPaused(On(2), 0);
-        for (var t = 2; t <= 6; t++) yield return Seen(t, nowhere, false, 227.8, 210.7);
+        for (var t = 2; t <= 6; t++) yield return Seen(t, nowhere, false, 504.13, 210.7);
         yield return new SimPaused(On(7), 8);
-        yield return Seen(7, nowhere, false, 227.8, 210.7);
+        yield return Seen(7, nowhere, false, 504.13, 210.7);
         yield return new SimFlightLoaded(On(19), false, Initial: false);
         yield return new SimPaused(On(20), 0);
         // A sim that said it doesn't run says so once it does.
         if (running == false) yield return new SimRunning(On(20), true);
-        yield return Seen(21, stand, true, 223.67, 10.4);
-        for (var t = 25; t <= 36; t++) yield return Seen(t, stand, false, 223.61, 10.4);
-        yield return Seen(37, stand, true, 223.67, 10.4);
+        yield return Seen(21, stand, true, 500, 10.4);
+        for (var t = 25; t <= 36; t++) yield return Seen(t, stand, false, 499.94, 10.4);
+        yield return Seen(37, stand, true, 500, 10.4);
     }
 }
 
@@ -164,9 +165,9 @@ internal sealed class Flyer(StageDetector? detector = null)
     public FlightStage? Stage => Detector.Stage;
     public IEnumerable<FlightStage?> Stages => Changes.Select(c => c.Stage);
 
-    public Flyer Run(int seconds, Func<int, SimSample> sample, bool paused = false)
+    public Flyer Run(int seconds, Func<int, SimSample> sample, bool paused = false, bool flewHere = false)
     {
-        for (var i = 0; i < seconds; i++, T++) Changes.AddRange(Detector.Process(Support.At(T), sample(T), paused));
+        for (var i = 0; i < seconds; i++, T++) Changes.AddRange(Detector.Process(Support.At(T), sample(T), paused, flewHere));
         return this;
     }
 

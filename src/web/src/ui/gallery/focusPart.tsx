@@ -19,7 +19,7 @@ export interface FocusData {
 }
 type Named = { id: string; text: string };
 export interface GoalData {
-  words: { page: string; back: string; close: string; goals: string; second: string; secondExplain: string; choose: string; noSecond: string; band: string; bandExplain: string; save: string; pick: string; cancel: string; reading: string; none: string };
+  words: { page: string; back: string; close: string; goals: string; second: string; secondExplain: string; choose: string; noSecond: string; band: string; bandExplain: string; save: string; cancel: string; reading: string; none: string };
   lead: string; rows: { id: string; name: string; aim: string; missed: string; quiet?: string }[]; first: string;
   second?: Named; seconds?: Named[]; band?: Named; bands?: Named[];
   said?: { why: string; now?: string };
@@ -85,7 +85,6 @@ export function GoalPart({ words, lead, rows, first, second, seconds, band, band
         {said && <Sentence tone="failed" icon="failed" second={said.now}>{said.why}</Sentence>}
         <div className="wl-page-insights-focus__presses">
           <Button press="ins.goals.save" onPress={nothing}>{words.save}</Button>
-          <Button kind="quiet" press="ins.goals.save" onPress={nothing}>{words.pick}</Button>
           <Button kind="link" press="ins.goals.cancel" onPress={nothing}>{words.cancel}</Button>
         </div>
       </div>

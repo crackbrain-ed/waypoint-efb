@@ -94,6 +94,14 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
 
+    /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FoundView? Found { get; init; }
+
+    /// <summary>Where each step of the flight stands, or of the look before one; null without either.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StepState>? Steps { get; init; }
+
     /// <summary>wayPoint's countdown before it presses in the tracker; null while there is none.</summary>
     [JsonPropertyName(OldNames.Tracker), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Tracking.TrackerCountdownView? Tracker { get; init; }

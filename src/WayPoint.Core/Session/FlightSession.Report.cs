@@ -79,6 +79,7 @@ public sealed partial class FlightSession
     {
         if (_unsentReport?.FlightId != id) return CommandResult.AskClosed;
         _unsentReport = null;
+        KeepSaidSent(id);
         // The pilot's own word: the one thing that ends a reminder whose tracker is not here, and only the one of this flight.
         if (_reports is { Away: true } && _reportWritten?.FlightId == id && _reports.Save(null)) _reportWritten = null;
         else KeepReport();

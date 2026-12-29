@@ -49,7 +49,9 @@ public sealed class AirlineListStepsTests
         public string[] Aircraft = [];
         /// <summary>The menu says a booking is open, what the list calls its airport, and what the booking page shows.</summary>
         public bool Open;
-        public string? ListName, BookedFrom, BookedTo;
+        public string? ListName, BookedFrom, BookedTo, BookedPlan;
+        /// <summary>The site puts the booking's number in the address of its page.</summary>
+        public string? BookedNumber;
         /// <summary>Said instead of the list, when the page is of another shape.</summary>
         public string? Raw;
         public List<string> Acts { get; } = [];
@@ -72,12 +74,13 @@ public sealed class AirlineListStepsTests
                 }),
                 from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Aircraft,
                 airlines = Address.AbsolutePath == "/select" ? Airlines : null, changed = Changed, pilot = Pilot, open = Open, listName = ListName,
-                bookedFrom = Address.AbsolutePath.EndsWith("/booking") ? BookedFrom : null, bookedTo = Address.AbsolutePath.EndsWith("/booking") ? BookedTo : null,
+                bookedFrom = OnBooking ? BookedFrom : null, bookedTo = OnBooking ? BookedTo : null, bookedPlan = OnBooking ? BookedPlan : null,
             });
             return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, Raw ?? answer));
         }
 
-        public void Go(Uri address) => (Address, _document, Goes) = (address, _document + 1, Goes + 1);
+        private bool OnBooking => Address.AbsolutePath.Contains("/booking");
+        public void Go(Uri address) => (Address, _document, Goes) = (BookedNumber is { } number && address.AbsolutePath.EndsWith("/booking") ? new(address + "/" + number) : address, _document + 1, Goes + 1);
         public void Front() => Fronts++;
         public void Hide() => Hides++;
         public void Close() => Closed = true;
@@ -289,7 +292,7 @@ public sealed class AirlineListStepsTests
         Assert.Empty(reading.Window.Acts);
     }
 
-    private static async Task<Reading> Opened(string? from, string? to, string? name, int seconds = 12, OutsideHold? held = null)
+    private static async Task<Reading> Opened(string? from, string? to, string? name, int seconds = 12, OutsideHold? held = null, string? number = null, string? plan = null)
     {
         var r = new Reading();
         r.Pages.Held = held;
@@ -301,6 +304,7 @@ public sealed class AirlineListStepsTests
         r.Lists.Airports.Learn("XEXG", "Twin Example");
         r.Lists.Read(r.Site, false);
         (r.Window.Open, r.Window.ListName, r.Window.BookedFrom, r.Window.BookedTo) = (true, name, from, to);
+        (r.Window.BookedNumber, r.Window.BookedPlan) = (number, plan);
         return await r.Look(seconds: seconds + 6);
     }
 
@@ -341,6 +345,21 @@ public sealed class AirlineListStepsTests
         Assert.Equal((ListsAt.Ready, 1), (r.At, r.Lists.View.Flights.Count));
         Assert.Equal((null, "XEXA"), (r.Lists.View.Open!.From, r.Lists.View.Open.ListCode));
         Assert.EndsWith("/routes", r.Window.Address.AbsolutePath);
+    }
+
+    /// <summary>The number and the plan are kept beside the view, never in it, and go with the reading.</summary>
+    [Theory]
+    [InlineData("700123", "900000002", "900000002")]
+    [InlineData("700123", "9000 0002<b>", null)]
+    [InlineData(null, null, null)]
+    public async Task The_bookings_number_and_its_plan_are_kept_and_go_with_it(string? number, string? plan, string? kept)
+    {
+        var r = await Opened("XEXA", "XEXC", "Example Field", number: number, plan: plan);
+        Assert.Equal(new BookingMark(number, kept), r.Lists.Mark);
+        Assert.DoesNotContain("700123", JsonSerializer.Serialize(r.Lists.View));
+        Assert.DoesNotContain(r.Log, l => l.Contains("700123") || l.Contains("900000002"));
+        await r.Read(again: true);
+        Assert.Null(r.Lists.Mark);
     }
 
     [Fact]
@@ -448,7 +467,7 @@ public sealed class AirlineListStepsTests
         await host.Setup("airline", new { value = "airline.example" });
         await host.Setup("airline/window", new { on = true });
         await host.Post("/api/airline/read", new { again = false });
-        var until = DateTime.UtcNow.AddSeconds(30);
+        var until = DateTime.UtcNow + Support.Hung;
         while ((await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString() != "ready")
         {
             Assert.True(DateTime.UtcNow < until, "not read");

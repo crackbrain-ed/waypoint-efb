@@ -1047,6 +1047,9 @@ public sealed class FlightStore : IFlightStore
 
     public void Discard(string id) => Guard(() => InTransaction(tx => Delete(id, tx)));
 
+    /// <summary>Among the request ids, which are digits: an older wayPoint reads the file as before.</summary>
+    private const string OfBooking = "booking:", OfFiling = "filing:";
+
     public void Cancel(string id, CancelledFlight cancelled) => Guard(() => InTransaction(tx =>
     {
         var requests = cancelled.RequestIds.ToList();
@@ -1054,6 +1057,8 @@ public sealed class FlightStore : IFlightStore
         using (var command = Command("SELECT request_id FROM plans WHERE flight_id = $id", tx, ("$id", id)))
         using (var row = command.ExecuteReader())
             while (row.Read()) requests.Add((string)row["request_id"]);
+        if (cancelled.Booking is { } booking) requests.Add(OfBooking + booking);
+        if (cancelled.Filing is { } filing) requests.Add(OfFiling + JsonSerializer.Serialize(filing));
         Delete(id, tx);
         Insert(tx, "cancelled_flights", Ms(cancelled.At), cancelled.StaticId, cancelled.Airline,
             JsonSerializer.Serialize(requests.Distinct().ToList()));
@@ -1065,8 +1070,13 @@ public sealed class FlightStore : IFlightStore
         using var command = Command("SELECT * FROM cancelled_flights ORDER BY cancelled_at DESC, rowid DESC LIMIT 50", null);
         using var row = command.ExecuteReader();
         while (row.Read())
+        {
+            var kept = JsonSerializer.Deserialize<List<string>>((string)row["request_ids"]) ?? [];
+            string? Beside(string what) => kept.FirstOrDefault(r => r.StartsWith(what, StringComparison.Ordinal))?[what.Length..];
             rows.Add(new(DateTimeOffset.FromUnixTimeMilliseconds((long)row["cancelled_at"]), (string)row["static_id"],
-                (long)row["airline"] != 0, JsonSerializer.Deserialize<List<string>>((string)row["request_ids"]) ?? []));
+                (long)row["airline"] != 0, [.. kept.Where(r => !r.StartsWith(OfBooking, StringComparison.Ordinal) && !r.StartsWith(OfFiling, StringComparison.Ordinal))])
+                { Booking = Beside(OfBooking), Filing = Beside(OfFiling) is { } filing ? JsonSerializer.Deserialize<FilingRecord>(filing) : null });
+        }
         return rows;
     });
 

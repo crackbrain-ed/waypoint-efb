@@ -35,9 +35,9 @@ public sealed partial class FlightSession
     }
 
     /// <summary>What the pages are told about closing the tools. It is no part of the flight.</summary>
-    public void ClosingSeen(Closing.ClosingView? view)
+    public void ClosingSeen(Closing.ClosingView? view, StepCase? at = null)
     {
-        _closing = view;
+        (_closing, _closingAt) = (view, at);
         // In the same work item, so two countdowns never stand side by side.
         if (view is not null) _handling?.StopCountdown(Unflown(_flight));
     }

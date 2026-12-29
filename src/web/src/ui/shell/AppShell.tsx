@@ -8,7 +8,7 @@ export interface Stage {
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
   /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
-  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Its two presses stand at the two ends of their row. */ apart?: boolean }[];
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]}[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -21,6 +21,8 @@ export interface Stage {
   line: ReactNode;
   /** Before the flight the line stands right under the form and the foot takes what is left. */
   before?: boolean;
+  /** A press has a word too long to stand beside the route in a narrow window. */
+  long?: boolean;
   /** The weather of one or both airports. */
   foot?: ReactNode;
   /** Quiet lines over the foot: what an event asks of the flight. They take their room from the empty part under the line. */
@@ -58,10 +60,10 @@ const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !
 /** Two links in a row of their own stand beside each other from the left edge. */
 const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every(isLink); };
 
-function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
+function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures);
   return (
-    <main className="wl-app-shell__stage" data-before={before || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
+    <main className="wl-app-shell__stage" data-before={before || undefined} data-long={long || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
         {title}
@@ -72,7 +74,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
               {asks.map((a) => (
                 <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} data-many={many(a.presses ?? []) || undefined} key={a.key}>
                   {a.sentence}
-                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined} data-apart={a.apart || undefined}>{a.presses}</div>}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined}>{a.presses}</div>}
                 </div>
               ))}
             </div>

@@ -86,7 +86,7 @@ public sealed class DesktopRunTests : IDisposable
             await Send($"api/flights/{id}/cancel", new { });
             Assert.False(app.HasExited);
 
-            using (var second = Start(port, quiet)) await second.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+            using (var second = Start(port, quiet)) await second.WaitForExitAsync().WaitAsync(Hung);
             await DesktopRig.Until(() => DesktopRig.IsWindowVisible(window), "the window back");
             Assert.True(app.CloseMainWindow());
             await app.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(60));
@@ -121,7 +121,7 @@ public sealed class DesktopRunTests : IDisposable
             using (var state = await http.GetAsync("api/state")) Assert.Equal(HttpStatusCode.OK, state.StatusCode);
 
             // As Open in the tray: a second start asks for the same.
-            using (var second = Start(port)) await second.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+            using (var second = Start(port)) await second.WaitForExitAsync().WaitAsync(Hung);
             var window = await Window(app);
             Assert.True(app.CloseMainWindow());
             await DesktopRig.Until(() => !DesktopRig.IsWindowVisible(window), "the window to hide");
@@ -156,7 +156,7 @@ public sealed class DesktopRunTests : IDisposable
             async Task SecondStart()
             {
                 using var second = Start(port);
-                await second.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+                await second.WaitForExitAsync().WaitAsync(Hung);
                 Assert.Equal(0, second.ExitCode);
                 await DesktopRig.Until(() => DesktopRig.IsWindowVisible(window) && !DesktopRig.IsIconic(window), "the window back");
             }

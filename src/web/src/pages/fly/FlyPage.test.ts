@@ -7,12 +7,15 @@ import { openLine, openWaiting, tick } from '../../testing/line.ts';
 import { answers } from '../../testing/wire.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load } from '../../testing/snapshots.ts';
-import { calling, stageViews } from '../../testing/stageViews.ts';
+import { calling, droppedOut, stageViews } from '../../testing/stageViews.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const pause = (s: Snapshot) => { s.sim.state = 'paused'; for (const v of Object.values(s.values) as Value[]) if (v.state === 'ok') v.state = 'stale'; return s; };
+
+/** The words of the sentence, without the links under them. */
+const said = (page: { find: (selector: string) => HTMLElement }) => { const words = page.find('.wl-sentence__words').cloneNode(true) as HTMLElement; words.querySelector('.wl-step-note__outs')?.remove(); return words.textContent; };
 
 test('cruise: the sentence, the values, the line and the button', async () => {
   const { page, end } = await openLine(load('vatsim-cruise'));
@@ -211,7 +214,7 @@ test('Step away goes through the presses to the core once, and its ask is shown'
   page.update(asks);
   await tick();
   assert.equal(page.text('.wl-sentence .wl-tag'), 'Your turn');
-  assert.match(page.text('.wl-sentence__words'), /then press Connect\. wayPoint will see it\.$/);
+  assert.match(said(page), /then press Connect\. wayPoint will see it\.$/);
   end();
 });
 
@@ -262,12 +265,14 @@ test('risk 2: a caution lies over the wind arrows and the marks of the line', as
 const key = (k: string, from: Element = document.activeElement!) => act(() => { from.dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); });
 const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
 
-test('risk 10: the online state opens its menu, arrows and Enter use it, and Escape gives the focus back', async () => {
+test('risk 10: the online state opens its menu, arrows and Enter use it, and Escape gives the focus back', async (t) => {
+  media.width = 1000;
+  t.after(() => { media.width = Infinity; });
   const { page, sent, end } = await openLine(stageViews.cruise.flying()[0]), state = page.find('[data-press="net.menu"]');
   state.focus();
   page.click(state);
   assert.equal(state.getAttribute('aria-expanded'), 'true');
-  assert.deepEqual(menuItems().map((e) => e.dataset.press), ['net.track', 'out.charts', 'away.leave']);
+  assert.deepEqual(menuItems().map((e) => e.dataset.press), ['out.charts', 'net.track']);
   key('ArrowDown');
   const second = document.activeElement;
   key('ArrowUp');
@@ -275,10 +280,62 @@ test('risk 10: the online state opens its menu, arrows and Enter use it, and Esc
   page.key('Escape');
   assert.deepEqual([menuItems().length, document.activeElement], [0, state]);
   page.click(state);
-  page.click(menuItems()[0]);
+  page.click(menuItems()[1]);
   await tick();
   assert.match(sent[0].url, /\/network\/track$/);
   end();
+});
+
+test('each way out is there once at 1000 and at 1001 px, says where it leads, and with nothing in its menu the online state is no button', async (t) => {
+  t.after(() => { media.width = Infinity; });
+  for (const [width, view, menu] of [[1000, stageViews.cruise.flying, true], [1001, stageViews.cruise.flying, false], [1000, stageViews.stages.taxiOut, true], [1001, stageViews.stages.taxiOut, false], [1000, stageViews.atc.call, true]] as const) {
+    media.width = width;
+    const { page, end } = await openLine(view()[0]), opens = page.all('[data-press="net.menu"]'), at = `${view.name} at ${width}`;
+    assert.equal(opens.length > 0, menu, at);
+    assert.ok(page.find('[data-v="head.net"]').textContent, at);
+    if (menu) page.click(opens[0]);
+    for (const [press, words, leads] of [['out.charts', 'Charts', 'Opens in Navigraph Charts'], ['net.track', 'Radar', 'Opens VATSIM Radar']]) {
+      const all = [...document.querySelectorAll(`[data-press="${press}"]`)];
+      assert.deepEqual(all.map((e) => [e.textContent, e.querySelector('svg[role="img"]')?.getAttribute('aria-label')]), [[words, leads]], `${press}, ${at}`);
+    }
+    // While a controller waits the page has no button for it.
+    assert.deepEqual([document.querySelectorAll('[data-press="away.leave"]').length, menuItems().filter((e) => e.dataset.press === 'away.leave').length], view === stageViews.atc.call ? [1, 1] : view === stageViews.cruise.flying ? [1, 0] : [0, 0], `Step away, ${at}`);
+    end();
+  }
+});
+
+test('the open menu that loses its last entry gives the focus to the online state, and a closed one takes it from nobody', async (t) => {
+  media.width = 1000;
+  t.after(() => { media.width = Infinity; });
+  const s = stageViews.cruise.flying()[0], none = structuredClone(s);
+  none.setup!.chartsButton = false;
+  none.flight!.network!.canTrack = undefined;
+  for (const opened of [true, false]) {
+    const { page, end } = await openLine(s), button = page.find('[data-press="net.menu"]');
+    button.focus();
+    if (opened) page.click(button);
+    assert.equal(menuItems().includes(document.activeElement as HTMLElement), opened);
+    page.update(none);
+    await tick();
+    const state = page.find('[data-v="head.net"]');
+    assert.deepEqual([menuItems().length, state.tagName, document.activeElement === state], [0, 'SPAN', opened]);
+    end();
+  }
+});
+
+test('off the network by itself there is one way back in the window, wide, narrow and on a phone, on the PC and on another device', async (t) => {
+  t.after(() => { media.width = Infinity; media.phone = false; });
+  const views = { taxiOut: stageViews.stages.taxiOut, flying: stageViews.cruise.flying, nosim: stageViews.missing.nosim, stand: stageViews.dispatch.off } as Record<string, () => [Snapshot, boolean]>;
+  for (const [name, make] of Object.entries(views)) for (const quiet of [false, true]) for (const width of [1280, 1000, 390]) for (const here of ['pc', 'device'] as const) for (const lost of [false, true]) {
+    const s = droppedOut(make()[0]), at = `${name}, ${width}, ${here}${quiet ? ', stays off' : ''}${lost ? ', the core lost' : ''}`;
+    s.flight!.away!.quiet = quiet;
+    Object.assign(media, { width, phone: width < 700 });
+    const { page, end } = await openLine(s, { lock: { here }, lost }), opens = page.all('[data-press="net.menu"]')[0];
+    if (opens) page.click(opens);
+    const all = [...document.querySelectorAll<HTMLButtonElement>('[data-press="net.reconnect"], [data-press="away.back"]')];
+    assert.deepEqual(all.map((b) => [b.textContent, b.disabled]), [['Reconnect', lost]], at);
+    end();
+  }
 });
 
 test('risk 9: nothing is opened without a press, Charts is a plain link, and what the core refuses is said', async () => {
@@ -299,7 +356,7 @@ test('risk 3: a name and a message with markup stand as they were typed', async 
   const bad = '<script>alert(1)</script>', s = calling(stageViews.cruise.flying()[0], { text: bad });
   s.flight!.atc!.here[0].name = bad;
   const { page, end } = await openLine(s);
-  assert.equal(page.text('.wl-sentence__words'), `${bad} wants to talk to you. ${bad}`);
+  assert.equal(said(page), `${bad} wants to talk to you. ${bad}`);
   page.click(valueOf(page, 'atc.calls'));
   assert.ok(panel()!.textContent!.includes(bad));
   assert.equal(document.querySelectorAll('.wl-root script').length, 0);
@@ -323,11 +380,11 @@ test('a call: rings leave the aircraft, not in still mode, and Clear sends once 
   quiet.end();
 });
 
-test('risk 4: the lost connection stands in the sentence and beside the callsign, and Connect again asks the core once', async () => {
+test('risk 4: the lost connection stands in the sentence and beside the callsign, and Reconnect asks the core once', async () => {
   const { page, sent, end } = await openLine(stageViews.atc.dropped()[0]);
-  assert.deepEqual([page.find('.wl-sentence').dataset.tone, page.text('.wl-sentence__words')], ['caution', 'VATSIM connection lost.']);
+  assert.deepEqual([page.find('.wl-sentence').dataset.tone, said(page)], ['caution', 'VATSIM connection lost.']);
   assert.match(page.find('.wl-net-state').outerHTML, /data-state="lost"/);
-  page.click(page.button('Connect again'));
+  page.click(page.button('Reconnect'));
   await tick();
   assert.equal(sent.length, 1);
   assert.match(sent[0].url, /\/away\//);

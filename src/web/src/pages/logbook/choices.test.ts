@@ -10,7 +10,8 @@ import { answer, answered, givenTo, unknownChoice } from '../../testing/answerVi
 import { askedOf, group, twoTypes } from '../../testing/choiceViews.ts';
 import { act, close, document, source, window, type Page } from '../../testing/dom.ts';
 import { latest } from '../../testing/homeViews.ts';
-import { openLogbook, settle } from '../../testing/logbook.ts';
+import { until } from '../../testing/line.ts';
+import { openLogbook, partsThere, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load } from '../../testing/snapshots.ts';
 
@@ -19,7 +20,7 @@ let end = () => {};
 after(close);
 afterEach(async () => { end(); end = () => {}; await settle(); window.history.replaceState(null, '', '/'); });
 
-const long = async () => { for (let i = 0; i < 6; i++) await settle(); };
+const long = async () => { for (let i = 0; i < 6; i++) await settle(); await until(partsThere); };
 const title = (page: Page) => page.text('#answer'), of = (page: Page) => page.text('[data-v="ins.answer.of"]');
 const range = async (page: Page, text: string) => { page.click(page.all('[data-press="ins.answer.range"]').find((b) => b.textContent === text)!); await long(); };
 const choose = async (page: Page, press: string, text: string) => {
@@ -173,7 +174,7 @@ test('risk 2: of all flights those that are still to be worked out are counted, 
   ({ end } = line);
   assert.equal(title(page), 'Your older flights are being worked out: 120 flights to go.');
   assert.match(page.text('#logbook-part'), /110 flights are still being worked out and in no group yet\./);
-  assert.match(page.text('#logbook-part'), /28 flights can't be told and are in no group\./);
+  assert.match(page.text('#logbook-part'), /wayPoint doesn't know where 28 flights belong, so they are in no group\./);
   assert.equal(page.text('.wl-group-rows__figure'), 'not worked out yet');
   assert.equal(page.all('.wl-group-rows__middle').length, 0);
 });

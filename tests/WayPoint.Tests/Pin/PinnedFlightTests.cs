@@ -19,8 +19,13 @@ public sealed class PinnedFlightTests
 
     public static TheoryData<string> Scenarios => [.. Tools.Scenarios];
 
+    private static readonly string[][] Named = [[Tools.VamsysVatsim], [Tools.VamsysOffline, Tools.JustFly]];
+
+    /// <summary>The whole flights take long, so three classes share them. The last has every scenario not named, so a new one is flown too.</summary>
+    public static TheoryData<string> Lane(int lane) => [.. lane < Named.Length ? Named[lane] : Tools.Scenarios.Except(Named.SelectMany(n => n))];
+
     [Theory]
-    [MemberData(nameof(Scenarios))]
+    [MemberData(nameof(Lane), 0)]
     public async Task The_example_flight_says_what_it_said(string scenario)
     {
         await using var run = await PinnedRun.Start(PinnedRun.Everything);
@@ -94,8 +99,7 @@ public sealed class PinnedFlightTests
     {
         var body = scenario == Tools.JustFly ? (object)new { scenario, from = "XEXA", to = "XEXB" }
             : new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" };
-        var id = (await run.Post("/api/flights", body))["flight"]!["id"]!.GetValue<string>();
-        run.FlightId = id;
+        var id = await run.Dispatch(body);
         if (started is not null) await started();
         if (!Tools.HasPlan(scenario)) return id;
         await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle", "The first look at SimBrief");

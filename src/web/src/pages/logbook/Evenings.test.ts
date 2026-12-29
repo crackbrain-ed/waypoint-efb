@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { eveningCases, eveningsViews } from '../../testing/eveningsViews.ts';
+import { until } from '../../testing/line.ts';
 import { settle } from '../../testing/logbook.ts';
 import { openTwo } from '../../testing/eveningPages.ts';
 import { openEvenings } from '../../testing/openBook.ts';
@@ -57,7 +58,7 @@ test('a point says its evening, opens its flight, and is still chosen on the way
   await settle();
   assert.equal(new URLSearchParams(window.location.search).get('flight'), id);
   window.history.back();
-  for (const until = Date.now() + 20_000; Date.now() < until && !page.all('[data-press="ev.dots.pick"]').length;) await settle();
+  await until(() => page.all('[data-press="ev.dots.pick"]').length);
   assert.equal(page.text('[data-v="ev.bars"] [role="status"]'), said);
   end();
 });
@@ -65,7 +66,7 @@ test('a point says its evening, opens its flight, and is still chosen on the way
 test('few evenings and none: the sentences of today, and no chart', async () => {
   for (const [name, line] of [['four', true], ['one', true], ['no evening', false]] as const) {
     const { page, end } = await openEvenings(eveningsViews[name]());
-    assert.match(part(page, 'evening-bars'), /A trend starts with your fifth flight and two evenings that can be told\./, name);
+    assert.match(part(page, 'evening-bars'), /A trend starts with your fifth flight and two evenings wayPoint knows enough about\./, name);
     assert.equal(page.all('[data-v="ev.bars"] .wl-chart').length, 0, name);
     assert.equal(page.all('[data-v="ev.last"] .wl-chart').length, line ? 1 : 0, name);
     assert.match(part(page, 'caught'), /Last 30 days: nothing to report\./, name);

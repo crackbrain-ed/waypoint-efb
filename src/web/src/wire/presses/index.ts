@@ -6,6 +6,7 @@ import type { PressRow } from '../rows.ts';
 import { events } from './events.ts';
 import { flight } from './flight.ts';
 import { fly } from './fly.ts';
+import { found } from './found.ts';
 import { logbook } from './logbook.ts';
 import { logbookAircraft } from './logbook.aircraft.ts';
 import { logbookAirports } from './logbook.airports.ts';
@@ -29,7 +30,7 @@ import { plugins } from './plugins.ts';
 import { settings } from './settings.ts';
 
 export const presses = {
-  ...fly, ...events, ...flight, ...pages, ...plugins, ...settings,
+  ...fly, ...found, ...events, ...flight, ...pages, ...plugins, ...settings,
   ...logbook, ...logbookHome, ...logbookFlight, ...logbookSet, ...logbookAnswers, ...logbookAnswerLanding, ...logbookAnswerDescent, ...logbookAnswerPlan, ...logbookAnswerEvening, ...logbookLast20, ...logbookFocus, ...logbookGo, ...logbookPassport, ...logbookApproach, ...logbookYou, ...logbookAircraft, ...logbookAirports, ...logbookEvenings,
 } as const;
 export type Presses = typeof presses;

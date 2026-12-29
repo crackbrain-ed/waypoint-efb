@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { debriefViews } from '../../testing/debriefViews.ts';
 import { act, close, document, media } from '../../testing/dom.ts';
-import { openLine, shown } from '../../testing/line.ts';
+import { openLine, shown, until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, twenty } from '../../testing/logbookViews.ts';
 import { unsaved } from '../../testing/missingViews.ts';
@@ -152,7 +152,7 @@ test('B1: a debrief from the Logbook says once that the core is lost and the fli
     page.click(page.find('[data-press="ins.last.open"]'));
     try {
       const own = state === 'drawn' ? '[data-v="deb.say"]' : '[data-press="deb.back"]';
-      for (const until = Date.now() + 20_000; Date.now() < until && !page.all(own).length;) await settle();
+      await until(() => page.all(own).length);
       await settle();
       assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief can't be read.", 'in use': "The debrief can't be read." }[state]!) > 0, true, at);
       // What is about wayPoint itself stands over it as long as the core is there.

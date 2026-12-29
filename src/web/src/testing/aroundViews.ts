@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { act, document, media, window, type Page } from './dom.ts';
-import { openLine, tick } from './line.ts';
+import { openLine, tick, until } from './line.ts';
 import { load } from './snapshots.ts';
 
 export { refusedKey, wide, WIDEST } from './moreViews.ts';
@@ -77,7 +77,7 @@ export function key(name: string) {
 /** The press in Settings that opens the report, with its section opened from the list: in a hidden one no press can be reached and none holds the focus. */
 export async function reportPress(page: Page, name = 'Report a problem') {
   const button = () => page.all<HTMLButtonElement>('[data-press="report.open"]').find((b) => b.textContent === name);
-  for (let i = 0; i < 1000 && !button(); i++) await tick();
+  await until(button);
   page.click(page.all('.wl-sections__entry').find((e) => e.textContent === 'wayPoint')!);
   return button()!;
 }

@@ -83,8 +83,22 @@ test('the signs stand under Start while something else is asked, and never besid
   for (const [name, signs] of [['asked', 1], ['start', 0], ['failed', 0]] as const) {
     const { end } = await openLine(view(name)[0]);
     assert.equal(all('.wl-app-strip').length, signs, name);
-    assert.equal(all('.wl-steps-under').length > 0, true, name);
+    // What is asked over the line is not said again under it.
+    assert.equal(all('.wl-steps-under').length > 0, name !== 'asked', name);
     end();
+  }
+});
+
+test('on a phone the apps the sentence names are not named again under Start, and only the report, which is in Settings too, is left out', async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { end } = await openLine(view('many')[0]), steps = document.querySelector('.wl-steps-under')?.textContent ?? '';
+    assert.equal(/vPilot/.test(steps), !phone);
+    assert.equal(all('.wl-app-shell__stage [data-press="more.bring"]').length, 3);
+    end();
+    const failed = await openLine(view('failed')[0]);
+    assert.equal(all('.wl-app-shell__stage [data-press="report.open"]').length, phone ? 0 : 1);
+    failed.end();
   }
 });
 

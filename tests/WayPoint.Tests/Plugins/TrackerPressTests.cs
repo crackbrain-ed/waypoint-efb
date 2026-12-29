@@ -285,7 +285,7 @@ public sealed class TrackerPressTests
         }
         else Assert.Equal(new PressAnswer(PressResult.NotPressed, "time"), await pressing);
         gate.SetResult();
-        Assert.False(await late.Task.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.False(await late.Task.WaitAsync(Support.Hung));
         Assert.Empty(rig.Window.Made);
     }
 

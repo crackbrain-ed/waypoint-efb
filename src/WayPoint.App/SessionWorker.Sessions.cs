@@ -141,6 +141,7 @@ public sealed partial class SessionWorker
             if (plugin != plans.Setup.Pilots.Planner || !other) continue;
             plans.Airframes?.Forget();
             plans.Airframes?.Save(null, _airframesKept = []);
+            _session.AirframesSeen(_airframesKept);
         }
         if (another)
         {
@@ -153,7 +154,7 @@ public sealed partial class SessionWorker
             plans.AirlineAirport?.Save(null, null);
         }
         // Switched off: a reading under way is not the pilot's wish any more.
-        if (!ReadsAirline && (plans.Lists?.Busy == true || plans.Events?.Busy == true || _eventsDue)) StopReading();
+        if (!ReadsAirline && ((plans.Lists?.Busy == true && !_session.Looks) || plans.Events?.Busy == true || _eventsDue)) StopReading();
         ForgetJumpseat(another);
     }
 }

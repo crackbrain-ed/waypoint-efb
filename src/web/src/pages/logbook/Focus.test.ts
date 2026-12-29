@@ -8,7 +8,7 @@ import { flightCalls, flightViews } from '../../testing/flightViews.ts';
 import { formViews } from '../../testing/formViews.ts';
 import { coached, counted, measured, named, since } from '../../testing/goals.ts';
 import { latest } from '../../testing/homeViews.ts';
-import { tick } from '../../testing/line.ts';
+import { tick, until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -22,7 +22,7 @@ const words = (page: Page) => page.all('[data-v="ins.focus"] :is(h3, p)').map((p
 const one = (id: string, n = 0) => document.querySelectorAll<HTMLButtonElement>(`[data-press="${id}"]`)[n];
 const press = (id: string, n = 0) => act(() => one(id, n).click());
 const sheet = () => document.querySelector('[data-v="ins.focus.form"]');
-const wait = async (there: () => boolean) => { for (const by = Date.now() + 20_000; Date.now() < by && !there();) await settle(); await settle(); };
+const wait = async (there: () => boolean) => { await until(there); await settle(); };
 const toGoals = async () => { one('ins.focus.change').focus(); press('ins.focus.change'); await wait(() => !!sheet()); };
 const back = () => wait(() => !sheet() && !!one('ins.focus.change'));
 const first = (id: string) => act(() => document.querySelector<HTMLElement>(`[data-press="ins.goals.first"][value="${id}"]`)!.click());
@@ -215,7 +215,7 @@ test('Save sends the goals with the version that was shown, and the page goes ba
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, '/api/insights/goals');
   assert.deepEqual(sent[0].body, { goals: [{ id: 'touchdown', from: null, to: null }, { id: 'rate', from: 150, to: 250 }], version: 'v1' });
-  assert.ok(sheet() && ['ins.goals.save', 'ins.goals.cancel', 'ins.goals.back'].every((id) => one(id).disabled) && one('ins.goals.save', 1).disabled, 'it stays until the core has answered');
+  assert.ok(sheet() && ['ins.goals.save', 'ins.goals.cancel', 'ins.goals.back'].every((id) => one(id).disabled), 'it stays until the core has answered');
   await sent[0].answer(saved);
   await back();
   assert.deepEqual(page.all('[data-v="ins.focus"] h3').map((h) => h.textContent), ['Touchdown', 'Landing rate']);
@@ -223,11 +223,12 @@ test('Save sends the goals with the version that was shown, and the page goes ba
   end();
 });
 
-test("wayPoint's pick and no goal send none, Cancel sends nothing, and the first goal is never the second as well", async () => {
+test("no goal sends none, Save is the only press that saves, Cancel sends nothing, and the first goal is never the second as well", async () => {
   const { sent, end } = await open(withGoals([{ id: 'stable' }, { id: 'pushback' }]));
   await toGoals();
   first('pushback');
   assert.deepEqual(boxes(), ['No second goal']);
+  assert.equal(document.querySelectorAll('[data-press="ins.goals.save"]').length, 1);
   press('ins.goals.second');
   assert.equal([...document.querySelectorAll('[role="option"]')].some((o) => o.textContent!.startsWith('Dispatch')), false);
   act(() => { document.activeElement!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
@@ -239,12 +240,7 @@ test("wayPoint's pick and no goal send none, Cancel sends nothing, and the first
   first('none');
   press('ins.goals.save');
   assert.deepEqual(sent[0].body, { goals: [], version: 'v1' });
-  const spins = () => [0, 1].map((n) => one('ins.goals.save', n).getAttribute('aria-busy') === 'true');
-  assert.deepEqual(spins(), [true, false], 'the press that was pressed');
-  await sent[0].answer({ error: { code: 'busy', message: 'Not now.' } }, 409);
-  press('ins.goals.save', 1);
-  assert.deepEqual(sent[1].body, { goals: [], version: 'v1' });
-  assert.deepEqual(spins(), [false, true]);
+  assert.equal(one('ins.goals.save').getAttribute('aria-busy'), 'true');
   end();
 });
 

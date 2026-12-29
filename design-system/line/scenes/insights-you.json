@@ -2050,7 +2050,7 @@
        }
       ]
      },
-     "empty": "A chart starts with two flights whose block time can be told.",
+     "empty": "A chart starts with two flights whose block time wayPoint knows.",
      "note": null,
      "how": {
       "title": "Block hours by month",
@@ -4080,7 +4080,7 @@
        }
       ]
      },
-     "empty": "A chart starts with two flights whose block time can be told.",
+     "empty": "A chart starts with two flights whose block time wayPoint knows.",
      "note": null,
      "how": {
       "title": "Block hours by month",
@@ -6022,7 +6022,7 @@
        }
       ]
      },
-     "empty": "A chart starts with two flights whose block time can be told.",
+     "empty": "A chart starts with two flights whose block time wayPoint knows.",
      "note": null,
      "how": {
       "title": "Block hours by month",
@@ -6809,7 +6809,7 @@
        }
       ]
      },
-     "empty": "A chart starts with two flights whose block time can be told.",
+     "empty": "A chart starts with two flights whose block time wayPoint knows.",
      "note": null,
      "how": {
       "title": "Block hours by month",
@@ -7287,7 +7287,7 @@
     "months": {
      "sub": "Block hours per month.",
      "chart": null,
-     "empty": "A chart starts with two flights whose block time can be told.",
+     "empty": "A chart starts with two flights whose block time wayPoint knows.",
      "note": null,
      "how": {
       "title": "Block hours by month",
@@ -7718,8 +7718,8 @@
     "months": {
      "sub": "Block hours per month.",
      "chart": null,
-     "empty": "A chart starts with two flights whose block time can be told.",
-     "note": "1 flight in your logbook has no block time that can be told.",
+     "empty": "A chart starts with two flights whose block time wayPoint knows.",
+     "note": "wayPoint doesn't know the block time of 1 flight in your logbook.",
      "how": {
       "title": "Block hours by month",
       "measure": {

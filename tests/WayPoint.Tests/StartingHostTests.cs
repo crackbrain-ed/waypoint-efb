@@ -184,10 +184,10 @@ public sealed class StartingHostTests
         using var release = new ManualResetEventSlim();
         using var looking = new ManualResetEventSlim();
         var seen = 0;
-        s.Watch.Before = _ => { if (++seen == 2) { looking.Set(); release.Wait(TimeSpan.FromSeconds(10)); } };
+        s.Watch.Before = _ => { if (++seen == 2) { looking.Set(); release.Wait(Hung); } };
         s.Clock.Advance(TimeSpan.FromSeconds(1));
         await host.PollStarting();
-        Assert.True(looking.Wait(TimeSpan.FromSeconds(10)));
+        Assert.True(looking.Wait(Hung));
         if (what == "cancel")
         {
             await host.Cancel(id);
@@ -321,10 +321,10 @@ public sealed class StartingHostTests
         using var release = new ManualResetEventSlim();
         using var looking = new ManualResetEventSlim();
         var seen = 0;
-        s.Watch.Before = _ => { if (++seen == 1) { looking.Set(); release.Wait(TimeSpan.FromSeconds(10)); } };
+        s.Watch.Before = _ => { if (++seen == 1) { looking.Set(); release.Wait(Hung); } };
         s.Clock.Advance(TimeSpan.FromSeconds(1));
         var poll = host.PollStarting();
-        Assert.True(looking.Wait(TimeSpan.FromSeconds(10)));
+        Assert.True(looking.Wait(Hung));
         tools.Closer.Held.SetResult();
         await host.ClosingAnswered();
         release.Set();
@@ -429,7 +429,7 @@ public sealed class StartingHostTests
         var (host, pages) = await Windowed(s);
         await using var _ = host;
         s.Starter.Held = new();
-        await host.Ok("/api/flights", Planned("vamsysOffline"));
+        await host.Dispatched(Planned("vamsysOffline"));
         await WaitUntil(() => pages.Windows.Count == 1);
         await Turn(host, s);
         Assert.Empty(s.Starter.Asked);
@@ -450,7 +450,7 @@ public sealed class StartingHostTests
         var s = new Starting();
         var (host, pages) = await Windowed(s);
         await using var _ = host;
-        var id = (await host.Ok("/api/flights", Planned(scenario))).GetProperty("flight").GetProperty("id").GetString()!;
+        var id = (await host.Dispatched(Planned(scenario))).GetProperty("flight").GetProperty("id").GetString()!;
         await WaitUntil(() => pages.Windows.Count == 1);
         await Turn(host, s);
         await host.PlanMade(id);

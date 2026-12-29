@@ -235,6 +235,15 @@ internal sealed class PinnedRun : IAsyncDisposable
         return JsonNode.Parse(text)!;
     }
 
+    /// <summary>A Dispatch in a run that is not about the look before it: the airline's list was just read, and no booking is open.</summary>
+    public async Task<string> Dispatch(object request)
+    {
+        if (_plans.Lists is { } lists) Host.JustRead(lists, Now);
+        await Post("/api/flights", request);
+        FlightId = (await Until(s => s["flight"]?["start"] is not null, "The flight"))["flight"]!["id"]!.GetValue<string>();
+        return FlightId;
+    }
+
     /// <summary>The airline's page showed the number of the flight's booking.</summary>
     public Task<bool> Booked(string number) => _worker.Command((s, now) => s.Booked(FlightId!, number, now));
 

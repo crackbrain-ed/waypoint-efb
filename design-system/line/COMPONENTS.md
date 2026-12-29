@@ -42,7 +42,7 @@ The examples are invented.
 
 **Reconnecting**: The callsign wayPoint connects as, its three steps under the aircraft, and the time offline in grey. Nothing is needed. Check the squawk when it is done.
 
-**VATSIM lost**: That the connection is gone, in amber and with its own shape in the header. Connect again.
+**VATSIM lost**: That the connection is gone, in amber and with its own shape in the header. Reconnect.
 
 **Offline flight**: The flight's values without ATC. The line ahead is dotted, because no station is asked for. Open Charts, or switch the arrival weather to METAR.
 
@@ -141,6 +141,12 @@ States: turning, filling to a share, still. Where: Fly.
 The one sentence that says what is happening or asked. Use one per stage, under the values. Not for a second fact; that goes in a list one press away. Your turn stands as the tag, then the sign, then the words.
 
 States: plain, working, your turn, caution, failed. Where: Fly.
+
+### StepNote
+
+What a step of the flight is at, in two lines, with its presses. Use it for every step that needs a word: first what happened or what to do, then why and what comes next. One filled button at most. The ways out are links, on with it, without it, stop. A place that was looked at is a row under it. Not for a fact that asks nothing; that is a Sentence.
+
+States: waits, tries again, your turn, failed, skipped, with rows, its words and its presses apart. Where: Fly.
 
 ### Value
 
@@ -318,7 +324,7 @@ States: chosen, not chosen, the list alone and the section alone where there is 
 
 ### Header
 
-Callsign, route, online state, airline and time in one line. Use it at the top of every page. Not for values that change during the flight, apart from the clock. A link out has its sign after the word, and is drawn only when it can be used.
+Callsign, route, online state, airline and time in one line. Use it at the top of every page. Not for values that change during the flight, apart from the clock. A link out has its sign after the word, and is drawn only when it can be used. At 1000 px and less it is in the menu of the online state instead, with the same words.
 
 States: wide, without links, phone. Where: all pages.
 
@@ -342,13 +348,13 @@ States: plain, caution. Where: all pages.
 
 ### Line
 
-The whole flight as one line, from Book to On blocks. Use it once on the Fly page. Not as a progress bar for something else.
+The whole flight as one line, from Book to the gate at the arrival. Use it once on the Fly page. Not as a progress bar for something else.
 
 States: flown, flown offline, ATC online ahead, no ATC seen ahead, not known. Where: Fly.
 
 ### LineNode
 
-A stop on the line, with sign, name and time. Use it for a step of Dispatch or a point of the flight. Not for the small steps inside one; those are StepsUnder. A skipped stop is struck through, and its last line says skipped.
+A stop on the line, with sign, name and time. Use it for a step of Dispatch or a point of the flight. Not for the small steps inside one; those are StepsUnder. A skipped stop is struck through, and its last line says skipped. A stop whose mark the aircraft covers has its sign beside its name.
 
 States: ahead, at, done, at work, your turn, failed, skipped. Where: Fly.
 

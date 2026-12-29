@@ -7,12 +7,14 @@ import { debriefViews, unreadViews } from '../testing/debriefViews.ts';
 import { faults, type Seen } from '../testing/onceOnly.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { names as core, load, pegasusNames, planNames, startingNames, vamsysNames, vatsimNames } from '../testing/snapshots.ts';
-import { stageViews } from '../testing/stageViews.ts';
+import { calling, droppedOut, stageViews } from '../testing/stageViews.ts';
 import { learn, withRole } from '../tools.ts';
 import { activities } from '../wire/activities.ts';
 import type { StageButton } from './buttons.ts';
 import { debriefTop } from './debrief/debrief.ts';
+import { reconnect } from './dropped.ts';
 import { stageModel, type StageModel } from './model.ts';
+import { waysOf, withMenu } from './ways.ts';
 
 learn(wholeCatalogue());
 const raw = Object.fromEntries([...new Set([...core, ...vatsimNames, ...vamsysNames, ...pegasusNames, ...startingNames, ...planNames])].map((n) => [n, () => [load(n), false] as [Snapshot, boolean]]));
@@ -80,24 +82,42 @@ test('a sentence that tells what a press does names the button that does it', ()
 
 // ---- V1-R1: what a state lost it can still do
 
+/** What the pilot does in another program, with nothing here to press for it: by the ask, the sim's own having none in the state. */
+const elsewhere = (s: Snapshot): boolean => { const ask = s.flight!.asks!.find((a) => a.state === 'current'); return !ask || ask.id === 'loadAtOrigin' || (ask.id === 'connect' && !ask.canRetry && !ask.anyway) || (ask.id === 'submitFiling' && !s.flight!.network?.filing.canOpen); };
+test('what is asked before the flight and at its end has exactly one filled button, and what waits, is tried again or has not begun has none', () => {
+  let asked = 0, rests = 0;
+  for (const [name, s, lost] of scenes.filter(([n]) => !/^(away|awayOthers|missing)\//.test(n))) {
+    const m = model(s, lost);
+    if (!m.built || !m.step || s.flight?.away) continue;
+    const all = (m.step.questions ?? [{ key: 'one', sentence: m.sentence!, filled: m.buttons.filled }]).filter((q) => q.sentence && !['stage', 'call', 'trouble'].includes(q.key));
+    for (const { key, sentence, filled } of all) {
+      const turn = sentence.tag === 'Your turn' || sentence.tone === 'failed';
+      if (turn && !filled) assert.ok(elsewhere(s), `${name}, ${key}: ${sentence.text}`);
+      else assert.equal(!!filled, turn, `${name}, ${key}: ${sentence.text}`);
+      if (turn) asked++; else rests++;
+    }
+  }
+  assert.ok(asked > 30 && rests > 20, `${asked} asked, ${rests} at rest`);
+});
+
 const ways = (m: Built) => seenOf(m).presses.map((b) => b.press);
-test('V1-R1: a step under the line has no press of its own, and every press it names stands over the line', () => {
-  let asks = 0;
+test('V1-R1: a step under the line has no press of its own, and one filled button at most stands over it', () => {
+  let filled = 0;
   for (const [name, s, lost] of scenes) {
     const m = model(s, lost);
-    if (!m.built || !m.step?.steps.some((x) => x.asks)) continue;
-    asks++;
-    assert.ok(seenOf(m).filled === 1, `${name}: the press of the step stands above`);
+    if (!m.built || !m.step) continue;
+    filled += seenOf(m).filled;
+    assert.ok(seenOf(m).filled < 2, name);
     for (const x of m.step.steps) assert.ok(!('press' in x), name);
   }
-  assert.ok(asks > 20, `${asks} asks`);
+  assert.ok(filled > 20, `${filled} filled`);
 });
 
 test('V1-R1: while a controller waits, and without the sim, leaving the network is one press further, and answering or coming back stands', () => {
   for (const [scene, view] of [['atc', 'call'], ['missing', 'nosim'], ['missing', 'silent']] as const) {
     const [s] = (stageViews[scene] as Record<string, () => [Snapshot, boolean]>)[view](), m = model(s) as Built;
     assert.ok(!ways(m).includes('away.leave'), view);
-    assert.ok(m.ways.menu.some((w) => w.press === 'away.leave' && !w.why), `${view}: it is in the menu of the online state`);
+    assert.ok(m.ways.menu.some((w) => w.press === 'away.leave'), `${view}: it is in the menu of the online state`);
     if (view === 'call') assert.ok(ways(m).includes('atc.clear'));
   }
   // The pilot who is away already can still come back, also then.
@@ -115,8 +135,8 @@ test('V1-R1: the merged ask at another airport and the connection lost before th
 
 test('V1-R1: the tracker\'s turn has the way there and the pilot\'s own word', () => {
   for (const view of ['refresh', 'startThere', 'otherFlight'] as const) {
-    const { filled, quiet } = (model(stageViews.dispatch[view]()[0]) as Built).buttons;
-    assert.deepEqual([filled?.press, filled?.label, quiet?.press], ['fly.openTracker', 'Open Pegasus', 'dis.done'], view);
+    const { buttons: { filled }, step } = model(stageViews.dispatch[view]()[0]) as Built;
+    assert.deepEqual([filled?.press, filled?.label, step!.ways[0].press], ['fly.openTracker', 'Open Pegasus', 'dis.done'], view);
   }
 });
 
@@ -197,4 +217,45 @@ test('what is waited for after a press says what comes if nothing does, where th
   assert.match(second('vamsys-window-pressed')!, /^If no booking shows within a minute, wayPoint says so here\./);
   // With the plugin off the core promises nothing, and neither does the page.
   assert.equal(second('plan-window-pressed', (s) => { const ask = s.flight!.asks!.find((a) => a.state === 'current')!; ask.line = ask.line.replace(/ If no plan.*/, ''); }), undefined);
+});
+
+test('the way back to a lost network stands exactly once, on the page or in the menu, in every state of a flight', () => {
+  const back = ['net.reconnect', 'away.back'], stages = new Set<string>(), asked = new Set<string>();
+  let seen = 0, ended = 0;
+  for (const [name, first] of scenes) for (const quiet of [false, true]) for (const call of [false, true]) for (const lost of [false, true]) {
+    const s = structuredClone(first);
+    if (!s.flight?.network || s.flight.status !== 'open') continue;
+    droppedOut(s);
+    s.flight.away!.quiet = quiet;
+    if (call) calling(s);
+    const m = model(s, lost), at = `${name}${quiet ? ', stays off' : ''}${call ? ', called' : ''}${lost ? ', the core lost' : ''}`;
+    if (!m.built) continue;
+    const page = seenOf(m).presses.filter((b) => back.includes(b.press)), menu = m.ways.menu.filter((w) => back.includes(w.press));
+    if (lost) { assert.ok(menu.length === 0 && page.length <= 1 && page.every((b) => b.disabled), at); continue; }
+    assert.equal(page.length + menu.length, 1, `${at}: ${page.length} on the page, ${menu.length} in the menu`);
+    assert.ok(page.every((b) => !b.disabled), at);
+    seen++;
+    stages.add(m.stage);
+    if (m.step?.questions) asked.add(m.stage);
+  }
+  assert.ok(seen > 200 && stages.size >= 7 && asked.size >= 3, `${seen} states of ${[...stages]}, with questions ${[...asked]}`);
+  // The debrief has no button for it.
+  for (const [name, make] of Object.entries(debriefViews)) for (const quiet of [false, true]) {
+    const { told, debrief, own } = make();
+    if (!own || !told.flight?.network) continue;
+    droppedOut(told);
+    told.flight.away!.quiet = quiet;
+    const { ways: { menu }, buttons: { filled, quiet: second, link }, questions } = debriefTop(told, debrief, own, { lost: false, asked: false, sent: false, unread: null, maps: activities })!;
+    const drawn = there([filled, second, link, ...(questions ?? []).flatMap((q) => q.presses)]).filter((b) => back.includes(b.press));
+    assert.deepEqual([drawn.length, menu.filter((x) => back.includes(x.press)).map((x) => x.text)], [0, ['Reconnect']], name);
+    ended++;
+  }
+  assert.ok(ended >= 6, `${ended} of the debrief`);
+});
+
+test('a drawing with no button for the way back keeps it in the menu', () => {
+  const s = droppedOut(stageViews.cruise.flying()[0]), page = { lost: false }, ways = waysOf(s, page);
+  const inMenu = (filled: StageButton | null) => withMenu(s, page, { ways, buttons: { filled, quiet: null, link: null } }).ways.menu.map((w) => w.text);
+  assert.deepEqual(inMenu(null), ['Reconnect']);
+  assert.deepEqual(inMenu(reconnect(s, page)), []);
 });

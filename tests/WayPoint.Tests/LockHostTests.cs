@@ -57,7 +57,7 @@ public class LockHostTests
     {
         var texts = new List<string>();
         var buffer = new byte[65536];
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var timeout = new CancellationTokenSource(Hung);
         while (true)
         {
             using var message = new MemoryStream();
@@ -363,7 +363,7 @@ public class LockHostTests
         source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
         await using var host = await Host.Start(source);
         await VamsysRunTests.SetUp(host);
-        var flight = (await host.Ok("/api/flights", VamsysRunTests.Booking()))
+        var flight = (await host.Dispatched(VamsysRunTests.Booking(), opens: true))
             .GetProperty("flight").GetProperty("id").GetString()!;
         await host.Until(Calls.ReadIdle);
         await host.Ok($"/api/flights/{flight}/plan/read", new { reason = "made" });
@@ -425,10 +425,10 @@ public class LockHostTests
     private static async Task<string[]> Differs(Host host)
     {
         await VamsysRunTests.SetUp(host);
-        var flight = (await host.Ok("/api/flights", new
+        var flight = (await host.Dispatched(new
         {
             scenario = "vamsysVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMQ", aircraftType = "XABC", departureTime = "11:00",
-        })).GetProperty("flight").GetProperty("id").GetString()!;
+        }, opens: true)).GetProperty("flight").GetProperty("id").GetString()!;
         await host.Until(Calls.ReadIdle);
         var state = await host.State();
         Assert.Contains("Jumpseat to XEXA first", state.ToString());
@@ -921,7 +921,7 @@ public class LockHostTests
             if (state == "airline flight open")
             {
                 await VamsysRunTests.SetUp(host);
-                var flight = (await host.Ok("/api/flights", VamsysRunTests.Booking())).GetProperty("flight").GetProperty("id").GetString()!;
+                var flight = (await host.Dispatched(VamsysRunTests.Booking(), opens: true)).GetProperty("flight").GetProperty("id").GetString()!;
                 await host.Until(Calls.ReadIdle);
                 await host.Ok($"/api/flights/{flight}/plan/read", new { reason = "made" });
                 await StartPegasusSeen(host, pumped, flight);

@@ -556,7 +556,7 @@ public sealed class WindowPressTakenBackTests
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
         await pages.ForgetChecks(host);
-        var id = (await host.Ok("/api/flights", new
+        var id = (await host.Dispatched(new
         {
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         })).GetProperty("flight").GetProperty("id").GetString()!;

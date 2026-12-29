@@ -2109,5 +2109,50 @@
       "id": "fenix-a320",
       "on": true
     }
+  ],
+  "steps": [
+    {
+      "step": "book",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:47:40\u002B00:00",
+      "outs": [],
+      "once": true
+    },
+    {
+      "step": "plan",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:47:40\u002B00:00",
+      "outs": [],
+      "once": false
+    },
+    {
+      "step": "trackerRefresh",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:47:40\u002B00:00",
+      "outs": [],
+      "once": true
+    },
+    {
+      "step": "trackerStart",
+      "state": "doneByHand",
+      "since": "2026-01-10T10:47:40\u002B00:00",
+      "outs": [],
+      "once": true
+    },
+    {
+      "step": "recording",
+      "state": "done",
+      "since": "2026-01-10T10:47:40\u002B00:00",
+      "outs": [],
+      "once": false
+    },
+    {
+      "step": "trackerComplete",
+      "state": "working",
+      "since": "2026-01-10T10:47:40\u002B00:00",
+      "outs": [],
+      "once": true,
+      "until": "2026-01-10T10:47:50\u002B00:00"
+    }
   ]
 }

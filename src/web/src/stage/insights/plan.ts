@@ -22,14 +22,14 @@ function airSays(flights: readonly PlanOn[], toGo: number): string[] {
   const known = flights.filter((f) => f.air !== null), calm = known.filter((f) => f.calm !== null), close = (all: (number | null)[]) => all.filter((m) => Math.abs(m!) <= CLOSE).length;
   const last = flights.at(-1), waits = toGo ? `The wind is still being worked out: ${plural(toGo, 'flight')} to go.` : null;
   if (known.length < COUNTED) {
-    if (last?.air == null) return ["The last flight's air time against the plan can't be told."];
+    if (last?.air == null) return ["wayPoint doesn't know the last flight's air time against the plan."];
     const said = `${last.air ? `${longer(last.air)} than planned` : 'As planned'}`;
-    if (last.calm === null) return waits ? [`${said}.`, waits] : [`${said}. How much of it was the wind can't be told.`];
+    if (last.calm === null) return waits ? [`${said}.`, waits] : [`${said}. wayPoint doesn't know how much of it was the wind.`];
     return [`${said}: wind ${signed(last.air - last.calm)}, the rest ${signed(last.calm)}.`];
   }
   const within = `${close(known.map((f) => f.air))} of ${formatNumber(known.length)} flights were at most ${CLOSE} min from the planned air time.`, without = close(calm.map((f) => f.calm));
   if (waits) return [within, waits];
-  if (!calm.length) return [within, "How much of it was the wind can't be told."];
+  if (!calm.length) return [within, "wayPoint doesn't know how much of it was the wind."];
   return [within, `With the wind taken out it is ${without}${calm.length < known.length ? ` of the ${formatNumber(calm.length)} whose wind can be compared` : ''}.`];
 }
 
@@ -37,7 +37,7 @@ function airSays(flights: readonly PlanOn[], toGo: number): string[] {
 function leftOut(page: PlanPage, { logbook }: Insights): string | null {
   const short = ROWS.flatMap(([id, name]) => { const { count, of, toGo } = page[id]; return count < of ? [`${name} ${count} of ${of}${toGo ? `, ${toGo} still being worked out` : ''}`] : []; });
   const ids = new Set(page.flights.map((f) => f.id)), away = logbook.filter((r) => ids.has(r.id) && r.toReason === 'endedElsewhere').length;
-  return short.length ? `Flights that can be told: ${short.join('; ')}.${away ? ` ${plural(away, 'flight')} ended at another airport than planned.` : ''}` : null;
+  return short.length ? `Flights wayPoint knows enough about: ${short.join('; ')}.${away ? ` ${plural(away, 'flight')} ended at another airport than planned.` : ''}` : null;
 }
 
 interface Minutes { at: number; text: string }
@@ -54,7 +54,7 @@ export function planDrawn(page: PlanPage, view: Insights, all = false): PlanDraw
     tens: first10 === null || last10.value === null ? null : { label: planWords.tens, figure: `${first10} and ${last10.value}`, unit: 'min', under: 'off the planned air time, the middle of each' },
     spread: {
       label: `${title}, in minutes.`, words: { plan: 'plan', unit: 'min' }, head: ['Measure', 'Last flight', 'Middle', 'Every flight'], none: 'not known',
-      signs: { last: day, each: 'each flight', middle: 'the middle' }, empty: "None of it can be told against the plan.",
+      signs: { last: day, each: 'each flight', middle: 'the middle' }, empty: "wayPoint doesn't know how any of it compares with the plan.",
       rows: ROWS.map(([id, name, say]) => ({ id, name, flights: flights.map((f) => minutes(f[id], say)), middle: minutes(page[id].value, say) })),
     },
   };

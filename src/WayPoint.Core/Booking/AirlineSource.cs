@@ -92,6 +92,7 @@ public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirl
                 Maybe(r.Duration), Maybe(r.Days), [.. r.Zones.OfType<string>().Take(AirlineLimits.MostZones).Select(Text)]))],
             Airlines = cards, AirlinesWhy = why, Pilot = look.Pilot is { } pilot && AirlineCard.IsUsername(pilot) ? pilot : null,
             ListName = Maybe(look.ListName)?.Trim() is { Length: > 0 } name ? name : null, BookedFrom = Code(look.BookedFrom), BookedTo = Code(look.BookedTo),
+            BookedPlan = look.BookedPlan is { Length: > 0 and <= 32 } plan && plan.All(char.IsAsciiLetterOrDigit) ? plan : null,
         };
     }
 

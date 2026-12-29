@@ -2,6 +2,7 @@
 import { givenTo, pageFor, unknownChoice, type AnswerCase } from './answerViews.ts';
 import type { AnyAnswer } from '../pages/logbook/answerPart.ts';
 import { source, window } from './dom.ts';
+import { until } from './line.ts';
 import { openLogbook, settle } from './logbook.ts';
 import { historyAt } from './logbookViews.ts';
 import { load } from './snapshots.ts';
@@ -21,7 +22,7 @@ export async function openAnswer(one: AnswerCase, options: Parameters<typeof ope
     by.focus();
     page.click(by);
   }
-  for (const end = Date.now() + 20_000; Date.now() < end && !page.all('#answer').length;) await settle();
+  await until(() => page.all('#answer').length);
   await settle();
   return { ...line, end: () => { line.end(); answerParts.splice(0, answerParts.length, ...had); } };
 }

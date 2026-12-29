@@ -255,6 +255,57 @@ public class StageDetectorTests
         Assert.Null(f.Stage);
     }
 
+    /// <summary>Picked up without a stage, in a flight known to have flown.</summary>
+    private static Flyer PickedUp()
+    {
+        var f = new Flyer();
+        f.Detector.MarkAirborne();
+        return f;
+    }
+
+    [Fact]
+    public void A_landing_nobody_saw_is_concluded_without_a_time()
+    {
+        StageChange taxiIn = new(S.TaxiIn, null, StageBasis.Inferred), onStand = new(S.OnStand, null, StageBasis.Inferred);
+        var parked = PickedUp().Run(5, _ => Ground(), flewHere: true);
+        Assert.Null(parked.Stage);
+        Assert.Equal([taxiIn, onStand], parked.Run(1, _ => Ground(), flewHere: true).Changes);
+
+        var taxis = PickedUp().Run(5, _ => Ground(10, true), flewHere: true);
+        Assert.Null(taxis.Stage);
+        Assert.Equal([taxiIn], taxis.Run(1, _ => Ground(10, true), flewHere: true).Changes);
+
+        // Here the moment itself was seen.
+        var stopsHere = PickedUp().Run(3, _ => Ground(0, true), flewHere: true).Run(6, _ => Ground(), flewHere: true);
+        Assert.Equal([taxiIn, onStand with { At = At(3) }], stopsHere.Changes);
+    }
+
+    [Theory]
+    [InlineData("at the departure")]
+    [InlineData("paused")]
+    [InlineData("engines run")]
+    [InlineData("engines not read")]
+    [InlineData("speed not read")]
+    [InlineData("ground not read")]
+    [InlineData("in the air")]
+    [InlineData("moved by hand for a moment")]
+    public void A_landing_nobody_saw_is_not_concluded_from_less(string what)
+    {
+        var f = PickedUp();
+        _ = what switch
+        {
+            "at the departure" => f.Run(60, _ => Ground()).Run(60, _ => Ground(10, true)),
+            "paused" => f.Run(60, _ => Ground(), paused: true, flewHere: true),
+            "engines run" => f.Run(60, _ => Ground(0, true), flewHere: true),
+            "engines not read" => f.Run(60, _ => Ground() with { EnginesRunning = new bool?[4] }, flewHere: true),
+            "speed not read" => f.Run(60, _ => Ground() with { GroundSpeedKt = null }, flewHere: true),
+            "ground not read" => f.Run(60, _ => Ground() with { OnGround = null }, flewHere: true),
+            "in the air" => f.Run(60, t => Air(3000, t, 3000), flewHere: true),
+            _ => f.Run(4, _ => Ground(30, true), flewHere: true).Run(60, t => Air(3000, t, 3000), flewHere: true),
+        };
+        Assert.DoesNotContain(f.Stages, s => s is S.TaxiIn or S.OnStand);
+    }
+
     [Theory]
     [InlineData("parked", S.Prepare)]
     [InlineData("taxiing", null)]

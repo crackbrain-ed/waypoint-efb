@@ -1,9 +1,10 @@
-import { useContext, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '../base/Button.tsx';
 import { LeadValue } from '../base/LeadValue.tsx';
 import { MoreList, type MoreRow } from '../base/MoreList.tsx';
-import { Sentence, type SentenceProps } from '../base/Sentence.tsx';
+import type { SentenceProps } from '../base/Sentence.tsx';
+import { hasPresses, StepNote, type StepPress } from '../base/StepNote.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
 import type { StripApp } from '../data/AppStrip.tsx';
@@ -13,7 +14,7 @@ import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
 import { Menu } from '../overlay/Menu.tsx';
 import { Popover } from '../overlay/Popover.tsx';
-import { useLowPhone } from '../lib/phone.ts';
+import { useLowPhone, useOutsInMenu } from '../lib/phone.ts';
 import { AppShell } from '../shell/AppShell.tsx';
 import { Header } from '../shell/Header.tsx';
 import { NavRail, type Place } from '../shell/NavRail.tsx';
@@ -51,9 +52,11 @@ export interface Drawn {
   values: ValueProps[];
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
   /** The press that stops the flight while Dispatch runs, after the others. */
-  stop?: Drawn['buttons'][number];
+  stop?: NotePress;
+  /** What stands with the sentence. */
+  note?: Note;
   /** Several that stand at once, each with its sentence and its presses. */
-  questions?: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[];
+  questions?: { key: string; sentence: NonNullable<Drawn['sentence']>; note: Note }[];
   atc: ValueProps | null;
   next: ValueProps['next'] | null;
   /** How many asks wait in More. */
@@ -62,8 +65,8 @@ export interface Drawn {
   calls: boolean;
   /** The press under the list of the large value. */
   clear: { label: string; press: string; disabled: boolean } | null;
-  outs: { text: string; press: string; href?: string }[];
-  menu: { icon: string; text: string; press: string; href?: string; outside?: string; note?: string; disabled?: boolean }[];
+  outs: { icon: string; text: string; press: string; href?: string; outside: string }[];
+  menu: { icon: string; text: string; press: string; href?: string; outside?: string }[];
   /** The list behind each value, by its id. */
   lists: Record<string, { title: string; rows: MoreRow[] }>;
   /** The list behind each stop of the line. */
@@ -77,34 +80,28 @@ export interface Drawn {
   around: { time?: string; sky: Record<'dark' | 'light', { left: SkyColour; middle: SkyColour; right: SkyColour; tone: SkyColour } | null>; light: Light; ground: boolean; airports: (Airport & { list: { title: string; rows: MoreRow[] } })[]; events: Record<'from' | 'to', EventLineProps['event'] | null>; modes: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } };
 }
 
+type NotePress = Omit<StepPress, 'onPress'>;
+interface Note { filled?: NotePress; quiet?: NotePress; outs: Record<'on' | 'without' | 'stop', NotePress[]> }
 type StepOf = StepsUnderProps['steps'][number];
-type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: (Omit<StepOf, 'press'> & { /** Its press stands over the line. */ asks?: true })[] };
+type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: Omit<StepOf, 'press'>[] };
 const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
 const appWords: typeof stepWords = { ...stepWords, states: { ...stepWords.states, work: 'starting', done: 'running', stopped: 'not running' }, all: 'Your apps' };
 const signWords = { notRunning: 'not running', running: 'running', failed: "didn't start", unknown: 'not known' };
 function hung(under: UnderStop | null | undefined, act?: string): LineProps['steps'] {
   if (!under) return null;
-  const { all, steps, ...rest } = under;
-  return { ...rest, words: act === 'act.start' ? appWords : stepWords, steps: steps.map(({ asks: _, ...s }) => s), ...(all && { onAll: () => {} }) };
+  const { all, ...rest } = under;
+  return { ...rest, words: act === 'act.start' ? appWords : stepWords, ...(all && { onAll: () => {} }) };
 }
-
-/** The pilot's own word that it is done, booked or not: on a phone it shares the row of the filled button. */
-const isAnswer = (b: { press: string } | undefined): boolean => !!b && ['dis.notBooked', 'dis.done', 'dis.read'].includes(b.press);
-/** Two that open something stand in one pair, and on a phone the only two of a step. */
-function paired<B extends { press: string }>(all: B[], opens: (b: B) => boolean, draw: (b: B) => ReactElement, phone: boolean, apps = false): ReactElement[] {
-  const two = all.filter(opens), at = all.findIndex(opens);
-  if (phone && apps && all.length === 3 && two.length === 1) return [<div className="wl-app-shell__pair" key="pair">{all.slice(0, 2).map(draw)}</div>, draw(all[2])];
-  if (phone && isAnswer(all[1])) return [<div className="wl-app-shell__pair" key="answers">{all.slice(0, 2).map(draw)}</div>, ...paired(all.slice(2), opens, draw, false)];
-  if (phone && all.length === 2 && two.length < 2) return [<div className="wl-app-shell__pair" key="pair">{all.map(draw)}</div>];
-  return two.length < 2 ? all.map(draw) : [...all.slice(0, at).map(draw), <div className="wl-app-shell__pair" key="pair">{two.map(draw)}</div>, ...all.slice(at + two.length).map(draw)];
-}
-
-/** On a phone it shares the row of a link, and of nothing else. */
-const halted = (drawn: ReactElement[], stop: ReactElement | undefined, pair: boolean): ReactNode[] => (!stop ? drawn : pair && drawn.at(-1)?.key?.startsWith('link') ? [...drawn.slice(0, -1), <div className="wl-app-shell__pair" data-links key="stop">{drawn.at(-1)}{stop}</div>] : [...drawn, stop]);
 
 /** With little room the line that says only how it ends is left to the list. */
-const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => <Sentence {...s} second={little && ends ? undefined : second}>{words}</Sentence>;
-const pressed = ({ label, ...b }: Drawn['buttons'][number]) => <Button key={b.kind + b.press} {...b} start={b.kind === 'link'} onPress={() => {}}>{label}</Button>;
+const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => ({ ...s, second: little && ends ? undefined : second, children: words });
+const nothing = () => {};
+/** A press that does nothing here. `stop`: the last way out. */
+const noted = ({ filled, quiet, outs }: Note, phone: boolean, stop?: NotePress | false) => {
+  const all = (list: NotePress[]) => list.map((b) => ({ ...b, onPress: nothing }));
+  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], outs: { on: all(outs.on.filter((b) => !phone || b.press !== 'report.open')), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
+};
+const pressed = ({ label, icon, ...b }: Omit<Drawn['buttons'][number], 'icon'> & { icon?: string | null }) => <Button key={b.kind + b.press} {...b} icon={icon ?? undefined} start={b.kind === 'link'} onPress={nothing}>{label}</Button>;
 
 /** A link where the page has one, to nowhere, and a press that does nothing here. */
 const goes = <T extends { href?: string }>({ href, ...way }: T) => ({ ...way, ...(href ? { href: 'https://example.test/' } : { onPress: () => {} }) });
@@ -122,31 +119,33 @@ let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around, notes } = drawn;
-  const [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
+  const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
   const stopped = (id: string, crowd: readonly string[]) => setOpen({ id: `stop ${id}`, list: { ...stops[id], rows: [...stops[id].rows, ...crowd.filter((one) => one !== id).map((one) => ({ label: stops[one].title, text: 'close beside it', press: { id: 'more.beside', onward: true, run: () => stopped(one, crowd) } }))] } });
-  // On a low phone it stands with several questions at the other end of the first row that has one press alone, which is not the filled one.
-  const shared = useLowPhone() && stop ? questions?.findIndex((q) => q.presses.length === 1 && q.presses[0].kind !== 'filled') ?? -1 : -1;
+  // On a low phone it stands with the last of several questions.
+  const low = useLowPhone(), one = note && noted(note, phone, stop), links = one && [...one.outs.on, ...one.outs.without, ...one.outs.stop], apart = questions && !low && stop ? [{ kind: 'link' as const, ...stop }] : [];
+  const waiting = !!act && !moves?.work && !!(note?.filled ?? questions?.some((q) => q.note.filled));
+  const actions = one ? [...(hasPresses(one, phone) ? [<StepNote key="presses" {...one} part="presses" />] : []), ...(sentence || phone ? [] : links!.map((b) => pressed({ kind: 'link', ...b })))] : [...buttons, ...apart].map(pressed);
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
   return (
     <div className="wl-root" data-act={act}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...over} />}
         header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
-          net={<NetState {...net} {...(menu.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
+          net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: sentence && !questions && said(sentence, phone && !!atc), asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: said(q.sentence, phone), presses: (i === shared ? [...q.presses, stop!] : q.presses).map(pressed), apart: i === shared })),
-          tight: !!steps?.wide || !!questions || (phone && isAnswer(buttons[1])),
+          sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
+          tight: !!steps?.wide || !!questions || (phone && !!atc && !!note),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
-          actions: (buttons.length > 0 || (stop && shared < 0)) && halted(paired(buttons, (b) => b.opens !== undefined, pressed, phone && !!steps && !questions, act === 'act.start'), stop && shared < 0 ? pressed(stop) : undefined, phone && !questions),
+          actions: actions.length > 0 && actions,
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
-          notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && steps?.phone?.steps.some((s) => s.asks)) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
+          notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && waiting) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
             foot: <Foot airports={shown} phone={phone} ground={around.ground} event={{ from: eventAt('from'), to: eventAt('to') }} modes={modes} wire="wx.brief" wires={{ local: 'foot.local', zulu: 'foot.zulu', light: 'foot.daydark', then: 'foot.then', caution: 'foot.said' }} of={({ end }) => ({ mode: around.modes[end] ?? 'brief', onMode: () => {}, more: { press: 'wx.more', open: false, onPress: (from) => { opener.current = from; setOpen({ id: end, list: around.airports.find((a) => a.end === end)!.list }); } } })} />,
@@ -154,7 +153,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           }),
         }} />
       <Popover key={open?.id} anchor={opener} open={open !== null} onClose={() => setOpen(null)} title={open?.list.title ?? ''} heading close="Close">{open && <MoreList rows={open.list.rows} actions={under(open.list, open.id === lead?.wire ? clear : null)} />}</Popover>
-      <Popover anchor={opener} open={menued} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={menu.map(goes)} onClose={() => setMenued(false)} /></Popover>
+      <Popover anchor={opener} open={menued && items.length > 0} onClose={() => setMenued(false)} title={net.text} close="Close" narrow list><Menu label={net.text} items={items.map(goes)} onClose={() => setMenued(false)} /></Popover>
     </div>
   );
 }
@@ -211,7 +210,7 @@ export function valuesCut(grid = document.querySelector('.wl-value-grid')): stri
 }
 /** What can be pressed for the stage stands once, and one button at most is filled. What opens a list is its own. */
 function pressedOnce(): string[] {
-  const all = [...document.querySelectorAll<HTMLElement>('.wl-app-shell__top [data-press], .wl-app-shell__said [data-press], .wl-app-shell__ask [data-press], .wl-line__steps [data-press]')].filter((b) => !/^(more|steps|net)\.|^dis\.(ways|values)$/.test(b.dataset.press!) || b.dataset.press === 'more.cancel').filter((b) => b.checkVisibility());
+  const all = [...document.querySelectorAll<HTMLElement>('.wl-app-shell__top [data-press], .wl-app-shell__said [data-press], .wl-app-shell__ask [data-press], .wl-line__steps [data-press]')].filter((b) => !/^(more|steps|net)\.|^dis\.values$/.test(b.dataset.press!) || b.dataset.press === 'more.cancel').filter((b) => b.checkVisibility());
   const names = all.map((b) => `${b.dataset.press} "${b.textContent!.trim()}"`), filled = all.filter((b) => b.matches('.wl-button--filled'));
   return [...new Set(names.filter((n, i) => names.indexOf(n) !== i))].map((n) => `${n} stands twice`).concat(filled.length > 1 ? [`${filled.length} filled buttons`] : []);
 }

@@ -14,7 +14,7 @@ export const logbookYou = {
   'you.scores': { shows: 'The scores', reads: ['insights.scores', 'insights.scoresMixed'], shape: YOU, missing: { says: 'Trends after 5 flights, or: Scores start with your fourth flight on a type.' }, pace: 'open' },
   'you.calendar': { shows: 'The calendar', reads: ['insights.calendar'], shape: YOU, missing: 'never', pace: 'open' },
   'you.hours': { shows: 'The usual hours', reads: ['insights.hours'], shape: YOU, missing: { says: 'No flight with a Start.' }, pace: 'open' },
-  'you.months': { shows: 'Hours by month', reads: ['insights.months', 'insights.blockMinutes'], shape: YOU, missing: { says: 'A chart starts with two flights whose block time can be told.' }, pace: 'open' },
+  'you.months': { shows: 'Hours by month', reads: ['insights.months', 'insights.blockMinutes'], shape: YOU, missing: { says: 'A chart starts with two flights whose block time wayPoint knows.' }, pace: 'open' },
   'you.milestones': { shows: 'The milestones', reads: ['insights.milestones', 'insights.next', 'insights.trend'], shape: ['insights.milestoneText', ...YOU], missing: 'never', pace: 'open' },
   'you.muted': { shows: 'The muted notes', reads: ['insights.muted'], shape: ['insights.MUTE_LABELS', ...YOU], missing: { says: 'None.' }, pace: 'press' },
 } as const satisfies Record<string, ValueRow>;
