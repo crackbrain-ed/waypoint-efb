@@ -232,7 +232,7 @@
   "banner": {
    "tone": "caution",
    "icon": "needs-you",
-   "text": "wayPoint can't read your flights file. Nothing is being saved. The newest good backup is from 9 Jan, 20:00Z, with 12 flights.",
+   "text": "Your flights file was not read. Nothing is being saved. The newest good backup is from 9 Jan, 20:00Z, with 12 flights.",
    "actions": [
     {
      "text": "Use it",

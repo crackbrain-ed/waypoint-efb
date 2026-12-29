@@ -9,7 +9,7 @@ const LABEL = "In the sim's tablet", KEY = 'tablet-app';
 
 /** MSFS runs, or nothing says whether it does: then wayPoint doesn't say that it does. */
 const waits = ({ unsure }: TabletView, does: string) => (unsure
-  ? `Not known whether MSFS is running. wayPoint ${does} the app when MSFS is closed.`
+  ? `Not known if MSFS is running. wayPoint ${does} the app when MSFS is closed.`
   : `MSFS is running. wayPoint ${does} the app when MSFS is closed.`);
 
 export function tabletWords(view: TabletView): string {

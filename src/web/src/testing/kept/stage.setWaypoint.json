@@ -1,4 +1,0 @@
-[
-  "stage/setWaypoint.ts: over 14 words: wayPoint deletes everything it keeps on this PC and goes back to its first start.",
-  "stage/setWaypoint.ts: over 14 words: wayPoint fetches one list of version numbers from its own project on GitHub, every 6 hours, and compares on this PC."
-]
