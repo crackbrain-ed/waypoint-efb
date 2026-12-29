@@ -336,7 +336,7 @@ public sealed class NetworkFlowTests
     {
         string Why(double at) => AirportWeather.At("XEXA", _flow.AtisText("XEXA", true, At(at)), null, null, null, null, At(at)).Why!;
         void Atis(double at, NetworkRead<AtisList> read) => _flow.Apply(new(Atis: read), Id, Plan, At(at));
-        const string unread = "The ATIS list can't be read now. wayPoint has nothing to read the sim's weather with.";
+        const string unread = "The ATIS list was not read. wayPoint has nothing to read the sim's weather with.";
 
         Assert.Equal(unread, Why(0));
         Atis(10, new NetworkRead<AtisList>.NoAnswer(NoAnswerReason.NotGiven));

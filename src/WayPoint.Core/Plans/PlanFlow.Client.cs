@@ -67,7 +67,7 @@ public sealed partial class PlanFlow
             return view with
             {
                 Title = NetworkFlow.TakenWords(callsign), Anyway = held,
-                Line = held ? "wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway." : "wayPoint keeps looking. Nothing to press.",
+                Line = held ? "wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway." : "wayPoint keeps looking.",
             };
         }
         if (Client is not { } shown || id is not (AskId.Connect or AskId.Disconnect)) return view;

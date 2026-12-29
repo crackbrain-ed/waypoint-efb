@@ -210,7 +210,7 @@ public sealed partial class PlanFlow
             BookingAt.Setting => Working("setting network and time"),
             BookingAt.Checking => Working("checking the form"),
             BookingAt.Pressed => BookPressedWords,
-            BookingAt.Booked => "Booked. wayPoint picks up the plan. Nothing to press.",
+            BookingAt.Booked => "Booked. wayPoint picks up the plan.",
             BookingAt.NoPlanYet => $"Booked, but the plan is not in {_planner.Planner} yet. Press I've booked it in a moment.",
             BookingAt.SignedOut => $"You are not signed in to {_site.Name}. Press {BookingSignInWords}: wayPoint goes on by itself after that.",
             BookingAt.ChooseAirline => $"{_site.Name} asks which airline. Press {AirlineWords}: wayPoint goes on by itself after that.",
@@ -247,7 +247,7 @@ public sealed partial class PlanFlow
         };
         return (title, line);
 
-        static string Working(string what) => $"wayPoint is booking: {what}. Nothing to press.";
+        static string Working(string what) => $"Booking: {what}.";
         static string Or(string? value) => string.IsNullOrEmpty(value) ? "empty" : value;
     }
 
@@ -262,8 +262,8 @@ public sealed partial class PlanFlow
             if (SaidButNone) return Check($"{_site.Name} shows no booking. Press {BookWords}: wayPoint looks once more, then fills in the form and presses {BookButton} once.");
             if (step.Looked) return Check($"{_site.Name} shows no booking yet. Check its airline, then press {BookingLookWords} in a few minutes: wayPoint only looks.");
         }
-        if (BookingUnseen) return Check(AirlineOut || Booking is { InBrowser: true } or { At: BookingAt.NoRuntime } ? $"wayPoint can't see whether you have a booking. Look in {_site.Name} in your browser, then press I've booked it."
-            : $"wayPoint can't see whether you have a booking. Press {BookingLookWords}: wayPoint only looks.");
+        if (BookingUnseen) return Check(AirlineOut || Booking is { InBrowser: true } or { At: BookingAt.NoRuntime } ? $"wayPoint doesn't know whether you have a booking. Look in {_site.Name} in your browser, then press I've booked it."
+            : $"wayPoint doesn't know whether you have a booking. Press {BookingLookWords}: wayPoint only looks.");
         return Check(AirlineOut || Booking is { InBrowser: true } or { At: BookingAt.NoRuntime } ? "You pressed I've booked it. Press it again to go on."
             : $"You pressed I've booked it. Press {BookingLookWords}: wayPoint only looks for the booking.");
 
@@ -318,12 +318,12 @@ public sealed partial class PlanFlow
         var none = OnlyLooked ? $" Press {NoneWords} only if it shows none." : "";
         // The form is still being pressed, or the airline's answer waited for: the job that books has this.
         if (step.At is BookingAt.FormOpening or BookingAt.Aircraft or BookingAt.Setting or BookingAt.Checking)
-            return ("Booking your flight", "wayPoint is booking: checking the form. Nothing to press.");
+            return ("Booking your flight", "Booking: checking the form.");
         if (step.At == BookingAt.Pressed) return ("Booking your flight", BookPressedWords);
         if (NoteStops(step)) return ($"Check your booking in {_site.Name}", NoteWords(step));
         return (step.Works || step.Waits ? "Looking for your booking" : $"Check your booking in {_site.Name}", step.At switch
         {
-            BookingAt.Opening or BookingAt.Finding => $"wayPoint looks for the booking in {_site.Name}. Nothing to press.",
+            BookingAt.Opening or BookingAt.Finding => $"Looking for the booking in {_site.Name}.",
             BookingAt.SignedOut => $"You are not signed in to {_site.Name}. Press {BookingSignInWords}: {After}",
             BookingAt.ChooseAirline => $"{_site.Name} asks which airline. Press {AirlineWords}: {After}",
             BookingAt.RobotCheck => $"{_site.Name} asks for a security check. Press {CheckWords}: {After}",

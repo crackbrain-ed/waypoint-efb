@@ -14,9 +14,9 @@ internal static class SwitchedOffWords
     /// <summary>What wayPoint does with each of them, by the verbs of its sentences.</summary>
     private static string[] Does(string id) => id switch
     {
-        "vamsys" => ["books", "is booking", "fills in", "handles", "completes", "submits"],
-        "simbrief" => ["reads", "makes", "files", "checks", "connects", "handles", "completes", "submits", "picks up", "waits for SimBrief", "is reading", "is filing"],
-        "vatsim" => ["files", "checks", "connects", "is filing", "is checking", "keeps looking"],
+        "vamsys" => ["books", "fills in", "handles", "completes", "submits"],
+        "simbrief" => ["reads", "makes", "files", "checks", "connects", "handles", "completes", "submits", "picks up", "waits for SimBrief", "generates"],
+        "vatsim" => ["files", "checks", "connects", "keeps looking"],
         _ => [],
     };
 
@@ -24,7 +24,8 @@ internal static class SwitchedOffWords
     public static IReadOnlyList<string> Promised(string id, string line) =>
     [
         .. Regex.Matches(line, $@"wayPoint (then )?({string.Join('|', Does(id).DefaultIfEmpty("(?!)"))})\b(?! no plan)").Select(m => m.Value),
-        .. id == "simbrief" ? Regex.Matches(line, "is open in your browser").Select(m => m.Value) : [],
+        // Its sentences at work that don't name wayPoint.
+        .. Regex.Matches(line, id switch { "simbrief" => "is open in your browser|Reading it\\.", "vamsys" => "^Booking: |^Looking for the booking", "vatsim" => "^Checking your plan", _ => "(?!)" }).Select(m => m.Value),
     ];
 }
 

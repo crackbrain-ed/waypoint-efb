@@ -121,7 +121,7 @@ public sealed class HistoryService(
         var sentences = new[]
         {
             why is null ? null : $"This is not all of it: {why}. Bringing in again later adds the rest.",
-            read.FilingsTold ? null : $"{ClientNames.First(network)}'s flight plans couldn't be read, so no session has a route yet.",
+            read.FilingsTold ? null : $"{ClientNames.First(network)}'s flight plans were not read, so no session has a route yet.",
         }.OfType<string>().ToList();
         return sentences.Count == 0 ? null : string.Join(' ', sentences);
     }

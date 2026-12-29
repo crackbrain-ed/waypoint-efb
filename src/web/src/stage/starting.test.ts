@@ -213,7 +213,7 @@ test('a countdown of the tracker has its sentence, its stop and a row of its own
 
 test('while the tracker waits for the sim its row says how the app stands, and what comes next is not said before it comes', () => {
   const s = load('vamsys-refresh'), ask = s.flight!.asks!.find((a) => a.state === 'current')!;
-  Object.assign(ask, { window: 'working', line: 'Waiting for MSFS. Then wayPoint presses refresh in Pegasus. Nothing to press.' });
+  Object.assign(ask, { window: 'working', line: 'Waiting for MSFS. Then wayPoint refreshes Pegasus.' });
   const d = now(s);
   assert.deepEqual([d.sentence!.text, d.sentence!.second, d.step!.steps.map((x) => x.said)], ['Waiting for MSFS.', undefined, ['Running']]);
   assert.ok(labels(d).includes('Open Pegasus'));

@@ -92,7 +92,7 @@ public sealed partial class PlanFlow
         var (planner, button) = (_planner.Planner, _planner.Making?.Button);
         line = step.At switch
         {
-            MakingAt.Working => $"wayPoint fills in {planner}'s form, checks it and presses {button} once. Nothing to press.",
+            MakingAt.Working => $"wayPoint fills in {planner}'s form and generates the plan once.",
             MakingAt.Yours => $"{planner} is filled in. Press {GenerateWords}, then {button} there; wayPoint reads the plan after that.",
             // With the planner switched off nothing more is said of its plan once the wait is over, so that is not promised.
             MakingAt.Pressed => $"wayPoint {(PressedInThisRun ? "" : "may have ")}pressed {button} and waits for {planner}'s plan. Nothing to press.{(PlannerOff ? "" : " If no plan comes, wayPoint says so here.")}",
@@ -109,7 +109,7 @@ public sealed partial class PlanFlow
             MakingAt.Closed => $"{planner}'s page is closed. Press {MakingAgainWords} to go on, or I've generated it if the plan is made.",
             MakingAt.Limited => $"{step.Shown} Press {MakingAgainWords} then, or make the plan in your browser and press I've generated it.",
             MakingAt.NotRecorded => $"wayPoint can't save right now, so it did not press. Press Look at the form, then {button} there.",
-            MakingAt.Reading => $"{planner} made the plan. wayPoint is reading it. Nothing to press.",
+            MakingAt.Reading => $"{planner} made the plan. Reading it.",
             MakingAt.Changed => $"This flight or your {planner} ID changed after wayPoint filled in the form, so it did not press {button}. {FillLine}",
             MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",
             _ => line,

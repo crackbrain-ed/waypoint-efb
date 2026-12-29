@@ -651,7 +651,7 @@ public sealed class ToolStarting
         {
             "notSeen" => "wayPoint started it, but didn't see it running.",
             "needsAdmin" => "It asks for administrator rights, which wayPoint never gives.",
-            "noFile" => "wayPoint can't tell where it is installed.",
+            "noFile" => "wayPoint doesn't know where it is installed.",
             "refused" => "Windows didn't start it.",
             "badOptions" => StartOptions.Refused,
             "notRecorded" => "wayPoint can't save the flight, so it started nothing.",

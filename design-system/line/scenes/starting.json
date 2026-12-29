@@ -1050,7 +1050,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -1122,7 +1122,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -2204,7 +2204,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -2276,7 +2276,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -3353,7 +3353,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -3425,7 +3425,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -5073,7 +5073,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -5145,7 +5145,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -6364,7 +6364,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -6436,7 +6436,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -7646,7 +7646,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -7718,7 +7718,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -9705,7 +9705,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -9777,7 +9777,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -10868,7 +10868,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -10930,7 +10930,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -12005,7 +12005,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -12077,7 +12077,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -13908,7 +13908,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -13980,7 +13980,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -14881,7 +14881,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -14953,7 +14953,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -17142,7 +17142,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -17214,7 +17214,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },

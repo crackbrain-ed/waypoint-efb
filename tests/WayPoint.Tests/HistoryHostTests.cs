@@ -173,7 +173,7 @@ public sealed class HistoryHostTests : IDisposable
         past.Filings.AddRange(Enumerable.Range(1, 3).Select(n => new HistoryFiling(n.ToString(), "XAMPLE1", "XEXA", "XEXB", T0.AddDays(-n))));
         past.Fails["filings"] = NoAnswerReason.Timeout;
         await using var host = await Start(past);
-        Assert.Equal("VATSIM's flight plans couldn't be read, so no session has a route yet.",
+        Assert.Equal("VATSIM's flight plans were not read, so no session has a route yet.",
             (await Read(host)).GetProperty("preview").GetProperty("incomplete").GetString());
         await BringIn0(host);
 

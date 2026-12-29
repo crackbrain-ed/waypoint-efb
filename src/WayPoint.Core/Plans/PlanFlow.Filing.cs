@@ -33,7 +33,7 @@ public sealed partial class PlanFlow
 
     /// <summary>The one press was made, and its network was switched off: nobody sees whether the plan was filed, and no window of it opens.</summary>
     private bool FiledUnseen => NetworkOff && FilingPressed;
-    private string FiledUnseenWords => $"wayPoint pressed {FilingPress}. {_names.Network} is switched off, so it can't see whether the plan was filed. Look at {FilingSite} in your browser, then press Done.";
+    private string FiledUnseenWords => $"wayPoint pressed {FilingPress}. {_names.Network} is switched off, so wayPoint doesn't know whether the plan was filed. Look at {FilingSite} in your browser, then press Done.";
 
     private string? FilingWindowState => FiledUnseen || Filing is not { } step ? null
         : step.Works ? "working" : step.Waits || step.At == FilingAt.StillConnected ? "waiting" : FilingUntil is not null ? "limited" : "stopped";
@@ -90,19 +90,19 @@ public sealed partial class PlanFlow
     private static string Field(string field) => field switch { "from" => "departure", "to" or "arrival" => "destination", _ => field };
 
     /// <summary>The line and the button of a filing made again in flight, where no ask stands for it.</summary>
-    public string FilingSays => FilingLine(true, $"wayPoint is filing your plan on {_names.Network}. Nothing to press.");
+    public string FilingSays => FilingLine(true, $"wayPoint files your plan on {_names.Network}.");
     public string? FilingButton => FilingOpenWords;
 
     private string FilingLine(bool open, string usual)
     {
         if (!open || Filing is not { } step) return usual;
         var (network, first) = (_names.Network, NetworkClient.ClientNames.First(_names.Network));
-        var cantTell = $"Can't tell if the plan was filed. Press {FilingLookWords} to see.";
+        var cantTell = $"Not known if the plan was filed. Press {FilingLookWords} to see.";
         var said = step.At switch
         {
-            FilingAt.Checking => $"wayPoint is checking your plan and {network} before it files. Nothing to press.",
-            FilingAt.Working => $"wayPoint is filing your plan on {network}. Nothing to press.",
-            FilingAt.Pressed => $"wayPoint pressed {FilingPress} and waits for {network} to show your flight plan. Nothing to press. If it does not show, wayPoint says so here.",
+            FilingAt.Checking => $"Checking your plan and {network} before filing.",
+            FilingAt.Working => $"wayPoint files your plan on {network}.",
+            FilingAt.Pressed => $"Sent. wayPoint checks that {network} has it. If it does not show, wayPoint says so here.",
             FilingAt.CantTell => cantTell,
             FilingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. Press {FilingLookWords} to see the site.",
             _ when FilingPressed => cantTell,

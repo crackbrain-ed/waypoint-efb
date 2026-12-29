@@ -55,9 +55,9 @@ const titles = (net: string): Record<ChainId, string> => ({
 });
 /** A step at work with no ask of its own. */
 const nows = (net: string): Record<ChainId, string> => ({
-  book: 'wayPoint is booking your flight on vAMSYS. Nothing to press.', plan: 'wayPoint is getting your plan. Nothing to press.',
-  file: `wayPoint is filing your plan on ${net}. Nothing to press.`, start: 'Your apps start in their order. Nothing to press.',
-  connect: `wayPoint is connecting vPilot to ${net}. Nothing to press.`, record: 'wayPoint tracks the flight by itself.',
+  book: 'wayPoint books your flight on vAMSYS.', plan: 'wayPoint gets your plan.',
+  file: `wayPoint files your plan on ${net}.`, start: 'Your apps start in their order.',
+  connect: `wayPoint connects vPilot to ${net}.`, record: 'wayPoint tracks the flight by itself.',
 });
 const waits = ['Cruise level', 'Block and trip fuel', 'Alternate', 'Passengers', 'Runway'];
 
@@ -122,7 +122,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
         const reg = values?.registration?.value, type = values?.aircraftType?.value;
         return {
           values: [
-            ...passed('departure', 'Departure', 'off-blocks', off, clock, isTime(off?.value) ? away(off.value) : undefined),
+            ...passed('departure', 'Off blocks', 'off-blocks', off, clock, isTime(off?.value) ? away(off.value) : undefined),
             ...passed('aircraft', 'Aircraft', 'plane', type ? values?.aircraftType : values?.registration, type ?? reg ?? null, type ? reg ?? undefined : undefined),
             tile('network', 'Network', 'globe', [{ text: online ? net : 'Offline' }], { source: 'Your choice on Fly', stale: false, method: 'As Dispatch passes it on.' }, { words: true, plan: online ? 'The plan will be filed' : 'Nothing is filed' }),
           ], next: 'The plan. It brings the cruise level, the fuel and the runway.',
@@ -136,7 +136,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
           const own = values?.callsign?.value ?? null;
           return {
             values: [
-              ...passed('departure', 'Departure', 'off-blocks', off, isTime(off?.value) ? formatTime(off.value) : off?.value ?? null, isTime(off?.value) ? away(off.value) : undefined),
+              ...passed('departure', 'Off blocks', 'off-blocks', off, isTime(off?.value) ? formatTime(off.value) : off?.value ?? null, isTime(off?.value) ? away(off.value) : undefined),
               ...passed('aircraft', 'Aircraft', 'plane', type ? values?.aircraftType : values?.registration, type ?? reg ?? null, type ? reg ?? undefined : undefined),
               ...passed('callsign', 'Callsign', 'id-card', values?.callsign, own),
               ...(flight.simBriefProfile ? [tile('profile', 'Profile', 'clipboard', [{ text: flight.simBriefProfile }], { source: 'SimBrief', stale: false, method: 'The aircraft profile SimBrief plans with.' }, { words: true })] : []),

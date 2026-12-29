@@ -341,11 +341,11 @@ public sealed class PlanRaceTests : IDisposable
         await Until(() => w.Source.Count == 1);
 
         held.Job!.Told.BriefingSeen();
-        Assert.Equal("SimBrief made the plan. wayPoint is reading it. Nothing to press.", (await MakeAsk(w)).Line);
+        Assert.Equal("SimBrief made the plan. Reading it.", (await MakeAsk(w)).Line);
         w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => w.Source.Count == 2);
         // The earlier read's answer says nothing about the plan just made.
-        Assert.Equal("SimBrief made the plan. wayPoint is reading it. Nothing to press.", (await MakeAsk(w)).Line);
+        Assert.Equal("SimBrief made the plan. Reading it.", (await MakeAsk(w)).Line);
 
         w.Source.Asked[1].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => MakeAsk(w).GetAwaiter().GetResult().Line.StartsWith("SimBrief showed a plan, but"));
@@ -367,7 +367,7 @@ public sealed class PlanRaceTests : IDisposable
         sink.TryWrite(new SimConnected(sim.Hand.GetUtcNow(), "MSFS 2024"));
         sink.TryWrite(new SimFlightLoaded(sim.Hand.GetUtcNow(), false, false));
         await Until(() => w.Source.Count == 2);
-        Assert.Equal((0, "SimBrief made the plan. wayPoint is reading it. Nothing to press."), (held.Stops, (await MakeAsk(w)).Line));
+        Assert.Equal((0, "SimBrief made the plan. Reading it."), (held.Stops, (await MakeAsk(w)).Line));
     }
 
     [Fact]
@@ -524,7 +524,7 @@ public sealed class PlanRaceTests : IDisposable
         Assert.Equal((CommandResult.Ok, "checking"), (result, answer.Flight!.PlanRead!.State));
         // The wait names what it waits for and who acts next (1.0.11, N3.4).
         var ask = answer.Flight.Asks.Single(x => x.Id == "makePlan");
-        Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (ask.Title, ask.Line));
+        Assert.Equal(("Reading your plan", "Waiting for SimBrief's answer."), (ask.Title, ask.Line));
         w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await saving;
         await Until(() => w.Source.Count == 2);

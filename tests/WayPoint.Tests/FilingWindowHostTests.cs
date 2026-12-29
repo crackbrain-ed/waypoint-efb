@@ -250,7 +250,7 @@ public sealed class FilingWindowHostTests
         var window = run.Pages.Window;
         Assert.Equal(("127.0.0.1", "/pilots/flightplan"), (window.Request.Start.Host, window.Request.Start.AbsolutePath));
         await run.Until(() => window.Clicks == 1);
-        var ask = await run.Ask(a => Line(a).Contains("pressed"));
+        var ask = await run.Ask(a => Line(a).StartsWith("Sent. "));
         Assert.Equal(("current", "working"), (ask.GetProperty("state").GetString(), Window(ask)));
         Assert.False(ask.TryGetProperty("open", out _));
         Assert.NotNull(run.Record!.PressedAt);
@@ -634,7 +634,7 @@ public sealed class FilingWindowHostTests
         var state = await again.Host.State();
         Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
         var ask = Run.Filing(state);
-        Assert.Equal("Can't tell if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
+        Assert.Equal("Not known if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
         Assert.False(state.GetProperty("flight").GetProperty("network").GetProperty("filing").TryGetProperty("copy", out _));
         await again.Feed();
         await again.Host.Ok($"/api/flights/{id}/filing/open");
@@ -735,7 +735,7 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         await run.Feed();
         await run.Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
-        await run.Ask(a => Line(a).Contains("pressed"));
+        await run.Ask(a => Line(a).StartsWith("Sent. "));
         var window = run.Pages.Window;
         if (what == "switch")
         {
@@ -750,7 +750,7 @@ public sealed class FilingWindowHostTests
         else await run.Host.Setup("vatsim", new { value = OtherId });
         await run.Until(() => window.Closed);
         var ask = await run.Ask(a => Window(a) == "stopped");
-        Assert.Equal("Can't tell if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
+        Assert.Equal("Not known if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
         Assert.Equal("Look at myVATSIM", Words(ask));
         var before = run.Pages.Windows.Count;
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
@@ -920,7 +920,7 @@ public sealed class FilingWindowHostTests
         await run.Feed();
         await Looks(TimeSpan.FromMinutes(1), () => run.Host.Log.Contains("VATSIM filing window: cant tell")
             || run.Host.Log.Contains("VATSIM filing window: can't tell"));
-        var ask = await run.Ask(a => Line(a) == "Can't tell if the plan was filed. Press Look at myVATSIM to see.");
+        var ask = await run.Ask(a => Line(a) == "Not known if the plan was filed. Press Look at myVATSIM to see.");
         Assert.Equal(("current", "stopped"), (ask.GetProperty("state").GetString(), Window(ask)));
         Assert.Equal(1, run.Clicks);
     }

@@ -447,7 +447,7 @@ public sealed class PegasusHandlingCountdownHostTests
         var flown = await run.Fly(() => run.StandCountdown);
         var (status, body) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/leave", new { round = 99 });
         Assert.Equal((HttpStatusCode.Conflict, "pegasus-over"), (status, body.Code()));
-        Assert.Equal("That countdown is over. Look in Pegasus.", body.GetProperty("error").GetProperty("message").GetString());
+        Assert.Equal("That wait is over. Look in Pegasus.", body.GetProperty("error").GetProperty("message").GetString());
         Assert.NotNull(await run.Countdown());
         await run.Host.Ok($"/api/flights/{flown.Id}/pegasus/leave", new { round = CompleteRound });
         Assert.Null(await run.Countdown());
@@ -786,7 +786,7 @@ public sealed class PegasusPagesHostTests
         await run.Fly(() => run.Lines.Contains(line));
         Assert.Equal(line, (await run.Ask("refreshPegasus")).GetProperty("line").GetString());
         // One line for a reason that stays.
-        Assert.Single(run.Host.Log, l => l == "Pegasus: the window can't be read");
+        Assert.Single(run.Host.Log, l => l == "Pegasus: the window was not read");
     }
 
     [Fact]

@@ -96,7 +96,7 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            NotUsed("Your profiles folder", "it can't be read now");
+            NotUsed("Your profiles folder", "it was not read");
             return read;
         }
         var ids = builtIn.All.Select(p => p.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -136,7 +136,7 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
             var (profile, refused) = AircraftCheck.Read(bytes, own: true);
             return (profile is null ? null : profile with { Own = Convert.ToHexString(SHA256.HashData(bytes)) }, refused);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (null, "it can't be read now"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (null, "it was not read"); }
     }
 
     private static bool IsLink(FileSystemInfo at) => at.Attributes.HasFlag(FileAttributes.ReparsePoint);

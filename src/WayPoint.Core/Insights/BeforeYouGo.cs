@@ -223,7 +223,7 @@ public static class BeforeYouGo
         if (been is { Landings: 0, Starts: > 0 }) said.Add(Text($"{Of(been.Starts, "flight")} began there."));
         if (been.MayHaveBeen > 0 && !onlyOne)
             said.Add(been.Landings + been.Starts > 0 ? Text($"{Of(been.MayHaveBeen, "other flight")} may have been there.") : Text($"{been.MayHaveBeen} of them may have been there."));
-        if (been.NotRecorded > 0) said.Add(Text($"{been.NotRecorded}{(been.Flights == 0 ? "" : " more")} can't be read, or {(been.NotRecorded == 1 ? "was" : "were")} not recorded to the end."));
+        if (been.NotRecorded > 0) said.Add(Text($"{been.NotRecorded}{(been.Flights == 0 ? "" : " more")} not read, or not recorded to the end."));
         if (been.ToCome > 0) said.Add(Text($"Still to be read: {Of(been.ToCome, "flight")}."));
         if (been.SessionsHere > 0) said.Add(Text($"Brought in with this airport: {Of(been.SessionsHere, "session")}."));
         if (been.SessionsUnknown > 0) said.Add(Text($"Brought in without both airports: {Of(been.SessionsUnknown, "session")}."));
@@ -235,5 +235,5 @@ public static class BeforeYouGo
     /// <summary>"3:05 h", as the page has an air time.</summary>
     internal static string Hours(double minutes) => Text($"{(int)minutes / 60}:{(int)minutes % 60:00} h");
     private static string Minutes(double minutes) => minutes < 1 ? "under 1 min" : Text($"{minutes} min");
-    private static string CantTell(int others) => others == 0 ? "" : Text($" Can't tell on {others}.");
+    private static string CantTell(int others) => others == 0 ? "" : Text($" Not known on {others}.");
 }

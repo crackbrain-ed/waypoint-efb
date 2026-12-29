@@ -244,7 +244,7 @@
         "state": "waiting",
         "kind": "seen",
         "title": "Load the XTWN at XEXA",
-        "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+        "line": "In the World Map pick a gate there, then Fly.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": null,
         "fact": null,

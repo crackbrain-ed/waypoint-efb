@@ -82,7 +82,7 @@ test("the ask's line does not name the button that stands under it", () => {
     ["It is not there. Press I've booked it in a moment.", "I've booked it", "It is not there. Press I've booked it in a moment."],
     ['It lists two. Press Choose the aircraft, then Create Booking there.', 'Choose the aircraft', 'It lists two. Press Choose the aircraft, then Create Booking there.'],
     ['It waits. Press File it myself to file it now, or Look at the form after that time.', 'File it myself', 'It waits. Press File it myself to file it now, or Look at the form after that time.'],
-    ['Nothing to press.', 'Anything', 'Nothing to press.'],
+    ['Waiting for the plan.', 'Anything', 'Waiting for the plan.'],
     ['A line.', null, 'A line.'],
   ] as const) assert.equal(withoutPress(line, words), said);
 });

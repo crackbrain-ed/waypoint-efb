@@ -178,7 +178,7 @@ public sealed class VPilotHandlingTests
         Look(Ready() with { Link = On });
         Assert.Contains("waiting for VATSIM", _handling.Words.Connect);
         Look(Ready() with { Link = On }, 180);
-        Assert.Contains("Can't tell", _handling.Words.Connect);
+        Assert.Equal("Not known if you are on VATSIM: look in vPilot.", _handling.Words.Connect);
     }
 
     [Theory]

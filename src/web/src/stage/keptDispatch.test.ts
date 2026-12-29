@@ -36,8 +36,8 @@ test('F3: each ask says how it ends', () => {
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
     ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /press I've booked it: wayPoint then reads the plan\. Pegasus flies your oldest open booking first\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Pick your flight in your browser.' }), /Nothing is read until you press\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint sees the booking\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
-    ['the tracker', asks('vamsys-refresh'), /wayPoint can't see it: press Done\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
-    ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't see this\.$/],
+    ['the tracker', asks('vamsys-refresh'), /wayPoint can't check this\. Press Done when it is done\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
+    ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't check this\.$/],
   ];
   for (const [name, s, says] of cases) assert.match(second(s), says, name);
 });
@@ -46,13 +46,13 @@ const NOT_PRESSED = { line: 'Example line.', activity: { at: 'pageChanged', sinc
 test('risk 1: no line says that wayPoint sees what it can\'t', () => {
   const sees = /wayPoint (will see it|sees the booking)/;
   // The plugin of the network is off: the pilot says that it is done.
-  for (const name of ['vatsim-submit', 'vatsim-connect'] as const) assert.match(second(asks(name, { kind: 'done', canDone: true })), /wayPoint can't see it: press Done\.$/, name);
+  for (const name of ['vatsim-submit', 'vatsim-connect'] as const) assert.match(second(asks(name, { kind: 'done', canDone: true })), /wayPoint can't check this\. Press Done when it is done\.$/, name);
   // Nobody has the data of the network now.
   for (const name of ['vatsim-submit', 'vatsim-connect'] as const) assert.doesNotMatch(second(asks(name, {}, (s) => { s.flight!.network!.why = 'No fresh answer from VATSIM.'; })), sees, name);
   // No page of the airline is open, or a booking may be made already.
   for (const at of ['closed', 'noRuntime', 'limited', 'cantTell', 'alreadyBooked', 'bookingOpen']) assert.doesNotMatch(second(asks('vamsys-window-stopped', { line: 'Example line.', activity: { at, since: '2026-01-10T10:00:00+00:00' } })), sees, at);
   // The core is gone, or wayPoint is at it itself.
-  for (const name of ['vatsim-submit', 'vatsim-connect', 'vamsys-refresh'] as const) assert.doesNotMatch(JSON.stringify(now(load(name), { lost: true }).sentence), /will see it|can't see it/, name);
+  for (const name of ['vatsim-submit', 'vatsim-connect', 'vamsys-refresh'] as const) assert.doesNotMatch(JSON.stringify(now(load(name), { lost: true }).sentence), /will see it|can't check this/, name);
   // The same of a question that stands with others, whose sentence stays while the core is lost.
   const own = (s: Snapshot, more: Partial<Page> = {}) => { const q = now(s, more).step!.questions!.find((x) => x.key === current(s).id)!; assert.ok(q.sentence.text); return q.sentence.second ?? ''; };
   assert.match(own(dispatchViews.count()[0]), sees);

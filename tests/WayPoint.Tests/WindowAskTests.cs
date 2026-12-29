@@ -67,9 +67,9 @@ public sealed class WindowAskTests
     [Fact]
     public void The_words()
     {
-        Assert.Equal(("Making your plan", "wayPoint fills in SimBrief's form, checks it and presses Generate Flight once. Nothing to press."),
+        Assert.Equal(("Making your plan", "wayPoint fills in SimBrief's form and generates the plan once."),
             (Making(MakingAt.Working).Title, Making(MakingAt.Working).Line));
-        Assert.Equal(("Booking your flight", "wayPoint is booking: finding the flight. Nothing to press."),
+        Assert.Equal(("Booking your flight", "Booking: finding the flight."),
             (Booking(BookingAt.Finding).Title, Booking(BookingAt.Finding).Line));
         Assert.Equal("You are not signed in to SimBrief. Press Sign in to SimBrief: wayPoint goes on by itself after that.", Making(MakingAt.SignedOut).Line);
         Assert.Equal("You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint goes on by itself after that.", Booking(BookingAt.SignedOut).Line);
@@ -101,7 +101,7 @@ public sealed class WindowAskTests
             if (works)
             {
                 Assert.Null(ask.Open);
-                Assert.Contains("Nothing to press.", ask.Line);
+                Assert.DoesNotMatch("\\b[Pp]ress [A-Z]", ask.Line);
             }
             else if (ask.Open is { } words) Assert.Contains(words, ask.Line);
         }

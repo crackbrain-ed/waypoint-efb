@@ -161,7 +161,7 @@ public static class FlyNext
     {
         { Code: { } code, FromSim: true } => $"From {code}, where the sim stands now.",
         { Code: { } code } => $"From {code}, where your last flight with wayPoint ended. The sim is not read now.",
-        { FromSim: true } => "Can't tell at which airport the sim stands.",
+        { FromSim: true } => "Not known at which airport the sim stands.",
         { Reason: "noFlight" } => "No flight with wayPoint yet.",
         { Reason: "reading" } => "Your flights are still being read.",
         { Reason: "notKnown" } => "Your last flight ended at an airport wayPoint does not know. The sim is not read now.",
@@ -173,7 +173,7 @@ public static class FlyNext
     {
         static string Since(FlyNextOffer o, string where) =>
             (o.Unknown == 0 ? "" : BeforeYouGo.Text($" {o.Unknown} since then may have been {where}: wayPoint doesn't know."))
-            + (o.Unreadable == 0 ? "" : BeforeYouGo.Text($" {BeforeYouGo.Of(o.Unreadable, "flight")} can't be read, and may have been {where} since."));
+            + (o.Unreadable == 0 ? "" : BeforeYouGo.Text($" {BeforeYouGo.Of(o.Unreadable, "flight")} not read; {(o.Unreadable == 1 ? "it" : "they")} may have been {where} since."));
         static string Same(FlyNextOffer o, string what) => o.AsLong == 0 ? "" : BeforeYouGo.Text($" {o.AsLong} more {what} that day.");
         return offer.Kind switch
         {

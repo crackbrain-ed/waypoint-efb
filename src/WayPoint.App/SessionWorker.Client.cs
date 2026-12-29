@@ -256,7 +256,7 @@ internal static class ClientRoutes
     {
         var worker = parts.Worker;
         IResult Said((CommandResult Result, Snapshot Snapshot) done) => done.Result == CommandResult.ClientOver ? Over() : Answer(done);
-        IResult Over() => Failure(409, $"{plugin}-over", $"That countdown is over. Look in {name}.");
+        IResult Over() => Failure(409, $"{plugin}-over", $"That wait is over. Look in {name}.");
         yield return new(plugin, "stop", RouteMethod.Post, async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Said(await worker.StopClientAsync(id, round)) : Over());

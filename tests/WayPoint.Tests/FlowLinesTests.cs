@@ -41,7 +41,7 @@ public sealed class FlowLinesTests
         var lines = Lines(Tools.VamsysVatsim);
         Assert.Equal(["wayPoint books the flight", "vAMSYS makes the plan, wayPoint reads it", "wayPoint files the plan once every value matches",
             "wayPoint starts it", "wayPoint starts it and waits until it is ready", "Starts with the sim; wayPoint follows boarding",
-            "Starts with the sim; wayPoint follows boarding", "wayPoint starts it and connects it after a countdown",
+            "Starts with the sim; wayPoint follows boarding", "wayPoint starts it and connects it",
             "wayPoint completes the flight; you press Refresh and Start", "wayPoint submits it in Pegasus",
             "Finds the real flight on your route for the debrief; without a key a free source is used"], lines.Select(l => l.Does));
     }
@@ -65,7 +65,7 @@ public sealed class FlowLinesTests
         Assert.Equal("wayPoint checks your flight plan; you press Submit", off.Single(l => l.Id == "vatsim").Does);
         Assert.Equal("wayPoint starts it; you press Connect", off.Single(l => l.Id == "vpilot").Does);
         var started = Lines(Tools.SimBriefVatsim, On with { StartTools = false });
-        Assert.Equal("You start it; wayPoint connects it after a countdown", started.Single(l => l.Id == "vpilot").Does);
+        Assert.Equal("You start it; wayPoint connects it", started.Single(l => l.Id == "vpilot").Does);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class FlowLinesTests
     {
         var plugins = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { });
         FlowLine Line(string id) => FlowLines.For(plugins.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []).Single(l => l.Id == id);
-        Assert.Equal(("wayPoint starts it and connects it after a countdown", "wayPoint handles it", "wayPoint submits it in Pegasus"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
+        Assert.Equal(("wayPoint starts it and connects it", "wayPoint handles it", "wayPoint submits it in Pegasus"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
         string[] three = ["vpilot", "pegasus", "report"];
         Assert.All(three, id => Assert.Equal((new("switch", true), false), (Line(id).Control, Line(id).PluginOut)));
         foreach (var id in new[] { "vpilot", "pegasus" }) plugins.Find(id)!.Fail("example");
@@ -194,7 +194,7 @@ public sealed class FlowLinesTests
         string Does(bool its, bool shipped) =>
             FlowLines.For(programs, Tools.SimBriefVatsim, Saved(its, shipped), programs.All.ToDictionary(t => t, _ => true), AppsFacts.None, []).Single(l => l.Id == "other").Does;
         Assert.Equal("wayPoint starts it; you press Connect", Does(its: false, shipped: true));
-        Assert.Equal("wayPoint starts it and connects it after a countdown", Does(its: true, shipped: false));
+        Assert.Equal("wayPoint starts it and connects it", Does(its: true, shipped: false));
     }
 
     /// <summary>One that is not in use keeps its line, which says why, with nothing to switch and none of another's.</summary>

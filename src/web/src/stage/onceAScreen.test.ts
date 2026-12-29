@@ -25,21 +25,25 @@ function faultsOf(v: View): string[] {
   const values = top.map((x) => texts([x.figure, x.unit, x.under?.text, x.sign]).join(' ')), sentences = [...new Set(said.map((x) => texts([x.words, x.second]).join(' ')))], notes = nodes.flatMap((n) => texts([n.note, n.time])), head = texts([v.header.meta]);
   const places = [...values, ...sentences, ...notes, ...head], times = places.flatMap((t) => [...new Set(t.match(/\b\d\d:\d\d/g))]);
   // The hour of a time is no figure of its own.
-  const has = (text: string, name: string) => ` ${text.replace(/[.,]|:(?!\d)/g, ' ')} `.includes(` ${name} `);
+  const has = (text: string, name: string) => ` ${text.replace(/[.,:](?!\d)/g, ' ')} `.includes(` ${name} `);
+  const free = (text: string) => ALLOWED.reduce((t, one) => t.replace(one, ' '), text);
   // A single figure is often another fact with the same number.
   const names = [...top.flatMap((x) => (x.figure && /^[A-Z\d][A-Z\d.,]+$/.test(x.figure) ? [x.figure] : [])), ...rows.map((x) => x.name)];
   const twice = rows.map((x) => x.name).filter((n, i, all) => all.indexOf(n) < i);
   return [
     ...twice.map((n) => `${n} has two rows`),
     ...[...new Set(times)].filter((t) => times.filter((x) => x === t).length > 1).map((t) => `${t} stands twice`),
-    ...[...new Set(names)].filter((n) => [...notes, ...head, ...(rows.some((x) => x.name === n) ? values : sentences)].some((t) => has(t, n))).map((n) => `${n} stands twice`),
+    ...[...new Set(names)].filter((n) => [...notes, ...head, ...(rows.some((x) => x.name === n) ? values : sentences.map(free))].some((t) => has(t, n))).map((n) => `${n} stands twice`),
     ...[...places, ...nodes.map((n) => n.label), ...rows.flatMap((x) => texts([x.name, x.said, x.words]))].flatMap((t) => NEVER.filter((x) => x.test(t)).map((x) => `"${t}" has ${x.source}`)),
   ];
 }
 
+/** Who asks, a button by its name, what to load or set, and a controller's own words: said again where the pilot acts. */
+const ALLOWED = [/\b\w+ asks for a security check\./g, /\bSend to \w+/g, /\bLoad the \w+/g, /\bset network \w+/g, /\bcontact me on [\d.]+/g];
+
 /** What a scene still says twice, in its words. One that is mended is taken out; a scene that is not named has none. */
 const OPEN: Record<string, string[]> = {
-  dispatch: ['120 stands twice', 'VATSIM stands twice', 'XTWN stands twice'], missing: ['No data from MSFS for 2 min'], starting: ['VATSIM stands twice'],
+  missing: ['No data from MSFS for 2 min'],
 };
 
 test('no figure, time or name stands twice on a drawn screen, and no text has a word another one stands for', () => {
@@ -60,4 +64,7 @@ test('it finds a time, a figure and a name that stand twice, and a word another 
   assert.deepEqual(faultsOf(view(node('vPilot'))), [], 'the row has it, and the stop leaves it out');
   assert.deepEqual(faultsOf(view({ steps: { wide: { steps: [{ name: 'vPilot' }, { name: 'vPilot' }] } } })), ['vPilot has two rows']);
   assert.equal(faultsOf(view({ sentence: { words: 'wayPoint files it. Nothing to press.' } })).length, 1);
+  const on = (words: string) => faultsOf(view({ values: [{ figure: 'VATSIM' }, { figure: 'XTWN' }, { figure: '120' }], sentence: { words } }));
+  assert.deepEqual(on('VATSIM asks for a security check. Press Send to VATSIM. Load the XTWN at XEXA. Tower is on 120.500.'), []);
+  assert.deepEqual(on('Sent to VATSIM. Your XTWN is on 120.'), ['VATSIM stands twice', 'XTWN stands twice', '120 stands twice']);
 });

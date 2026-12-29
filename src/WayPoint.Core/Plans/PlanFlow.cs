@@ -937,7 +937,7 @@ public sealed partial class PlanFlow
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
             AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Make your own, then press I've generated it to go on."),
-            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => ("Reading your plan", $"Waiting for {_planner.Planner}'s answer."),
             AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
@@ -960,7 +960,7 @@ public sealed partial class PlanFlow
             AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",
-                $"In the World Map pick {origin}, a gate and the {_picked?.AircraftIcao ?? "aircraft"}, then Fly."),
+                "In the World Map pick a gate there, then Fly."),
             _ => throw new ArgumentOutOfRangeException(nameof(id)),
         };
     }

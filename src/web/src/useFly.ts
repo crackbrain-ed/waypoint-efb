@@ -187,7 +187,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const missingWords: Record<NonNullable<typeof missingSlot>, string> = {
     to: airline ? 'a flight from the list' : 'where to', from: 'where from',
     aircraft: !airline && registrationOk(registration) ? 'the SimBrief type' : 'the aircraft',
-    departure: 'the departure time', by: 'a callsign of 2 to 7 letters or digits',
+    departure: 'the off-blocks time', by: 'a callsign of 2 to 7 letters or digits',
   };
   const same = kind === 'planned' && from !== '' && from === to ? 'From and To are the same airport. SimBrief needs two.' : null;
   const waitingFrom = airline && row && from.length < 4 ? "Waiting for the flight's departure airport." : null;
