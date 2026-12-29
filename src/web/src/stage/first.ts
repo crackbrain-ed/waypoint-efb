@@ -123,7 +123,7 @@ const loaderOf = (view: SetupView) => { const row = doneRows(asFound(view)).find
 export function askedOf(question: Question, view: SetupView, at: { apps: number; list: 'read' | 'reading' | 'failed'; looking: boolean; pinSet: boolean; here: boolean }): Asked {
   switch (question) {
     case 'apps': return at.list === 'reading' ? { title: 'Reading your apps', says: 'You can go on while wayPoint reads.', under: [] }
-      : at.list === 'failed' ? { title: "Can't tell which apps are here", says: 'You can go on. Flows has this list too.', under: [] } : {
+      : at.list === 'failed' ? { title: 'Your apps', says: 'You can go on. Flows has this list too.', under: [] } : {
       title: at.apps ? (at.looking ? `${countOf(at.apps)} so far` : countOf(at.apps)) : at.looking ? 'No app found yet' : 'No app found',
       says: at.apps ? 'Which ones should wayPoint start for you?' : at.looking ? 'You can go on while wayPoint looks.' : at.here ? 'Add one here, or go on without it. Flows has this list too.' : 'Apps are added on the PC, in Flows.', under: loaderOf(view),
     };

@@ -470,7 +470,7 @@ test('how the imported history was measured says what counts and what does not',
   const { page, end } = await openLogbook(at(loadInsights('imported')));
   page.click(page.find('[data-v="hist.in"] [data-press="log.measured"]'));
   const said = document.querySelector('[role="dialog"]')!.textContent!;
-  for (const words of ["VATSIM's public history", 'time connected, not block time', 'Unclear is not matched', 'from the flight plan', 'never used for landing or fuel notes']) assert.ok(said.includes(words), words);
+  for (const words of ["VATSIM's public history", 'time connected, not block time', 'If that is not clear, it counts as a flight of its own', 'from the flight plan', 'never used for landing or fuel notes']) assert.ok(said.includes(words), words);
   end();
 });
 

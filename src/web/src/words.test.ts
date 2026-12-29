@@ -26,7 +26,7 @@ test("no source of the page holds can't tell alone between quotes or tags", () =
 
 /** What still has such a phrase, by its file. The list may only get shorter: one that is mended is taken out. */
 const KEPT = [
-  'stage/asks.ts: Stop the countdown', 'stage/flows.ts: Each after a countdown you can stop', 'stage/history.ts: Unclear is not matched', 'stage/setNotify.ts: Countdown starting', 'stage/step.ts: Stop the countdown', 'tips.ts: Countdown starting',
+  'stage/asks.ts: Stop the countdown', 'stage/flows.ts: Each after a countdown you can stop', 'stage/setNotify.ts: Countdown starting', 'stage/step.ts: Stop the countdown', 'tips.ts: Countdown starting',
 ];
 const neverIn = (files: Files): string[] => files.flatMap(([path, source]) => saidIn(path, source).flatMap(({ text }) => text.split(/(?<=[.:])\s/)).filter((one) => NEVER.some((x) => x.test(one))).map((one) => `${path}: ${one.replace(/\.$/, '')}`));
 

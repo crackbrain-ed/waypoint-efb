@@ -314,9 +314,9 @@ test('a second press of the same group while the first is on its way says so at 
 /** The sentence and the presses of each state of the tablet's app. */
 const tabletSays: Record<TabletView['state'], (v: TabletView) => [words: string, presses: string[]]> = {
   off: () => ["Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim's toolbar comes with it.", ['Add to the tablet']],
-  adds: ({ unsure }) => [unsure ? "Not known whether MSFS is running. It adds the app when MSFS is closed." : 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Cancel']],
-  updates: ({ unsure }) => [unsure ? "Not known whether MSFS is running. It updates the app when MSFS is closed." : 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
-  removes: ({ unsure }) => [unsure ? "Not known whether MSFS is running. It removes the app when MSFS is closed." : 'MSFS is running. wayPoint removes the app when MSFS is closed.', []],
+  adds: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint adds the app when MSFS is closed." : 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Cancel']],
+  updates: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint updates the app when MSFS is closed." : 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
+  removes: ({ unsure }) => [unsure ? "Not known whether MSFS is running. wayPoint removes the app when MSFS is closed." : 'MSFS is running. wayPoint removes the app when MSFS is closed.', []],
   added: () => ['Added. MSFS shows it after its next start.', ['Remove']],
   notFound: ({ removing }) => [`wayPoint can't find your Community folder.${removing ? ' It removes the app once the folder is there.' : ''}`, ['Choose the folder']],
   foreign: ({ wanted }) => ["A folder named waypoint-efb is there and is not wayPoint's. wayPoint leaves it alone.", wanted ? ['Remove'] : []],

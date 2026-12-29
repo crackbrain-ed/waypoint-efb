@@ -57,7 +57,7 @@ public sealed partial class SimBriefPlugin : IPlugin
             },
             new("makePlan", SettingKind.Info, "Generate the plan for me")
             {
-                Help = "wayPoint opens SimBrief in a window you can see, checks the values it filled in and presses Generate Flight once. Off, you press it there.",
+                Help = "wayPoint opens SimBrief in a window you can see, checks the values it filled in and generates the plan once. Off, you generate it there.",
                 Saved = "makePlan", SavedBy = "makePlan", Use = SettingUse.MakePlan, Link = "flows",
             },
         ],

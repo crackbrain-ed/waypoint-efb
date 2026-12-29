@@ -64,7 +64,7 @@
           "key": "makePlan",
           "kind": "info",
           "label": "Generate the plan for me",
-          "help": "wayPoint opens SimBrief in a window you can see, checks the values it filled in and presses Generate Flight once. Off, you press it there.",
+          "help": "wayPoint opens SimBrief in a window you can see, checks the values it filled in and generates the plan once. Off, you generate it there.",
           "value": true,
           "link": "flows"
         }
