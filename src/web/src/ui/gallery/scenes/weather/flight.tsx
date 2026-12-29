@@ -52,7 +52,7 @@ export default function Scene({ view = 'sunset' }: { view?: string }) {
   return (
     <AppShell place="pc" nav={nav} header={<Header callsign="XAMPLE1" route={<><b>XEXA</b> to <b>XEXB</b></>} meta="Example Air, XTWN" clock="10:22Z" />} sky={<Sky lights={look.lights} />} stage={{
       values, sentence: <Sentence tone={look.caution ? 'caution' : 'plain'} icon={!look.caution ? 'plug' : look.stretch?.kind === 'storms' ? 'weather-storm' : 'turbulence'}>{look.sentence}</Sentence>,
-      line: <InPage {...stage} model={model}>{(v) => <Behind view={v} look={look} />}</InPage>, foot: <>{innerWidth > 700 && <span />}<Block of={look.at} columns={2} /></>,
+      line: <InPage {...stage} model={model}>{(v) => <Behind view={v} look={look} />}</InPage>, foot: <>{innerWidth > 700 && <span />}<Block of={look.at} /></>,
     }} />
   );
 }

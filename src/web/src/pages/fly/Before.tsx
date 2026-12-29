@@ -121,7 +121,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             </section>
           ),
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} ground modes={MODES} wire="wx.brief" event={eventLines(fly.events, flight, fly.identity?.name ?? null, toEvents, fly.busy)} of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
+            foot: <Foot airports={shown} phone={phone} ground form modes={MODES} wire="wx.brief" event={eventLines(fly.events, flight, fly.identity?.name ?? null, toEvents, fly.busy)} of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
           }),
           between: between && <div data-v="pre.mid"><Between {...between} /></div>,
         }} />

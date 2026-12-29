@@ -10,7 +10,7 @@ import { CityBackdrop } from '../weather/CityBackdrop.tsx';
 import { Conditions } from '../weather/Conditions.tsx';
 import type { Weather } from '../weather/shapes.ts';
 import { SunMark, sunPlace, type SunMarkProps } from '../weather/SunMark.tsx';
-import { WeatherBlock, type WeatherBlockProps, type WeatherCell, type WeatherWires } from '../weather/WeatherBlock.tsx';
+import { rowsOf, WeatherBlock, type WeatherBlockProps, type WeatherCell, type WeatherWires } from '../weather/WeatherBlock.tsx';
 
 export interface Airport {
   end: 'from' | 'to';
@@ -42,12 +42,14 @@ export function useShown(airports: readonly Airport[], ground: boolean): { shown
 
 const sideOf = (a: Airport) => (a.end === 'from' ? 'left' : 'right');
 
-/** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of a value that names none of its own. In flight each has two columns, which are lower. */
-export function Foot({ airports, phone, ground, modes, wire, wires, event, of }: { airports: readonly Airport[]; phone: boolean; ground: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; /** What stands above an airport's name: an event there. */ event?: Partial<Record<Airport['end'], ReactNode>>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+/** What the foot says. `of`: how each airport is told, and what opens its list. `wire`: the row of a value that names none of its own. */
+export function Foot({ airports, phone, ground, form = false, modes, wire, wires, event, of }: { airports: readonly Airport[]; phone: boolean; ground: boolean; /** Before the dispatch, where the line has no notes under it. */ form?: boolean; wire: string; wires?: WeatherWires; modes: Omit<WeatherBlockProps['modes'], 'metar'>; /** What stands above an airport's name: an event there. */ event?: Partial<Record<Airport['end'], ReactNode>>; of: (a: Airport) => Pick<WeatherBlockProps, 'mode' | 'onMode' | 'more'> }) {
+  // Before a flight the page is full, and rows that are empty at every airport shown would only make it scroll. Two of them are the room of the notes between the airports.
+  const rows = ground ? Math.max(form || phone ? 0 : 2, ...airports.map((a) => rowsOf(a.cells))) : undefined;
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
     {airports.map((a) => (
-      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} columns={ground ? 1 : 2} name={a.icao} word={a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires} event={event?.[a.end]} room={ground && !phone}
+      <WeatherBlock key={a.end} {...of(a)} modes={{ ...modes, metar: a.sentAs }} name={a.icao} town={form ? a.word : null} word={form ? null : a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} cautionRoom={airports.some((x) => x.caution)} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires} event={event?.[a.end]} room={phone ? undefined : form ? 'form' : 'line'} rows={rows}
         cells={a.cells.map(({ wind, ...c }) => ({ wire, ...c, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;

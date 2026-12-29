@@ -17,7 +17,7 @@ export interface WeatherCell {
   then?: string;
   /** One bold word after it: "new". */
   mark?: string;
-  /** What it was before, for a moment after it changed. It stands under the cell and takes no room. */
+  /** What it was before, for a moment after it changed. It stands at the end of the row and takes no room. */
   was?: string;
   /** What a screen reader hears before it, as "Visibility". */
   label?: string;
@@ -31,7 +31,7 @@ export interface WeatherBlockProps {
   /** The weather in a word or two, with its sign. */
   word?: string | null;
   icon?: string;
-  /** What is forecast, when it is something else. */
+  /** What is forecast, when it is something else. It follows the weather in muted words. */
   forecast?: string | null;
   cells: readonly WeatherCell[];
   wires?: WeatherWires;
@@ -48,80 +48,78 @@ export interface WeatherBlockProps {
   age?: string | null;
   /** Where the report is from, when it is not the airport's own. */
   source?: string | null;
-  /** A danger the report tells of, as one line. It stands in the brief and beside the report as it was sent. */
+  /** A danger the report tells of, as one line under the name, also over the report as it was sent. */
   caution?: string | null;
+  /** Another airport beside this one has a caution: its place is kept here too, so that their rows stay level. */
+  cautionRoom?: boolean;
   /** What the sim has otherwise than the report, as one line. */
   differs?: string | null;
   /** Makes the name a button that opens the list of what else is known, with a small arrow down. The list itself is drawn outside the block. */
   more?: { press: string; open: boolean; onPress: (from: HTMLElement) => void };
-  /** Said when there is no report. What else is given is still shown. */
+  /** Said in the place of the weather when there is no report. What else is given is still shown. */
   none?: string | null;
   /** Over the name: an event at this airport. */
   event?: ReactNode;
-  /** Keeps the place of an event, also while there is none: on the ground, where something can hang down to the block. */
-  room?: boolean;
-  columns?: 1 | 2;
+  /** The airport's town, before there is weather. */
+  town?: string | null;
+  /** Keeps the place of an event, also while there is none, so that nothing of the line hangs down to it. Over the form nothing hangs down so far. */
+  room?: 'form' | 'line';
+  /** So many of the rows under the clocks stand there: the last ones may be empty at every airport that is shown. With none and no clocks, their row goes too. */
+  rows?: number;
 }
 
-/** A name of so many letters is a code. A longer one has lines of its own, and the weather stands under it. */
+/** A name of so many letters is a code. A longer one goes on in lines of its own. */
 const CODE = 5;
-/** With more letters than this the name and its weather take two lines or more in half a block of a narrow window. */
-const MANY = 28;
-/** The cells under the name; the others stand under the clocks. */
-const FIRST = ['visibility', 'cloud'], kindOf = (cell: WeatherCell) => cell.key.slice(cell.key.lastIndexOf('.') + 1);
+/** The rows under the clocks, the same at every airport, and what stands in each. */
+const ROWS = [['wind'], ['visibility', 'cloud'], ['qnh', 'atis'], ['runway']], kindOf = (cell: WeatherCell) => cell.key.slice(cell.key.lastIndexOf('.') + 1);
 
 const Cell = ({ cell, then }: { cell: WeatherCell; then?: string }) => (
-  <p className="wl-weather-block__cell" data-cell={kindOf(cell)} data-v={cell.wire ?? cell.key}>
+  <span className="wl-weather-block__cell" data-cell={kindOf(cell)} data-v={cell.wire ?? cell.key}>
     {cell.text !== null && <>
       {cell.icon && <span className="wl-weather-block__sign">{typeof cell.icon === 'string' ? <Icon name={cell.icon} size={18} /> : cell.icon}</span>}
       {cell.label && <span className="wl-said">{cell.label} </span>}
       <span className="wl-weather-block__words">{cell.text}{cell.muted && <span className="wl-weather-block__then">, {cell.muted}</span>}{cell.then && <span className="wl-weather-block__then" data-v={then}>, {cell.then}</span>}{cell.mark && <> <b>{cell.mark}</b></>}</span>
       {cell.was && <> <span className="wl-weather-block__was">{cell.was}</span></>}
     </>}
-  </p>
+  </span>
 );
-/** Cells in fixed columns, the same at both airports. Where one is left out they close up. */
-const Cells = ({ cells, whole, then }: { cells: readonly WeatherCell[]; whole: number; then?: string }) => (cells.length === 0 ? null
-  : <div className="wl-weather-block__cells" data-closed={cells.length < whole || undefined}>{cells.map((c) => <Cell key={c.key} cell={c} then={then} />)}</div>);
 
-/** One airport's weather, clocks, runway and ATIS: exactly what it is given, in words or as the report was sent. */
-export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, metar, atis, mode, onMode, modes, age, source, caution, differs, more, none, event, room, columns = 1 }: WeatherBlockProps) {
-  const sent = metar || atis, raw = mode === 'metar' && !!sent, wind = cells.find((c) => kindOf(c) === 'wind');
-  const first = cells.filter((c) => FIRST.includes(kindOf(c))), rest = cells.filter((c) => c !== wind && !first.includes(c)), long = name.length > CODE;
-  const title = <><span className="wl-weather-block__name" data-long={long || undefined}>{name}</span>{word && `${long ? ' ' : ', '}${word}`}</>;
+/** How many rows under the clocks reach down to the last one with something in it. */
+export const rowsOf = (cells: readonly WeatherCell[]): number => ROWS.reduce((last, kinds, i) => (cells.some((c) => c.text !== null && kinds.includes(kindOf(c))) ? i + 1 : last), 0);
+
+/** One airport's weather, clocks, runway and ATIS: exactly what it is given, in words or as the report was sent. Its rows are always there: what is missing leaves its row empty, so both airports have the same value at the same height. */
+export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, metar, atis, mode, onMode, modes, age, source, caution, cautionRoom, differs, more, none, event, town, room, rows = ROWS.length }: WeatherBlockProps) {
+  const sent = metar || atis, raw = mode === 'metar' && !!sent, title = <span className="wl-weather-block__name" data-long={name.length > CODE || undefined}>{name}</span>;
   return (
-    <section className={`wl-weather-block${columns === 2 ? ` wl-weather-block--two${name.length + (word?.length ?? 0) > MANY ? ' wl-weather-block--many' : ''}` : ''}${!raw && rest.some((c) => c.was) ? ' wl-weather-block--was' : ''}`} data-old={!!age || undefined} data-raw={raw || undefined} data-room={room || undefined} aria-label={name}>
+    <section className="wl-weather-block" data-old={!!age || undefined} data-raw={raw || undefined} data-room={room} aria-label={name}>
       {event && <div className="wl-weather-block__event">{event}</div>}
-      {caution && <p className="wl-weather-block__caution" data-v={wires?.caution}><Icon name="wind" size={18} />{caution}</p>}
       <div className="wl-weather-block__head">
-        {icon && <Icon name={icon} />}
         <h3 className="wl-weather-block__title">{more
-          ? <button type="button" className="wl-weather-block__open" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}><span>{title}</span><Icon name="chevron-down" size={18} /></button>
-          : title}</h3>
+          ? <button type="button" className="wl-weather-block__open" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}>{title}<Icon name="chevron-down" size={18} /></button>
+          : title}{town && <span className="wl-weather-block__town">, {town}</span>}</h3>
         {age && <span className="wl-weather-block__age">{age}</span>}
         {sent && (
           <Choice small label={modes.label} value={raw ? 'metar' : 'brief'} press={modes.press} onPick={(id) => onMode(id as 'brief' | 'metar')} options={[{ id: 'brief', text: modes.brief }, { id: 'metar', text: modes.metar }]} />
         )}
       </div>
-      {times && (
-        <div className="wl-weather-block__times">
+      {(caution || cautionRoom) && <p className="wl-weather-block__row wl-weather-block__caution" data-row="caution" data-v={caution ? wires?.caution : undefined}>{caution && <><Icon name="wind" size={18} />{caution}</>}</p>}
+      <p className="wl-weather-block__row" data-row="weather">
+        {none && <span className="wl-weather-block__none">{none}</span>}
+        {icon && <span className="wl-weather-block__sign"><Icon name={icon} size={18} /></span>}
+        {(word || forecast) && <span className="wl-weather-block__now">{word && <b>{word}</b>}{forecast && <span className="wl-weather-block__then" data-v={wires?.then}>{word && ', '}{forecast}</span>}</span>}
+      </p>
+      {(times || rows > 0) && <div className="wl-weather-block__row wl-weather-block__times" data-row="times">
+        {times && <>
           <span className="wl-said">{times.said}</span>
           <span className="wl-weather-block__clocks" aria-hidden="true">
             {times.kind && <span className="wl-weather-block__word">{times.kind}</span>}
             {times.local && <><b className="wl-weather-block__time" data-v={wires?.local}>{times.local.time}</b><span className="wl-weather-block__word">{times.local.word}</span></>}
             <b className="wl-weather-block__time" data-v={wires?.zulu}>{times.zulu}</b>{times.note && <span className="wl-weather-block__word" data-v={wires?.light}>{times.note}</span>}
           </span>
-        </div>
-      )}
-      {!raw && forecast && <p className="wl-weather-block__later" data-v={wires?.then}>{forecast}</p>}
-      <div className="wl-weather-block__report">
-        {none && <p className="wl-weather-block__none">{none}</p>}
-        {raw ? <p className="wl-weather-block__metar">{sent}</p> : <>
-          {wind && <Cell cell={wind} />}
-          <Cells cells={first} whole={2} then={wires?.then} />
         </>}
-      </div>
-      {!raw && rest.length > 0 && <div className="wl-weather-block__more"><Cells cells={rest} whole={3} /></div>}
+      </div>}
+      {raw ? <p className="wl-weather-block__metar">{sent}</p>
+        : ROWS.slice(0, rows).map((kinds) => <p className="wl-weather-block__row" data-row={kinds[0]} key={kinds[0]}>{kinds.flatMap((kind) => cells.filter((c) => kindOf(c) === kind)).map((c) => <Cell key={c.key} cell={c} then={wires?.then} />)}</p>)}
       {differs && <p className="wl-weather-block__differs"><Icon name="info" size={18} />{differs}</p>}
       {source && <p className="wl-weather-block__source">{source}</p>}
     </section>

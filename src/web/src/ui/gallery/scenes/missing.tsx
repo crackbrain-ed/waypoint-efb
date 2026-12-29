@@ -10,10 +10,10 @@ export const kept = keptSizes.missing;
 export default function Scene({ view = 'nosim' }: { view?: string }) {
   return <StagePage drawn={all[view]} />;
 }
-/** Three questions at once have no room on a phone: the rest is reached by scrolling, and every press stands on the first screen. */
+/** Three questions at once have no room on a phone, nor on a low PC: the rest is reached by scrolling, and every press stands on the first screen. */
 export function check(view = 'nosim'): string[] {
   const wrong = checkStage();
-  if (view !== 'unsavedCalled' || innerWidth > 700) return wrong;
+  if (view !== 'unsavedCalled') return wrong;
   const stage = document.querySelector('.wl-app-shell__stage')!, foot = document.querySelector('.wl-app-shell__foot')!, box = stage.getBoundingClientRect();
   for (const b of document.querySelectorAll('.wl-app-shell__ask [data-press]')) if (b.getBoundingClientRect().bottom > box.bottom) wrong.push(`"${b.textContent}" is not on the first screen`);
   stage.scrollTop = 1e6;

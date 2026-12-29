@@ -214,24 +214,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -262,21 +244,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "atc.here",
-      "label": "Example Control",
-      "text": "126.700"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -304,18 +305,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -329,6 +318,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -1047,7 +1052,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -1128,6 +1133,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -1418,24 +1428,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -1466,18 +1458,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -1486,6 +1466,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -1496,18 +1507,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -1523,6 +1522,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -1594,7 +1609,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -2270,7 +2286,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -2351,6 +2367,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -2605,24 +2626,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -2653,21 +2656,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "away.need",
-      "label": "Be back",
-      "text": "about 10:28Z, at the top of descent"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -2694,18 +2716,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -2719,6 +2729,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -3430,7 +3456,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -3511,6 +3537,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -3765,24 +3796,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -3813,21 +3826,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:26Z, at the top of descent"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "away.need",
-      "label": "Be back",
-      "text": "about 10:26Z, at the top of descent"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -3854,18 +3886,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -3879,6 +3899,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -4590,7 +4626,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -4671,6 +4707,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -4977,24 +5018,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -5025,18 +5048,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -5045,6 +5056,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -5055,18 +5097,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -5082,6 +5112,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -5153,7 +5199,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -5841,7 +5888,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -5922,6 +5969,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -6225,24 +6277,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -6273,21 +6307,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "away.need",
-      "label": "Be back",
-      "text": "about 10:28Z, at the top of descent"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -6314,18 +6367,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -6339,6 +6380,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -7050,7 +7107,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -7131,6 +7188,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -7429,24 +7491,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -7477,21 +7521,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "away.need",
-      "label": "Be back",
-      "text": "about 10:28Z, at the top of descent"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -7518,18 +7581,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -7543,6 +7594,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -8254,7 +8321,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -8335,6 +8402,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -8638,24 +8710,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -8686,21 +8740,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "atc.here",
+      "label": "Example Control",
+      "text": "126.700"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "atc.here",
-      "label": "Example Control",
-      "text": "126.700"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -8727,18 +8800,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -8752,6 +8813,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -9456,7 +9533,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -9537,6 +9614,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -9835,24 +9917,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -9883,21 +9947,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "away.need",
-      "label": "Be back",
-      "text": "about 10:28Z, at the top of descent"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -9924,18 +10007,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -9949,6 +10020,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -10660,7 +10747,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -10741,6 +10828,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -11047,24 +11139,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -11095,18 +11169,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -11115,6 +11177,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -11125,18 +11218,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -11152,6 +11233,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -11223,7 +11320,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -11911,7 +12009,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -11992,6 +12090,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -12292,24 +12395,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -12340,21 +12425,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "away.need",
-      "label": "Be back",
-      "text": "about 10:28Z, at the top of descent"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -12381,18 +12485,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -12406,6 +12498,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -13117,7 +13225,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -13198,6 +13306,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -13499,24 +13612,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -13547,18 +13642,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -13567,6 +13650,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -13577,18 +13691,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -13604,6 +13706,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -13675,7 +13793,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -14358,7 +14477,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -14439,6 +14558,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -14748,24 +14872,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -14796,18 +14902,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -14816,6 +14910,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -14826,18 +14951,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -14853,6 +14966,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -14924,7 +15053,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -15607,7 +15737,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -15688,6 +15818,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -16003,24 +16138,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -16051,18 +16168,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -16071,6 +16176,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -16081,18 +16217,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -16108,6 +16232,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -16179,7 +16319,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -16862,7 +17003,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -16943,6 +17084,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -17260,24 +17406,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -17308,18 +17436,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -17328,6 +17444,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -17338,18 +17485,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -17365,6 +17500,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -17436,7 +17587,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -18119,7 +18271,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -18200,6 +18352,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -18496,24 +18653,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -18544,18 +18683,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -18564,6 +18691,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -18580,18 +18738,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -18605,6 +18751,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -19362,7 +19524,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -19443,6 +19605,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -19798,24 +19965,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -19846,16 +19995,35 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -19883,18 +20051,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -19908,6 +20064,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -20640,7 +20812,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -20721,6 +20893,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -20965,24 +21142,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -21016,6 +21175,27 @@
       "wire": "more.method",
       "label": "How the outside air temperature is read",
       "text": "The outside air temperature the sim has at the aircraft."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
      }
     ]
    },
@@ -21640,7 +21820,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -21721,6 +21901,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -22071,24 +22256,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -22119,21 +22286,40 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
+      "wire": "away.need",
+      "label": "Be back",
+      "text": "about 10:28Z, at the top of descent"
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
+      "text": "2 NM, under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "away.need",
-      "label": "Be back",
-      "text": "about 10:28Z, at the top of descent"
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -22160,18 +22346,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.method",
       "label": "How the altimeter is read",
       "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
@@ -22185,6 +22359,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -22896,7 +23086,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -22977,6 +23167,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -23240,24 +23435,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -23288,18 +23465,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -23308,6 +23473,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -23318,18 +23514,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -23345,6 +23529,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -23416,7 +23616,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -24099,7 +24300,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -24180,6 +24381,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -24444,24 +24650,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -24492,18 +24680,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -24512,6 +24688,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -24522,18 +24729,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -24549,6 +24744,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -24620,7 +24831,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -25303,7 +25515,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -25384,6 +25596,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -25654,24 +25871,6 @@
       "text": "read 10:00Z"
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
@@ -25702,18 +25901,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, just now"
@@ -25722,6 +25909,37 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
      }
     ]
    },
@@ -25732,18 +25950,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -25759,6 +25965,22 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },
@@ -25830,7 +26052,8 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "tag": "plan",
+      "source": true
      },
      {
       "wire": "more.method",
@@ -26518,7 +26741,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -26599,6 +26822,11 @@
         "wire": "wx.source",
         "label": "Report of",
         "text": "09:50Z, 34 min ago"
+       },
+       {
+        "wire": "foot.then",
+        "label": "At landing",
+        "text": "Thunderstorms at times"
        },
        {
         "wire": "foot.wind",
@@ -26861,18 +27089,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAE",
-      "text": "19 NM, 3 min, 9,000 ft",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAF",
-      "text": "46 NM, 8 min, 3,500 ft",
-      "tag": "plan"
-     },
-     {
       "wire": "air.flaps",
       "label": "Flaps",
       "text": "Up"
@@ -26881,18 +27097,6 @@
       "wire": "more.method",
       "label": "How the flaps are read",
       "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
-      "wire": "more.fuel.landing",
-      "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.alternate",
-      "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
      },
      {
       "wire": "more.rwy.note",
@@ -26928,6 +27132,32 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAE",
+      "text": "19 NM, 3 min, 9,000 ft"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAF",
+      "text": "46 NM, 8 min, 3,500 ft"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC"
      }
     ]
    },
@@ -27698,7 +27928,7 @@
      "icon": "weather-rain",
      "age": null,
      "none": null,
-     "forecast": "thunderstorms at times at landing",
+     "forecast": "then thunderstorms",
      "cells": [
       {
        "key": "arr.wind",
@@ -27817,11 +28047,6 @@
         "wire": "foot.rwy",
         "label": "Approach",
         "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
        }
       ]
      },
@@ -28001,24 +28226,6 @@
       "text": "Until top of descent. Can't tell the SIGMETs now."
      },
      {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAC",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at XAAAD",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.sector.wind",
-      "label": "Wind at top of descent",
-      "text": "270° 18 kt",
-      "tag": "plan"
-     },
-     {
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On, last read 10:24Z"
@@ -28049,30 +28256,6 @@
       "text": "The outside air temperature the sim has at the aircraft."
      },
      {
-      "wire": "air.next",
-      "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.next",
-      "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "air.level.plan",
-      "label": "Plan here",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
-      "wire": "more.cruise",
-      "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
-     },
-     {
       "wire": "more.why",
       "label": "Altimeter, not read now",
       "text": "An old setting is not shown."
@@ -28086,6 +28269,47 @@
       "wire": "more.method",
       "label": "How it is measured",
       "text": "Pressure altitude, shown as a flight level."
+     },
+     {
+      "head": true,
+      "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAC",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at XAAAD",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "more.sector.wind",
+      "label": "Wind at top of descent",
+      "text": "270° 18 kt"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAC",
+      "text": "2 NM, under 1 min, FL250"
+     },
+     {
+      "wire": "air.next",
+      "label": "XAAAD",
+      "text": "21 NM, 3 min, FL250"
+     },
+     {
+      "wire": "air.level.plan",
+      "label": "Plan here",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
      }
     ]
    },

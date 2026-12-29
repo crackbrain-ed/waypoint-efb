@@ -94,10 +94,10 @@ test('the arrow points where the wind blows to, has its gusts, and is not there 
 
 test('no report says so, and why it is not there stands one press away', () => {
   const none = at(w(null, { source: null, at: null, readAt: null, why: 'The report is not read yet.' }));
-  assert.deepEqual([none.none, none.word, none.sent, none.list.rows], ['No report', null, null, [{ wire: 'more.why', label: 'No weather report', text: 'The report is not read yet.' }]]);
+  assert.deepEqual([none.none, none.word, none.sent, none.list.rows], ['No weather report', null, null, [{ wire: 'more.why', label: 'No weather report', text: 'The report is not read yet.' }]]);
   const s = load('vatsim-cruise');
   s.flight!.weather = null;
-  assert.deepEqual([airportAt(s, 'to', 'XEXB', null, false)!.none, airportAt(s, 'to', null, null, false)], ['No report', null]);
+  assert.deepEqual([airportAt(s, 'to', 'XEXB', null, false)!.none, airportAt(s, 'to', null, null, false)], ['No weather report', null]);
 });
 
 test('risk 9: the source is the ATIS, the sim, or the name the catalogue gives', () => {
@@ -122,6 +122,7 @@ test('the source, the age and the brief stand in the list of their airport', () 
     { wire: 'wx.source', label: 'Weather read from', text: 'ATIS K' }, { wire: 'wx.source', label: 'Report of', text: '09:50Z, 43 min ago' },
     { wire: 'wx.brief', label: 'Arrival', text: 'Thunderstorms at times 10 to 12Z, rain and gusts.' },
   ]);
+  assert.equal(to.list.rows.filter((r) => /crosswind/i.test(`${r.label} ${r.text}`)).length, 1, 'the wind across the runway stands there once');
   s.setup.briefFigures = true;
   assert.deepEqual(foot()[1].list.rows[2], { wire: 'wx.brief', label: 'Thunderstorms', text: 'At times, 10 to 12Z' });
 });

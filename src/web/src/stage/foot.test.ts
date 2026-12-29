@@ -155,11 +155,30 @@ test('the forecast stands beside the report where it is something else, and only
   assert.deepEqual(told({ cloudCover: 'none' }), ['then none significant', null]);
   assert.deepEqual(told({ cloudCover: 'BKN', cloudBaseFt: 1400 }, { noClouds: true }), ['then broken, 1,400', null]);
   assert.deepEqual(told({ rain: 'moderate', rainHow: 'expected', cloudCover: 'BKN', cloudBaseFt: 1400 }), ['then rain, 1,400', null]);
-  assert.deepEqual(told({ rain: 'moderate', rainHow: 'atTimes' }), [null, 'rain at times at landing']);
+  assert.deepEqual(told({ rain: 'moderate', rainHow: 'atTimes' }), [null, 'then rain']);
   assert.deepEqual(told({ rain: 'light', rainHow: 'expected' }), [null, null], 'it rains lightly now');
-  assert.deepEqual(told({ storms: 'possible' }), [null, 'thunderstorms possible at landing']);
+  assert.deepEqual(told({ storms: 'possible' }), [null, 'then thunderstorms possible']);
   assert.deepEqual(told({ storms: 'expected' }, { weather: ['TSRA'] }), [null, null]);
   assert.deepEqual(both(load('vatsim-taxi-in'))[1].forecast, null, 'it has landed');
+});
+
+test('the forecast for the landing stands in the list of its airport too, with how sure it is', () => {
+  const listed = (landing: object, brief: NonNullable<Snapshot['flight']>['brief'] = null) => {
+    const s = load('vatsim-cruise');
+    s.flight!.brief = brief;
+    Object.assign(arrivalOf(s).atLanding!, { storms: 'none', rain: null, rainHow: null, cloudCover: null, cloudBaseFt: null }, landing);
+    const [from, to] = both(s).map((a) => a.list.rows.filter((r) => r.wire === 'foot.then').map((r) => [r.label, r.text]));
+    assert.deepEqual(from, []);
+    return to;
+  };
+  assert.deepEqual(listed({ storms: 'atTimes' }), [['At landing', 'Thunderstorms at times']]);
+  assert.deepEqual(listed({ storms: 'possible' }), [['At landing', 'Thunderstorms possible']]);
+  assert.deepEqual(listed({ rain: 'heavy', rainHow: 'expected' }), [['At landing', 'Heavy rain']]);
+  assert.deepEqual(listed({}), []);
+  const told = load('vatsim-descent').flight!.brief!;
+  assert.match(told.lines.map((l) => `${l.strong ?? ''}${l.text}`).join(), /Thunderstorms at times/);
+  assert.deepEqual(listed({ storms: 'atTimes' }, told), [], 'the brief in the same list says it with its times');
+  assert.deepEqual(listed({ storms: 'atTimes' }, { ...told, lines: told.lines.filter((l) => l.id !== 'arrival') }), [['At landing', 'Thunderstorms at times']]);
 });
 
 test('no sentence of today is lost: each stands in the foot or in the list of its airport', () => {
@@ -190,7 +209,7 @@ test('an ATIS that gives no weather can still be read as it was sent', () => {
   const s = load('vatsim-cruise');
   Object.assign(arrivalOf(s), { report: null, text: 'XEXB INFORMATION K. LANDING RUNWAY 34.' });
   const [, to] = both(s, { modes: { to: 'metar' } });
-  assert.deepEqual([to.none, to.sent, to.sentAs, to.cells], ['No report', 'XEXB INFORMATION K. LANDING RUNWAY 34.', 'ATIS', []]);
+  assert.deepEqual([to.none, to.sent, to.sentAs, to.cells], ['No weather report', 'XEXB INFORMATION K. LANDING RUNWAY 34.', 'ATIS', []]);
 });
 
 test('the first line of the brief is the sentence where nothing else speaks, and only there', () => {

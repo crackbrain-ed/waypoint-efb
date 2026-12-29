@@ -70,8 +70,11 @@ function acrossRow(w: AirportWeather): Rows {
 
 const sourceOf = (w: AirportWeather): string | null =>
   (w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}${w.was ? `, was ${w.was}` : ''}` : w.source === 'sim' ? 'the sim, at your aircraft' : w.source ? nameOf(w.source) : null);
-export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null, lost: boolean): AirportList {
-  const now = live.now(s), source = sourceOf(w), at = madeAt(w);
+export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null, lost: boolean, forecast: string | null = null): AirportList {
+  const now = live.now(s), source = sourceOf(w), at = madeAt(w), brief = briefRows(s, end);
+  // The brief for the arrival says both with more: when it comes, and on which runway.
+  const forecastTold = forecast !== null && brief.length > 0 && (live.brief(s) ?? []).some((l) => l.id === 'arrival' && `${l.strong ?? ''}${l.text}`.toLowerCase().includes(/rain|thunderstorms/.exec(forecast)![0]));
+  const acrossTold = brief.some((r) => /crosswind/i.test(`${r.label} ${r.text}`));
   return {
     title: name ? `${w.icao}, ${name}` : w.icao,
     rows: [
@@ -79,7 +82,8 @@ export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | 
       ...(w.report ? [] : [{ wire: 'more.why', label: 'No weather report', text: w.why ?? '' }]),
       ...(source ? [{ wire: 'wx.source', label: 'Weather read from', text: source }] : []),
       ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
-      ...briefRows(s, end), ...reportRows(w), ...acrossRow(w),
+      ...(forecast && !forecastTold ? [{ wire: 'foot.then', label: 'At landing', text: forecast.replace(/^./, (c) => c.toUpperCase()) }] : []),
+      ...brief, ...reportRows(w), ...(acrossTold ? [] : acrossRow(w)),
     ],
     ...(end === 'from' && ofpOf(s) && { ofp: ofpOf(s)! }),
   };
