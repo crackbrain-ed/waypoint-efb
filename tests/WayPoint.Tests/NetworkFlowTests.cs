@@ -198,6 +198,15 @@ public sealed class NetworkFlowTests
     }
 
     [Fact]
+    public void What_one_place_leaves_out_of_a_filing_the_other_still_tells()
+    {
+        Filings(40, Attached with { Alternate = null, Route = null });
+        Assert.Equal("cantTell", _flow.FilingCheck(Plan, false)!.State);
+        Filings(60, Attached);
+        Assert.Equal("matches", _flow.FilingCheck(Plan, false)!.State);
+    }
+
+    [Fact]
     public void Only_a_filing_made_after_the_plan_is_taken_and_a_refiling_of_the_same_keeps_its_time()
     {
         Filings(41, Attached with { FiledAt = Plan.MadeAt.AddMinutes(-20) });

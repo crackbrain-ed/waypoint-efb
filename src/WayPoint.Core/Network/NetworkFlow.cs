@@ -38,6 +38,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private IReadOnlyList<NetworkAtis> _atis = [];
     private IReadOnlyList<Filing> _members = [];
     private DateTimeOffset? _seenAt, _connectedAt, _disconnectedAt;
+    private bool _corrected;
     private string? _connectedAs;
     private bool _planAttached;
     /// <summary>The network doesn't tell a pilot's filed plans: that none was seen says nothing.</summary>
@@ -249,11 +250,11 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         };
         var corrects = ReferenceEquals(after[first], connected);
         // An older one read again never replaces what was taken, nor does the filing itself what the connection corrected in it.
-        if (held is not null && (taken.FiledAt < held.FiledAt || !corrects && Content(held) != Content(taken) && taken.FiledAt == held.FiledAt
+        if (held is not null && (taken.FiledAt < held.FiledAt || _corrected && !corrects && taken.FiledAt == held.FiledAt
             || Content(held) == Content(taken) && taken.Callsign == held.Callsign && taken.FiledAt == held.FiledAt
             && taken.Alternate == held.Alternate && taken.OffBlock == held.OffBlock)) return;
         var other = held is null || Content(held) != Content(taken);
-        if (other) _seenAt = now;
+        if (other) (_seenAt, _corrected) = (now, corrects);
         if (held is not null && (corrects || !other)) taken = taken with { FiledAt = held.FiledAt };
         Filed = taken;
     }
