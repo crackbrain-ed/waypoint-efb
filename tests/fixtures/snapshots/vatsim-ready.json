@@ -675,7 +675,7 @@
         },
         {
           "id": "arrival",
-          "text": " 10 to 12Z, rain and gusts. Landing 10:43Z.",
+          "text": " 10 to 12Z, rain and gusts. Landing about 10:43Z.",
           "before": "XEXB: ",
           "strong": "thunderstorms at times",
           "warn": true
@@ -692,14 +692,14 @@
         {
           "id": "turbulence",
           "name": "Severe turbulence",
-          "value": "XAAAC, 10:25Z",
+          "value": "XAAAC, about 10:25Z",
           "plan": false,
           "warn": true
         },
         {
           "id": "storms",
           "name": "Thunderstorms",
-          "value": "XAAAE, 10:35Z",
+          "value": "XAAAE, about 10:35Z",
           "plan": false,
           "warn": true
         },

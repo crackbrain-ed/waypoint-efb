@@ -473,6 +473,20 @@ public sealed partial class PlanFlowTests
         Assert.Null(slow.LandingAbout);
     }
 
+    /// <summary>TOC and TOD of the plan are at 23.72 W and 22.54 W. A plan that names neither says nothing of them.</summary>
+    [Fact]
+    public void The_route_says_which_top_is_behind()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        (bool, bool)? Tops(double lon, PlanSummary? of = null) => PlanRoute.Ahead(of ?? plan, -35, lon) is { } at ? (at.TopOfDescentAhead, at.TopOfClimbBehind) : null;
+        Assert.Equal((true, false), Tops(-24.95));
+        Assert.Equal((true, true), Tops(-23.4));
+        Assert.Equal((false, true), Tops(-21.5));
+        Assert.Equal((false, false), Tops(-23.4, plan with { Fixes = [.. plan.Fixes.Where(f => f.Ident is not ("TOC" or "TOD"))] }));
+        Assert.InRange(PlanRoute.Ahead(plan, -35, -23.4)!.ToGoNm, 117, 122);
+        Assert.Null(PlanRoute.Ahead(plan, -33, -23.4));
+    }
+
     [Fact]
     public void Use_airports_rechecks_what_was_shown()
     {

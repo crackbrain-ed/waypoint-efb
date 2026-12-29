@@ -5,7 +5,7 @@ using S = WayPoint.Core.Stages.FlightStage;
 
 namespace WayPoint.Tests;
 
-public class StageDetectorTests
+public partial class StageDetectorTests
 {
     private sealed class Hint(StageHint value) : IStageHintSource
     {
@@ -134,6 +134,9 @@ public class StageDetectorTests
         Assert.Equal(S.Cruise, f.Stage);
         f.Change(22000, 27000);
         Assert.Equal(S.Climb, f.Stage);
+
+        var planned = new Evening("far 200 =150 220 =150 270");
+        Assert.Equal(S.Cruise, planned.Detector.Stage);
     }
 
     [Fact]
@@ -148,7 +151,7 @@ public class StageDetectorTests
     [Fact]
     public void Flight_without_cruise_goes_from_climb_to_descent()
     {
-        var f = new Flyer().TakeOff(8000).Change(8000, 4000);
+        var f = new Flyer().TakeOff(8000).Change(8000, 4000, agl: 5000);
         Assert.Equal(S.Descent, f.Stage);
         Assert.DoesNotContain(S.Cruise, f.Stages.Select(s => s!.Value));
     }
@@ -332,12 +335,12 @@ public class StageDetectorTests
     [Fact]
     public void Save_and_restore_in_mid_flight_gives_the_same_result()
     {
-        var whole = new Flyer().TakeOff(20000).Level(150, 20000).Change(20000, 15000);
+        var whole = new Flyer().TakeOff(20000).Level(150, 20000).Change(20000, 14000);
 
         var split = new Flyer().TakeOff(20000).Level(60, 20000);
         var json = System.Text.Json.JsonSerializer.Serialize(split.Detector.Save());
         split.Detector = StageDetector.Restore(System.Text.Json.JsonSerializer.Deserialize<DetectorState>(json)!, new StageRules());
-        split.Level(150, 20000).Change(20000, 15000);
+        split.Level(150, 20000).Change(20000, 14000);
 
         Assert.Equal(whole.Stages, split.Stages);
     }
