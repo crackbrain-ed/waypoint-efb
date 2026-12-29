@@ -42,7 +42,7 @@ test('every state has its words: what is named, what is a goal, and why there is
     [focusViews['not judged'](), ["Start down on the plan's point", 'Not known yet. The aim is 2 min around it.', "20 flights can't be judged and are not counted."], true],
     [focusViews['being counted'](), ['Past the threshold', 'Counted once your flights are worked out: 12 flights to go.', 'The aim is 2,500 ft or less.'], true],
     [focusViews.waiting(), ['wayPoint suggests a goal once your older flights are worked out: 12 flights to go. Or choose your own with Change.'], true],
-    [focusViews['nothing missed'](), ['On your last flights nothing was missed 3 times. Choose your own goal with Change.'], true],
+    [focusViews['nothing missed'](), ['No goal was missed 3 times on your last flights. Choose your own goal with Change.'], true],
     [focusViews['too few'](), ['wayPoint suggests a goal after 10 flights on one type, or 20 in all. 7 so far.'], false],
     [{ ...focusViews['too few'](), flights: 12, unreadable: 1 }, ['wayPoint suggests a goal after 10 flights on one type, or 20 in all. 7 on one type and 13 in all so far.'], false],
   ];

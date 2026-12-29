@@ -10,7 +10,7 @@ import { measuredBy } from './measured.ts';
 import { EVENING_AIM } from './measures.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 
-export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: 'The end of a service was not read.', notWhole: 'No service was read from start to end.', fact: 'This counts in no score.' };
+export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: 'The end of a service was not read.', notWhole: 'No service was read from start to end.', fact: 'Dispatch to off blocks counts in no score.' };
 export const lineWords = { head: ['Part', 'Time'] as [string, string], signs: { ...PIECE_WORDS, mark: 'A newer plan read' } };
 export const stepWords = { label: 'The steps from Dispatch to off blocks', sign: 'the middle' };
 export const dotWords = { form: 'dots' as const, lines: true, head: ['Evening', 'Dispatch to off blocks'] as [string, string], usual: 'The middle of the last 5', none: 'Not yet: it needs five evenings', signs: { in: 'an evening', newest: 'the last one', usual: 'the middle of the last 5' } };
@@ -148,7 +148,7 @@ export function eveningsOf(view: Insights) {
   if (!view.flights) return null;
   return {
     top: topOf(view),
-    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out.") } },
+    last: { ...lastOf(view), how: { title: 'Evening timeline', measure: measuredBy(view, "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out.") } },
     bars: { ...barsOf(view), how: { title: 'Dispatch to off blocks', measure: measuredBy(view, 'Counted from pressing Dispatch. Your first ten evenings show from 60 evenings on.') } },
     caught: { ...caughtOf(view), how: { title: 'Caught', measure: measuredBy(view, 'Checks that found a difference before off blocks, and newer plans that were read.') } },
   };

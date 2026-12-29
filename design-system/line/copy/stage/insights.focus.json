@@ -69,7 +69,7 @@
   "Not enough flights yet. {}",
   "{} so far.",
   "{} on one type and {} in all so far.",
-  "On your last flights nothing was missed 3 times. Choose your own goal with Change.",
+  "No goal was missed 3 times on your last flights. Choose your own goal with Change.",
   "What wayPoint looks for in each flight. Missed is counted {}.",
   "wayPoint suggests one",
   "on your last {}{}",

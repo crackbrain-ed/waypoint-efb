@@ -79,7 +79,7 @@ export const EVENING_AIM = 45;
 
 /** What is usual, on every page that says it. */
 export const USUAL_RULE = 'Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. '
-  + 'Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside your usual stands on top, the flying first.';
+  + 'Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual.';
 
 /** "18 of your last 20 started down between 4 min early and 5 min late." With more than one type flown it says of which flights the 20 are. */
 export function countSay({ id, usual }: Measure, types: number, noun = ''): string | null {

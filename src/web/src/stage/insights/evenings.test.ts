@@ -142,7 +142,7 @@ test('how each part is measured is said with the words of today', () => {
   view.unreadable = 1;
   const { last, bars, caught } = of(view);
   assert.deepEqual([last, bars, caught].map((p) => p.how.title), ['Evening timeline', 'Dispatch to off blocks', 'Caught']);
-  assert.match(last.how.measure.method, /^The services overlap, so a minute counts once\. .* Not told apart are minutes wayPoint can't place\. The pushback comes after this, inside taxi out\. 1 flight not read and left out\. Method /);
+  assert.match(last.how.measure.method, /^The services overlap, so a minute counts once\. .* Minutes wayPoint can't place are not told apart\. The pushback counts in taxi out\. 1 flight not read and left out\. Method /);
   assert.match(bars.how.measure.method, /^Counted from pressing Dispatch\. Your first ten evenings show from 60 evenings on\./);
   assert.match(caught.how.measure.method, /^Checks that found a difference before off blocks, and newer plans that were read\./);
 });

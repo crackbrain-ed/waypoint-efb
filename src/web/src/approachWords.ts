@@ -13,7 +13,7 @@ export const approachWords: ApproachWords<Reason, Debrief> = {
   flaps: (position) => `Flaps position ${position}`,
   trend: { steady: 'steady', notSteady: 'not steady', slowing: 'still slowing', speeding: 'speeding up' },
   path: pathWords, noPath,
-  cantTell: (reason) => `Can't tell: ${REASON_WORDS[reason ?? 'notRecorded']}`,
-  cantTellOf: (what, reason) => `Can't tell the ${what}: ${REASON_WORDS[reason]}`,
+  cantTell: (reason) => `Not known: ${REASON_WORDS[reason ?? 'notRecorded']}`,
+  cantTellOf: (what, reason) => `${{ flaps: 'Flaps', gear: 'Gear' }[what]} not known: ${REASON_WORDS[reason]}`,
 };
 

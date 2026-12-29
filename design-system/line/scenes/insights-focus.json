@@ -262,7 +262,7 @@
     "name": "Start down on the plan's point",
     "lines": [
      "Missed on 12 of 20 flights, 8 of them late. Started down more than 2 min late: stable at 1,000 ft on 26 of 63 flights. All others: on 104 of 116. Counted over 2 of your 3 types.",
-     "Missed on 5 of 9 flights since you chose it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. A weak stretch often passes by itself."
+     "Missed on 5 of 9 flights since you chose it. Before: on 7 of 11 flights. Counted on the XTWN alone. Two counts, not a change. Goals often follow a weak stretch, which partly passes by itself."
     ],
     "ways": [
      [
@@ -2026,7 +2026,7 @@
    "open": "Open this flight"
   },
   "said": [
-   "On your last flights nothing was missed 3 times. Choose your own goal with Change."
+   "No goal was missed 3 times on your last flights. Choose your own goal with Change."
   ],
   "change": true,
   "goals": []

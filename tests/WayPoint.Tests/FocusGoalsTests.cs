@@ -232,7 +232,7 @@ public class FocusGoalsTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(new(new(2, 7, 0), new(7, 20, 0), "XTWN", false), At(20, rows));
         Assert.Equal("Missed on 2 of 7 flights since you chose it. Before: on 7 of 20 flights. Counted on the XTWN alone. Too few to call it a change.", FocusGoals.Say(At(20, rows)));
         Assert.Equal("Missed on 2 of 8 flights since you chose it. Before: on 7 of 19 flights. Counted on the XTWN alone. "
-            + "Two counts, not a change. A weak stretch often passes by itself.", FocusGoals.Say(At(19, rows)));
+            + "Two counts, not a change. Goals often follow a weak stretch, which partly passes by itself.", FocusGoals.Say(At(19, rows)));
         // Too few before are too few as well.
         Assert.EndsWith(" Too few to call it a change.", FocusGoals.Say(At(7, rows)));
 

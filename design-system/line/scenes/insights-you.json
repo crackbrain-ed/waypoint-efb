@@ -200,7 +200,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -2158,7 +2158,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2435,7 +2435,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -4187,7 +4187,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -4397,7 +4397,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -6128,7 +6128,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6228,7 +6228,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 10 Jun 2025",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -6869,7 +6869,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -6954,7 +6954,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -7328,7 +7328,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7413,7 +7413,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
       "stale": false
      }
     }
@@ -7758,7 +7758,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+       "method": "A first is your first with wayPoint. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -7827,7 +7827,7 @@
      "measure": {
       "source": "wayPoint's recordings of your flights in the sim",
       "age": "Imported 10 Jan",
-      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it. Method insights 1, scores draft 3.",
+      "method": "A flight counts on the day it began, in your own time zone. Air time is take-off to landing. Wind across is the wind at touchdown. Wind ahead is the average over the flight. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. Method insights 1, scores draft 3.",
       "stale": false
      }
     }

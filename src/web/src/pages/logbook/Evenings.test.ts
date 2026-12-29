@@ -25,14 +25,14 @@ test('H9.1: the tab has every part, each with how it is measured, and nothing of
 test('risk 1: the time is no score: it says so, and has neither a tone nor a giant figure', async () => {
   for (const name of ['full', 'services', 'new plans', 'four'] as const) {
     const { page, end } = await openEvenings(eveningsViews[name]()), all = '.wl-page-logbook__part ';
-    assert.match(part(page, 'evening-bars'), /This counts in no score\./, name);
+    assert.match(part(page, 'evening-bars'), /Dispatch to off blocks counts in no score\./, name);
     assert.deepEqual([...new Set(page.all(`${all}[data-tone]`).map((e) => e.dataset.tone))], name === 'four' ? [] : ['muted'], name);
     assert.equal(page.all(`${all}.wl-lead-value, ${all}.wl-sentence, ${all}[data-look="bar-hollow"], ${all}[data-sign="out"]`).length, 0, name);
     end();
   }
   for (const [name, make] of Object.entries(eveningCases)) {
     const { page, end } = await openTwo(make()), all = '.wl-page-insights__section ';
-    assert.match(part(page, 'evening'), /This counts in no score\./, name);
+    assert.match(part(page, 'evening'), /Dispatch to off blocks counts in no score\./, name);
     assert.equal(page.all(`${all}[data-tone], ${all}.wl-lead-value, ${all}.wl-sentence, ${all}[data-look="bar-hollow"], ${all}[data-sign="out"]`).length, 0, name);
     end();
   }

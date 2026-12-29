@@ -191,7 +191,7 @@ public static class FocusGoals
     }
 
     private const string ByChance =
-        "Two counts, not a change. A weak stretch often passes by itself.";
+        "Two counts, not a change. Goals often follow a weak stretch, which partly passes by itself.";
 
     /// <summary>The goals as they are stored. One that was held already, with the same band, keeps the moment it was picked.</summary>
     public static IReadOnlyList<CoachingRow> Rows(IReadOnlyList<GoalChoice> goals, IReadOnlyList<CoachingRow> held, DateTimeOffset now) =>

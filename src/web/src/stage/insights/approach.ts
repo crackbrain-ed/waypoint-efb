@@ -152,6 +152,6 @@ export function outOf({ flights }: Pick<StablePage, 'flights'>, { home: { latest
   });
 }
 
-export const howApproach = (view: Insights) => ({ title: 'Your approach', measure: measuredBy(view, `${APPROACH_METHOD} Speed is above that flight's own touchdown speed. It is settled within ${SETTLED_KT} kt of it. Your usual needs ${USUAL_FROM} approaches before the last one. The band leaves out the one or two highest and lowest values.`) });
+export const howApproach = (view: Insights) => ({ title: 'Your approach', measure: measuredBy(view, `${APPROACH_METHOD} Speed is above that flight's own touchdown speed. It is settled within ${SETTLED_KT} kt of it. Your usual needs ${USUAL_FROM} approaches before the last one. At each distance the band drops the one or two highest and lowest values.`) });
 export const GATES_RULE = 'The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits.';
-export const howGates = (view: Insights) => ({ title: 'Stable approaches', measure: measuredBy(view, GATES_RULE) });
+export const howGates = (view: Insights) => ({ title: 'Stable approaches', measure: measuredBy(view, `${GATES_RULE} A small point means not recorded.`) });

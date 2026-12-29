@@ -4,7 +4,7 @@
   "how": "How this is measured",
   "last": "Last evening",
   "changed": "Changed.",
-  "fact": "This counts in no score.",
+  "fact": "Dispatch to off blocks counts in no score.",
   "open": "Open this flight",
   "steps": {
    "label": "The steps from Dispatch to off blocks",

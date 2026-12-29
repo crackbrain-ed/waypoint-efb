@@ -154,6 +154,6 @@ export function yearOf(view: Insights, key?: string) {
 function firstsYear(year: Chapter, { logbook, chapters }: Insights): string | null {
   const firsts = firstsSay(year, 12, () => null);
   if (firsts) return firsts;
-  if (logbook.some((r) => r.to === null && r.date.startsWith(`${year.year}-`))) return `wayPoint can't tell where every flight of ${year.year} landed.`;
+  if (logbook.some((r) => r.to === null && r.date.startsWith(`${year.year}-`))) return `wayPoint doesn't know where every flight of ${year.year} landed.`;
   return chapters.unreadable ? null : `No first landing in ${year.year}.`;
 }

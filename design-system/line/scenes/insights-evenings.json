@@ -8,7 +8,7 @@
   "notRead": "No service was read on this evening.",
   "noEnd": "The end of a service was not read.",
   "notWhole": "No service was read from start to end.",
-  "fact": "This counts in no score."
+  "fact": "Dispatch to off blocks counts in no score."
  },
  "lineWords": {
   "head": [
@@ -165,7 +165,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -429,7 +429,7 @@
      },
      "says": [
       "The middle of your last 20 evenings is 30 min. 1 flight without a value. Your first ten evenings took about 34 min.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",
@@ -670,7 +670,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -938,7 +938,7 @@
      },
      "says": [
       "The middle of your last 20 evenings is 55 min. 1 flight without a value. Your first ten evenings took about 34 min.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",
@@ -1175,7 +1175,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1443,7 +1443,7 @@
      },
      "says": [
       "The middle of your last 20 evenings is 55 min. 1 flight without a value. Your first ten evenings took about 34 min.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",
@@ -1696,7 +1696,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1840,7 +1840,7 @@
      },
      "says": [
       "The middle of your last 10 evenings is 1 h 04 min. 1 flight without a value.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",
@@ -2090,7 +2090,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2370,7 +2370,7 @@
      },
      "says": [
       "The middle of your last 20 evenings is 38 min. 1 flight without a value.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",
@@ -2618,7 +2618,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 10 Jun 2025",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2628,7 +2628,7 @@
      "chart": null,
      "says": [
       "The trend starts with your fifth flight and two recorded evenings.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",
@@ -2768,7 +2768,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2778,7 +2778,7 @@
      "chart": null,
      "says": [
       "The trend starts with your fifth flight and two recorded evenings.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",
@@ -2824,7 +2824,7 @@
       "measure": {
        "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "The services overlap, so a minute counts once. Your own time counts before the wait for an app when both run. Not told apart are minutes wayPoint can't place. The pushback comes after this, inside taxi out. Method insights 1, scores draft 3.",
+       "method": "The services overlap, so a minute counts once. A minute with both your own time and an app's wait counts as yours. Minutes wayPoint can't place are not told apart. The pushback counts in taxi out. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2834,7 +2834,7 @@
      "chart": null,
      "says": [
       "The trend starts with your fifth flight and two recorded evenings. 7 without a value.",
-      "This counts in no score."
+      "Dispatch to off blocks counts in no score."
      ],
      "how": {
       "title": "Dispatch to off blocks",

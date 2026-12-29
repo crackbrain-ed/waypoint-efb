@@ -76,7 +76,7 @@ export function milestoneText(m: InsightMilestone, today: string): MilestoneText
 }
 
 /** What a run of landings counts, for "How measured". */
-export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it.';
+export const RUN_RULE = 'A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read.';
 
 const CAUGHT: Record<string, string> = {
   tonights: "The plan was not tonight's", filing: 'The filed plan differed from yours', atOrigin: 'The aircraft was not at the departure airport',

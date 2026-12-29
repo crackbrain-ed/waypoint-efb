@@ -62,7 +62,7 @@ test('every milestone has a name and a when', () => {
 });
 
 test('the rule of a run says what ends it', () => {
-  assert.match(RUN_RULE, /A landing without a G or a flight not read ends it\.$/);
+  assert.match(RUN_RULE, /A landing without a G ends a run\. So does a flight that was not read\.$/);
 });
 
 test('what a check caught is told in words', () => {

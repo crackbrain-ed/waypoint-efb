@@ -184,7 +184,7 @@ export function focusSay(view: Insights): FocusSay {
   const { coaching } = view, none = (...said: string[]): FocusSay => ({ goals: [], said, change: coaching.open });
   if (!coaching.open) return none(`wayPoint suggests a goal after 10 flights on one type, or 20 in all. ${soFar(view)}`);
   if (!coaching.goals.length && coaching.waiting) return none(`wayPoint suggests a goal once your older flights are worked out: ${toGo(coaching.waiting)}. Or choose your own with Change.`);
-  if (!coaching.goals.length) return none('On your last flights nothing was missed 3 times. Choose your own goal with Change.');
+  if (!coaching.goals.length) return none('No goal was missed 3 times on your last flights. Choose your own goal with Change.');
   // The core's sentence stands once, where it is said first.
   let told = false;
   const once = (line: string) => line.split(` ${ALL_TYPES}`).reduce((all, rest) => { const again = told; told = true; return `${all}${again ? '' : ` ${ALL_TYPES}`}${rest}`; });

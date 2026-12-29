@@ -140,7 +140,7 @@ test('what goes with it: two counts only from eight flights in each group, else 
 
 test('how it is measured: from where, against what, and what is left out', () => {
   const view = last20Views.full(), { method } = howApproach(view).measure;
-  assert.match(method, /^Distance and height are measured from your touchdown point\. The path is a geometric 3° path, not the runway's own glide path\. Settled is within 60 ft of it\. Flaps are the handle's position number\. Speed is above that flight's own touchdown speed\. It is settled within 10 kt of it\. Your usual needs 10 approaches before the last one\. The band leaves out the one or two highest and lowest values\. Method /);
-  assert.match(howGates(view).measure.method, /^The gates are 1,000 ft and 500 ft above your touchdown point\. Stable means speed trend, sink rate, configuration and path are inside their limits\./);
+  assert.match(method, /^Distance and height are measured from your touchdown point\. The path is a geometric 3° path, not the runway's own glide path\. Settled is within 60 ft of it\. Flaps are the handle's position number\. Speed is above that flight's own touchdown speed\. It is settled within 10 kt of it\. Your usual needs 10 approaches before the last one\. At each distance the band drops the one or two highest and lowest values\. Method /);
+  assert.match(howGates(view).measure.method, /^The gates are 1,000 ft and 500 ft above your touchdown point\. Stable means speed trend, sink rate, configuration and path are inside their limits\. A small point means not recorded\./);
   assert.equal(words.few, 'Too little was recorded to say.');
 });

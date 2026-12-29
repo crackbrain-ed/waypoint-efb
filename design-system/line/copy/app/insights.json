@@ -42,7 +42,7 @@
   "{count} hours in your logbook",
   "Best landing score so far: {value}",
   "into {code}",
-  "A run counts soft and good landings alike, by the G at touchdown. A landing without a G or a flight not read ends it.",
+  "A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read.",
   "The plan was not tonight's",
   "The filed plan differed from yours",
   "The aircraft was not at the departure airport",

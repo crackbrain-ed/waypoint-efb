@@ -176,6 +176,6 @@ test('the notes: a soft or good landing went well, a firm or hard one is not sai
 test('imported hours alone, and how the page is measured', () => {
   assert.match(importedSay({ ...loadInsights('imported').imported!, onlineMinutes: 60 }), /^1 hour online before your first flight with wayPoint\./);
   const { measure } = howHome(latest());
-  assert.match(measure.method, /^Your usual is from the 10 to 20 values before this flight\..*Your first 10 flights stand beside the last 10 from 60 flights.*For the landing over all types it is from 20 landings\..*It takes 60 flights.*G is the highest.*XTWN: hard from/);
+  assert.match(measure.method, /^Your usual is from the 10 to 20 values before this flight\..*Your first 10 flights stand beside the last 10 from 60 flights.*For the landing over all types it is from 20 landings\..*It takes 60 flights.*in your last 20 flights\. It needs at least 3 misses\. It counts the type flown last\. Under 10 flights on that type, it counts all types\..*touchdown point and centreline only from 1\.0\.16 on\..*G is the highest.*XTWN: hard from/);
   assert.match(measure.footer!, /Never compared with other pilots/);
 });
