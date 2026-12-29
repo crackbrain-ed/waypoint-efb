@@ -324,6 +324,16 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
   }
 });
 
+test('on a low phone the words of a short stretch between the aircraft and the landing stand over the line, clear of the names of the stops', () => {
+  const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/stages.json', import.meta.url), 'utf8')).warned.line as LinePicture;
+  for (const width of [360, 375, 390]) for (const height of [118, 121, 124]) {
+    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC seen online')!, box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
+    for (const s of all.stops) { const words = wordsOf(s); assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
+  }
+  // With more height the line stands as it did, and keeps every name.
+  assert.ok(laid(p, { width: 375, height: 150, edge: 18 }).all.stops.some((s) => s.stop.label === 'Top of descent' && wordsOf(s)), 'Top of descent has no name at 375x150');
+});
+
 test('in a low window the room asked for by the small steps lies under the line, which stands as without them', () => {
   const { model } = STAGES.cruise, now = drawnOf(model), hanging = { under: '', width: 200, height: 100 }, ground = (size: Size, h: Hanging | null = null) => viewOf(model, now, size, h).ground;
   const alone = ground({ width: 1000, height: 124 });
