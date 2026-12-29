@@ -1,6 +1,6 @@
 # History
 
-Line is the design system since 1.0.14. Before it the page grew in rounds, each with its own chapter of rules. This is what those rounds decided and what became of it. Nothing here is a rule: the rules are in `README.md`, `content-guide.md` and the three rule files.
+Line is the design system since 1.0.14. Before it the page grew in rounds, each with its own chapter of rules. This is what those rounds decided and what became of it. Nothing here is a rule: the rules are in `README.md`, `wording.md` and the three rule files.
 
 ## The merge, and the first three rounds
 

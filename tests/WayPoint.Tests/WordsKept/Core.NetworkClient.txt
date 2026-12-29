@@ -1,0 +1,4 @@
+ClientHandling.cs: "did not answer": {} did not answer, so wayPoint can't tell if it connects.
+ClientHandling.cs: "did not answer": {} did not answer:
+ClientHandling.cs: over 14 words: MSFS loaded the flight again or wayPoint lost sight of the aircraft, so it does not connect for you.
+FlightNetwork.cs: "did not answer": {} did not answer:

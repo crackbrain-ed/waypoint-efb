@@ -19,8 +19,8 @@ One line carries the flight. Everything else is type, space and one sky. It is t
 | `theme-rules.json`, `tablet-rules.json` | The rules by number, TH1 to TH14 for the themes and TR1 to TR6 and TR10 to TR12 for the tablet, and the limits the checks read |
 | `honest-rules.json` | The rules about cautions, failed states and honest values, HV1 to HV22, each with the tests that hold it |
 | `descriptions.json`, `COMPONENTS.md` | The words for every component, screen and text style; the JSON is the one source |
-| `content-guide.md` | The rules for every sentence of the pages, and what stands there when a value can't be read |
-| `copy/` | The copy inventory: every sentence of the program's pages, one file for each stage, each page and each source beside them. The guide says how to add one |
+| `wording.md` | How wayPoint speaks: a pattern for every kind of text, its limits, one word for one thing, and what stands there when a value can't be read. The tests read its tables |
+| `copy/` | The copy inventory: every sentence of the program's pages, one file for each stage, each page and each source beside them. `wording.md` says how to add one |
 | `scenes/` | The data the page scenes of the gallery are drawn from. The tests of the pages write it and compare it, so a scene shows what the page draws |
 | `history.md` | What the rounds before Line decided, and what became of it |
 | `tools/` | The checks, and what writes the generated files |

@@ -1,4 +1,4 @@
-// The words of the new pages: every text of stage/ and pages/ keeps the rules of design-system/line/content-guide.md and stands in the
+// The words of the new pages: every text of stage/ and pages/ keeps the rules of design-system/line/wording.md and stands in the
 // copy inventory (design-system/line/copy), what a stage draws stands there too, a sentence with a name in it reads as today under the
 // shipped catalogue, and what can't be read has its short sign and never a figure.
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ import { calledFor, say } from './names.ts';
 import type { ValueRow } from './rows.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
 
-const guide = file('design-system/line/content-guide.md');
+const guide = file('design-system/line/wording.md');
 
 // The sentences of the sources beside the pages (src/brief.ts) are listed by a run, and the difference is read:
 //   UPDATE_COPY=1 node --test src/wire/lineWords.test.ts
@@ -213,7 +213,7 @@ test('the warning ahead says what the inventory has, and nothing of that is left
 
 /** The row of the guide's table for a value, its short sign alone. */
 const signOf = (what: string): string => {
-  const then = guide.split('\n').find((l) => l.startsWith(`| ${what}`))?.split(' | ')[1];
+  const then = guide.split('\n').find((l) => l.startsWith(`| ${what} |`))?.split(' | ')[1];
   const sign = /^"([^"]+)"/.exec(then ?? '')?.[1];
   assert.ok(sign, `the guide has a sign for: ${what}`);
   return sign!;
@@ -221,10 +221,10 @@ const signOf = (what: string): string => {
 /** The five that keep a sign, with their rows of the map. `sign`: as the map has it, with the label where that stands before it. */
 const signed: { what: string; rows: ValueId[]; sign: string; drawnBy?: (m: Built) => { shown: string; figure: string | null } }[] = [
   { what: 'Fuel', rows: ['air.fuel'], sign: 'Fuel, no reading', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'air.fuel'); return { shown: v?.sign ?? '', figure: v?.figure ?? null }; } },
-  { what: 'Altimeter setting', rows: ['air.alt', 'txo.alt'], sign: 'not read', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'txo.alt'); return { shown: v ? v.sign ?? '' : m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: v?.figure ?? null }; } },
-  { what: 'ATC that', rows: ['atc.here', 'atc.row'], sign: 'No connection to {network}', drawnBy: (m) => ({ shown: m.atc?.value.sign ?? '', figure: m.atc?.value.figure ?? null }) },
+  { what: 'Altimeter setting, also one that does not follow the aircraft', rows: ['air.alt', 'txo.alt'], sign: 'not read', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'txo.alt'); return { shown: v ? v.sign ?? '' : m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: v?.figure ?? null }; } },
+  { what: 'ATC that is not read', rows: ['atc.here', 'atc.row'], sign: 'No connection to {network}', drawnBy: (m) => ({ shown: m.atc?.value.sign ?? '', figure: m.atc?.value.figure ?? null }) },
   { what: 'Network state', rows: ['head.net'], sign: '{network}?', drawnBy: (m) => ({ shown: m.net.text, figure: null }) },
-  { what: 'Squawk', rows: ['away.squawk'], sign: 'Squawk: ask ATC', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'away.squawk'); return { shown: v?.sign ? `${v.label}: ${v.sign}` : '', figure: v?.figure ?? null }; } },
+  { what: 'Squawk, while it is checked', rows: ['away.squawk'], sign: 'Squawk: ask ATC', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'away.squawk'); return { shown: v?.sign ? `${v.label}: ${v.sign}` : '', figure: v?.figure ?? null }; } },
 ];
 /** What is wrong with what stands there while the value can't be read. */
 const signFault = (sign: string, { shown, figure }: { shown: string; figure: string | null }): string | null =>
@@ -240,8 +240,8 @@ test('risk 1: the guide, the map and the short signs are one', () => {
 test('risk 1: a sample that shows a figure, a claim or a bare can\'t tell for an unread value fails, and the sign passes', () => {
   learn(wholeCatalogue());
   const samples: Record<string, string[]> = {
-    Fuel: ['0 kg', '5,400', 'about 5,400 kg', ''], 'Altimeter setting': ['STD', 'QNH 1013', '1013 hPa', ''], 'ATC that': ['126.700', 'No ATC', 'XEXA_CTR', ''],
-    'Network state': ['On VATSIM', 'Offline', 'Not online yet', ''], Squawk: ['7000', 'Squawk 2000', '0000', ''],
+    Fuel: ['0 kg', '5,400', 'about 5,400 kg', ''], 'Altimeter setting, also one that does not follow the aircraft': ['STD', 'QNH 1013', '1013 hPa', ''], 'ATC that is not read': ['126.700', 'No ATC', 'XEXA_CTR', ''],
+    'Network state': ['On VATSIM', 'Offline', 'Not online yet', ''], 'Squawk, while it is checked': ['7000', 'Squawk 2000', '0000', ''],
   };
   for (const { what } of signed) {
     const sign = signOf(what);
@@ -257,10 +257,10 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
   const unread: Record<string, ((s: Snapshot) => void)[]> = {
     Fuel: [(s) => { s.flight!.place = null; }, (s) => { s.flight!.place = { cantTell: 'The plan has no route to place the aircraft on.' }; },
       (s) => { if (s.flight!.place) Object.assign(s.flight!.place, { planFuelHereKg: null }); set(s, 'fuel', { state: 'unavailable', value: 77777 }); }],
-    'Altimeter setting': [(s) => { s.flight!.altimeter = undefined; }, (s) => { s.sim.state = 'paused'; }],
-    'ATC that': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
+    'Altimeter setting, also one that does not follow the aircraft': [(s) => { s.flight!.altimeter = undefined; }, (s) => { s.sim.state = 'paused'; }],
+    'ATC that is not read': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
     'Network state': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
-    Squawk: [(s) => { s.flight!.away!.squawk = null; }],
+    'Squawk, while it is checked': [(s) => { s.flight!.away!.squawk = null; }],
   };
   let seen = 0;
   for (const { what, drawnBy } of signed) if (drawnBy) for (const [name, answer] of [...builtAnswers(), ['back from a time away', awayViews.back()[0]] as [string, Snapshot]]) {
@@ -270,7 +270,7 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
     // During a time away the core's step says whether the pilot is connected.
     if (what === 'Network state' && answer.flight!.away) continue;
     // The core itself says that it does not know this one: the sign is right.
-    const { altimeter, atc, network } = answer.flight!, unknown = { 'Altimeter setting': !altimeter, 'ATC that': network?.state === 'unknown' || atc?.spans[0]?.kind === 'unknown', 'Network state': network?.state === 'unknown' }[what];
+    const { altimeter, atc, network } = answer.flight!, unknown = { 'Altimeter setting, also one that does not follow the aircraft': !altimeter, 'ATC that is not read': network?.state === 'unknown' || atc?.spans[0]?.kind === 'unknown', 'Network state': network?.state === 'unknown' }[what];
     if (unknown && signFault(signOf(what), before) === null) continue;
     assert.ok(signFault(signOf(what), before), `${name}: ${what} is read there`);
     for (const change of unread[what]) {

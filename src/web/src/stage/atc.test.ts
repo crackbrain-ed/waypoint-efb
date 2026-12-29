@@ -180,7 +180,7 @@ test('the words of the core for a connection under way are those of its activity
 });
 
 test('risk 6: the guide says when "likely" stands, and the mark has it', () => {
-  assert.ok(file('design-system/line/content-guide.md').includes('What is probable and not told by anyone says "likely".'));
+  assert.ok(file('design-system/line/wording.md').includes('What is probable and not told by anyone says "likely".'));
 });
 
 test('risk 12: with another network, client and charts, their names are said and none of the shipped ones', () => {
