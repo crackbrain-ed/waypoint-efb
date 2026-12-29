@@ -14,7 +14,7 @@ export const flying = {
   'txo.wind': { shows: 'Wind, with its arrow', reads: ['live.windFrom', 'live.windSpeed'], shape: ['wire/format.ts', 'stage/wind.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'txo.alt': { shows: 'The altimeter setting', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { sign: 'not read' }, stale: { sign: 'not read' }, pace: 'snap' },
   'txo.squawk': { shows: 'Squawk', reads: ['live.squawk'], shape: ['text'], missing: 'hide', pace: '15 s' },
-  'txo.toff': { shows: 'Take-off in so many minutes', reads: ['live.planTakeOff', 'live.now'], shape: ['stage/minutes.ts'], missing: 'hide', pace: 'snap' },
+  'txo.toff': { shows: "Take-off, about, with the plan's time under it, or the plan's alone", reads: ['live.figures', 'live.plan', 'live.now'], shape: ['stage/linePlace.ts', 'wire/format.ts'], missing: 'hide', pace: 'snap' },
 
   'air.level': { shows: 'Level', reads: ['live.pressureAltitude', 'live.altitude', 'live.plannedLevel'], shape: ['openLeg.level', 'wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'air.level.plan': { shows: 'Under the level: the level the plan has here, else its cruise level', reads: ['live.plannedLevel', 'live.plan'], shape: ['openLeg.level'], missing: 'hide', pace: 'snap' },
