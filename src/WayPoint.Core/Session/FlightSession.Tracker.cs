@@ -147,9 +147,9 @@ public sealed partial class FlightSession
     public bool TrackerWants(DateTimeOffset now, TimeSpan at) =>
         Handled() is { } handling && Plan is { } plan && handling.Wants(Facts(plan, now, false, null, null, null), at);
 
-    /// <summary>wayPoint's own flight, for the window to compare with; null while the tracker is not handled or there is no plan.</summary>
+    /// <summary>wayPoint's own flight, for the window to compare with; null while the tracker is not handled or the plan lacks one of them: nothing is pressed on a route alone.</summary>
     public TrackedFlight? TrackedFlight() =>
-        HandlesTracker && Plan?.Picked is { } p ? new(p.Callsign, p.Origin.Icao, p.Destination.Icao) : null;
+        HandlesTracker && Plan?.Picked is { } p && new TrackedFlight(p.Callsign, p.Origin.Icao, p.Destination.Icao) is { Complete: true } its ? its : null;
 
     /// <summary>The id and log facts a look begins with.</summary>
     public TrackerLogFacts? TrackerLogNow() => Plan?.Log;
@@ -167,6 +167,7 @@ public sealed partial class FlightSession
         if (plan.LooksAgain && _flight is { Status: FlightStatus.Open } flight && (handling.Still == StillTracks.Yes
             || !(flight.Active && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules))))
             Apply(plan.LookedAgain(handling.Still, now), now);
+        if (handling.Runs) Apply(plan.TrackerRuns(now), now);
         // The log's line closes it too, where the line is applied.
         if (handling.BookingShows)
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Refresh), $"Your booking shows in {TrackerName}", now), now);

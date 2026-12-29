@@ -18,7 +18,7 @@ public sealed partial class PlanFlow
 
     public TrackerLogFacts Log => new(_readable, _completed, _trackedLines, _sentLines, _startsFailed);
 
-    private bool _looksAgain, _otherTracked, _flownInLog;
+    private bool _looksAgain, _otherTracked, _flownInLog, _seenRunning;
     /// <summary>When the start was asked for again: one time for one restart, so it is told once.</summary>
     private DateTimeOffset? _askedAgainAt;
 
@@ -50,6 +50,16 @@ public sealed partial class PlanFlow
             (start.Done, start.Close, start.ClosedAt, start.Fact) = (false, "seen", null, null);
             start.RaisedAt = _askedAgainAt ??= now;
         }
+        Advance(now, events);
+        return new(events);
+    }
+
+    /// <summary>The window shows this flight under way, whoever started it and whenever: there is nothing left to refresh or start.</summary>
+    public PlanEffects TrackerRuns(DateTimeOffset now)
+    {
+        if (_seenRunning) return PlanEffects.None;
+        _seenRunning = true;
+        List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
     }
@@ -133,7 +143,7 @@ public sealed partial class PlanFlow
         // Nobody can tell yet, or the tracker asks: that it has not started the flight is not known.
         if (_looksAgain && !LogTracks && Handling is { On: true, Still: null or StillTracks.CantTell or StillTracks.Asks } again)
             return again.Still == StillTracks.Asks ? again.Start?.Line : again.Unsure;
-        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || start == "seen"
+        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || _seenRunning || start == "seen"
             || StateOf(AskId.MakePlan) != "seen" || StateOf(AskIds.Of(TrackerStep.Complete)) is not null) return null;
         // Off blocks the start goes before a refresh still open.
         var open = asks.Where(a => (a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Refresh)) || a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Start))) && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();

@@ -187,6 +187,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     /// <summary>The window showed this flight under way. Once it is cancelled there, only the pilot starts it again.</summary>
     private bool _runs;
+    public bool Runs => _runs;
 
     /// <summary>A readable open look showed the open flight with this flight's line.</summary>
     public bool BookingShows { get; private set; }

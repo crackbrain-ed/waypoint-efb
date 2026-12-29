@@ -1700,7 +1700,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     /// <summary>Booked and flown to the stand, with Pegasus's "Completed" read. Gives the last sample.</summary>
     private SimSampled Stand(double destinationMovedDeg) => Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + destinationMovedDeg } });
 
-    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880)
+    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880, bool logged = true)
     {
         var example = Support.Example();
         var signals = example.Signals().TakeWhile(s => s.At <= example.StartUtc.AddSeconds(seconds)).ToList();
@@ -1726,7 +1726,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             _session.Tick(signal.At);
             (_now, last) = (signal.At, signal as SimSampled ?? last);
         }
-        _session.TrackerArrived(_session.TrackerWatch()!, new(true, seconds < 2880 ? [TrackerSign.TrackingStarted] : [TrackerSign.TrackingStarted, TrackerSign.Completed]), _now);
+        _session.TrackerArrived(_session.TrackerWatch()!, new(true, !logged ? [] : seconds < 2880 ? [TrackerSign.TrackingStarted] : [TrackerSign.TrackingStarted, TrackerSign.Completed]), _now);
         return last!;
     }
 
@@ -1911,6 +1911,24 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         // The press on the phone and on the PC is the same one.
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
         Assert.Null(PressOn(parked, TheEnd));
+    }
+
+    [Fact]
+    public void A_flight_the_tracker_shows_under_way_is_neither_refreshed_nor_started_again()
+    {
+        Stand(p => p, seconds: 60, logged: false);
+        string[] Asked() => [.. Flight().Asks.Where(a => a.ClosedAt is null && a.Id is "refreshPegasus" or "startPegasus").Select(a => a.Id)];
+        Assert.Equal(["refreshPegasus", "startPegasus"], Asked());
+        var under = Look(complete: ControlState.Disabled, cancels: 1, steps: 4, line: FlightMatch.Same);
+        Assert.Null(_session.TrackerTurn(_now, TimeSpan.FromSeconds(1), true, true, under.Told(), _session.TrackerLogNow()));
+        Assert.Empty(Asked());
+    }
+
+    [Fact]
+    public void Nothing_is_pressed_for_a_plan_without_a_callsign()
+    {
+        Stand(p => p with { Callsign = null });
+        Assert.Null(_session.TrackedFlight());
     }
 
     private void Feed(SimSampled last, Func<SimSample, SimSample> change)
