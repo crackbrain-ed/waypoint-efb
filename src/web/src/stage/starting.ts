@@ -64,7 +64,7 @@ function othersOf(s: Snapshot): App[] {
   const mine = live.starting(s)?.tools ?? [], flow = live.flow(s) ?? [];
   return (live.tools(s) ?? []).filter((t) => (flow.includes(t.id) || t.id === SIM) && !mine.some((m) => m.id === t.id)).map((t) => {
     const coming = t.id === SIM && (t.state === 'running' || t.state === 'wasRunning') ? simComing(s) : null, { said, state, step } = beside[t.state] ?? beside.cantTell!;
-    return { id: t.id, name: first(t), icon: t.id, ...(coming === 'loading' || coming === 'notReady' ? { said: coming === 'loading' ? 'Loading, not ready yet' : 'Not ready', state: 'notRunning' as const, step: 'work' as const } : { said, state, step }) };
+    return { id: t.id, name: first(t), icon: t.id, ...(coming === 'loading' || coming === 'notReady' ? { said: coming === 'loading' ? 'Still loading' : 'Not ready', state: 'notRunning' as const, step: 'work' as const } : { said, state, step }) };
   });
 }
 
@@ -154,7 +154,7 @@ function lacks(run: Starting): string {
   if (run.sim === 'notReady') return 'MSFS was not ready in time.';
   if (run.sim === 'closed') return 'MSFS closed.';
   if (every((t) => t.why === 'changed')) return `${opens(all)} changed.`;
-  if (every((t) => t.state === 'cantTell')) return `wayPoint doesn't know if ${list(names)} ${names.length > 1 ? 'run' : 'runs'}.`;
+  if (every((t) => t.state === 'cantTell')) return `wayPoint doesn't know if ${list(names)} ${names.length > 1 ? 'are' : 'is'} running.`;
   if (all.some((t) => t.state === 'cantTell')) return 'Not all your apps are seen running.';
   if (names.length > NAMED) return `${names.length} of your apps are not running.`;
   if (every((t) => t.state === 'didntStart' && tried.concat('notRecorded').includes(t.why ?? ''))) return `${opens(all)} didn't start.`;
@@ -167,7 +167,7 @@ function whyOf(run: Starting, line: string): string {
   const rest = named ? line.replace(/^Still to start: .*?\.(?:\s|$)/, '') : line;
   // That they ran is said by "are not running".
   return rest.replace(/(It|They) ran before and (is|are) not running now\.\s*/, (said) => (/not running\.$/.test(lacks(run)) ? '' : said)).replace(/MSFS (was not ready in time|closed)\.\s*/, (said) => (lacks(run) === said.trim() ? '' : said))
-    .replace("wayPoint can't tell if it is running, so it started nothing.", (said) => (lacks(run).startsWith("wayPoint doesn't know") ? 'wayPoint started nothing.' : said)).trim();
+    .replace("wayPoint doesn't know if it is running, so it started nothing.", (said) => (lacks(run).startsWith("wayPoint doesn't know") ? 'wayPoint started nothing.' : said)).trim();
 }
 
 /** Those that didn't start so far, while the others go on. */
@@ -233,7 +233,7 @@ export function ofRun(s: Snapshot, page: Page, flight: string, asked: boolean, a
   if (run.missing.length) return asked && !failed ? null : step('next', { tone: 'plain', icon: 'power', text: failed ?? lacks(run) });
   if (asked) return null;
   // Those that wait go on by themselves with the sim. With none waiting, what ran is looked for again after a restart.
-  return run.tools.some((t) => t.state === 'waiting') ? step('next', { tone: 'plain', icon: 'power', text: `Waiting for MSFS, then ${next}.` }) : step('work', { tone: 'working', icon: 'power', text: 'wayPoint checks what runs.' });
+  return run.tools.some((t) => t.state === 'waiting') ? step('next', { tone: 'plain', icon: 'power', text: `Waiting for MSFS, then ${next}.` }) : step('work', { tone: 'working', icon: 'power', text: 'wayPoint checks what is running.' });
 }
 
 const ran = (t: StartingTool) => t.state === 'running' || t.state === 'wasRunning';

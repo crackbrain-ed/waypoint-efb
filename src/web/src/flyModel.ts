@@ -49,7 +49,7 @@ export const rowAirline = (row: FlightRow, identity: AirlineIdentity | null | un
 const unreadAirlines: Record<AirlinesWhy, string> = {
   noCards: "vAMSYS's airline page shows no airline card.",
   badCard: 'an airline card lacks its name, code or id.',
-  noPick: 'an airline card has no pick button wayPoint knows.',
+  noPick: 'an airline card has no button wayPoint knows.',
   notShown: 'vAMSYS did not show its airline page.',
 };
 
@@ -75,18 +75,18 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
       case 'done': return says(`vAMSYS now has you at ${name}.`);
       case 'already': return says(`vAMSYS already has you at ${name}. Nothing was pressed.`);
       case 'bookingOpen': return says('You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.');
-      case 'bookingUnknown': return says("wayPoint doesn't know if a booking is open in vAMSYS, so it did not switch.");
-      case 'notConfirmed': return says(`wayPoint pressed ${name}, but vAMSYS did not confirm it. wayPoint can't tell which airline is active. Read again.`);
+      case 'bookingUnknown': return says("wayPoint doesn't know if a booking is open in vAMSYS. It did not switch your airline.");
+      case 'notConfirmed': return says(`wayPoint pressed ${name}, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Read again.`);
       case 'notListed': return says(`vAMSYS no longer lists ${name} as it was shown. Nothing was pressed.`);
-      case 'unreadable': return says("Your airlines were not read, so wayPoint did not switch. Nothing was pressed.", true);
-      case 'signedOut': return says('vAMSYS asks you to sign in, so wayPoint did not switch. Nothing was pressed.', true);
+      case 'unreadable': return says("Your airlines were not read, so wayPoint pressed nothing.", true);
+      case 'signedOut': return says("You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.", true);
       case 'chooseInWindow': return says('vAMSYS asks which airline. Choose it in the window.', true);
-      case 'noAnswer': return says('vAMSYS did not answer, so wayPoint did not switch. Nothing was pressed.');
+      case 'noAnswer': return says("vAMSYS didn't answer, so wayPoint pressed nothing.");
       case 'notPressed': return says('wayPoint could not make the press in vAMSYS. Nothing was pressed.', true);
     }
   }
   if (identity?.changed) return says(AIRLINE_CHANGED);
-  if (!identity?.list && identity?.why) return { list: null, words: `Your airlines were not read: ${unreadAirlines[identity.why]} Nothing was pressed.`, window: true, working: false };
+  if (!identity?.list && identity?.why) return { list: null, words: `Your airlines were not read: ${unreadAirlines[identity.why]} wayPoint pressed nothing.`, window: true, working: false };
   if (list && !list.some((c) => c.current)) return says("wayPoint doesn't know which of your airlines is active.");
   return says(null);
 }
@@ -101,7 +101,7 @@ export const dayWords = (date: string) => {
 export function planMeta(plan: MadePlan, now: string): string {
   const aircraft = [plan.registration, plan.aircraftIcao].filter(Boolean).join(' ');
   const day = plan.madeAt.slice(0, 10) === now.slice(0, 10) ? '' : `${shortDate(plan.madeAt)}, `;
-  return [`Made ${day}${clock(plan.madeAt)}Z`, aircraft || null].filter(Boolean).join(' · ');
+  return [`From ${day}${clock(plan.madeAt)}Z`, aircraft || null].filter(Boolean).join(' · ');
 }
 
 /**

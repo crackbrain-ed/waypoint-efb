@@ -510,7 +510,7 @@ public static class WebServer
     private sealed record ReadBody(string? Reason);
     private sealed record UsePlanBody(string? RequestId);
     private sealed record NoBookingBody(DateTimeOffset? Press);
-    /// <param name="Plan">With "Yes, fly it": the plan that was shown.</param>
+    /// <param name="Plan">With "Use this plan": the plan that was shown.</param>
     private sealed record FlyBookingBody(string? Scenario, string? Plan, string? From, string? To);
     private sealed record NotItsPlanBody(string? Plan);
     private sealed record FilingOpenBody(bool? Site);

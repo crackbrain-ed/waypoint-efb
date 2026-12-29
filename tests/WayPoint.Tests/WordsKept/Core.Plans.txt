@@ -26,7 +26,6 @@ PlanFlow.cs: "come back and press": Make the plan in {} for this flight, then co
 PlanFlow.cs: "come back and press": Press Generate there, then come back and press I've generated it.
 PlanFlow.cs: "make the plan": Make the plan in {} for this flight, then come back and press I've generated it.
 PlanFlow.cs: "needs you": wayPoint needs you:
-PlanFlow.cs: "pick": In the World Map pick a gate there, then Fly.
 PlanFlow.cs: "picked": plan has {}, you picked {} {}
 PlanFlow.cs: "tap": start the flight in {} now, or tap Done if it already tracks.
 PlanFlow.cs: "tap": {} Start it there, or tap Done again to close this.

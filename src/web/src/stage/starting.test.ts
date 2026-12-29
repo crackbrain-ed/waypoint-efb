@@ -101,7 +101,7 @@ test('risk 4: "Start it again" only where the press starts that one alone; else 
 test('risk 5: one the core can\'t tell about has its own mark and word, and is never lit or counted as running', () => {
   const d = view('unknown'), step = d.step!.steps.find((x) => x.name === 'vPilot')!;
   assert.deepEqual([step.state, step.said, step.app!.state], ['unknown', 'Not known', 'dim']);
-  assert.deepEqual([d.sentence!.text, d.sentence!.tone], ["wayPoint doesn't know if vPilot runs.", 'turn']);
+  assert.deepEqual([d.sentence!.text, d.sentence!.tone], ["wayPoint doesn't know if vPilot is running.", 'turn']);
   const signs = appSigns(startingViews.unknown()[0] as Snapshot);
   assert.deepEqual(signs.map((a) => a.state), ['running', 'running', 'unknown', 'running']);
   // Also where the newest look can't tell of one that ran.
@@ -272,7 +272,7 @@ for (const at of moving) test(`${at}: the sentence of the flight stays while not
 test('a run that is held says in the list when the apps start, and that nothing was started', () => {
   for (const name of ['starting-held-after-restart', 'starting-held-booking', 'starting-held-filing'] as const) {
     const s = load(name), says = runSays(s.flight!.starting!, s.flight!.start?.scenario)!, d = now(s);
-    assert.match(says.line, /^They start in this order once the flight is .*\. Stop now and nothing was started\.$/);
+    assert.match(says.line, /^They start in this order once the flight is .*\. Stop now, and none of them starts\.$/);
     for (const rows of [d.stops.start.rows, moreOf(s, false).apps!.rows]) assert.equal(rows.filter((r) => r.label === says.title && r.text === says.line).length, 1, name);
   }
   assert.ok(!moreOf(startingViews.held()[0] as Snapshot, false).apps!.rows.some((r) => /not started yet/.test(r.label)));
@@ -293,7 +293,7 @@ test('with one closed by the pilot or left out, one that ran and is gone is stil
 
 test('that nobody can tell is said once', () => {
   const { text, second } = view('unknown').sentence!;
-  assert.deepEqual([text, second], ["wayPoint doesn't know if vPilot runs.", "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM."]);
+  assert.deepEqual([text, second], ["wayPoint doesn't know if vPilot is running.", "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM."]);
 });
 
 for (const at of moving) test(`${at}: with the core's question about the apps open, the sentence of the flight stands with it`, () => {

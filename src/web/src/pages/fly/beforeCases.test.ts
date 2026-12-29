@@ -168,11 +168,11 @@ test('each other press sends what today sends: a sign-in, the window, the report
 });
 
 test("another plan of the planner's: nothing starts before the pilot has chosen, and both ways lead on", async () => {
-  for (const [label, to] of [['Make a new plan', null], ['Fly that plan', 'XEXC']] as const) {
+  for (const [label, to] of [['Generate a new plan', null], ['Fly that plan', 'XEXC']] as const) {
     const b = await openBefore(caseViews.otherPlan());
     assert.equal(words(b), "SimBrief's latest plan is XEXA to XEXC.");
     assert.ok(!dispatch(b));
-    assert.match(text(b, '.wl-page-before__under'), /Made 09:40Z/);
+    assert.match(text(b, '.wl-page-before__under'), /From 09:40Z/);
     assert.ok(!/XEXC/.test(text(b, '.wl-page-before__under')), 'the route is said once');
     await press(b, label);
     assert.ok(!/latest plan is/.test(words(b)));
@@ -203,7 +203,7 @@ test('signed out by now: what became of the jumpseat is still said, and nothing 
     const view = jumpsTo(at, { says: 'No seat.' });
     Object.assign(view.snapshot, { sessions: { ...view.snapshot.sessions, vamsys: 'signedOut' } });
     const b = await openBefore(view);
-    assert.equal(words(b), 'You are signed out of vAMSYS.');
+    assert.equal(words(b), "You're signed out of vAMSYS.");
     const said = jumpseatSays(view.snapshot.jumpseat!, 'XEXD', 'Example Air', view.snapshot.now), under = text(b, '.wl-page-before__under');
     assert.ok(under.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '')), `${at}: ${under}`);
     assert.equal(b.page.all('[data-press="fly.jumpseat"], [data-press="fly.jumpseat.other"]').filter((e) => !/did not go through/.test(e.textContent!)).length, 0, at);
@@ -214,7 +214,7 @@ test('signed out by now: what became of the jumpseat is still said, and nothing 
 test('a jumpseat that waits for the pilot and a list that asks the same say it once, with one press', async () => {
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) for (const list of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
     const b = await openBefore(jumpsTo(at, {}, airlineLists({ at: list }))), under = text(b, '.wl-page-before__under'), same = at === list || (at !== 'signedOut' && list !== 'signedOut');
-    assert.equal(/You are signed out of|asks whether|asks which/.test(under), !same, `${at}, ${list}: ${under}`);
+    assert.equal(/You're signed out of|asks whether|asks which/.test(under), !same, `${at}, ${list}: ${under}`);
     assert.equal(b.page.all('.wl-app-shell__side button, .wl-page-before__under button').filter((e) => /^fly\.(signIn|lists\.show)$/.test((e as HTMLElement).dataset.press!)).length, same ? 1 : 2, `${at}, ${list}`);
     assert.ok(!dispatch(b), at);
     b.end();
