@@ -111,7 +111,7 @@ export function WeatherBlock({ name, word, icon, forecast, cells, wires, times, 
       {(times || rows > 0) && <div className="wl-weather-block__row wl-weather-block__times" data-row="times">
         {times && <>
           <span className="wl-said">{times.said}</span>
-          <span className="wl-weather-block__clocks" aria-hidden="true">
+          <span className="wl-weather-block__clocks" data-about={times.kind ? true : undefined} aria-hidden="true">
             {times.kind && <span className="wl-weather-block__word">{times.kind}</span>}
             {times.local && <><b className="wl-weather-block__time" data-v={wires?.local}>{times.local.time}</b><span className="wl-weather-block__word">{times.local.word}</span></>}
             <b className="wl-weather-block__time" data-v={wires?.zulu}>{times.zulu}</b>{times.note && <span className="wl-weather-block__word" data-v={wires?.light}>{times.note}</span>}

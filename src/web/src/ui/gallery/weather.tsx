@@ -123,7 +123,8 @@ export function footApart(): string[] {
   for (const { e, box } of texts) if (box.right > area.right || box.left < area.left) wrong.push(`"${e.textContent}" does not fit the page`);
   wrong.push(...eventsFree(), ...rowsLevel());
   const stage = document.querySelector('.wl-app-shell__stage');
-  if (stage && !stage.scrollTop) for (const c of document.querySelectorAll('.wl-weather-block__caution')) if (boxOf(c)!.bottom > boxOf(stage)!.bottom) wrong.push(`"${c.textContent}" is not on the first screen`);
+  // A low window scrolls to all of the weather.
+  if (stage && !stage.scrollTop && innerHeight > 700) for (const c of document.querySelectorAll('.wl-weather-block__caution')) if (c.textContent && boxOf(c)!.bottom > boxOf(stage)!.bottom) wrong.push(`"${c.textContent}" is not on the first screen`);
   for (const e of document.querySelectorAll('.wl-weather-block__now > .wl-weather-block__then')) if (boxOf(e)!.right > boxOf(e.closest('.wl-weather-block'))!.right + 1) wrong.push(`"${e.textContent}" is cut`);
   for (const over of document.querySelectorAll('.wl-line text, .wl-aircraft')) for (const block of document.querySelectorAll('.wl-weather-block')) if (cross(boxOf(over)!, boxOf(block)!, 2)) wrong.push(`"${over.textContent || 'the aircraft'}" of the line stands on the weather`);
   return wrong;

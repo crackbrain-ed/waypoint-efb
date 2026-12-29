@@ -25,6 +25,8 @@
   .wl-weather-block__now b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .wl-weather-block__now .wl-weather-block__then { flex: none; }
   .wl-weather-block__clocks { display: flex; align-items: baseline; gap: var(--wl-space-2); margin: calc(var(--wl-space-1) / -4) 0; }
+  /* With "about" before them, "landing, sun going down" has just enough room. */
+  .wl-weather-block__clocks[data-about="true"] { gap: var(--wl-space-1); }
   .wl-weather-block__time { font: var(--wl-type-lead-strong); }
   .wl-weather-block__word, .wl-weather-block__then, .wl-weather-block__source, .wl-weather-block__none { color: var(--wl-color-muted); }
   .wl-weather-block__cell { display: inline-flex; align-items: center; gap: var(--wl-space-1); }
