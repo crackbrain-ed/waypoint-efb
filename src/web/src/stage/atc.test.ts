@@ -156,7 +156,7 @@ test('risk 4: a lost connection is the amber sentence with its way back, and the
   assert.deepEqual([d.buttons.filled?.label, d.buttons.filled?.args, d.buttons.link?.press], ['Reconnect', { flight: 'example', press: 'back' }, 'away.stay']);
   // Only the time is known: the core has no ask open, so there is nothing to press.
   const only = cruise((s) => { s.flight!.offSince = s.now; s.flight!.network!.state = 'notConnected'; });
-  assert.deepEqual([only.net.state, only.buttons.filled, only.sentence?.second], ['lost', null, 'Check vPilot and connect again.']);
+  assert.deepEqual([only.net.state, only.buttons.filled, only.sentence?.second], ['lost', null, 'Look in vPilot and connect again.']);
   // It comes before a call and a warning.
   const both = drawn(calling(droppedOut(stations(load('vatsim-cruise')))));
   assert.deepEqual([both.sentence?.tone, both.values[0].wire, both.calls, both.list.rows[0].wire, both.clear?.press, both.buttons.link?.press], ['caution', 'air.togo', false, 'atc.calls', 'atc.clear', 'away.stay']);

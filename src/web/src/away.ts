@@ -64,12 +64,12 @@ function unaskedBar(away: AwayView, airline: string | false, net: string): AwayB
   if (other) return {
     title: other,
     line: sentences(unsaved, 'wayPoint does not count that as this flight.', away.noPlugin
-      ? 'Reconnect shows what to enter in vPilot.' : 'Reconnect asks again before it ends that connection.'), ...asks,
+      ? 'Reconnect shows what to paste in vPilot.' : 'Reconnect asks again before it ends that connection.'), ...asks,
   };
   return {
-    title: away.sinceUnknown ? `Off ${net}. Can't tell since when: wayPoint was not watching.` : off,
-    line: sentences(unsaved, "wayPoint doesn't see why the connection ended.", ...(away.noPlugin
-      ? [away.why, 'Reconnect checks who is online, then shows what to enter in vPilot.']
+    title: away.sinceUnknown ? `Off ${net}. Not known since when: wayPoint was not watching.` : off,
+    line: sentences(unsaved, "wayPoint doesn't know why the connection ended.", ...(away.noPlugin
+      ? [away.why, 'Reconnect checks who is online, then shows what to paste in vPilot.']
       : [`Reconnect connects vPilot as ${away.callsign} and looks for your flight plan.`,
         away.ifGone && ifGone[away.ifGone]]), airline),
     ...asks,
@@ -89,7 +89,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
   switch (away.step) {
     case 'askLeave': return {
       title: away.here ? 'Tell the controller before you leave' : `Step away from ${net}`,
-      line: away.notSaved ? "wayPoint can't save this, so it did not disconnect."
+      line: away.notSaved ? `wayPoint can't save this, so it did not disconnect. ${away.here ? 'Disconnect in vPilot once they agree.' : 'If a controller covers you, tell them first. Then disconnect in vPilot.'}`
         : sentences(away.here ? `${away.here.callsign} · ${away.here.frequency} is online here. VATSIM asks for their permission first.`
           : "wayPoint doesn't know if a controller covers you. If one does, tell them first.", airline),
       main: press('Disconnect now', 'now'), others: stayConnected,

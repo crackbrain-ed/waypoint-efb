@@ -24,6 +24,8 @@
   { "says": "{network} asks for their permission first.", "reads": "VATSIM asks for their permission first." },
   "wayPoint can't save this, so it did not disconnect.",
   "Tell {what} before you leave.",
+  { "says": "Tell {what} first. Then disconnect in {client}.", "reads": "Tell {what} first. Then disconnect in vPilot." },
+  { "says": "If a controller covers you, tell them first. Then disconnect in {client}.", "reads": "If a controller covers you, tell them first. Then disconnect in vPilot." },
   "wayPoint doesn't know if a controller covers you.",
   "If one does, tell them first.",
   { "says": "Leave {network}", "reads": "Leave VATSIM" },
