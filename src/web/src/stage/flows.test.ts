@@ -31,7 +31,7 @@ test('risk 7: with other names the sentences have those, and none of the shipped
   }
   const f = flow();
   assert.deepEqual([step(f, 'book').by, step(f, 'plan').by, step(f, 'file').by, step(f, 'connect').by], ['Example Air', 'Example Plans', 'ExNet', 'Example Client']);
-  assert.match(step(f, 'connect').says[0], /^On stand, with your flight plan on ExNet, wayPoint connects Example Client\./);
+  assert.equal(step(f, 'connect').says[0], 'wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.');
 });
 
 test('risk 7: without a catalogue, with an empty one and with one plugin missing the plain word stands there', () => {
@@ -82,7 +82,7 @@ test('risk 1: what a switch says is what is saved, also where the flight could n
   }
   view.pegasus.submit = true;
   assert.equal(savedOf(view, 'report'), false, 'the report goes only with the handling');
-  assert.equal(step(flow({ view }), 'file').says[1], 'On: wayPoint files it when you press Dispatch, once every value matches.');
+  assert.equal(step(flow({ view }), 'file').says[1], 'On: wayPoint files it after you press Dispatch, once every value matches.');
   assert.equal(step(flow(), 'file').says[1], 'Off: you file on ExNet yourself.');
   const f = flow({ view });
   assert.deepEqual([step(f, 'report').still, step(f, 'report').on, step(f, 'report').by], [true, false, 'You press Submit']);

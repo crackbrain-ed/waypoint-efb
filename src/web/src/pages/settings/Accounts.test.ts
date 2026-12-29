@@ -114,7 +114,7 @@ test('risk 7: Remove asks first; only the answer Remove sends, and Keep it, Esca
 test('F7.12: a key whose plugin is out has one row and one Remove, which asks too; on a device it says where', async () => {
   const kept = (canChange: boolean): PluginCatalogue => { const c = catalogueFor(full()); c.page!.kept = [{ id: 'gone', name: 'Example Gone', label: 'Key', remove: { route: '/api/plugins/gone/settings', with: { key: 'key' } }, canChange }]; return c; };
   const pc = await openSettings({ holds: core(full(), kept(true)) });
-  assert.match(pc.text('kept-gone'), /^Example Gone: KeySaved, but its plugin is not working now\.Remove$/);
+  assert.match(pc.text('kept-gone'), /^Example Gone: KeySaved, but its plugin is not working\. Look in Settings, Plugins\.Remove$/);
   await pc.press('kept-gone', 'acct.key.remove');
   pc.page.click(answerIn('Remove'));
   await tick();
@@ -340,7 +340,7 @@ test('"Enter a new key" opens the account with the focus in the field for it; a 
     page.click(document.querySelector<HTMLElement>('[data-press="more.key"]')!);
     await until(() => document.activeElement!.closest('.wl-row'));
     assert.equal(document.activeElement === input(row('account-fr24-key')), true, 'the focus is in the field');
-    assert.match(row('account-fr24-key').textContent!, /did not accept the saved key/);
+    assert.match(row('account-fr24-key').textContent!, /Flightradar24 did not accept the saved key\. A new one is checked with Flightradar24 before it replaces it\. The key stays on this PC\./);
     end();
   }
 });

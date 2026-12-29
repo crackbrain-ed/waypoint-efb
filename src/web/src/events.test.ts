@@ -114,7 +114,7 @@ test('the words of the airline’s events are the plan’s', () => {
     ['noAnswer', "vAMSYS didn't answer.", ['again']],
     ['chooseAirline', 'vAMSYS asks which airline.', ['window']],
     ['robotCheck', 'vAMSYS asks whether you are a person.', ['window']],
-    ['noWindow', "wayPoint can't open its own window on this PC.", ['open']],
+    ['noWindow', "wayPoint can't open its own window on this PC. Your airline's events are not read.", ['open']],
     ['notInUse', "Your airline's plugin is not working.", ['open']],
   ];
   for (const [at, words, presses] of all) assert.deepEqual(state({ at, ...none }), { words, presses, ...(at === 'reading' ? { reads: true } : {}) }, at);
@@ -132,6 +132,7 @@ test('the words of the airline’s events are the plan’s', () => {
     { words: "Not read again: you're signed out of vAMSYS.", presses: ['signIn'] });
   assert.deepEqual(state({ at: 'unreadable', readAt: '2026-01-10T09:02:00Z' }),
     { words: "vAMSYS's events were not read again.", presses: ['again', 'open'] });
+  assert.equal(state({ at: 'noWindow', readAt: '2026-01-10T09:02:00Z' })!.words, "wayPoint can't open its own window on this PC. Your airline's events are not read again.");
   // Its plugin is off: the core's sentence, and nothing that reads.
   const off = 'Example Air stopped answering. It is off until wayPoint restarts.';
   assert.deepEqual(state({ at: 'notInUse', off, ...none }), { words: off, presses: ['open'] });

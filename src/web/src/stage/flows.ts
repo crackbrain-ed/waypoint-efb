@@ -193,7 +193,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   if (id === 'connect' || id === 'report') {
     const missing = line.state === 'missing', state = missing ? NOT_FOUND : undefined;
     if (id === 'connect') {
-      const says = [say('On stand, with your flight plan on {network}, wayPoint connects {client}. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
+      const says = [say('wayPoint connects {client} on stand, once your flight plan is on {network}. It disconnects {client} once you are parked. Both times it waits a few seconds, so you can stop it.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
       return { ...base, on: saved, does, state, notes, says: now ? [...says, now] : says, rows: [...toPlanner, ...help(line.id, at, told)] };
     }
     const handles = setup.tracker(view).on;
@@ -228,7 +228,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
       if (setup.plannerInBrowser(view)) return { ...drawn, link: toAccount(line.id, 'Your browser'), says: [ended(line.does), 'That is set in its account.'] };
       return { ...drawn, on: saved, says: [say('On: wayPoint fills in {planner}, checks the values and generates the plan once. Off: you generate it there.')] };
     case 'file':
-      return { ...drawn, on: saved, does, says: [ended(line.does), saved ? say('Off: you file on {network} yourself.') : 'On: wayPoint files it when you press Dispatch, once every value matches.'] };
+      return { ...drawn, on: saved, does, says: [ended(line.does), saved ? say('Off: you file on {network} yourself.') : 'On: wayPoint files it after you press Dispatch, once every value matches.'] };
   }
 }
 

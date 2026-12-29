@@ -429,7 +429,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -914,7 +914,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1398,7 +1398,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1889,7 +1889,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2375,7 +2375,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2870,7 +2870,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -3854,7 +3854,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint can't find Example Client on this PC."
      ],
@@ -4519,7 +4519,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -5084,7 +5084,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -5646,7 +5646,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -6161,7 +6161,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -6650,7 +6650,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -7041,7 +7041,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "On stand, with your flight plan on ExNet, wayPoint connects Example Client. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],

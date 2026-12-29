@@ -239,6 +239,12 @@ public sealed class PluginSettingsTests
             + "wayPoint has no approval from them yet, so your account could be affected.",
             BuiltIn.All.Select(make => make().Manifest).Single(m => m.Id == "vamsys").Settings.Single(s => s.Key == "bookForMe").Help);
 
+    [Theory]
+    [InlineData("fr24", "key", "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The key stays on this PC.")]
+    [InlineData("vpilot", "connectForMe", "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.")]
+    public void A_note_of_privacy_or_of_stopping_keeps_every_fact(string plugin, string key, string help) =>
+        Assert.Equal(help, BuiltIn.All.Select(make => make().Manifest).Single(m => m.Id == plugin).Settings.Single(s => s.Key == key).Help);
+
     /// <summary>K2b.3, K2b.8: nothing a flow does is a switch here, and every link leads to a plugin there is.</summary>
     [Fact]
     public void The_twelve_declare_these_settings()

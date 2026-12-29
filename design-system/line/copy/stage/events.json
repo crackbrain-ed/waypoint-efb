@@ -23,7 +23,7 @@
   { "says": "You're signed out of {airline}.", "reads": "You're signed out of vAMSYS." },
   { "says": "{airline}'s events were not read.", "reads": "vAMSYS's events were not read." },
   { "says": "{airline} didn't answer.", "reads": "vAMSYS didn't answer." },
-  "wayPoint can't open its own window on this PC.",
+  "wayPoint can't open its own window on this PC. Your airline's events are not read.",
   "Your airline's plugin is not working.",
   { "says": "Connect {airline} to see your airline's events.", "reads": "Connect vAMSYS to see your airline's events." },
   { "says": "wayPoint reads your airline's events once Book for me in {airline} is on.", "reads": "wayPoint reads your airline's events once Book for me in vAMSYS is on.", "names": [ "Book for me" ] },

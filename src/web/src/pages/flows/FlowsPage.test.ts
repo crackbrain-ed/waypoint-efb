@@ -478,7 +478,7 @@ test('Forget this app asks first; Keep it sends nothing, Forget it sends one pos
   change(view.view, 'x-1', { name });
   const told = await openFlowsPage(view), { page, sent, press } = told;
   await press('[data-press="flows.app.forget"]');
-  assert.match(dialog()!.textContent!, /^Forget <img src=x onerror=alert\(1\)>\?.*Flights you have flown keep its name/);
+  assert.match(dialog()!.textContent!, /^Forget <img src=x onerror=alert\(1\)>\?.*wayPoint forgets its start options, where its file is and your approval of it\. The app itself stays on this PC and is not closed\. Flights you have flown keep its name\. A copy you saved with Reset still holds its options\./);
   assert.equal(document.querySelector('img'), null);
   page.click(dialog()!.querySelector<HTMLElement>('[data-press="flows.app.keep"]')!);
   await tick();

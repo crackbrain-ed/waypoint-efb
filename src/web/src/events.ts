@@ -212,7 +212,7 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
   unreadable: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
-  noWindow: () => ({ words: "wayPoint can't open its own window on this PC.", presses: ['open'] }),
+  noWindow: () => ({ words: "wayPoint can't open its own window on this PC. Your airline's events are not read.", presses: ['open'] }),
   // Once the time has come: until then the core's sentence stands here.
   limited: () => ({ words: 'Not read yet.', presses: ['read'] }),
   // The flights wait for it, and the events with them.
@@ -264,8 +264,8 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
-      // That the events were not read is what `before` says: only "again" is new.
-      words: at === 'unreadable' ? state.words.replace(/\.$/, ' again.') : words.before(state.words.replace(/^You're/, "you're")),
+      // These two say already that the events are not read: only "again" is new.
+      words: ['unreadable', 'noWindow'].includes(at) ? state.words.replace(/\.$/, ' again.') : words.before(state.words.replace(/^You're/, "you're")),
       // Signed out nothing can be read: the sign-in is the way on, and wayPoint reads after it.
       presses: waits || at === 'notInUse' || at === 'signedOut' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };

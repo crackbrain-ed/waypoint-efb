@@ -43,6 +43,6 @@
   "Change",
   "Details",
   "Not working",
-  "Saved, but its plugin is not working now.",
+  "Saved, but its plugin is not working. Look in Settings, Plugins.",
   "Remove: {name}, {label}"
 ]

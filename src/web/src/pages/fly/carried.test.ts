@@ -102,7 +102,7 @@ const checked = (s: Snapshot) => { s.flight!.checks = [{ id: 'filing', state: 'm
 const cut = (s: Snapshot) => { s.flight!.status = 'interrupted'; return s; };
 const FILED = 'Filed on VATSIM as XAMPLE1, 10:00Z', ON = 'Connected as XAMPLE1', SAME = 'Same airports, alternate, level, aircraft and route as the plan.';
 const RUNS = 'MSFS 2024 is running wayPoint is connected to it.';
-const PLAN = 'Make the plan in SimBrief Plan made 10:00Z, XEXA to XEXB.';
+const PLAN = 'Generate the plan in SimBrief Plan made 10:00Z, XEXA to XEXB.';
 /** One snapshot after the other, and the message after each. */
 const told: [what: string, steps: [() => Snapshot, string | null][]][] = [
   ['nothing of what was there as the page opened', [[() => load('vatsim-connected'), null], [() => load('vatsim-connected'), null]]],

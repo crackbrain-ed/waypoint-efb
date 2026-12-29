@@ -652,7 +652,7 @@
    "under": [
     "You sign in once, in a window of wayPoint. wayPoint never sees your password. Several airlines: Settings lists them once you are signed in.",
     "What you get: Your airline's booking page.",
-    "Your first flight that needs it asks for it. You can add it later in Settings, Accounts."
+    "If you skip this, wayPoint asks before the first flight that needs it. You can add it later in Settings, Accounts."
    ]
   },
   "rows": [],
@@ -741,7 +741,7 @@
    "under": [
     "wayPoint reads your latest plan once, to show it is yours.",
     "What you get: The plan and its waypoints.",
-    "Your first flight that needs it asks for it. You can add it later in Settings, Accounts."
+    "If you skip this, wayPoint asks before the first flight that needs it. You can add it later in Settings, Accounts."
    ]
   },
   "rows": [
@@ -855,7 +855,7 @@
    "under": [
     "wayPoint reads public data for it.",
     "What you get: Who is online, and the flight plan check.",
-    "Your first flight that needs it asks for it. You can add it later in Settings, Accounts."
+    "If you skip this, wayPoint asks before the first flight that needs it. You can add it later in Settings, Accounts."
    ]
   },
   "rows": [],

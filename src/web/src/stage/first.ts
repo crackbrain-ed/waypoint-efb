@@ -110,7 +110,7 @@ export function appsOf(at: FirstTold): FlowApp[] {
 // ---- The questions
 
 export interface Asked { title: string; says?: string; hint?: string; under: string[] }
-const WITHOUT = 'Your first flight that needs it asks for it. You can add it later in Settings, Accounts.';
+const WITHOUT = 'If you skip this, wayPoint asks before the first flight that needs it. You can add it later in Settings, Accounts.';
 
 const countOf = (apps: number) => (apps === 1 ? '1 app found' : `${apps} apps found`);
 

@@ -190,7 +190,7 @@ const airlineWords = (): EventsWords => ({
     signedOut: says("You're signed out of {airline}.", { presses: ['signIn'] }),
     unreadable: says("{airline}'s events were not read.", { presses: ['again', 'open'] }),
     noAnswer: says("{airline} didn't answer.", { presses: ['again'] }),
-    noWindow: says("wayPoint can't open its own window on this PC.", { presses: ['open'] }),
+    noWindow: says("wayPoint can't open its own window on this PC. Your airline's events are not read.", { presses: ['open'] }),
     limited: says('Not read yet.', { presses: ['read'] }),
     chooseAirline: says('{airline} asks which airline.', { presses: ['window'] }),
     robotCheck: says('{airline} asks whether you are a person.', { presses: ['window'] }),

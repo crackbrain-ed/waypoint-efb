@@ -35,7 +35,7 @@ public sealed partial class VPilotPlugin : IPlugin
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },
             new("connectForMe", SettingKind.Info, "Connect vPilot for me")
             {
-                Help = "On stand, with your flight plan on VATSIM, wayPoint connects vPilot. Once you are parked, it disconnects. It waits a few seconds before each, so you can stop it.",
+                Help = "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.",
                 Saved = "connectForMe", SavedBy = "connectForMe", Use = SettingUse.Connect, Link = "flows",
             },
         ],
