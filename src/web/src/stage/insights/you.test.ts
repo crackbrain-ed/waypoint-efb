@@ -91,7 +91,7 @@ test('few flights: no scores, with the sentence of today', () => {
 
 test('the scores, the months and the firsts have the figures of today', () => {
   const view = youViews.full(), scores = scoresOf(view);
-  assert.equal(scores.sub, 'Your last 20 flights. Each score comes from its parts; open a flight to see them.');
+  assert.equal(scores.sub, 'Your last 20 flights. Open one to see the parts of its score.');
   assert.match(scores.chart!.points[8].said, /no landing score, no flight score\.$/);
   const months = monthsOf(view).chart!;
   assert.deepEqual(months.series, ['XTWN', 'XTRI', 'XQUD']);

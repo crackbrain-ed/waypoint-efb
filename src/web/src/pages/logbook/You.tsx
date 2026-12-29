@@ -44,7 +44,7 @@ function Figures({ figures, down }: { figures: Told['figures'] } & Pick<TabProps
   );
 }
 
-function Section({ id, title, how, sub, children }: { id: string; title: string; how: { title: string; measure: Measure }; sub: string | null; children: ReactNode }) {
+function Section({ id, title, how, sub, children }: { id: string; title: string; how: { title: string; measure: Measure }; sub?: string | null; children: ReactNode }) {
   return (
     <section className="wl-page-insights__section" aria-labelledby={id}>
       <div className="wl-page-insights__head">
@@ -140,7 +140,7 @@ export default function You({ view, start, open, down, lost, actions, change }: 
         </Section>
         {flown && <Scores {...flown.scores} open={open} />}
         {flown && (
-          <Section id="months" title={words.months} how={flown.months.how} sub={flown.months.sub}>
+          <Section id="months" title={words.months} how={flown.months.how}>
             <div data-v="you.months">{flown.months.chart ? <Bars {...flown.months.chart} /> : <Empty>{flown.months.empty}</Empty>}</div>
             {flown.months.note && <Notes notes={[flown.months.note]} />}
           </Section>

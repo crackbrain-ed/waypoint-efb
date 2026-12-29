@@ -176,14 +176,14 @@ public static class FocusGoals
     public static string Say(SinceView view)
     {
         static string Of(MissView m) => FormattableString.Invariant($"{m.Missed} of {m.Judged} {(m.Judged == 1 ? "flight" : "flights")}");
-        if (view.Waits) return "Some of these flights are still being worked out. Until then nothing is counted.";
+        if (view.Waits) return "Counted once these flights are worked out.";
         var (since, before) = (view.Since, view.Before);
         var unjudged = since.Unjudged + before.Unjudged;
         var others = since.Judged + before.Judged > 0 ? "more" : unjudged == 1 ? "flight" : "flights";
         return string.Join(" ", new[]
         {
-            since.Judged == 0 ? "No flight since you picked it that can be judged." : $"Missed on {Of(since)} since you picked it.",
-            before.Judged == 0 ? "None before it that can be judged." : $"Before: on {Of(before)}.",
+            since.Judged == 0 ? "No flight since you chose it can be judged." : $"Missed on {Of(since)} since you chose it.",
+            before.Judged == 0 ? "None before it can be judged." : $"Before: on {Of(before)}.",
             view.Type is { } type ? $"Counted on the {type} alone." : view.Mixed ? "Counted over all your types." : "",
             unjudged == 0 ? "" : FormattableString.Invariant($"{unjudged} {others} can't be judged."),
             view.Enough ? ByChance : "Too few to call it a change.",
@@ -191,7 +191,7 @@ public static class FocusGoals
     }
 
     private const string ByChance =
-        "Two counts, not a change. A goal is often picked after a weak stretch, and then part of a difference comes by itself.";
+        "Two counts, not a change. Goals often follow a weak stretch, which partly passes by itself.";
 
     /// <summary>The goals as they are stored. One that was held already, with the same band, keeps the moment it was picked.</summary>
     public static IReadOnlyList<CoachingRow> Rows(IReadOnlyList<GoalChoice> goals, IReadOnlyList<CoachingRow> held, DateTimeOffset now) =>

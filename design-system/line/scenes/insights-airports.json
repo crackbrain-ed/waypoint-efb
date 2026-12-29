@@ -12,7 +12,7 @@
   "openFlight": "Open this flight",
   "landings": "Your landings here",
   "noRoute": "No flight has both of its airports recorded.",
-  "fewTaxi": "A chart starts with two visits whose taxi times wayPoint knows."
+  "fewTaxi": "The chart starts with two visits with a taxi time."
  },
  "few": {
   "airports": 8,
@@ -53,14 +53,14 @@
      "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
-      "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
+      "keys": "The arrow keys turn it, plus and minus change its size. The list of airports says the same.",
       "larger": "Closer",
       "smaller": "Further away",
       "head": [
        "Airport or route",
        "How often"
       ],
-      "empty": "No position is known for these airports yet, so there is no globe.",
+      "empty": "No position is known for these airports yet.",
       "press": {
        "turn": "ap.turn",
        "larger": "ap.larger",
@@ -198,14 +198,14 @@
        "network": "only filed, imported from VATSIM"
       }
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys. A thicker line is a route flown more often.",
+     "sub": "Drag it to turn it. A thicker line is a route flown more often.",
      "note": "Not on the globe, as no position is known: XEXF.",
      "how": {
       "title": "Where you have flown",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Through 9 Jan",
-       "method": "Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it. Method insights 1, scores draft 3.",
+       "method": "Positions are from your recorded flights, else from wayPoint's list of airports. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -336,9 +336,9 @@
      "how": {
       "title": "Airports",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Through 9 Jan",
-       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -494,9 +494,9 @@
      "how": {
       "title": "Routes",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
+       "method": "A flight that landed elsewhere is not compared with its plan. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -515,14 +515,14 @@
      "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
-      "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
+      "keys": "The arrow keys turn it, plus and minus change its size. The list of airports says the same.",
       "larger": "Closer",
       "smaller": "Further away",
       "head": [
        "Airport or route",
        "How often"
       ],
-      "empty": "No position is known for these airports yet, so there is no globe.",
+      "empty": "No position is known for these airports yet.",
       "press": {
        "turn": "ap.turn",
        "larger": "ap.larger",
@@ -574,14 +574,14 @@
        }
       ]
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys.",
+     "sub": "Drag it to turn it.",
      "note": "Not on the globe, as no position is known: XEXF, and so 1 route.",
      "how": {
       "title": "Where you have flown",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it. Method insights 1, scores draft 3.",
+       "method": "Positions are from your recorded flights, else from wayPoint's list of airports. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -636,9 +636,9 @@
      "how": {
       "title": "Airports",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -721,9 +721,9 @@
      "how": {
       "title": "Routes",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
+       "method": "A flight that landed elsewhere is not compared with its plan. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -742,14 +742,14 @@
      "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
-      "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
+      "keys": "The arrow keys turn it, plus and minus change its size. The list of airports says the same.",
       "larger": "Closer",
       "smaller": "Further away",
       "head": [
        "Airport or route",
        "How often"
       ],
-      "empty": "No position is known for these airports yet, so there is no globe.",
+      "empty": "No position is known for these airports yet.",
       "press": {
        "turn": "ap.turn",
        "larger": "ap.larger",
@@ -858,14 +858,14 @@
        }
       ]
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys. A thicker line is a route flown more often.",
+     "sub": "Drag it to turn it. A thicker line is a route flown more often.",
      "note": null,
      "how": {
       "title": "Where you have flown",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it. Method insights 1, scores draft 3.",
+       "method": "Positions are from your recorded flights, else from wayPoint's list of airports. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -976,9 +976,9 @@
      "how": {
       "title": "Airports",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1134,9 +1134,9 @@
      "how": {
       "title": "Routes",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
+       "method": "A flight that landed elsewhere is not compared with its plan. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1155,14 +1155,14 @@
      "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
-      "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
+      "keys": "The arrow keys turn it, plus and minus change its size. The list of airports says the same.",
       "larger": "Closer",
       "smaller": "Further away",
       "head": [
        "Airport or route",
        "How often"
       ],
-      "empty": "No position is known for these airports yet, so there is no globe.",
+      "empty": "No position is known for these airports yet.",
       "press": {
        "turn": "ap.turn",
        "larger": "ap.larger",
@@ -1195,14 +1195,14 @@
        }
       ]
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys.",
+     "sub": "Drag it to turn it.",
      "note": null,
      "how": {
       "title": "Where you have flown",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it. Method insights 1, scores draft 3.",
+       "method": "Positions are from your recorded flights, else from wayPoint's list of airports. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1239,9 +1239,9 @@
      "how": {
       "title": "Airports",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1280,9 +1280,9 @@
      "how": {
       "title": "Routes",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
+       "method": "A flight that landed elsewhere is not compared with its plan. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1301,14 +1301,14 @@
      "title": "Where you have flown",
      "globe": {
       "label": "A globe with your airports and the routes between them",
-      "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
+      "keys": "The arrow keys turn it, plus and minus change its size. The list of airports says the same.",
       "larger": "Closer",
       "smaller": "Further away",
       "head": [
        "Airport or route",
        "How often"
       ],
-      "empty": "No position is known for these airports yet, so there is no globe.",
+      "empty": "No position is known for these airports yet.",
       "press": {
        "turn": "ap.turn",
        "larger": "ap.larger",
@@ -1363,14 +1363,14 @@
        }
       ]
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys. A thicker line is a route flown more often.",
+     "sub": "Drag it to turn it. A thicker line is a route flown more often.",
      "note": null,
      "how": {
       "title": "Where you have flown",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it. Method insights 1, scores draft 3.",
+       "method": "Positions are from your recorded flights, else from wayPoint's list of airports. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1439,9 +1439,9 @@
      "how": {
       "title": "Airports",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+       "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XTRI: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). XQUD: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1512,9 +1512,9 @@
      "how": {
       "title": "Routes",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Flights per pair of airports in both directions, and the median block time against the plan's. A flight that landed elsewhere has no plan to compare. Method insights 1, scores draft 3.",
+       "method": "A flight that landed elsewhere is not compared with its plan. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1533,14 +1533,14 @@
      "title": "On the globe",
      "globe": {
       "label": "A globe with your airports and the routes between them",
-      "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
+      "keys": "The arrow keys turn it, plus and minus change its size. The list of airports says the same.",
       "larger": "Closer",
       "smaller": "Further away",
       "head": [
        "Airport or route",
        "How often"
       ],
-      "empty": "No position is known for these airports yet, so there is no globe.",
+      "empty": "No position is known for these airports yet.",
       "press": {
        "turn": "ap.turn",
        "larger": "ap.larger",
@@ -1615,14 +1615,14 @@
        "network": "only filed, imported from VATSIM"
       }
      },
-     "sub": "Turn it with a finger, the mouse or the arrow keys.",
+     "sub": "Drag it to turn it.",
      "note": "Not on the globe, as no position is known: XEXF.",
      "how": {
       "title": "On the globe",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
-       "method": "Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it. Method insights 1, scores draft 3.",
+       "method": "Positions are from your recorded flights, else from wayPoint's list of airports. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1685,9 +1685,9 @@
      "how": {
       "title": "Airports",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
-       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1708,14 +1708,14 @@
      "title": "On the globe",
      "globe": {
       "label": "A globe with your airports and the routes between them",
-      "keys": "The arrow keys turn it, plus and minus make it larger and smaller. The list of airports says the same in words.",
+      "keys": "The arrow keys turn it, plus and minus change its size. The list of airports says the same.",
       "larger": "Closer",
       "smaller": "Further away",
       "head": [
        "Airport or route",
        "How often"
       ],
-      "empty": "No position is known for these airports yet, so there is no globe.",
+      "empty": "No position is known for these airports yet.",
       "press": {
        "turn": "ap.turn",
        "larger": "ap.larger",
@@ -1729,9 +1729,9 @@
      "how": {
       "title": "On the globe",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
-       "method": "Each airport stands where your own flights were recorded there, and else where the list of airports has it. One line per pair of airports, thicker the more often you flew it. Method insights 1, scores draft 3.",
+       "method": "Positions are from your recorded flights, else from wayPoint's list of airports. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1754,9 +1754,9 @@
      "how": {
       "title": "Airports",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+       "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
        "age": "Imported 10 Jan",
-       "method": "A landing counts at the airport you landed at, also where the plan went to another. A flight begins or ends there. The landing is the median G at touchdown of your landings there, with the median landing rate beside it. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -1988,9 +1988,9 @@
      "how": {
       "title": "On the runway",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "method": "Each point is where the main wheels touched. A place marked \"about\" is worked out from the recording. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2089,7 +2089,7 @@
        }
       ],
       "words": {
-       "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+       "lead": "You land upwards here. Each point is a landing, on the side its wind came from. Farther out is stronger.",
        "unit": "kt",
        "beyond": "Beyond the drawing:",
        "more": [
@@ -2267,9 +2267,9 @@
     "how": {
      "title": "Your figures at XEXA",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+      "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. Wind across is the wind at touchdown. The gate at 1,000 ft is above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -2455,7 +2455,7 @@
      "how": {
       "title": "Taxi times",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Taxi in is landing to on blocks. Taxi out is off blocks to take-off. Method insights 1, scores draft 3.",
        "stale": false
@@ -2635,9 +2635,9 @@
      "how": {
       "title": "On the runway",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "method": "Each point is where the main wheels touched. A place marked \"about\" is worked out from the recording. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -2703,7 +2703,7 @@
        }
       ],
       "words": {
-       "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+       "lead": "You land upwards here. Each point is a landing, on the side its wind came from. Farther out is stronger.",
        "unit": "kt",
        "beyond": "Beyond the drawing:",
        "more": [
@@ -2822,9 +2822,9 @@
     "how": {
      "title": "Your figures at XEXB",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+      "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. Wind across is the wind at touchdown. The gate at 1,000 ft is above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -2963,7 +2963,7 @@
      "how": {
       "title": "Taxi times",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Taxi in is landing to on blocks. Taxi out is off blocks to take-off. Method insights 1, scores draft 3.",
        "stale": false
@@ -3031,9 +3031,9 @@
     "how": {
      "title": "Your figures at XEXE",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. Wind across is the wind at touchdown. The gate at 1,000 ft is above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -3043,7 +3043,7 @@
      "how": {
       "title": "Taxi times",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Taxi in is landing to on blocks. Taxi out is off blocks to take-off. Method insights 1, scores draft 3.",
        "stale": false
@@ -3187,13 +3187,13 @@
        "along": "centreline not known"
       }
      },
-     "note": "The scenery of runway 33 doesn't fit wayPoint's data, so nothing is said of the centreline there.",
+     "note": "The scenery of runway 33 doesn't fit wayPoint's data. The centreline is not judged there.",
      "how": {
       "title": "On the runway",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
-       "method": "Each point is where the main wheels touched, past the threshold and beside the centreline, seen in the landing direction. A place worked out from the recording and wayPoint's list of runways is about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+       "method": "Each point is where the main wheels touched. A place marked \"about\" is worked out from the recording. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
        "stale": false
       }
      }
@@ -3237,7 +3237,7 @@
        }
       ],
       "words": {
-       "lead": "You land upwards in this picture. Each point is one landing. Its wind blew from there towards you; the farther out, the stronger.",
+       "lead": "You land upwards here. Each point is a landing, on the side its wind came from. Farther out is stronger.",
        "unit": "kt",
        "beyond": "Beyond the drawing:",
        "more": [
@@ -3325,9 +3325,9 @@
     "how": {
      "title": "Your figures at XEXC",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+      "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. Wind across is the wind at touchdown. The gate at 1,000 ft is above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -3434,7 +3434,7 @@
      "how": {
       "title": "Taxi times",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Taxi in is landing to on blocks. Taxi out is off blocks to take-off. Method insights 1, scores draft 3.",
        "stale": false
@@ -3476,9 +3476,9 @@
     "how": {
      "title": "Your figures at XEXA",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+      "source": "wayPoint's recordings of your flights in the sim",
       "age": "Through 9 Jan",
-      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+      "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. Wind across is the wind at touchdown. The gate at 1,000 ft is above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -3488,7 +3488,7 @@
      "how": {
       "title": "Taxi times",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Taxi in is landing to on blocks. Taxi out is off blocks to take-off. Method insights 1, scores draft 3.",
        "stale": false
@@ -3513,9 +3513,9 @@
     "how": {
      "title": "Your figures at XEXF",
      "measure": {
-      "source": "wayPoint's own logbook: its recordings of your flights in the sim, and VATSIM's public history, imported",
+      "source": "wayPoint's recordings of your flights in the sim, and VATSIM's public history, imported",
       "age": "Through 9 Jan",
-      "method": "A landing counts at the airport you landed at, also where the plan went to another. The landing and the landing rate are the medians of your landings there. The runway and the wind across it are those at touchdown. Each approach is judged at 1,000 ft above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+      "method": "A landing counts where you landed, also where the plan went elsewhere. Landing and landing rate are medians. Wind across is the wind at touchdown. The gate at 1,000 ft is above your touchdown point. Taxi in is landing to on blocks. Taxi out is off blocks to take-off. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
       "stale": false
      }
     },
@@ -3525,7 +3525,7 @@
      "how": {
       "title": "Taxi times",
       "measure": {
-       "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+       "source": "wayPoint's recordings of your flights in the sim",
        "age": "Through 9 Jan",
        "method": "Taxi in is landing to on blocks. Taxi out is off blocks to take-off. Method insights 1, scores draft 3.",
        "stale": false

@@ -61,7 +61,6 @@ Saving
 Selection
 Simulator
 Sky
-Some
 Splash
 Store
 System
@@ -354,7 +353,6 @@ details
 device
 did
 didn't
-difference
 differs
 digits
 disabled
@@ -807,9 +805,11 @@ params
 parked
 parking
 part
+partly
 parts
 pass
 passengers
+passes
 password
 past
 paste

@@ -69,12 +69,12 @@ test('under ten flights on the type no usual is told, and how many there are so 
   assert.equal(noteOf(), 'For the other 5 values your usual shows after 10 flights on this type. 3 so far.');
   assert.deepEqual(lastFlight(other)!.strip!.rows.filter((r) => r.usual).map((r) => [r.id, r.outside]), [['airTime', false], ['pushback', true]]);
   other.logbook[0].aircraft = null;
-  assert.equal(noteOf(), 'The type of this flight is not known, so the other 5 values are compared with no other flight.');
+  assert.equal(noteOf(), "This flight's type is not known, so the other 5 values are not compared.");
   other.last!.usual.measures[5].usual = null;
-  assert.equal(noteOf(), 'The type of this flight is not known, so 5 of the other values are compared with no other flight.');
+  assert.equal(noteOf(), "This flight's type is not known, so 5 of the other values are not compared.");
   const strange = first();
   strange.logbook[0].aircraft = null;
-  assert.equal(lastFlight(strange)!.strip!.note, 'The type of this flight is not known, so it is compared with no other.');
+  assert.equal(lastFlight(strange)!.strip!.note, "This flight's type is not known, so it is not compared.");
   assert.equal(lastFlight(noPlan())!.strip!.rows[0].figure, 'not known');
 });
 
@@ -85,8 +85,8 @@ test('as usual: only a value that is told and has a usual is said to be inside i
     return said({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted } } })[2];
   };
   assert.deepEqual([[7, 7], [5, 5], [1, 1], [0, 0], [7, 5], [3, 1], [3, 0]].map(of), [
-    'All 7 values inside your usual.', 'All 5 values wayPoint knows are inside your usual.', 'The one value wayPoint knows is inside your usual.', "wayPoint doesn't know any of its values.",
-    'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with a usual.']);
+    'All 7 values inside your usual.', 'All 5 values wayPoint knows are inside your usual.', 'The one value wayPoint knows is inside your usual.', 'None of its values is known.',
+    'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with your usual.']);
 });
 
 test('the line under the figure and the rows never contradict: a value under its usual is counted apart', () => {
@@ -121,7 +121,7 @@ test('while older flights are worked out it says what is there and how many are 
   Object.assign(other, { waiting: 12 }); other.last!.usual.waits = true;
   assert.equal(lastFlight(other)!.strip!.note, 'Your usual is there for 2 of 7 values. The rest comes when your older flights are worked out: 12 flights to go. For 5 values it also takes 10 flights on this type.');
   other.logbook[0].aircraft = null;
-  assert.match(lastFlight(other)!.strip!.note!, /12 flights to go\. The type of this flight is not known, so 5 values are compared with no other flight\.$/);
+  assert.match(lastFlight(other)!.strip!.note!, /12 flights to go\. This flight's type is not known, so 5 values are not compared\.$/);
 });
 
 test('with more than one type flown the count says of which flights it is', () => {
@@ -176,6 +176,6 @@ test('the notes: a soft or good landing went well, a firm or hard one is not sai
 test('imported hours alone, and how the page is measured', () => {
   assert.match(importedSay({ ...loadInsights('imported').imported!, onlineMinutes: 60 }), /^1 hour online before your first flight with wayPoint\./);
   const { measure } = howHome(latest());
-  assert.match(measure.method, /^Your usual is where.*Your first 10 flights stand beside the last 10 from 60 flights.*For the landing over all types it is from 20 landings\..*It takes 60 flights.*G is the highest.*XTWN: hard from/);
+  assert.match(measure.method, /^Your usual is from the 10 to 20 values before this flight\..*Your first 10 flights stand beside the last 10 from 60 flights.*For the landing over all types it is from 20 landings\..*It takes 60 flights.*in your last 20 flights\. It needs at least 3 misses\. It counts the type flown last\. Under 10 flights on that type, it counts all types\..*touchdown point and centreline only from 1\.0\.16 on\..*G is the highest.*XTWN: hard from/);
   assert.match(measure.footer!, /Never compared with other pilots/);
 });

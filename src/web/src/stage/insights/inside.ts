@@ -31,7 +31,7 @@ function taxiOf(part: AccountPart, pushback: number | null, there: TaxiInside | 
   if (!there) return { steps: null, rows, notes: [] };
   const { airport, plan, middle: { value, count, of, toGo }, longest, sets } = there, counted = count === of ? 'of ' : `of ${count} of the `;
   rows.push({ id: 'plan', name: 'Plan', text: minutes(plan), ...(plan === null && part.reason && { under: whyNot(part.reason) }) });
-  if (airport === null) return { steps: null, rows, notes: ['Which airport it was is not known, so no other flight stands beside it.'] };
+  if (airport === null) return { steps: null, rows, notes: ['The airport is not known, so nothing is compared.'] };
   rows.push({
     id: 'middle', name: `At ${airport}, the middle`, text: value !== null ? minutes(value) : toGo ? 'still to come' : insideWords.few, under: `${counted}${plural(of, 'flight')}`, ...having(wayTo(sets, 'middle.of', of, counted)),
   });
@@ -46,7 +46,7 @@ function airOf(part: AccountPart, usual: UsualOfFlight, page: FlightPage | null)
   if (descent) rows.push({ id: 'descent', name: measures.descent.name, text: descent.value === null ? unknown : measures.descent.figure(descent.value, true), ...(descent.value === null && { under: whyOf(descent.reason) }) });
   if (page) { const { value, reason } = page.inside.level; rows.push({ id: 'level', name: 'Level on the way down', text: value === null ? unknown : value ? minutes(value) : 'none', ...(value === null && { under: whyOf(reason) }) }); }
   const { whole } = part;
-  return { steps: null, rows, notes: !whole ? [] : [whole === 'goAround' ? 'There was a go-around, so the minutes are not cut into wind and the rest.' : `The minutes are not cut into wind and the rest. ${whyNot(whole)}`] };
+  return { steps: null, rows, notes: !whole ? [] : [whole === 'goAround' ? 'There was a go-around, so wind and the rest are not split.' : `Wind and the rest are not split. ${whyNot(whole)}`] };
 }
 function sumOf(account: Account): Inside {
   const parts = partsOf(account);

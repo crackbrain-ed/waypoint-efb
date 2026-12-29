@@ -178,7 +178,7 @@ test('E12: the last landings stand on the runway with their places, and one the 
 });
 
 test("E12: scenery that doesn't fit is said, with no centreline; still to come says nothing of it", () => {
-  const view = full(), note = "The scenery of runway 33 doesn't fit wayPoint's data, so nothing is said of the centreline there.", ends = statsOf('XEXC', view).runways!.runways;
+  const view = full(), note = "The scenery of runway 33 doesn't fit wayPoint's data. The centreline is not judged there.", ends = statsOf('XEXC', view).runways!.runways;
   assert.equal(ends[0].runway, BESIDE);
   // Also where a landing would have a side of its own.
   view.logbook.forEach((r) => { if (r.runway === BESIDE) r.side = 20; });
@@ -249,9 +249,9 @@ test('one airport with little: no landing yet, one visit, and a way that was nev
 test('how it is measured: what is counted, how a G is read and the limits of the types that landed there', () => {
   const { map, airports, routes } = tab(), one = airportOf(full(), 'XEXA', infoOf)!;
   assert.match(map.how.measure.source, /VATSIM's public history, imported/);
-  for (const { measure } of [airports.how, one.how]) assert.match(measure.method, /A landing counts at the airport you landed at, also where the plan went to another\..*G is the highest the sim reported.*hard from/);
-  assert.match(one.how.measure.method, /judged at 1,000 ft above your touchdown point\. Taxi in is landing to on blocks\. Taxi out is off blocks to take-off\./);
-  assert.match(routes!.how.measure.method, /^Flights per pair of airports in both directions, and the median block time against the plan's\./);
+  for (const { measure } of [airports.how, one.how]) assert.match(measure.method, /A landing counts where you landed, also where the plan went elsewhere\..*G is the highest the sim reported.*hard from/);
+  assert.match(one.how.measure.method, /The gate at 1,000 ft is above your touchdown point\. Taxi in is landing to on blocks\. Taxi out is off blocks to take-off\./);
+  assert.match(routes!.how.measure.method, /^A flight that landed elsewhere is not compared with its plan\./);
   assert.doesNotMatch(airportOf(airportsViews['one flight']().view, 'XEXA', infoOf)!.how.measure.method, /hard from/, 'nobody landed there');
 });
 

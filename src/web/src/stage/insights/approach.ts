@@ -1,7 +1,7 @@
 // The last approaches in depth: height and speed on one axis from 10 nm to the runway, the flaps and the gear of the newest, what they show, and
 // the gates with what was out at them. Path, gear and landing flaps are said as today; the speed by a rule of its own. What was not recorded says so and is never a zero.
 import { APPROACH_METHOD, atGate, gatesText, lanes, nm, oneType, pathOf, speedOf, USUAL_FROM, usualOf } from '../../approaches.ts';
-import { dayText, plural, routeText, shareText } from '../../insights.ts';
+import { dayText, plural, routeText } from '../../insights.ts';
 import { READ_AGAIN } from '../../phrases.ts';
 import type { ApproachesView, Asked, BandLane, CheckId, FlownApproach, Gate, GatesOn, Insights, PageFlight, StablePage } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
@@ -29,7 +29,7 @@ function bandOf({ band }: ApproachesView) {
 }
 
 export const words = {
-  title: 'Approach in depth', unread: "Couldn't read your approaches.", again: READ_AGAIN, reads: 'What it shows', few: 'Too little was recorded to say.', out: 'What was out', open: 'Open this flight',
+  title: 'Approach in depth', unread: 'Your approaches were not read.', again: READ_AGAIN, reads: 'What it shows', few: 'Too little was recorded to say.', out: 'What was out', open: 'Open this flight',
 };
 /** The words and the scales of the drawing. */
 export const chart = {
@@ -70,7 +70,7 @@ const inBands = (approaches: readonly FlownApproach[]) => [pathOf, speedOf].map(
 export function headOf(flown: ApproachesView | null): { sub: string | null; line: string } {
   const band = flown && bandOf(flown), count = flown?.approaches.length ?? 0, left = flown && count > 0 ? flown.leftOut : 0;
   return {
-    sub: band ? `${capital(band.name)} on one axis. Where the band gets narrow early, you are settled early.` : count > 1 ? `Your last ${count} approaches on one axis. Where ${inBands(flown!.approaches).length ? 'your usual gets narrow' : 'the lines meet'} early, you are settled early.` : count ? 'One approach so far. The next ones are drawn over it.' : null,
+    sub: band ? `${capital(band.name)}. Where the band gets narrow early, you are settled early.` : count > 1 ? `Your last ${count} approaches. Where ${inBands(flown!.approaches).length ? 'your usual gets narrow' : 'the lines meet'} early, you are settled early.` : count ? 'One approach so far. The next ones are drawn over it.' : null,
     line: [count ? oneType(flown!.approaches) : null, 'from 10 NM to the runway', left > 0 && `${plural(left, 'flight')} left out: no approach was recorded`, flown?.band?.toGo && `${plural(flown.band.toGo, 'approach', 'approaches')} still being worked out`].filter(Boolean).join(' · '),
   };
 }
@@ -97,7 +97,7 @@ export function inDepth(view: ApproachesView, today: string) {
     signs: { newest: day, before: before === 1 ? 'the one before' : `your ${before} before`, ...(usual && { band: { key: usual, far: wide ? 'the edge of the band' : 'the edge of your usual' } }), zone: 'settled', gate: 'gate', gear: 'gear down', usual: 'your usual landing flaps' },
     reads: [...all.reads.map(({ icon, strong, text }) => ({ icon, name: strong, text: text[0].toUpperCase() + text.slice(1) })), ...(speed ? [{ icon: 'target', name: 'Speed.', text: speed }] : [])],
     /** Where the drawing has more than the usual rests on. */
-    over: wide ? `What is usual is told from the ${READ - 1} approaches before the last one.` : null,
+    over: wide ? `Your usual is from the ${READ - 1} approaches before the last one.` : null,
   };
 }
 
@@ -134,7 +134,7 @@ function landedSay(view: Insights): string {
   const answer = answerIn(view, 'stable'), values = answer?.id === 'stable' ? answer.values : null;
   if (!values) return '';
   const told = (n: number, known: number) => (known ? `${n || 'none'} of ${known}` : 'not recorded');
-  return `Not stable at 500 ft and landed all the same: ${told(values.notAt500, values.known500)}. Gone around: ${told(values.goneAround, values.knownGoAround)}.`;
+  return `Not stable at 500 ft, but landed: ${told(values.notAt500, values.known500)}. Gone around: ${told(values.goneAround, values.knownGoAround)}.`;
 }
 
 const INSIDE: Record<CheckId, string> = { speed: 'speed', sink: 'sink rate', sinkSteady: 'steady sink rate', flaps: 'landing flaps', gear: 'gear', path: 'glide path and localiser' };
@@ -152,8 +152,6 @@ export function outOf({ flights }: Pick<StablePage, 'flights'>, { home: { latest
   });
 }
 
-export const howApproach = (view: Insights) => ({ title: 'Your approach', measure: measuredBy(view, `${APPROACH_METHOD} Speed is above that flight's own touchdown speed, and settled within ${SETTLED_KT} kt of it. Your usual is told from ${USUAL_FROM} approaches before the last one. At each distance the band leaves out the highest and the lowest value, two of each from 20 values on.`) });
-export const howGates = (view: Insights) => ({
-  title: 'Stable approaches',
-  measure: measuredBy(view, `Each approach is judged at 1,000 ft and at 500 ft above your touchdown point. A small point means not recorded.${view.you.stable.judged ? ` ${shareText(view.you.stable)} were stable at 1,000 ft.` : ''}`),
-});
+export const howApproach = (view: Insights) => ({ title: 'Your approach', measure: measuredBy(view, `${APPROACH_METHOD} Speed is above that flight's own touchdown speed. It is settled within ${SETTLED_KT} kt of it. Your usual needs ${USUAL_FROM} approaches before the last one. At each distance the band drops the one or two highest and lowest values.`) });
+export const GATES_RULE = 'The gates are 1,000 ft and 500 ft above your touchdown point. Stable means speed trend, sink rate, configuration and path are inside their limits.';
+export const howGates = (view: Insights) => ({ title: 'Stable approaches', measure: measuredBy(view, `${GATES_RULE} A small point means not recorded.`) });
