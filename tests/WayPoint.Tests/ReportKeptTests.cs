@@ -167,6 +167,32 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Assert.Empty(_log);
     }
 
+    /// <summary>"It's sent" pressed at any time after the end: the booking counts as flown, and is not offered again.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Its_sent_is_kept_with_its_flight_whenever_it_is_pressed(bool restartedBefore, bool restartedAfter)
+    {
+        var id = Fly();
+        Restart(change: f => f.State.Booking = new BookingRecord(null, "900001", At(_now)));
+        Log();
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        if (restartedBefore) Restart();
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.True(_store.Load(id)!.State.Booking!.ReportSaid);
+        if (restartedAfter) Restart();
+        _session.AirlineSeen(new(Core.Booking.Lists.ListsAt.Ready, false, false, At(_now), new("XEXA", "XEXB", null, null), new("900001", null)));
+        _session.LookFirst(Plans.Start(Tools.VamsysOffline) with { Asks = true }, At(_now));
+        while (_session.NextOfLook(At(_now)) is LookNext.ReadTracker or LookNext.ReadPlan)
+        {
+            _session.TrackerFound(TrackerSeen.Nothing(At(_now)));
+            _session.PlanLooked(new("none", null, At(_now)), null);
+        }
+        Assert.Equal(FoundCase.Flown, Snap().Found!.Rows[0].Case);
+        Assert.Null(Snap().UnsentReport);
+    }
+
     [Fact]
     public void The_next_booking_ends_the_reminder()
     {

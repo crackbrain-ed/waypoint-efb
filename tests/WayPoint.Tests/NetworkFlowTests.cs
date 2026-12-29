@@ -182,6 +182,40 @@ public sealed class NetworkFlowTests
         Assert.Equal("differs", _flow.CallsignCheck(Plan, false)!.State);
     }
 
+    /// <summary>The connection tells when it was last seen, not when the plan was filed: hours later the time filed with would read as tomorrow's.</summary>
+    [Fact]
+    public void A_route_amended_on_the_connection_hours_later_stays_this_flights_filing()
+    {
+        var filed = Attached with { OffBlock = "1115" };
+        Filings(40, filed);
+        Feed(14400, Pilot(plan: filed with { Route = "XAAAB XAAAE", FiledAt = At(14400) }));
+        Assert.Equal((At(40), "XAAAB XAAAE"), (_flow.FiledFor(Plan)?.FiledAt, _flow.FiledFor(Plan)?.Route));
+        Assert.Equal("differs", _flow.FilingCheck(Plan, false)!.State);
+        // Off the connection, the list still shows what was filed first.
+        Feed(14460, null);
+        Filings(14460, filed);
+        Assert.Equal("XAAAB XAAAE", _flow.FiledFor(Plan)?.Route);
+    }
+
+    [Fact]
+    public void An_amendment_changed_back_on_the_connection_is_taken_back()
+    {
+        Filings(40, Attached);
+        Feed(60, Pilot(plan: Attached with { Route = "XAAAB XAAAE", FiledAt = At(60) }));
+        Assert.Equal("differs", _flow.FilingCheck(Plan, false)!.State);
+        Feed(80, Pilot(plan: Attached with { FiledAt = At(80) }));
+        Assert.Equal(("matches", At(40)), (_flow.FilingCheck(Plan, false)!.State, _flow.FiledFor(Plan)!.FiledAt));
+    }
+
+    [Fact]
+    public void What_one_place_leaves_out_of_a_filing_the_other_still_tells()
+    {
+        Filings(40, Attached with { Alternate = null, Route = null });
+        Assert.Equal("cantTell", _flow.FilingCheck(Plan, false)!.State);
+        Filings(60, Attached);
+        Assert.Equal("matches", _flow.FilingCheck(Plan, false)!.State);
+    }
+
     [Fact]
     public void Only_a_filing_made_after_the_plan_is_taken_and_a_refiling_of_the_same_keeps_its_time()
     {

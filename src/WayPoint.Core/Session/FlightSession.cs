@@ -564,7 +564,7 @@ public sealed partial class FlightSession
             {
                 Booking = On.Booked ? flight.State.Booking?.Number : null,
                 // Whether the press filed may not be known yet.
-                Filing = flight.State.Filing is { PressedAt: not null } press ? press with { Of = press.Of ?? (Plan?.Picked is { } its ? FiledFlight.Of(its) : null) } : null,
+                Filing = flight.State.Filing is { MayBeFiled: true } press ? press with { Of = press.Of ?? (Plan?.Picked is { } its ? FiledFlight.Of(its) : null) } : null,
             }
             : null;
         var picked = Plan?.Picked;
@@ -671,7 +671,7 @@ public sealed partial class FlightSession
             var booked = flight.State.Booking is not null;
             var started = flight.State.Starts is not null && !heldActive;
             // The same for a filing pressed and a connect used: neither is ever done twice.
-            var used = flight.State.Filing?.PressedAt is not null || flight.State.Client?.ConnectUsedAt is not null;
+            var used = flight.State.Filing is { MayBeFiled: true } || flight.State.Client?.ConnectUsedAt is not null;
             if (flight.Start is null || !(booked || started || used))
             {
                 DropRestored();
