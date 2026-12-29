@@ -18,4 +18,11 @@ SetupAnswers.cs: "tool": wayPoint doesn't know that tool.
 SetupAnswers.cs: over 14 words: A name has at most {} letters, and none of < > & " `.
 SetupService.cs: three dots: Checking…
 WebServer.cs: "flight file": wayPoint can't read the flight file.
+WebServer.cs: "flight file": wayPoint can't read the flight file. (2)
+WebServer.cs: "flight file": wayPoint can't read the flight file. (3)
+WebServer.cs: "flight file": wayPoint can't read the flight file. (4)
+WebServer.cs: "flight file": wayPoint can't read the flight file. (5)
+WebServer.cs: "flight file": wayPoint can't read the flight file. (6)
+WebServer.cs: "flight file": wayPoint can't read the flight file. (7)
+WebServer.cs: "flight file": wayPoint can't read the flight file. (8)
 WebServer.cs: "pick": Pick a program file (.exe) on this PC.

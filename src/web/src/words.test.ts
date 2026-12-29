@@ -27,8 +27,8 @@ test("no source of the page holds can't tell alone between quotes or tags", () =
 
 /** "stage/insights/you.ts" to stage.insights, "tips.ts" to app.tips. */
 const partOf = (path: string) => { const at = path.replace(/\.\w+$/, '').split('/'); return at.length > 1 ? `${at[0]}.${at[1]}` : `app.${at[0]}`; };
-const hitsIn = (files: Files): [part: string, hit: string][] => files.flatMap(([path, source]) => saidIn(path, source).filter(({ text }) => !TECHNICAL_TEXT.test(text)).flatMap(({ text, button }) => [
-  ...sentencesOf(text).flatMap((one) => neverIn(one).map((phrase) => `"${phrase}": ${one}`)), ...overLimits(text, button && 'button'),
+const hitsIn = (files: Files): [part: string, hit: string][] => files.flatMap(([path, source]) => saidIn(path, source).flatMap(({ text, button }) => [
+  ...sentencesOf(text).flatMap((one) => neverIn(one).map((phrase) => `"${phrase}": ${one}`)), ...(TECHNICAL_TEXT.test(text) ? [] : overLimits(text, button && 'button')),
 ]).map((hit): [string, string] => [partOf(path), `${path}: ${hit}`]));
 
 test('no text has a phrase of "Never" or goes over a limit, but those on the lists, and none stays there once it is mended', () => {
@@ -45,6 +45,7 @@ test('the search finds each phrase and each limit, and leaves an honest text', (
     ["stage.x stage/x.ts: \"can't be read\": Your flights can't be read.", 'stage.x stage/x.ts: "no data": No data for {}.']);
   for (const text of ["It couldn't be read.", 'It cannot be read.', 'Wind, est. 12 kt', 'Expected: rain', 'Click it.']) assert.equal(found(`const a = { text: ${JSON.stringify(text)} };`).length, 1, text);
   for (const text of ['Press Start Flight.', 'Flightradar24 API token', 'The departure airport', 'The toolbar', 'Your fastest descent.']) assert.deepEqual(found(`const a = { text: ${JSON.stringify(text)} };`), [], text);
+  assert.equal(found('const a = { text: "See https://example.test, or click it." };').length, 1, 'an address hides no phrase');
   const words = (n: number) => Array(n).fill('ab').join(' ');
   assert.equal(found(`const a = { text: 'Now ${words(13)}. ${words(14)}.' };`).length, 0);
   assert.deepEqual(found(`const a = { text: '${words(15)}.' };`), [`stage.x stage/x.ts: over 14 words: ${words(15)}.`]);
@@ -64,6 +65,7 @@ test('a list is held exactly: a new hit fails, a mended one has to leave, one en
   assert.deepEqual(faults(['a']), ['kept/stage.x.json: new, a']);
   assert.deepEqual(faults(['a'], listed(['a', 'b'])), ['kept/stage.x.json: mended, take it out: b']);
   assert.deepEqual(faults(['a', 'b'], '["a", "b"]'), ['kept/stage.x.json: one entry on a line, sorted']);
+  assert.deepEqual(faults(['a', 'a'], listed(['a'])), ['kept/stage.x.json: new, a (2)']);
   assert.deepEqual(faults([], '[]'), ['kept/stage.x.json: empty, delete it']);
 });
 
@@ -72,10 +74,12 @@ const goodTexts = (guide: string): [kind: string, text: string][] => guide.split
   const kind = /^- \*\*[^`]*`(\w+)`/.exec(block)?.[1], good = /- Good:(.*?)(\*\*Not:\*\*|$)/m.exec(block)?.[1] ?? '';
   return kind ? [...good.matchAll(/"([^"]+)"/g)].map((m, i): [string, string] => [kind === 'notification' ? `notification ${i % 2 ? 'body' : 'title'}` : kind, m[1]]) : [];
 });
+/** What may be filled in: no stop, colon or comma but those inside a figure. */
+const HOLE = '(?:[^.,:?]|(?<=\\d)[.,:](?=\\d))+';
 /** Those that no source says. A source may have a name or a figure filled in, or say it sentence by sentence; at least a third of the text is its own. */
 function unsaid(good: [string, string][], sources: string[]): [part: string, hit: string][] {
   const said = [...new Set(sources.flatMap((text) => [text, ...sentencesOf(text)]))].map((text) => ({ own: text.replace(/\{\w*\}/g, '').length,
-    is: new RegExp(`^${text.replace(/\.$/, '').split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}\\.?$`) }));
+    is: new RegExp(`^${text.replace(/\.$/, '').split(/\{\w*\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(HOLE)}\\.?$`) }));
   const has = (text: string) => said.some(({ own, is }) => own * 3 >= text.length && is.test(text));
   return good.filter(([, text]) => !has(text) && !sentencesOf(text).every(has)).map(([kind, text]) => [`good.${kind.replace(' ', '-')}`, text]);
 }
@@ -87,4 +91,5 @@ test('a text the guide calls good is one a source says, but those on the lists',
   assert.deepEqual(keptFaults(unsaid(good, inventory().map((one: { text: string }) => one.text)), (part) => part.startsWith('good.')), []);
   assert.deepEqual(unsaid([['fault', "vPilot didn't start. Start it yourself."], ['button', 'Open Pegasus']], ["{} didn't start.", 'Start it yourself', 'Open {}', '{}']), []);
   assert.deepEqual(unsaid([['fault', "vPilot didn't start. Start it yourself."]], ["{} didn't start.", '{} it {}', '{}']), [['good.fault', "vPilot didn't start. Start it yourself."]]);
+  assert.deepEqual(unsaid([['success', 'Back on VATSIM, plan lost.'], ['success', 'Read 10:00Z.']], ['Back on {network}.', 'Read {}.']), [['good.success', 'Back on VATSIM, plan lost.']]);
 });
