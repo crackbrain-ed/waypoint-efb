@@ -930,7 +930,7 @@ public sealed partial class PlanFlow
             + $"If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.");
     }
 
-    private const string BookingReady = "Your booking is ready.";
+    private const string BookingReady = "Your booking is ready.", NeverSends = " wayPoint never sends it for you.";
 
     private (string Title, string Line) Words(AskId id, bool amber)
     {
@@ -958,7 +958,7 @@ public sealed partial class PlanFlow
                 : "Press Next, then Start Flight there."),
             AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ($"Look at your report in {TheTracker}",
                 $"wayPoint pressed Submit in {TheTracker} for this flight. Look there before you press anything."),
-            AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
+            AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", "Press Complete Flight, then Submit there." + NeverSends),
             AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", "Paste the callsign and the type, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",

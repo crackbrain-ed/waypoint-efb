@@ -392,14 +392,14 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (_facts is not { OnStand: true } f) return null;
         var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
         if (submit is { State: State.Stopped, Made: true })
-            return new(null, MayBeSent);
+            return Sent;
         if (f.Look is { AsksPilot: true }) return new(null, AsksLine);
         if (PressedNote([TrackerStep.Complete, TrackerStep.Submit]) is { } at) return new(null, at) { Works = true };
         if (AwaitsSend && complete.Open)
             return f.Look is { Line: FlightMatch.Differs } ? new(null, OtherFlight) { LookFirst = true }
-                : new(null, ShowsThisFlight ? HeldFor(f) ?? PressComplete : MayBeSent);
+                : ShowsThisFlight ? new(null, HeldFor(f) ?? PressComplete) : Sent;
         if ((!complete.Made || complete.State == State.Done) && f.Look is not { Line: FlightMatch.Differs } && HeldFor(f) is { } held)
-            return new(null, ReportMayBeSent ? MayBeSent : held);
+            return ReportMayBeSent ? Sent : new(null, held);
         // The pilot opened the summary.
         if (complete is { State: State.Waiting or State.Held or State.Stopped, Made: false } && f.Look is { ReportOpen: true })
             return new(null, PressSubmit);
@@ -415,14 +415,17 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit);
         }
         return complete.State == State.Stopped || submit.State == State.Stopped
-            ? new(null, $"wayPoint may have pressed Complete Flight. Look in {name} before you press anything.") : null;
+            ? new($"Look in {name} first", complete.Known ? CompletePressed : MayBeCompleted) : null;
     }
 
-    private readonly string MayBeSent = $"Your report may already be sent. Look in {name} before you press anything.";
+    /// <summary>The ask's own title tells the pilot to complete the flight, which is wrong over a report that may be out.</summary>
+    private readonly TrackerOwnWords Sent = new($"Look at your report in {name}", $"Your report may already be sent. Look in {name} before you press anything.");
+    private readonly string CompletePressed = $"wayPoint pressed Complete Flight in {name}. Look there before you press anything.";
+    private readonly string MayBeCompleted = $"The flight may already be completed in {name}. Look there before you press anything.";
     private readonly string PressComplete = $"{Needs}press Complete Flight, then Submit in {name}.";
     private readonly string PressSubmit = $"{Needs}press Submit in {name}.";
     private readonly string LandedElsewhere = $"This flight did not end at its planned airport, so wayPoint sends no report. Finish it in {name} yourself.";
-    private readonly string EndNotTold = $"wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in {name} yourself.";
+    private readonly string EndNotTold = $"Not known if you landed at your planned airport, so wayPoint sends no report. Finish it in {name} yourself.";
 
     private readonly string Unseen = $"wayPoint didn't see the landing, so it sends no report. Send it in {name} yourself.";
     private readonly string Before = $"{name} tracked before Dispatch, so wayPoint sends no report. Send it in {name} yourself.";
@@ -436,7 +439,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         false => "wayPoint presses nothing, as this flight did not end at its planned airport.",
         null when now.LandingUnseen => "wayPoint presses nothing, as it didn't see the landing.",
         null when now.TrackedBefore => $"wayPoint presses nothing, as {name} tracked before Dispatch.",
-        null => "wayPoint presses nothing, as it can't tell whether this flight ended at its planned airport.",
+        null => "wayPoint presses nothing, as it doesn't know if you landed at your planned airport.",
     };
 
     /// <summary>The last look showed this flight's line in the tracker: its report is still there to be sent.</summary>

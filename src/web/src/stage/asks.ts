@@ -237,7 +237,7 @@ export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
   ask.id === 'makePlan' && !!ask.stalled && (!ask.activity || (!ask.openPress && (isAirline(scenario(s)) ? !!ask.mayBeBooked && PILOTS.book.includes(ask.activity.at) : PILOTS.plan.includes(ask.activity.at))));
 
 /** The tracker's asks in the core's own words need their title: only what it says of wayPoint's handling stands alone. */
-const TITLED = /^(Your booking is ready|Press Next, then Start Flight there)\.$/;
+const TITLED = /^(Your booking is ready|Press Next, then Start Flight there|Press Complete Flight, then Submit there)\.( wayPoint never sends it for you\.)?$/;
 /** The refresh is what is left to do there. No state of the core tells it from the lines that ask for something else. */
 const REFRESH_LEFT = /^(Your booking is ready\.$|wayPoint needs you: (press refresh|refresh) )/;
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */

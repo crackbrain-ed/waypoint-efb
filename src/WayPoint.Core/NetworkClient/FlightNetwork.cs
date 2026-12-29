@@ -28,7 +28,7 @@ public sealed record ClientNames(string Client, string Network)
         ClientAnswer.AlreadyConnected => $"{Client} says it is already connected: look in {Client}.",
         ClientAnswer.SimNotReady => $"{Client} says the sim isn't ready: connect in {Client}.",
         ClientAnswer.NoAnswer => $"{Client} didn't answer. Look there.",
-        _ => $"{Client} could not connect: connect in {Client}.",
+        _ => $"{Client} did not connect. Connect there.",
     };
 
     /// <summary>Why nothing can be asked of the client; null while a plugin is there.</summary>

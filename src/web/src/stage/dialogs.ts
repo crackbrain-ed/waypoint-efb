@@ -135,7 +135,7 @@ export function questionOf(s: Snapshot, { kind }: Ending): Question {
     return {
       title: 'Cancel this flight?', text: "wayPoint discards this flight and what it recorded. It won't be in Recent flights.", keep: 'Keep the flight', go: 'Cancel this flight',
       limits: [
-        { icon: 'record', head: 'Kept:', text: 'what you picked and typed on Fly.' },
+        { icon: 'record', head: 'Kept:', text: 'what you chose and typed on Fly.' },
         { icon: 'stopped', head: 'Starting stops:', text: 'no app that still waits is started. What already runs is left alone.' },
         { icon: 'info', head: 'Stays as it is:', text: 'a booking or flight plan already made elsewhere. wayPoint cancels nothing in any other system.' },
         ...(pressed ? [{ icon: 'ticket', text: say(`wayPoint pressed ${pressed.button} for this flight. If {airline} booked it, the booking stays there: wayPoint never cancels one.`) }] : []),

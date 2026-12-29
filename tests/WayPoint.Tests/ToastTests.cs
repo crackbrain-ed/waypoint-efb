@@ -111,7 +111,7 @@ public class ToastTests
         string[] told =
         [
             "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.",
-            "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.",
+            "Not known if you landed at your planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.",
             "vAMSYS is open at another airline, so wayPoint did not press. Change to this flight's airline there, then press Try again.",
             "vAMSYS is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there.",
         ];
@@ -123,7 +123,9 @@ public class ToastTests
             foreach (var text in new[] { body, card })
                 if (text.EndsWith('…')) Assert.DoesNotContain(promises, p => line.Contains(p, StringComparison.Ordinal));
         }
-        Assert.Equal("Finish it in Pegasus yourself.", ToastRules.NeedsBody(ask with { Line = told[1] }));
+        Assert.Equal("Not known if you landed at your planned airport, so wayPoint sends no report.", ToastRules.NeedsBody(ask with { Line = told[1] }));
+        foreach (var line in new[] { "Your report may already be sent. Look in vAMSYS Pegasus before you press anything.", "wayPoint pressed Complete Flight in vAMSYS Pegasus. Look there before you press anything." })
+            Assert.Equal(line, ToastRules.NeedsBody(ask with { Line = line }));
         Assert.Equal(told[0][..76], Cards.Of(new("needs", ToastKind.NeedsYou, ask.Title, ToastRules.NeedsBody(ask with { Line = told[0] }), [])).Text);
     }
 

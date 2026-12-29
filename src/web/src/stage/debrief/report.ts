@@ -84,7 +84,7 @@ export function reportWord(s: Snapshot): { figure: string; under?: string; why: 
   switch (ask?.state) {
     case undefined: return null;
     case 'seen': return { figure: 'Sent', under: say('by {tracker}'), why: fact ?? say('wayPoint saw {tracker} send it.') };
-    case 'done': return { figure: 'Marked as sent', why: 'You said that it is sent. wayPoint did not see it.' };
+    case 'done': return { figure: 'Marked as sent', why: 'You said it is sent. wayPoint did not see it.' };
     case 'skipped': return { figure: 'Left out', why: 'You left it out for this flight.' };
     default: return live.report(s)?.mayBeSent ? { figure: 'May be sent', why: say('Look in {tracker} before you press anything.') } : { figure: 'Not sent yet', why: ask!.line };
   }

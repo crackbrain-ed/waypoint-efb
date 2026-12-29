@@ -124,7 +124,7 @@ public sealed partial class PlanFlow
     /// <summary>wayPoint's own words for an open ask; without them only what is no longer true leaves the line.</summary>
     private static (string Title, string Line) Handled(TrackerWords words, AskId id, bool open, string title, string line) =>
         open && words.Of(id) is { } own ? (own.Title ?? title, own.Line)
-            : (title, line.Replace(" wayPoint never files it for you.", "", StringComparison.Ordinal));
+            : (title, line.Replace(NeverSends, "", StringComparison.Ordinal));
 
     /// <summary>The flight tracker of this flow; null when it has none.</summary>
     private readonly PluginEntry? _tracker;

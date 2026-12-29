@@ -6,6 +6,7 @@ import type { Debrief, Snapshot } from '../../state.ts';
 import { storedFlight } from '../../storedFlight.ts';
 import { isOnline } from '../../viewModel.ts';
 import { durationText, formatNumber } from '../../wire/format.ts';
+import { READ_AGAIN } from '../../phrases.ts';
 import { say } from '../../wire/names.ts';
 import { live } from '../../wire/select.ts';
 import type { ActivityId } from '../../wire/rows.ts';
@@ -129,13 +130,13 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const trackers = !asking && !counts && (report?.state === 'turn' || report?.state === 'stopped' || report?.state === 'failed');
   // While something is left for the pilot, Done is not the button that stands out.
   const waits = left.find((x) => !x.stop && x.state !== 'done' && x.sentence && !(asking && x === report)), yours = !!waits && waits.state !== 'work';
+  const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief was not read.", second: unread } : null, again = press('deb.again', READ_AGAIN, 'refresh');
   const buttons: StageButtons = !own ? { filled: null, quiet: null, link: null }
     : asking ? { filled: may.canSend ? press('deb.reportSend', 'Send it', null) : openTracker, quiet: counts ? finish : null, link: counts ?? finish }
-      : trackers ? { filled: openTracker, quiet: on, link: done } : yours && !counts ? { filled: null, quiet: on, link: done } : { filled: done, quiet: on, link: counts };
+      : trackers ? { filled: openTracker, quiet: on, link: done } : yours && !counts ? { filled: null, quiet: on, link: done } : { filled: done, quiet: on, link: counts ?? (read && again) };
 
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say('Your report may already be sent. Look in {tracker} before you press anything.') : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.'), ...(may.held && { second: may.held }) } : null;
-  const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('wayPoint is sending the report in {tracker}. Press Done once it is sent.') } : null;
-  const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief was not read.", second: unread } : null;
+  const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('Sending the report in {tracker}. Press Done once it is sent.') } : null;
   const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
   const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
@@ -152,7 +153,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const toTracker = !asking && !sends && waits === report && yours, also = sends ?? waits?.sentence ?? null;
   // What is left to do comes before a debrief that can't be read.
   if (!lost && also) several.push({ key: 'rest', sentence: also, presses: toTracker ? [{ ...openTracker, kind: 'filled' }] : [] });
-  if (!lost && read) several.push({ key: 'unread', sentence: read, presses: [] });
+  if (!lost && read) several.push({ key: 'unread', sentence: read, presses: [{ ...again, kind: 'link' }] });
   // A countdown has little time: its press stands beside its sentence, also where it is the only one.
   const each = several.map((q, i) => (i === several.length - 1 ? { ...q, sentence: under(q.sentence) } : q)), questions = each.length > (counts ? 0 : 1) ? each : null;
   const besideRows: StageButtons = each.length ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;

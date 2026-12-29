@@ -58,11 +58,11 @@ public sealed class PegasusAskTests
     {
         var flow = OnStand();
         var off = flow.Asks().Select(a => a.Line).ToList();
-        Assert.Contains("In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.", off);
+        Assert.Contains("Press Complete Flight, then Submit there. wayPoint never sends it for you.", off);
         Assert.Contains("Press Next, then Start Flight there.", off);
 
         flow.Handling = Words();
-        Assert.Equal(("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit."),
+        Assert.Equal(("Complete the flight in Pegasus", "Press Complete Flight, then Submit there."),
             (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line));
         Assert.Equal("Press Next, then Start Flight there.", Ask(flow, "startPegasus").Line);
 
