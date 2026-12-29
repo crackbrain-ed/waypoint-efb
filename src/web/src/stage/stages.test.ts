@@ -8,7 +8,7 @@ import { wholeCatalogue } from '../testing/plugins.ts';
 import { around, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
 import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
-import { interruptedOf } from './interrupted.ts';
+import { interruptedOf, lastStage } from './interrupted.ts';
 import { gateAt, nodesOf } from './linePlace.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 import { pictureOf } from './picture.ts';
@@ -490,4 +490,12 @@ test('the gate is behind the aircraft only where it was seen to leave it', () =>
   unseen(s);
   Object.assign(s.flight!, { status: 'interrupted', interruption: { at: s.now, cause: 'coreRestart', stageBefore: null, offBlocksAt: null, landedAt: null, recordingSince: null, lastSeen: null, resumeWaiting: false } });
   assert.equal(interruptedOf(s, { lost: false })!.picture.model.nodes.find((n) => n.id === 'gateOut')?.state, 'ahead', 'interrupted before off blocks');
+});
+
+test('an interrupted flight stands between the stops of its last stage', () => {
+  const { off, to, toc, tod, ld, on } = gateAt;
+  for (const [stage, from, until] of [['taxiOut', off, to], ['climb', to, toc], ['cruise', toc, tod], ['descent', tod, ld], ['approach', tod, ld], ['taxiIn', ld, on]] as const) {
+    const { at, camera } = lastStage(stage);
+    assert.ok(at > from && at < until && at > camera[0] && at < camera[1], `${stage} at ${at}`);
+  }
 });
