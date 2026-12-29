@@ -144,7 +144,7 @@ public sealed class DesktopWindow : IDisposable
             _toTell = null;
             // The browser's web messages stay off, and with them its own way to do this. The text is JSON of wayPoint's own making.
             try { if (_core is { } core) await core.ExecuteScriptAsync($"chrome.webview.dispatchEvent(new MessageEvent('message', {{ data: {json} }}))"); }
-            catch (Exception e) when (e is InvalidOperationException or COMException) { _log($"The page could not be told: {e.GetType().Name}."); }
+            catch (Exception e) when (e is InvalidOperationException or COMException) { _log($"The page was not told what to open: {e.GetType().Name}."); }
             return;
         }
         _toTell = null;

@@ -508,7 +508,7 @@ public sealed class SetupService
         if (saved != SetupResult.Ok) return saved;
 
         const string owner = "setup";
-        _problem = "Checking…";
+        _problem = $"Waiting for {planner.Name}'s answer.";
         // Another read is under way: this one follows it, unless a later Save has taken over by then.
         while (_reader.Claim(reason, new ReadContext(), _clock.GetUtcNow(), owner) is not Decision.Allowed)
         {

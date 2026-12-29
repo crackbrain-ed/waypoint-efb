@@ -859,7 +859,7 @@
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
    },
-   "unread": "wayPoint can't read the flight file."
+   "unread": "Your flights file was not read."
   }
  }
 }

@@ -11,7 +11,7 @@ public static class PhoneRoutes
 {
     private sealed record SwitchBody(bool? On, string? Address);
 
-    private const string OnThePc = "Phone and tablet access is turned on and off on the PC.";
+    private const string OnThePc = "Phone and tablet access is switched on and off on the PC.";
 
     public static void Map(WebApplication app, PhoneAccess phone, PinLock pin, WebServer.Where where)
     {

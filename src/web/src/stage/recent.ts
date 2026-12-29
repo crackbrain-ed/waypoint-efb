@@ -11,7 +11,7 @@ export interface Recent { rows: RecentRow[]; says: string | null }
 const SHOWN = 3;
 export function recentOf(s: Snapshot, town: (code: string) => string | null): Recent {
   const all = live.recent(s);
-  if (!all) return { rows: [], says: "The flight file was not read." };
+  if (!all) return { rows: [], says: "Your flights file was not read." };
   return {
     says: all.length ? null : 'No flights yet.',
     rows: all.slice(0, SHOWN).map((r): RecentRow => {

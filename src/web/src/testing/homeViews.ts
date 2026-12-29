@@ -133,7 +133,7 @@ export function odd(): Insights {
   return beside(answered(view), view.last!.usual, { atStand: null, parts: [before, out, { ...air, ...lost }, { ...back, ...lost }] });
 }
 const at = (insights: Insights): LogbookView => ({ told: load('vatsim-cruise'), insights, history: historyAt() });
-const UNREAD = "wayPoint can't read the flight file.";
+const UNREAD = "Your flights file was not read.";
 const GAP = [after(120), after(135)];
 export const homeViews = {
   last: () => at(latest()),

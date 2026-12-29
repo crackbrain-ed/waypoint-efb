@@ -23,6 +23,7 @@ public sealed class OpenPegasusTests
         run.Host.Front.Result = FrontResult.NotFound;
         var (refused, body) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");
         Assert.Equal((HttpStatusCode.Conflict, "tool-not-found"), (refused, body.Code()));
+        Assert.Equal("wayPoint can't find Pegasus on this PC. Start it yourself.", body.GetProperty("error").GetProperty("message").GetString());
 
         // Running with its window in the tray: the pilot hears where to open it, and nothing is started.
         run.Host.Front.Result = FrontResult.Hidden;
@@ -33,6 +34,7 @@ public sealed class OpenPegasusTests
         run.Host.Front.Result = FrontResult.Failed;
         var (failed, failedBody) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");
         Assert.Equal((HttpStatusCode.Conflict, "tool-not-started"), (failed, failedBody.Code()));
+        Assert.Equal("Pegasus didn't start. Start it yourself.", failedBody.GetProperty("error").GetProperty("message").GetString());
     }
 
     [Fact]
