@@ -75,7 +75,6 @@ public class PlanStepsTests
         var run = new Run(pressedBefore);
         var flow = new PlanFlow("f1", new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet) { OpensWindow = true };
         flow.Press(Support.T0);
-        flow.PressedInThisRun = !pressedBefore;
         string Line()
         {
             flow.Making = run.Steps.Step;
@@ -87,12 +86,12 @@ public class PlanStepsTests
             run.Pressed();
         }
         run.For(5, Look());
-        Assert.EndsWith("Nothing to press. If no plan comes, wayPoint says so here.", Line());
+        Assert.Equal("Waiting for SimBrief's plan. If none comes, wayPoint says so here.", Line());
         run.For(120, Look());
-        Assert.StartsWith("SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing", Line());
+        Assert.Equal("SimBrief didn't answer. If the plan is missing there, generate it, then press I've generated it. wayPoint does not press Generate Flight again for this Dispatch.", Line());
         // Switched off meanwhile, the ask says nothing more of the planner's plan: then it promises nothing.
         (run, flow.PlannerOff) = (new Run(pressed: true), true);
-        Assert.EndsWith("waits for SimBrief's plan. Nothing to press.", Line());
+        Assert.Equal("Waiting for SimBrief's plan.", Line());
     }
 
     [Fact]

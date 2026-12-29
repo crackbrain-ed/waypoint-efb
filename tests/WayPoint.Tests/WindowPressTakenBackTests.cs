@@ -486,7 +486,7 @@ public sealed class WindowPressTakenBackTests
             Assert.Equal((0, false), (window.Clicks, window.Closed));
         });
         var ask = (await host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
-        Assert.Contains("then Generate Flight there", ask.GetProperty("line").GetString());
+        Assert.Contains("Press Generate Flight there", ask.GetProperty("line").GetString());
         await host.Pass(10);
         Assert.Equal((0, false), (window.Clicks, window.Closed));
     }

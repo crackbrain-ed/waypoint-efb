@@ -209,12 +209,12 @@ test('F12: the countdown to off blocks says that it is no slot, while the tips a
 });
 
 test('B2: a plan that is not there yet is said first, and why it is not, once: without the browser runtime and in the pilot\'s own browser', () => {
-  const pressed = 'wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.';
+  const pressed = 'wayPoint does not press Generate Flight again for this Dispatch: look in SimBrief before you generate another.';
   for (const view of ['planNotThere', 'planNotThereOwn'] as const) {
     const [s] = dispatchViews[view](), d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", view);
     assert.match(d.sentence!.second!, /^SimBrief's latest was made 08:00Z, before you pressed Dispatch\. Press I've generated it again once it is made\./, view);
-    // B2-R1: the press that may have been made stands there, and the button reads.
+    // B2-R1: that wayPoint does not press again stands there, and the button reads.
     assert.equal(d.sentence!.second!.includes(pressed), view === 'planNotThere');
     assert.deepEqual([d.buttons.filled!.press, d.buttons.filled!.label], ['dis.read', "I've generated it"], view);
     assert.doesNotMatch(JSON.stringify(d.step), /Generate in your browser|Make the plan"/, view);
@@ -227,7 +227,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
     assert.equal(all.split('No answer from SimBrief').length, 2, all);
     assert.ok(all.includes(pressed));
     // A line of its own, without the reason, does not hide it.
-    Object.assign(current(s), { line: 'Press Fill in SimBrief: wayPoint fills in its form with this flight.' });
+    Object.assign(current(s), { line: 'The form is not filled in yet.' });
     assert.equal(now(s).sentence!.text, 'No answer from SimBrief.', view);
   }
   // In wayPoint's own window the line says how that stands.

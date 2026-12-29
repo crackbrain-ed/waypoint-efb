@@ -1,15 +1,3 @@
-PlanFlow.Making.cs: "and waits for": wayPoint {}pressed {} and waits for {}'s plan.
-PlanFlow.Making.cs: "come back and press": Press Generate there, then come back and press I've generated it.
-PlanFlow.Making.cs: "has not answered": {} has not answered in time.
-PlanFlow.Making.cs: "made the plan": {} made the plan.
-PlanFlow.Making.cs: "make the plan": Press {} and make the plan there, then press I've generated it.
-PlanFlow.Making.cs: "make the plan": make the plan there if it is missing, then press I've generated it.
-PlanFlow.Making.cs: "make the plan": {} Press {} then, or make the plan in your browser and press I've generated it.
-PlanFlow.Making.cs: "may have pressed": wayPoint may have pressed {} for this Dispatch and does not press again
-PlanFlow.Making.cs: "nothing to press": Nothing to press.{}
-PlanFlow.Making.cs: over 14 words: This flight or your {} ID changed after wayPoint filled in the form, so it did not press {}.
-PlanFlow.Making.cs: over 14 words: look there first and make it there if it is missing, then press I've generated it.
-PlanFlow.Making.cs: over 14 words: {} Press {} then, or make the plan in your browser and press I've generated it.
 PlanFlow.Tracker.cs: "needs you": wayPoint needs you:
 PlanFlow.cs: "come back and press": Make the plan in {} for this flight, then come back and press I've generated it.
 PlanFlow.cs: "come back and press": Press Generate there, then come back and press I've generated it.
