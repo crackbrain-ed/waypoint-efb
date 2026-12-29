@@ -1,0 +1,1 @@
+DataReset.cs: "can't be read": Files of a plugin that can't be read now.

@@ -1,0 +1,36 @@
+PlanFlow.Booking.cs: "and waits for": wayPoint pressed {} and waits for {}.
+PlanFlow.Booking.cs: "has not answered": {} has not answered in time.
+PlanFlow.Booking.cs: "make the plan": Make the plan on the booking's page in your browser, then press I've booked it.
+PlanFlow.Booking.cs: "make the plan": Make the plan on the booking's page:
+PlanFlow.Booking.cs: "may have booked": wayPoint may have booked {} on {} UTC.
+PlanFlow.Booking.cs: "nothing to press": Nothing to press.
+PlanFlow.Booking.cs: "pick": Pick your flight, set network {}{}, then press {} there.
+PlanFlow.Booking.cs: "picked": {} is open at another airline than the one you picked this flight from, so wayPoint did not press.
+PlanFlow.Booking.cs: "picks": wayPoint picks up the plan.
+PlanFlow.Booking.cs: over 14 words: Make the plan on the booking's page in your browser, then press I've booked it.
+PlanFlow.Booking.cs: over 14 words: wayPoint can't open its note of earlier presses right now, so it does not press.
+PlanFlow.Booking.cs: over 14 words: wayPoint can't read the flight list, so it can't tell if the booking is there.
+PlanFlow.Booking.cs: over 14 words: wayPoint doesn't know the page {} shows, so it can't tell if the booking is there.
+PlanFlow.Booking.cs: over 14 words: wayPoint's own browser can't run on this PC, so your airline's site is in your browser.
+PlanFlow.Booking.cs: over 14 words: {} is open at another airline than the one you picked this flight from, so wayPoint did not press.
+PlanFlow.Making.cs: "and waits for": wayPoint {}pressed {} and waits for {}'s plan.
+PlanFlow.Making.cs: "has not answered": {} has not answered in time.
+PlanFlow.Making.cs: "made the plan": {} made the plan.
+PlanFlow.Making.cs: "make the plan": Press {} and make the plan there, then press I've generated it.
+PlanFlow.Making.cs: "make the plan": make the plan there if it is missing, then press I've generated it.
+PlanFlow.Making.cs: "make the plan": {} Press {} then, or make the plan in your browser and press I've generated it.
+PlanFlow.Making.cs: "may have pressed": wayPoint may have pressed {} for this Dispatch and does not press again
+PlanFlow.Making.cs: "nothing to press": Nothing to press.{}
+PlanFlow.Making.cs: over 14 words: This flight or your {} ID changed after wayPoint filled in the form, so it did not press {}.
+PlanFlow.Making.cs: over 14 words: look there first and make it there if it is missing, then press I've generated it.
+PlanFlow.Making.cs: over 14 words: {} Press {} then, or make the plan in your browser and press I've generated it.
+PlanFlow.Tracker.cs: "needs you": wayPoint needs you:
+PlanFlow.cs: "make the plan": Make the plan in {} for this flight, then come back and press I've generated it.
+PlanFlow.cs: "needs you": wayPoint needs you:
+PlanFlow.cs: "pick": In the World Map pick a gate there, then Fly.
+PlanFlow.cs: "pick": Pick your flight in your browser, set network {}{}, then press {}.
+PlanFlow.cs: "picked": plan has {}, you picked {} {}
+PlanFlow.cs: "tap": start the flight in {} now, or tap Done if it already tracks.
+PlanFlow.cs: "tap": {} Start it there, or tap Done again to close this.
+PlanFlow.cs: over 14 words: Make the plan in {} for this flight, then come back and press I've generated it.
+PlanFlow.cs: over 14 words: wayPoint doesn't know how this airline marks its plans, so it can't tell whether {}'s latest plan, {} to {}, is your booking's.

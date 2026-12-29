@@ -1,0 +1,1 @@
+Fr24Plugin.cs: "token": The token stays on this PC.

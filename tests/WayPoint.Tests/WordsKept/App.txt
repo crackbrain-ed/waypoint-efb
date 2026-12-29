@@ -1,0 +1,21 @@
+HistoryService.cs: "flight file": wayPoint can't read the flight file.
+LockRoutes.cs: "pick": Pick one of the times in the list.
+NotifyRoutes.cs: "turn them on": Turn them on in Windows Settings, System, Notifications.
+PhoneAccess.cs: "pick": Pick one of this PC's home-network addresses.
+RealWorldService.cs: "did not answer": The real flight's source did not answer.
+RealWorldService.cs: "did not answer": {} did not answer.
+RealWorldService.cs: "flight file": wayPoint can't read the flight file.
+RealWorldService.cs: "token": That does not look like a {} token.
+RealWorldService.cs: "token": {} did not accept this token.
+SessionWorker.Lists.cs: "pick": Pick one or two goals from the list.
+SessionWorker.Lists.cs: "pick": Pick the airline once more.
+SessionWorker.Lists.cs: "pick": Pick the flight once more.
+SessionWorker.Lists.cs: "pick": Pick this aircraft's {} type, or type it as 2 to 4 letters or digits.
+SessionWorker.Lists.cs: over 14 words: Pick this aircraft's {} type, or type it as 2 to 4 letters or digits.
+SessionWorker.Lists.cs: over 14 words: The flight plan is checked before the flight moves, or only for a flight on {}.
+SetupAnswers.cs: "pick": Pick a tint from 0 to 90 % and one of the colours.
+SetupAnswers.cs: "tool": wayPoint doesn't know that tool.
+SetupAnswers.cs: over 14 words: A name has at most {} letters, and none of < > & " `.
+SetupService.cs: three dots: Checking…
+WebServer.cs: "flight file": wayPoint can't read the flight file.
+WebServer.cs: "pick": Pick a program file (.exe) on this PC.

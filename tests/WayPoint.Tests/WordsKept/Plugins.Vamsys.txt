@@ -1,0 +1,4 @@
+Manifest.cs: over 14 words: If you fly for several airlines, wayPoint lists them here once you are signed in.
+Manifest.cs: over 14 words: Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly to switch between.
+Manifest.cs: over 14 words: Sign in at vAMSYS, choose your airline, then copy the address in the browser's address bar.
+Manifest.cs: over 14 words: vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.
