@@ -201,7 +201,7 @@
   "Connect anyway",
   { "says": "Try again", "from": "phrases.ts" },
   "Resume flight",
-  "End as incomplete…",
+  "End as incomplete",
   "End this flight",
   "It's sent",
   "Keep them open"

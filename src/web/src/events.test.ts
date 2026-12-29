@@ -106,7 +106,7 @@ test("every state of a reading in the core has its words, and only a reading tha
 test('the words of the airline’s events are the plan’s', () => {
   const none = { readAt: null, events: [] };
   const all: [EventsAt, string, string[]][] = [
-    ['reading', "Reading Example Air's events in vAMSYS…", []],
+    ['reading', "Reading Example Air's events in vAMSYS", []],
     ['ready', 'Example Air has no events on now.', []],
     ['none', 'Not read yet.', ['read']],
     ['signedOut', "You're signed out of vAMSYS.", ['signIn']],

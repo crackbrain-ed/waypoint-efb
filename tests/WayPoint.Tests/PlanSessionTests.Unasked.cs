@@ -686,7 +686,7 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
             Feeds(null, 2);
         }
         Assert.Equal(("away", true), (Step, Away!.SinceUnknown));
-        Assert.StartsWith("Can't tell since when: wayPoint was not watching.", OffAlert!.Body);
+        Assert.StartsWith("It ended while wayPoint was not watching.", OffAlert!.Body);
         Assert.Empty(_asked);
     }
 

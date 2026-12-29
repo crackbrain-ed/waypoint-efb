@@ -1,2 +1,1 @@
-NotifyRoutes.cs: "turn them on": Turn them on in Windows Settings, System, Notifications.
 SetupAnswers.cs: over 14 words: A name has at most {} letters, and none of < > & " `.

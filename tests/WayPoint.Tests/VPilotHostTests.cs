@@ -733,7 +733,7 @@ public sealed class VPilotHostTests
             Assert.Equal(["EDDF_APP is calling you", "EDDF_TWR on 120.805", "SELCAL from EDGG_CTR"], toasts.Shown.Where(t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage).Select(t => t.Title).Order());
             behind.Look(run.Host.Hub.Latest);
             var one = Assert.Single(locked.Shown, t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage);
-            Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read it."), (one.Title, one.Body));
+            Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read them."), (one.Title, one.Body));
 
             // Locked, their number is all that is told.
             var pin = Pins.NewPin();

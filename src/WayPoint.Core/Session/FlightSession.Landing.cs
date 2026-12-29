@@ -44,8 +44,8 @@ public sealed partial class FlightSession
         return (rate, g) switch
         {
             (null, null) => null,
-            (_, null) => $"{rate}. wayPoint can't tell the G.",
-            (null, _) => $"{g}. wayPoint can't tell the landing rate.",
+            (_, null) => $"{rate}. G: no reading.",
+            (null, _) => $"{g}. Landing rate: no reading.",
             _ => $"{rate}, {g}.",
         };
     }

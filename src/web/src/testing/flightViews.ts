@@ -128,14 +128,14 @@ export const flightViews = {
     other.height.points = [...other.height.points.slice(0, -1), { minute: 0, feet: null, gap: true }];
   }, 'f3'),
   'beside, reading': () => ({ ...besides(() => {}), other: { id: 'f6', page: 'reading' as const } }),
-  'beside, unread': () => ({ ...besides(() => {}), other: { id: 'f6', page: { refused: "wayPoint can't read your flights file." } } }),
+  'beside, unread': () => ({ ...besides(() => {}), other: { id: 'f6', page: { refused: "Your flights file was not read." } } }),
   'value opened': () => ({ ...of(agreed(recorded(latest()))), pressed: { value: 'speed', part: 'out' }, lower: true }),
   'part opened': () => ({ ...of(recorded(latest())), pressed: { part: 'before' }, lower: true }),
   'in the air': () => ({ ...of(agreed(recorded(latest()))), pressed: { value: 'airTime' }, lower: true }),
-  'no minutes': () => ({ ...of(recorded(latest())), minutes: { refused: "wayPoint can't read your flights file." }, lower: true }),
+  'no minutes': () => ({ ...of(recorded(latest())), minutes: { refused: "Your flights file was not read." }, lower: true }),
   'minutes, reading': () => ({ ...of(agreed(recorded(latest()))), minutes: 'reading' as const, pressed: { value: 'touchdown', part: 'stand' } }),
   reading: () => ({ ...of(latest()), page: 'reading' as const }),
-  unread: () => ({ ...of(latest()), page: { refused: "wayPoint can't read your flights file." } }),
+  unread: () => ({ ...of(latest()), page: { refused: "Your flights file was not read." } }),
   gone: () => ({ ...of(latest()), id: 'f-deleted', page: 'gone' as const }),
 } satisfies Record<string, () => FlightCase>;
 const answered = (page: FlightCase['page']): Promise<FlightPage> => (page === 'reading' ? new Promise(() => {}) : page === 'gone' ? Promise.reject(goneError()) : 'refused' in page ? Promise.reject(new Error(page.refused)) : Promise.resolve(structuredClone(page)));

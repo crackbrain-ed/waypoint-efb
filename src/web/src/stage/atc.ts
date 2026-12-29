@@ -115,7 +115,7 @@ function listOf(s: Snapshot, page: Page, shown: boolean, { all, main, airport, o
     ...(live.atc(s) === 'cantTell' ? [row('atc.none', 'Next ATC', ['not known', why].filter(Boolean).join('. '))] : aheadIsEmpty(s, page) ? [row('atc.none', 'Next ATC', 'No ATC online ahead.')] : []),
     ...(unplaced.length ? [row('more.why', 'Near you, not placed', `${unplaced.join(', ')}.`)] : []),
     from(say('{network}'), readText(at, live.now(s), false)),
-    ...(all.some((x) => x.wire !== 'txi.freq') ? [measured('Worked out from the sectors on the map, so a station is only likely the one to call.')] : []),
+    ...(all.some((x) => x.wire !== 'txi.freq') ? [measured('Worked out from the sectors on the map. The station to call is only likely.')] : []),
   ];
 }
 

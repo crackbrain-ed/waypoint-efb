@@ -355,7 +355,7 @@ test('plugins that can\'t be read again say so on the page, and no row keeps wha
   await sent[0].answer(holds.view);
   await tick();
   assert.match(page.text('.wl-page-settings__problem'), /The plugins were not read\.\s*It is busy\. Until they are read again, it is not known which plugins are on\./);
-  assert.ok(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').every((r) => /Can't tell: not read again$/.test(r.querySelector('.wl-row__state')!.textContent!)));
+  assert.ok(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').every((r) => /Not known: not read again$/.test(r.querySelector('.wl-row__state')!.textContent!)));
   assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row :is(input, button)').length, 0);
   delete holds.fails;
   page.click(page.find('.wl-page-settings__problem button'));

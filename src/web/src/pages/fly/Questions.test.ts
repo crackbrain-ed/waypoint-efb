@@ -64,7 +64,7 @@ const connects: readonly string[] = ['alreadyConnected', 'taken', 'conn'];
 
 test('a step in every tone with a controller who wants to talk, and with a lost connection: both have their words, and each its own presses', async () => {
   for (const name of steps) for (const [with_, change, says] of [
-    ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /connection lost\. ?Check vPilot and connect again/],
+    ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /connection lost\. ?Look in vPilot and connect again/],
   ] as const) {
     const of = `${name} with ${with_}`, alone = await openLine(dispatchViews[name]()[0]), before = online().one;
     alone.end();

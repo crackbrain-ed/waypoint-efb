@@ -9,7 +9,7 @@ const LABEL = "In the sim's tablet", KEY = 'tablet-app';
 
 /** MSFS runs, or nothing says whether it does: then wayPoint doesn't say that it does. */
 const waits = ({ unsure }: TabletView, does: string) => (unsure
-  ? `Not known whether MSFS is running. wayPoint ${does} the app when MSFS is closed.`
+  ? `wayPoint doesn't know if MSFS is running. wayPoint ${does} the app when MSFS is closed.`
   : `MSFS is running. wayPoint ${does} the app when MSFS is closed.`);
 
 export function tabletWords(view: TabletView): string {
@@ -32,7 +32,7 @@ export function tabletRows(view: TabletView | null, why: string | null): Setting
   const now = tablet.state(view), { wanted } = view;
   const remove = now === 'added' || now === 'updates' || (wanted && ['foreign', 'failed', 'leftOut'].includes(now));
   const main = now === 'off' || now === 'someLeft' ? button('set.tablet.add', 'Add to the tablet')
-    : now === 'adds' ? button('set.tablet.remove', 'Cancel')
+    : now === 'adds' ? button('set.tablet.remove', 'Stop')
       : now === 'notFound' ? button('set.tablet.folder', 'Choose the folder')
         : now === 'failed' ? button(wanted ? 'set.tablet.add' : 'set.tablet.remove', TRY_AGAIN)
           : remove ? button('set.tablet.remove', 'Remove') : null;

@@ -122,7 +122,7 @@ export const cleaned = {
   registration: (text: string) => cleanRegistration(text), time: (text: string) => normaliseDeparture(cleanDeparture(text))!, call: (text: string) => cleanCallsign(text),
 };
 
-const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replace(/…$/, '.'));
+const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}'));
 const icons = { airline: 'ticket', planned: 'route-plane', free: 'flight' } as const;
 const roles: Record<'airline' | 'planned', Role> = { airline: 'airline', planned: 'planner' };
 const isOff = (s: Snapshot, scenario: ScenarioId, role: Role) => !!live.needs(s)?.[scenario]?.includes(withRole(role));
@@ -366,7 +366,7 @@ function linesOf({ s, fly: f }: FormTold, lead: BeforeCase | null, listed: boole
   if (f.airline && f.at === 'reading' && !f.silent) lines.push({ key: 'reading', text: say('Reading your flights in {airline}'), work: true, links: [{ press: 'fly.lists.show', text: 'Show the window' }] });
   if (ended) lines.push({ key: 'ended', text: listed ? `${ended} These are the flights from before.` : ended, tone: 'caution', links: !readsUnder(s, f, read) ? [] : [{ press: 'fly.lists.read', text: READ_AGAIN }] });
   if (f.kind === 'planned') {
-    const again = f.waits.plan || look?.state === 'checking' || f.lacks === 'planner' ? [] : [{ press: 'fly.checkPlan', text: plan ? 'Look again' : 'Plan already made?' }];
+    const again = f.waits.plan || look?.state === 'checking' || f.lacks === 'planner' ? [] : [{ press: 'fly.checkPlan', text: 'Look for my plan' }];
     if (look?.state === 'checking') lines.push({ key: 'plan', text: say('Reading your plan from {planner}'), work: true, links: [] });
     else if (plan) {
       const away = planElsewhere(plan, f.offered, live.offerNear(s)), made = list(planMeta(plan, live.now(s)).replace(/^From/, 'from').replace(' · ', ', '), look?.readAt && readWords(look.readAt, live.now(s)).words);

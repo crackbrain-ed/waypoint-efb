@@ -91,13 +91,13 @@ public sealed class LandingAlertTests : IDisposable
     public void Risk_1_without_a_g_it_says_so(double? peak, double simRate)
     {
         using var rig = new Rig(_folder, quick: true);
-        Assert.Equal("Landing rate 150 ft/min. wayPoint can't tell the G.", Fly(rig, s => s with { PeakG = peak, SimRate = simRate }).Alert!.Body);
+        Assert.Equal("Landing rate 150 ft/min. G: no reading.", Fly(rig, s => s with { PeakG = peak, SimRate = simRate }).Alert!.Body);
     }
 
     [Fact]
     public void Risk_1_without_a_rate_it_says_so_and_without_both_nothing_is_told()
     {
-        using (var rig = new Rig(quick: true)) Assert.Equal("1.3 G. wayPoint can't tell the landing rate.", Fly(rig, s => Unread(s) with { PeakG = 1.3 }).Alert!.Body);
+        using (var rig = new Rig(quick: true)) Assert.Equal("1.3 G. Landing rate: no reading.", Fly(rig, s => Unread(s) with { PeakG = 1.3 }).Alert!.Body);
         using (var rig = new Rig(quick: true)) Assert.Null(Fly(rig, s => Unread(s) with { PeakG = null }).Alert);
     }
 
@@ -105,8 +105,8 @@ public sealed class LandingAlertTests : IDisposable
     [InlineData(182.4, 1.2, "Landing rate 182 ft/min, 1.2 G.")]
     [InlineData(1204d, 1.96, "Landing rate 1,204 ft/min, 2.0 G.")]
     [InlineData(182d, 1.15, "Landing rate 182 ft/min, 1.2 G.")]
-    [InlineData(182d, null, "Landing rate 182 ft/min. wayPoint can't tell the G.")]
-    [InlineData(null, 1.2, "1.2 G. wayPoint can't tell the landing rate.")]
+    [InlineData(182d, null, "Landing rate 182 ft/min. G: no reading.")]
+    [InlineData(null, 1.2, "1.2 G. Landing rate: no reading.")]
     [InlineData(null, null, null)]
     public void Risk_1_a_value_that_is_missing_is_never_a_number(double? rate, double? g, string? words)
     {

@@ -191,7 +191,7 @@ public sealed class SimCardRouteTests
         }
         // Before the next snapshot has taken the card away.
         Assert.Equal(Empty, (await Asked(rig.Host.Http)).Body);
-        rig.Cards.Show(new(ToastRules.LockedMessages, ToastKind.AtcMessage, "3 messages are waiting", "Unlock wayPoint to read it."));
+        rig.Cards.Show(new(ToastRules.LockedMessages, ToastKind.AtcMessage, "3 messages are waiting", "Unlock wayPoint to read them."));
         var body = (await Asked(rig.Host.Http)).Body;
         Assert.Contains("\"title\":\"3 messages are waiting\"", body);
         Assert.DoesNotContain(Sender, body);

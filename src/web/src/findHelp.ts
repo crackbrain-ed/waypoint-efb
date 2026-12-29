@@ -7,7 +7,7 @@ import { helpOf } from './tools.ts';
 export const PIN = 'pin';
 
 const pinHelp: CatalogueHelp = {
-  steps: ['You set the PIN here: 4 to 8 digits.', 'It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks.'],
+  steps: ['You set the PIN here: 4 to 8 digits.', 'Phones and tablets ask for it. This PC asks when wayPoint starts and after it locks.'],
   cant: forgot.pc,
 };
 

@@ -343,9 +343,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -1492,9 +1491,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -2646,9 +2644,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -4294,9 +4291,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -5580,9 +5576,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -6867,9 +6862,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -8993,9 +8987,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -10151,9 +10144,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -11293,9 +11285,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -13191,9 +13182,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {
@@ -14196,9 +14186,9 @@
      {
       "wire": "more.source",
       "label": "Runway read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
-      "source": true
+      "text": "SimBrief, read 10:00Z",
+      "source": true,
+      "tag": "plan"
      },
      {
       "wire": "more.method",
@@ -16435,9 +16425,8 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan",
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
       "source": true
      },
      {

@@ -47,7 +47,7 @@ function fieldsOf(area: PinArea, { wrong, wait }: PhoneTold): SettingRow[] {
   const row: SettingRow = {
     key: PIN_FIELDS, label: '', pins: {
       press: area === 'remove' ? 'set.pin.remove' : 'set.pin.set', fields: area === 'remove' ? [now] : area === 'change' ? [now, ...fresh] : fresh,
-      text: area === 'phone' ? 'Save PIN and turn on' : area === 'remove' ? 'Remove PIN' : 'Save', keys: { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' },
+      text: area === 'phone' ? 'Save and switch on' : area === 'remove' ? 'Remove PIN' : 'Save', keys: { label: 'Keys for the PIN', clear: 'Clear', back: 'Delete' },
       check: check(area), wrong, waits: wait > 0 ? waitWords(wait) : undefined,
     },
   };
@@ -67,28 +67,28 @@ function phoneRows(told: PhoneTold): SettingRow[] {
   const first: SettingRow = {
     ...switchRow({ ...ON, note, on, press: 'set.phone.on', mayPress: pc }),
     ...(pc && noPin && !on && { still: true }),
-    ...(pc && noPin && { more: 'Set a PIN first: phones and tablets need it.', links: [opener('phone', 'Set PIN and turn on', 'Set PIN and turn on', area)], ...(area === 'phone' && { under: fieldsOf('phone', told) }) }),
-    ...(on && !phone.url && !stopped && { more: 'wayPoint found no address for your phone. Is this PC on your network?' }),
-    ...(stopped && { more: [phone.problem!.message, phone.problem!.fix].filter(Boolean).join(' ') }),
+    ...(pc && noPin && { more: 'Phones and tablets need a PIN first.', links: [opener('phone', 'Set a PIN', 'Set a PIN', area)], ...(area === 'phone' && { under: fieldsOf('phone', told) }) }),
+    ...(on && !phone.url && !stopped && { more: `wayPoint found no address for your phone. ${pc ? 'Connect this PC to your network' : 'On the PC, connect to your network'}, then switch this off and on again.` }),
+    ...(stopped && { more: [phone.problem!.message, phone.problem!.fix, !pc && phone.problem!.fix && 'Do that on the PC.'].filter(Boolean).join(' ') }),
   };
   if (!phone.url) return [first];
   const rows: SettingRow[] = [first, {
     // On a phone it is open already: its address is for another one, and its own camera can't read the code.
-    key: 'phone-address', label: pc ? 'Open this on the phone' : 'Open this on another phone or tablet', note: phone.url, ...(gone && { more: "This address is no longer this PC's. Pick another." }), ...copy('address', phone.url, 'Copy the address'),
+    key: 'phone-address', label: pc ? 'Open this on the phone' : 'Open this on another phone or tablet', note: phone.url, ...(gone && { more: "This address is no longer this PC's. Choose another." }), ...copy('address', phone.url, 'Copy the address'),
     ...(pc && { under: [{ key: 'phone-code', label: '', code: { text: phone.url, label: `The address as a code for the phone's camera: ${phone.url}` } }] }),
   }];
   if (pc && (gone || phone.addresses.length > 1)) rows.push({
     key: 'phone-pick', label: 'Address', wide: true, control: {
-      kind: 'box', press: 'set.phone.on', args: {}, value: chosen, hint: 'Pick an address', explain: 'The address your phone opens wayPoint at.',
+      kind: 'box', press: 'set.phone.on', args: {}, value: chosen, hint: 'Choose an address', explain: 'The address your phone opens wayPoint at.',
       options: phone.addresses.map((a) => ({ id: a.address, text: `${a.name}: ${a.address}` })), close: 'Close', none: 'No address',
     },
   });
   if (phone.firewall && phone.firewall !== 'open' && phone.fix) rows.push({
     key: 'phone-firewall', label: 'Windows Firewall',
     note: phone.firewall === 'likely-blocked' ? 'Windows Firewall likely stops phones. In an administrator terminal, run:'
-      : "Not known whether Windows Firewall lets phones in. If the phone can't open the address, run this in an administrator terminal:",
+      : "wayPoint doesn't know if Windows Firewall lets phones in. If the phone can't open the address, run this in an administrator terminal:",
     ...copy('command', phone.fix, 'Copy the command'),
-    under: [{ key: 'phone-command', label: '', text: phone.fix }, { key: 'phone-private', label: '', text: 'If this Wi-Fi is a public network in Windows, set it as a private network too.' }],
+    under: [{ key: 'phone-command', label: '', text: phone.fix }, { key: 'phone-private', label: '', text: 'If Windows has this Wi-Fi as a public network, set it to private too.' }],
   });
   if (pc) rows.push({ key: 'phone-devices', label: 'Signed-in phones and tablets', state: String(phone.devices), still: phone.devices === 0, control: { kind: 'button', press: 'set.phone.signOut', args: {}, text: 'Sign out all' } });
   return rows;

@@ -3,7 +3,7 @@
   ", a {word} landing",
   "at touchdown",
   "{count} of",
-  "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second. They can be off by up to 0.4 G. So their G can differ from this one.",
+  "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one.",
   "{} on this type {} a landing rate.",
   "{g} G in the middle of {of}{all} {of}."
 ]

@@ -11,7 +11,7 @@ export function Plugins(props: GroupProps) {
   // Told once, for who builds a plugin: the row shows nothing of it.
   const warned = useRef(new Set<string>()), odd = told && unknownKinds(told.catalogue).join();
   useEffect(() => {
-    for (const kind of odd ? odd.split(',') : []) if (!warned.current.has(kind)) { warned.current.add(kind); console.warn(`A plugin has a setting of the kind "${kind}", which this page does not know.`); }
+    for (const kind of odd ? odd.split(',') : []) if (!warned.current.has(kind)) { warned.current.add(kind); console.warn(`This page doesn't know a plugin's setting of the kind "${kind}".`); }
   }, [odd]);
   if (!told) return null;
   const groups = pluginGroups(told), over = overPlugins(groups), parts = groups.map(({ id, title, note, end, rows }) => ({

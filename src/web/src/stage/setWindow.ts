@@ -14,7 +14,7 @@ export function windowRows(s: Snapshot, view: SetupView, where: Where): SettingR
   return saidOnce(orUnread(s, [
     switchRow({ ...START, note: 'wayPoint starts in the tray when you sign in to Windows. Apps that start with wayPoint start then too.', on: now.startWithWindows ?? false, press: `${OF}.startWithWindows`, mayPress }),
     switchRow({ ...ON_TOP, on: now.onTop, press: `${OF}.onTop`, mayPress }),
-    switchRow({ ...TRAY, note: 'On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, except while a flight or a job of wayPoint is under way.', on: now.closeToTray ?? true, press: `${OF}.closeToTray`, mayPress }),
+    switchRow({ ...TRAY, note: 'On: closing the window keeps wayPoint running in the tray. Off: closing exits wayPoint, but not during a flight or while it is at work.', on: now.closeToTray ?? true, press: `${OF}.closeToTray`, mayPress }),
     switchRow({ ...AWAKE, note: 'From Dispatch until 30 minutes after you park. The screen may still turn off.', on: now.keepAwake, press: `${OF}.keepAwake`, mayPress }),
   ]));
 }

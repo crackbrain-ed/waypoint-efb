@@ -108,8 +108,8 @@ export const awayRows: Record<AwayStep, Row> = {
   askLeave: {
     says: (c) => {
       const who = nameHere(c), tell = who ? say('{network} asks for their permission first.') : null;
-      if (c.away.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not disconnect.", ...(who && { second: `Tell ${who} before you leave.` }) };
-      return who ? turn('headset', `Tell ${who} before you leave.`, both(tell, airline(c.s))) : turn('headset', "wayPoint doesn't know if a controller covers you.", both('If one does, tell them first.', airline(c.s)));
+      if (c.away.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not disconnect.", second: say(who ? `Ask ${who} first. Disconnect in {client} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in {client}.') };
+      return who ? turn('headset', `Ask ${who} before you leave.`, both(tell, airline(c.s))) : turn('headset', "wayPoint doesn't know if a controller covers you.", both('If one does, tell them first.', airline(c.s)));
     },
     values: 'own', call: true, filled: press('away.now', 'Leave {network}', 'coffee'), link: stay, atc: true,
   },
@@ -283,7 +283,7 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
     buttons: { filled: named(r.filled?.(c)), quiet: named(r.quiet?.(c)), link: named(r.link?.(c)) },
     rows: [
       ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'No ATC online' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
-      ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('distance not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(a.since)}`)] : []),
+      ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('distance not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "wayPoint doesn't know since when. It was not watching." : `since ${formatTime(a.since)}`)] : []),
       ...(air ? [row('away.step', 'Your airline', say('It may not count time off {network}.'))] : []),
     ],
     step: {

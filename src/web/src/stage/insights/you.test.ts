@@ -55,7 +55,7 @@ test('G leads with its word and the rate stands beside it', () => {
   const view = youViews.full(), { last10, first10 } = view.home.form.touchdown;
   assert.deepEqual(fig(view, 'g'), ['Landing, last 10', `${last10.value!.toFixed(2)} G, good`, `the median; it was ${first10!.toFixed(2)} over your first 10, 1 without a value`]);
   assert.match(fig(view, 'rate')![2]!, /^the median; it was \d+ over your first 10, so it (came down|rose|stayed about the same)$/);
-  assert.match(figuresOf(view).find((f) => f.id === 'g')!.how.measure.method, /has not been compared with a real recorder.*XTWN: hard from 1\.75 G/);
+  assert.match(figuresOf(view).find((f) => f.id === 'g')!.how.measure.method, /So their G can differ from this one\..*XTWN: hard from 1\.75 G/);
 });
 
 test('the word of the median follows the limits of the types in the core, and there is none where they differ in it', () => {
