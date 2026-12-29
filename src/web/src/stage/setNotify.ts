@@ -1,4 +1,5 @@
 // Where the notifications appear, and which there are. Each is on until the pilot switches it off: one the core does not name yet is on too.
+import { READ_AGAIN, UNREAD_STATE } from '../phrases.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
 import { say } from '../wire/names.ts';
@@ -58,12 +59,12 @@ const WHERE = { key: 'notify-where', label: 'Where' }, TEST = 'Send a test';
 function whereRow(s: Snapshot, view: SetupView, where: Where, { sim, why }: Placed): SettingRow {
   if (where === 'tablet') return pcRow(WHERE.key, WHERE.label);
   const value = setup.notifications(view)?.where ?? 'automatic', unread = settingsUnread(s);
-  if (where === 'device') return { ...WHERE, state: unread ? 'Not read' : PLACES.find(([id]) => id === value)?.[1], elsewhere: PC_ONLY };
+  if (where === 'device') return { ...WHERE, state: unread ? UNREAD_STATE : PLACES.find(([id]) => id === value)?.[1], elsewhere: PC_ONLY };
   const now = sim && notify.sim(sim), said = why !== null ? SIM.cantTell : now ? SIM[now] : undefined;
   return {
     ...WHERE, wide: true, note: said && why === null && sim && notify.windowsOff(sim) ? `${said.replace(/\.$/, '')}. ${WINDOWS_OFF}` : said,
-    ...(why !== null ? { links: [{ press: 'set.notify.read', args: {}, text: 'Read again', name: `Read again: ${WHERE.label}` }] } : now === 'add' ? { links: [{ press: 'set.tablet.add', args: {}, text: 'Add to the tablet' }] } : {}),
-    ...(unread ? { state: 'Not read' } : { control: {
+    ...(why !== null ? { links: [{ press: 'set.notify.read', args: {}, text: READ_AGAIN, name: `Read again: ${WHERE.label}` }] } : now === 'add' ? { links: [{ press: 'set.tablet.add', args: {}, text: 'Add to the tablet' }] } : {}),
+    ...(unread ? { state: UNREAD_STATE } : { control: {
       kind: 'box', press: 'set.notify.where', args: {}, value, hint: 'Choose', explain: 'Automatic: in MSFS while MSFS is in front, else in Windows. Windows also shows what MSFS can\'t.',
       options: PLACES.map(([id, text]) => ({ id, text })), close: 'Close', none: 'Nothing matches.',
     } }),

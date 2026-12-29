@@ -300,7 +300,7 @@ A file is a list, one entry on a line. A change of the page adds its sentences t
 | `names` | A list of what this one sentence writes in capitals as a name or a short form the test doesn't know: `["World Map"]` |
 | `why` | The reason for the wording, where a reviewer would ask |
 
-A component of `src/web/src/ui` has no words of its own: the page gives them, labels for a screen reader too. The gallery's scenes are samples and stay outside the inventory. The test fails on a sentence that is not in the inventory, and on an entry nobody says any more.
+A component of `src/web/src/ui` has no words of its own: the page gives them, labels for a screen reader too. The gallery's scenes are samples and stay outside the inventory. Its scene `words` shows every kind of section 3 on its real component, with the good texts of this document; a new kind gets its view there first. The test fails on a sentence that is not in the inventory, and on an entry nobody says any more.
 
 **The tests.** Each tries itself on a planted fault. What is still open stands in `src/web/src/testing/kept/` for the pages and in `tests/WayPoint.Tests/WordsKept/` for the rest, one file for each part. A list may only get shorter.
 

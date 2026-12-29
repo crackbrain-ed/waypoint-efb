@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { createElement, draw, part, window } from '../../testing/ui.ts';
+import { kindsOf } from './kinds.ts';
 import { banded, decode, difference, differs, encode, inside, isKept, jumps, PIXELS, renewed } from '../../../scripts/pictures.mjs';
 
 const web = fileURLToPath(new URL('../../../', import.meta.url));
@@ -134,4 +136,30 @@ test('a sky with a band is found; the browser\'s own grain is none', () => {
   assert.equal(banded(sky((x) => (x < 80 ? 40 : 43))), true, 'a run of one shade, then a jump');
   assert.equal(banded(sky((x) => 40 + (x % 2) * 6)), true, 'a coarse grain');
   assert.ok(jumps(sky((x) => (x < 80 ? 40 : 43))).band >= 3);
+});
+
+/** What the components of the scene "words" say beside the good texts: a label, a time, the name of the app. */
+const BESIDE: Record<string, string> = { question: 'Your turn', warning: 'wayPoint 10 24', setting: 'File the plan', notification: 'wayPoint 10 24', label: '10 24 Z', spoken: 'Read again' };
+const plainly = (text: string) => ` ${(text.match(/[\p{L}\d]+/gu) ?? []).join(' ')} `;
+/** The good texts a view lacks, and what it says that is neither one of them nor BESIDE. */
+function strayed(kind: string, good: string[], shown: string): string[] {
+  const all = plainly(shown), rest = [...good, BESIDE[kind] ?? ''].sort((a, b) => b.length - a.length).reduce((left, text) => (text ? left.replaceAll(plainly(text), '  ') : left), all);
+  return [...good.filter((text) => !all.includes(plainly(text))).map((text) => `lacks: ${text}`), ...(rest.trim() ? [`more: ${rest.trim()}`] : [])];
+}
+test('the scene "words" has a view for each kind of wording.md, and each says the good texts of its kind and nothing else', async () => {
+  const guide = readFileSync(join(web, '../../design-system/line/wording.md'), 'utf8'), kinds = kindsOf(guide), Scene = await part<{ view: string }>('gallery/scenes/words', 'default');
+  assert.equal(kinds.length, guide.split('## 3.')[1].split(/\n## /)[0].match(/^- \*\*/gm)!.length, 'a kind is written otherwise than "- **Name** `id`: pattern"');
+  assert.deepEqual(await part('gallery/scenes/words', 'views'), kinds.map(({ id }) => id));
+  for (const { id, good } of kinds) {
+    assert.ok(good.length, id);
+    const { again } = draw(createElement(Scene, { view: id }));
+    if (id === 'spoken') assert.deepEqual([...window.document.querySelectorAll('.g-show [aria-label]')].map((e) => e.getAttribute('aria-label')), good);
+    // The head of the view, what a sentence says a second time to be read out, and the figures that roll.
+    for (const e of window.document.querySelectorAll('.g-state > h3, p.g-quiet, .wl-sentence > .wl-said, .wl-digits [aria-hidden]')) e.textContent = '';
+    const texts: string[] = [], walk = window.document.createTreeWalker(window.document.body, 4);
+    while (walk.nextNode()) texts.push(walk.currentNode.nodeValue!);
+    assert.deepEqual(strayed(id, good, texts.join(' ')), [], id);
+    again(null);
+  }
+  assert.deepEqual(strayed('button', ['Open Pegasus'], 'Start Pegasus'), ['lacks: Open Pegasus', 'more: Start Pegasus']);
 });

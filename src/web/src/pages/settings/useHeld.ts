@@ -1,6 +1,7 @@
 // What the Settings page holds: the setup and the plugins as the core said them last, what is being saved, and what became of it. A control
 // shows only what was read. After each change both are read again, so the row changes in one go.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { UNCHANGED } from '../../phrases.ts';
 import { watched } from '../../stage/plugins.ts';
 import type { PluginCatalogue, SetupView } from '../../state.ts';
 import type { Outcome } from '../../wire/actions.ts';
@@ -38,7 +39,7 @@ export interface Held {
 }
 interface Led { group: 'accounts' | 'plugins'; plugin: string }
 
-const wordsOf = (out: Outcome<unknown>): string | null => (out.end === 'refused' ? out.says : out.end === 'lost' ? "wayPoint isn't answering. Nothing was changed." : out.end === 'dropped' ? 'wayPoint is still at another change. Nothing was changed.'
+const wordsOf = (out: Outcome<unknown>): string | null => (out.end === 'refused' ? out.says : out.end === 'lost' ? UNCHANGED : out.end === 'dropped' ? 'wayPoint is still at another change. Nothing was changed.'
   : out.end === 'notHere' ? 'Change this on the PC.' : null);
 
 export function useHeld({ told, lost, actions }: Pick<PageProps, 'told' | 'lost' | 'actions'>): Held {

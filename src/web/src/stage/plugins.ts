@@ -1,5 +1,6 @@
 // Plugins: what wayPoint may use. The groups, the rows and what is in them come from the catalogue, in its order; a switch shows what the
 // core said last and nothing else.
+import { READ_AGAIN } from '../phrases.ts';
 import { doesIt } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from '../state.ts';
 import { roleOf } from '../tools.ts';
@@ -112,7 +113,7 @@ export function pluginGroups(told: Told): PluginGroup[] {
   const drawn = [...groups].map(([id, all]) => ({
     id, ...(Object.hasOwn(titles, id) ? titles[id] : { title: 'Other plugins' }),
     rows: [...all.map((p) => row(p, told)), ...(id === 'aircraft' && !told.stale ? [folder(told)] : [])],
-    end: id === 'apps' ? { press: 'plg.toFlows', args: {}, text: 'Start and order: Flows' } : id === 'aircraft' && !told.stale ? { press: 'plg.read', args: {}, text: 'Read again', name: 'Read again: aircraft profiles' } : undefined,
+    end: id === 'apps' ? { press: 'plg.toFlows', args: {}, text: 'Start and order: Flows' } : id === 'aircraft' && !told.stale ? { press: 'plg.read', args: {}, text: READ_AGAIN, name: 'Read again: aircraft profiles' } : undefined,
   }));
   if (overPlugins(drawn).length) return drawn;
   // They are one group of the page: at most one row of them all says it.

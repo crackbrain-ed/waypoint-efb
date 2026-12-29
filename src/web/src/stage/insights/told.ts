@@ -1,6 +1,7 @@
 // The page of "Did the briefing hold?": the wind of the last flight as it was told and as it was met, and the flights with a storm or rough air.
 // What was told and what came is the core's (Insights/ToldAndMet.cs). A side that can't be told is said, and never counts as "no".
 import { dayText } from '../../insights.ts';
+import { TRY_AGAIN } from '../../phrases.ts';
 import type { AnswerOf, FlightPage, Insights, Reason, ToldPage, ToldSide } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { whyNot } from './slip.ts';
@@ -11,7 +12,7 @@ export interface FlightTable { label: string; head: string[]; rows: { id: string
 
 const LATER = 'It is still being worked out.', UNKNOWN = 'not known';
 export const toldWords = {
-  weather: 'Storms and rough air', unread: "The wind of this flight was not read.", again: 'Try again',
+  weather: 'Storms and rough air', unread: "The wind of this flight was not read.", again: TRY_AGAIN,
 };
 const whyOf = (reason: Reason | null) => (reason ? whyNot(reason) : LATER);
 export const alongText = (kt: number) => (Math.round(kt) ? `${Math.abs(Math.round(kt))} kt ${kt > 0 ? 'behind' : 'ahead'}` : 'none');

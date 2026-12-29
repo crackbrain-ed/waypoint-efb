@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using WayPoint.Core;
 
 namespace WayPoint.Tests;
 
@@ -6,6 +7,13 @@ namespace WayPoint.Tests;
 /// And none says how often wayPoint looks, saves or asks, or its limit (1.0.11, N3).</summary>
 public sealed partial class WordsTests
 {
+    [Fact]
+    public void An_answer_for_a_press_that_failed_says_that_nothing_was_changed()
+    {
+        Assert.Equal("wayPoint can't save your setup. Nothing was changed.", Words.SetupNotSaved);
+        Assert.Equal("wayPoint didn't understand that. Nothing was changed.", Words.NotUnderstood);
+    }
+
     /// <summary>"Can't tell" as a whole text or as its end, in all three spellings.</summary>
     [GeneratedRegex("(^|[^\\w])can('|’|&apos;)t tell( on either side)?\\.?\"", RegexOptions.IgnoreCase)]
     private static partial Regex Bare();

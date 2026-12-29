@@ -78,6 +78,7 @@ test('a page that is too wide is found by a box, by a text that runs on past its
 const ALONE: Record<string, string> = {
   'no-answer': 'one sentence; pages/around/NoAnswer.test.ts draws it beside the page',
   'start-picture': 'the markup of index.html itself; gallery.test.ts holds that',
+  words: 'the good texts of wording.md itself; gallery.test.ts holds that',
   'weather/flight': 'the weather in flight, a sample of the parts of weather/',
   'weather/foot': 'the weather in the foot, a sample of the parts of weather/',
 };

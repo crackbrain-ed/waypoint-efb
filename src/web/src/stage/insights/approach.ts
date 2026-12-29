@@ -2,6 +2,7 @@
 // the gates with what was out at them. Path, gear and landing flaps are said as today; the speed by a rule of its own. What was not recorded says so and is never a zero.
 import { APPROACH_METHOD, atGate, gatesText, lanes, nm, oneType, pathOf, speedOf, USUAL_FROM, usualOf } from '../../approaches.ts';
 import { dayText, plural, routeText, shareText } from '../../insights.ts';
+import { READ_AGAIN } from '../../phrases.ts';
 import type { ApproachesView, Asked, BandLane, CheckId, FlownApproach, Gate, GatesOn, Insights, PageFlight, StablePage } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { answerIn } from './answers.ts';
@@ -28,7 +29,7 @@ function bandOf({ band }: ApproachesView) {
 }
 
 export const words = {
-  title: 'Approach in depth', unread: "Couldn't read your approaches.", again: 'Read again', reads: 'What it shows', few: 'Too little was recorded to say.', out: 'What was out', open: 'Open this flight',
+  title: 'Approach in depth', unread: "Couldn't read your approaches.", again: READ_AGAIN, reads: 'What it shows', few: 'Too little was recorded to say.', out: 'What was out', open: 'Open this flight',
 };
 /** The words and the scales of the drawing. */
 export const chart = {

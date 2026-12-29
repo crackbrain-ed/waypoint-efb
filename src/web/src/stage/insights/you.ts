@@ -3,6 +3,7 @@
 // name has a # for the count of what is shown.
 import { blockText, dayText, hoursText, MUTE_LABELS, milestoneText, monthWord, numberText, plural, rateTrend, RUN_RULE, shareText, untold } from '../../insights.ts';
 import type { Question } from '../../book.ts';
+import { UNCHANGED } from '../../phrases.ts';
 import type { Insights, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
 import type { NameOf } from '../logbook.ts';
@@ -20,7 +21,7 @@ export interface Figure { id: string; label: string; figure?: string; ways?: Way
 
 export const words = {
   close: 'Close', scores: 'Your scores', calendar: 'When you flew', hours: 'Your usual hours', months: 'Block hours by month', milestones: 'Milestones', muted: 'Muted notes',
-  noMuted: 'None.', on: 'Turn on', lost: "wayPoint isn't answering. Nothing was changed.",
+  noMuted: 'None.', on: 'Turn on', lost: UNCHANGED,
 };
 const NONE = 'Not recorded', LAST = 10, FIRST = 5;
 const list = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(', ') || undefined;

@@ -1,5 +1,6 @@
 // What the pilot has already, before a flight of the airline: the look while it runs, and the one question after it. What was found and what
 // can be pressed is the core's; here are its words.
+import { SITE_UNREAD } from '../phrases.ts';
 import type { Found, FoundCase, FoundPlaceView, FoundPress, FoundRow, ListsAt, Snapshot } from '../state.ts';
 import { roleOf, toolsOf } from '../tools.ts';
 import { formatTime, shortDate } from '../wire/format.ts';
@@ -29,7 +30,7 @@ function pressOf(id: FoundPress, row?: FoundRow): FormLink {
 const DOUBT = "wayPoint doesn't know";
 const asks: Partial<Record<ListsAt, string>> = { signedOut: 'You are signed out of {airline}.', chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
 /** Why the bookings were not read. */
-const unread = (why?: ListsAt): string => say(({ ...asks, noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}." } as Partial<Record<ListsAt, string>>)[why!] ?? DOUBT).replace(/\.$/, '');
+const unread = (why?: ListsAt): string => say(asks[why!] ?? SITE_UNREAD[why!] ?? DOUBT).replace(/\.$/, '');
 const readAt = (at?: string) => (at ? `read ${formatTime(at)}` : undefined);
 const joined = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ') || undefined;
 /** A plan of another day has its day. */

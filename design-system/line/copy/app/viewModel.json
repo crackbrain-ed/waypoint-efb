@@ -82,7 +82,6 @@
   "Start options can have up to 200 characters, on one line.",
   "{name} didn't start",
   "Start it yourself, or let wayPoint try again.",
-  "Try again",
   "Not now",
   "OK",
   "{name} has changed since you added it",
