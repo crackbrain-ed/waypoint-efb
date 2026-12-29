@@ -47,8 +47,9 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(call || gone || (away && !away.atc) ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ], ...underRows(stage) };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
-  // Where the value has the time of the take-off, its stop has none.
-  const drawn = there.some((v) => v.wire === 'txo.toff') ? { ...line, nodes: line.nodes.map((n) => (n.id === 'to' ? { ...n, time: null } : n)) } : line;
+  // Where a value has the time of the take-off, or of off blocks, or the name under a stop, the stop has none.
+  const timed = ({ id }: { id: string }) => there.some((v) => (v.wire === 'txo.toff' && id === 'to') || (v.wire === 'dis.dep' && id === 'off')), named = ({ note }: { note: string | null }) => note !== null && there.some((v) => v.figure === note);
+  const drawn = { ...line, nodes: line.nodes.map((n) => (timed(n) || named(n) ? { ...n, time: timed(n) ? null : n.time, note: named(n) ? null : n.note } : n)) };
   // An altimeter that is wrong is wrong now, so it is said before the warning on the route, which may stand for an hour.
   const cautions = [altimeterSentence(s, page), warningSentence(s, page)];
   // What a time away says is the pilot's next step. Only while nothing is wanted does a caution come before it.

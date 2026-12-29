@@ -4,7 +4,7 @@ import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
-import { besideAircraft, between, crowds, drawnOf, EDGE, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, besideRows, between, crowds, drawnOf, EDGE, glides, HIT, isWarning, lastLine, layoutOf, lifted, planeLength, stretchNow, track, viewOf, type Box, type Drawn, type LinePicture, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -62,8 +62,8 @@ function useGlide(now: Drawn, placed: boolean, width: number, still: boolean, cl
 }
 
 /** The whole flight as one line, from Book to the gate at the arrival, with the aircraft, ATC, warnings and the steps of what is at work. */
-export function Line(props: LineProps) {
-  const { model, list, still = isStill() } = props;
+export function Line(given: LineProps) {
+  const model = { ...given.model, nodes: besideRows(given.model.nodes, given.steps?.steps) }, props = { ...given, model }, { list, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0, edge: 0 });
   const measure = () => {
     const { clientWidth: width, clientHeight: height } = place.current!, style = window.getComputedStyle(place.current!), read = (name: string) => parseFloat(style.getPropertyValue(name)), axis = read('--wl-size-axis') || 199, edge = read('--wl-space-page') || 40, free = freeOf(place.current!);

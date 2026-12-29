@@ -79,7 +79,7 @@ const Both = ({ first, held }: { first?: boolean; held?: boolean }) => <><Block 
 const rows = () => (innerWidth > 700 ? undefined : ['wind', 'visibility']);
 const between = <Between nm="190 NM" time="about 0:40 h" />;
 const cities = <><div className="g-drawing g-drawing--left" /><div className="g-drawing g-drawing--right" /></>;
-const STOPS = ['Book', 'Plan', 'File', 'Start', 'Connect', 'Off blocks'];
+const STOPS = ['Book', 'Plan', 'File', 'Launch', 'Connect', 'Off blocks'];
 
 const cruise = (): Stage => ({
   values: (

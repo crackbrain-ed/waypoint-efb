@@ -61,7 +61,7 @@ const WATCH = `(() => {
 const stop = (name) => (x) => x.stops.some(([word, state]) => word === name && state === 'done'), step = (name) => (x) => x.steps.some(([word, state]) => name.test(word) && state === 'done');
 const works = (act) => (x) => x.act === act && x.steps.some(([, state]) => state === 'work');
 const ACTIONS = {
-  'the booking': [works('act.book'), stop('Book')], 'the plan': [works('act.read'), stop('Plan')], 'the filing': [works('act.file'), stop('File')], 'the tracker': [works('act.tracker'), stop('Start')],
+  'the booking': [works('act.book'), stop('Book')], 'the plan': [works('act.read'), stop('Plan')], 'the filing': [works('act.file'), stop('File')], 'the tracker': [works('act.tracker'), stop('Launch')],
   'the connection': [works('act.connect'), stop('Connect')], 'leaving the network': [works('act.leave'), (x) => x.away], 'coming back': [works('act.back'), step(/^Flight plan found/)],
   'the report': [works('act.report'), step(/^Report sent/)], 'the disconnection': [(x) => x.steps.some(([word, state]) => /^Disconnect/.test(word) && state === 'work'), step(/^Off /)],
 };

@@ -45,7 +45,7 @@ export interface Drawn {
   /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
   act?: string;
   steps?: Record<'wide' | 'phone', UnderStop | null>;
-  /** The signs of the apps under Start. */
+  /** The signs of the apps under Launch. */
   apps?: StripApp[];
   moves?: { kind: 'run' | 'ask'; from: number; to: number; doneAt: number | null; work: boolean } | null;
   route?: number;
@@ -87,10 +87,10 @@ type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & {
 const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
 const appWords: typeof stepWords = { ...stepWords, states: { ...stepWords.states, work: 'starting', done: 'running', stopped: 'not running' }, all: 'Your apps' };
 const signWords = { notRunning: 'not running', running: 'running', failed: "didn't start", unknown: 'not known' };
-function hung(under: UnderStop | null | undefined, act?: string): LineProps['steps'] {
+function hung(under: UnderStop | null | undefined): LineProps['steps'] {
   if (!under) return null;
   const { all, ...rest } = under;
-  return { ...rest, words: act === 'act.start' ? appWords : stepWords, ...(all && { onAll: () => {} }) };
+  return { ...rest, words: under.under === 'start' ? appWords : stepWords, ...(all && { onAll: () => {} }) };
 }
 
 /** With little room the line that says only how it ends is left to the list. */
@@ -148,7 +148,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,
           actions: actions.length > 0 && actions,
-          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'], act)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(steps?.[phone ? 'phone' : 'wide'])} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && waiting) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
