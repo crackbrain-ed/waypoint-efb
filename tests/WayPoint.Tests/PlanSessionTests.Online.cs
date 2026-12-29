@@ -64,7 +64,7 @@ public abstract partial class PlanSessionSetUp
     {
         var time = At(at ?? _t);
         var ticket = _session.NetworkRequest()!;
-        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(time, pilot is null ? [] : [pilot], [], []), time)), time);
+        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(time, Dated(pilot) is { } on ? [on] : [], [], []), time)), time);
     }
 
     protected void Filings(params Filing[] filings) => _session.ApplyNetwork(_session.NetworkRequest()!,

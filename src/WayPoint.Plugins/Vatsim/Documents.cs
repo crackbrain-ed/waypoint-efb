@@ -40,11 +40,12 @@ public static class VatsimDocument
     public static VatsimFeed? Feed(string json) => Read(json, root =>
     {
         if (root.ValueKind != JsonValueKind.Object || Get(root, "pilots") is not { ValueKind: JsonValueKind.Array } pilots) return null;
+        var made = Time(Text(Get(root, "general"), "update_timestamp"));
         return new VatsimFeed(
-            Time(Text(Get(root, "general"), "update_timestamp")),
+            made,
             List(pilots, p => Text(p, "cid") is { } cid && Text(p, "callsign") is { } callsign
                 ? new VatsimPilot(cid, new(callsign, Text(p, "transponder"), Text(Get(p, "flight_plan"), "assigned_transponder"),
-                    Get(p, "flight_plan") is { ValueKind: JsonValueKind.Object } plan ? FeedPlan(plan, callsign, Text(p, "last_updated")) : null))
+                    Get(p, "flight_plan") is { ValueKind: JsonValueKind.Object } plan ? FeedPlan(plan, callsign, Text(p, "last_updated")) : null) { Since = Logon(p, made) })
                 : null),
             [.. List(Get(root, "controllers"), c => Text(c, "callsign") is { } callsign && Text(c, "frequency") is { } frequency
                 ? Station(callsign, frequency, int.TryParse(Text(c, "facility"), out var facility) ? facility : null) : null)],
@@ -54,6 +55,10 @@ public static class VatsimDocument
             ControllersMissing = Get(root, "controllers") is not { ValueKind: JsonValueKind.Array } all || all.EnumerateArray().Any(Unread),
         };
     });
+
+    /// <summary>Null for one that can't be: a time of zeros, or later than the feed itself.</summary>
+    private static DateTimeOffset? Logon(JsonElement pilot, DateTimeOffset? made) =>
+        Time(Text(pilot, "logon_time")) is { Year: > 2000 } at && !(at > made) ? at : null;
 
     /// <summary>Without a callsign or a frequency, and not said to be an observer.</summary>
     private static bool Unread(JsonElement controller) => (Text(controller, "callsign") is null || Text(controller, "frequency") is null)

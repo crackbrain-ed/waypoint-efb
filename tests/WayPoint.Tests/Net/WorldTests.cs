@@ -194,6 +194,25 @@ public sealed partial class WorldTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task A_connection_that_ended_stays_in_the_feed_and_the_next_one_has_a_later_logon()
+    {
+        With("filing.filed", "progClient.running", "client.connected", "away.covered");
+        async Task<DateTimeOffset?> Logon()
+        {
+            var own = JsonDocument.Parse((await Ask(FeedAt)).Body).RootElement.GetProperty("pilots").EnumerateArray().FirstOrDefault(p => p.GetProperty("cid").GetInt32() == 9000001);
+            return own.ValueKind == JsonValueKind.Object ? own.GetProperty("logon_time").GetDateTimeOffset() : null;
+        }
+        _world.Pass(30);
+        var first = await Logon();
+        _world.Set("client.dropped");
+        _world.Pass(30);
+        Assert.Equal(first, await Logon());
+        _world.Set("client.connected");
+        _world.Pass(60);
+        Assert.True(await Logon() > first);
+    }
+
     // TRACKER
 
     [Fact]
