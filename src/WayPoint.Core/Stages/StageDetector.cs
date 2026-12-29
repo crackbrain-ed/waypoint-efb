@@ -81,6 +81,8 @@ public sealed class StageDetector
         (_rules, _s, _hints) = (rules, state, hints ?? []);
 
     public FlightStage? Stage => _s.Stage;
+    /// <summary>On its way down from the level it held; far out that may still be a change of level, so the stage stays.</summary>
+    public bool Leaving => _s.Leaving is not null;
 
     public DetectorState Save() => _s.Copy();
 
