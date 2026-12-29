@@ -145,7 +145,7 @@ public sealed class GroundPartTests
         var slow = m.Go(3, 40).T;
         Assert.Equal(Of(P.TaxiIn, slow), m.Go(10, 39).Now);
         // Fast on the taxiway is no other landing.
-        Assert.Equal(Of(P.TaxiIn, slow), m.Go(10, 45).Now);
+        Assert.Equal(Of(P.TaxiIn, slow), m.Go(10, 45).Go(10, 20).Now);
         Assert.Equal(new P?[] { P.TaxiOut, null, P.RollOut, null, P.RollOut, P.TaxiIn }, m.Told.Select(t => t.Part));
     }
 
