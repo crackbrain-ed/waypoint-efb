@@ -302,6 +302,18 @@ public sealed class ToldAtLandingTests
         Assert.NotNull(drive.Briefing!.RoughToldOn);
     }
 
+    [Fact]
+    public void A_take_off_missed_in_a_restart_goes_by_the_off_blocks_seen()
+    {
+        using var drive = Late(40, Between(23.5, 27)).On(300).Restart().Connect().Play(605, from: 600);
+        if (drive.Snapshot.Flight!.Status == FlightStatus.Interrupted) drive.Resume();
+        drive.On(620).Real();
+        var seen = FlightFigures.Times(drive.Store.Load(drive.Session.FlightId!)!.Stages);
+        Assert.Equal((true, null), (seen.OffBlocks is not null, seen.TakeOff));
+        Assert.Equal(["Severe turbulence warned around XAAAC"], Ahead(drive, 960, 1590));
+        Assert.Equal("XAAAC", drive.Briefing!.Rough?.Near);
+    }
+
     /// <summary>Joined in the air: no take-off was seen, and the plan's stands.</summary>
     [Fact]
     public void Without_a_take_off_seen_the_warnings_go_by_the_plan_s()

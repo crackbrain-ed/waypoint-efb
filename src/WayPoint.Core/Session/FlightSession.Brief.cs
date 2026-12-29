@@ -93,9 +93,12 @@ public sealed partial class FlightSession
         if (!_rowsUnread && KeptIsRead(flight, state)) Keep(flight, state, WithRough(state), now);
     }
 
-    /// <summary>The take-off seen; before it the one to expect; else the plan's. The gate, the cruise and what is kept all go by it.</summary>
-    private static DateTimeOffset? TakeOffOf(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
-        FlightFigures.Times(flight.Stages).TakeOff ?? (PlanTimes.OnGround(plan, flight.Stages, now) ?? PlanTimes.Planned(plan)).TakeOff;
+    /// <summary>The take-off seen; before it the one to expect; not seen, by the off blocks that was; else the plan's. The gate, the cruise and what is kept all go by it.</summary>
+    private static DateTimeOffset? TakeOffOf(StoredFlight flight, PlanSummary plan, DateTimeOffset now)
+    {
+        var seen = FlightFigures.Times(flight.Stages);
+        return seen.TakeOff ?? PlanTimes.OnGround(plan, flight.Stages, now)?.TakeOff ?? seen.OffBlocks + (plan.Times.EstOff - plan.Times.EstOut) ?? plan.Times.EstOff;
+    }
 
     /// <summary>All that were read, those over with them, at the time the aircraft is there; null when nothing can time them.</summary>
     private static IReadOnlyList<RouteWarning>? RouteOf(BriefState state, StoredFlight flight, PlanSummary plan, DateTimeOffset now)
