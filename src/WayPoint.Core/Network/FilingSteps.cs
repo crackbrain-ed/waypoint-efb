@@ -137,7 +137,7 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
     /// <param name="expired">How often the site answered since the press that its page has expired.</param>
     public FilingNext Look(FilingLook? look, Uri? address, int document, DateTimeOffset now, bool shown = true, int expired = 0)
     {
-        if (_pressedAt is { } pressed) return AfterPress(look, address, now - pressed, expired);
+        if (_pressedAt is { } pressed) return AfterPress(look, address, pressed, now, expired);
         if (_over) return Wait;
         if (look is null || !look.Ready || address is null)
         {
@@ -226,7 +226,7 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
     }
 
     /// <summary>Never a press: an expired page may be the answer to a form sent twice, so only the network tells whether the plan is filed.</summary>
-    private FilingNext AfterPress(FilingLook? look, Uri? address, TimeSpan since, int expired)
+    private FilingNext AfterPress(FilingLook? look, Uri? address, DateTimeOffset pressed, DateTimeOffset now, int expired)
     {
         if (expired > 0 && !_openedAfterPress)
         {
@@ -235,9 +235,12 @@ public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits
         }
         var session = look is null or { Robot: true } || address is null ? null : Session(look, address, start, signInHosts);
         if (session == SessionState.SignedOut) Say(FilingAt.SignedOut);
-        // Between two pages of the sign-in the pilot is not signed in yet.
-        else if (Step.At != FilingAt.SignedOut || session == SessionState.SignedIn)
-            Say(since >= _limits.Confirm || expired > 1 ? FilingAt.CantTell : FilingAt.Pressed);
+        // A page of the site that is no sign-in may only be passing between two that are.
+        var elsewhere = Step.At == FilingAt.SignedOut && session is null && look is { Ready: true, Robot: false } && address is not null;
+        _lostSince = elsewhere ? _lostSince ?? now : null;
+        var landed = now - _lostSince >= _limits.LostAfterSignIn;
+        if (session != SessionState.SignedOut && (Step.At != FilingAt.SignedOut || session == SessionState.SignedIn || landed))
+            Say(landed || Step.At == FilingAt.CantTell || now - pressed >= _limits.Confirm || expired > 1 ? FilingAt.CantTell : FilingAt.Pressed);
         return Wait;
     }
 

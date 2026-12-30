@@ -328,10 +328,13 @@ public sealed class FilingWindowHostTests
         Assert.Equal("Sign in to VATSIM", ask.GetProperty("open").GetString());
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
         Assert.Equal((1, 1), (window.Fronts, window.Agains));
+        // Expired before the press: nothing was sent, so the press that follows opens no other window.
+        window.Request.Answered!(419);
         window.SignIn = false;
         window.Shown.Clear();
         window.Load(window.Address);
         await run.Until(() => window.Clicks == 1);
+        await run.Quiet();
         Assert.Equal(1, window.Hides);
         Assert.Single(run.Pages.Windows);
     }
@@ -468,6 +471,12 @@ public sealed class FilingWindowHostTests
         // The press may still be on its way: its window stays.
         window.File(look);
         Assert.Equal((1, false, 0), (pages.Windows.Count, first.Closed, first.Fronts));
+        // Expired within wayPoint's own limit on the site: the window stays, and none is opened.
+        pages.Limit = new(OutsideWhy.Count, clock.GetUtcNow().AddMinutes(5), TimeSpan.FromMinutes(5), "Invented limit.");
+        first.Request.Answered!(419);
+        await Looks(TimeSpan.FromSeconds(1));
+        Assert.Equal((1, false), (pages.Windows.Count, first.Closed));
+        pages.Limit = null;
         await Looks(new FilingLimits().Confirm);
         Assert.Equal(FilingAt.CantTell, told.At);
         // With no turn at the site the window there is stays.

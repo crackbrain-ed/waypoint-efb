@@ -316,18 +316,26 @@ public sealed class FilingStepsTests
     }
 
     [Theory]
-    [InlineData(1, FilingAt.Pressed)]
-    [InlineData(200, FilingAt.CantTell)]
-    public void A_sign_in_after_the_press_is_waited_for_until_the_form_is_there_and_ends_in_no_press(double seconds, FilingAt then)
+    [InlineData(1, "/pilots/flightplan", FilingAt.Pressed)]
+    [InlineData(200, "/pilots/flightplan", FilingAt.CantTell)]
+    [InlineData(1, "/", FilingAt.CantTell)]
+    [InlineData(1, "/dashboard", FilingAt.CantTell)]
+    public void A_sign_in_after_the_press_is_waited_for_until_it_is_done_and_ends_in_no_press(double seconds, string lands, FilingAt then)
     {
         Settle(Page(), 3);
         _steps.PressMade(_now);
         Look(Page(new(), signIn: true), 0.5);
         Assert.Equal(FilingAt.SignedOut, _steps.Step.At);
         Look(null, seconds);
-        Look(Page(new(), origin: 2, buttons: 0), 0.5, new("https://my.vatsim.net/code"));
+        var (code, landed) = (new Uri("https://my.vatsim.net/two-factor-challenge"), new Uri(Start, lands));
+        Look(Page(new(), origin: 2, buttons: 0), 0.5, code);
+        Look(Page(new(), origin: 2, buttons: 0), 60, code);
         Assert.Equal(FilingAt.SignedOut, _steps.Step.At);
-        Assert.IsType<FilingNext.Nothing>(Settle(Page(origin: 3)));
+        var page = landed.AbsolutePath == Start.AbsolutePath ? Page(origin: 3) : Page(new(), origin: 3, buttons: 0);
+        Look(page, 0.5, landed);
+        Assert.IsType<FilingNext.Nothing>(Look(page, 5, landed));
+        Assert.Equal(then, _steps.Step.At);
+        Assert.IsType<FilingNext.Nothing>(Look(page, 1, landed));
         Assert.Equal(then, _steps.Step.At);
     }
 
