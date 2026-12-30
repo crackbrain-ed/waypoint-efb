@@ -37,7 +37,7 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
 
     /// <summary>Optional too, with when each was read: one the sim stopped sending is not read any more.</summary>
     private readonly Dictionary<SimField, (double? Value, DateTimeOffset At)> _dated = [];
-    private static bool IsDated(SimField field) => field is >= SimField.Altimeter and <= SimField.AbsoluteTime;
+    private static bool IsDated(SimField field) => field is >= SimField.Altimeter and <= SimField.AbsoluteTime or >= SimField.OnRunway and <= SimField.HeadingTrue;
 
     private static readonly SimField[] AtcFields =
         [SimField.AtcModel, SimField.AtcType, SimField.AtcId, SimField.AtcAirline, SimField.AtcFlightNumber];
@@ -53,7 +53,7 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
     /// <summary>A flight load: the old aircraft's strings must not reach the next flight. The title stays.</summary>
     public void ClearAtc() => _atc.Clear();
 
-    /// <summary>A flight load: the old aircraft's brake, altimeter and pitch, the time, and all that was read of its own, says nothing about the next.</summary>
+    /// <summary>A flight load: the old aircraft's brake, altimeter and pitch, the time, where it stood, and all that was read of its own, says nothing about the next.</summary>
     public void ClearBrake()
     {
         _brake = null;
@@ -129,6 +129,7 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
         double? N(SimField f) => _round.GetValueOrDefault(f);
         bool? B(SimField f) => N(f) switch { 0 => false, 1 => true, _ => null };
         double? Dated(SimField f) => _dated.TryGetValue(f, out var d) && at - d.At <= BrakeFresh ? d.Value : null;
+        bool? DatedB(SimField f) => Dated(f) switch { 0 => false, 1 => true, _ => null };
         // What is an aircraft's own is as old as the sim's brake may be, and no older.
         var own = _declared.Where(d => counts?.Invoke(d.Key) != false && (!_known[d.Key].OfAircraft || at - d.Value.At <= BrakeFresh)).ToDictionary(d => d.Key, d => d.Value.Value);
         var sample = new SimSample
@@ -160,6 +161,12 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
             PitchDeg = _open.Pitch ? 0 - Dated(SimField.Pitch) : null,
             SimTimeUtc = _open.Time ? TimeOf(Dated(SimField.TimeOfDay), Dated(SimField.DayOfMonth), Dated(SimField.MonthOfYear), Dated(SimField.Year), Dated(SimField.AbsoluteTime)) : null,
             OnGround = B(SimField.OnGround),
+            OnRunway = DatedB(SimField.OnRunway),
+            OnParkingSpot = DatedB(SimField.OnParkingSpot),
+            PushbackAttached = DatedB(SimField.PushbackAttached),
+            PushbackState = Dated(SimField.PushbackState) is { } push ? (int)Math.Round(push) : null,
+            ForwardSpeedKt = Dated(SimField.ForwardSpeed),
+            HeadingTrueDeg = Dated(SimField.HeadingTrue),
             ParkingBrakeSet = (_brake is { } stock && stock.Value == 1 && at - stock.At <= BrakeFresh) || own.Any(d => d.Value == _known[d.Key].SetsBrakeAt) ? true : null,
             TouchdownVelocityFps = N(SimField.TouchdownVelocity),
             TouchdownPitchDeg = N(SimField.TouchdownPitch),

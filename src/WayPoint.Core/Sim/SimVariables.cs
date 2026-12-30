@@ -11,6 +11,7 @@ public enum SimField
     Mach, Autopilot, FlapPositions,
     Altimeter, Pitch, TimeOfDay, DayOfMonth, MonthOfYear, Year, AbsoluteTime,
     TouchdownLatitude, TouchdownLongitude,
+    OnRunway, OnParkingSpot, PushbackAttached, PushbackState, ForwardSpeed, HeadingTrue,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
@@ -83,6 +84,15 @@ public static class SimVariables
         // Until a landing they hold the place of an earlier one.
         new(SimField.TouchdownLatitude, "PLANE TOUCHDOWN LATITUDE", "degrees", -90, 90),
         new(SimField.TouchdownLongitude, "PLANE TOUCHDOWN LONGITUDE", "degrees", -180, 180),
+        new(SimField.OnRunway, "ON ANY RUNWAY", "bool", 0, 1, true),
+        // 1 also while the aircraft rolls over a stand.
+        new(SimField.OnParkingSpot, "ATC ON PARKING SPOT", "bool", 0, 1, true),
+        new(SimField.PushbackAttached, "PUSHBACK ATTACHED", "bool", 0, 1, true),
+        // 3 is no pushback. The others change back and forth during one push, so only 3 or not 3 says anything.
+        new(SimField.PushbackState, "PUSHBACK STATE", "enum", 0, 3, true),
+        // Along the aircraft's own axis: minus is backwards.
+        new(SimField.ForwardSpeed, "VELOCITY BODY Z", "knots", -2000, 2000, true),
+        new(SimField.HeadingTrue, "PLANE HEADING DEGREES TRUE", "degrees", -360, 360, true),
     ];
 
     /// <summary>
