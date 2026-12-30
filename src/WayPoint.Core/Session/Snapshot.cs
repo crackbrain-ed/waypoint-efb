@@ -278,6 +278,8 @@ public sealed record FlightView(
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
+    /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
+    [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
     /// <summary>What is to be told now, in the order it is told; null without any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<FlightAlert>? Alerts { get; init; }

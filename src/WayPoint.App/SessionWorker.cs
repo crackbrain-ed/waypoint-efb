@@ -290,10 +290,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
             foreach (var tracked in _plans?.Tracking.Where(t => t.Missed).Select(t => t.Program) ?? [])
                 if (guards.TryGetValue(tracked, out var told)) guards[tracked] = ClosingRules.WithLinesMissed(told);
+            if (s.ReportSettled is { } settled && guards.TryGetValue(settled.Tracker, out var held)) guards[settled.Tracker] = ClosingRules.WithReportSettled(held, settled.Report);
             var facts = new ClosingFacts(setup.ToClose, On(s, apps.Count), running.GetValueOrDefault(ProgramList.Sim),
                 s.OffBlocksUnfinished(), running, guards)
             {
-                SimLinked = s.SimLinked,
+                SimLinked = s.SimLinked, EndWaits = s.EndWaits,
                 AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
             };
             var ask = _closing.Step(facts, Elapsed());

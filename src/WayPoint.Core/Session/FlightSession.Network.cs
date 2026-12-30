@@ -29,9 +29,9 @@ public sealed partial class FlightSession
     /// interrupted, and not once the next flight has begun.
     /// </summary>
     public NetworkTicket? NetworkRequest() =>
-        _flight is { Status: FlightStatus.Open or FlightStatus.Completed } flight && flight.Id != _doneId && !ReportOnly
+        _flight is { } flight && (flight.Status == FlightStatus.Open || OnStand(flight)) && !ReportOnly
         && Network is { } network && Plan is { } plan && Member is { } id && On.Network is { } on && !KeptOut(on)
-        && (flight.Status != FlightStatus.Completed || network.BoundTo(id))
+        && (!Finished || network.BoundTo(id))
             ? new(flight.Id, _generation, on, id,
                 network.CheckPending || (plan.StateOf(AskId.SubmitFiling) == "open" && (!Moved(flight) || AwaitsProof(flight))))
             : null;
@@ -56,7 +56,7 @@ public sealed partial class FlightSession
         if (connected is { } online) FeedSeen(online, network.FeedAt!.Value, now);
         _atcLookedAt = null;
         LookAtAtc(now);
-        if (_flight is { Status: FlightStatus.Completed }) JudgeDisconnect(now);
+        JudgeDisconnect(now);
     }
 
     /// <summary>
@@ -84,12 +84,12 @@ public sealed partial class FlightSession
     {
         if (_flight is not { } flight || Network is not { } network || Plan is not { } plan) return;
         // Another member's filing and connection are not this pilot's: asks they closed are asked again.
-        if (network.Bind(id, flight.Status == FlightStatus.Completed)) Apply(plan.ForgetNetwork(!Moved(flight), now), now);
+        if (network.Bind(id, Finished)) Apply(plan.ForgetNetwork(!Moved(flight), now), now);
     }
 
     private void JudgeDisconnect(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId || ReportOnly
+        if (_flight is not { } flight || !OnStand(flight) || ReportOnly
             || Network is not { } network || Plan is not { } plan) return;
         Apply(plan.Parked(network.ParkedSince, network.OnlineNow(now), now), now);
     }

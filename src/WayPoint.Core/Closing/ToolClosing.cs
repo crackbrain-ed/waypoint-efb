@@ -17,6 +17,9 @@ public sealed record ClosingFacts(
     /// <summary>The sim link is up.</summary>
     public bool SimLinked { get; init; }
 
+    /// <summary>The pilot still has the report of the flight to answer, or the flight to end.</summary>
+    public bool EndWaits { get; init; }
+
     /// <summary>The pilot's apps to close: those wayPoint started, with "close after the flight".</summary>
     public IReadOnlyList<string> AppsToClose { get; init; } = [];
 
@@ -30,7 +33,7 @@ public sealed record ClosingFacts(
 /// </summary>
 public sealed class ToolClosing
 {
-    private enum Phase { Unseen, Running, Counting, Closing, Blocked, Used }
+    private enum Phase { Unseen, Running, EndWaits, Counting, Closing, Blocked, Used }
 
     /// <summary>A turn is about a second apart, so a pace is met a little early rather than a turn late.</summary>
     private static readonly TimeSpan Slack = TimeSpan.FromMilliseconds(500);
@@ -50,7 +53,9 @@ public sealed class ToolClosing
     private bool _guarded;
     private readonly List<(string Tool, string Why)> _waiting = [];
     private readonly List<string> _pending = [];
-    private readonly List<(string Tool, LeftOpen Why)> _left = [];
+    /// <summary>Since when the programs that wait do, without the pilot being asked.</summary>
+    private TimeSpan _waitsSince;
+    private readonly List<(string Tool, string Why)> _left = [];
     private readonly List<string> _pendingApps = [];
     private readonly List<(string App, LeftOpen Why)> _leftApps = [];
     private readonly List<string> _askApps = [];
@@ -75,10 +80,10 @@ public sealed class ToolClosing
             Reset(Phase.Unseen);
             return ClosingNeeds.Nothing;
         }
-        if (_phase is Phase.Unseen or Phase.Running && _lastRead is { } read && at - read < ClosingRules.RunningEvery - Slack)
+        if (_phase is Phase.Unseen or Phase.Running or Phase.EndWaits && _lastRead is { } read && at - read < ClosingRules.RunningEvery - Slack)
             return ClosingNeeds.Nothing;
         _lastRead = at;
-        if (_phase == Phase.Running) return ClosingNeeds.MsfsAndTools;
+        if (_phase is Phase.Running or Phase.EndWaits) return ClosingNeeds.MsfsAndTools;
         if (_phase == Phase.Counting) return _guarded ? ClosingNeeds.MsfsToolsAndGuards : ClosingNeeds.MsfsAndTools;
         if (!Shown) return ClosingNeeds.Msfs;
         if (_waiting.Count == 0 || (_lastAsked is { } last && at - last < ClosingRules.RunningEvery - Slack))
@@ -111,10 +116,11 @@ public sealed class ToolClosing
         _guarded = facts.Guards.Keys.Any(g => facts.ToClose.Contains(g) && facts.Running.GetValueOrDefault(g) != false);
         switch (_phase)
         {
-            case Phase.Running:
+            case Phase.Running or Phase.EndWaits:
                 if (_spent || (facts.ToClose.All(t => facts.Running.GetValueOrDefault(t) == false)
                     && facts.AppsToClose.All(a => facts.AppsRunning.GetValueOrDefault(a) == false)))
                     (_phase, _over, _spent) = (Phase.Used, _spent ? null : Session.StepCase.SeenDone, false);
+                else if (facts.EndWaits) _phase = Phase.EndWaits;
                 else if (facts.OffBlocks != false) Block(facts.OffBlocks);
                 else Count(at);
                 return [];
@@ -122,6 +128,11 @@ public sealed class ToolClosing
                 if (facts.OffBlocks != false)
                 {
                     Block(facts.OffBlocks);
+                    return [];
+                }
+                if (facts.EndWaits)
+                {
+                    Reset(Phase.EndWaits);
                     return [];
                 }
                 if (_lastGone is { } last)
@@ -156,7 +167,7 @@ public sealed class ToolClosing
         _flightSince = true;
         switch (_phase)
         {
-            case Phase.Counting:
+            case Phase.Counting or Phase.EndWaits:
                 _phase = Phase.Used;
                 break;
             // Still closing while tools are pending, or their answers would be ignored.
@@ -182,7 +193,7 @@ public sealed class ToolClosing
     public void Answered(int round, string tool, ToolClosed answer)
     {
         if (_phase != Phase.Closing || round != _round || !_pending.Remove(tool)) return;
-        if (answer.Result == CloseResult.LeftOpen) _left.Add((tool, answer.Why ?? LeftOpen.CantTell));
+        if (answer.Result == CloseResult.LeftOpen) _left.Add((tool, Word(answer.Why ?? LeftOpen.CantTell)));
         Settle();
     }
 
@@ -216,13 +227,15 @@ public sealed class ToolClosing
                 List<ClosingToolView> tools = [.. _pending.Select(t => new ClosingToolView(t, "closing", null))];
                 tools.AddRange(_waiting.Select(w => new ClosingToolView(w.Tool, "waiting", w.Why)));
                 tools.AddRange(_pendingApps.Select(a => new ClosingToolView(a, "closing", null) { App = true }));
-                tools.AddRange(_left.Select(l => new ClosingToolView(l.Tool, "leftOpen", JsonNamingPolicy.CamelCase.ConvertName(l.Why.ToString()))));
-                tools.AddRange(_leftApps.Select(l => new ClosingToolView(l.App, "leftOpen", JsonNamingPolicy.CamelCase.ConvertName(l.Why.ToString())) { App = true }));
+                tools.AddRange(_left.Select(l => new ClosingToolView(l.Tool, "leftOpen", l.Why)));
+                tools.AddRange(_leftApps.Select(l => new ClosingToolView(l.App, "leftOpen", Word(l.Why)) { App = true }));
                 return tools.Count == 0 ? null : new(_pending.Count + _pendingApps.Count > 0 ? "closing" : "left", _round, null, tools);
             default:
                 return null;
         }
     }
+
+    private static string Word(LeftOpen why) => JsonNamingPolicy.CamelCase.ConvertName(why.ToString());
 
     private void Reset(Phase phase)
     {
@@ -256,13 +269,13 @@ public sealed class ToolClosing
     private List<string> Commit(ClosingFacts facts, TimeSpan at)
     {
         _phase = Phase.Closing;
-        _lastAsked = at;
+        _lastAsked = _waitsSince = at;
         List<string> ask = [];
         foreach (var tool in facts.ToClose)
         {
             var running = facts.Running.GetValueOrDefault(tool);
             if (running == false) continue;
-            if (running is null) _left.Add((tool, LeftOpen.CantTell));
+            if (running is null) _left.Add((tool, Word(LeftOpen.CantTell)));
             // Only on what was said in this very look.
             else if (facts.Guards.TryGetValue(tool, out var said) && ClosingRules.Because(tool, said) is { } why) _waiting.Add((tool, why));
             else ask.Add(tool);
@@ -301,6 +314,12 @@ public sealed class ToolClosing
             else if (running == true) ask.Add(tool);
             // Clear to close, but whether it runs can't be told: it is looked at again.
             else _waiting.Add((tool, ClosingRules.Because(tool, null)!));
+        }
+        if (facts.EndWaits) _waitsSince = at;
+        else if (at - _waitsSince >= ClosingRules.ReportWait)
+        {
+            _left.AddRange(_waiting);
+            _waiting.Clear();
         }
         _pending.AddRange(ask);
         Settle();

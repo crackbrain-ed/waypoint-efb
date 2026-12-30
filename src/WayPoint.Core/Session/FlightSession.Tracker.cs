@@ -110,7 +110,7 @@ public sealed partial class FlightSession
             // While the closing part has seen MSFS gone, its countdown is the only one.
             SimGone: state == SimState.Off || _closing is not null,
             Unmoved: flight is { Status: FlightStatus.Open, Active: false },
-            OnStand: flight.Status == FlightStatus.Completed && flight.Id != _doneId,
+            OnStand: OnStand(flight),
             At(plan.Picked?.Origin), At(plan.Picked?.Destination), sample is null ? null : FlightPresence.Grounded(sample),
             sample?.GroundSpeedKt is { } speed ? speed < 1 : null, engines, sample?.ParkingBrakeSet,
             plan.Log, screenSeen, look, logAtLook)
@@ -207,7 +207,7 @@ public sealed partial class FlightSession
     private void MarkTracked(StoredFlight flight, PlanFlow plan, TrackerRead read, DateTimeOffset now)
     {
         // Once the report is on its way out, a new start is the next flight's.
-        var next = flight.Status == FlightStatus.Completed && (plan.ReportSending || read.Signs.TakeWhile(s => s != TrackerSign.TrackingStarted).Contains(TrackerSign.ReportSending));
+        var next = RecordingOver(flight) && (plan.ReportSending || read.Signs.TakeWhile(s => s != TrackerSign.TrackingStarted).Contains(TrackerSign.ReportSending));
         if (_readOffBlocks == flight.Id && !next && read.Signs.Contains(TrackerSign.TrackingStarted) && Mark(flight, m => m with { TrackedLate = true }))
             _recorder.Flush(now, stamp: false);
         if (read.Readable && OffBlocks(flight)) _readOffBlocks = flight.Id;

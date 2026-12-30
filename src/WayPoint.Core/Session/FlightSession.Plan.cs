@@ -334,7 +334,7 @@ public sealed partial class FlightSession
         if (_flight?.Id != id || Plan is not { } plan) return CommandResult.NoAsk;
         if (_rowsUnread) return CommandResult.StoreUnavailable;
         // Only the ask on stand lives on a completed flight, until Done.
-        var onStand = AskIds.OnStand(ask) && _flight.Status == FlightStatus.Completed && _flight.Id != _doneId;
+        var onStand = AskIds.OnStand(ask) && OnStand(_flight);
         if (_flight.Status != FlightStatus.Open && !onStand) return CommandResult.AskClosed;
         var (result, effects) = answer(plan);
         // A first Done that leaves the start ask open ends no step.

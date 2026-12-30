@@ -54,7 +54,8 @@ public sealed partial class FlightSession
     private void KeepUnderWay()
     {
         var now = UnderWay();
-        _atClose = (now, now != false);
+        // One that stays open until the pilot ends it is no longer under way once that is done.
+        _atClose = (now, now != false && !(_flight is { } flight && StaysOpen(flight)));
     }
 
     private bool? UnderWay()

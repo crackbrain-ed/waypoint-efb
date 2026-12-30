@@ -33,6 +33,13 @@ public class OpenAsksTests
     }
 
     [Fact]
+    public void A_flight_that_stays_open_until_it_is_ended_is_one_ask()
+    {
+        var flown = Load("vatsim-connect");
+        Assert.Equal(OpenAsks.Count(flown) + 1, OpenAsks.Count(flown with { Flight = flown.Flight! with { StaysOpen = "Parked at XEXC, not XEXB." } }));
+    }
+
+    [Fact]
     public void No_flight_has_no_asks() => Assert.Equal(0, OpenAsks.Count(Load("start-empty")));
 
     [Fact]

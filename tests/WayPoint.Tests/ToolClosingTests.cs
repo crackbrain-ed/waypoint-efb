@@ -23,7 +23,7 @@ public sealed class ToolClosingTests
         public List<string> ToClose = [Sky, Pilot];
         public bool? Msfs = true, OffBlocks = false;
         public PegasusVerdict? Pegasus = PegasusVerdict.NoFlight;
-        public bool Proven;
+        public bool Proven, EndWaits;
         public Dictionary<string, bool?> Running { get; } = new() { [Sky] = true, [Pilot] = true, [Pega] = true };
         public List<string> Asked { get; } = [];
         public double At { get; private set; }
@@ -36,7 +36,7 @@ public sealed class ToolClosingTests
             // As the worker reads it: the setting, or an app to close.
             var ask = Closing.Step(new(On ? ToClose : [], On || Apps.Count > 0, Msfs, OffBlocks, Running, Guards(Pegasus, Proven))
             {
-                SimLinked = Linked, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
+                SimLinked = Linked, EndWaits = EndWaits, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
             }, TimeSpan.FromSeconds(At));
             Asked.AddRange(ask);
             AskedApps.AddRange(Closing.TakeApps());
@@ -451,26 +451,74 @@ public sealed class ToolClosingTests
         Assert.Equal([Pilot], w.Asked);
         w.Answer(Pilot);
         Assert.Equal(("left", $"pegasus:waiting:{why}"), (w.State, w.Lines));
-        w.Turns(300);
+        w.Turns(299);
+        Assert.Equal($"pegasus:waiting:{why}", w.Lines);
+        w.Turns(1);
+        Assert.Equal(("left", $"pegasus:leftOpen:{why}", StepCase.Made), (w.State, w.Lines, w.Closing.Over));
         Assert.Equal([Pilot], w.Asked);
     }
 
     [Theory]
+    [InlineData("from the start")]
+    [InlineData("in the countdown")]
+    public void Nothing_counts_down_or_closes_before_the_pilot_answered(string asked)
+    {
+        var w = new World { EndWaits = asked == "from the start", ToClose = [Sky, Pilot, Pega] }.Exit();
+        w.Turns(10);
+        w.EndWaits = true;
+        w.Turns(3600);
+        Assert.Null(w.View);
+        Assert.Empty(w.Asked);
+        w.EndWaits = false;
+        w.Turns(1);
+        Assert.Equal(("countdown", 30), (w.State, w.View!.SecondsLeft));
+        w.Turns(30);
+        Assert.Equal([Sky, Pilot, Pega], w.Asked);
+    }
+
+    [Theory]
+    [InlineData("a new Dispatch")]
+    [InlineData("a flight under way")]
+    [InlineData("MSFS back")]
+    public void What_comes_before_the_answer_ends_that_wait(string what)
+    {
+        var w = new World { EndWaits = true }.Exit();
+        w.Turns(10);
+        if (what == "a new Dispatch") w.Closing.FlightStarted(simLinked: false);
+        if (what == "a flight under way") w.OffBlocks = true;
+        if (what == "MSFS back") w.Msfs = true;
+        w.EndWaits = false;
+        w.Turns(60);
+        Assert.Empty(w.Asked);
+        Assert.Null(w.View);
+    }
+
+    [Theory]
+    [InlineData("notReported", ReportIs.None, SaidBy.Pilot, true)]
+    [InlineData("reportUnproven", ReportIs.Sent, SaidBy.Pilot, true)]
+    [InlineData("reportUnproven", ReportIs.Sent, SaidBy.TrackerLog, true)]
+    [InlineData("notReported", ReportIs.Sent, SaidBy.TrackerLog, false)]
+    [InlineData("", ReportIs.Sent, SaidBy.Pilot, false)]
+    public void A_settled_report_lets_its_tracker_go(string because, ReportIs what, SaidBy by, bool goes) =>
+        Assert.Equal(goes, ClosingRules.WithReportSettled(new(because), new(what, by, default))!.Because is null);
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_report_being_sent_keeps_Pegasus_open_however_long_it_lasts(bool sentBeforeTheExit)
+    public void A_report_being_sent_keeps_Pegasus_open_and_is_waited_for_five_minutes(bool sentBeforeTheExit)
     {
         var w = new World { ToClose = [Pega], Pegasus = sentBeforeTheExit ? PegasusVerdict.SendUnproven : PegasusVerdict.NotReported }.Exit();
         w.Turns(40);
         w.Pegasus = PegasusVerdict.SendUnproven;
-        w.Turns(3600);
+        w.Turns(200);
         Assert.Empty(w.Asked);
         Assert.Equal("pegasus:waiting:reportUnproven", w.Lines);
-        // A restarted Pegasus holds no flight.
-        w.Pegasus = PegasusVerdict.NoFlight;
+        w.Turns(3600);
+        Assert.Empty(w.Asked);
+        Assert.Equal("pegasus:leftOpen:reportUnproven", w.Lines);
+        w.Running[Pega] = false;
         w.Turns(1);
-        Assert.Equal([Pega], w.Asked);
-        Assert.Equal("closing", w.State);
+        Assert.Null(w.View);
     }
 
     [Fact]

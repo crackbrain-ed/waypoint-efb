@@ -46,7 +46,7 @@ public sealed partial class FlightSession
     /// <summary>The report of the finished flight on screen while it is not seen as sent; null otherwise.</summary>
     private (string FlightId, string Callsign)? OpenReport()
     {
-        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId) return null;
+        if (_flight is not { } flight || !OnStand(flight)) return null;
         var ask = _rowsUnread ? null : Plan?.StateOf(AskIds.Of(TrackerStep.Complete));
         // Taken up from the file it is open until something says otherwise: its rows may not be readable yet.
         return flight.State.Report?.Open ?? (ask == "open" || (ask is null && ReportOnly))
@@ -93,7 +93,7 @@ public sealed partial class FlightSession
     {
         if (_rowsUnread || flight.Id == _doneId) return false;
         var ask = plan.StateOf(AskIds.Of(TrackerStep.Complete));
-        if (On.Tracker is null || !(StaysOpen(flight) || (flight.Status == FlightStatus.Completed && ask is not null))) return false;
+        if (On.Tracker is null || !(StaysOpen(flight) || (RecordingOver(flight) && ask is not null))) return false;
         var changed = false;
         // Closed as seen by a line of this run it proves nothing yet.
         if (flight.State.Report is null && FlightReport.OfAsk(ask == "seen" && plan.ReportSending ? null : ask, now) is var first) changed = Say(flight, first.Is, first.By, now);
@@ -241,6 +241,7 @@ public sealed partial class FlightSession
             if (_recorder.Store.Load(id) is not { } flight) return true;
             flight.State.Report = FlightReport.Next(flight.State.Report, ReportIs.Sent, SaidBy.Pilot, now);
             _recorder.Store.Save(new(flight, [], [], []));
+            if (_ended is { } ended && ended.FlightId == id) _ended = ended with { Report = flight.State.Report };
             return true;
         }
         catch (StoreException) { return false; }
