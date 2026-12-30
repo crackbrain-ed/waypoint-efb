@@ -43,7 +43,7 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>One look at who has the hand.</summary>
-    public Task PollHandAsync() => _plans?.Hand is not { } parts ? Task.CompletedTask : Command((s, _) =>
+    public Task PollHandAsync() => _plans?.Hand is not { } parts ? Task.CompletedTask : Command((s, now) =>
     {
         if (_hasHand) return true;
         // Only the wayPoint that dispatched a flight can send its report: one that ended and is back asks for the hand at once.
@@ -53,7 +53,7 @@ public sealed partial class SessionWorker
         else
         {
             _handFree ??= parts.Clock.GetTimestamp();
-            if ((own || parts.Clock.GetElapsedTime(_handFree.Value) >= HandGone) && parts.Mark.Take()) HandTaken(parts, byPress: false);
+            if ((own || parts.Clock.GetElapsedTime(_handFree.Value) >= HandGone) && parts.Mark.Take()) HandTaken(s, now, parts, byPress: false);
         }
         return true;
     });
@@ -63,15 +63,16 @@ public sealed partial class SessionWorker
     {
         if (_plans?.Hand is not { } parts || await Command((_, _) => _hasHand)) return await Command((_, _) => CommandResult.Ok);
         var said = await parts.Mark.AskAsync(_stop.Token);
-        return await Command((_, _) =>
+        return await Command((s, now) =>
         {
-            if (said == HandAnswer.Taken && !_hasHand) HandTaken(parts, byPress: true);
+            if (said == HandAnswer.Taken && !_hasHand) HandTaken(s, now, parts, byPress: true);
             return said switch { HandAnswer.Taken => CommandResult.Ok, HandAnswer.Busy => CommandResult.HandBusy, _ => CommandResult.HandSilent };
         });
     }
 
-    private void HandTaken(HandParts parts, bool byPress)
+    private void HandTaken(FlightSession s, DateTimeOffset now, HandParts parts, bool byPress)
     {
+        s.HandCame(now);
         (_hasHand, _tookOver, _byPress, _handFree, _handTaken) = (true, true, byPress, null, parts.Clock.GetTimestamp());
         _log?.Invoke("This wayPoint has the hand now.");
     }
@@ -97,6 +98,7 @@ public sealed partial class SessionWorker
     /// <summary>Something goes out, is worked on in a window, or counts down to it. A window that waits for the pilot is none.</summary>
     private bool AtPress(FlightSession s, DateTimeOffset now) => Volatile.Read(ref _acts) > 0 || _pressing is not null || _sending is not null || _busy.Count + _busyApps.Count > 0
         || Jumpseating || _plans is { } plans && (plans.HandOver?.Works == true || plans.Booking?.Works == true || plans.Filing?.Works == true || plans.Lists?.Switching == true)
+        || (_plans?.Handling is { } tracker && s.TrackerAwaited(tracker.Clock.GetElapsedTime(_handlingFrom)))
         || s.Snapshot(now) is var told && (told.Tracker is not null || told.Flight?.Asks.Any(a => a.Countdown is not null) == true);
 
     /// <summary>Whether its report is sent nobody here can tell, so no app is closed after it.</summary>

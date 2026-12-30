@@ -51,7 +51,7 @@ public sealed class OneHandTests
     }
 
     [Fact]
-    public async Task Taking_over_is_refused_during_a_press_in_the_tracker()
+    public async Task Taking_over_is_refused_during_a_press_in_the_tracker_and_until_it_shows()
     {
         await using var run = await HandledRun.Start(hand: Hand());
         await using var other = await Host.Start(new QuietSource(), hand: Hand());
@@ -62,6 +62,16 @@ public sealed class OneHandTests
         run.Window.Gate.SetResult();
         await run.Finish().WaitAsync(Hung);
         Assert.Single(run.Pressed);
+        // Answered, and the page is still the one it was pressed on.
+        await Refused(other, "/api/hand", null, "hand-busy");
+        run.Window.Gate = null;
+        await run.Run(60, () => run.Pressed.Count == 2);
+        await Refused(other, "/api/hand", null, "hand-busy");
+        await run.Run(10);
+        await other.Ok("/api/hand");
+        Assert.Equal((true, true), (await run.Host.Command((s, _) => s.HandCameAt is null), await other.Command((s, _) => s.HandCameAt is not null)));
+        await run.Run(40);
+        Assert.Equal(2, run.Pressed.Count);
     }
 
     [Fact]
