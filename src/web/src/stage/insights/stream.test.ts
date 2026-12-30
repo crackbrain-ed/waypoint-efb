@@ -26,6 +26,8 @@ test('risk 1: the stream has at every minute the wind its words say, and at the 
   assert.ok(told > 90);
   assert.ok(wind.every((w) => w.at >= up! && w.at <= down!));
   assert.deepEqual(wind.at(-1), { at: down, kt: -8 });
+  assert.deepEqual(wind[0], { at: up, kt: moments.rows.find((r) => r.name === 'takeOff')!.along });
+  assert.notEqual(wind[0].kt, null);
   const landing = placesOf(moments, slip).filter(({ at }) => at >= down!).map((p) => nowOf(moments, p, slip.base));
   assert.deepEqual([landing[0].wind, landing[0].values.find((v) => v.id === 'wind')], [{ along: -8, across: -9 }, { id: 'wind', name: 'Wind', text: '8 kt ahead, 9 kt from the right', under: 'at the touchdown' }]);
   assert.ok(landing.slice(1).every((n) => n.wind === null));

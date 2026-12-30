@@ -77,6 +77,16 @@ test('a mark on the way takes its nearest row, and a taxi in shorter than a minu
   assert.deepEqual([100.4, 100.6, 184.3, 'in' as const].map(at), [[100, 100], [101, 101], [184.4, 184.4], [184.4, 184.4]]);
 });
 
+test('a moment between two tenths of a minute stands exactly where the drawing has it', () => {
+  const at = [64.33, 78.57, 179.42, 185.22], { told, slip } = evening(at), named = placesOf(told, slip).filter(({ row }) => row.name);
+  assert.deepEqual(named.map((p) => [p.at, p.part, p.ground]), slip.moments.slice(1).map((m, i) => [m.flown, (['out', 'air', 'in', 'stand'] as const)[i], true]));
+});
+
+test('while the minutes are read, a moment before Dispatch or after the end has no place', () => {
+  const { slip } = evening([64, 78, 179, 185]), moments = slip.moments.map((m, i) => ({ ...m, flown: [0, -3, 78, 200, null][i] })) as Slip['moments'];
+  assert.deepEqual([-3, 200].map((to) => standing({ ...slip, moments, end: 185 }, [], to).place!.at), [0, 185]);
+});
+
 test('whether it was on the ground is not known where neither the sim nor the times say it', () => {
   const { told, slip } = evening([64, 78, 179, 185], [70, 184]), ground = (unseen: number[], at: number) => placesOf(told, { ...slip, moments: slip.moments.map((m, i) => (unseen.includes(i) ? { ...m, flown: null } : m)) as Slip['moments'] })[at].ground;
   assert.deepEqual([ground([], 75), ground([], 100), ground([], 180), ground([3, 4], 100), ground([2, 3], 100), ground([1, 2], 75)], [true, false, true, null, null, null]);

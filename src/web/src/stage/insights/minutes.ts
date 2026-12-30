@@ -43,7 +43,7 @@ export function placesOf({ from, rows }: FlightMoments, { moments, base, end }: 
 function untold({ moments, end }: Times): Place[] {
   const last = end ?? Math.max(0, ...moments.map((m) => m.flown ?? 0));
   const all = new Map([...Array.from({ length: Math.ceil(last) }, (_, at) => at), last].map((at) => [tenth(at), placeAt(moments, at)]));
-  for (const { flown } of moments) if (flown !== null) all.set(tenth(flown), placeAt(moments, flown, true));
+  for (const { flown } of moments) if (flown !== null && flown >= 0 && flown <= last) all.set(tenth(flown), placeAt(moments, flown, true));
   return [...all.values()].sort((a, b) => a.at - b.at);
 }
 /** The one place the aircraft stands at: the nearest to a minute, or the middle one of a part. A moment or a part without a place of its own is stood for by the first after it, or after its beginning. `now`: which of the places, -1 while there are none. */

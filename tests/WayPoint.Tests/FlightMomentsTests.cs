@@ -183,6 +183,8 @@ public sealed class FlightMomentsTests
         Assert.Equal([(8, MomentName.OffBlocks), (10, MomentName.TakeOff)], Named(Of(Flight(0, [.. flight.Stages.Take(5)]), [.. rows.Where(r => r.At <= At(18.5))])));
         Assert.Equal([(22, MomentName.Touchdown), (24, MomentName.OnStand)], Named(Of(Flight(0, [.. flight.Stages.Skip(3)]), rows)));
         Assert.Equal([(8, MomentName.OffBlocks), (12, MomentName.OnStand)], Named(Of(Flight(0, Stage(S.TaxiOut, 8), Stage(S.OnStand, 12)), rows)));
+        // The recording ends before the landing, and so do the rows.
+        Assert.Equal([(8, MomentName.OffBlocks), (10, MomentName.TakeOff)], Named(Of(Flight(0, [.. flight.Stages.Take(7)]), [.. rows.Where(r => r.At <= At(21))])));
         // A landing that was noticed later has no time.
         Assert.Equal([(8, MomentName.OffBlocks), (10, MomentName.TakeOff)], Named(Of(Flight(0, [.. flight.Stages.Take(6), Stage(S.TaxiIn, 22) with { At = null, Basis = StageBasis.Inferred }]), rows)));
     }
