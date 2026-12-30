@@ -239,7 +239,7 @@ export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
 /** The tracker's asks in the core's own words need their title: only what it says of wayPoint's handling stands alone. */
 const TITLED = /^(Your booking is ready|Press Next, then Start Flight there)\.$/;
 /** The refresh is what is left to do there. No state of the core tells it from the lines that ask for something else. */
-const REFRESH_LEFT = /^(Your booking is ready\.$|wayPoint needs you: (press refresh|refresh) )/;
+const REFRESH_LEFT = /^(Your booking is ready\.$|wayPoint needs you: (open wayPoint, or press refresh|press refresh|refresh) )/;
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
   const { ask, s } = c, own = row.says?.(c);

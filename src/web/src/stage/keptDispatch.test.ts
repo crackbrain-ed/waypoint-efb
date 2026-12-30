@@ -64,6 +64,7 @@ test("the tracker's asks in the core's own words keep their title, also where a 
   }
   // What it says of the handling stands alone, and then the booking is named.
   assert.deepEqual(says(asks('vamsys-refresh', { activity, line: 'wayPoint needs you: press refresh in Pegasus.' })), ['Press refresh in Pegasus.', 'Press Done when your booking shows.']);
+  assert.equal(second(asks('vamsys-refresh', { activity, line: 'wayPoint needs you: open wayPoint, or press refresh in Pegasus yourself.' })), 'Press Done when your booking shows.');
   assert.equal(second(asks('vamsys-refresh', { activity, line: 'wayPoint needs you: refresh Pegasus so your booking shows.' })), 'Press Done when it shows.');
   for (const line of ['The flight may already be started. Look in Pegasus first.', 'Look in Pegasus first. It may already be tracking.', 'Pegasus has another flight loaded, not this one. wayPoint presses nothing there.',
     'Pegasus asks you something. Answer it there: wayPoint presses nothing until then.', "wayPoint needs you: open this flight's booking in Pegasus."]) {
