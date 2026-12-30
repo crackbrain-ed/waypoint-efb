@@ -92,6 +92,7 @@ export const live = {
   startedAt: (s: Snapshot) => s.flight?.startedAt,
   mayCancel: (s: Snapshot) => s.flight?.canCancel,
   raisesNothing: (s: Snapshot) => s.flight?.quiet,
+  staysOpen: (s: Snapshot) => s.flight?.staysOpen,
   start: (s: Snapshot) => s.flight?.start,
   active: (s: Snapshot) => s.flight?.active,
   stages: (s: Snapshot) => s.flight?.stages,

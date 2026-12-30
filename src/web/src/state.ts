@@ -1170,6 +1170,8 @@ export interface Snapshot {
     canCancel?: boolean;
     /** A critical phase of an active flight: the core raises nothing. */
     quiet?: boolean;
+    /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
+    staysOpen?: string;
     /** What is to be told now, the first first. */
     alerts?: FlightAlert[];
     /** What controllers sent the pilot, the newest first. */

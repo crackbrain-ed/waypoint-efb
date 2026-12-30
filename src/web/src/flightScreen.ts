@@ -5,12 +5,12 @@ import type { ReadingId } from './reading.ts';
 export type ScreenStage = StageId | 'unknown' | 'resume';
 
 /**
- * Waiting Resume, else On stand for a completed flight (it stays after the sim closes), else Prepare for a started
+ * Waiting Resume, else On stand for a completed flight and one that stays open there (it stays after the sim closes), else Prepare for a started
  * flight that has not moved, else the core's stage.
  */
 export function screenStage(s: Snapshot): ScreenStage {
   if (s.flight?.interruption?.resumeWaiting) return 'resume';
-  if (s.flight?.status === 'completed') return 'onStand';
+  if (s.flight?.status === 'completed' || s.flight?.staysOpen) return 'onStand';
   if (s.flight?.status === 'open' && s.flight.start && !s.flight.active) return 'prepare';
   return s.stage.id ?? 'unknown';
 }
