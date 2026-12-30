@@ -37,7 +37,7 @@ public sealed class Answer<T> where T : notnull
     public Answer<TOther> As<TOther>() where TOther : notnull =>
         Known ? throw new InvalidOperationException("It is known.") : new(CantTell!, Given) { Miss = Miss };
 
-    public override string ToString() => Known ? "known" : $"can't tell: {CantTell}";
+    public override string ToString() => Known ? "known" : $"not known: {CantTell}";
 }
 
 /// <summary>Why nothing came from outside.</summary>

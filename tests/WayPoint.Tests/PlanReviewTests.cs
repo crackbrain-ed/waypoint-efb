@@ -539,11 +539,11 @@ public sealed class PlanRaceTests : IDisposable
         var setup = new SetupService(new Memory(), new PlanReader(source), new FixedProgramDetector(Support.Programs));
         var first = setup.SimBriefAsync("first-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
         var second = setup.SimBriefAsync("second-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
-        Assert.Equal("Waiting for SimBrief's answer.", setup.View().ProofProblem);
+        Assert.Equal("Waiting for SimBrief.", setup.View().ProofProblem);
         source.Asked[0].Answer.SetResult(firstKnown ? Plans.Read("matching.json") : new PlanAnswer.UnknownPilot());
         await first;
         await Until(() => source.Count == 2);
-        Assert.Equal(("Waiting for SimBrief's answer.", null), (setup.View().ProofProblem, setup.View().Proof));
+        Assert.Equal(("Waiting for SimBrief.", null), (setup.View().ProofProblem, setup.View().Proof));
         Assert.Equal("second-pilot", source.Asked[1].Id.Value);
         source.Asked[1].Answer.SetResult(Plans.Read("differs.json"));
         Assert.Equal(SetupResult.Ok, await second);

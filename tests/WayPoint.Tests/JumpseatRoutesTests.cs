@@ -174,7 +174,7 @@ public sealed class JumpseatRoutesTests
         a.Windows[0].Request.Hidden!();
         await a.Until("unknown");
         await a.Ready();
-        Assert.Equal(("unknown", "vAMSYS is open at another airline, or wayPoint can't tell which."), ((await a.View())!.Value.GetProperty("at").GetString(), (await a.View())!.Value.GetProperty("says").GetString()));
+        Assert.Equal(("unknown", "vAMSYS is open at another airline, or wayPoint doesn't know which."), ((await a.View())!.Value.GetProperty("at").GetString(), (await a.View())!.Value.GetProperty("says").GetString()));
         Assert.NotEqual("", a.File);
         (a.Pressing, a.Pilot) = (() => { }, Airline.Mark);
         await a.Read();
