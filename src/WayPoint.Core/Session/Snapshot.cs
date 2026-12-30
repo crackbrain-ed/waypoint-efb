@@ -287,7 +287,10 @@ public sealed record FlightView(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
     /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
-    [JsonIgnore] public bool OnStand => Status is FlightStatus.Completed or FlightStatus.EndOpen && !Closed;
+    [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
+    /// <summary>The flight is over, and its report is still open. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EndOpen { get; init; }
     /// <summary>What is to be told now, in the order it is told; null without any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<FlightAlert>? Alerts { get; init; }

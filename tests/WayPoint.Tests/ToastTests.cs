@@ -252,6 +252,16 @@ public class ToastTests
         // The window went on showing the flight after that line: what was told is taken away.
         Apply(rules.Look(Reported(new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(0), true, StillThere: true)), AllOn, false), sent);
         Assert.Equal([sent.Shown[0].Tag], sent.Hidden);
+        // Nothing more is said of it until the report is proven, and then that, once.
+        Apply(rules.Look(Reported(new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(0), true)), AllOn, false), sent);
+        Assert.Single(sent.Shown);
+        for (var i = 0; i < 2; i++) Apply(rules.Look(Done(), AllOn, false), sent);
+        Assert.Equal([sent.Shown[0].Tag, sent.Shown[0].Tag], sent.Shown.Select(t => t.Tag));
+        Assert.StartsWith("Report sent through Pegasus.", sent.Shown[1].Body);
+        // Proven while it is still told, it is not told anew.
+        (rules, sent) = Started(Quiet());
+        foreach (var state in new[] { Reported(new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(0), true)), Done(), Quiet(), Done() }) Apply(rules.Look(state, AllOn, false), sent);
+        Assert.Single(sent.Shown);
     }
 
     /// <summary>The ask closed, and the report is not out, or nobody knows.</summary>

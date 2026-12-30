@@ -17,7 +17,7 @@
   },
   "flight": {
     "id": "example",
-    "status": "endOpen",
+    "status": "completed",
     "startedAt": "2026-01-10T10:00:05\u002B00:00",
     "endedAt": "2026-01-10T10:47:10\u002B00:00",
     "stages": [
@@ -1788,6 +1788,7 @@
       "any2gsx",
       "pegasus"
     ],
+    "endOpen": true,
     "alerts": [
       {
         "id": "landing:1768041860000",

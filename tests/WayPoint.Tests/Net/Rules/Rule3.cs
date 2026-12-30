@@ -43,8 +43,8 @@ internal static class Rule3
     /// <summary>What is missing to a normal end; null where it is one.</summary>
     private static string? NotTheEnd(Evening evening, Entry e, Entry? since)
     {
-        // The one answer holds the report, the disconnect and the closing. What it leaves is the countdown.
-        var answer = evening.Between(since, e).LastOrDefault(w => Evening.Says(w, Words.SendAsItIs, Words.NoReport) && evening.Meant(w, e))?.What;
+        // The one answer holds the report, the disconnect and the closing. What it leaves is the countdown. A report the pilot sends in the tracker answers too.
+        var answer = evening.Between(since, e).LastOrDefault(w => (Evening.Says(w, Words.SendAsItIs, Words.NoReport, Words.SentIt, Words.EndFlight) || w is { Who: Ledger.Pilot, Act: Act.Press, On: "pegasus", What: "Submit" }) && evening.Meant(w, e))?.What;
         if (evening.FlightOf(e) is not { } flight) return "no flight of wayPoint's ended";
         var next = evening.Next(e);
         // One whose store says nothing counts as an airline's: that asks for more.
@@ -53,7 +53,7 @@ internal static class Rule3
             // The report has closed the tracker's recording, so the flight is judged up to it.
             var report = evening.Truth.Reports.LastOrDefault(r => r.Booking == evening.BookingOf(e) && r.At <= e.At && !(r.At < since?.At));
             if (answer is null && Rule2.Reasons(evening, since?.At, report?.At ?? e.At, next).FirstOrDefault().Says is { } reason) return $"the flight did not go as planned ({reason}), and the pilot was not asked";
-            if (report is null && answer != Words.NoReport) return "the report is not sent";
+            if (report is null && answer is not (Words.NoReport or Words.SentIt or Words.EndFlight)) return "the report is not sent";
         }
         else if (!Rule2.Ended(evening, since?.At, next < e.At ? next.Value : e.At)) return "the flight has not ended";
         return LedTo(evening, e, since) ? null : "no countdown led to it that the pilot could have stopped";

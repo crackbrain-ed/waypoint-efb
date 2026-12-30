@@ -96,12 +96,17 @@ public sealed record AskView(
     /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool InRest { get; init; }
+    /// <summary>Whose the open ask is now, as the one who made its line says it; null where its activity alone tells it.</summary>
+    [JsonIgnore] public LeftTo? LeftTo { get; init; }
     /// <summary>The pilot stopped wayPoint at it, and knows that it is theirs now.</summary>
     [JsonIgnore] public bool StoppedByPilot { get; init; }
     /// <summary>While the ask is open and wayPoint does something for it: where that stands. Left out otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskActivity? Activity { get; init; }
 }
+
+/// <summary>Pilot: the line names what to do or to press. WayPoint: it goes on by itself, now or after what it waits for.</summary>
+public enum LeftTo { Pilot, WayPoint }
 
 /// <param name="Of">flight: this flight's own. earlier: an earlier flight's at the same site. note: wayPoint can't read whether there is one.</param>
 /// <param name="Button">What the airline calls the button that was pressed.</param>

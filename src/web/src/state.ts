@@ -1164,8 +1164,7 @@ export interface Snapshot {
   stage: { id: StageId | null; since: string | null; reason: 'simOff' | 'noFlight' | 'notRecording' | 'ambiguous' | null };
   flight: null | {
     id: string;
-    /** endOpen: it is over, and its report is still open. */
-    status: 'open' | 'interrupted' | 'completed' | 'incomplete' | 'endOpen';
+    status: 'open' | 'interrupted' | 'completed' | 'incomplete';
     startedAt: string;
     endedAt: string | null;
     stages: { id: StageId; at: string | null; repeat: boolean }[];
@@ -1179,6 +1178,8 @@ export interface Snapshot {
     quiet?: boolean;
     /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
     staysOpen?: string;
+    /** The flight is over, and its report is still open. */
+    endOpen?: boolean;
     /** What is to be told now, the first first. */
     alerts?: FlightAlert[];
     /** What controllers sent the pilot, the newest first. */

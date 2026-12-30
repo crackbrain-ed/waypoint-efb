@@ -75,6 +75,7 @@ public sealed partial class PlanFlow
         var connect = id == AskId.Connect;
         if (view.ClosedAt is not null) return view;
         if ((connect ? shown.Words.Connect : shown.Words.Disconnect) is { } line) view = view with { Line = line, Said = true };
+        view = view with { LeftTo = connect ? shown.Words.ConnectLeftTo : shown.Words.DisconnectLeftTo };
         if (connect) view = view with
         {
             Title = shown.Words.ConnectTitle ?? view.Title, CanRetry = shown.Again, Window = shown.Words.ConnectWorks ? "working" : null,

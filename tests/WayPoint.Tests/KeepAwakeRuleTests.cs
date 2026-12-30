@@ -50,6 +50,7 @@ public class KeepAwakeRuleTests
         Assert.True(KeepAwakeRule.Wanted(s, true, parked.AddMinutes(29)));
         Assert.False(KeepAwakeRule.Wanted(s, true, parked.AddMinutes(30)));
         Assert.False(KeepAwakeRule.Wanted(s with { Flight = s.Flight with { Closed = true } }, true, parked));
+        Assert.True(KeepAwakeRule.Wanted(s with { Flight = s.Flight with { EndOpen = true } }, true, parked.AddMinutes(29)));
 
         // On blocks was not seen: the flight's end counts.
         var unseen = s with { Flight = s.Flight with { Figures = s.Flight.Figures with { OnBlocksAt = null }, EndedAt = parked.AddMinutes(5) } };

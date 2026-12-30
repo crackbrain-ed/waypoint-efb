@@ -21,6 +21,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
     public bool Silent { get; init; }
     /// <summary>The title on a card in the sim, where it is another: a card is not drawn anew every second.</summary>
     public string? CardTitle { get; init; }
+    /// <summary>Only the tracker's word that it started sending: what is told may be taken back.</summary>
+    public bool Unproven { get; init; }
     /// <summary>As the alert says it: on the network again.</summary>
     public bool Connected { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
@@ -89,6 +91,8 @@ public sealed class ToastRules
     private readonly HashSet<string> _shown = [];
     /// <summary>The asks a restart found open with nobody at them, by their tags. Until wayPoint takes one on it is an old one.</summary>
     private readonly HashSet<string> _foundOpen = [];
+    /// <summary>What was told on the tracker's word alone, and what of that was taken back: once it is proven, that is told.</summary>
+    private readonly HashSet<string> _unproven = [], _takenBack = [];
     public const string LockedMessages = "alert-messages";
     private bool _looked;
 
@@ -116,14 +120,21 @@ public sealed class ToastRules
         foreach (var tag in _shown.Where(t => now.All(w => w.Tag != t)).ToList())
         {
             _shown.Remove(tag);
+            if (_unproven.Remove(tag)) _takenBack.Add(tag);
             changes.Add(new ToastChange.Hide(tag));
         }
         foreach (var toast in now)
         {
+            if (!toast.Unproven)
+            {
+                _unproven.Remove(toast.Tag);
+                if (_takenBack.Remove(toast.Tag)) _told.Remove(toast.Tag);
+            }
             if (!_told.Add(toast.Tag) || !_looked || _foundOpen.Contains(toast.Tag) || !Allowed(toast.Kind, on)) continue;
             var place = Places.Of(toast.Kind, on.Where, facts, locked);
             if (!place.Any) continue;
             _shown.Add(toast.Tag);
+            if (toast.Unproven) _unproven.Add(toast.Tag);
             changes.Add(new ToastChange.Show(toast, place));
         }
         _looked = true;
@@ -196,7 +207,7 @@ public sealed class ToastRules
             var report = became.Is == ReportIs.Sent ? $"Report sent through {flight.TrackedIn ?? "your tracker"}" : PlanFlow.StartedSending(flight.TrackedIn ?? "Your tracker");
             yield return new($"done-{flight.Id}", ToastKind.FlightDone, Clip(callsign is null ? "Flight done" : $"Flight done · {callsign}", TitleLength),
                 Clip($"{report}. Landing {Landing(flight)}, air time {FlightTime(flight)}.", BodyLength),
-                [new("Open debrief", ToastPress.DebriefAction(flight.Id))]);
+                [new("Open debrief", ToastPress.DebriefAction(flight.Id))]) { Unproven = became.Is != ReportIs.Sent };
         }
         foreach (var alert in flight.Alerts ?? [])
             yield return new($"alert-{flight.Id}-{alert.Id}", alert.Kind, Clip(alert.Title, TitleLength), Clip(alert.Body, BodyLength),

@@ -2,7 +2,7 @@
 // that goes on under one. Pure, like the stages. A product's name comes from the catalogue.
 import { askQueue, onStandAsks, type AskItem } from '../asks.ts';
 import { awayBar } from '../away.ts';
-import { isOver, screenStage, simAsk } from '../flightScreen.ts';
+import { screenStage, simAsk } from '../flightScreen.ts';
 import type { GateId } from '../flightBand.ts';
 import type { PlanAsk, Snapshot, StageId } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
@@ -119,7 +119,7 @@ export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
   return {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, real: realRow(s), figures: !!live.figuresBrief(s),
     ...asks(s, shown), apps: { title: 'Apps', rows: [...apps, trackingRow(s, lost)] }, record: record(s),
-    charts: flight && href && live.chartsButton(s) && !isOver(live.status(s)) ? { flight, href } : null,
+    charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
     flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s),
   };
 }

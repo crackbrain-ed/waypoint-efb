@@ -1,6 +1,5 @@
 // The asks of a flight as one queue: at most one is current, the rest wait or are closed.
 import type { AskId, PlanAsk, Snapshot } from './state.ts';
-import { isOver } from './flightScreen.ts';
 import { ASK } from './oldNames.ts';
 import { formatTime } from './wire/format.ts';
 import { SIM, toolOf, toolOfAsk } from './tools.ts';
@@ -54,7 +53,7 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
   const f = s.flight;
   // An open flight shows its open asks, moved or not; on stand only the disconnect ask is left to do.
   const prepare = !!f && f.status === 'open';
-  const onStand = !!f && isOver(f.status) && !f.closed;
+  const onStand = f?.status === 'completed' && !f.closed;
   const core: AskItem[] = (f?.asks ?? []).map((ask) => {
     const at = toolOfAsk(ask.id, f?.start?.scenario);
     const tool = toolOf(at);

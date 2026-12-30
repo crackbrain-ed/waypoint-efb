@@ -21,7 +21,7 @@ public static class OpenAsks
     [
         .. Words(BookingAt.Opening, BookingAt.Finding, BookingAt.FormOpening, BookingAt.Aircraft, BookingAt.Setting, BookingAt.Checking, BookingAt.Pressed, BookingAt.Booked),
         .. Words(MakingAt.Working, MakingAt.Pressed, MakingAt.Reading),
-        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.StillConnected, FilingAt.Unread),
+        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.Unread),
         .. Words(ClientAt.Counting, ClientAt.Sent, ClientAt.Connected, ClientAt.Disconnected, ClientAt.SimNotReady),
         .. Words(TrackerHandling.State.Waiting, TrackerHandling.State.Counting, TrackerHandling.State.Pressed),
     ];
@@ -69,13 +69,14 @@ public static class OpenAsks
     private static bool NeedsPilot(Snapshot s, AskView ask)
     {
         if (ask.Countdown is not null || ask is { Id: "connect", Anyway: false }) return false;
-        var step = StepOf(s, ask);
-        if (ask.Activity?.At is not { } at) return ask.Window is null or "stopped" && !Begins(s, ask, step);
+        if (ask.LeftTo == LeftTo.WayPoint) return false;
+        var (step, pilots) = (StepOf(s, ask), ask.LeftTo == LeftTo.Pilot);
+        if (ask.Activity?.At is not { } at) return (pilots || ask.Window is null or "stopped") && !Begins(s, ask, step);
         // The same word stands for a wait at one step and for the end of it at another.
-        if (step?.State == StepAt.NeedsYou) return true;
+        if (pilots || step?.State == StepAt.NeedsYou) return true;
         // With no end wayPoint does not go on by itself: the line asks for a press.
         if (Limited.Contains(at)) return !(ask.Until > s.Now);
-        return !AtWork.Contains(at) || ask.Line.StartsWith(TrackerHandling.Needs, StringComparison.Ordinal);
+        return !AtWork.Contains(at);
     }
 
     /// <summary>After a restart nothing is pressed for half a minute: so long a step may stand before wayPoint begins it.</summary>

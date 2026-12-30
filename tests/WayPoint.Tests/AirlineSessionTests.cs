@@ -479,7 +479,7 @@ public sealed class AirlineSessionTests : IDisposable
     public void The_report_ask_is_answered_on_stand_until_Done(bool flightDone)
     {
         var id = FlyExample();
-        Assert.Equal(FlightStatus.EndOpen, Flight(5000).Status);
+        Assert.Equal(FlightStatus.Completed, Flight(5000).Status);
         Assert.Equal("current", AskState("completePegasus"));
         Assert.Equal(id, _session.TrackerWatch());
         Assert.Equal(CommandResult.AskClosed, _session.DoneAsk(id, AskId.TrackerRefresh, At(5001)));
@@ -518,7 +518,7 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.DoesNotContain(Flight(5000).Asks, a => a.Id == "completePegasus");
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(5001)));
         _session.Tick(At(5002));
-        Assert.Equal(FlightStatus.EndOpen, Flight(5003).Status);
+        Assert.Equal(FlightStatus.Completed, Flight(5003).Status);
         Assert.Equal("current", AskState("completePegasus"));
     }
 

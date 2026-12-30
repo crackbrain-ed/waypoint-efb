@@ -41,7 +41,7 @@ internal static class Rule7
         if (flight.Network is { State: "online" } network && Waits.Questions(s).Any(q => q.At == "ask connect") && (network.Callsign is null || network.Callsign == network.Connect?.Callsign))
             yield return Differ("ask connect", "the pilot is asked to connect, and is online");
         if (flight.Network is { State: "notConnected" } && Waits.Questions(s).Any(q => q.At == "ask disconnect")) yield return Differ("ask disconnect", "the pilot is asked to disconnect, and is not connected");
-        if (flight.Status == FlightStatus.Completed)
+        if (flight is { Status: FlightStatus.Completed, EndOpen: false })
         {
             // Not only those a page shows: the word "completed" is what hides the others.
             foreach (var ask in flight.Asks.Where(a => a.State is "current" or "waiting" && Trackers.Contains(a.Id))) yield return Differ("status", $"the flight is completed, and ask {ask.Id} is open");
@@ -84,7 +84,7 @@ internal static class Rule7
             ToastKind.NeedsYou => (flight.StaysOpen is not null && tag == $"needs-{flight.Id}-end") || flight.Asks.Any(a => tag == $"needs-{flight.Id}-{a.Id}-{a.RaisedAt.ToUnixTimeSeconds()}"
                 && (Waits.Questions(s).Any(q => q.At == $"ask {a.Id}") || Waits.All(s).Any(w => w.Pilot && w.At == $"ask {a.Id}"))),
             ToastKind.Countdown => flight.Asks.Any(a => a.Countdown is { } count && tag == $"countdown-{flight.Id}-{a.Id}-{count.Round}"),
-            ToastKind.FlightDone => tag == $"done-{flight.Id}" && flight.Report is null && s.UnsentReportFlight != flight.Id && flight.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State == "seen"),
+            ToastKind.FlightDone => tag == $"done-{flight.Id}" && flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } } && s.UnsentReportFlight != flight.Id && flight.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State == "seen"),
             null => false,
             _ => (kind == ToastKind.AtcMessage && tag == ToastRules.LockedMessages && flight.Alerts?.Any(a => a.Kind == kind) == true) || flight.Alerts?.Any(a => a.Kind == kind && tag == $"alert-{flight.Id}-{a.Id}") == true,
         };

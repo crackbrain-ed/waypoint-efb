@@ -409,7 +409,7 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         run.ToTheBookingPage();
-        var waits = new TrackerOwnWords("wayPoint starts the flight in Pegasus", "Waiting for Pegasus to find the sim. Then wayPoint starts the flight in Pegasus.");
+        var waits = new TrackerOwnWords("wayPoint starts the flight in Pegasus", "Waiting for Pegasus to find the sim. Then wayPoint starts the flight in Pegasus.", LeftTo.WayPoint);
         run.Turns(Start(start: ControlState.Disabled), 5);
         Assert.Equal(waits with { Works = true }, run.Handling.Words.Start);
         // After 30 s it is the pilot's to look at, and the words stay.
@@ -443,12 +443,12 @@ public sealed class PegasusHandlingTests
         var other = Look(view: PegasusView.Other, cancels: 1);
         var unknown = new Run(Prepare);
         unknown.Turns(other, 30);
-        Assert.Equal((new TrackerOwnWords("wayPoint refreshes Pegasus", "") { Works = true }, NotAsKnown),
+        Assert.Equal((new TrackerOwnWords("wayPoint refreshes Pegasus", "", LeftTo.WayPoint) { Works = true }, NotAsKnown),
             (unknown.Handling.Words.Refresh, unknown.Why));
         unknown.Turns(other, 10);
-        Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: refresh Pegasus so your booking shows."), unknown.Handling.Words.Refresh);
+        Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: refresh Pegasus so your booking shows.", LeftTo.Pilot), unknown.Handling.Words.Refresh);
         // The ask behind it doesn't repeat it, and promises nothing without the pilot.
-        Assert.Equal(new TrackerOwnWords("wayPoint starts the flight in Pegasus", "wayPoint starts the flight in Pegasus once your booking shows there."),
+        Assert.Equal(new TrackerOwnWords("wayPoint starts the flight in Pegasus", "wayPoint starts the flight in Pegasus once your booking shows there.", LeftTo.WayPoint),
             unknown.Handling.Words.Start);
         unknown.Turn(Empty);
         Assert.Equal(("refresh", ""), (unknown.Handling.View!.Step, unknown.Line));
@@ -637,7 +637,7 @@ public sealed class PegasusHandlingTests
             Assert.Equal(early, run.Handling.Words.Start);
             return early;
         }
-        Assert.Equal(line is null ? null : new TrackerOwnWords(null, line) { LookFirst = true }, Said());
+        Assert.Equal(line is null ? null : new TrackerOwnWords(null, line, LeftTo.Pilot) { LookFirst = true }, Said());
     }
 
     [Theory]
@@ -708,7 +708,7 @@ public sealed class PegasusHandlingTests
         run.Turns(Start(line: FlightMatch.Differs), 3);
         run.Turns(Booking, 120);
         Assert.Single(run.Presses, TrackerStep.Start);
-        Assert.Equal(new TrackerOwnWords(null, NoTracking) { LookFirst = true }, run.Handling.Words.Start);
+        Assert.Equal(new TrackerOwnWords(null, NoTracking, LeftTo.Pilot) { LookFirst = true }, run.Handling.Words.Start);
     }
 
     [Fact]
@@ -760,7 +760,7 @@ public sealed class PegasusHandlingTests
         Assert.True(run.Until(TrackerStep.Start, Booking));
         run.Turns((Pilot() with { OtherButtons = 1 }), 90);
         Assert.Single(run.Presses, TrackerStep.Start);
-        Assert.Equal(new TrackerOwnWords(null, NoTracking) { LookFirst = true }, run.Handling.Words.Start);
+        Assert.Equal(new TrackerOwnWords(null, NoTracking, LeftTo.Pilot) { LookFirst = true }, run.Handling.Words.Start);
     }
 
     [Fact]
@@ -772,7 +772,7 @@ public sealed class PegasusHandlingTests
             run.Turns(Notice, 3);
             Assert.True(run.Handling.Leave(run.Handling.View!.Round));
             run.Turn(other);
-            var said = new TrackerOwnWords(null, Load) { LookFirst = true };
+            var said = new TrackerOwnWords(null, Load, LeftTo.Pilot) { LookFirst = true };
             Assert.Equal((other.UserLine == FlightMatch.Same ? null : said, said), (run.Handling.Words.Refresh, run.Handling.Words.Start));
             run.Turn(Empty);
             Assert.Equal(PressRefresh, run.Line);
@@ -827,7 +827,7 @@ public sealed class PegasusHandlingTests
         var run = new Run(Prepare with { RefreshAsk = false, ScreenSeen = false });
         run.Handling.Stop(TrackerStep.Start);
         run.Turns(Pilot(), 3);
-        Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: open wayPoint, or press Next in Pegasus yourself."), run.Handling.Words.Start);
+        Assert.Equal(new TrackerOwnWords(null, "wayPoint needs you: open wayPoint, or press Next in Pegasus yourself.", LeftTo.Pilot), run.Handling.Words.Start);
     }
 
     [Fact]
@@ -1010,7 +1010,7 @@ public sealed class PegasusHandlingTests
         var run = Summarised(submits: false);
         run.Turns(Summary, 20);
         Assert.Equal([TrackerStep.Complete], run.Presses);
-        Assert.Equal(new TrackerOwnWords(null, PressSubmit), run.Handling.Words.Complete);
+        Assert.Equal(new TrackerOwnWords(null, PressSubmit, LeftTo.Pilot), run.Handling.Words.Complete);
         Assert.False(run.Handling.Words.HoldsReport);
     }
 
@@ -1549,7 +1549,7 @@ public sealed class PegasusHandlingTests
         for (var i = 1; i < 20; i++)
             Assert.Null(start.Step(Prepare with { RefreshAsk = false, Look = Booking.Told(), LogAtLook = Log }, TimeSpan.FromSeconds(i)));
         // It may run already, so nothing asks for a second press.
-        Assert.Equal(new TrackerOwnWords(null, MayBeStarted) { LookFirst = true }, start.Words.Start);
+        Assert.Equal(new TrackerOwnWords(null, MayBeStarted, LeftTo.Pilot) { LookFirst = true }, start.Words.Start);
     }
 
     [Fact]
@@ -1561,7 +1561,7 @@ public sealed class PegasusHandlingTests
         run.Facts = run.Facts with { Running = true };
         // Said at once, and only the pilot opens it.
         run.Turn(new(WindowReach.TrayOnly));
-        Assert.Equal(new TrackerOwnWords(null, Hidden) { Hidden = true }, run.Handling.Words.Refresh);
+        Assert.Equal(new TrackerOwnWords(null, Hidden, LeftTo.Pilot) { Hidden = true }, run.Handling.Words.Refresh);
         run.Turns(new(WindowReach.TrayOnly), 35);
         Assert.Equal(Hidden, run.Line);
         Assert.Empty(run.Presses);
@@ -1829,7 +1829,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
         }
         Seconds(10);
-        Assert.Equal(at == "the departure" ? FlightStatus.Open : FlightStatus.EndOpen, Flight().Status);
+        Assert.Equal(at == "the departure" ? (FlightStatus.Open, false) : (FlightStatus.Completed, true), (Flight().Status, Flight().EndOpen));
         Log(TrackerSign.Completed);
 
         Assert.Equal(sent ? TrackerStep.Complete : null, Press(end));
@@ -1969,7 +1969,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         if (how == "silent until it taxis") for (var i = 0; i < 10; i++) Feed(parked, s => s with { GroundSpeedKt = 12, EnginesRunning = [true, true, null, null] });
         if (how == "restarted, with more fuel") parked = parked with { Sample = parked.Sample with { FuelKg = last.Sample.FuelKg + 100 } };
         Seconds(parked, 15);
-        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
         Log(TrackerSign.Completed);
 
         Assert.Equal(sent ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
@@ -2063,7 +2063,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             Feed(last = all[i], s => s with { Slew = slews });
             if (how == "frozen for 40 s, then far away" && i == cruise) Resume();
         }
-        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
         Log(TrackerSign.Completed);
         return last;
     }
@@ -2202,7 +2202,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         SimThere();
         var parked = example.Signals().OfType<SimSampled>().Last(s => s.At <= example.StartUtc.AddSeconds(2880));
         Seconds(parked, 15);
-        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
         Log(TrackerSign.Completed);
         return parked;
     }
@@ -2418,7 +2418,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             Feed(last, s => s with { OnGround = false, AltitudeFt = 5000, PressureAltitudeFt = 5000, HeightAboveGroundFt = 4500, GroundSpeedKt = 290, EnginesRunning = [true, true, null, null], Longitude = s.Longitude + on * i / 120 });
         for (var i = 0; i < 10; i++) Feed(last, s => s with { GroundSpeedKt = 30, EnginesRunning = [true, true, null, null], Longitude = s.Longitude + on });
         for (var i = 0; i < 10; i++) Feed(last, s => s with { Longitude = s.Longitude + on });
-        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
         _session.TrackerArrived(_session.TrackerWatch()!, new(true, [TrackerSign.Completed]), _now);
         Assert.False(Turns(15));
         Assert.Equal("This flight landed elsewhere first, so wayPoint sends no report. Send it in Pegasus yourself.", Flight().Report!.Held);
