@@ -121,14 +121,17 @@ public sealed class FlightReportTests : ReportKeptSetUp
         var id = Fly();
         Log(TrackerSign.Completed);
         Assert.Equal(TrackerStep.Complete, Turns(End()));
-        Assert.False(_session.ReportMayBeSent);
         Assert.Equal(TrackerStep.Submit, Given(Looks.Summary));
-        Assert.Equal((ReportIs.MayBeSent, true), (Value(id).Is, _session.ReportMayBeSent));
+        Assert.Equal(ReportIs.MayBeSent, Value(id).Is);
+        // Another wayPoint waits for it also where the pilot switches the handling off meanwhile.
+        _setup = _setup with { HandleTracker = false };
+        Assert.True(_session.TrackerAwaited(TimeSpan.FromSeconds(_now)));
+        _setup = _setup with { HandleTracker = true };
         Assert.False(Snap().Flight!.Report!.MayBeSent);
         if (answer is { } given) _session.TrackerAnswered(id, TrackerStep.Submit, new(given), TimeSpan.FromSeconds(_now));
         // The file is written every few seconds.
         for (var i = 0; i < 15; i++) Second();
-        Assert.Equal((value, value == ReportIs.MayBeSent), (Value(id).Is, _session.ReportMayBeSent));
+        Assert.Equal(value, Value(id).Is);
         // The file has no answer to a press, so after a restart it may have been made.
         Restart();
         Assert.Equal(ReportIs.MayBeSent, Value(id).Is);
@@ -137,9 +140,8 @@ public sealed class FlightReportTests : ReportKeptSetUp
         _setup = _setup with { HandleTracker = false };
         Log();
         Assert.True(Snap().Flight!.Report!.MayBeSent);
-        Assert.True(_session.ReportMayBeSent);
         Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
-        Assert.False(_session.ReportMayBeSent);
+        Assert.Equal(ReportIs.Sent, Value(id).Is);
     }
 
     /// <summary>A press that is given, with its answer still to come.</summary>
@@ -189,7 +191,7 @@ public sealed class FlightReportTests : ReportKeptSetUp
         Assert.Null(Turns(page, 90));
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
         Assert.Null(Turns(page));
-        Assert.Equal((false, step == TrackerStep.Submit), (Snap().Flight!.Report!.CanSend, _session.ReportMayBeSent));
+        Assert.Equal((false, step == TrackerStep.Submit), (Snap().Flight!.Report!.CanSend, Value(id).Is == ReportIs.MayBeSent));
         Assert.Contains("before you press anything", Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
     }
 
@@ -206,7 +208,7 @@ public sealed class FlightReportTests : ReportKeptSetUp
         breakable.SaveFails = true;
         var page = step == TrackerStep.Submit ? Looks.Summary : End();
         Assert.Null(Given(page));
-        Assert.Equal((false, ReportIs.NotSent), (_session.ReportMayBeSent, Value(id).Is));
+        Assert.Equal(ReportIs.NotSent, Value(id).Is);
         Assert.Equal($"wayPoint needs you: {line}", Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
         breakable.SaveFails = false;
         Assert.Null(Given(page));

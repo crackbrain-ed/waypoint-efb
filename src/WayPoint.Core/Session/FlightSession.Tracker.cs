@@ -269,7 +269,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>What came of a press in the tracker is still to show: another wayPoint would see its button as not pressed.</summary>
-    public bool TrackerAwaited(TimeSpan at) => Handled()?.AwaitsResult(at) == true;
+    public bool TrackerAwaited(TimeSpan at) => _handling?.AwaitsResult(at) == true;
 
     public bool HoldsFlight(string id) => id == _flight?.Id;
 
