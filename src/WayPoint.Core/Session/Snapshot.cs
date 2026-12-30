@@ -457,6 +457,9 @@ public sealed record InterruptionView(
     /// <summary>Set while the aircraft in the sim is too far from the flight to be its own: Resume then waits.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ElsewhereView? Elsewhere { get; init; }
+    /// <summary>The question is not asked yet, as the pilot is busy: it comes when that is over, at this time at the latest.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? HeldUntil { get; init; }
 }
 
 /// <param name="Airport">Where it stands; null in the air and away from any airport.</param>

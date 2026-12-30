@@ -34,6 +34,7 @@ internal static class Rule4
         {
             if (string.IsNullOrWhiteSpace(w.On)) yield return new("4c", m.Step, w.At, "it waits, and the state says not on what");
             if (!w.Until) yield return new("4d", m.Step, w.At, $"it waits on {(string.IsNullOrWhiteSpace(w.On) ? "something" : w.On)}, and the state says not until when");
+            if (!w.Beside) yield return new("4e", m.Step, w.At, "it waits, and the pilot can't end it");
         }
         if (asks.Count == 0 && waits.Count == 0 && !Over(evening, m) && !UnderWay(evening, m.At)) yield return new("4a", m.Step, place, "nothing asks and nothing waits, and the evening is not over");
         if (asks.Count > 1 && asks.Count(q => q.First) + waits.Count(w => w is { Pilot: true, First: true }) is var first && first != 1)

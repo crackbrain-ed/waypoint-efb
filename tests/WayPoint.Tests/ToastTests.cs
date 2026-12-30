@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Tests.Net;
@@ -312,6 +313,28 @@ public class ToastTests
         var (rules, sent) = Started(begins);
         if (takenOn) Apply(rules.Look(Counting(1, 9), AllOn with { Countdown = false }, false), sent);
         Apply(rules.Look(begins with { Now = begins.Now.AddMinutes(2) }, AllOn, false), sent);
+        Assert.Equal(told, sent.Shown.Count);
+    }
+
+    /// <summary>A report that was the pilot's before the start is old until wayPoint is at it again. One that becomes the pilot's after it is told.</summary>
+    [Theory]
+    [InlineData("over", "waiting stopped stopped", 0)]
+    [InlineData("over", "waiting counting pressed stopped stopped", 1)]
+    [InlineData("interrupted", "waiting stopped stopped", 1)]
+    [InlineData("under way", "waiting stopped stopped", 1)]
+    public void A_report_left_to_the_pilot_before_a_restart_is_not_told_again(string found, string then, int told)
+    {
+        Snapshot At(string word, FlightStatus status, ReportView? report) => Connect(a => a["state"] = "seen", f => f["asks"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "completePegasus", ["state"] = "current", ["kind"] = "open", ["title"] = "Complete the flight in Pegasus", ["line"] = "Press Complete Flight, then Submit there.",
+            ["raisedAt"] = "2026-12-14T22:00:00Z", ["activity"] = new JsonObject { ["at"] = word },
+        })) is var s ? s with { Flight = s.Flight! with { Status = status, Report = report, Asks = [.. s.Flight.Asks.Select(a => a.Activity is null ? a : a with { LeftTo = word == "stopped" ? LeftTo.Pilot : LeftTo.WayPoint })] } } : null!;
+        var over = At("waiting", FlightStatus.Completed, new(false, false, true));
+        var (rules, sent) = Started(found switch
+        {
+            "over" => over, "interrupted" => over with { Flight = over.Flight! with { Status = FlightStatus.Interrupted, Report = null } }, _ => Quiet(),
+        });
+        foreach (var word in then.Split(' ')) Apply(rules.Look(At(word, FlightStatus.Completed, new(false, false, found != "under way")), AllOn, false), sent);
         Assert.Equal(told, sent.Shown.Count);
     }
 

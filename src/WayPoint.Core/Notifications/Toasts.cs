@@ -94,6 +94,8 @@ public sealed class ToastRules
     /// <summary>What was told on the tracker's word alone, and what of that was taken back: once it is proven, that is told.</summary>
     private readonly HashSet<string> _unproven = [], _takenBack = [];
     public const string LockedMessages = "alert-messages";
+    /// <summary>The flight last seen, and whether its report was the pilot's before this run: an old ask until wayPoint is at it again.</summary>
+    private (string? Flight, bool ReportBefore) _held;
     private bool _looked;
 
     /// <param name="locked">A PIN is set and no screen is unlocked: of the messages only their number is told.</param>
@@ -123,8 +125,10 @@ public sealed class ToastRules
             if (_unproven.Remove(tag)) _takenBack.Add(tag);
             changes.Add(new ToastChange.Hide(tag));
         }
+        var old = OldReport(snapshot.Flight);
         foreach (var toast in now)
         {
+            if (toast.Tag == old) continue;
             if (!toast.Unproven)
             {
                 _unproven.Remove(toast.Tag);
@@ -161,6 +165,16 @@ public sealed class ToastRules
         ToastKind.StandReady => on.StandReady,
         _ => on.FlightDone,
     };
+
+    /// <summary>The tag of the ask for a report that was left to the pilot before this run.</summary>
+    private string? OldReport(FlightView? flight)
+    {
+        var ask = flight?.Asks.FirstOrDefault(a => a.Id == OldNames.TrackerComplete);
+        // One that comes to its end only now has no report yet when it is first seen.
+        if (flight?.Id != _held.Flight) _held = (flight?.Id, flight?.Report is { AfterRestart: true });
+        if (ask?.Activity?.At is "counting" or "pressed") _held.ReportBefore = false;
+        return _held.ReportBefore && ask is not null ? NeedsTag(flight!, ask) : null;
+    }
 
     /// <summary>Nobody is at it. A start in the tracker of before a restart may well have been made: only a new press for it is work.</summary>
     private static bool Rests(AskView ask) => ask is { State: "current" or "waiting", Countdown: null } && (ask.Id == AskIds.Shown(AskId.TrackerStart)

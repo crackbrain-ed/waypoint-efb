@@ -72,7 +72,7 @@ public static class Gaps
         var old = since is not { } from || flight.StartedAt < from;
 
         var lost = kept.Where(g => g.Kind == GapKind.NoContact).Select(g => new Gap(g.Kind, g.Stage, g.From, g.To ?? last)).ToList();
-        if (old) lost.AddRange(Noted(flight, track, told, stages).Where(n => !lost.Any(g => g.From < n.To && n.From < g.To)).ToList());
+        if (old) lost.AddRange(Noted(flight, track, told, stages).Where(n => n.To - n.From > Silence && !lost.Any(g => g.From < n.To && n.From < g.To)).ToList());
         var pauses = Pauses(track, told, [.. lost.Select(g => g.From), .. told.Where(e => e.Kind == EventKind.Interrupted).Select(e => e.At)], last)
             .Select(p => new Gap(GapKind.Paused, StageAt(stages, p.From), p.From, p.To)).ToList();
         var aways = kept.Where(g => g.Kind == GapKind.Away).Select(g => new Gap(g.Kind, g.Stage, g.From, g.To ?? last)).ToList();
@@ -88,7 +88,7 @@ public static class Gaps
         }
 
         // The sim sends nothing while it is paused: that silence is the pause.
-        lost.RemoveAll(g => (g.To - g.From) - Covered([.. pauses.Select(p => Cut(p, g))]) <= Silence);
+        lost.RemoveAll(g => Covered([.. pauses.Select(p => Cut(p, g))]) is var paused && paused > TimeSpan.Zero && g.To - g.From - paused <= Silence);
         var all = lost.Concat(pauses).Concat(aways).Where(g => g.To > g.From).OrderBy(g => g.From).ToList();
         return new(all, Covered(all), lastAlone);
 

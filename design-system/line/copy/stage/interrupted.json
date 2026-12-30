@@ -22,6 +22,7 @@
   "I'll load it there",
   "This flight was interrupted at {time}.",
   "{cause} wayPoint saved the flight up to that moment. {resume}",
+  "{cause} wayPoint saved the flight up to that moment. It asks what to do after the critical phase, by {time} at the latest.",
   "Copy position",
   "End this flight as incomplete?",
   "Keep the flight",

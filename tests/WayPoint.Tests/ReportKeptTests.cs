@@ -4,6 +4,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -450,15 +451,29 @@ public sealed class ReportKeptTests : ReportKeptSetUp
     {
         var id = Fly();
         Restart();
+        ToastRules rules = new();
+        List<string> told = [];
+        TrackerStep? Told(PegasusLook page, int seconds)
+        {
+            for (var i = 0; i < seconds; i++)
+            {
+                var press = Turns(page, 1);
+                told.AddRange(rules.Look(Snap(), new(), inFront: false).OfType<ToastChange.Show>().Select(t => t.Toast.Tag));
+                if (press is not null) return press;
+            }
+            return null;
+        }
+        rules.Look(Snap(), new(), inFront: false);
         SimAgain();
         Log();
-        Assert.Null(Turns(End(), 90));
+        Assert.Null(Told(End(), 90));
         // Pegasus's log was not read while wayPoint was closed: it does not say completed.
         Assert.Equal(new ReportView(false, false, true), Snap().Flight!.Report);
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
         Log(TrackerSign.Completed);
-        Assert.Null(Turns(End(), 90));
+        Assert.Null(Told(End(), 90));
         Assert.Equal(new ReportView(true, false, true), Snap().Flight!.Report);
+        Assert.Empty(told);
 
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
         Assert.Equal(0, _presses);
@@ -583,7 +598,7 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
         Assert.Equal(2, Directory.GetFiles(_folder.Path, "*-report.json").Length);
     }
 
-    internal static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
+    internal static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { }, clock: Registries.Standing);
 
     internal static PluginRegistry Without(string how)
     {
