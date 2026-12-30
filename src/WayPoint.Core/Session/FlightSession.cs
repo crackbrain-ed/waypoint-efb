@@ -716,6 +716,8 @@ public sealed partial class FlightSession
             return;
         }
         var parked = StaysOpen(flight);
+        // First: the last place takes its height from them.
+        RebuildFigures();
         if (flight.Status == FlightStatus.Open && !parked) MarkInterrupted(flight, saved);
         else if (!flight.State.Stopped) ContactLost(flight, saved);
         (_fits, _unread) = (null, true);
@@ -723,7 +725,6 @@ public sealed partial class FlightSession
         _detector = StageDetector.Restore(flight.State.Detector, _stageRules);
         _recorder.Touch();
         _recorder.Flush(saved, stamp: false);
-        RebuildFigures();
         _beforeRestart = (flight.State.SimStartedAt, _figures?.LastFuelKg);
         RestorePlan(flight);
         KeepPress();

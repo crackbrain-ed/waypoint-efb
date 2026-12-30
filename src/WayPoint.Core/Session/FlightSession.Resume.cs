@@ -126,7 +126,7 @@ public sealed partial class FlightSession
         // The page gives the last confirmed place to be copied; the flight may have gone on from there under the question.
         if (last is null || Near(last, reach) || Near(shown, _rules.JumpBaseNm)) return true;
         // A place set by hand on the World Map is only roughly the last one. The load or the jump has left the report to the pilot.
-        if (flew && stage != FlightStage.Approach && !(state.OwnLast?.HeightFt < _stageRules.ApproachHeightFt)
+        if (flew && stage != FlightStage.Approach && state.OwnLast?.HeightFt >= _stageRules.ApproachHeightFt
             && grounded == false && sample.HeightAboveGroundFt >= _stageRules.ApproachHeightFt && Near(last, _rules.LoadedByHandNm)) return true;
         return flew && placed ? null : false;
 
