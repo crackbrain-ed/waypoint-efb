@@ -1,0 +1,243 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using WayPoint.App;
+using WayPoint.Core.Network;
+using WayPoint.Core.Places;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Report;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+using WayPoint.Plugins.Pegasus;
+using static WayPoint.Tests.Support;
+using S = WayPoint.Core.Stages.FlightStage;
+
+namespace WayPoint.Tests;
+
+/// <summary>The way that was flown at XEXA, through the session: what is told and kept of its places, and that nothing else is done by them.</summary>
+public sealed class PlaceSessionTests : IDisposable
+{
+    /// <summary>In the roll, the second the aircraft lifts off when it flies, and how long it is up.</summary>
+    private const int LiftOff = 430, Up = 60;
+    private static readonly string[] New = ["ground", "rejected", "airportPlace", "keptPlaces"];
+    private static readonly SimSampled[] Way = [.. GroundPartTests.Second()];
+
+    private readonly TempFolder _folder = new();
+    private Rig _rig;
+
+    public PlaceSessionTests() => _rig = Open();
+
+    public void Dispose()
+    {
+        _rig.Dispose();
+        _folder.Dispose();
+    }
+
+    private Rig Open(TempFolder? folder = null) => new(folder ?? _folder, Plans.Setup with
+    {
+        Tools = Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse(NetFacts.Cid), HandleTracker = true, ConnectForMe = true,
+    }, quick: true);
+
+    /// <summary>Second by second. Flown, it lifts off in the roll and lands again; else the take-off is rejected. Both go on to Stand 4.</summary>
+    private static SimSample At(int t, bool flown) => !flown || t < LiftOff ? Way[t].Sample
+        : t < LiftOff + Up ? Way[LiftOff].Sample with { OnGround = false, GroundSpeedKt = 130, HeightAboveGroundFt = 500 } : Way[t - Up].Sample;
+
+    private static void Maps(Rig rig, params AirportMap[] maps) => rig.Send(at => new SimAirports(at, maps));
+
+    private static void Fly(Rig rig, int from, int to, bool flown, Action? each = null)
+    {
+        for (rig.T = from; rig.T <= to; rig.T++)
+        {
+            rig.Session.Handle(new SimSampled(Support.At(rig.T), At(rig.T, flown)));
+            rig.Session.Tick(Support.At(rig.T));
+            each?.Invoke();
+        }
+        rig.T--;
+    }
+
+    private static IEnumerable<(S, string, string?, DateTimeOffset?)> Kept(Rig rig) => (rig.Now.Flight!.KeptPlaces ?? []).Select(p => (p.Stage, p.Name, p.Airport, p.RollBegan));
+
+    private StoredFlight Stored(string id)
+    {
+        _rig.Recorder.Flush(Support.At(_rig.T));
+        return _rig.Store.Load(id)!;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_flown_way_keeps_its_stands_and_its_runway_with_the_times_of_their_stages(bool restarted)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, LiftOff + 20, flown: true);
+        var id = _rig.Id;
+        (S, string, string?, DateTimeOffset?)[] left = [(S.TaxiOut, "Parking 25", null, null), (S.Climb, "Runway 09", "XEXA", Support.At(392))];
+        Assert.Equal(left, Kept(_rig));
+        if (restarted)
+        {
+            _rig.Session.Shutdown(Support.At(_rig.T));
+            _rig.Dispose();
+            _rig = Open();
+            _rig.T = LiftOff + 21;
+            _rig.Connect();
+            Maps(_rig, PlaceTests.Flown.Map);
+        }
+        Fly(_rig, LiftOff + 21, 635 + Up, flown: true);
+        if (restarted)
+        {
+            // Whose stand it is, the pilot has not said yet.
+            Assert.Equal(left, Kept(_rig));
+            Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        }
+        Assert.Equal([.. left, (S.OnStand, "Stand 4", null, null)], Kept(_rig));
+        var kept = Stored(id);
+        Assert.Equal(["Parking 25", "Runway 09", "Stand 4"], kept.PlacesKept().Select(p => p.Place.Name));
+        Assert.All(kept.PlacesKept(), p => Assert.Equal((p.Place.Seq, 0), (p.Row.Seq, p.Row.Segment)));
+        Assert.DoesNotContain(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected);
+    }
+
+    [Fact]
+    public void A_stand_of_the_flight_loaded_after_it_goes_with_that_flight()
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, LiftOff + 20, flown: true);
+        var id = _rig.Id;
+        _rig.Load();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 640 + Up, 640 + Up, flown: true);
+        var next = _rig.T;
+        foreach (var sample in Way[..131]) _rig.Run(1, _ => sample.Sample);
+        Assert.Equal(["Parking 25", "Runway 09"], Kept(_rig).Select(p => p.Item2));
+        Assert.Equal(CommandResult.Ok, _rig.Session.EndAsIncomplete(id, Support.At(_rig.T)));
+        Assert.Equal(["Parking 25", "Runway 09"], Stored(id).State.Places!.Select(p => p.Name));
+        Assert.NotEqual(id, _rig.Id);
+        var (row, place) = Assert.Single(Stored(_rig.Id).PlacesKept());
+        Assert.Equal((S.TaxiOut, "Parking 25", true), (row.Stage, place.Name, row.At > Support.At(next)));
+    }
+
+    [Fact]
+    public void A_rejected_take_off_is_one_event_and_the_stand_returned_to_is_kept()
+    {
+        var shown = new List<string>();
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 460, false, () => { if (_rig.Now.Flight?.AirportPlace?.Name is { } name && shown.LastOrDefault() != name) shown.Add(name); });
+        Assert.Equal((Support.At(392), Support.At(447)), (_rig.Now.Flight!.Rejected!.Began, _rig.Now.Flight.Rejected.Ended));
+        Fly(_rig, 461, 640, false);
+
+        Assert.Equal(["Parking 25", "Taxiway J", "Taxiway B", "Runway 09", "Taxiway E"], shown);
+        Assert.Equal((PlaceKind.Stand, "Stand 4", "XEXA"), (_rig.Now.Flight!.AirportPlace!.Kind, _rig.Now.Flight.AirportPlace.Name, _rig.Now.Flight.AirportPlace.Airport));
+        Assert.Equal([(S.TaxiOut, "Parking 25", null, null), (S.Prepare, "Stand 4", null, null)], Kept(_rig));
+        Stored(_rig.Id);
+        var told = Assert.Single(_rig.Store.LoadEvents(_rig.Id), e => e.Kind == EventKind.TakeOffRejected);
+        var top = Way[392..448].Max(s => s.Sample.GroundSpeedKt!.Value);
+        Assert.Equal((Support.At(447), new RejectedRoll(Support.At(392), Math.Round(top, 1), "Runway 09", "XEXA")), (told.At, RejectedRoll.Of(told)));
+        Assert.Null(RejectedRoll.Of(told with { Detail = "{" }));
+    }
+
+    /// <summary>Pegasus and vPilot are beside it, so what is asked, alerted, commanded, held back in a critical phase and shown of the altimeter is all compared.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Risks_3_and_4_with_its_places_every_second_says_asks_and_commands_the_same(bool flown)
+    {
+        var (without, with) = (Evening(null), Evening(PlaceTests.Flown.Map));
+        Assert.Equal(without.Commands, with.Commands);
+        Assert.NotEmpty(with.Commands);
+        for (var i = 0; i < without.Told.Count; i++) Assert.Equal(without.Told[i], with.Told[i]);
+
+        (List<string> Told, List<string> Commands) Evening(AirportMap? map)
+        {
+            using var folder = new TempFolder();
+            using var rig = Open(folder);
+            rig.Session.TrackerPresses = PegasusNames.Shipped.Steps();
+            Assert.Equal(CommandResult.Ok, rig.Session.Start(Plans.Start(Tools.VamsysVatsim), Support.At(-200)));
+            var id = rig.Session.FlightId!;
+            rig.Session.PlanArrived(rig.Session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, Plans.Read("vamsys.json", SimBriefAddress.StaticId(id)), Support.At(-199));
+            var programs = new MsfsLoadingTests.Programs(rig);
+            rig.T = -198;
+            rig.Connect();
+            if (map is not null) Maps(rig, map);
+            var told = new List<string>();
+            for (; rig.T < 0; rig.T++) Second(Way[0].Sample);
+            for (; rig.T <= 640 + Up; rig.T++) Second(At(Math.Min(rig.T, flown ? 640 + Up : 640), flown));
+            Assert.Equal(map is not null, rig.Now.Flight!.KeptPlaces is not null);
+            return (told, [.. programs.Presses.Select(p => p.ToString()), .. programs.Commands.Select(c => c.ToString())]);
+
+            void Second(SimSample sample)
+            {
+                rig.Session.Handle(new SimSampled(Support.At(rig.T), sample));
+                rig.Session.Tick(Support.At(rig.T));
+                programs.Turn();
+                var node = JsonSerializer.SerializeToNode(rig.Now, Snapshot.Json)!;
+                foreach (var name in New) node["flight"]!.AsObject().Remove(name);
+                // A rejected take-off is written at once.
+                node["recorder"]!.AsObject().Remove("lastSavedAt");
+                told.Add($"{rig.Session.OffBlocksUnfinished()} {node.ToJsonString()}".Replace(id, "id").Replace(SimBriefAddress.StaticId(id), "static"));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("another flight is loaded")]
+    [InlineData("the sim is started again")]
+    [InlineData("slew")]
+    [InlineData("no airport is near")]
+    public void A_place_is_not_read_when(string what)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 10, false);
+        Assert.Equal("Parking 25", _rig.Now.Flight!.AirportPlace!.Name);
+        if (what.StartsWith("another", StringComparison.Ordinal)) _rig.Load();
+        else if (what.StartsWith("the sim", StringComparison.Ordinal)) _rig.Close().Connect();
+        else if (what == "slew") _rig.Run(1, _ => Way[0].Sample with { Slew = true });
+        else Maps(_rig);
+        if (what != "slew") _rig.Run(10, _ => Way[0].Sample);
+        Assert.Null(_rig.Now.Flight!.AirportPlace);
+    }
+
+    [Fact]
+    public void Maps_that_come_late_name_nothing_that_was_told_before_and_move_no_time()
+    {
+        _rig.Connect();
+        Fly(_rig, 0, 130, false);
+        var before = _rig.Now.Flight!.Stages;
+        Maps(_rig, PlaceTests.Flown.Map);
+        Assert.Null(_rig.Now.Flight!.AirportPlace);
+        Fly(_rig, 131, 300, false);
+        Assert.NotNull(_rig.Now.Flight!.AirportPlace);
+        Assert.Null(_rig.Now.Flight.KeptPlaces);
+        Assert.Equal(before, _rig.Now.Flight.Stages);
+        // An older version reads the state too: a field with nothing in it is not written.
+        Stored(_rig.Id);
+        Assert.Equal(0L, _rig.Query("SELECT count(*) FROM flights WHERE json_extract(detector_state, '$.Places') IS NOT NULL OR detector_state LIKE '%\"Places\"%'")[0][0]);
+    }
+
+    [Fact]
+    public void Risk_11_a_stand_is_in_no_log_no_problem_report_and_no_event()
+    {
+        using var folder = new TempFolder();
+        using var store = QuickStore.Open(folder.Db);
+        var log = new List<string>();
+        var session = new FlightSession(new FlightRecorder(store), new(), new(), log: log.Add, plugins: BuiltIns(log: log.Add));
+        session.Handle(new SimConnected(Support.At(0), "MSFS 2024"));
+        session.Handle(new SimAirports(Support.At(0), [PlaceTests.Flown.Map]));
+        foreach (var sample in Way)
+        {
+            session.Handle(sample);
+            session.Tick(sample.At);
+        }
+        var now = session.Snapshot(Way[^1].At);
+        session.Shutdown(Way[^1].At);
+        Assert.Equal(["Parking 25", "Stand 4"], store.Load(session.FlightId!)!.PlacesKept().Select(p => p.Place.Name));
+
+        var facts = ReportFacts.From(now, "1", true, new(10, 0), true, [new("10:00:00", [.. log, "Parking 25", "Stand 4"])], Support.Programs, Services.ReportWords);
+        var sent = string.Join('\n', [.. log, .. facts.Select(f => f.Text), .. store.LoadEvents(session.FlightId!).Select(e => e.Detail)]);
+        Assert.DoesNotContain("Parking 25", sent);
+        Assert.DoesNotContain("Stand 4", sent);
+    }
+}

@@ -824,8 +824,12 @@ public sealed partial class FlightSession
                 _presence.Loaded(l.IsMainMenu);
                 _nearSim = null;
                 if (l.Initial) break;
+                ForgetPlace();
                 _position = null;
                 Replaced(InterruptionCause.FlightReplaced, l.At);
+                break;
+            case SimAirports a:
+                _maps = a.Airports;
                 break;
             case SimSampled s:
                 // Judged before anything of this sample is recorded.
@@ -843,6 +847,7 @@ public sealed partial class FlightSession
         _standing = null;
         _autopilotDriven = false;
         ForgetAltimeter();
+        ForgetPlace();
         _own.Forget();
         _verticalSpeeds.Clear();
     }
@@ -1010,6 +1015,7 @@ public sealed partial class FlightSession
         else _verticalSpeeds.Clear();
 
         var usable = _presence.IsUsable(sample);
+        SeePlace(at, sample, usable);
         if (_flight is { } stands && StaysOpen(stands))
         {
             if (!_elsewhereNow && (previous is not { } heard || at - heard > _rules.NoDataAfter)) LeaveParked(stands, previous ?? stands.State.Detector.LastAt ?? at);
@@ -1158,19 +1164,22 @@ public sealed partial class FlightSession
         var before = flight.State.Detector;
         var touched = before.Grounded == false && before.Confirmations.ContainsKey("flip");
         var landed = flight.Stages.LastOrDefault(s => s.Stage is not null)?.Stage == FlightStage.TaxiIn;
-        var changes = _detector!.Process(at, sample, _pause != 0, open && (AwayFromDeparture(sample) || (_cameBack == flight.Id && _presence.IsUsable(sample))), open ? Plan?.Pushing : null,
+        var was = _detector!.Stage;
+        var changes = _detector.Process(at, sample, _pause != 0, open && (AwayFromDeparture(sample) || (_cameBack == flight.Id && _presence.IsUsable(sample))), open ? Plan?.Pushing : null,
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null,
-            open ? Plan?.Picked?.InitialAltitudeFt : null);
+            open ? Plan?.Picked?.InitialAltitudeFt : null, _placeNow);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         if (!elsewhere) saveNow |= MarkMoves(flight, at, sample, changes);
         foreach (var change in changes)
         {
             AddStage(change, at, segment);
-            saveNow = true;
+            KeepPlace(flight, was, change);
+            (was, saveNow) = (change.Stage, true);
         }
         if (StaysOpen(flight) && changes.Any(c => c.Stage is not (null or FlightStage.TaxiIn or FlightStage.OnStand))) GoesOn(flight);
         flight.State.Detector = _detector.Save();
+        saveNow |= FollowRoll(flight, before.Ground, at, sample);
         if (flight.State is { FirstLanding: { FlownOn: false } first, Detector.Grounded: false }) flight.State.FirstLanding = first with { FlownOn = true };
         (flight.State.SilentInAir, flight.State.SimStartedAt) = (false, _simStartedAt);
         if (_afterSilence || AnotherSim(sample)) flight.State.OnlyRestartHid = false;
@@ -1382,6 +1391,7 @@ public sealed partial class FlightSession
         if (!OffBlocks(old)) state.LeftFrom = flight.State.LeftFrom;
         // Held rows were never saved, so their stage seqs start at 0 and are renumbered from here.
         state.Flown.AddRange(flight.State.Flown.Select(m => new FlownMark(state.Segment + 1 + m.Segment, old.NextStageSeq + m.Seq)));
+        if (flight.State.Places is { } places) state.Places = [.. state.Places ?? [], .. places.Select(p => p with { Seq = old.NextStageSeq + p.Seq })];
         if (state.Kept.LastOrDefault() is { ReplacedAt: null } last && last.Segment == state.Segment)
             (last.ReplacedAt, last.ReplacedBy) = (flight.StartedAt, InterruptionCause.FlightReplaced);
         var first = state.Segment + 1;
@@ -1517,6 +1527,7 @@ public sealed partial class FlightSession
                 SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
                 ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom, FirstLanding = flight.State.FirstLanding,
+                Places = PlacesOf(flight, own),
             },
         };
         var stays = false;
@@ -1643,14 +1654,15 @@ public sealed partial class FlightSession
         var kept = Split(flight, now, flight.State.Kept, rows);
         // What was recorded under the question is not this flight's.
         var own = flight with { Stages = [.. flight.Stages.Where(s => s.Segment == 0)], State = flight.State with { Flown = [.. flight.State.Flown.Where(m => m.Segment == 0)] } };
-        flight.State.End = EndByRows(own, FlightStatus.Incomplete, rows.Where(r => r.Segment == 0));
+        var places = flight.State.Places;
+        (flight.State.End, flight.State.Places) = (EndByRows(own, FlightStatus.Incomplete, rows.Where(r => r.Segment == 0)), PlacesOf(flight, own.Stages));
         _recorder.Touch();
         var saved = _recorder.Flush(now);
         try { if (saved) _recorder.Store.EndAsIncomplete(flight.Id, kept); }
         catch (StoreException) { saved = false; }
         if (!saved)
         {
-            flight.State.End = null;
+            (flight.State.End, flight.State.Places) = (null, places);
             _recorder.Touch();
             return CommandResult.StoreUnavailable;
         }
@@ -1705,6 +1717,7 @@ public sealed partial class FlightSession
                 Flown = flight.State.Flown.Where(m => m.Segment == kept.Segment).Select(m => m with { Segment = 0 }).ToList(),
                 Segment = interrupted ? 1 : 0,
                 SegmentCause = interrupted ? kept.ReplacedBy : null,
+                Places = PlacesOf(flight, stages),
             },
         };
         if (status is FlightStatus.Completed or FlightStatus.Incomplete)
@@ -1894,7 +1907,8 @@ public sealed partial class FlightSession
             Messages = _messages.View(quiet),
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,
-            Ground = GroundOf(flight, now),
+            Ground = GroundOf(flight, now)?.Now, Rejected = GroundOf(flight, now)?.Rejected,
+            AirportPlace = PlaceView(flight, now), KeptPlaces = KeptPlaces(flight),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
             Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
@@ -1912,9 +1926,9 @@ public sealed partial class FlightSession
     }
 
     /// <summary>Only while the sim is read: a silent one may have moved the aircraft on.</summary>
-    private GroundView? GroundOf(StoredFlight flight, DateTimeOffset now) =>
+    private GroundState? GroundOf(StoredFlight flight, DateTimeOffset now) =>
         flight.Status == FlightStatus.Open && StateAt(now) is SimState.Running or SimState.Paused
-            && flight.State.Detector.Ground is { } ground && ground.Stage == _detector?.Stage ? ground.Now : null;
+            && flight.State.Detector.Ground is { } ground && ground.Stage == _detector?.Stage ? ground : null;
 
     internal static StartView? StartOf(StartInfo? s) => s is null ? null : new(s.Scenario, s.From, s.To, s.At);
 

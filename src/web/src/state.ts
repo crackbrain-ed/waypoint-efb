@@ -895,7 +895,13 @@ export interface AltimeterSetting {
 }
 
 /** The part of the ground the aircraft is in and what tells it (WayPoint.Core/Stages/GroundPart.cs). `since` is null when its beginning was not seen. */
-export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn'; since: string | null; from: 'handling' | 'movement' }
+export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement' }
+
+/** Where on an airport the aircraft is (WayPoint.Core/Session/Snapshot.cs). `none`: on nothing the airport has. The name is the sim's own, null when it has none. */
+export interface AirportPlace { kind: 'none' | 'stand' | 'taxiway' | 'runway'; name: string | null; airport: string | null }
+
+/** The place a stage began at: the stand left (taxiOut), returned to (prepare) or parked on (onStand), or the runway of the take-off (climb), with its airport and when the roll began. */
+export interface KeptPlace { stage: 'prepare' | 'taxiOut' | 'climb' | 'onStand'; at: string | null; name: string; airport: string | null; rollBegan: string | null }
 
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
 export interface AtcRow { callsign: string; name: string | null; frequency: string; distanceNm: number | null; minutes: number | null; atArrival: boolean }
@@ -1215,6 +1221,12 @@ export interface Snapshot {
     altimeter?: AltimeterSetting;
     /** Absent while wayPoint doesn't know, at the stand, in the air and from an older core. */
     ground?: GroundPart;
+    /** The last take-off rejected in this taxi out: when its roll began and when it was slow again. */
+    rejected?: { began: string | null; ended: string | null };
+    /** Absent while it is not read. */
+    airportPlace?: AirportPlace;
+    /** The places that were read, in the order they came. */
+    keptPlaces?: KeptPlace[];
     start: Start | null;
     /** Done was pressed. */
     closed: boolean;

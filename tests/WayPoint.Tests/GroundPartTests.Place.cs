@@ -50,26 +50,26 @@ public sealed partial class GroundPartTests
         var told = $"Prepare:->3 TaxiOut:101>106 pushback:{(tug ? "101>106" : "102>107")} taxiout:254>257 takeoffroll:392>395 taxiout:447>452 Prepare:600>630 .:->630";
         var detector = Gives(told, Second().Select(s => new SimSampled(s.At, s.Sample with { PushbackAttached = tug && s.Sample.ForwardSpeedKt < 0 })), s => PlaceFinder.Find([PlaceTests.Flown.Map], s));
         Assert.Equal(("Stand 4", At(579)), (detector.Stand!.Stand.Name, detector.Stand.For.Since));
+    }
 
-        // The kept way has no row where the aircraft stood; each second between two rows is drawn from them.
-        static IEnumerable<SimSampled> Second()
+    // The kept way has no row where the aircraft stood; each second between two rows is drawn from them.
+    internal static IEnumerable<SimSampled> Second()
+    {
+        var track = PlaceTests.Flown.Track;
+        for (int t = 0, i = 0; t <= 640; t++)
         {
-            var track = PlaceTests.Flown.Track;
-            for (int t = 0, i = 0; t <= 640; t++)
+            while (i < track.Count - 1 && track[i + 1].At <= t) i++;
+            var (from, a) = track[i];
+            var (to, b) = track[Math.Min(i + 1, track.Count - 1)];
+            var part = to > from ? (t - from) / (to - from) : 0;
+            double Heading() => a.HeadingTrueDeg!.Value + Geo.TurnDeg(a.HeadingTrueDeg.Value, b.HeadingTrueDeg!.Value) * part;
+            double Between(double? x, double? y) => x!.Value + (y!.Value - x.Value) * part;
+            var speed = part == 0 ? a.GroundSpeedKt!.Value : to - from > 6 ? Math.Min(a.GroundSpeedKt!.Value, b.GroundSpeedKt!.Value) : Between(a.GroundSpeedKt, b.GroundSpeedKt);
+            yield return new(At(t), a with
             {
-                while (i < track.Count - 1 && track[i + 1].At <= t) i++;
-                var (from, a) = track[i];
-                var (to, b) = track[Math.Min(i + 1, track.Count - 1)];
-                var part = to > from ? (t - from) / (to - from) : 0;
-                double Heading() => a.HeadingTrueDeg!.Value + Geo.TurnDeg(a.HeadingTrueDeg.Value, b.HeadingTrueDeg!.Value) * part;
-                double Between(double? x, double? y) => x!.Value + (y!.Value - x.Value) * part;
-                var speed = part == 0 ? a.GroundSpeedKt!.Value : to - from > 6 ? Math.Min(a.GroundSpeedKt!.Value, b.GroundSpeedKt!.Value) : Between(a.GroundSpeedKt, b.GroundSpeedKt);
-                yield return new(Support.At(t), a with
-                {
-                    Latitude = Between(a.Latitude, b.Latitude), Longitude = Between(a.Longitude, b.Longitude), GroundSpeedKt = speed, ForwardSpeedKt = t < 199 ? -speed : speed,
-                    HeadingTrueDeg = Heading(), HeadingMagneticDeg = Heading(), PushbackState = 3, EnginesRunning = [t is >= 200 and < 600, false, null, null],
-                });
-            }
+                Latitude = Between(a.Latitude, b.Latitude), Longitude = Between(a.Longitude, b.Longitude), GroundSpeedKt = speed, ForwardSpeedKt = t < 199 ? -speed : speed,
+                HeadingTrueDeg = Heading(), HeadingMagneticDeg = Heading(), PushbackState = 3, EnginesRunning = [t is >= 200 and < 600, false, null, null],
+            });
         }
     }
 

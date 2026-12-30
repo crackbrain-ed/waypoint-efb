@@ -136,7 +136,9 @@ public sealed partial class FlightSession
         var lost = LostSince(at);
         if (_seenParked)
         {
-            AddStage(new(FlightStage.OnStand, flight.State.Detector.EnginesOffSince, StageBasis.Observed), at, flight.State.Segment);
+            var parked = new StageChange(FlightStage.OnStand, flight.State.Detector.EnginesOffSince, StageBasis.Observed);
+            AddStage(parked, at, flight.State.Segment);
+            KeepPlace(flight, FlightStage.TaxiIn, parked);
             detector.Correct(FlightStage.OnStand);
             flight.State.Detector = detector.Save();
         }
