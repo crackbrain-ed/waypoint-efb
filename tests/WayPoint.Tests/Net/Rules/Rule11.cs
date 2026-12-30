@@ -69,7 +69,8 @@ internal static class Rule11
     private static HashSet<(string At, int? Round)> Counts(Snapshot s) => [.. Waits.All(s).Where(w => w.Counts is not null).Select(w => (w.At, w.Counts))];
 
     /// <summary>At any stand: also one that came back to its gate without a flight.</summary>
-    private static bool Parked(Evening evening, DateTimeOffset at) => evening.Reading(at)?.Sample is { } last && !Rule2.Nowhere(last) && Rule2.Stands(last);
+    private static bool Parked(Evening evening, DateTimeOffset at) => Rule2.ClosedAfterLanding(evening, evening.Dispatched(at)?.At, at)
+        || evening.Reading(at)?.Sample is { } last && !Rule2.Nowhere(last) && Rule2.Stands(last);
 
     private static bool Comes(Evening evening, DateTimeOffset at) =>
         evening.Truth.Readings.Where(r => r.At <= at && at - r.At <= AtOnce).ToList() is [.., var a, var b] && !Rule2.Nowhere(b.Sample) && (a.Sample.Latitude, a.Sample.Longitude) != (b.Sample.Latitude, b.Sample.Longitude);

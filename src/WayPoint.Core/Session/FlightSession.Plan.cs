@@ -62,7 +62,7 @@ public sealed partial class FlightSession
     private SetupSettings Settings => _setup?.Invoke() ?? SetupSettings.Empty;
 
     private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
-        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins)
+        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(flight.State.Booking is { Found: true, Number: var number } ? number : null), cancelled, _plugins)
         {
             InUse = id => Settings.Tools.GetValueOrDefault(id) && !KeptOut(id),
             FoundBooking = flight.State.Booking is { Found: true } booking ? new(start.From, start.To!, booking.Number, booking.PlanId) : null,
@@ -197,6 +197,7 @@ public sealed partial class FlightSession
     public void KeptPlansRead(DateTimeOffset now)
     {
         _readBackTriedAt = null;
+        _flownPlans = null;
         RetryReadBack(now);
         LateArrival(now);
     }
@@ -334,7 +335,7 @@ public sealed partial class FlightSession
         if (_flight?.Id != id || Plan is not { } plan) return CommandResult.NoAsk;
         if (_rowsUnread) return CommandResult.StoreUnavailable;
         // Only the ask on stand lives on a completed flight, until Done.
-        var onStand = AskIds.OnStand(ask) && _flight.Status == FlightStatus.Completed && _flight.Id != _doneId;
+        var onStand = AskIds.OnStand(ask) && OnStand(_flight);
         if (_flight.Status != FlightStatus.Open && !onStand) return CommandResult.AskClosed;
         var (result, effects) = answer(plan);
         // A first Done that leaves the start ask open ends no step.

@@ -81,7 +81,7 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LookView? Look { get; init; }
 
-    /// <summary>Until the next Start or "It's sent": the callsign of the flight finished without its report seen as sent; empty when unknown.</summary>
+    /// <summary>Until "It's sent" or "Finish without it": the callsign of the newest flight finished without its report seen as sent; empty when unknown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReport { get; init; }
     /// <summary>That flight, for "It's sent".</summary>
@@ -93,6 +93,12 @@ public sealed record Snapshot(
     /// <summary>That flight did not end at its planned airport, so its report is the pilot's.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool UnsentReportElsewhere { get; init; }
+    /// <summary>How many such flights there are; null below two. "It's sent" answers for the newest, then the next one is told.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? UnsentReportCount { get; init; }
+    /// <summary>When the newest of several ended: they may have one callsign. Null when unknown.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? UnsentReportAt { get; init; }
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
@@ -278,6 +284,8 @@ public sealed record FlightView(
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
+    /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
+    [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
     /// <summary>What is to be told now, in the order it is told; null without any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<FlightAlert>? Alerts { get; init; }

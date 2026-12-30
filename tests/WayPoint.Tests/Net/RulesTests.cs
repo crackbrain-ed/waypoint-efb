@@ -484,6 +484,7 @@ public sealed class RulesTests
         ["8b online"] = ("8b network", t => Gone(t, 77), t => Gone(t, 70)),
         ["8b completed elsewhere"] = ("8b status", t => t.Gate().Off().Down(-24.9).Shows(Completed), t => t.Flown().Shows(Completed)),
         ["8b completed on the way"] = ("8b status", t => t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true)).Shows(f => Idle(Completed(f))), t => t.Flown().Shows(Completed)),
+        ["8b completed, and MSFS closed in the air"] = ("8b status", t => Closed(t.Gate().Off()).Shows(f => Idle(Completed(f)) with { Closed = true }), t => Closed(t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true))).Shows(f => Idle(Completed(f)) with { Closed = true })),
         ["8b completed, by the record of the path"] = ("8b status", t => { t.Head = new(["prepare"], "XEXA"); t.Flown().Shows(Completed); }, t => { t.Head = new(["prepare"], "XEXB"); t.Flown().Shows(Completed); }),
         ["8b a stage it had not"] = ("8b stage climb", t => t.Gate().Reads(Tale.Ground(-25, 10, true)).Shows(f => Had(f, FlightStage.Prepare, FlightStage.TaxiOut, FlightStage.Climb)), t => t.Gate().Off().Shows(f => Idle(Had(f, FlightStage.Prepare, FlightStage.TaxiOut, FlightStage.Climb)))),
         ["8b on stand, and it taxis"] = ("8b stage onStand", t => t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true)).Shows(f => Idle(Had(f, FlightStage.TaxiIn, FlightStage.OnStand))), t => t.Flown().Shows(f => Had(f, FlightStage.TaxiIn, FlightStage.OnStand))),
@@ -509,6 +510,7 @@ public sealed class RulesTests
         ["11b a window"] = ("11b window airline", t => Taxis(t).Do("core", Act.Open, "airline", "/"), t => t.Dispatched().Asks(null).Reads(Tale.Ground()).Do("core", Act.Open, "airline", "/")),
         ["11b long after the pilot's press"] = ("11b window airline", t => Taxis(t).Pilot(Words.OpenTracker).Reads(Tale.Ground(-25, 11, true), Tale.Ground(-25, 12, true), Tale.Ground(-25, 13, true)).Do("core", Act.Open, "airline", "/"), t => Taxis(t).Pilot(Words.OpenTracker).Wait().Do("core", Act.Open, "airline", "/")),
         ["11c the end question"] = ("11c ask disconnect", t => t.Gate().Reads(Tale.Ground(-25, 10, true)).Asks(AskId.Disconnect), t => t.Gate().Reads(Tale.Ground(-25, 10, true), Tale.Ground()).Asks(AskId.Disconnect)),
+        ["11c the end question, and MSFS closed in the air"] = ("11c ask disconnect", t => Closed(t.Gate().Off()).Asks(AskId.Disconnect), t => Closed(t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true))).Asks(AskId.Disconnect)),
         ["11c the end counts down"] = ("11b ask disconnect, 11c ask disconnect", t => t.Gate().Reads(Tale.Ground(-25, 10, true)).CountsDisconnect(3, 0), t => t.Flown().Sent().CountsDisconnect(3, 0)),
         ["11c the sim is said to stand still"] = ("11c sim, 4d sim", t => { Taxis(t).Tells = s => s with { Sim = s.Sim with { State = SimState.NoData } }; t.Reads(Tale.Ground(-24.999, 10, true)).Tells = s => s; }, t => Taxis(t).Reads(Tale.Ground(-24.999, 10, true))),
         ["11d a notification"] = ("11d notification AtcAhead", t => Tells(Taxis(t).Reads(Tale.Air(-24.9, 9000))), t => Tells(Cruises(t))),
@@ -574,6 +576,24 @@ public sealed class RulesTests
     }
     private static string Start => AskIds.Shown(AskId.TrackerStart);
     private static string Needs => $"NeedsYou needs-flight-1-connect-{Support.At(0).ToUnixTimeSeconds()}";
+    private static Tale Closed(Tale t)
+    {
+        t.Truth.Happened.Add(new SimClosed(t.Now));
+        return t;
+    }
+
+    /// <summary>What an evening's "end done" takes for an end beside a finished flight.</summary>
+    [Fact]
+    public void A_flight_the_pilot_ended_is_an_end_only_once_it_had_flown_and_MSFS_is_closed()
+    {
+        static bool Ended(Tale t) => Rule2.EndedByPilot(t.Evening, t.Now);
+        Assert.True(Ended(Closed(new Tale().Gate().Off().Down(-24.9).Pilot(Words.EndFlight)).Wait()));
+        Assert.False(Ended(new Tale().Gate().Off().Down(-24.9).Pilot(Words.EndFlight).Wait()));
+        Assert.False(Ended(Closed(new Tale().Gate().Off().Down(-24.9)).Wait()));
+        Assert.False(Ended(Closed(new Tale().Gate().Pilot(Words.EndFlight)).Wait()));
+        Assert.False(Ended(Closed(new Tale().Gate().Off().Down(-24.9).Pilot(Words.EndFlight).Dispatched()).Wait()));
+    }
+
     private static FlightView Idle(FlightView f) => f with { Asks = [] };
     private static FlightView Completed(FlightView f) => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.Disconnect)] };
     private static FlightView Done(FlightView f) => Completed(f) with { Asks = [Tale.Ask(AskId.TrackerComplete) with { State = "seen", ClosedAt = Support.At(1) }, Tale.Ask(AskId.Disconnect)] };
