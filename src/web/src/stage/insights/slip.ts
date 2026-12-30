@@ -1,11 +1,11 @@
 // The last evening from Dispatch to on stand, for its drawing: the plan's times over the flown ones, the heights over both, the four parts
 // and their sum. The minutes against the plan are the core's (Insights/EveningAccount.cs); here they become places and sentences.
 import { PIECE_WORDS } from '../../insights.ts';
-import { planNodes } from '../../insightsHome.ts';
 import { REASON_WORDS } from '../../score.ts';
 import type { Account, AccountPart, Debrief, Measure, MeasureId, Reason } from '../../state.ts';
 import { formatTime } from '../../wire/format.ts';
 import { lower } from './conditions.ts';
+import { flownOver, planOver, type Field, type Height } from './heights.ts';
 import { countSay, lateBy, measures, signed } from './measures.ts';
 
 export type PartId = 'before' | 'out' | 'air' | 'in';
@@ -14,7 +14,6 @@ export type Part = PartId | 'stand';
 /** Where the aircraft is sent: to a minute after Dispatch, or into a part. */
 export type Stop = number | Part;
 export interface Moment { name: string; plan: number | null; flown: number | null; planTime: string; time: string }
-export interface Height { at: number; height: number | null }
 /** Where what stood out is on the drawing. */
 export type Mark =
   | { kind: 'stretch'; plan: number; flown: number; height: number; text: string; said: string }
@@ -29,13 +28,14 @@ export interface Slip {
   base: number;
   /** The last minute that was recorded. */
   end: number | null;
-  flown: Height[]; plan: Height[]; mark?: Mark;
+  /** Over the fields, of which `fields` holds each that is known: that of the take-off first, that of the landing last. */
+  flown: Height[]; plan: Height[]; fields: Field[]; mark?: Mark;
   parts: Record<PartId, PartWords> & { stand: PartWords | null };
   /** What the mark is, where a value was pressed. */
   signs?: { flown: string; plan: string; mark: string };
   /** The part farthest from the plan. */
   farthest: PartId | null;
-  /** The stretches without a recording, and that no height was recorded. */
+  /** The stretches without a recording, and that no altitude was recorded. */
   notes: string[];
 }
 
@@ -93,7 +93,7 @@ function markOf(id: MeasureId | null, value: number | null, said: string, d: Deb
     const from = d.metrics['flight.topOfDescent']?.value ?? null, planned = d.metrics['flight.topOfDescentPlan']?.value ?? null;
     if (d.topOfDescentAt === null || from === null || planned === null) return undefined;
     const flown = minute(d.topOfDescentAt), height = known.filter((p) => p.at <= flown).at(-1)?.height;
-    if (height === undefined) return undefined;
+    if (height === undefined || flown > known.at(-1)!.at) return undefined;
     // On the plan there is no stretch, only its point.
     return value === 0 ? { kind: 'point', at: flown, height, said } : { kind: 'stretch', plan: flown - (from - planned), flown, height, text: measures.descent.figure(value, true), said };
   }
@@ -141,15 +141,9 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
     name, plan: planned[i] ? minute(planned[i]!) : null, flown: at[i] ? minute(at[i]!) : null, planTime: !planned[i] ? unknown : i ? formatTime(planned[i]!) : 'as yours', time: at[i] ? formatTime(at[i]!) : unknown,
   })) as Slip['moments'];
 
-  const up = moments[2].flown, down = moments[3].flown, { points } = d.profile;
-  const inAir = up === null || down === null ? [] : points.map((p) => ({ at: minute(p.at), height: p.heightFt })).filter((p) => p.at >= up && p.at <= down);
-  const known = inAir.flatMap((p) => (p.height === null ? [] : [{ at: p.at, height: p.height }])), drawn = known.length > 1;
-  const gaps = drawn ? d.profile.gaps.filter((g) => minute(g.to) > up! && minute(g.from) < down!) : [];
-  // Nothing is drawn over a gap: the line ends before it and begins after it.
-  const flown = drawn ? [...inAir, ...gaps.map((g) => ({ at: Math.max(up!, minute(g.from)), height: null }))].sort((a, b) => a.at - b.at) : [];
-  // The plan's heights are over the sea and the flown ones over the field.
-  const field = points.find((p) => p.altitudeFt !== null && p.heightFt !== null), ground = field ? field.altitudeFt! - field.heightFt! : 0;
-  const plan = times?.takeOff && d.plan ? planNodes(d.plan).map(([m, feet]) => ({ at: minute(times.takeOff!) + m, height: Math.max(0, feet - ground) })) : [];
+  const [up, down] = [moments[2].flown, moments[3].flown], { points } = d.profile, { flown, fields, gaps, recorded } = flownOver(d, up, down, minute);
+  const known = flown.flatMap((p) => (p.height === null ? [] : [{ at: p.at, height: p.height }])), field = (at: number | null) => fields.find((f) => f.at === at)?.feet ?? null;
+  const plan = times?.takeOff ? planOver(d, minute(times.takeOff), field(up), away ? null : field(down)) : [];
 
   const difference = (id: PartId) => (all[id].shown === null ? undefined : all[id].shown === 0 ? 'as planned' : signed(all[id].shown!));
   const words = (id: PartId, took: number | null, ...more: (string | null | undefined | false)[]): PartWords => ({
@@ -158,12 +152,12 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
   const { atStand } = account;
   return {
     label: `The evening from Dispatch to on stand, yours under the plan.${atStand === null ? '' : ` ${lateBy(atStand, 'On time').replace(/^./, (c) => c.toUpperCase())} on stand.`}`,
-    base, end: moments[4].flown ?? (points.length ? minute(points.at(-1)!.at) : null), moments, flown, plan, mark: markOf(led.id, led.value, led.said, d, minute, known), farthest: farthestOf(account),
+    base, end: moments[4].flown ?? (points.length ? minute(points.at(-1)!.at) : null), moments, flown, plan, fields, mark: markOf(led.id, led.value, led.said, d, minute, known), farthest: farthestOf(account),
     parts: {
       before: words('before', account.evening, largestSay(account), led.id !== 'pushback' && pushback && countSay(pushback, 1, ' evenings')),
       out: words('out', all.out.took), air: words('air', all.air.took, airSay(all.air)), in: words('in', all.in.took),
       stand: atStand === null ? null : { name: 'On stand', figure: lateBy(atStand, 'on time'), say: `${ORDER.map((id, i) => `${i ? NAMES[id].toLowerCase() : NAMES[id]} ${signed(all[id].shown!)}`).join(', ')}: ${lateBy(atStand, 'on time')} on stand.` },
     },
-    notes: [...(drawn ? [] : [slipWords.noHeight]), ...gaps.map((g) => `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.`)],
+    notes: [...(recorded ? [] : [slipWords.noHeight]), ...gaps.map((g) => `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.`)],
   };
 }

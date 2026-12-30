@@ -453,11 +453,13 @@ const RETIRED = /\b(touchdown rate|flight time|(on|from) the nose|from behind|th
 
 /** The name of the stops at both ends of the line. In a sentence it stays "on stand". */
 const STOP = 'stage/shared: At the gate';
+/** Beside the height above the sea of a flight near its field. */
+const BESIDE = 'stage/insights.minutes: above sea level, {} ft above the field';
 
 test('T1: a word of flying that was replaced does not come back', () => {
   for (const text of ['Touchdown rate', '12 kt on the nose', 'No clouds that matter', 'Dispatch to pushback', 'when your filing is on {network}', "on the plan's route", '{} Zulu', 'Burn', 'storm cloud', 'Flight brief']) assert.match(text, RETIRED, text);
   for (const [text, wrong] of [['{distance} nm', true], ['nm', true], ['{distance} NM', false], ['104 NM to go', false]] as const) assert.equal(SMALL.test(text), wrong, text);
   for (const text of ['Landing rate', 'headwind {} kt', 'to the stand', 'On stand', 'Skip filing', 'wayPoint is filing your plan', 'Fuel burn against the plan', 'height above the touchdown point', 'at the gates']) assert.doesNotMatch(text, RETIRED, text);
-  const all = inventory().flatMap((c) => c.entries.map((e) => `${c.folder}/${c.name}: ${e.says}`)).filter((text) => text !== STOP && [RETIRED, SMALL].some((old) => old.test(text.slice(text.indexOf(': ') + 2))));
+  const all = inventory().flatMap((c) => c.entries.map((e) => `${c.folder}/${c.name}: ${e.says}`)).filter((text) => text !== STOP && text !== BESIDE && [RETIRED, SMALL].some((old) => old.test(text.slice(text.indexOf(': ') + 2))));
   assert.deepEqual(all, []);
 });
