@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { inventory } from '../../../tools/words/inventory.mjs';
 import { keptFaults, listed, neverIn, overLimits, sentencesOf } from './testing/banned.ts';
@@ -7,23 +6,21 @@ import { saidIn, TECHNICAL_TEXT, type Files } from './testing/copy.ts';
 import { file, pageFiles, under } from './testing/wire.ts';
 import { kindsOf } from './ui/gallery/kinds.ts';
 
-/** "Can't tell" alone, or after a colon at the end: what is missing and why is not said. In all three spellings. */
-const bare = (text: string) => /^\s*can('|’|&apos;)t (tell|be told)\.?\s*$|: can('|’|&apos;)t tell\.?\s*$/i.test(text);
+/** "Can't tell" in every spelling a source may have. What is not known is said so, or its reason and what to do. */
+const UNTOLD = /\bcan(?:not|\\?['’]t|&apos;t|\\u2019t|\\u0027t) tell\b/i;
+/** The lines that say it. A comment is no text, and a line kept by an earlier version is put into the words of today. */
+const saysIt = (path: string, source: string) => source.split('\n').filter((line) => UNTOLD.test(/^\s*(\/\/|\/?\*)/.test(line) ? '' : line.replace(/\/\*.*?\*\/|(?<=[\s;,{}])\/\/ .*/g, '').replace("replace(/can't tell/g,", ''))).map((line) => `${path}: ${line.trim()}`);
 
-test('the search finds the words alone, in every spelling, and leaves a sentence that says what and why', () => {
-  for (const text of ["Can't tell", 'can’t tell', 'Can&apos;t tell.', "Address: can't tell", "Online at XEXA: can't tell."]) assert.ok(bare(text), text);
-  for (const text of ["Can't tell: wayPoint isn't answering.", "Can't tell if vPilot runs", 'Not known']) assert.ok(!bare(text), text);
+test("the search finds can't tell in every spelling, and no comment", () => {
+  for (const line of ["a = \"Can't tell\";", 'a = "It can’t tell if it runs.";', "a = 'wayPoint can\\'t tell';", '<p>Can&apos;t tell.</p>', '"why": "It can\\u0027t tell."', "a = 'Cannot tell';"]) assert.equal(saysIt('x.ts', line).length, 1, line);
+  for (const line of ["// It can't tell.", " * It can't tell.", "a = 1; // It can't tell.", "a = 'Not known';", "a.replace(/can't tell/g, 'not known')"]) assert.deepEqual(saysIt('x.ts', line), [], line);
 });
 
-test("no source of the page holds can't tell alone between quotes or tags", () => {
-  const files = readdirSync(new URL('./', import.meta.url)).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.test.ts')).map((f) => './' + f);
-  assert.ok(files.length > 80);
-  const found = files.flatMap((file) => readFileSync(new URL(file, import.meta.url), 'utf8').split('\n')
-    .filter((line) => !/^\s*(\/\/|\/?\*)/.test(line))
-    // A stored sentence of before 1.0.8 is put in new words there.
-    .filter((line) => !line.includes('replaceAll("can\'t tell"'))
-    .filter((line) => /(["'`>}]|: )can('|\\'|’|&apos;)t (tell|be told)\.?(["'`<]|\$\{|$)/i.test(line)).map((line) => `${file}: ${line.trim()}`));
-  assert.deepEqual(found, []);
+test("no text of the page, the tablet, the gallery or a scene says can't tell", () => {
+  const files = [...pageFiles(''), ...under('src/web/src/testing/', /Views\.ts$/).map((path): [string, string] => [path, file(path)]), ...[...under('tablet/', /\.(js|html)$/).filter((path) => !/\/vendor\//.test(path)),
+    ...under('design-system/line/copy/', /\.json$/), ...under('design-system/line/scenes/', /\.json$/), ...under('tests/fixtures/snapshots/', /\.json$/)].map((path): [string, string] => [path, file(path)])];
+  for (const folder of ['ui/gallery/', 'src/web/src/testing/', 'tablet/', 'design-system/line/copy/', 'design-system/line/scenes/', 'tests/fixtures/snapshots/']) assert.ok(files.some(([path]) => path.startsWith(folder)), folder);
+  assert.deepEqual(files.flatMap(([path, source]) => saysIt(path, source)), []);
 });
 
 /** "stage/insights/you.ts" to stage.insights, "tips.ts" to app.tips. */

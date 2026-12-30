@@ -131,8 +131,7 @@ export function wordFaults(text: string, names: readonly string[] = []): string[
   check(/[\u2012-\u2015\u2212]/.test(words), 'a long dash');
   check(/&#?\w+;/.test(words), 'a sign written as code');
   check(!GREETING.test(text) && (FILLER.test(words) || EMPTY.test(words)), 'filler');
-  // At the end nothing says why.
-  check(/\b(can['’]?t|can ?not) tell[.…]*$/i.test(words.trim()), "a bare can't tell");
+  check(/\b(can['’]?t|can ?not) tell\b/i.test(words), "can't tell");
   check(/\b(can|could)( ?not|n?['’]?t)? be told\b/i.test(words), UNTOLD);
   return out;
 }

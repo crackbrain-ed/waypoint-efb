@@ -3,7 +3,7 @@ using WayPoint.Core;
 
 namespace WayPoint.Tests;
 
-/// <summary>No sentence of the core or the app says only "can't tell", or ends in it: it says what is missing and why.
+/// <summary>No sentence of the core, the app or a plugin says "can't tell": what is not known is said so, or its reason and what to do.
 /// And none says how often wayPoint looks, saves or asks, or its limit (1.0.11, N3).</summary>
 public sealed partial class WordsTests
 {
@@ -34,16 +34,19 @@ public sealed partial class WordsTests
     public void An_answer_says_what_was_lost_and_what_stays(string file, string says) =>
         Assert.Contains(says, Files("WayPoint.App").Where(f => Path.GetFileName(f) == file).SelectMany(f => SaidIn(File.ReadAllText(f))).Select(s => s.Text));
 
-    /// <summary>"Can't tell" as a whole text or as its end, in all three spellings.</summary>
-    [GeneratedRegex("(^|[^\\w])can('|’|&apos;)t tell( on either side)?\\.?\"", RegexOptions.IgnoreCase)]
-    private static partial Regex Bare();
+    /// <summary>"Can't tell" in every spelling a source may have.</summary>
+    [GeneratedRegex("\\bcan(not|('|’|&apos;|\\\\u2019|\\\\u0027)t) tell\\b", RegexOptions.IgnoreCase)]
+    private static partial Regex CantTell();
 
     [Theory]
     [InlineData("\"Can't tell\"", true)]
-    [InlineData("\"GSX state: can’t tell\"", true)]
+    [InlineData("\"wayPoint can’t tell if it runs.\"", true)]
     [InlineData("\"Landing can&apos;t tell.\"", true)]
-    [InlineData("\"Can't tell: the plan has no type\"", false)]
-    public void The_search_finds_the_words_alone(string line, bool found) => Assert.Equal(found, Bare().IsMatch(line));
+    [InlineData("\"why\": \"It can\\u0027t tell: the plan has no type\"", true)]
+    [InlineData("\"It cannot tell.\"", true)]
+    [InlineData("\"Not known: the plan has no type\"", false)]
+    [InlineData("Answer.CantTell(why)", false)]
+    public void The_search_finds_the_words_in_every_spelling(string line, bool found) => Assert.Equal(found, CantTell().IsMatch(line));
 
     /// <summary>"Every 15 s", "again in 12 s", "within 60 s", "after 15 minutes", "in 8 s", "wait 30 s": the number written, or put in.</summary>
     [GeneratedRegex("\\b(every|in|within|after|wait) (\\d+|\\{[^{}\"]*\\}) ?(s|secs?|seconds?)\\b|\\b(every|again in|within|after) (\\d+|\\{[^{}\"]*\\}) ?(min|minutes?)\\b|\\b(once a|every) (second|minute)\\b", RegexOptions.IgnoreCase)]
@@ -76,8 +79,9 @@ public sealed partial class WordsTests
     private const string WrittenBefore108 = "new(\"In the air\", \"nm\", \"yours can't tell\", \"the real flight can't tell\", \"can't tell on either side\"),";
 
     [Fact]
-    public void No_sentence_says_only_cant_tell() =>
-        Assert.Equal([$"RealComparison.cs: {WrittenBefore108}"], Lines().Where(l => Bare().IsMatch(l.Text)).Select(l => $"{l.File}: {l.Text}"));
+    public void No_sentence_says_cant_tell() =>
+        Assert.Equal([$"RealComparison.cs: {WrittenBefore108}"],
+            Lines("WayPoint.Core", "WayPoint.App", "WayPoint.Plugins", "WayPoint.VPilotPlugin").Where(l => CantTell().IsMatch(Regex.Replace(l.Text, "(?<=[;,{}] ?)// .*", ""))).Select(l => $"{l.File}: {l.Text}"));
 
     /// <summary>The words that went for the one of flying (1.0.15, T1): one thing has one name. An invented page of another site keeps the words of that site.</summary>
     [GeneratedRegex("\"[^\"]*\\b(plan route|sector heights|your arrival|left the blocks|flight time|touchdown rate|at the gate|refuel done|storms in|no storms?|(your|a|the) filing (that|is|on|at)|submit the filing|filings (on|couldn't))\\b", RegexOptions.IgnoreCase)]
@@ -179,7 +183,8 @@ public sealed partial class WordsTests
 
     /// <summary>An honest text that has such a phrase in it.</summary>
     private static readonly (string? File, string Text, string Why)[] Honest =
-        [(null, "API token", "the source's own name for its key"), (null, "Example Tool", "the name of an invented app"), ("ReportFacts.cs", "can retry", "a fact of a report to the maker"), ("ReportFacts.cs", "^Tools$", "a heading of a report to the maker")];
+        [(null, "API token", "the source's own name for its key"), (null, "Example Tool", "the name of an invented app"), ("ReportFacts.cs", "can retry", "a fact of a report to the maker"), ("ReportFacts.cs", "^Tools$", "a heading of a report to the maker"),
+        ("RealComparison.cs", "^(yours|the real flight) can't tell$|^can't tell on either side$", "looked for in the lines kept before 1.0.8")];
 
     /// <summary>By the kind of a text: how many sentences, words in one, and characters.</summary>
     private static readonly Dictionary<string, int[]> Limits =
@@ -284,6 +289,7 @@ public sealed partial class WordsTests
 
     [Theory]
     [InlineData("Say(\"Your flights can't be read.\"); // can't be read", "\"can't be read\": Your flights can't be read.")]
+    [InlineData("Say(\"wayPoint can’t tell if it runs.\");", "\"can't tell\": wayPoint can’t tell if it runs.")]
     [InlineData("Say(\"It couldn’t be read.\");", "\"could not be read\": It couldn’t be read.")]
     [InlineData("Say($\"{name} is ready. Click {(late ? \"it\" : \"here\")}.\");", "\"click\": Click {}.")]
     [InlineData("Say(\"one two three four five six seven \" + \"eight nine ten eleven twelve thirteen fourteen fifteen.\");", "over 14 words: one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen.")]

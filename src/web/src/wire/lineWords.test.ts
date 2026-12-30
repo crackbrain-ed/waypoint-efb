@@ -237,7 +237,7 @@ test('risk 1: the guide, the map and the short signs are one', () => {
   }
 });
 
-test('risk 1: a sample that shows a figure, a claim or a bare can\'t tell for an unread value fails, and the sign passes', () => {
+test('risk 1: a sample that shows a figure, a claim or can\'t tell for an unread value fails, and the sign passes', () => {
   learn(wholeCatalogue());
   const samples: Record<string, string[]> = {
     Fuel: ['0 kg', '5,400', 'about 5,400 kg', ''], 'Altimeter setting, also one that does not follow the aircraft': ['STD', 'QNH 1013', '1013 hPa', ''], 'ATC that is not read': ['126.700', 'No ATC', 'XEXA_CTR', ''],
@@ -302,7 +302,7 @@ test('risk 2: the words that fail, and those that pass', () => {
     ['an emoji', 'Landed 🛬', 'First score of 90 ★', 'Ready ✨', 'Saved ✓'], ['an exclamation mark', 'Landed!'], ['a long dash', 'Fuel – plan', 'Fuel — plan', 'QNH −3'],
     ['filler', 'Welcome to wayPoint', 'Hello Captain', 'Hi Captain, ready?', 'Ready to fly?', 'Ready to take off?', 'Failed.', 'A great circle and a great day.', 'Enjoy the flight.', 'A great landing.', 'Please wait.', 'Processing', 'Processing your request', 'Something went wrong.',
       'Loading…', 'Error', 'Successfully booked.', "Let's go", 'We make the plan.', "Here's the flight.", 'Easily book a flight.'],
-    ["a bare can't tell", "Can't tell", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell', "Fuel can't tell", "Fuel, can't tell", "Fuel · can't tell", "{network} can't tell"], [UNTOLD, 'The last landing that can be told', 'At 500 ft on all {} that can be told.', 'A chart starts with two flights whose block time can be told.', "Fuel: can't be told.", "The top of climb can't be told.", 'What was met can’t be told: {}', 'Rough air cannot be told', 'Its end could not be told.', 'None of its values can be told.', 'Too few of your last landings can be told.', '{} in your logbook have no block time that can be told.'], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
+    ["can't tell", "Can't tell", "Can't tell if the app runs", "Can't tell: the app is closed.", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell', "Fuel can't tell", "Fuel, can't tell", "Fuel · can't tell", "{network} can't tell"], [UNTOLD, 'The last landing that can be told', 'At 500 ft on all {} that can be told.', 'A chart starts with two flights whose block time can be told.', "Fuel: can't be told.", "The top of climb can't be told.", 'What was met can’t be told: {}', 'Rough air cannot be told', 'Its end could not be told.', 'None of its values can be told.', 'Too few of your last landings can be told.', '{} in your logbook have no block time that can be told.'], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
   ];
   for (const [fault, ...texts] of fails) for (const text of texts) assert.ok(wordFaults(text).includes(fault), `${fault}: ${text}`);
   const pass = ['Not told apart', 'The last landing wayPoint knows enough about', 'Rough air told once, came without being told.', "wayPoint isn't answering.", 'Sim not connected.', 'No connection to {network}', 'QNH {}', 'plan {} here', 'M .74', 'Level FL250', 'Went well.', 'To try.', 'Soft', 'Good', 'Hi {name}, where do you want to go today?',
@@ -311,7 +311,7 @@ test('risk 2: the words that fail, and those that pass', () => {
     'Flown in November', '10 Jan', 'Late flaps, until 1 Feb', 'From Dispatch to off blocks', 'You press Start, Complete and Submit yourself.', 'Choose Retry.', 'XEXA Tower', '{} Ground', '{} Nothing is kept until you bring it in.',
     'Example Air has a notice.', 'Any phone on your Wi-Fi', 'Open on GitHub', 'UNICOM 122.800', 'TAF and SIGMET', 'ETA 10:39', 'OK', 'SID and STAR', 'XX-AAA', 'XXAAA', 'Turbulence near XAAAC', 'XA101', 'MSFS 2024 closed.', 'A SELCAL from {}',
     'XEXA_TWR', '{}_APP 119.100', 'Paste them into Details.', 'The plan failed.', '© OpenStreetMap', 'Great circle 104 NM', 'Ready to push back.', "wayPoint doesn't know the top of climb.",
-    'Hi, where do you want to go today?', 'No ATC online', 'Landing in {} min. Your turn: Tick the box.', 'Squawk: ask ATC', 'XEXA to XEXB', 'Discuss the status', 'Radar · Charts', "Can't tell if the app runs", 'Loading fuel', 'Turn it on in Settings.', 'File Plan pressed', 'Greater than plan'];
+    'Hi, where do you want to go today?', 'No ATC online', 'Landing in {} min. Your turn: Tick the box.', 'Squawk: ask ATC', 'XEXA to XEXB', 'Discuss the status', 'Radar · Charts', 'Not known if the app runs', 'Loading fuel', 'Turn it on in Settings.', 'File Plan pressed', 'Greater than plan'];
   for (const text of pass) assert.deepEqual(wordFaults(text), [], text);
 });
 

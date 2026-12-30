@@ -9,6 +9,7 @@ import { live } from '../wire/select.ts';
 import { askRows } from './asks.ts';
 import { belowOf } from './debrief/below.ts';
 import { debriefTop, type Asked } from './debrief/debrief.ts';
+import { realOf } from './insights/flight.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
 import { pathOf } from './debrief/path.ts';
@@ -292,4 +293,12 @@ test('on every width the flight that ended has its gate with the sign, and off b
     const first = said('gateOut');
     if (first) assert.ok(Math.abs(first.wordsX - first.x) < 0.01 && Math.abs(first.wordY - first.y) < 40, `${where}: ${first.wordsX - first.x}, ${first.wordY - first.y}`);
   }
+});
+
+test("a line kept by an earlier version is said in today's words, in the debrief and in Insights", () => {
+  const old = ["In the air: yours can't tell, the real flight can't tell.", "Time to top of climb: can't tell on either side."], now = ['In the air: yours not known, the real flight not known.', 'Time to top of climb: not known on either side.'];
+  const d = whole((x) => { x.real!.lines = old.map((words) => ({ topic: 'airTime', words })) as NonNullable<Debrief['real']>['lines']; });
+  assert.deepEqual(belowOf(d, false).real!.lines.map((l) => l.text), now);
+  const page = { real: { number: null, type: null, compared: true, rows: [], sentences: old } } as unknown as Parameters<typeof realOf>[0];
+  assert.deepEqual(realOf(page).sentences, now);
 });
