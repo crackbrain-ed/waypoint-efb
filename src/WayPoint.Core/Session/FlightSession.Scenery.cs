@@ -31,7 +31,7 @@ public sealed partial class FlightSession
             if (Of(MetricKeys.LandingRunway) is { } runway && Of(MetricKeys.LandingCentreline) is { } off) landings[id] = (runway, off);
         }
         // Worked out and not kept, for its plan or the file could not be read then.
-        foreach (var flight in _book.Values.Where(f => !landings.ContainsKey(f.Id))) Take(flight.Id, flight.Metrics);
+        foreach (var flight in _book.Values.Where(f => !EndJudge.WasStopped(f.Judged) && !landings.ContainsKey(f.Id))) Take(flight.Id, flight.Metrics);
         if (own is { } o) Take(o.Id, o.Metrics);
         return landings.Where(l => !_unreadableFlights.Contains(l.Key)).GroupBy(l => l.Value.Runway)
             .Where(end => new[] { 1, -1 }.Any(side => RunwayMatch.SceneryIsBeside(

@@ -2,6 +2,7 @@ using WayPoint.Core.Aircraft;
 using WayPoint.Core.Airports;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Insights;
@@ -61,7 +62,8 @@ public sealed class PlacesFlown(AirportDirectory directory, KnownAirports airpor
     }
 
     /// <summary>Where it landed. Null: it was never seen to land, or it can't be told where that was.</summary>
-    public string? EndOf(BookRow row) => !Landed(row) ? null : Told(row.Flight.Destination, row.Flight.DestinationPlan, row.Flight.LastPlace);
+    public string? EndOf(BookRow row) => !Landed(row) ? null
+        : row.Flight.Judged is { } end && (end.Kind == EndKind.EndedAt || EndJudge.NotAsPlanned(end) is not null) ? end.Airport : Told(row.Flight.Destination, row.Flight.DestinationPlan, row.Flight.LastPlace);
 
     /// <summary>Where it began. Null: it can't be told.</summary>
     public string? StartOf(BookRow row) => Told(row.Flight.Departure, null, row.Flight.FromPlace);
