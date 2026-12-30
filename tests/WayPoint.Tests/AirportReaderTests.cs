@@ -178,6 +178,29 @@ public sealed class AirportReaderTests
     }
 
     [Fact]
+    public void One_pushed_out_by_two_others_is_read_again_once_it_is_the_nearest_and_not_in_turn()
+    {
+        var e = new Evening { Near = new() { ["XEXA"] = Whole, ["XEXB"] = Whole with { Latitude = 1.02 }, ["XEXC"] = Whole with { Latitude = 1.04 } } };
+        Assert.Equal(["XEXC", "XEXB"], e.Play(300, Standing with { Latitude = 1.055 }).Reader.Airports.Select(a => a.Ident));
+        // Beside XEXA and on none of them, so that it goes on looking.
+        Assert.Equal(["XEXA", "XEXB"], e.Play(600, Standing with { Latitude = 0.985 }).Reader.Airports.Select(a => a.Ident));
+        Assert.Equal(["XEXC", "XEXB", "XEXA", "XEXA"], e.Airports.Where(a => a is not null));
+    }
+
+    [Fact]
+    public void After_a_refused_field_nothing_more_is_ever_asked()
+    {
+        var e = new Evening { Sim = (ask, all) => ask.Ident is null ? all : [new LinkAirportRefused(null)] }.Play(600);
+        e.Reader.Forget();
+        Assert.Equal([null, "XEXA"], e.Play(600).Asked.Select(a => a.Ident));
+        Assert.Single(e.Log);
+    }
+
+    [Fact]
+    public void A_list_without_an_end_is_asked_for_again_each_minute() =>
+        Assert.Equal([null, null, null, null], new Evening { Sim = (_, _) => [] }.Play(200).Asked.Select(a => a.Ident));
+
+    [Fact]
     public void The_flight_is_the_same_with_the_airport_read()
     {
         string Fly(bool read)

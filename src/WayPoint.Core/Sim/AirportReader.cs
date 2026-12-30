@@ -35,6 +35,8 @@ public sealed class AirportReader(Action<string>? log = null)
     private readonly List<AirportNear> _found = [], _queue = [];
     /// <summary>Asked for already. One is asked again only when it had no end, up to <see cref="Tries"/> times.</summary>
     private readonly Dictionary<string, (AirportNear Airport, int Times)> _tried = [];
+    /// <summary>Read, but two others were nearer. By the map's own position, as the nearest are chosen.</summary>
+    private readonly Dictionary<string, AirportNear> _pushedOut = [];
     private readonly HashSet<string> _logged = [];
     private Reading? _reading;
     private uint _request;
@@ -66,6 +68,7 @@ public sealed class AirportReader(Action<string>? log = null)
         if (!_waits) _looked = null;
         Stop();
         _tried.Clear();
+        _pushedOut.Clear();
         _may = false;
         if (Airports.Count > 0) Airports = [];
     }
@@ -90,7 +93,11 @@ public sealed class AirportReader(Action<string>? log = null)
         if (_reading is null)
         {
             _reading = _queue.Count > 0 ? new(_queue[0]) : null;
-            if (_reading is not null) _queue.RemoveAt(0);
+            if (_reading is { Airport.Ident: var ident })
+            {
+                _queue.RemoveAt(0);
+                if (_pushedOut.Remove(ident)) _tried.Remove(ident);
+            }
             else
             {
                 if (_looked is { } last && (now - last).Duration() < BetweenLooks) return null;
@@ -116,7 +123,7 @@ public sealed class AirportReader(Action<string>? log = null)
         switch (message)
         {
             case LinkAirports m when _reading is null:
-                _found.AddRange(m.Near.Where(a => a.Ident.Length > 0 && IsNear(a) && _tried.GetValueOrDefault(a.Ident).Times < Tries));
+                _found.AddRange(m.Near.Where(a => a.Ident.Length > 0 && IsNear(a) && (_tried.GetValueOrDefault(a.Ident).Times < Tries || CountsAgain(a.Ident))));
                 if (!m.Last) break;
                 _waits = false;
                 _queue.AddRange(_found.DistinctBy(a => a.Ident).OrderBy(a => _tried.GetValueOrDefault(a.Ident).Times).ThenBy(a => Away(a.Latitude, a.Longitude)).Take(Nearest));
@@ -156,7 +163,9 @@ public sealed class AirportReader(Action<string>? log = null)
 
         var map = new AirportMap(r.Airport.Ident, head.Latitude, head.Longitude, All<AirportRunway>(AirportPart.Runways), All<AirportStand>(AirportPart.Stands),
             All<TaxiPoint>(AirportPart.Points), All<TaxiPath>(AirportPart.Paths), All<string>(AirportPart.Names));
-        Airports = [.. Airports.Append(map).OrderByDescending(Holds).ThenBy(a => Away(a.Latitude, a.Longitude)).Take(Kept)];
+        var all = Airports.Append(map).OrderByDescending(Holds).ThenBy(a => Away(a.Latitude, a.Longitude)).ToList();
+        Airports = [.. all.Take(Kept)];
+        foreach (var gone in all.Skip(Kept)) _pushedOut[gone.Ident] = new(gone.Ident, gone.Latitude, gone.Longitude);
         if (Holds(map)) _queue.Clear();
         Done($"Read the airport {map.Ident}: {map.Runways.Count} runways, {map.Stands.Count} stands, {map.Points.Count} points, {map.Paths.Count} paths, {map.Names.Count} names.");
 
@@ -182,6 +191,10 @@ public sealed class AirportReader(Action<string>? log = null)
         End();
         _queue.Clear();
     }
+
+    /// <summary>Only when nearer than all that are kept: it then stays, so that none are read in turn.</summary>
+    private bool CountsAgain(string ident) => _pushedOut.TryGetValue(ident, out var gone) && IsNear(gone)
+        && Airports.All(a => Away(gone.Latitude, gone.Longitude) < Away(a.Latitude, a.Longitude));
 
     private double Away(double lat, double lon) => Geo.DistanceNm(_here.Lat, _here.Lon, lat, lon) * 1.852;
     private bool IsNear(AirportNear airport) => Away(airport.Latitude, airport.Longitude) <= NearKm;

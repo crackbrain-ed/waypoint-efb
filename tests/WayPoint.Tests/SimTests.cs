@@ -556,6 +556,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
 
     [Theory]
     [InlineData("read")]
+    [InlineData("read, then a flight load")]
     [InlineData("field refused")]
     [InlineData("throws")]
     [InlineData("rows without end")]
@@ -573,6 +574,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
             if (sent > 0) _clock.Advance(TimeSpan.FromSeconds(1));
             while (answers.TryDequeue(out var one)) deliver(one);
             foreach (var v in SimVariables.All.Where(v => v.Unit is not null)) deliver(new LinkValue(v.Field, v.Field == SimField.GroundSpeed ? 0 : 1));
+            if (how == "read, then a flight load" && sent == 25) deliver(new LinkFlightLoaded(false, false));
             if (++sent == rounds) deliver(new LinkQuit());
             else link.Script.Enqueue(Round);
         }
@@ -583,8 +585,10 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         do heard.Add(await Next()); while (heard[^1] is not SimClosed);
         Assert.Equal(rounds, heard.Count(h => h is SimSampled));
         var maps = heard.OfType<SimAirports>().ToList();
-        Assert.Equal(how == "read" ? 1 : 0, maps.Count);
-        Assert.All(maps, m => Assert.Equal(5_000, Assert.Single(m.Airports).Points.Count));
+        int[] told = how switch { "read" => [1], "read, then a flight load" => [1, 0, 1], _ => [] };
+        Assert.Equal(told, maps.Select(m => m.Airports.Count));
+        Assert.All(maps.SelectMany(m => m.Airports), a => Assert.Equal(5_000, a.Points.Count));
+        Assert.All(heard.Zip(heard.Skip(1)).Where(h => h.First is SimFlightLoaded), h => Assert.Empty(Assert.IsType<SimAirports>(h.Second).Airports));
         Assert.InRange(_log.Count, 0, 2);
         Assert.DoesNotContain(_log, l => l.Contains("rejected") || l.Contains("broke"));
     }
