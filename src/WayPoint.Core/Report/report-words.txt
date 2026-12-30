@@ -313,6 +313,7 @@ couldn't
 count
 countdown
 counted
+counting
 country
 counts
 cover
