@@ -189,6 +189,13 @@ internal sealed class TableRig : IAsyncDisposable
         return true;
     });
 
+    /// <summary>Another flight is loaded, so where this one ended is not judged.</summary>
+    public Task Load() => Do((s, now) =>
+    {
+        s.Handle(new SimFlightLoaded(now, false, false));
+        return true;
+    });
+
     /// <summary>The sim is back, with the aircraft where it was last seen.</summary>
     public async Task Reconnect()
     {
@@ -297,6 +304,7 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
         var flight = await Moved();
         await _rig.Climb();
         await _rig.Touchdown();
+        await _rig.Load();
         await _rig.Close();
         Assert.Equal(FlightStatus.Interrupted, (await _rig.Flight())!.Status);
         return flight;
@@ -319,7 +327,8 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
         await _rig.Reconnect();
         if (parked) await _rig.Sample(_rig.Last with { GroundSpeedKt = 0, EnginesRunning = [false, false, null, null] });
         Assert.Equal(CommandResult.Ok, await _rig.Resume(id));
-        await _rig.Sample(_rig.Last);
+        // A stand is told after a few seconds.
+        await _rig.Sample(_rig.Last, parked ? 10 : 1);
     }
 
     private async Task<string> RestoredCompleted(SettingsFile mode)
@@ -1041,7 +1050,9 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
         var id = await TaxiedWithoutConnecting();
         await _rig.Climb();
         await _rig.Touchdown();
+        await _rig.Load();
         await _rig.Close();
+        Assert.Equal(FlightStatus.Interrupted, (await _rig.Flight())!.Status);
         await Open(SettingsFile.Locked);
         await ResumeFlying(id, parked: true);
         Assert.Equal(FlightStatus.Completed, (await _rig.Flight())!.Status);
