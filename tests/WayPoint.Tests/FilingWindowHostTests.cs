@@ -617,8 +617,76 @@ public sealed class FilingWindowHostTests
         Assert.All(run.Pages.Windows, w => Assert.Equal(0, w.Clicks));
     }
 
+    /// <summary>The form was pressed, its page has expired, and the site asks for the sign-in when it is opened again.</summary>
+    private static async Task<ScriptedWindow> Expired(Run run)
+    {
+        await run.Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
+        var pressed = run.Pages.Window;
+        pressed.Request.Answered!(419);
+        await run.Until(() => run.Pages.Windows.Count == 2);
+        var again = run.Pages.Window;
+        again.SignIn = true;
+        Assert.Equal((true, ""), (pressed.Closed, again.Request.Start.Query));
+        Assert.Equal("Sign in to VATSIM", Words(await run.Ask(a => Window(a) == "waiting")));
+        return again;
+    }
+
     [Fact]
-    public async Task A_pressed_flight_is_kept_over_a_restart_and_never_pressed_again()
+    public async Task A_page_that_expired_after_the_press_asks_for_the_sign_in_and_nothing_is_pressed_again()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        await run.Feed();
+        var again = await Expired(run);
+        // The pilot's press shows the window that waits, however often.
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        Assert.Equal((2, 2), (run.Pages.Windows.Count, again.Fronts));
+        // Signed in, the site leads to the form with the plan's values.
+        again.SignIn = false;
+        again.Load(run.Pages.Windows[0].Request.Start);
+        await run.Ask(a => Window(a) != "waiting");
+        await run.Quiet();
+        Assert.Equal((1, 2, 0), (run.Clicks, run.Pages.Windows.Count, again.Clicks));
+        run.Vatsim.Filed = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow());
+        await run.Feed();
+        await run.Ask(a => Is(a, "seen"));
+        await run.Until(() => again.Closed);
+    }
+
+    [Fact]
+    public async Task A_filing_the_network_shows_ends_the_question_to_sign_in()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        await run.Feed();
+        var again = await Expired(run);
+        run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
+        run.Vatsim.Filed = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow());
+        await run.Feed();
+        await run.Ask(a => Is(a, "seen"));
+        await run.Until(() => again.Closed);
+        Assert.Equal(1, run.Clicks);
+    }
+
+    [Fact]
+    public async Task Cancelling_at_the_sign_in_after_the_press_closes_its_window_and_opens_no_other()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        await run.Feed();
+        var again = await Expired(run);
+        await run.Host.Ok($"/api/flights/{run.Id}/cancel");
+        await run.Until(() => again.Closed);
+        again.Request.Answered!(419);
+        await run.Quiet();
+        Assert.Equal((2, 1), (run.Pages.Windows.Count, run.Clicks));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_pressed_flight_is_kept_over_a_restart_and_never_pressed_again(bool expired)
     {
         using var folder = new TempFolder();
         string id;
@@ -627,6 +695,7 @@ public sealed class FilingWindowHostTests
             await run.Planned();
             await run.Feed();
             await run.Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
+            if (expired) await Expired(run);
             id = run.Id;
         }
         await using var again = await Run.Start(folder: folder);

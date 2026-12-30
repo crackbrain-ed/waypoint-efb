@@ -36,7 +36,11 @@ internal sealed class NetworkStand(World world)
     /// <summary>The form was sent. The page says nothing of what became of it.</summary>
     public void Pressed(PageStandWindow page, bool session)
     {
-        if (!session) page.Expired = true;
+        if (!session)
+        {
+            page.Expired = true;
+            page.Request.Answered?.Invoke(419);
+        }
         else world.Truth.Filings.Add(new("filed.json", world.Now, InFeed: !world.Is("filing", "pressed")));
     }
 

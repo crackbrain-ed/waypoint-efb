@@ -25,10 +25,12 @@ public sealed class FilingStepsTests
     private static FilingLook Page(Dictionary<string, string?>? fields = null, double origin = 1, int errors = 0, int buttons = 1,
         int usable = 1, bool signIn = false) => new(true, signIn, false, origin, errors, buttons, usable, (fields ?? Values()).ToImmutableDictionary());
 
+    private int _expired;
+
     private FilingNext Look(FilingLook? look, double seconds = 0, Uri? address = null)
     {
         _now = _now.AddSeconds(seconds);
-        return _steps.Look(look, address ?? Start, 7, _now);
+        return _steps.Look(look, address ?? Start, 7, _now, expired: _expired);
     }
 
     private FilingNext Settle(FilingLook? look, double seconds = 11)
@@ -273,6 +275,8 @@ public sealed class FilingStepsTests
             var after = Ask(step, true);
             Assert.Equal(step.At == FilingAt.NotRecorded ? (notRecorded, site, false) : (unknown, step.At == FilingAt.StillConnected ? null : site, true), (after.Line, after.Open, after.MayBeFiled));
         }
+        var signIn = Ask(new(FilingAt.SignedOut), true);
+        Assert.Equal(("You're signed out of VATSIM, and your plan may already be filed. Sign in, then look on myVATSIM before you file it.", "Sign in to VATSIM", true), (signIn.Line, signIn.Open, signIn.MayBeFiled));
         // The value that differs is named, and both sides where it is the plan or the booking.
         Assert.Equal("wayPoint doesn't know if your plan or your booking is right. Correct the departure on the form if it is wrong, then file it there.", Ask(new(FilingAt.ChecksDiffer, "from", "XEXA", "XEXC"), false).Differs!.Then);
         Assert.Equal("wayPoint doesn't know which is right. Correct the level on the form if it is wrong, then file it there.", Ask(new(FilingAt.Differs, "level", "FL250", "FL240"), false).Differs!.Then);
@@ -292,6 +296,39 @@ public sealed class FilingStepsTests
         Assert.IsType<FilingNext.Nothing>(Look(page, 1));
         Assert.Equal(FilingAt.CantTell, _steps.Step.At);
         Assert.IsType<FilingNext.Nothing>(Settle(Page(origin: 9)));
+    }
+
+    [Fact]
+    public void A_page_that_expired_after_the_press_is_opened_again_once_and_its_form_is_never_pressed()
+    {
+        Settle(Page(), 3);
+        _steps.PressMade(_now);
+        _expired = 1;
+        Assert.IsType<FilingNext.Reopen>(Look(Page(new(), buttons: 0), 0.5));
+        // Signed in, the filled form there: no question to sign in, and the network has its time to show the filing.
+        Assert.IsType<FilingNext.Nothing>(Settle(Page(origin: 2)));
+        Assert.Equal(FilingAt.Pressed, _steps.Step.At);
+        _expired = 2;
+        Assert.IsType<FilingNext.Nothing>(Look(Page(new(), origin: 3, buttons: 0), 0.5));
+        Assert.Equal(FilingAt.CantTell, _steps.Step.At);
+        Assert.IsType<FilingNext.Nothing>(Settle(Page(origin: 4)));
+        Assert.Equal(FilingAt.CantTell, _steps.Step.At);
+    }
+
+    [Theory]
+    [InlineData(1, FilingAt.Pressed)]
+    [InlineData(200, FilingAt.CantTell)]
+    public void A_sign_in_after_the_press_is_waited_for_until_the_form_is_there_and_ends_in_no_press(double seconds, FilingAt then)
+    {
+        Settle(Page(), 3);
+        _steps.PressMade(_now);
+        Look(Page(new(), signIn: true), 0.5);
+        Assert.Equal(FilingAt.SignedOut, _steps.Step.At);
+        Look(null, seconds);
+        Look(Page(new(), origin: 2, buttons: 0), 0.5, new("https://my.vatsim.net/code"));
+        Assert.Equal(FilingAt.SignedOut, _steps.Step.At);
+        Assert.IsType<FilingNext.Nothing>(Settle(Page(origin: 3)));
+        Assert.Equal(then, _steps.Step.At);
     }
 
     [Fact]
