@@ -14,7 +14,7 @@ public sealed partial class FlightSession
 
     /// <summary>What wayPoint does by itself at the end may run: the flight ended as planned, or nothing is left to answer about its report.</summary>
     private bool EndRuns(StoredFlight flight) => OnStand(flight)
-        && (flight.State.End is null or { Final: true } || (!EndJudge.StaysOpen(flight.State.End) && OpenReport() is null));
+        && ((flight.State.End is { } end ? end.Final : EndedAsPlanned(flight, Plan?.Picked) != false) || (!EndJudge.StaysOpen(flight.State.End) && OpenReport() is null));
 
     /// <summary>It did not end as planned, and the pilot is asked: to end the flight, or about its report. No program is closed before that.</summary>
     public bool EndWaits => _flight is { } flight && (StaysOpen(flight) || (OnStand(flight) && !EndRuns(flight)));

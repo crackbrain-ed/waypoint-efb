@@ -727,6 +727,8 @@ public sealed partial class FlightSession
         _recorder.Flush(saved, stamp: false);
         _beforeRestart = (flight.State.SimStartedAt, _figures?.LastFuelKg);
         RestorePlan(flight);
+        if (!parked && flight.State.OwnLast is null) JudgeOlder(flight);
+        if (!parked && ResumeCompletes(flight)) _stoodBefore = flight.Id;
         KeepPress();
         // A run still held must not be let go after Resume: the flight was under way without it.
         RestoreStarts(flight, saved, carryOn: false);

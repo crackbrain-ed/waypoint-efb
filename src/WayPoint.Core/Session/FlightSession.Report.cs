@@ -41,6 +41,12 @@ public sealed partial class FlightSession
     /// <summary>The flight held was finished before this run. Nothing of it goes on but its report.</summary>
     private bool ReportOnly => _takenForReport is { } kept && kept.FlightId == _flight?.Id;
 
+    /// <summary>The interrupted flight that stood parked already when this run took it up: only Resume was missing to finish it.</summary>
+    private string? _stoodBefore;
+
+    /// <summary>This run did not see how it ended: nothing is pressed for its report before "Send it".</summary>
+    private bool EndedBefore => ReportOnly || (_stoodBefore is { } id && id == _flight?.Id);
+
     /// <summary>The report of the finished flight on screen while it is not seen as sent; null otherwise.</summary>
     private (string FlightId, string Callsign)? OpenReport()
     {
@@ -58,7 +64,7 @@ public sealed partial class FlightSession
         var handling = Handled();
         var maybe = _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly)
             || (value?.Is == ReportIs.MayBeSent && handling?.Sends != true);
-        return new(MaySendReport(now), maybe, ReportOnly,
+        return new(MaySendReport(now), maybe, EndedBefore,
             _rowsUnread || Plan is not { } plan ? null : handling?.ReportHeld(Facts(plan, now, false, null, null, null), maybe));
     }
 
