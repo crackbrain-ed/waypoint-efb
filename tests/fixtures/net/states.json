@@ -939,6 +939,7 @@
     "WayPoint.Core.Plugins.Contracts.WarningKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Network.StationKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.AtcKind": "a kind of thing that is read or shown, not a state",
+    "WayPoint.Core.Places.PlaceKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.EventKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.StandService": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.ServiceSource": "a kind of thing that is read or shown, not a state",
