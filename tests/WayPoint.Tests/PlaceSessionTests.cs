@@ -151,7 +151,7 @@ public sealed class PlaceSessionTests : IDisposable
         for (_rig.T = 0; _rig.T <= 600; _rig.T++)
         {
             var sample = At(_rig.T, true);
-            _rig.Session.Handle(new SimSampled(Support.At(_rig.T), sample with { TouchdownVelocityFps = sample.OnGround == true ? 3 : 0, TouchdownPitchDeg = 0, TouchdownBankDeg = 0 }));
+            _rig.Session.Handle(new SimSampled(Support.At(_rig.T), sample with { TouchdownVelocityFps = sample.OnGround == true ? 3 : 0, TouchdownPitchDeg = 0, TouchdownBankDeg = 0, OnRunway = read ? sample.OnRunway : null }));
             if (_rig.Now is { Stage.Id: S.TaxiIn, Flight: { } f }) seen.Add((_rig.T, f.Quiet, f.Alerts?.Any(a => a.Kind == WayPoint.Core.Notifications.ToastKind.Landing) == true));
         }
         var left = seen.First(s => !s.Quiet).T;

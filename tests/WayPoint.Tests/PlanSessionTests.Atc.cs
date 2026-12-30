@@ -235,7 +235,7 @@ public sealed partial class PlanSessionTests
     [InlineData(0, false)]
     public void The_way_down_is_quiet_by_the_height_over_the_destination(int elevation, bool quiet)
     {
-        _change = p => p with { Origin = p.Origin with { ElevationFt = 0 }, Destination = p.Destination with { ElevationFt = elevation } };
+        _change = p => p with { Origin = p.Origin with { ElevationFt = 0 }, Destination = Near(p).Destination with { ElevationFt = elevation } };
         Online();
         Taxi();
         Climb();

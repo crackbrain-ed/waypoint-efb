@@ -182,7 +182,7 @@ public class ToastTests
     [Fact]
     public void What_the_page_alone_says_is_never_a_notification()
     {
-        FlightAlert alert = new("a", ToastKind.ArrivalChanged, "Title", "Body", At(0));
+        FlightAlert alert = new("a", ToastKind.ArrivalChanged, "Title", "Body", Support.At(0));
         Snapshot With(FlightAlert a, bool quiet) => Quiet() is var s ? s with { Flight = s.Flight! with { Quiet = quiet, Alerts = [a] } } : null!;
         Assert.Empty(Started(Quiet()).Rules.Look(With(alert with { OnPage = true }, true), AllOn, inFront: false));
         Assert.Empty(Started(Quiet()).Rules.Look(With(alert with { OnPage = true }, false), AllOn, inFront: false));

@@ -283,9 +283,11 @@ public sealed class AtcAheadTests
         w.Feed(0, 1.5);
         w.Feeds(15, 90, 1.5, "XEYY_CTR", "XEXB_APP");
         Assert.Equal(2, w.Titles.Count(t => t.EndsWith("is online", StringComparison.Ordinal)));
+        // After a gap of the feed too.
+        w.Feed(400, 1.5, "XEYY_CTR", "XEXB_APP");
         w.Landed = true;
         Assert.Equal(["XEXB_APP is online"], w.Titles);
-        w.Feeds(105, 300, 1.5, "XEYY_CTR", "XEXB_APP", "XEZZ_CTR", "XEXB_TWR");
+        w.Feeds(415, 600, 1.5, "XEYY_CTR", "XEXB_APP", "XEZZ_CTR", "XEXB_TWR");
         Assert.Equal(["XEXB_APP is online", "XEXB_TWR is online"], w.Titles.Order());
     }
 

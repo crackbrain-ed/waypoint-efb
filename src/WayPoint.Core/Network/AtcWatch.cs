@@ -19,8 +19,6 @@ public sealed class AtcWatch(FlightAlerts alerts)
         public bool ToldOnline;
         /// <summary>The alert held for it.</summary>
         public string? Alert;
-        /// <summary>It is of an airport the aircraft goes to.</summary>
-        public bool There;
     }
 
     private readonly Dictionary<string, Known> _known = new(StringComparer.OrdinalIgnoreCase);
@@ -46,6 +44,8 @@ public sealed class AtcWatch(FlightAlerts alerts)
         Near(ahead.View, ahead.Stations, first, moves, quiet, now);
     }
 
+    /// <summary>The alerts of stations at neither the destination nor the alternate. A gap of the feed forgets the stations, and not these.</summary>
+    private readonly HashSet<string> _onTheWay = [];
     private bool _landed;
     /// <summary>News of the way there and of the departure is over then: they go, and none is told any more.</summary>
     public bool Landed
@@ -58,7 +58,8 @@ public sealed class AtcWatch(FlightAlerts alerts)
             _inside.Clear();
             foreach (var ahead in _aheadTold) alerts.Drop(Id("ahead", ahead));
             foreach (var left in _leftTold) alerts.Drop(Id("left", left));
-            foreach (var known in _known.Values.Where(k => k is { Alert: not null, There: false })) alerts.Drop(known.Alert!);
+            foreach (var id in _onTheWay) alerts.Drop(id);
+            _onTheWay.Clear();
         }
     }
 
@@ -111,9 +112,10 @@ public sealed class AtcWatch(FlightAlerts alerts)
             if (ahead.Concerns(known.Station) is not { } concerns || (_landed && !concerns.There)) known.ToldOnline = isOnline;
             else if (known.ToldAt is not { } told || feedAt - told >= NotAgainFor)
             {
-                (known.ToldOnline, known.ToldAt, known.There) = (isOnline, feedAt, concerns.There);
+                (known.ToldOnline, known.ToldAt) = (isOnline, feedAt);
                 // Told again later in the flight, it is another alert.
                 known.Alert = Id(isOnline ? "on" : "off", $"{callsign}:{feedAt.ToUnixTimeSeconds()}");
+                if (!concerns.There) _onTheWay.Add(known.Alert);
                 alerts.Raise(isOnline
                     ? new(known.Alert, ToastKind.AtcOnline, $"{callsign} is online",
                         $"{known.Station.Frequency} · {concerns.Place}{(concerns.When is { } when && !quiet ? $", {when}" : "")}", now)
