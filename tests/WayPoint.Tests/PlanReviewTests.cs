@@ -524,7 +524,7 @@ public sealed class PlanRaceTests : IDisposable
         Assert.Equal((CommandResult.Ok, "checking"), (result, answer.Flight!.PlanRead!.State));
         // The wait names what it waits for and who acts next (1.0.11, N3.4).
         var ask = answer.Flight.Asks.Single(x => x.Id == "makePlan");
-        Assert.Equal(("Reading your plan", "Waiting for SimBrief's answer."), (ask.Title, ask.Line));
+        Assert.Equal(("Reading your plan", "Waiting for SimBrief."), (ask.Title, ask.Line));
         w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await saving;
         await Until(() => w.Source.Count == 2);
