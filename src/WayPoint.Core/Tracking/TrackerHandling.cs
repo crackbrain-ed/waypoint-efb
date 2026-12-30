@@ -28,7 +28,7 @@ public sealed record TrackerFacts(
     public bool StartAsk { get; init; }
     public bool CompleteAsk { get; init; }
 
-    /// <summary>A start whose record a restored backup lost would not surely show yet: the window is looked at a while longer before it is pressed.</summary>
+    /// <summary>A start that a restored backup lost, or that another wayPoint made, would not surely show yet: the window is looked at a while longer before it is pressed.</summary>
     public bool StartMayBeOut { get; init; }
 
     /// <summary>By the flight's own recording. Nothing of the report is pressed unless this is true; null can't be told.</summary>
@@ -229,6 +229,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     /// <summary>Submit is pressed, and its time to show in the log and the window is not over.</summary>
     public bool Sends => Of(TrackerStep.Submit).State == State.Pressed;
+
+    /// <summary>A press was made and what came of it is still to show. Bounded by itself, as no look comes while the tracker is switched off.</summary>
+    public bool AwaitsResult(TimeSpan at) => _steps.Any(s => s.State == State.Pressed && at - s.PressedAt < TrackerRules.TrackingWait);
 
     public bool Awaiting(TrackerStep step) => Of(step) is { State: State.Pressed, Out: true };
 

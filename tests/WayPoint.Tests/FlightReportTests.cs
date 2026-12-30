@@ -121,19 +121,14 @@ public sealed class FlightReportTests : ReportKeptSetUp
         var id = Fly();
         Log(TrackerSign.Completed);
         Assert.Equal(TrackerStep.Complete, Turns(End()));
-        (string, TrackerStep Step, TrackerLook)? press = null;
-        for (var i = 0; i < 30 && press is null; i++)
-        {
-            Second();
-            press = _session.TrackerTurn(At(_now), TimeSpan.FromSeconds(_now), true, true, Looks.Summary.Told(), _session.TrackerLogNow());
-        }
-        Assert.Equal(TrackerStep.Submit, press!.Value.Step);
-        Assert.Equal(ReportIs.MayBeSent, Value(id).Is);
+        Assert.False(_session.ReportMayBeSent);
+        Assert.Equal(TrackerStep.Submit, Given(Looks.Summary));
+        Assert.Equal((ReportIs.MayBeSent, true), (Value(id).Is, _session.ReportMayBeSent));
         Assert.False(Snap().Flight!.Report!.MayBeSent);
         if (answer is { } given) _session.TrackerAnswered(id, TrackerStep.Submit, new(given), TimeSpan.FromSeconds(_now));
         // The file is written every few seconds.
         for (var i = 0; i < 15; i++) Second();
-        Assert.Equal(value, Value(id).Is);
+        Assert.Equal((value, value == ReportIs.MayBeSent), (Value(id).Is, _session.ReportMayBeSent));
         // The file has no answer to a press, so after a restart it may have been made.
         Restart();
         Assert.Equal(ReportIs.MayBeSent, Value(id).Is);
@@ -142,6 +137,79 @@ public sealed class FlightReportTests : ReportKeptSetUp
         _setup = _setup with { HandleTracker = false };
         Log();
         Assert.True(Snap().Flight!.Report!.MayBeSent);
+        Assert.True(_session.ReportMayBeSent);
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
+        Assert.False(_session.ReportMayBeSent);
+    }
+
+    /// <summary>A press that is given, with its answer still to come.</summary>
+    private TrackerStep? Given(PegasusLook look)
+    {
+        for (var i = 0; i < 30; i++)
+        {
+            Second();
+            if (_session.TrackerTurn(At(_now), TimeSpan.FromSeconds(_now), true, true, look.Told(), _session.TrackerLogNow()) is { } press) return press.Step;
+        }
+        return null;
+    }
+
+    private void Answer(string id, TrackerStep step, PressResult result) =>
+        _session.TrackerAnswered(id, step, new(result), TimeSpan.FromSeconds(_now));
+
+    /// <summary>The page stays as it was before the press, so its button could be pressed again.</summary>
+    [Theory]
+    [InlineData(TrackerStep.Complete, "late")]
+    [InlineData(TrackerStep.Complete, "lost")]
+    [InlineData(TrackerStep.Complete, "Pegasus restarted")]
+    [InlineData(TrackerStep.Complete, "cut off")]
+    [InlineData(TrackerStep.Submit, "late")]
+    [InlineData(TrackerStep.Submit, "lost")]
+    [InlineData(TrackerStep.Submit, "Pegasus restarted")]
+    [InlineData(TrackerStep.Submit, "cut off")]
+    public void Whatever_becomes_of_the_answer_the_end_is_pressed_once(TrackerStep step, string answer)
+    {
+        var id = Fly();
+        Log(TrackerSign.Completed);
+        if (step == TrackerStep.Submit) Assert.Equal(TrackerStep.Complete, Turns(End()));
+        var page = step == TrackerStep.Submit ? Looks.Summary : End();
+        Assert.Equal(step, Given(page));
+        if (answer == "cut off")
+        {
+            Restart();
+            SimAgain();
+            Log(TrackerSign.Completed);
+        }
+        else
+        {
+            // As long as a PC sleeps.
+            if (answer == "late") _now += 7200;
+            Answer(id, step, answer == "lost" ? PressResult.CantTell : PressResult.Pressed);
+        }
+        if (answer == "Pegasus restarted") page = page with { Window = "w2" };
+        Assert.Null(Turns(page, 90));
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+        Assert.Null(Turns(page));
+        Assert.Equal((false, step == TrackerStep.Submit), (Snap().Flight!.Report!.CanSend, _session.ReportMayBeSent));
+        Assert.Contains("before you press anything", Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
+    }
+
+    [Theory]
+    [InlineData(TrackerStep.Complete, "press Complete Flight, then Submit in Pegasus.")]
+    [InlineData(TrackerStep.Submit, "press Submit in Pegasus.")]
+    public void A_press_the_file_does_not_take_is_the_pilots(TrackerStep step, string line)
+    {
+        var breakable = new SessionRestartTests.Breakable(_store);
+        _session = Open(breakable);
+        var id = Fly();
+        Log(TrackerSign.Completed);
+        if (step == TrackerStep.Submit) Assert.Equal(TrackerStep.Complete, Turns(End()));
+        breakable.SaveFails = true;
+        var page = step == TrackerStep.Submit ? Looks.Summary : End();
+        Assert.Null(Given(page));
+        Assert.Equal((false, ReportIs.NotSent), (_session.ReportMayBeSent, Value(id).Is));
+        Assert.Equal($"wayPoint needs you: {line}", Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
+        breakable.SaveFails = false;
+        Assert.Null(Given(page));
     }
 
     [Theory]
