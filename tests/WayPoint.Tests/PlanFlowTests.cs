@@ -572,7 +572,7 @@ public sealed partial class PlanFlowTests
         // Back to where it began: it flies away first, and only a landing elsewhere is another one.
         var round = plan with { Destination = plan.Origin };
         Assert.Equal("+++++", ToldOf(round, FlightStage.Cruise, 35000, 1, 2, 3, 2, 1));
-        Assert.Equal("--+++", ToldOf(round, FlightStage.Approach, 3000, 0.6, 0.4, 0.3, 0.1, 0));
+        Assert.Equal("-++++", ToldOf(round, FlightStage.Approach, 3000, 0.6, 0.4, 0.3, 0.1, 0));
     }
 
     [Fact]

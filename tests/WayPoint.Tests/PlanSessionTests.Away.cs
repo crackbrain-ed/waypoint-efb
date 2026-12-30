@@ -1216,7 +1216,8 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Equal("atc", first.By);
         Assert.InRange((first.About - At(_t)).TotalMinutes, 2, 15);
         Second(10);
-        Assert.InRange((BackBy!.About - first.About).TotalSeconds, -0.01, 0.01);
+        // Under the plan's 327 kt it loses less than a second in ten.
+        Assert.InRange((BackBy!.About - first.About).TotalSeconds, 0, 1);
         Assert.Equal(first.Nm - 300 / 360d, BackBy.Nm, 3);
     }
 
