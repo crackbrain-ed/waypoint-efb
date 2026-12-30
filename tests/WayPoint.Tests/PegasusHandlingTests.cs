@@ -1867,9 +1867,10 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     private void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new(true, signs), _now);
 
-    private void OpenAgain()
+    private void OpenAgain(Action? closed = null)
     {
         _session.Shutdown(_now);
+        closed?.Invoke();
         _now = _now.AddSeconds(90);
         _clock.Advance(_now - _clock.GetUtcNow());
         var plugins = SimBriefPlugged.QuietWithTracker;
@@ -2094,8 +2095,6 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [Theory]
     [InlineData("nothing")]
     [InlineData("loaded again at the gate")]
-    [InlineData("slewed in the cruise")]
-    [InlineData("slewed on the approach")]
     [InlineData("paused for 10 min")]
     [InlineData("frozen for just under 2 min")]
     [InlineData("frozen for 40 s")]
@@ -2121,9 +2120,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("silent for 15 s, wayPoint restarted, far away", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
     [InlineData("silent, wayPoint restarted, back after 10 min", "Nothing came from MSFS for over 2 min, so wayPoint sends no report.", "nothing came from MSFS for over 2 min.")]
     [InlineData("tracked anew in the cruise", "Pegasus started tracking after off blocks, so wayPoint sends no report.", "Pegasus started tracking after off blocks.")]
-    [InlineData("slewed down, on in the air", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
-    [InlineData("slewed down, on at the ground", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
-    [InlineData("slewed onto the stand", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
+    [InlineData("slewed in the cruise", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
+    [InlineData("slewed on the approach", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
+    [InlineData("slewed down, on in the air", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
+    [InlineData("slewed down, on at the ground", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
+    [InlineData("slewed onto the stand", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
     [InlineData("MSFS closed", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
     [InlineData("MSFS closed after Resume", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
     [InlineData("MSFS closed while wayPoint was", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
@@ -2211,6 +2212,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Null(System.Text.Json.JsonSerializer.Deserialize<SavedState>("""{"TrackedBefore":true}""")!.ReportMarks);
         var later = System.Text.Json.JsonSerializer.Deserialize<SavedState>("""{"TrackedBefore":true,"ReportMarks":{"Froze":true,"NotKnownYet":true},"NotKnownEither":{"A":1}}""")!;
         Assert.Equal((true, new ReportMarks(Froze: true)), (later.TrackedBefore, later.ReportMarks));
+        Assert.DoesNotContain("Slewed\"", System.Text.Json.JsonSerializer.Serialize(new ReportMarks(Froze: true)));
     }
 
     /// <summary>The flight is resumed on the approach, so that what was seen at Dispatch has to come from the file.</summary>
@@ -2454,15 +2456,20 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("from the stand", false)]
     [InlineData("through the air", false)]
     [InlineData("over a restart", false)]
+    [InlineData("over two restarts", false)]
+    [InlineData("until between two restarts", false)]
+    [InlineData("seen only after a restart", false)]
+    [InlineData("unseen, while wayPoint was closed", false)]
     [InlineData("never", true)]
     [InlineData("before the take-off", true)]
     [InlineData("to another stand", true)]
+    [InlineData("to another stand, over a restart", true)]
     public void Slewed_to_the_destination_after_a_landing_elsewhere_the_report_is_the_pilots(string slews, bool sends)
     {
         _setup = _setup with { SubmitReport = true };
         _now = Support.Example().StartUtc.AddSeconds(-90);
         OpenAgain();
-        double on = sends ? 0 : 0.2, moves = slews switch { "never" or "before the take-off" => 0, "to another stand" => 0.01, _ => on };
+        double on = sends ? 0 : 0.2, moves = slews switch { "never" or "before the take-off" => 0, "to another stand" or "to another stand, over a restart" => 0.01, _ => on };
         var read = 0;
         var last = Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + on } },
             // A restart reads the plan from its text again.
@@ -2470,13 +2477,26 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal((FlightStage.TaxiIn, true), (_session.Snapshot(_now).Stage.Id, last.Sample.OnGround));
         SimSampled Parked(double by) => last with { Sample = last.Sample with { GroundSpeedKt = 0, ParkingBrakeSet = true, EnginesRunning = [false, false, null, null], Longitude = last.Sample.Longitude + by } };
         if (slews == "from the stand") Seconds(Parked(0), 15);
-        for (var i = 1; moves > 0 && i <= 300; i++)
+        void Restart()
         {
-            Feed(slews == "from the stand" ? Parked(0) : last, s => s with { Slew = true, Longitude = s.Longitude + moves * i / 300, OnGround = slews != "through the air" || i is < 60 or > 240 });
-            if (slews != "over a restart" || i != 100) continue;
             OpenAgain();
             Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
             SimThere();
+        }
+        for (var i = 1; moves > 0 && i <= 300; i++)
+        {
+            if (i == 1 && slews is "seen only after a restart" or "unseen, while wayPoint was closed")
+            {
+                Restart();
+                i = 300;
+            }
+            if (slews.StartsWith("unseen", StringComparison.Ordinal)) break;
+            var held = slews != "until between two restarts" || i <= 150;
+            Feed(slews == "from the stand" ? Parked(0) : last, s => s with { Slew = held, Longitude = s.Longitude + moves * i / 300, OnGround = slews != "through the air" || i is < 60 or > 240 });
+            if ((i == 100 && slews.Contains("restart", StringComparison.Ordinal)) || (i == 200 && slews == "over two restarts")) Restart();
+            if (slews != "until between two restarts" || i != 151) continue;
+            Restart();
+            break;
         }
         var parked = Parked(moves);
         Seconds(parked, 15);
@@ -2488,9 +2508,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Slewed_down_over_a_restart_the_report_is_the_pilots(bool slewed)
+    [InlineData("down", "Slew was on after the take-off")]
+    [InlineData("and flown on before the restart", "Slew was on after the take-off")]
+    [InlineData("down, marked by an older version", "Slew was on at the touchdown")]
+    [InlineData("not", null)]
+    public void Slewed_over_a_restart_in_the_air_the_report_is_the_pilots(string how, string? held)
     {
         _setup = _setup with { SubmitReport = true };
         var example = Support.Example();
@@ -2498,14 +2520,23 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         _now = example.StartUtc.AddSeconds(-90);
         OpenAgain();
         var last = Stand(p => p, seconds: 2600);
-        for (var i = 0; i < 5; i++) Feed(last, s => s with { Slew = slewed, Latitude = s.Latitude + i * 1e-4 });
-        OpenAgain();
+        for (var i = 0; i < 10; i++) Feed(last, s => s with { Slew = held is not null && (how == "down" || (how.StartsWith("and", StringComparison.Ordinal) && i < 5)), Latitude = s.Latitude + i * 1e-4 });
+        Assert.Equal(how == "down" || how.StartsWith("and", StringComparison.Ordinal), _store.Load(_session.FlightId!)!.State.ReportMarks?.Slewed is { LandedElsewhere: false });
+        OpenAgain(() =>
+        {
+            if (!how.EndsWith("version", StringComparison.Ordinal)) return;
+            using var file = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_folder.Db};Pooling=False");
+            file.Open();
+            using var command = file.CreateCommand();
+            command.CommandText = "UPDATE flights SET detector_state = json_set(detector_state, '$.ReportMarks', json('{\"SlewedDown\":true}'))";
+            Assert.Equal(1, command.ExecuteNonQuery());
+        });
         Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
         SimThere();
         Seconds(parked, 15);
         Log(TrackerSign.Completed);
-        Assert.Equal(slewed ? null : TrackerStep.Complete, PressOn(parked, TheEnd));
-        if (slewed) StillYours("Slew was on at the touchdown, so wayPoint sends no report. Send it in Pegasus yourself.");
+        Assert.Equal(held is null ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
+        if (held is not null) StillYours($"{held}, so wayPoint sends no report. Send it in Pegasus yourself.");
     }
 
     [Theory]
@@ -2528,6 +2559,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         }
         else _now = _now.AddSeconds(900);
         for (var i = 0; i < 3; i++) Feed(parked, s => s with { Slew = true });
+        Assert.NotNull(_store.Load(_session.FlightId!)!.State.ReportMarks?.Slewed);
         Seconds(parked, 30);
         Log(TrackerSign.Completed);
         Assert.Null(PressOn(parked, TheEnd));

@@ -132,8 +132,9 @@ public sealed partial class FlightSession
         { LandingUnknown: true } => ReportYours.LandingUnseen,
         { TrackedBefore: true } => ReportYours.TrackedBefore,
         { ReportMarks.SlewedDown: true } => ReportYours.SlewedDown,
+        { ReportMarks.Slewed.LandedElsewhere: false } => ReportYours.Slewed,
         { LeftFrom: { } left } when plan?.Origin is { Lat: { } lat, Lon: { } lon } && Geo.DistanceNm(left.Lat, left.Lon, lat, lon) > PlanFlow.AtOriginNm => ReportYours.LeftElsewhere,
-        { FirstLanding.FlownOn: true } => ReportYours.LandedElsewhereFirst,
+        { ReportMarks.Slewed: not null } or { FirstLanding.FlownOn: true } => ReportYours.LandedElsewhereFirst,
         { ReportMarks.Interrupted: true } => ReportYours.Interrupted,
         { ReportMarks.Froze: true } => ReportYours.Froze,
         { ReportMarks.TrackedLate: true } => ReportYours.TrackedLate,
@@ -161,27 +162,7 @@ public sealed partial class FlightSession
         var marked = false;
         if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before.Grounded == true && (before.GapLatitude ?? before.Latitude) is { } lat && (before.GapLongitude ?? before.Longitude) is { } lon)
             flight.State.LeftFrom = new(lat, lon);
-        // The pick-up began a new detector, and while slew is on that one doesn't learn whether it was on the ground.
-        if (_slewedBefore is { } kept)
-        {
-            if (kept.Flight == flight.Id && before.Grounded is null)
-                before = before.Latitude is null ? kept.Last : before with { Grounded = kept.Last.Grounded };
-            else _slewedBefore = null;
-        }
-        if (before.Grounded == false && FlightPresence.Grounded(sample) is { } down)
-        {
-            var slews = sample.Slew == true;
-            marked |= Mark(flight, m => m with { SlewedDown = down && (m.SlewedDown || slews || _slewedInAir || before.Slewed) });
-            _slewedInAir = !down && slews;
-        }
-        // Moved there by slew, it was not flown to its destination: it landed elsewhere.
-        if (before is { Grounded: true, Latitude: { } y, Longitude: { } x } && (sample.Slew == true || before.Slewed) && HasFlown(flight) && !(flight.State.FirstLanding is { FlownOn: true })
-            && sample is { Latitude: { } toY, Longitude: { } toX }
-            && Destination(flight) is { } to && Geo.DistanceNm(y, x, to.Lat, to.Lon) > PlanFlow.AtOriginNm && Geo.DistanceNm(toY, toX, to.Lat, to.Lon) <= PlanFlow.AtOriginNm)
-        {
-            flight.State.FirstLanding = (flight.State.FirstLanding ?? new(flight.State.End?.Airport, null)) with { FlownOn = true };
-            marked = true;
-        }
+        marked |= MarkSlew(flight, at, sample);
         // The sim was closed while wayPoint was. A start time that can't be read tells nothing.
         if (OffBlocks(flight) && flight.State.SimStartedAt is { } was && _simStartedAt is { } its && was != its)
             marked |= Mark(flight, m => m with { Interrupted = true });
@@ -196,9 +177,38 @@ public sealed partial class FlightSession
         return marked;
     }
 
-    private bool _slewedInAir;
-    /// <summary>The last reading before a pick-up, where slew was on in it.</summary>
-    private (string Flight, DetectorState Last)? _slewedBefore;
+    /// <summary>What can't be told is the pilot's: only a slew before the take-off, or one that stays at the destination after landing there, is none.</summary>
+    private bool MarkSlew(StoredFlight flight, DateTimeOffset at, SimSample sample)
+    {
+        if (flight.State.ReportMarks?.Slewed is not null || sample is not { Latitude: { } lat, Longitude: { } lon }) return false;
+        var before = flight.State.Detector;
+        var own = Own(flight);
+        (double Lat, double Lon)? from = before is { Latitude: { } y, Longitude: { } x } ? (y, x) : null;
+        var down = own.Stages.LastOrDefault(s => s.Stage is not null)?.Stage is FlightStage.TaxiIn or FlightStage.OnStand or FlightStage.TaxiOut && HasFlown(own);
+        var elsewhere = down && from is not null && Destination(flight) is not null && !Near(from, Destination(flight));
+        // A new detector has no time of its last reading.
+        var unseen = before.LastAt is not { } last || at - last > _rules.NoDataAfter;
+
+        if (sample.Slew != true && !before.Slewed)
+        {
+            // Nobody saw how it came to its destination from there: flown or slewed, it had landed elsewhere.
+            if (!elsewhere || !(unseen || Geo.DistanceNm(from!.Value.Lat, from.Value.Lon, lat, lon) > HiddenTaxiNm)
+                || !Near((lat, lon), Destination(flight)) || flight.State.FirstLanding is { FlownOn: true }) return false;
+            flight.State.FirstLanding = (flight.State.FirstLanding ?? new(flight.State.End?.Airport, null)) with { FlownOn = true };
+            return true;
+        }
+        if (down && Near(from, Destination(flight)) && Near((lat, lon), Destination(flight))) return false;
+        // This reading may be the first one of the recording, and then says nothing about where it left.
+        var began = _figures?.BeganOnGroundAt;
+        var held = sample.Slew == true && before.Slewed && !unseen;
+        if (!HasFlown(own) && !before.AirborneSeen && (held || FlightPresence.Grounded(sample) == true)
+            && (Near((lat, lon), Departure(flight)) || (Near((lat, lon), began) && (from is null ? Departure(flight) is null : Near(from, began))))) return false;
+        return Mark(flight, m => m with { Slewed = new(from?.Lat, from?.Lon, elsewhere) });
+
+        static bool Near((double Lat, double Lon)? place, (double Lat, double Lon)? airport) =>
+            place is { } p && airport is { } a && Geo.DistanceNm(p.Lat, p.Lon, a.Lat, a.Lon) <= PlanFlow.AtOriginNm;
+    }
+
     /// <summary>The last reading in the air, where wayPoint was started or connected anew in a silence and nothing was recorded since.</summary>
     private (string Flight, (double Lat, double Lon, DateTimeOffset At) Last)? _silentFrom;
 

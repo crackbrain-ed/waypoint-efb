@@ -111,6 +111,9 @@ public sealed class StageDetector
     /// <summary>The flight is known to have flown, so Prepare is never inferred for it.</summary>
     public void MarkAirborne() => _s.AirborneSeen = true;
 
+    /// <summary>For a new one: where the aircraft was last read, and whether slew was on there.</summary>
+    public void LastRead(DetectorState last) => (_s.Latitude, _s.Longitude, _s.Slewed) = (last.Latitude, last.Longitude, last.Slewed);
+
     /// <inheritdoc cref="DetectorState.Correct"/>
     public void Correct(FlightStage? stage) => _s.Correct(stage);
 
