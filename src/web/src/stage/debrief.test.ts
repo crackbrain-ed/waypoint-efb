@@ -15,7 +15,7 @@ import type { LineStretch } from './linePlace.ts';
 import { pathOf, seenTimes } from './debrief/path.ts';
 import { headOf } from './head.ts';
 import { pictureOf } from './picture.ts';
-import { drawnOf, layoutOf, planeLength, viewOf } from '../ui/line/geometry.ts';
+import { drawnOf, endOfLine, layoutOf, viewOf } from '../ui/line/geometry.ts';
 import { netOf } from './net.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
@@ -324,21 +324,34 @@ test('the touchdown point says about until the sim gave the place, and why where
   assert.equal(point(null, 0, 'noRunwayData').note, 'wayPoint has no runway data.');
 });
 
-test('a flight that parked ends at the gate, and one that nobody saw on blocks ends at On blocks', () => {
-  const s = debriefViews.done().told, d = whole(), end = (t: ReturnType<typeof top>) => [t.line.aircraft.at, t.line.nodes.at(-1)!.id, t.line.nodes.at(-1)!.state];
-  assert.deepEqual(end(top(s)), [15.5, 'gateIn', 'at']);
-  d.figures.onBlocksAt = null;
-  assert.deepEqual(end(top(s, {}, d)).slice(0, 2), [14.5, 'on']);
+test('a flight ends at On blocks, with its stand where that was read and seen, and only of the airport the page tells', () => {
+  const s = debriefViews.done().told, d = whole(), end = (t: ReturnType<typeof top>) => { const { id, state, note } = t.line.nodes.at(-1)!; return [t.line.aircraft.at, id, state, note]; };
+  assert.deepEqual(end(top(s)), [15.5, 'on', 'at', 'Stand 4']);
+  assert.equal(top(s).line.nodes[0].label, 'Parking 25');
+  const told = (ended: Debrief['ended'], airport: string | null, read = true) => { const t = structuredClone(s); t.flight!.keptPlaces![1].airport = airport; return end(top(t, {}, read ? whole((x) => { x.ended = ended; }) : null))[3]; }, moved = structuredClone(s), stored = (keptPlaces?: Debrief['keptPlaces']) => { const { nodes } = top(s, {}, whole((x) => { x.keptPlaces = keptPlaces; }), false).line; return [nodes[0].label, nodes.at(-1)!.note]; };
+  const [there, back, away] = [{ kind: 'diverted', airport: 'XEXC' }, { kind: 'returned', airport: 'XEXA' }, { kind: 'awayFromAirport', airport: null }] as const;
+  assert.deepEqual([told(there, 'XEXC'), told(back, 'XEXA')], ['Stand 4', 'Stand 4'], 'ended elsewhere and come back');
+  assert.deepEqual([told(there, 'XEXB'), told(there, null), told(back, 'XEXC'), told(away, 'XEXC'), told(undefined, 'XEXC')], Array(5).fill(null), 'a stand of another airport than the one it tells');
+  assert.deepEqual([told(undefined, null), told(undefined, 'XEXB', false), told(undefined, 'XEXC', false), told(undefined, null, false)], ['Stand 4', 'Stand 4', null, null], 'kept without its airport, and before the recording is read');
+  moved.flight!.keptPlaces![1].at = d.startedAt;
+  assert.equal(end(top(moved))[3], null, 'the stand it left again');
+  const { offBlocksAt, onBlocksAt } = d.figures, at = (stage: 'taxiOut' | 'onStand', time: string | null, name: string, airport: string | null) => ({ stage, at: time, name, airport, rollBegan: null });
+  assert.deepEqual([stored(), ...[['XEXA', 'XEXB'], [null, null]].map(([from, to]) => stored([at('taxiOut', offBlocksAt, 'Gate B12', from), at('onStand', onBlocksAt, 'Stand 7', to)]))], [['Parked', null], ['Gate B12', 'Stand 7'], ['Parked', 'Stand 7']], 'from the Logbook');
+  d.figures.onBlocksAt = s.flight!.figures.onBlocksAt = null;
+  assert.deepEqual(end(top(s, {}, d)), [15.5, 'on', 'done', 'not seen']);
 });
 
-test('on every width the flight that ended has its gate with the sign, and off blocks and on blocks with their times', () => {
-  const s = debriefViews.done().told, { model } = pictureOf(top(s).line, headOf(s), null), now = drawnOf(model);
-  for (const [width, height, edge] of [[1304, 424, 40], [712, 400, 28], [390, 300, 18], [360, 300, 18], [320, 300, 18]]) for (const steps of [null, { under: 'ld', height: 56, width: 160 }]) {
+test('on every width the flight that ended has On blocks with its sign, its time and the stand, and off blocks with its time', () => {
+  const s = debriefViews.done().told, { model: wide } = pictureOf(top(s).line, headOf(s), null);
+  for (const [width, height, edge] of [[1304, 424, 40], [712, 400, 28], [390, 300, 18], [360, 300, 18], [320, 300, 18]]) for (const small of [null, { height: 56, width: 160 }]) {
+    const { nodes, hangs: under } = endOfLine(wide.nodes, width <= 390), model = { ...wide, nodes }, now = drawnOf(model), steps = small && { ...small, under };
     const { stops } = layoutOf(model, now, viewOf(model, now, { width, height, edge }, steps), steps), said = (id: string) => stops.find((s) => s.stop.id === id && s.look !== 'dot'), where = `${width}${steps ? ' with steps' : ''}`;
-    const gate = said('gateIn');
-    assert.ok(gate?.signX !== undefined && gate.signX >= 0 && gate.signX < gate.wordsX, `${where}: the gate`);
-    assert.ok(gate.wordY > gate.y || gate.y - gate.wordY >= planeLength({ width }, 376) * 0.34 + 4, `${where}: the gate's words clear of the tail`);
-    assert.deepEqual(['off', 'on'].map((id) => !!said(id)?.last), [true, true], `${where}: off blocks and on blocks`);
+    const end = said('on');
+    assert.ok(end?.signX !== undefined && end.signX >= 0 && end.signX < end.wordsX && end.wordY > end.y, `${where}: the end`);
+    assert.deepEqual(['off', 'on'].map((id) => said(id)?.last), ['10:03Z', '10:47Z, Stand 4'], `${where}: off blocks and on blocks`);
+    const landing = said('ld');
+    assert.deepEqual([under, !!nodes.find((n) => n.id === 'ld')!.above], width <= 390 ? ['on', true] : ['ld', false], `${where}: the steps`);
+    if (width <= 390) assert.ok(landing && landing.wordY < landing.y, `${where}: the landing has its words over the line`);
     // The name of the first gate is over its own mark, close to it.
     const first = said('gateOut');
     if (first) assert.ok(Math.abs(first.wordsX - first.x) < 0.01 && Math.abs(first.wordY - first.y) < 40, `${where}: ${first.wordsX - first.x}, ${first.wordY - first.y}`);

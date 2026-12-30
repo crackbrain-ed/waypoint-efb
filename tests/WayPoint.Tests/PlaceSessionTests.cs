@@ -83,7 +83,7 @@ public sealed class PlaceSessionTests : IDisposable
         Maps(_rig, PlaceTests.Flown.Map);
         Fly(_rig, 0, LiftOff + 20, flown: true);
         var id = _rig.Id;
-        (S, string, string?, DateTimeOffset?)[] left = [(S.TaxiOut, "Parking 25", null, null), (S.Climb, "Runway 09", "XEXA", Support.At(392))];
+        (S, string, string?, DateTimeOffset?)[] left = [(S.TaxiOut, "Parking 25", "XEXA", null), (S.Climb, "Runway 09", "XEXA", Support.At(392))];
         Assert.Equal(left, Kept(_rig));
         if (restarted) Restart(LiftOff + 21);
         Fly(_rig, LiftOff + 21, 635 + Up, flown: true);
@@ -93,11 +93,12 @@ public sealed class PlaceSessionTests : IDisposable
             Assert.Equal(left, Kept(_rig));
             Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
         }
-        Assert.Equal([.. left, (S.OnStand, "Stand 4", null, null)], Kept(_rig));
+        Assert.Equal([.. left, (S.OnStand, "Stand 4", "XEXA", null)], Kept(_rig));
         var kept = Stored(id);
         Assert.Equal(["Parking 25", "Runway 09", "Stand 4"], kept.PlacesKept().Select(p => p.Place.Name));
         Assert.All(kept.PlacesKept(), p => Assert.Equal((p.Place.Seq, 0), (p.Row.Seq, p.Row.Segment)));
         Assert.DoesNotContain(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected);
+        Assert.Equal(_rig.Now.Flight!.KeptPlaces, _rig.Session.Debrief(id, Support.At(_rig.T)).Debrief!.KeptPlaces);
     }
 
     [Fact]
@@ -132,7 +133,7 @@ public sealed class PlaceSessionTests : IDisposable
 
         Assert.Equal(["Parking 25", "Taxiway J", "Taxiway B", "Runway 09", "Taxiway E"], shown);
         Assert.Equal((PlaceKind.Stand, "Stand 4", "XEXA"), (_rig.Now.Flight!.AirportPlace!.Kind, _rig.Now.Flight.AirportPlace.Name, _rig.Now.Flight.AirportPlace.Airport));
-        Assert.Equal([(S.TaxiOut, "Parking 25", null, null), (S.Prepare, "Stand 4", null, null)], Kept(_rig));
+        Assert.Equal([(S.TaxiOut, "Parking 25", "XEXA", null), (S.Prepare, "Stand 4", "XEXA", null)], Kept(_rig));
         Stored(_rig.Id);
         var told = Assert.Single(_rig.Store.LoadEvents(_rig.Id), e => e.Kind == EventKind.TakeOffRejected);
         var top = Way[392..448].Max(s => s.Sample.GroundSpeedKt!.Value);
@@ -234,7 +235,7 @@ public sealed class PlaceSessionTests : IDisposable
         var id = _rig.Id;
         _rig.Close();
         var (row, place) = Stored(id).PlacesKept().Last();
-        Assert.Equal((S.OnStand, "Stand 4"), (row.Stage, place.Name));
+        Assert.Equal((S.OnStand, "Stand 4", "XEXA"), (row.Stage, place.Name, place.Airport));
     }
 
     [Fact]

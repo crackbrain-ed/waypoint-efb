@@ -79,6 +79,7 @@ public sealed partial class FlightSession
                 Approach = ApproachOf(debrief.Figures, rows),
                 Real = RealOf(flight, rows, kept, metrics),
                 Rejected = RejectedOf(store.LoadEvents(id), rows),
+                KeptPlaces = KeptPlaces(flight),
             });
         }
         catch (StoreException)

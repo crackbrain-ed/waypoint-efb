@@ -163,6 +163,7 @@ export interface Debrief {
   approach?: Approach | null;
   /** The take-offs that were rejected, oldest first. `topKt` is null unless the whole roll was read, `runway` where it was not read. */
   rejected?: { at: string; topKt: number | null; runway: string | null }[];
+  keptPlaces?: KeptPlace[];
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
@@ -902,7 +903,7 @@ export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn
 /** Where on an airport the aircraft is (WayPoint.Core/Session/Snapshot.cs). `none`: on nothing the airport has. The name is the sim's own, null when it has none. */
 export interface AirportPlace { kind: 'none' | 'stand' | 'taxiway' | 'runway'; name: string | null; airport: string | null }
 
-/** The place a stage began at: the stand left (taxiOut), returned to (prepare) or parked on (onStand), or the runway of the take-off (climb), with its airport and when the roll began. */
+/** The place a stage began at: the stand left (taxiOut), returned to (prepare) or parked on (onStand), or the runway of the take-off (climb), with when the roll began. `airport`: null where it is not known. */
 export interface KeptPlace { stage: 'prepare' | 'taxiOut' | 'climb' | 'onStand'; at: string | null; name: string; airport: string | null; rollBegan: string | null }
 
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
