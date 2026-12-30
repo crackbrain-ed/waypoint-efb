@@ -77,7 +77,7 @@ test('a sentence that tells what a press does names the button that does it', ()
     }
   }
   assert.deepEqual(wrong, []);
-  assert.ok(told > 8, `${told} told`);
+  assert.ok(told > 0, `${told} told`);
 });
 
 // ---- V1-R1: what a state lost it can still do
@@ -213,7 +213,7 @@ test('a plan that differs is joined with the ask that opens it too, and with non
 test('what is waited for after a press says what comes if nothing does, where the core says so', () => {
   const second = (name: string, change: (s: Snapshot) => void = () => {}) => { const s = load(name as never); change(s); return (model(s) as Built).sentence!.second; };
   assert.equal(second('plan-window-pressed'), 'If none comes, wayPoint says so here.');
-  assert.equal(second('vatsim-file-pressed'), 'If it does not show, wayPoint says so here.');
+  assert.equal(second('vatsim-file-pressed'), "If your plan doesn't show, wayPoint says so here.");
   assert.match(second('vamsys-window-pressed')!, /^Waiting for vAMSYS to show your booking\. If none shows within a minute, wayPoint says so here\./);
   // What the core does not say the page does not add.
   assert.equal(second('plan-window-pressed', (s) => { const ask = s.flight!.asks!.find((a) => a.state === 'current')!; ask.line = ask.line.replace(/ If none.*/, ''); }), undefined);

@@ -37,7 +37,7 @@ const talking = (s: Snapshot): Snapshot => {
   s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXA_TWR', frequency: '120.500', at: new Date(Date.parse(s.now) - 20000).toISOString(), text: 'XAMPLE1, contact me on 120.500 please.' }];
   return s;
 };
-const failed = (): Snapshot => rests('vatsim-file-working', 'pageChanged', 'wayPoint did not file: the page is not the form it knows. Press Look at the form to check it and file it there.', { open: 'Look at the form' });
+const failed = (): Snapshot => rests('vatsim-file-working', 'pageChanged', 'wayPoint did not file: the page is not the form it knows. Look over the form, then file it there.', { open: 'Look at the form' });
 export const dispatchViews = {
   book: () => [after('vamsys-window-working', 1), false], plan: () => [after('plan-window-working', 4), false], wait: () => [after('plan-window-pressed', 13), false],
   fill: () => [after('vatsim-file-working', 6), false], file: () => [human(), false], sent: () => [after('vatsim-file-pressed', 12), false], conn: () => [after('vatsim-connect-sent', 3), false],

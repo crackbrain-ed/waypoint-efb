@@ -162,7 +162,7 @@ export const awayRows: Record<AwayStep, Row> = {
     filled: filing, link: (c) => (c.away.button ? carryOn(c) : null), at: ['file', 'work'],
   },
   filingUnknown: {
-    says: () => caution('unknown', "wayPoint doesn't know if the plan was filed.", say('{network} does not show it yet. wayPoint keeps looking.')), values: 'own',
+    says: () => caution('unknown', "wayPoint doesn't know if the plan was filed.", say("{network} doesn't show it yet. wayPoint keeps looking.")), values: 'own',
     filled: press('dis.filingOpen', 'Look at {network}', 'external'), link: carryOn, at: ['file', 'unknown'],
   },
   back: {

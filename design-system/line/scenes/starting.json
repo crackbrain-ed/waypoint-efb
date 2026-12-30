@@ -13045,8 +13045,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Submit the flight plan.",
-   "second": "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
+   "words": "File your flight plan.",
+   "second": "Press Send to VATSIM on your booking at your airline's site.",
    "tag": "Your turn",
    "work": true
   },
@@ -13061,7 +13061,7 @@
     "on": [
      {
       "press": "dis.filingRead",
-      "label": "Look again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      }

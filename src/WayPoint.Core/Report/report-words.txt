@@ -75,7 +75,6 @@ Unlock
 Velopack
 Windows
 World
-Wrong
 You're
 a
 about
@@ -925,6 +924,7 @@ removes
 rename
 renamed
 reopen
+replace
 replacing
 replay
 report
@@ -1272,6 +1272,7 @@ works
 would
 write
 written
+wrong
 wwwroot
 year
 yes

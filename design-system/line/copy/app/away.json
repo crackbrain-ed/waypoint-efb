@@ -88,7 +88,7 @@
   "wayPoint does not file this one. It will see yours.",
   "Filing your flight plan again",
   "wayPoint doesn't know if the plan was filed.",
-  "{net} does not show it yet. wayPoint keeps looking.",
+  "{net} doesn't show it yet. wayPoint keeps looking.",
   "not known",
   "No ATC online",
   "{back}.{filed} Check your squawk{squawk}. Online here: {online}.",

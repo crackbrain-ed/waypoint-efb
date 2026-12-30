@@ -113,7 +113,7 @@ test('a sign-in that is tried again has every way on beside it, and asks nothing
 
 test('once the aircraft moves the filing is not looked at again: the core takes no such press then', () => {
   const { s, presses } = inState(rowIn('file', 'pageChanged'), true);
-  assert.ok(presses.some((p) => p.press === 'dis.filingRead'));
+  assert.equal(presses.find((p) => p.press === 'dis.filingRead')?.label, 'Look for my plan');
   s.flight!.active = true;
   assert.ok(!JSON.stringify(drawn(s)).includes('dis.filingRead'));
 });
