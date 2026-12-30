@@ -269,6 +269,7 @@ test('in the take-off roll the speed leads and the aircraft is at Take-off with 
 const ranOn = (name: string | null, where?: string) => (s: Snapshot) => {
   const { plan, figures } = s.flight!, runway = (airport: string) => ({ name: `Runway ${name}`, airport: where ?? airport });
   Object.assign(plan!, { originRunway: '27', destinationRunway: '27' });
+  s.flight!.keptPlaces = [{ stage: 'taxiOut', at: figures.offBlocksAt!, name: 'Stand 4', airport: null, rollBegan: null }];
   if (!name) return;
   s.flight!.airportPlace = { kind: 'runway', ...runway(plan!.from) };
   s.flight!.keptPlaces = [{ stage: 'climb', at: figures.takeOffAt, ...runway(plan!.from), rollBegan: null }, { stage: 'taxiIn', at: figures.landedAt, ...runway(plan!.to), rollBegan: null }];
@@ -296,6 +297,9 @@ test('after the take-off and the landing the runway used stays with its gate, an
     assert.deepEqual(told('27'), [null, ['27', null]]);
     assert.deepEqual(told('09', 'XEXC'), [null, ['09', null]]);
     assert.deepEqual(told(null), [null, ['not known', null], ['27', 'plan']]);
+    // One from before places were kept says nothing of its runway.
+    const old = at(view, (s) => { ranOn(null)(s); delete s.flight!.keptPlaces; });
+    assert.deepEqual(old.stops[gate].rows.filter((r) => r.label === 'Runway'), []);
     assert.equal(at(view, ranOn('09')).sentence!.tone, 'plain');
   }
 });

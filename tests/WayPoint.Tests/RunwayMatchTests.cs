@@ -54,6 +54,23 @@ public sealed class RunwayMatchTests(ITestOutputHelper output) : IDisposable
 
     private static readonly Strip West = new("24", "06", 47.2, 8.4, 238.4);
 
+    /// <param name="apart">How far the parallel one is to the right, in ft.</param>
+    /// <param name="beside">How far the list has both to the left of where they are.</param>
+    [Theory]
+    [InlineData(400, 0, "24L")]
+    [InlineData(400, 50, "24L")]
+    // The parallel one is the nearer one of the list, and the only one that holds the place.
+    [InlineData(400, 300, null)]
+    [InlineData(2000, 100, null)]
+    [InlineData(200, 0, null)]
+    public void A_take_off_roll_names_a_runway_only_where_the_list_leaves_no_other(double apart, double beside, string? told)
+    {
+        Strip At(string name, string other, double right) { var (lat, lon) = Off(West.Lat, West.Lon, West.Heading, 0, right); return West with { Name = name, Other = other, Lat = lat, Lon = lon }; }
+        var runways = List(At("24L", "06R", -beside), At("24R", "06L", apart - beside));
+        (double, double) On(double along) => Off(West.Lat, West.Lon, West.Heading, along, 0);
+        Assert.Equal(told, RunwayMatch.Rolling(On(3000), On(3200), runways)?.Name);
+    }
+
     private static RunwayDirectory List(params Strip[] strips) => RunwayDirectoryTests.Read(strips.Select(s => s.Row).ToArray());
 
     /// <summary>

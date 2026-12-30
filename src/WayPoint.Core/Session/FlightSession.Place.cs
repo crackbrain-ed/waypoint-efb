@@ -75,9 +75,11 @@ public sealed partial class FlightSession
         }
         // In the air already with the stage not told yet, or the same reading once more.
         if (!ground || (speed >= _stageRules.TakeOffRollKt && _rolledFrom == (lat, lon))) return;
+        // At this speed the place shown is a runway or nothing: a map that has the aircraft beside every runway is asked here.
+        var place = speed < _stageRules.TakeOffRollKt ? null : PlaceFinder.Find(_maps, sample);
         _rolledOn = speed < _stageRules.TakeOffRollKt ? null
-            : _placeNow is { Kind: PlaceKind.Runway, Name: { } name } place ? (name, place.Airport)
-            : _placeNow is null or { Kind: PlaceKind.Runway } && _rolledFrom is { } from && RunwayMatch.Rolling(from, (lat, lon), Runways) is { } end ? (Named(end), end.Airport)
+            : place is { Kind: PlaceKind.Runway, Name: { } name } ? (name, place.Airport)
+            : place is null or { Kind: PlaceKind.Runway } && _rolledFrom is { } from && RunwayMatch.Rolling(from, (lat, lon), Runways) is { } end ? (Named(end), end.Airport)
             : null;
         _rolledFrom = (lat, lon);
     }

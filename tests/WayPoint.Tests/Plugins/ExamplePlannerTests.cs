@@ -71,6 +71,17 @@ public sealed class ExamplePlannerTests
         Assert.All(flow.Picked.Fixes, f => Assert.Null(f.WindFromDeg));
     }
 
+    [Theory]
+    [InlineData("9", "09")]
+    [InlineData("9L", "09L")]
+    [InlineData("09", "09")]
+    [InlineData("27R", "27R")]
+    public void The_plan_s_runway_is_written_as_every_other_source_has_it(string said, string runway)
+    {
+        var picked = Pressed(ExamplePlanner.Line("a", At(60), off: At(3600), more: [$"out={said}", $"in={said}"])).Flow.Picked!;
+        Assert.Equal((runway, runway), (picked.OriginRunway, picked.DestinationRunway));
+    }
+
     [Fact]
     public void By_which_is_only_what_both_sides_say()
     {

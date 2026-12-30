@@ -53,10 +53,11 @@ public static class PlanRoute
     public static double? MinutesAhead(PlanSummary plan, double? lat, double? lon, double nm, double? groundSpeedKt, double? simRate, bool descending = false) =>
         Locate(plan, lat, lon) is Located at ? Timed(plan, at, groundSpeedKt, simRate, descending)(at.Here + nm) : Minutes(nm, groundSpeedKt, simRate);
 
-    /// <summary>A plan that has no time for a place has the speed of now.</summary>
+    /// <summary>A plan that has no time for a place, or 0 for all of them, has the speed of now.</summary>
     private static Func<double, double?> Timed(PlanSummary plan, Located at, double? groundSpeedKt, double? simRate, bool descending)
     {
-        var bySpeed = descending && at.Fixes.FindIndex(f => f.Ident == "TOD") is var tod && (tod < 0 || at.Along[tod] <= at.Here);
+        var bySpeed = !plan.Fixes.Any(f => f.SecondsFromTakeOff > 0)
+            || descending && at.Fixes.FindIndex(f => f.Ident == "TOD") is var tod && (tod < 0 || at.Along[tod] <= at.Here);
         var seconds = at.Fixes.Select(f => f.SecondsFromTakeOff).ToArray();
         // The navlog ends short of the runway; the plan's landing does not.
         if ((plan.Times.EstOn - plan.Times.EstOff)?.TotalSeconds is { } air && !(air < seconds.Max())) seconds[^1] = air;
