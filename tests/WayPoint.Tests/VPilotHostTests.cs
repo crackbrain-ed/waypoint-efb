@@ -402,6 +402,7 @@ public sealed class VPilotHostTests
     public async Task Without_the_plugin_a_callsign_in_use_is_said_and_nothing_is_offered()
     {
         await using var run = await Run.Start(on: false);
+        await run.Host.Setup("tools", new { ticked = new[] { "msfs2024", "vpilot" } });
         run.Vatsim.Other = "XAMPLE1";
         await run.Filed();
         await run.Feed();
