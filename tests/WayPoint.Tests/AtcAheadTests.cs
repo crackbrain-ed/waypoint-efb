@@ -258,7 +258,7 @@ public sealed class AtcAheadTests
     [Fact]
     public void In_a_critical_phase_the_ATC_ahead_waits_and_then_says_the_minutes_left()
     {
-        double? Left(Watched w) => w.Titles.SingleOrDefault(t => t.StartsWith("ATC ahead", StringComparison.Ordinal)) is { } t ? double.Parse(t.Split(' ')[3], System.Globalization.CultureInfo.InvariantCulture) : null;
+        double? Left(Watched w) => w.Titles.SingleOrDefault(t => t.StartsWith("ATC ahead", StringComparison.Ordinal)) is { } t ? double.Parse(t.Split(' ')[^2], System.Globalization.CultureInfo.InvariantCulture) : null;
         var (told, held) = (new Watched(), new Watched());
         var lon = 0.0;
         int t = 0;
