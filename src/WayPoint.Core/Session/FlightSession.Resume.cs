@@ -31,11 +31,34 @@ public sealed partial class FlightSession
         if (flight.State.Detector is { Latitude: { } lat, Longitude: { } lon, LastAt: { } at } seen) flight.State.OwnLast = new(lat, lon, at, seen.Grounded, _figures?.LastHeightFt);
     }
 
-    /// <summary>The current segment holds readings of this flight. An older file doesn't tell: there they count as its own.</summary>
+    /// <summary>The current segment holds readings of this flight. Without a last place nobody can tell: there they count as its own.</summary>
     private static bool HasOwn(SavedState state) => state.SegmentFirstAt is { } first && !(state.OwnLast?.At < first);
 
-    private static void SetApart(StoredFlight flight, DateTimeOffset at) =>
-        flight.State.Elsewhere = [.. flight.State.Elsewhere ?? [], new(flight.State.Segment, flight.State.OwnLast?.At ?? flight.InterruptedAt ?? at, null)];
+    private static void SetApart(StoredFlight flight, DateTimeOffset at, int? segment = null) =>
+        flight.State.Elsewhere = [.. flight.State.Elsewhere ?? [], new(segment ?? flight.State.Segment, flight.State.OwnLast?.At ?? flight.InterruptedAt ?? at, null)];
+
+    /// <summary>
+    /// A version before 1.0.19 kept no last place, no mark of what MSFS cut off, and took all it read under the question for the flight's.
+    /// Each segment is looked at as this version does while it reads. Nothing that is in the file is changed.
+    /// </summary>
+    private void JudgeOlder(StoredFlight flight)
+    {
+        var state = flight.State;
+        static bool Sims(InterruptionCause? cause) => cause is InterruptionCause.SimClosed or InterruptionCause.FlightReplaced;
+        if ((Sims(flight.InterruptionCause) || Sims(state.SegmentCause)) && flight.Stages.Any(s => s.Segment < state.Segment && s.Stage is not (null or FlightStage.Prepare)))
+            Mark(flight, m => m with { Interrupted = true });
+        foreach (var rows in TrackOf(flight).Where(r => r.Sample is { Latitude: not null, Longitude: not null } && !FlightPresence.AtNullIsland(r.Sample) && !FlightPresence.Loading(r.Sample)).GroupBy(r => r.Segment).OrderBy(g => g.Key))
+        {
+            var (first, last) = (rows.First(), rows.Last());
+            if (state.OwnLast is not null && rows.Select(r => Fits(flight, r.Sample, r.At, elsewhere: false)).FirstOrDefault(fits => fits is not null) == false)
+            {
+                SetApart(flight, first.At, rows.Key);
+                continue;
+            }
+            BackAtPlace(flight, first.At);
+            state.OwnLast = new(last.Sample.Latitude!.Value, last.Sample.Longitude!.Value, last.At, FlightPresence.Grounded(last.Sample), last.Sample.HeightAboveGroundFt);
+        }
+    }
 
     /// <summary>
     /// What is read far from the flight goes into a segment that is not its own. The place is asked once per segment, as a load or
