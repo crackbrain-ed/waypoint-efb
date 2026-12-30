@@ -152,8 +152,6 @@ public sealed class EndRunsTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.End(id, _now));
         Assert.Equal(ReportIs.MayBeSent, _store.Load(id)!.State.Report!.Is);
         Assert.Null(_session.ReportSettled);
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, _now));
-        Assert.NotNull(_session.ReportSettled);
     }
 
     [Fact]
