@@ -1650,6 +1650,8 @@ export interface Insights {
     caught: { catches: number; days: number; items: CaughtItem[] };
   };
   logbook: LogRow[];
+  /** The flights that were stopped, each with its place in the list of all, the newest being 0. In `logbook` and in the numbers they are not: only the hours count them. */
+  stopped?: { at: number; row: LogRow }[];
   coaching: Coaching;
   /** Null without an import. */
   imported: ImportedView | null;

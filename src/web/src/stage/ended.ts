@@ -8,3 +8,4 @@ const WORDS: Record<Ended['kind'], string> = {
 export const endedWord = ({ kind }: Ended): string => WORDS[kind];
 /** "Returned to XEXA". */
 export const endedSay = ({ kind, airport }: Ended): string => (airport ? `${WORDS[kind]} ${kind === 'stoppedAfterLanding' ? 'at' : 'to'} ${airport}` : WORDS[kind]);
+export const wasStopped = ({ kind }: Ended): boolean => kind === 'stoppedInFlight' || kind === 'stoppedAfterLanding';

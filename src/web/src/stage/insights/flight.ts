@@ -6,7 +6,7 @@ import { pointsText, REASON_WORDS, whyOf as partWhy } from '../../score.ts';
 import type { Debrief, FlightPage, Gap, Insights, MeasureId, Part, PartId, Reason, Score, ToldSide } from '../../state.ts';
 import { stageName } from '../../viewModel.ts';
 import { formatNumber, formatTime, shortDate } from '../../wire/format.ts';
-import { flownRoute, tabNames } from '../logbook.ts';
+import { flownRoute, listed, tabNames } from '../logbook.ts';
 import { headOf, heroOf, type LastFlight } from './last.ts';
 import { measuredBy } from './measured.ts';
 import { USUAL_RULE } from './measures.ts';
@@ -37,7 +37,7 @@ export function flightHero({ flight: row, usual, account }: FlightPage, d: Debri
 }
 /** Before it is read, from its row in the logbook. */
 export function flightHead(view: Insights, id: string): string {
-  const row = view.logbook.find((r) => r.id === id);
+  const row = listed(view).find((r) => r.id === id);
   return row ? headOf(dayOf(row.date), row, null) : words.title;
 }
 

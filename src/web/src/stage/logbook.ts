@@ -5,7 +5,7 @@ import { READ_AGAIN } from '../phrases.ts';
 import type { ImportedRow, Insights, LogRow, ScoreSummary, Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
-import { endedWord } from './ended.ts';
+import { endedWord, wasStopped } from './ended.ts';
 import { csvSay } from './insights/csv.ts';
 import { measuredBy } from './insights/measured.ts';
 import { measures, standSay, USUAL_RULE } from './insights/measures.ts';
@@ -65,6 +65,7 @@ const landingText = (touch: Touch) => `${touch.figure} ${leadUnit(touch)}`;
 /** The words its own page leads with (insights/last.ts). */
 function stoodSay(row: LogRow, view: Insights): string {
   const { stoodOut } = row, touch = touchOf(row, view.band);
+  if (row.ended && wasStopped(row.ended)) return touch ? landingText(touch) : 'Not compared';
   if (stoodOut === 'waits') return 'Not worked out yet';
   if (stoodOut === 'tooFew') return row.atStand !== null ? standSay(row.atStand).join(' ') : touch ? landingText(touch) : 'Too few flights before it to compare';
   const value = stoodOut === 'nothing' ? null : row.measures[view.measures.indexOf(stoodOut)] ?? null;
@@ -100,7 +101,10 @@ export const list = {
   columns: { flight: 'Flight', stood: 'What stood out', block: 'Block', landing: 'Touchdown', score: 'Landing score' },
 };
 
-export const countSay = (view: Insights) => plural(view.flights, 'flight');
+/** With the stopped ones: what stands over the list and beside the hours. */
+export const countSay = (view: Insights) => plural(view.flights + (view.stopped?.length ?? 0), 'flight');
+/** Every flight of the list, the newest first. What counts goes by `view.logbook` alone. */
+export const listed = ({ logbook, stopped }: Insights): LogRow[] => (stopped ?? []).reduce((rows, { at, row }) => [...rows.slice(0, at), row, ...rows.slice(at)], logbook);
 /** Null: every flight could be read. */
 export const leftOut = ({ unreadable }: Insights) => (unreadable ? `${plural(unreadable, 'flight')} not read and left out.` : null);
 
