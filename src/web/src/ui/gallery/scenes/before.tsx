@@ -109,7 +109,7 @@ export default function Scene({ view = 'first' }: { view?: string }) {
           actions: ((dispatch || way) && !alone || form.more.length > 0 || ask) && <>
             {note ? ask : (ask || start) && <div className="wl-app-shell__pair" data-one={!(pair || (phone && low)) || undefined}>{ask}{pair && more}{start}</div>}
             {!alone && on}
-            {low ? <span className="wl-page-before__links">{more}</span> : !pair && more}
+            {form.case?.id === 'unsent' ? <span className="wl-page-before__links" data-answers="">{more}</span> : !pair && more}
           </>,
           boxes: <>
             {form.boxes.map((box) => (box.id === 'way' ? <div className="wl-page-before__way" data-wide={form.boxes.length % 2 === 1} key={box.id}><Drawing box={box} /></div> : <Drawing key={box.id} box={box} />))}
