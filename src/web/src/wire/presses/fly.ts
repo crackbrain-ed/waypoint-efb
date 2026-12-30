@@ -1,6 +1,6 @@
 // The presses before a flight: the form, the airline's lists, the events.
 import {
-  listCalls, postAppsLater, postCheckPlan, postCheckSessions, postPlan, postSignIn, postStart, type StartRequest,
+  listCalls, postAppsLater, postCheckPlan, postCheckSessions, postDone, postPlan, postSignIn, postStart, type StartRequest,
 } from '../../answer.ts';
 import { searchAirports } from '../../airports.ts';
 import type { SessionSite } from '../../state.ts';
@@ -51,6 +51,7 @@ export const fly = {
   'fly.events.read.network': { on: 'Link "Read again" in Events', does: "read the network's events", who: 'all', send: () => lists.readNetworkEvents() },
   'fly.airports.find': { on: 'Typing in an airport list', does: 'search airports', who: 'all', newest: true, each: ({ typed }: { typed: string }) => typed, send: ({ typed }: { typed: string }) => searchAirports(typed) },
   'fly.reportSent': { on: 'Button "It\'s sent"', does: 'end the reminder', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'reportSent' }) },
+  'fly.withoutReport': { on: 'Link "Finish without it" at the reminder', does: 'end the reminder: that flight has no report', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postDone(flight, true) },
   'fly.recent.all': { on: 'Link "All flights"', does: 'open the Logbook', who: 'all' },
   'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
   'fly.apps.show': { on: 'Link "Show in Flows" at the line about newer versions of the apps', does: "open the first one's row in Flows", who: 'pc' },

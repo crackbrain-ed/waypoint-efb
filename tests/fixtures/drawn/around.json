@@ -256,6 +256,7 @@
   "fly.sessions",
   "fly.signIn",
   "fly.swap",
+  "fly.withoutReport",
   "found.answer",
   "found.back",
   "found.fly",
@@ -336,8 +337,8 @@
   ]
  },
  "scenes": {
-  "pc": 484,
-  "device": 505,
+  "pc": 489,
+  "device": 510,
   "book": 0
  }
 }

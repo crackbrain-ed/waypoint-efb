@@ -157,7 +157,7 @@ test('no other airline is offered while a booking is open, and the ways without 
 test('each other press sends what today sends: a sign-in, the window, the report, the plan and the site', async () => {
   const wants: [keyof typeof caseViews, string, unknown[]][] = [
     ['signedOut', 'Sign in', [['/api/sessions/vamsys/sign-in', null]]], ['asks', 'Open the window', [['/api/airline/show', null]]], ['jumping', 'Show the window', [['/api/airline/show', null]]],
-    ['unsent', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['unsent', 'Open Pegasus', [['/api/flights/example-9/pegasus/open', null]]], ['unsentOff', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['byHand', 'Open vAMSYS', [['/api/airline/open', null]]], ['jumpFailed', 'Try again', [['/api/airline/jumpseat', { icao: 'XEXA', notThrough: false }]]],
+    ['unsent', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['unsent', 'Finish without it', [['/api/flights/example-9/done', { without: true }]]], ['unsent', 'Open Pegasus', [['/api/flights/example-9/pegasus/open', null]]], ['unsentOff', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['byHand', 'Open vAMSYS', [['/api/airline/open', null]]], ['jumpFailed', 'Try again', [['/api/airline/jumpseat', { icao: 'XEXA', notThrough: false }]]],
   ];
   for (const [view, label, want] of wants) {
     const b = await openBefore(caseViews[view]());
@@ -242,7 +242,7 @@ const kinds = (b: Open) => side(b).map((e) => [e.textContent!.trim(), /wl-button
 
 test('an unsent report: looking in its tracker is the filled button, Dispatch the quiet one that still works, and "It\'s sent" the quietest', async () => {
   const b = await openBefore(caseViews.unsent());
-  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]]);
+  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]]);
   await press(b, 'Dispatch');
   assert.equal(b.starts().length, 1);
   b.end();
@@ -254,15 +254,42 @@ test('an unsent report: looking in its tracker is the filled button, Dispatch th
   s.end();
 });
 
+test('several unsent reports: one line with their count and the newest, "It\'s sent" answers that one, and a double click no other', async () => {
+  const view = caseViews.unsentSeveral(), b = await openBefore(view), now = (more: Partial<Snapshot>) => ({ ...view.snapshot, lists: { version: 'v1', at: 'ready' } as never, ...more });
+  assert.deepEqual([words(b), kinds(b)], ['Report 1 of 5 was not seen as sent: XAMPLE9, 9 Jun. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]]);
+  const answers = () => b.sent.filter((x) => /report\/sent/.test(x.url)), clock = Date.now;
+  try {
+    let at = 1000;
+    Date.now = () => at;
+    await press(b, "It's sent");
+    const next = now({ unsentReportFlight: 'example-8', unsentReportCount: 2, unsentReportAt: undefined });
+    await answers()[0].answer(next);
+    b.page.update(next);
+    await tick();
+    assert.match(words(b), /^Report 1 of 2 was not seen as sent: XAMPLE9\. /);
+    at += 200;
+    await press(b, "It's sent");
+    await press(b, 'Finish without it');
+    assert.deepEqual(answers().map((x) => x.url), ['/api/flights/example-9/report/sent']);
+    at += 800;
+    await press(b, "It's sent");
+    assert.deepEqual(answers().map((x) => x.url), ['/api/flights/example-9/report/sent', '/api/flights/example-8/report/sent']);
+  } finally { Date.now = clock; }
+  b.page.update(now({ unsentReport: '', unsentReportCount: 2, unsentReportAt: undefined }));
+  await tick();
+  assert.match(words(b), /^Report 1 of 2 was not seen as sent\. /);
+  b.end();
+});
+
 test('the report of a flight that ended elsewhere: the pilot sends it, and why', async () => {
   const b = await openBefore(caseViews.unsentElsewhere());
-  assert.deepEqual([words(b), labels(b)], ['The report for XAMPLE9 was not seen as sent. That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.', ['Open Pegasus', 'Dispatch', "It's sent"]]);
+  assert.deepEqual([words(b), labels(b)], ['The report for XAMPLE9 was not seen as sent. That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.', ['Open Pegasus', 'Dispatch', "It's sent", 'Finish without it']]);
   b.end();
 });
 
 test('C3-R2: without a tracker that can be opened there is no button for it, and Dispatch stays the filled one', async () => {
   const b = await openBefore(caseViews.unsentOff());
-  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Dispatch', 'filled'], ["It's sent", 'link']]]);
+  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Dispatch', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link']]]);
   assert.equal(b.page.all('[data-press="fly.openTracker"]').length, 0);
   b.end();
 });
@@ -282,9 +309,9 @@ test('C3-R2: the button and the sentence name the tracker of that flight, not to
 test('an unsent report: one filled button at most, whatever stands beside it', async () => {
   const chosen = caseViews.unsent, nothing = () => { const v = before('vamsysVatsim'); Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }); return v; };
   const wants: [string, BeforeView, string[][]][] = [
-    ['nothing chosen', nothing(), [['Open Pegasus', 'filled'], ["It's sent", 'link']]],
-    ['nothing chosen and an app off', switchedOff(nothing(), ['vpilot']), [['Open Pegasus', 'filled'], ["It's sent", 'link']]],
-    ['an app off', switchedOff(chosen(), ['vpilot']), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]],
+    ['nothing chosen', nothing(), [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link']]],
+    ['nothing chosen and an app off', switchedOff(nothing(), ['vpilot']), [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link']]],
+    ['an app off', switchedOff(chosen(), ['vpilot']), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]],
   ];
   for (const [name, view, want] of wants) { const b = await openBefore(view); assert.deepEqual(kinds(b), want, name); b.end(); }
   // Without the reminder the app that is off has its words and its way.
@@ -321,7 +348,7 @@ test('a button that is named is in the view, in every case with an unsent report
   const v = caseViews.byHand();
   Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
   const b = await openBefore(v);
-  assert.deepEqual(kinds(b), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]);
+  assert.deepEqual(kinds(b), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]);
   await press(b, 'Dispatch');
   assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: '', to: '', asks: true }]);
   b.end();
@@ -333,7 +360,7 @@ test('the tracker that can not be opened is said, and the reminder keeps its pre
   await b.sent.find((x) => /pegasus\/open/.test(x.url))!.answer({ error: { message: "Pegasus's window is hidden: open it from its tray icon.", code: 'tool-hidden' } }, 409);
   await tick();
   assert.match(words(b), /^Pegasus's window is hidden: open it from its tray icon\./);
-  assert.deepEqual(labels(b), ['Open Pegasus', 'Dispatch', "It's sent"]);
+  assert.deepEqual(labels(b), ['Open Pegasus', 'Dispatch', "It's sent", 'Finish without it']);
   b.end();
 });
 

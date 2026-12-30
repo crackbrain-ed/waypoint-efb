@@ -1140,7 +1140,7 @@ export interface StepState {
 
 export interface Snapshot {
   now: string;
-  /** Until the next Dispatch or "It's sent", of a flight finished without its report: whose report was not seen as sent; '' when the callsign is unknown. */
+  /** Until "It's sent", of the newest flight finished without its report: whose report was not seen as sent; '' when the callsign is unknown. */
   unsentReport?: string;
   /** That flight, for "It's sent". */
   unsentReportFlight?: string;
@@ -1148,6 +1148,10 @@ export interface Snapshot {
   unsentReportTracker?: string;
   /** That flight did not end at its planned airport, so its report is the pilot's. */
   unsentReportElsewhere?: boolean;
+  /** How many such flights there are; absent below two. */
+  unsentReportCount?: number;
+  /** When the newest of several ended; absent when unknown. */
+  unsentReportAt?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
