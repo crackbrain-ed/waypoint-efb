@@ -80,5 +80,5 @@ test('no text is selected while a drawing is dragged, and all text around it sti
   const { place } = draw(h(EveningSlip, { ...slip(EVENING_1), value: null, press: 'example', onPick: () => {}, moves: { at: [0, 100], now: 1, name: 'Minutes', words: 'Cruise', press: 'example.move', onPick: () => {} }, now: { wind: null, ground: false, wire: 'example.now', values: [{ id: 'stage', name: 'Stage', text: 'Cruise' }] } }));
   const held = [...place.querySelectorAll(off.join())];
   assert.deepEqual(held.map((e) => e.getAttribute('role')), ['slider']);
-  for (const around of ['.wl-evening-slip__now', '.wl-evening-slip__parts', '.wl-evening-slip__say']) assert.equal(place.querySelector(around)!.closest(off.join()), null, around);
+  for (const around of ['.wl-evening-slip__now', '.wl-evening-slip__band', '.wl-evening-slip__say']) assert.equal(place.querySelector(around)!.closest(off.join()), null, around);
 });
