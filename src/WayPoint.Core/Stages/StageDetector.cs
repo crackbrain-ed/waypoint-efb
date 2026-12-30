@@ -22,6 +22,9 @@ public sealed record DetectorState
     /// <summary>Slew was on in the last reading that was taken in.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Slewed { get; set; }
 
+    /// <summary>Slew lifted it off the ground and was let go there. Until it rests on the ground, or moves off in the air, it falls.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool LetGo { get; set; }
+
     /// <summary>The first reading after the open gap had slew on, and was where only a flight in the gap can have brought it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool FlewInGap { get; set; }
 
@@ -158,9 +161,16 @@ public sealed class StageDetector
 
         var gap = _s.GapFrom is { } from;
         if (gap) AcrossGap(at, sample, ground, changes);
+        _s.LetGo = !gap && (_s.LetGo || (_s.Slewed && _s.Grounded == true)) && (ground == true || sample.GroundSpeedKt < _rules.TaxiMinKt);
         _s.Slewed = false;
         var first = gap || !_s.Continuous;
         _s.Time += dt;
+        if (_s.LetGo)
+        {
+            // Falling is no take-off, and nor is a bounce.
+            if (ground == false) ground = null;
+            if (Confirmed("rest", ground == true, _rules.GroundFlipConfirm, at, dt, first, out _)) _s.LetGo = false;
+        }
 
         for (var i = 0; i < sample.EnginesRunning.Length; i++)
             if (sample.EnginesRunning[i] is not null) _s.EnginesRead |= 1 << i;

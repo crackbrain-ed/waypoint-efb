@@ -189,7 +189,7 @@ public sealed partial class FlightSession
         // A new detector has no time of its last reading.
         var unseen = before.LastAt is not { } last || at - last > _rules.NoDataAfter;
 
-        if (sample.Slew != true && !before.Slewed)
+        if (sample.Slew != true && !before.Slewed && !before.LetGo)
         {
             // Nobody saw how it came to its destination from there: flown or slewed, it had landed elsewhere.
             if (!elsewhere || !(unseen || Geo.DistanceNm(from!.Value.Lat, from.Value.Lon, lat, lon) > HiddenTaxiNm)
@@ -200,8 +200,10 @@ public sealed partial class FlightSession
         if (down && Near(from, Destination(flight)) && Near((lat, lon), Destination(flight))) return false;
         // This reading may be the first one of the recording, and then says nothing about where it left.
         var began = _figures?.BeganOnGroundAt;
-        var held = sample.Slew == true && before.Slewed && !unseen;
-        if (!HasFlown(own) && !before.AirborneSeen && (held || FlightPresence.Grounded(sample) == true)
+        // Lifted by slew, or falling after it, it has not taken off. What a gap hid in that slew can't be told.
+        var lifted = !unseen && before.GapFrom is null && !before.Confirmations.ContainsKey("flip")
+            && ((sample.Slew == true && before.Slewed) || (before.Grounded == true && sample.GroundSpeedKt < _stageRules.TaxiMinKt));
+        if (!HasFlown(own) && !before.AirborneSeen && (lifted || FlightPresence.Grounded(sample) == true)
             && (Near((lat, lon), Departure(flight)) || (Near((lat, lon), began) && (from is null ? Departure(flight) is null : Near(from, began))))) return false;
         return Mark(flight, m => m with { Slewed = new(from?.Lat, from?.Lon, elsewhere) });
 

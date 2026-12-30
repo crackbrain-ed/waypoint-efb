@@ -1735,7 +1735,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     /// <summary>Booked and flown to the stand, with Pegasus's "Completed" read. Gives the last sample.</summary>
     private SimSampled Stand(double destinationMovedDeg) => Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + destinationMovedDeg } });
 
-    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880, bool logged = true, Action? atTheGate = null, Func<SimSample, SimSample>? flown = null, bool planLate = false)
+    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880, bool logged = true, Action? atTheGate = null, Func<SimSample, SimSample?>? flown = null, bool planLate = false)
     {
         var example = Support.Example();
         var signals = example.Signals().TakeWhile(s => s.At <= example.StartUtc.AddSeconds(seconds)).ToList();
@@ -1750,7 +1750,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         }
         foreach (var given in signals)
         {
-            var signal = given switch { SimConnected there => there with { StartedAt = _simBegan }, SimSampled s when flown is not null => s with { Sample = flown(s.Sample) }, _ => given };
+            var signal = given switch { SimConnected there => there with { StartedAt = _simBegan }, SimSampled s when flown is not null => flown(s.Sample) is { } read ? s with { Sample = read } : null, _ => given };
+            if (signal is null) continue;
             if (!started && signal.At >= example.StartUtc.AddSeconds(20))
             {
                 started = true;
@@ -2505,6 +2506,41 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal(sends ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
         Assert.Equal(sends ? null : slews == "from the stand" ? "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself." : "This flight landed elsewhere first, so wayPoint sends no report. Send it in Pegasus yourself.", Flight().Report?.Held);
         Assert.Equal(sends, End() is { Kind: EndKind.Arrived, Final: true });
+    }
+
+    [Theory]
+    [InlineData("lifted, engines off", true)]
+    [InlineData("lifted, engines running", true)]
+    [InlineData("let go above the ground", true)]
+    [InlineData("let go in the air, and flies on", false)]
+    [InlineData("lifted, and away from the departure", false)]
+    [InlineData("on the ground, a gap, one reading in the air", false)]
+    [InlineData("on the ground, a gap, on the ground, in the air", false)]
+    public void Slew_at_the_departures_stand_is_none_after_the_take_off(string how, bool sends)
+    {
+        _setup = _setup with { SubmitReport = true };
+        _now = Support.Example().StartUtc.AddSeconds(-90);
+        OpenAgain();
+        var t = 4;
+        SimSample? Read(SimSample s)
+        {
+            t++;
+            var up = s with { OnGround = false, AltitudeFt = s.AltitudeFt + 300 - t };
+            return how switch
+            {
+                "lifted, engines off" => t is >= 60 and < 75 ? up with { Slew = true } : s,
+                "lifted, engines running" => t is >= 155 and < 170 ? up with { Slew = true } : s,
+                // It falls for longer than a take-off takes to be confirmed, and bounces.
+                "let go above the ground" => t is >= 150 and < 167 or 169 ? up with { Slew = t < 160 } : s,
+                "let go in the air, and flies on" => t is >= 150 and < 170 ? up with { Slew = t < 160, GroundSpeedKt = t > 161 ? 60 : 0 } : s,
+                "lifted, and away from the departure" => t is >= 20 and < 120 ? up with { Slew = true, Longitude = s.Longitude + 0.15 * Math.Sin((t - 20) * Math.PI / 100) } : s,
+                _ => t is >= 60 and < 65 ? s with { Slew = true } : t is >= 65 and < 80 ? null : t is >= 80 and < 85 ? (how.EndsWith("one reading in the air", StringComparison.Ordinal) ? t == 80 : t > 81) ? up with { Slew = true } : s with { Slew = true } : s,
+            };
+        }
+        var parked = Stand(p => p, flown: Read);
+        Assert.Equal(sends ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
+        if (!sends) StillYours("Slew was on after the take-off, so wayPoint sends no report. Send it in Pegasus yourself.");
+        else Assert.Equal((null, null), (_store.Load(_session.FlightId!)!.State.ReportMarks, _store.Load(_session.FlightId!)!.State.FirstLanding));
     }
 
     [Theory]
