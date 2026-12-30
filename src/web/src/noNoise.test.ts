@@ -19,7 +19,7 @@ const noisy = (text: string) => noise.test(kept.reduce((t, k) => t.replaceAll(k,
 test('N3.3: the search finds the noise in every spelling and leaves the times the pilot acts on', () => {
   for (const text of ['VATSIM read 19:40Z, every 15 s', 'wayPoint asks again in 12 s.', 'asks again in ${left} s.', 'asks again in {RetryIn} s.', "didn't see it running within 60 s.",
     'within {Wait(e.Tool).TotalSeconds:0} s.', 'next check in 12 s', 'saved 3 s ago', '${seconds} s ago', 'Read from the sim once a second.', 'looks every 5 minutes', 'MSFS was not ready after 15 minutes.', 'not ready within ${limit} min']) assert.match(text, noise);
-  for (const text of ['Connecting vPilot in 8 s', 'Wait 30 s, then try again.', 'It can ask again at 10:04Z.', 'starts in 20 min', 'ATC ahead in 6 min', '40 min ago', 'just now', 'Every flight you flew']) assert.doesNotMatch(text, noise);
+  for (const text of ['Connecting vPilot in 8 s', 'Wait 30 s, then try again.', 'It can ask again at 10:04Z.', 'starts in 20 min', 'ATC ahead in about 6 min', '40 min ago', 'just now', 'Every flight you flew']) assert.doesNotMatch(text, noise);
   assert.match('Closing your apps in ${c.secondsLeft} s', countdown);
   assert.match('Wait 30 s, then try again.', countdown);
 });

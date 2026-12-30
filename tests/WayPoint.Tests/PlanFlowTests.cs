@@ -522,9 +522,12 @@ public sealed partial class PlanFlowTests
         Assert.Equal(At_(-21.7, 27.5, 200, down: true).ToGoNm / 200 * 60, At_(-21.7, 27.5, 200, down: true).ToGoMinutes!.Value, 3);
         Assert.Equal(At_(-24.4, 5, 200).LandingAbout, At_(-24.4, 5, 200, down: true).LandingAbout);
         // A plan without times has the speed of now.
-        var bare = plan with { Fixes = [.. plan.Fixes.Select(f => f with { SecondsFromTakeOff = null })] };
-        var old = Assert.IsType<RoutePlace>(PlanRoute.Place(bare, -35, -23.4, 420, off));
-        Assert.Equal(old.ToGoNm / 420 * 60, old.ToGoMinutes!.Value, 3);
+        foreach (var none in new double?[] { null, 0 })
+        {
+            var bare = plan with { Fixes = [.. plan.Fixes.Select(f => f with { SecondsFromTakeOff = none })] };
+            var old = Assert.IsType<RoutePlace>(PlanRoute.Place(bare, -35, -23.4, 420, off));
+            Assert.Equal((old.ToGoNm / 420 * 60, old.TodNm!.Value / 420 * 60), (old.ToGoMinutes!.Value, old.TodMinutes!.Value));
+        }
     }
 
     [Theory]
@@ -548,7 +551,8 @@ public sealed partial class PlanFlowTests
     {
         var plan = Plans.Read("matching.json").Plan with { Origin = new("XEXA", 0, 0), Destination = new("XEXB", 0, 15) };
         // A degree is 60 miles, and 8 minutes long.
-        string Told(FlightStage stage, double feet, params double[] degrees)
+        string Told(FlightStage stage, double feet, params double[] degrees) => ToldOf(plan, stage, feet, degrees);
+        string ToldOf(PlanSummary plan, FlightStage stage, double feet, params double[] degrees)
         {
             var watch = new HeadingWatch();
             return string.Concat(degrees.Select((lon, i) =>
@@ -565,6 +569,10 @@ public sealed partial class PlanFlowTests
         Assert.Equal("+++", Told(FlightStage.Approach, 3000, 14, 14.4, 14.8));
         Assert.Equal("---", Told(FlightStage.Approach, 3000, 1, 0.8, 0.6));
         Assert.Equal("+++", Told(FlightStage.Climb, 3000, 1, 0.8, 0.6));
+        // Back to where it began: it flies away first, and only a landing elsewhere is another one.
+        var round = plan with { Destination = plan.Origin };
+        Assert.Equal("+++++", ToldOf(round, FlightStage.Cruise, 35000, 1, 2, 3, 2, 1));
+        Assert.Equal("-++++", ToldOf(round, FlightStage.Approach, 3000, 0.6, 0.4, 0.3, 0.1, 0));
     }
 
     [Fact]

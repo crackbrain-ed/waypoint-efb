@@ -348,7 +348,7 @@ States: plain, caution. Where: all pages.
 
 ### Line
 
-The whole flight as one line, from Book to the gate at the arrival. Use it once on the Fly page. Not as a progress bar for something else.
+The whole flight as one line, from Book to the stand at the arrival. Use it once on the Fly page. Not as a progress bar for something else.
 
 States: flown, flown offline, ATC online ahead, no ATC seen ahead, not known. Where: Fly.
 

@@ -52,10 +52,10 @@ public sealed partial class FlightSession
     private void KeepPlace(StoredFlight flight, FlightStage? was, StageChange change)
     {
         var row = flight.Stages[^1];
-        var stand = _detector?.Stand?.Stand.Name;
+        var stand = _detector?.Stand?.Stand;
         StagePlace? place = (was, change.Stage, change.Basis) switch
         {
-            (FlightStage.Prepare, FlightStage.TaxiOut, _) or (FlightStage.TaxiOut, FlightStage.Prepare, _) or (_, FlightStage.OnStand, _) when stand is not null => new(row.Seq, stand),
+            (FlightStage.Prepare, FlightStage.TaxiOut, _) or (FlightStage.TaxiOut, FlightStage.Prepare, _) or (_, FlightStage.OnStand, _) when stand?.Name is { } name => new(row.Seq, name, stand.Airport),
             (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _roll is { Runway.Name: { } runway } roll => new(row.Seq, runway, roll.Runway.Airport, roll.Began),
             (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _rolledOn is { } runway => new(row.Seq, runway.Name, runway.Airport, _roll?.Began),
             _ => null,
@@ -75,9 +75,11 @@ public sealed partial class FlightSession
         }
         // In the air already with the stage not told yet, or the same reading once more.
         if (!ground || (speed >= _stageRules.TakeOffRollKt && _rolledFrom == (lat, lon))) return;
+        // At this speed the place shown is a runway or nothing: a map that has the aircraft beside every runway is asked here.
+        var place = speed < _stageRules.TakeOffRollKt ? null : PlaceFinder.Find(_maps, sample);
         _rolledOn = speed < _stageRules.TakeOffRollKt ? null
-            : _placeNow is { Kind: PlaceKind.Runway, Name: { } name } place ? (name, place.Airport)
-            : _placeNow is null or { Kind: PlaceKind.Runway } && _rolledFrom is { } from && RunwayMatch.Rolling(from, (lat, lon), Runways) is { } end ? (Named(end), end.Airport)
+            : place is { Kind: PlaceKind.Runway, Name: { } name } ? (name, place.Airport)
+            : place is null or { Kind: PlaceKind.Runway } && _rolledFrom is { } from && RunwayMatch.Rolling(from, (lat, lon), Runways) is { } end ? (Named(end), end.Airport)
             : null;
         _rolledFrom = (lat, lon);
     }

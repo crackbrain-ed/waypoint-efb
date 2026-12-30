@@ -1,7 +1,10 @@
 [
   "Taxi to the runway.",
+  "Pushback.",
+  "Ready for take-off.",
   "Take-off roll.",
   "Lined up on another runway than planned.",
+  "Take-off rejected.",
   { "says": "{handling} pushes you back.", "reads": "GSX pushes you back." },
   "Altimeter",
   "QFE",

@@ -400,7 +400,7 @@ public sealed record DebriefView(
     /// <summary>The take-offs that were rejected, oldest first; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<RejectedView>? Rejected { get; init; }
-    /// <summary>As <see cref="FlightView.KeptPlaces"/>.</summary>
+    /// <summary>As in <see cref="FlightView.KeptPlaces"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<KeptPlaceView>? KeptPlaces { get; init; }
 }

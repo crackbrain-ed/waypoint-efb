@@ -120,7 +120,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:39",
+    "figure": "about 10:42",
     "unit": "Z"
    }
   ],
@@ -161,7 +161,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 15 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -356,7 +356,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -423,17 +423,6 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "not known"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "16",
-      "tag": "plan"
      }
     ]
    },
@@ -478,7 +467,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in about 4 min"
+      "text": "29 NM, in about 3 min"
      }
     ]
    },
@@ -493,17 +482,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:39Z"
+      "text": "10:42Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 15 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -528,28 +517,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:43Z"
+      "text": "10:46Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
+      "text": "on time"
      }
     ]
    }
@@ -560,7 +533,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -638,22 +611,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],
@@ -701,49 +664,49 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
    "marks": [
     {
-     "at": 7.424418426015772,
+     "at": 7.480418025365561,
      "kind": "point",
      "label": "XAAAC, 2 NM"
     },
     {
-     "at": 8.692690775498772,
+     "at": 8.708690667441092,
      "kind": "point",
      "label": ""
     }
    ],
    "winds": [
     {
-     "from": 6.810402129717301,
-     "to": 7.810402129717301,
+     "from": 6.869997658989777,
+     "to": 7.869997658989777,
      "kt": -30,
      "plan": false,
      "old": false,
      "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
-     "from": 7.810402129717301,
-     "to": 8.058554600757272,
+     "from": 7.869997658989777,
+     "to": 8.094554346403326,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
-     "from": 8.058554600757272,
-     "to": 8.946345387749385,
+     "from": 8.094554346403326,
+     "to": 8.954345333720546,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
-     "from": 8.946345387749385,
+     "from": 8.954345333720546,
      "to": 10,
      "kt": -18,
      "plan": true,
@@ -755,12 +718,12 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.310402129717301,
+     "to": 7.369997658989777,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.310402129717301,
+     "from": 7.369997658989777,
      "to": 12.5,
      "kind": "aheadAtc",
      "label": null
@@ -772,14 +735,14 @@
      "label": null
     },
     {
-     "from": 7.3926385276952296,
-     "to": 8.06909855979663,
+     "from": 7.4496404248833175,
+     "to": 8.104765762297152,
      "kind": "turbulence",
      "label": "turbulence"
     }
    ],
    "aircraft": {
-    "at": 7.310402129717301,
+    "at": 7.369997658989777,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -819,7 +782,7 @@
    "Wind at XAAAC, plan: tailwind 18 kt",
    "Wind at XAAAD, plan: tailwind 18 kt",
    "Wind at the top of descent, plan: tailwind 18 kt",
-   "Sunset 10:26Z"
+   "Sunset 10:25Z"
   ],
   "around": {
    "sky": {
@@ -870,9 +833,9 @@
    },
    "light": {
     "mark": {
-     "at": 8.14,
+     "at": 8.19,
      "kind": "sunset",
-     "time": "Sunset 10:26Z"
+     "time": "Sunset 10:25Z"
     },
     "stars": 0
    },
@@ -1124,12 +1087,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:39",
+       "time": "08:42",
        "word": "local"
       },
-      "zulu": "10:39Z",
+      "zulu": "10:42Z",
       "note": "landing, dark",
-      "said": "Local about 08:39, about 10:39 UTC, landing, dark"
+      "said": "Local about 08:42, about 10:42 UTC, landing, dark"
      },
      "first": true,
      "city": "off",
@@ -1265,7 +1228,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:39",
+    "figure": "about 10:42",
     "unit": "Z"
    }
   ],
@@ -1306,7 +1269,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 15 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -1501,7 +1464,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -1568,17 +1531,6 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "not known"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "16",
-      "tag": "plan"
      }
     ]
    },
@@ -1623,7 +1575,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in about 4 min"
+      "text": "29 NM, in about 3 min"
      }
     ]
    },
@@ -1638,17 +1590,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:39Z"
+      "text": "10:42Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 15 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -1673,28 +1625,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:43Z"
+      "text": "10:46Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
+      "text": "on time"
      }
     ]
    }
@@ -1705,7 +1641,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -1783,22 +1719,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],
@@ -1846,49 +1772,49 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
    "marks": [
     {
-     "at": 7.424418426015772,
+     "at": 7.480418025365561,
      "kind": "point",
      "label": "XAAAC, 2 NM"
     },
     {
-     "at": 8.692690775498772,
+     "at": 8.708690667441092,
      "kind": "point",
      "label": ""
     }
    ],
    "winds": [
     {
-     "from": 6.810402129717301,
-     "to": 7.810402129717301,
+     "from": 6.869997658989777,
+     "to": 7.869997658989777,
      "kt": -30,
      "plan": false,
      "old": false,
      "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
-     "from": 7.810402129717301,
-     "to": 8.058554600757272,
+     "from": 7.869997658989777,
+     "to": 8.094554346403326,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
-     "from": 8.058554600757272,
-     "to": 8.946345387749385,
+     "from": 8.094554346403326,
+     "to": 8.954345333720546,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
-     "from": 8.946345387749385,
+     "from": 8.954345333720546,
      "to": 10,
      "kt": -18,
      "plan": true,
@@ -1900,12 +1826,12 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.310402129717301,
+     "to": 7.369997658989777,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.310402129717301,
+     "from": 7.369997658989777,
      "to": 12.5,
      "kind": "aheadAtc",
      "label": null
@@ -1917,14 +1843,14 @@
      "label": null
     },
     {
-     "from": 7.3926385276952296,
-     "to": 8.06909855979663,
+     "from": 7.4496404248833175,
+     "to": 8.104765762297152,
      "kind": "turbulence",
      "label": "turbulence"
     }
    ],
    "aircraft": {
-    "at": 7.310402129717301,
+    "at": 7.369997658989777,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -2015,7 +1941,7 @@
    },
    "light": {
     "mark": {
-     "at": 8.14,
+     "at": 8.22,
      "kind": "sunrise",
      "time": "Sunrise 10:26Z"
     },
@@ -2269,12 +2195,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:39",
+       "time": "08:42",
        "word": "local"
       },
-      "zulu": "10:39Z",
+      "zulu": "10:42Z",
       "note": "landing, sun just up",
-      "said": "Local about 08:39, about 10:39 UTC, landing, sun just up"
+      "said": "Local about 08:42, about 10:42 UTC, landing, sun just up"
      },
      "first": true,
      "city": "off",
@@ -2410,7 +2336,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:39",
+    "figure": "about 10:42",
     "unit": "Z"
    }
   ],
@@ -2451,7 +2377,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 15 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -2646,7 +2572,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -2713,17 +2639,6 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "not known"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "16",
-      "tag": "plan"
      }
     ]
    },
@@ -2768,7 +2683,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in about 4 min"
+      "text": "29 NM, in about 3 min"
      }
     ]
    },
@@ -2783,17 +2698,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:39Z"
+      "text": "10:42Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 15 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -2818,28 +2733,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:43Z"
+      "text": "10:46Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
+      "text": "on time"
      }
     ]
    }
@@ -2850,7 +2749,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -2928,22 +2827,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],
@@ -2991,49 +2880,49 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
    "marks": [
     {
-     "at": 7.424418426015772,
+     "at": 7.480418025365561,
      "kind": "point",
      "label": "XAAAC, 2 NM"
     },
     {
-     "at": 8.692690775498772,
+     "at": 8.708690667441092,
      "kind": "point",
      "label": ""
     }
    ],
    "winds": [
     {
-     "from": 6.810402129717301,
-     "to": 7.810402129717301,
+     "from": 6.869997658989777,
+     "to": 7.869997658989777,
      "kt": -30,
      "plan": false,
      "old": false,
      "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
-     "from": 7.810402129717301,
-     "to": 8.058554600757272,
+     "from": 7.869997658989777,
+     "to": 8.094554346403326,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
-     "from": 8.058554600757272,
-     "to": 8.946345387749385,
+     "from": 8.094554346403326,
+     "to": 8.954345333720546,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
-     "from": 8.946345387749385,
+     "from": 8.954345333720546,
      "to": 10,
      "kt": -18,
      "plan": true,
@@ -3045,12 +2934,12 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.310402129717301,
+     "to": 7.369997658989777,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.310402129717301,
+     "from": 7.369997658989777,
      "to": 12.5,
      "kind": "aheadAtc",
      "label": null
@@ -3062,14 +2951,14 @@
      "label": null
     },
     {
-     "from": 7.3926385276952296,
-     "to": 8.06909855979663,
+     "from": 7.4496404248833175,
+     "to": 8.104765762297152,
      "kind": "turbulence",
      "label": "turbulence"
     }
    ],
    "aircraft": {
-    "at": 7.310402129717301,
+    "at": 7.369997658989777,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -3409,12 +3298,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:39",
+       "time": "08:42",
        "word": "local"
       },
-      "zulu": "10:39Z",
+      "zulu": "10:42Z",
       "note": "landing, dark",
-      "said": "Local about 08:39, about 10:39 UTC, landing, dark"
+      "said": "Local about 08:42, about 10:42 UTC, landing, dark"
      },
      "first": true,
      "city": "off",
@@ -3550,7 +3439,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:39",
+    "figure": "about 10:42",
     "unit": "Z"
    }
   ],
@@ -3591,7 +3480,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 15 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -3786,7 +3675,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -3853,17 +3742,6 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "not known"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "16",
-      "tag": "plan"
      }
     ]
    },
@@ -3908,7 +3786,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in about 4 min"
+      "text": "29 NM, in about 3 min"
      }
     ]
    },
@@ -3923,17 +3801,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:39Z"
+      "text": "10:42Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 15 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -3958,28 +3836,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:43Z"
+      "text": "10:46Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
+      "text": "on time"
      }
     ]
    }
@@ -3990,7 +3852,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -4068,22 +3930,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],
@@ -4131,49 +3983,49 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
    "marks": [
     {
-     "at": 7.424418426015772,
+     "at": 7.480418025365561,
      "kind": "point",
      "label": "XAAAC, 2 NM"
     },
     {
-     "at": 8.692690775498772,
+     "at": 8.708690667441092,
      "kind": "point",
      "label": ""
     }
    ],
    "winds": [
     {
-     "from": 6.810402129717301,
-     "to": 7.810402129717301,
+     "from": 6.869997658989777,
+     "to": 7.869997658989777,
      "kt": -30,
      "plan": false,
      "old": false,
      "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
-     "from": 7.810402129717301,
-     "to": 8.058554600757272,
+     "from": 7.869997658989777,
+     "to": 8.094554346403326,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
-     "from": 8.058554600757272,
-     "to": 8.946345387749385,
+     "from": 8.094554346403326,
+     "to": 8.954345333720546,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
-     "from": 8.946345387749385,
+     "from": 8.954345333720546,
      "to": 10,
      "kt": -18,
      "plan": true,
@@ -4185,12 +4037,12 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.310402129717301,
+     "to": 7.369997658989777,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.310402129717301,
+     "from": 7.369997658989777,
      "to": 12.5,
      "kind": "aheadAtc",
      "label": null
@@ -4202,14 +4054,14 @@
      "label": null
     },
     {
-     "from": 7.3926385276952296,
-     "to": 8.06909855979663,
+     "from": 7.4496404248833175,
+     "to": 8.104765762297152,
      "kind": "turbulence",
      "label": "turbulence"
     }
    ],
    "aircraft": {
-    "at": 7.310402129717301,
+    "at": 7.369997658989777,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -4544,12 +4396,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:39",
+       "time": "08:42",
        "word": "local"
       },
-      "zulu": "10:39Z",
+      "zulu": "10:42Z",
       "note": "landing, day",
-      "said": "Local about 08:39, about 10:39 UTC, landing, day"
+      "said": "Local about 08:42, about 10:42 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -4685,7 +4537,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:39",
+    "figure": "about 10:42",
     "unit": "Z"
    }
   ],
@@ -4726,7 +4578,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 15 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -4921,7 +4773,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -4988,17 +4840,6 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "not known"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "16",
-      "tag": "plan"
      }
     ]
    },
@@ -5043,7 +4884,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in about 4 min"
+      "text": "29 NM, in about 3 min"
      }
     ]
    },
@@ -5058,17 +4899,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:39Z"
+      "text": "10:42Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 15 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -5093,28 +4934,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:43Z"
+      "text": "10:46Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
+      "text": "on time"
      }
     ]
    }
@@ -5125,7 +4950,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -5203,22 +5028,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],
@@ -5266,49 +5081,49 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
    "marks": [
     {
-     "at": 7.424418426015772,
+     "at": 7.480418025365561,
      "kind": "point",
      "label": "XAAAC, 2 NM"
     },
     {
-     "at": 8.692690775498772,
+     "at": 8.708690667441092,
      "kind": "point",
      "label": ""
     }
    ],
    "winds": [
     {
-     "from": 6.810402129717301,
-     "to": 7.810402129717301,
+     "from": 6.869997658989777,
+     "to": 7.869997658989777,
      "kt": -30,
      "plan": false,
      "old": false,
      "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
-     "from": 7.810402129717301,
-     "to": 8.058554600757272,
+     "from": 7.869997658989777,
+     "to": 8.094554346403326,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
-     "from": 8.058554600757272,
-     "to": 8.946345387749385,
+     "from": 8.094554346403326,
+     "to": 8.954345333720546,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
-     "from": 8.946345387749385,
+     "from": 8.954345333720546,
      "to": 10,
      "kt": -18,
      "plan": true,
@@ -5320,12 +5135,12 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.310402129717301,
+     "to": 7.369997658989777,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.310402129717301,
+     "from": 7.369997658989777,
      "to": 12.5,
      "kind": "aheadAtc",
      "label": null
@@ -5337,14 +5152,14 @@
      "label": null
     },
     {
-     "from": 7.3926385276952296,
-     "to": 8.06909855979663,
+     "from": 7.4496404248833175,
+     "to": 8.104765762297152,
      "kind": "turbulence",
      "label": "turbulence"
     }
    ],
    "aircraft": {
-    "at": 7.310402129717301,
+    "at": 7.369997658989777,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -5675,12 +5490,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:39",
+       "time": "08:42",
        "word": "local"
       },
-      "zulu": "10:39Z",
+      "zulu": "10:42Z",
       "note": "landing, day",
-      "said": "Local about 08:39, about 10:39 UTC, landing, day"
+      "said": "Local about 08:42, about 10:42 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -5816,7 +5631,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:39",
+    "figure": "about 10:42",
     "unit": "Z"
    }
   ],
@@ -5857,7 +5672,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 15 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -6052,7 +5867,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -6119,17 +5934,6 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "not known"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "16",
-      "tag": "plan"
      }
     ]
    },
@@ -6174,7 +5978,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in about 4 min"
+      "text": "29 NM, in about 3 min"
      }
     ]
    },
@@ -6189,17 +5993,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:39Z"
+      "text": "10:42Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 15 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -6224,28 +6028,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:43Z"
+      "text": "10:46Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
+      "text": "on time"
      }
     ]
    }
@@ -6256,7 +6044,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -6334,22 +6122,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],
@@ -6397,49 +6175,49 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
    "marks": [
     {
-     "at": 7.424418426015772,
+     "at": 7.480418025365561,
      "kind": "point",
      "label": "XAAAC, 2 NM"
     },
     {
-     "at": 8.692690775498772,
+     "at": 8.708690667441092,
      "kind": "point",
      "label": ""
     }
    ],
    "winds": [
     {
-     "from": 6.810402129717301,
-     "to": 7.810402129717301,
+     "from": 6.869997658989777,
+     "to": 7.869997658989777,
      "kt": -30,
      "plan": false,
      "old": false,
      "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
-     "from": 7.810402129717301,
-     "to": 8.058554600757272,
+     "from": 7.869997658989777,
+     "to": 8.094554346403326,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
-     "from": 8.058554600757272,
-     "to": 8.946345387749385,
+     "from": 8.094554346403326,
+     "to": 8.954345333720546,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
-     "from": 8.946345387749385,
+     "from": 8.954345333720546,
      "to": 10,
      "kt": -18,
      "plan": true,
@@ -6451,12 +6229,12 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.310402129717301,
+     "to": 7.369997658989777,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.310402129717301,
+     "from": 7.369997658989777,
      "to": 12.5,
      "kind": "aheadAtc",
      "label": null
@@ -6468,14 +6246,14 @@
      "label": null
     },
     {
-     "from": 8.59976239727902,
+     "from": 8.618693132852957,
      "to": 10.507415857516186,
      "kind": "storms",
      "label": "thunderstorms"
     }
    ],
    "aircraft": {
-    "at": 7.310402129717301,
+    "at": 7.369997658989777,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -6806,12 +6584,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:39",
+       "time": "08:42",
        "word": "local"
       },
-      "zulu": "10:39Z",
+      "zulu": "10:42Z",
       "note": "landing, day",
-      "said": "Local about 08:39, about 10:39 UTC, landing, day"
+      "said": "Local about 08:42, about 10:42 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -6947,7 +6725,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:39",
+    "figure": "about 10:42",
     "unit": "Z"
    }
   ],
@@ -6988,7 +6766,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 15 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -7183,7 +6961,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -7250,17 +7028,6 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "not known"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Runway",
-      "text": "16",
-      "tag": "plan"
      }
     ]
    },
@@ -7305,7 +7072,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in about 4 min"
+      "text": "29 NM, in about 3 min"
      }
     ]
    },
@@ -7320,17 +7087,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:39Z"
+      "text": "10:42Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 15 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -7355,28 +7122,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:43Z"
+      "text": "10:46Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "4 min early"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
+      "text": "on time"
      }
     ]
    }
@@ -7387,7 +7138,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -7465,22 +7216,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],
@@ -7528,49 +7269,49 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
    "marks": [
     {
-     "at": 7.424418426015772,
+     "at": 7.480418025365561,
      "kind": "point",
      "label": "XAAAC, 2 NM"
     },
     {
-     "at": 8.692690775498772,
+     "at": 8.708690667441092,
      "kind": "point",
      "label": ""
     }
    ],
    "winds": [
     {
-     "from": 6.810402129717301,
-     "to": 7.810402129717301,
+     "from": 6.869997658989777,
+     "to": 7.869997658989777,
      "kt": -30,
      "plan": false,
      "old": false,
      "label": "Wind at the aircraft: tailwind 30 kt"
     },
     {
-     "from": 7.810402129717301,
-     "to": 8.058554600757272,
+     "from": 7.869997658989777,
+     "to": 8.094554346403326,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAC, plan: tailwind 18 kt"
     },
     {
-     "from": 8.058554600757272,
-     "to": 8.946345387749385,
+     "from": 8.094554346403326,
+     "to": 8.954345333720546,
      "kt": -18,
      "plan": true,
      "old": false,
      "label": "Wind at XAAAD, plan: tailwind 18 kt"
     },
     {
-     "from": 8.946345387749385,
+     "from": 8.954345333720546,
      "to": 10,
      "kt": -18,
      "plan": true,
@@ -7582,12 +7323,12 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.310402129717301,
+     "to": 7.369997658989777,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.310402129717301,
+     "from": 7.369997658989777,
      "to": 12.5,
      "kind": "aheadAtc",
      "label": null
@@ -7599,14 +7340,14 @@
      "label": null
     },
     {
-     "from": 7.3926385276952296,
-     "to": 8.06909855979663,
+     "from": 7.4496404248833175,
+     "to": 8.104765762297152,
      "kind": "turbulence",
      "label": "turbulence"
     }
    ],
    "aircraft": {
-    "at": 7.310402129717301,
+    "at": 7.369997658989777,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -7918,12 +7659,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:39",
+       "time": "08:42",
        "word": "local"
       },
-      "zulu": "10:39Z",
+      "zulu": "10:42Z",
       "note": "landing, day",
-      "said": "Local about 08:39, about 10:39 UTC, landing, day"
+      "said": "Local about 08:42, about 10:42 UTC, landing, day"
      },
      "first": true,
      "city": "off",

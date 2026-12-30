@@ -42,6 +42,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // All are on in the pinned ones.
   'live.offPlugins': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.On'],
   'live.needs': [S, 'Snapshot.Needs'],
+  // No pinned flight has a place that was read.
+  'live.airportPlace': [S, 'FlightView.AirportPlace'], 'live.keptPlaces': [S, 'FlightView.KeptPlaces'],
   // No pinned flight has a rejected take-off.
   'live.rejected': [S, 'FlightView.Rejected'], 'live.afterRejected': [S, 'FlightView.AfterRejected'],
   // Nor a place that was read.

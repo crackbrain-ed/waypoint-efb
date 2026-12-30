@@ -173,7 +173,7 @@ public sealed record BlocksPlace(double Lat, double Lon);
 /// runway of the take-off (Climb). The time is the row's own.
 /// </summary>
 /// <param name="Seq">Of the stage row.</param>
-/// <param name="Airport">Of a runway only: where a stand is, <see cref="SavedState.LeftFrom"/> and <see cref="SavedState.End"/> say.</param>
+/// <param name="Airport">Null: not known, as for a stand of an older file.</param>
 /// <param name="RollBegan">Of a runway only; null when that was not seen.</param>
 public sealed record StagePlace(long Seq, string Name,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Airport = null,
