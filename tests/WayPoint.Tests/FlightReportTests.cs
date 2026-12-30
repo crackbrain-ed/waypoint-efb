@@ -16,6 +16,7 @@ public sealed class FlightReportTests : ReportKeptSetUp
 
     [Theory]
     [InlineData("the line alone", ReportIs.MayBeSent)]
+    [InlineData("the line alone, and nothing looks at the window", ReportIs.MayBeSent)]
     [InlineData("the flight still in the window", ReportIs.MayBeSent)]
     [InlineData("the window can't be read", ReportIs.MayBeSent)]
     [InlineData("another window, empty", ReportIs.MayBeSent)]
@@ -24,28 +25,37 @@ public sealed class FlightReportTests : ReportKeptSetUp
     public void Sent_needs_the_logs_line_and_its_window_with_no_flight_left(string shown, ReportIs value)
     {
         // The pilot presses Submit.
-        _setup = _setup with { SubmitReport = false };
+        _setup = _setup with { SubmitReport = false, HandleTracker = !shown.EndsWith("looks at the window", StringComparison.Ordinal) };
         var id = Fly();
         Shows(End());
         Assert.Equal(ReportIs.NotSent, Value(id).Is);
         if (!shown.EndsWith("no line", StringComparison.Ordinal)) Log(TrackerSign.ReportSending);
-        if (shown != "the line alone") Shows(shown switch
+        if (!shown.StartsWith("the line alone", StringComparison.Ordinal)) Turns(shown switch
         {
             "the flight still in the window" => End(), "another window, empty" => Looks.Empty with { Window = "w2" },
             "the window can't be read" => new PegasusLook(WindowReach.CantRead), _ => Looks.Empty,
-        });
+        }, 45);
+        // The line alone asks nothing. A flight that stays in the window does, and so does a report without a line.
+        Second();
+        var asks = shown is "the flight still in the window" or "the window, empty, and no line";
         void Holds()
         {
             Assert.Equal(value, Value(id).Is);
-            var sent = value == ReportIs.Sent;
-            Assert.Equal((sent, !sent), (Snap().Flight?.Report is null, File.Exists(Kept)));
-            if (!sent) Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
+            Assert.Equal((asks, asks), (Snap().Flight?.Report is not null, File.Exists(Kept)));
+            if (asks) Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
         }
         Holds();
+        if (!asks)
+        {
+            Assert.Equal((CommandResult.Ok, null), (_session.Done(id, At(_now)), Snap().UnsentReport));
+            Restart();
+            Assert.Equal((null, false), (Snap().Flight, File.Exists(Kept)));
+            Assert.Equal(value, Value(id).Is);
+            return;
+        }
         Restart();
         Holds();
-        if (value != ReportIs.Sent) Assert.Equal((id, true), (Snap().Flight!.Id, Snap().Flight!.Report!.MayBeSent));
-        else Assert.Null(Snap().Flight);
+        Assert.Equal((id, true), (Snap().Flight!.Id, Snap().Flight!.Report!.MayBeSent));
     }
 
     /// <summary>It is neither sent nor still to be sent, wherever that is told; and only the log says otherwise after it.</summary>
@@ -78,7 +88,7 @@ public sealed class FlightReportTests : ReportKeptSetUp
         Shows(Looks.Empty);
         Assert.Equal(ReportIs.None, Value(id).Is);
         Log(TrackerSign.ReportSending);
-        Assert.Equal((ReportIs.MayBeSent, true), (Value(id).Is, Snap().Flight!.Report!.MayBeSent));
+        Assert.Equal((ReportIs.MayBeSent, true), (Value(id).Is, Snap().Flight!.Report is null));
         Shows(Looks.Empty);
         Assert.Equal((ReportIs.Sent, SaidBy.TrackerLog), (Value(id).Is, Value(id).By));
     }

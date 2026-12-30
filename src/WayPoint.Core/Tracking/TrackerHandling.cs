@@ -188,6 +188,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private TrackerLogFacts? _atPress;
     private TrackerFacts? _facts;
     private bool _holds;
+    /// <summary>wayPoint's own Submit is not proven yet: the line alone answers nothing.</summary>
+    public bool HoldsReport => _holds;
     /// <summary>The pilot has not pressed "Send it" yet, for a flight finished before this run.</summary>
     private bool AwaitsSend => afterRestart && !_sendPressed;
     private bool _sendPressed;
@@ -482,7 +484,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     };
 
     /// <summary>The last look showed this flight's line in the tracker: its report is still there to be sent.</summary>
-    private bool ShowsThisFlight => _facts?.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false };
+    public bool ShowsThisFlight => _facts?.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false };
 
     /// <summary>Nothing says whether the report went through: a Submit without its proof, or a restart since.</summary>
     public bool ReportMayBeSent => Of(TrackerStep.Submit) is { State: State.Stopped, Made: true }
@@ -550,6 +552,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     {
         // The words follow the facts also when no look is due.
         _at = at;
+        if (!facts.ParkedElsewhere) (LeftUnsent, _goneSince) = (false, null);
         _facts = facts with { Look = _facts?.Look, Running = _facts?.Running, ScreenSeen = _facts?.ScreenSeen ?? false };
         // A start of before a restart: once the flight moved no turn comes that would mark it.
         if (!facts.Unmoved || facts.LooksAgain) Recorded(TrackerStep.Start);
@@ -560,7 +563,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             _waitSince = null;
             return false;
         }
-        var every = busy || (facts.OnStand && !AwaitsSend && Of(TrackerStep.Complete).State != State.Stopped) ? TrackerRules.LiveEvery : TrackerRules.QuietEvery;
+        var every = busy || (facts.OnStand && !AwaitsSend && Of(TrackerStep.Complete).State != State.Stopped && !Late) ? TrackerRules.LiveEvery : TrackerRules.QuietEvery;
         if (_lastLook is { } last && at - last < every - TimeSpan.FromMilliseconds(500)) return false;
         _lastLook = at;
         return true;
@@ -570,7 +573,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     {
         if (facts.LooksAgain) return facts.Booked;
         if (AwaitsProof(facts)) return true;
-        if (facts.ParkedElsewhere) return !facts.ReportSent && !LeftUnsent;
+        if (facts.ParkedElsewhere) return !facts.ReportSent;
         if (facts.OnStand)
             // A Complete that is the pilot's is looked at too: the words follow the summary he opens.
             return facts.CompleteAsk && (Of(TrackerStep.Complete).Open
@@ -582,9 +585,16 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             || (facts.StartAsk && Of(TrackerStep.Start).State != State.Done);
     }
 
-    /// <summary>The pilot sent the report: for a while the window is looked at for what proves that it went through.</summary>
-    private bool AwaitsProof(TrackerFacts facts) => facts is { ReportSent: true } and ({ OnStand: true } or { ParkedElsewhere: true }) && !Of(TrackerStep.Submit).Made && ProvenLog is null && _shownIn is not null
-        && !(_at - _sentSince >= TrackerRules.SendWait);
+    /// <summary>The log had its line: the window is looked at for what proves that the report went through.</summary>
+    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true } or { ParkedElsewhere: true } && LineCame(facts) && !Sends && ProvenLog is null && _shownIn is not null;
+
+    private bool LineCame(TrackerFacts facts) => facts.ReportSent || (Of(TrackerStep.Submit).Made && facts.Log.Sent > _atPress?.Sent);
+
+    /// <summary>The time in which the window lets the flight go after the line is over.</summary>
+    private bool Late => _at - _sentSince >= TrackerRules.SendWait;
+
+    /// <summary>After that time the window still showed the flight, or did not; null when it was not seen since.</summary>
+    public bool? StillThere { get; private set; }
 
     /// <summary>The window that showed this flight on stand, before its report was sent.</summary>
     private string? _shownIn;
@@ -601,17 +611,21 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>The same proof as of wayPoint's own Submit: the log's line, then no flight left in that window.</summary>
     private void PilotsReport(TrackerFacts facts, TimeSpan at)
     {
-        if (!(facts.OnStand || facts.ParkedElsewhere) || Of(TrackerStep.Submit).Made) return;
-        if (!facts.ReportSent)
+        if (!(facts.OnStand || facts.ParkedElsewhere) || facts.Look is not { } look) return;
+        var there = ShowsThisFlight || look is { Reach: WindowReach.Open, ReportOpen: true };
+        if (!LineCame(facts))
         {
-            if (facts.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false } its) _shownIn = its.Window;
-            _goneSince = facts is { ParkedElsewhere: true, Log.Readable: true, Look: { } list } && _shownIn is not null && list.Window == _shownIn && NoneOpen(list) ? _goneSince ?? at : null;
+            if (there) LeftUnsent = false;
+            if (ShowsThisFlight) _shownIn = look.Window;
+            _goneSince = facts is { ParkedElsewhere: true, Log.Readable: true } && _shownIn is not null && look.Window == _shownIn && NoneOpen(look) ? _goneSince ?? at : null;
             // The log is read apart from the window: its line may still come.
             LeftUnsent |= at - _goneSince >= TrackerRules.SendWait;
             return;
         }
         _sentSince ??= at;
-        if (AwaitsProof(facts) && facts.Look is { SignedOut: false } look && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) ProvenLog = facts.Log;
+        if (Late && there) StillThere = true;
+        else if (look is { Reach: WindowReach.Open, NoFlight: true, SignedOut: false } && look.Window == _shownIn) StillThere = false;
+        if (AwaitsProof(facts) && !look.SignedOut && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) (ProvenLog, _holds) = (facts.Log, false);
     }
 
     /// <summary>Takes one look and gives at most one press.</summary>

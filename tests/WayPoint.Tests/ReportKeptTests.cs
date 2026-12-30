@@ -183,6 +183,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Assert.Equal(CommandResult.Ok, FlyOn(id));
         if (restartedBefore) Restart();
         Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
+        Assert.True(_store.Load(id)!.State.Booking!.ReportSaid);
         Assert.Equal((ReportIs.Sent, SaidBy.Pilot), (_store.Load(id)!.State.Report!.Is, _store.Load(id)!.State.Report!.By));
         if (restartedAfter) Restart();
         _session.AirlineSeen(new(Core.Booking.Lists.ListsAt.Ready, false, false, At(_now), new("XEXA", "XEXB", null, null), new("900001", null)));
@@ -208,6 +209,21 @@ public sealed class ReportKeptTests : ReportKeptSetUp
     }
 
     [Fact]
+    public void A_report_seen_as_sent_asks_nothing_and_leaves_nothing()
+    {
+        var id = Fly();
+        Assert.True(File.Exists(Kept));
+        Log(TrackerSign.ReportSending);
+        Second();
+        Assert.Null(Snap().Flight!.Report);
+        Assert.False(File.Exists(Kept));
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now)));
+        Assert.Null(Snap().UnsentReport);
+        Restart();
+        Assert.Null(Snap().Flight);
+    }
+
+    [Fact]
     public void After_a_restart_the_flight_comes_back_for_its_report_only()
     {
         var id = Fly();
@@ -226,7 +242,8 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
         // As before a restart. A report nobody could see any more may have gone out.
         Assert.Equal(CommandResult.Ok, FlyOn(id));
-        Assert.Equal((id, ReportIs.MayBeSent), (Snap().UnsentReportFlight, _store.Load(id)!.State.Report!.Is));
+        var left = _store.Load(id)!.State.Report!;
+        Assert.Equal((id, ReportIs.MayBeSent, false), (Snap().UnsentReportFlight, left.Is, left.MayBeOut));
     }
 
     /// <summary>Whether the ask still stands is not known before the plan is read, so the flight is not let go.</summary>
@@ -258,7 +275,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
     {
         var id = Fly();
         var file = File.ReadAllText(Kept);
-        Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.TrackerComplete, At(_now)));
+        Log(TrackerSign.ReportSending);
         Second();
         File.WriteAllText(Kept, file);
         // The same with the planner there from the start.
@@ -561,10 +578,8 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
             Assert.Equal(id, Snap().Flight!.Id);
             Tried();
         }
-        // The pilot's own press in Pegasus: the log's line alone does not end it, the pilot's word does.
+        // The pilot's own press in Pegasus still ends it.
         Log(TrackerSign.ReportSending);
-        Assert.True(Snap().Flight!.Report!.MayBeSent);
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         Assert.Null(Snap().Flight!.Report);
     }
 

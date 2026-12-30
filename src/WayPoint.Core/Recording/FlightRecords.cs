@@ -218,7 +218,7 @@ public sealed record BookingRecord(DateTimeOffset? PressedAt, string? Number, Da
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Unseen { get; init; }
 
-    /// <summary>Written by older versions: the pilot said that the report of the flight is sent.</summary>
+    /// <summary>For older versions, and of them: the pilot said that the report of the flight is sent.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ReportSaid { get; init; }
 

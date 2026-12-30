@@ -243,7 +243,7 @@ public sealed partial class FlightSession
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Refresh), $"Your booking shows in {TrackerName}", now), now);
         if (handling.ReportProven)
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Complete), $"{TrackerName} sent your report", now), now);
-        else if (handling.LeftUnsent) Apply(PlanEffects.None, now);
+        else if (handling.LeftUnsent || handling.StillThere is not null || _flight?.State.Report is { Is: ReportIs.None, By: SaidBy.WayPoint }) Apply(PlanEffects.None, now);
         if (given is not { } press) return null;
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)) || (press.Step == TrackerStep.Start && !BackupRead()))
         {

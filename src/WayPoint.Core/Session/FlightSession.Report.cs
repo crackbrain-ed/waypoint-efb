@@ -78,14 +78,22 @@ public sealed partial class FlightSession
 
     /// <summary>The one place that sets the value of the flight held.</summary>
     /// <returns>False when it says nothing new.</returns>
-    private bool Say(StoredFlight flight, ReportIs said, SaidBy by, DateTimeOffset now)
+    private bool Say(StoredFlight flight, ReportIs said, SaidBy by, DateTimeOffset now, bool tried = true, bool? stillThere = null)
     {
-        var next = FlightReport.Next(flight.State.Report, said, by, now);
+        var next = FlightReport.Next(flight.State.Report, said, by, now, tried);
+        if (stillThere is { } still && next.Is == ReportIs.MayBeSent) next = next with { StillThere = still };
         if (next == flight.State.Report) return false;
-        flight.State.Report = next;
+        Put(flight, next);
         ForgetFlown();
         _recorder.Touch();
         return true;
+    }
+
+    private static void Put(StoredFlight flight, FlightReport next)
+    {
+        flight.State.Report = next;
+        // Versions before 1.0.19 know a flown booking by this alone.
+        if (next is { Is: ReportIs.Sent, By: SaidBy.Pilot } && flight.State.Booking is { Number: not null } booking) flight.State.Booking = booking with { ReportSaid = true };
     }
 
     /// <summary>What the log and the tracker's window show of the report of a flight that is parked and not put away.</summary>
@@ -99,9 +107,15 @@ public sealed partial class FlightSession
         if (flight.State.Report is null && FlightReport.OfAsk(ask == "seen" && plan.ReportSending ? null : ask, now) is var first) changed = Say(flight, first.Is, first.By, now);
         var handling = _handling?.FlightId == flight.Id ? _handling : null;
         if (handling is { ReportProven: true }) return Say(flight, ReportIs.Sent, SaidBy.TrackerLog, now) || changed;
-        if (plan.ReportSending) return Say(flight, ReportIs.MayBeSent, SaidBy.TrackerLog, now) || changed;
-        if (handling?.MayBeMade(TrackerStep.Submit) ?? plan.TrackerPressed(TrackerStep.Submit)) return Say(flight, ReportIs.MayBeSent, SaidBy.WayPoint, now) || changed;
-        return (handling is { LeftUnsent: true } && Say(flight, ReportIs.None, SaidBy.WayPoint, now)) || changed;
+        if (plan.ReportSending && handling?.HoldsReport != true) return Say(flight, ReportIs.MayBeSent, SaidBy.TrackerLog, now, stillThere: handling?.StillThere) || changed;
+        if (handling?.MayBeMade(TrackerStep.Submit) ?? plan.TrackerPressed(TrackerStep.Submit)) return Say(flight, ReportIs.MayBeSent, SaidBy.WayPoint, now, stillThere: handling?.StillThere) || changed;
+        if (!StaysOpen(flight) || handling is null) return changed;
+        if (handling.LeftUnsent) return Say(flight, ReportIs.None, SaidBy.WayPoint, now) || changed;
+        // Tracked again after all.
+        if (!handling.ShowsThisFlight || flight.State.Report is not { Is: ReportIs.None, By: SaidBy.WayPoint } gone) return changed;
+        flight.State.Report = new(ReportIs.NotSent, SaidBy.WayPoint, now, gone.Tried);
+        _recorder.Touch();
+        return true;
     }
 
     /// <summary>The flight goes on, so its report is still to come. One that may be out stays.</summary>
@@ -152,7 +166,7 @@ public sealed partial class FlightSession
     private void LeaveReport(DateTimeOffset now)
     {
         if (OpenReport() is not { } open) return;
-        if (!_rowsUnread && ReportViewOf(now) is { MayBeSent: true } && Say(_flight!, ReportIs.MayBeSent, SaidBy.WayPoint, now)) _recorder.Flush(now, stamp: false);
+        if (!_rowsUnread && ReportViewOf(now) is { MayBeSent: true } && Say(_flight!, ReportIs.MayBeSent, SaidBy.WayPoint, now, tried: false)) _recorder.Flush(now, stamp: false);
         (_unsentReport, _unsentTo) = ((open.FlightId, open.Callsign, false), On.Tracker);
     }
 
@@ -239,7 +253,7 @@ public sealed partial class FlightSession
                 return _recorder.Flush(now, stamp: false);
             }
             if (_recorder.Store.Load(id) is not { } flight) return true;
-            flight.State.Report = FlightReport.Next(flight.State.Report, ReportIs.Sent, SaidBy.Pilot, now);
+            Put(flight, FlightReport.Next(flight.State.Report, ReportIs.Sent, SaidBy.Pilot, now));
             _recorder.Store.Save(new(flight, [], [], []));
             return true;
         }
