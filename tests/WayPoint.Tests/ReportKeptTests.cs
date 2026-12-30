@@ -398,6 +398,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         _plugins = TrackerAnd();
         Restart();
         Assert.Equal((id, false), (Snap().Flight!.Id, Snap().Flight!.Report!.CanSend));
+        Assert.True(Snap().Flight!.EndOpen);
         Assert.Null(Snap().Flight!.Plan);
         Assert.True(File.Exists(Kept));
         // With a plan that can't be read nothing is pressed, whatever the window shows and the pilot presses.

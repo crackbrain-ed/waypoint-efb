@@ -27,7 +27,7 @@ public sealed partial class PlanFlow
     private LeftTo? LeftToOf(AskId id, bool amber, bool reads) => id switch
     {
         AskId.MakePlan when reads => LeftTo.WayPoint,
-        AskId.MakePlan when _airline ? BookedNoPlan || FoundBooking is not null : MakingOver => LeftTo.Pilot,
+        AskId.MakePlan when (_airline ? BookedNoPlan || FoundBooking is not null : MakingOver) => LeftTo.Pilot,
         AskId.SubmitFiling when FiledUnseen || (FilingPressed && Filing is { At: FilingAt.Unread or FilingAt.StillConnected or FilingAt.Limited }) => LeftTo.Pilot,
         _ when AskIds.Tracker(id) => Handling is { On: true } words && words.Of(id) is { } own ? own.LeftTo : amber ? LeftTo.Pilot : null,
         _ => null,
