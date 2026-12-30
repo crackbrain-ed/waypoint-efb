@@ -216,8 +216,7 @@ public sealed class EndRunsTests : IDisposable
         if (what.EndsWith("window", StringComparison.Ordinal))
         {
             // The log's line has nothing against it for a while, so the client goes; what is closed later waits.
-            Stand(60, AtItsEnd);
-            Stand(300, AtItsEnd);
+            for (var i = 0; i < 2; i++) Stand(60, AtItsEnd);
             Assert.True(_session.EndWaits);
             Assert.Equal(CommandResult.Ok, _session.DoneAsk(Id, AskId.TrackerComplete, _now));
             byHand = false;
@@ -234,16 +233,12 @@ public sealed class EndRunsTests : IDisposable
     {
         var root = AppContext.BaseDirectory;
         while (!Directory.Exists(Path.Combine(root, "src", "WayPoint.Core"))) root = Path.GetDirectoryName(root)!;
-        var found = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
-            .Select(f => (Name: Path.GetFileName(f), Reads: Regex.Count(Regex.Replace(File.ReadAllText(f), @"//.*", ""), Path.GetFileName(f).StartsWith("FlightSession", StringComparison.Ordinal) ? @"FlightStatus\.Completed|\bFinished\b" : @"FlightStatus\.Completed")))
+        var files = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)).ToList();
+        var found = files.Select(f => (Name: Path.GetFileName(f), Reads: Regex.Count(Regex.Replace(File.ReadAllText(f), @"//.*", ""), Path.GetFileName(f).StartsWith("FlightSession", StringComparison.Ordinal) ? @"FlightStatus\.Completed|\bFinished\b" : @"FlightStatus\.Completed")))
             .Where(f => f.Reads > 0).OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => $"{f.Name} {f.Reads}");
         Assert.Equal(Allowed, found);
-
-        var stands = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
-            .SelectMany(f => Askers(File.ReadAllLines(f)).Select(member => $"{Path.GetFileName(f)} {member}")).Distinct().Order(StringComparer.Ordinal);
-        Assert.Equal(OnTheStand, stands);
+        Assert.Equal(OnTheStand, files.SelectMany(f => Askers(File.ReadAllLines(f)).Select(member => $"{Path.GetFileName(f)} {member}")).Distinct().Order(StringComparer.Ordinal));
     }
 
     /// <summary>The members that ask whether a flight stands at its end: of the recording, of the page's view, or as a fact they were given.</summary>
@@ -259,20 +254,16 @@ public sealed class EndRunsTests : IDisposable
 
     private static readonly string[] OnTheStand =
     [
-        "ClientHandling.cs Ready", "FlightSession.Airline.cs JudgeOnStand", "FlightSession.Client.cs ToDisconnect", "FlightSession.EndRuns.cs EndRuns",
-        "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished", "FlightSession.EndRuns.cs OnStand", "FlightSession.EndRuns.cs ReportSettled",
-        "FlightSession.Network.cs JudgeDisconnect", "FlightSession.Network.cs NetworkRequest", "FlightSession.Plan.cs Answer", "FlightSession.Report.cs OpenReport",
-        "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs FlightUnderWay",
-        "FlightSession.cs Sampled", "OpenAsks.cs OfFlight", "TrackerHandling.cs LeftToDo", "TrackerHandling.cs OnStandStillFits",
-        "TrackerHandling.cs PilotsReport", "TrackerHandling.cs ReportHeld", "TrackerHandling.cs Step", "TrackerHandling.cs Wants",
+        "ClientHandling.cs Ready", "FlightSession.Airline.cs JudgeOnStand", "FlightSession.Client.cs ToDisconnect", "FlightSession.EndRuns.cs EndRuns", "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished",
+        "FlightSession.EndRuns.cs OnStand", "FlightSession.EndRuns.cs ReportSettled", "FlightSession.Network.cs JudgeDisconnect", "FlightSession.Network.cs NetworkRequest", "FlightSession.Plan.cs Answer", "FlightSession.Report.cs OpenReport",
+        "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs FlightUnderWay", "FlightSession.cs Sampled", "OpenAsks.cs OfFlight",
+        "TrackerHandling.cs LeftToDo", "TrackerHandling.cs OnStandStillFits", "TrackerHandling.cs PilotsReport", "TrackerHandling.cs ReportHeld", "TrackerHandling.cs Step", "TrackerHandling.cs Wants",
     ];
 
     private static readonly string[] Allowed =
     [
-        "EndJudge.cs 1", "FlightSession.Airline.cs 3", "FlightSession.Away.cs 4", "FlightSession.Backup.cs 1",
-        "FlightSession.Book.cs 1", "FlightSession.Brief.cs 2", "FlightSession.Client.cs 1", "FlightSession.Debrief.cs 1",
-        "FlightSession.End.cs 7", "FlightSession.EndRuns.cs 3", "FlightSession.Found.cs 1", "FlightSession.Network.cs 2",
-        "FlightSession.RealWorld.cs 2", "FlightSession.Steps.cs 1", "FlightSession.Weather.cs 1", "FlightSession.cs 20",
-        "FlightStore.cs 1", "HistoryFlights.cs 1", "KeepAwakeRule.cs 1", "Snapshot.cs 1",
+        "EndJudge.cs 1", "FlightSession.Airline.cs 3", "FlightSession.Away.cs 4", "FlightSession.Backup.cs 1", "FlightSession.Book.cs 1", "FlightSession.Brief.cs 2", "FlightSession.Client.cs 1",
+        "FlightSession.Debrief.cs 1", "FlightSession.End.cs 7", "FlightSession.EndRuns.cs 3", "FlightSession.Found.cs 1", "FlightSession.Network.cs 2", "FlightSession.RealWorld.cs 2", "FlightSession.Steps.cs 1",
+        "FlightSession.Weather.cs 1", "FlightSession.cs 20", "FlightStore.cs 1", "HistoryFlights.cs 1", "KeepAwakeRule.cs 1", "Snapshot.cs 1",
     ];
 }
