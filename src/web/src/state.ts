@@ -29,6 +29,8 @@ export interface Interruption {
   firstStage: StageId | null;
   /** While the aircraft in the sim is too far from the flight to be its own. */
   elsewhere?: { airport: string | null; nm: number; seenInAir: boolean };
+  /** The question is not asked yet, as the pilot is busy: when it comes at the latest. */
+  heldUntil?: string;
 }
 
 export interface LastSeen {

@@ -88,10 +88,11 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
     key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting} ${!!far}`,
     sentence: page.lost ? notAnswering(s, page) : i.resumeWaiting
       ? { tone: 'turn', icon: 'hand', text: 'Load your aircraft at the last position.', second: `${far ? `${standsAt(far)} ` : ''}${load(s)} The time from ${at} stays marked as not recorded.` }
+      : i.heldUntil ? { tone: 'plain', icon: null, text: `This flight was interrupted at ${at}.`, second: `${causes[i.cause]} wayPoint saved the flight up to that moment. It asks how to go on after the critical phase, by ${formatTime(i.heldUntil)} at the latest.` }
       : far ? { tone: 'turn', icon: 'needs-you', text: standsAt(far), second: `${seenFrom(far)} ${resumes(i)}` }
       : { tone: 'turn', icon: 'needs-you', text: `This flight was interrupted at ${at}.`, second: `${causes[i.cause]} wayPoint saved the flight up to that moment. ${resumes(i)}` },
     values: lastSeen(i, position, list), list, picture: pictureOf(line, headOf(s), null), position,
-    buttons: i.resumeWaiting
+    buttons: i.heldUntil ? { filled: null, quiet: null, link: null } : i.resumeWaiting
       ? { filled: position ? { label: 'Copy position', press: 'int.copy', icon: 'copy', args: {}, disabled: false } : null, quiet: end, link: null }
       : { filled: { label: far ? "I'll load it there" : 'Resume flight', press: 'int.resume', icon: 'play', args, disabled: page.lost }, quiet: end, link: null },
     end: {

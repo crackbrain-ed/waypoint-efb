@@ -90,7 +90,7 @@ internal static class Waits
         if (Looks(s) is { Rows: [var row, ..] } && !(row.Case == FoundCase.EndNotOver && s.Flight is { } ending && Open(ending).Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete)))) all.Add(new("found", true, true, row.Links.Count > 0));
         if (s.Flight is not { } flight) return all;
         // Going on with it and ending it are one beside the other.
-        if (flight is { Status: FlightStatus.Interrupted, Interruption: null or { ResumeWaiting: false } }) all.Add(new("interruption", true, true, true));
+        if (flight is { Status: FlightStatus.Interrupted, Interruption: null or { ResumeWaiting: false, HeldUntil: null } }) all.Add(new("interruption", true, true, true));
         foreach (var ask in Open(flight).Where(a => Of(s, flight, a) is null))
             all.Add(new($"ask {ask.Id}", ask.State == "current", !string.IsNullOrWhiteSpace(ask.Title), Skips.Contains(ask.Id), Begins(s, ask)));
         // The page asks for the sim itself, by these same fields.
@@ -132,6 +132,7 @@ internal static class Waits
             if (flight.Away is { } away && !(Away.TryGetValue(Word(away.Step), out var waits) && waits is [] or ["still"])) all.Add(new("away", away.Step, false, waits ?? []));
             foreach (var (site, _) in s.Sessions?.Where(x => x.Value == "checking") ?? []) all.Add(new($"session {site}", site, false, "signed in or not"));
         }
+        if (flight is { Status: FlightStatus.Interrupted, Interruption.HeldUntil: { } held }) all.Add(new("interruption", "a calmer moment of the pilot", true, "interrupted, the pilot busy") { End = held });
         if (flight is { Status: FlightStatus.Interrupted, Interruption.ResumeWaiting: true }) all.Add(new("interruption", "the same flight in the sim", false, "interrupted, the sim to come back"));
         if (s.Jumpseat?.At is JumpseatAt.Working or JumpseatAt.Reading) all.Add(new("jumpseat", "the airline's page", false, "jumpseat, the airline's page"));
         if (s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck) all.Add(new("jumpseat", "the pilot at the airline's page", false, Books) { Pilot = true });

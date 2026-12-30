@@ -94,6 +94,20 @@ test('the list has how long and how far it had flown, its track and the autopilo
   assert.deepEqual(rows(s), [], 'on the ground there is none of it');
 });
 
+test('in a critical phase nothing is asked, and when it is asked at the latest is said', async () => {
+  const s = load('interrupted-restart');
+  s.flight!.interruption!.heldUntil = '2026-01-10T10:46:00Z';
+  const { page, end } = await openLine(s), press = () => [...document.querySelectorAll('[data-press^="int."]')].map((e) => e.getAttribute('data-press'));
+  assert.match(words(), /^This flight was interrupted at .* It asks how to go on after the critical phase, by 10:46Z at the latest\.$/);
+  assert.deepEqual(press(), []);
+  const over = structuredClone(s) as Snapshot;
+  delete over.flight!.interruption!.heldUntil;
+  page.update(over);
+  await tick();
+  assert.deepEqual(press(), ['int.resume', 'int.ask']);
+  end();
+});
+
 test('while the sim is off the waiting page says to start it, and that wayPoint will see the aircraft', () => {
   const s = load('resume-waiting'), second = () => interruptedOf(s, now)!.sentence.second;
   assert.equal(second(), 'Start MSFS, then use the World Map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.');

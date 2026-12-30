@@ -57,7 +57,7 @@ public static class OpenAsks
             FlightStatus.Open => asks.Count() + (f.Start is not null && !f.Active && s.Sim.State == SimState.Off && f.Starting?.CoversSim != true ? 1 : 0)
                 // Parked elsewhere, it waits for "End this flight".
                 + (f.StaysOpen is not null ? 1 : 0),
-            FlightStatus.Interrupted => f.Interruption is { ResumeWaiting: true } ? 0 : 1,
+            FlightStatus.Interrupted => f.Interruption is { ResumeWaiting: true } or { HeldUntil: not null } ? 0 : 1,
             _ when f.OnStand => asks.Count(a => AskIds.OnStand(a.Id)),
             _ => 0,
         };

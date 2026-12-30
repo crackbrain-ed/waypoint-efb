@@ -52,6 +52,8 @@ internal sealed class Tale
     public PathTruth? Head { get; set; }
     /// <summary>What the locked page counts, where it is not the program's own count.</summary>
     public int? Lock { get; set; }
+    /// <summary>No core runs.</summary>
+    public bool Gone { get; set; }
     /// <summary>A Dispatch brings no flight.</summary>
     public bool NoFlight { get; set; }
 
@@ -74,7 +76,7 @@ internal sealed class Tale
             var state = Tells(Told());
             _moments.Add(new(_t, Now, Name, Run)
             {
-                Kept = Kept, StoreFails = StoreFails, Unread = Unread.ToHashSet(), Online = Online ? "WPT101" : null, Connected = Online || Connected ? "WPT101" : null, Feed = NoFeed ? null : Now,
+                Down = Gone, Kept = Kept, StoreFails = StoreFails, Unread = Unread.ToHashSet(), Online = Online ? "WPT101" : null, Connected = Online || Connected ? "WPT101" : null, Feed = NoFeed ? null : Now,
                 State = state, Lock = Lock ?? OpenAsks.Count(state), Page = Page(JsonSerializer.Serialize(state, Snapshot.Json)),
             });
             _t++;
@@ -352,6 +354,7 @@ public sealed class RulesTests
         ["10a not kept"] = ("10a reading", t => { var all = t.Flown().Recorded(); t.Wait(10).Keeps(all with { Track = [.. all.Track!.Where(r => r.Seq is not (3 or 4))] }); }, t => t.Flown().Wait(10).Keeps(t.Recorded())),
         ["10a not marked"] = ("10a reading", t => Gap(t, 2, 3), t => Gap(t, 2, 5)),
         ["10a marked for longer than it was"] = ("10a reading", t => Gap(t, 2, 5, away: false), t => Gap(t, 2, 5)),
+        ["10a away for long"] = ("10a reading", t => Away(t, gone: false), t => Away(t, gone: true)),
         ["10a flown, and nothing kept"] = ("10a reading", t => t.Flown().Wait(10).Keeps(), t => t.Gate().Pilot(Words.StopDispatch).Off().Down().Wait(10).Keeps()),
         ["10a not saved yet"] = ("10a reading", t => { var all = t.Flown().Recorded(); t.Reads(Tale.Ground(-24.7)).Wait(6).Keeps(all); }, t => { var all = t.Flown().Recorded(); t.Reads(Tale.Ground(-24.7)).Keeps(all); }),
         ["10a the store takes nothing"] = ("10a reading", t => { t.Flown().Wait(10).StoreFails = true; t.Keeps(Tale.Kept_() with { Track = [] }).StoreFails = false; t.Wait(); }, t => { t.Flown().Wait(10).StoreFails = true; t.Keeps(Tale.Kept_() with { Track = [] }); }),
@@ -655,6 +658,16 @@ public sealed class RulesTests
         t.Gate().Off().Run = away ? 2 : 1;
         var all = t.Down().Recorded();
         t.Wait(10).Keeps(With(all, f => f.Gaps = [new(GapKind.NoContact, all.Track![from].At, all.Track[to].At, null, 0)]) with { Track = [.. all.Track!.Where(r => r.Seq is not (3 or 4))] });
+    }
+
+    /// <summary>wayPoint is back ten seconds after the landing it did not see, and marks all of it.</summary>
+    private static void Away(Tale t, bool gone)
+    {
+        t.Gate().Off().Gone = gone;
+        t.Down().Wait(10);
+        (t.Gone, t.Run) = (false, 2);
+        var all = t.Reads(Tale.Ground(-24.7)).Recorded();
+        t.Wait(10).Keeps(With(all, f => f.Gaps = [new(GapKind.NoContact, all.Track![4].At, all.Track[^1].At, null, 0)]) with { Track = [.. all.Track!.Where((_, i) => i < 5 || i == all.Track!.Count - 1)] });
     }
 
     private static Tale Again(Tale t, string next)
