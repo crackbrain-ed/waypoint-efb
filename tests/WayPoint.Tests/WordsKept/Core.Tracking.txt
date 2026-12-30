@@ -1,4 +1,1 @@
-TrackerHandling.cs: "may have pressed": wayPoint may have pressed Complete Flight.
 TrackerHandling.cs: "needs you": wayPoint needs you:
-TrackerHandling.cs: over 14 words: wayPoint can't tell whether this flight ended at its planned airport, so it sends no report.
-TrackerHandling.cs: over 14 words: wayPoint presses nothing, as it can't tell whether this flight ended at its planned airport.

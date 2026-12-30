@@ -272,7 +272,8 @@ public sealed class PegasusHandlingHostTests
     internal const int CompleteRound = 5, SubmitRound = 6;
 
     internal const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
-    internal const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
+    internal const string MayBeCompleted = "The flight may already be completed in Pegasus. Look there before you press anything.";
+    internal const string CompletePressed = "wayPoint pressed Complete Flight in Pegasus. Look there before you press anything.";
     internal const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
     internal const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
 
@@ -368,7 +369,7 @@ public sealed class PegasusHandlingAskHostTests
         var ask = await run.Ask("completePegasus");
         Assert.Equal(line, ask.GetProperty("line").GetString());
         Assert.Contains(script == "send-fails" ? "Pegasus: the report is not proven sent" : "Pegasus: page not known", run.Host.Log);
-        Assert.Equal("Complete the flight in Pegasus", ask.GetProperty("title").GetString());
+        Assert.Equal(script == "send-fails" ? "Report not confirmed" : "Complete the flight in Pegasus", ask.GetProperty("title").GetString());
         Assert.Equal(presses, run.Pressed.Count);
         Assert.NotEqual("seen", ask.GetProperty("state").GetString());
     }
@@ -563,7 +564,7 @@ public sealed class PegasusTakenBackLastHostTests
     public Task Taken_back_between_record_and_press_presses_nothing(string how) => Between(how);
 
     [Theory]
-    [InlineData(1, MayBeCompleted)]
+    [InlineData(1, CompletePressed)]
     [InlineData(2, MayBeSent)]
     public async Task Leave_it_to_me_while_the_made_press_is_unanswered_says_what_was_done(int press, string line)
     {

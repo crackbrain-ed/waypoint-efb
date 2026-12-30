@@ -139,6 +139,7 @@ export const flight = {
   'more.stop': { on: 'A stop of the line', does: 'open or close its list', who: 'all' },
   'more.beside': { on: 'The name of a stop close beside the one whose list is open', does: 'open the list of that stop', who: 'all' },
   'deb.back': { on: 'Button "Back" of a debrief opened from a list', does: 'back to where it was opened', who: 'all' },
+  'deb.again': { on: 'Link "Read again" where the debrief was not read', does: 'read the debrief again', who: 'all' },
   'deb.read': { on: 'The flight profile, under a finger, the mouse or the arrows', does: 'read the height at that time', who: 'all' },
   'deb.measured': { on: '"How measured", "How scored"', does: 'say where the figures come from', who: 'all' },
   'deb.muteMenu': { on: 'Link "Mute" on a note', does: 'open the two ways to mute it', who: 'all' },

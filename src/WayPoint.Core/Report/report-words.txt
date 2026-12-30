@@ -293,6 +293,7 @@ completes
 confidence
 config
 confirm
+confirmed
 connect
 connected
 connection

@@ -541,7 +541,7 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
     // The aircraft stands at the destination all along, loaded there since: only where the flight itself ended holds the report back.
     [Theory]
     [InlineData("-20.965000", "-20.765000", "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.")]
-    [InlineData("-25.000000", "", "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.")]
+    [InlineData("-25.000000", "", "Not known if you landed at your planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.")]
     public void No_way_sends_the_report_of_a_flight_not_known_to_have_ended_as_planned(string was, string now, string why)
     {
         _planned = raw => raw.Replace(was, now);
@@ -579,7 +579,7 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
 
     [Theory]
     [InlineData("-20.765000", "wayPoint presses nothing, as this flight did not end at its planned airport.")]
-    [InlineData("", "wayPoint presses nothing, as it can't tell whether this flight ended at its planned airport.")]
+    [InlineData("", "wayPoint presses nothing, as it doesn't know if you landed at your planned airport.")]
     public void A_report_that_may_be_sent_is_not_also_said_to_be_unsent(string destination, string why)
     {
         _planned = raw => raw.Replace("-20.965000", destination);
@@ -590,7 +590,8 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         Log(TrackerSign.Completed);
         Assert.Null(Turns(Looks.Empty));
         Assert.Equal(new ReportView(false, true, true, why), Snap().Flight!.Report);
-        Assert.Equal("Your report may already be sent. Look in Pegasus before you press anything.", Snap().Flight!.Asks.Single(a => a.Id == "completePegasus").Line);
+        var ask = Snap().Flight!.Asks.Single(a => a.Id == "completePegasus");
+        Assert.Equal(("Report not confirmed", "Your report may already be sent. Look in Pegasus before you press anything."), (ask.Title, ask.Line));
     }
 
     [Theory]

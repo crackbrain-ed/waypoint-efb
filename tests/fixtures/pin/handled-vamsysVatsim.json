@@ -268,7 +268,7 @@
             "state": "waiting",
             "kind": "seen",
             "title": "Complete the flight in Pegasus",
-            "line": "In Pegasus press Complete Flight, then Submit.",
+            "line": "Press Complete Flight, then Submit there.",
             "raisedAt": "2026-01-10T10:47:15+00:00",
             "closedAt": null,
             "fact": null,
@@ -321,7 +321,7 @@
       "second": 2846,
       "changed": {
         "asks": {
-          "completePegasus": {"line":"In Pegasus press Complete Flight, then Submit.","activity":{"at":"counting","since":"2026-01-10T10:47:26+00:00","slowAfter":"gone"},"window":"gone"},
+          "completePegasus": {"line":"Press Complete Flight, then Submit there.","activity":{"at":"counting","since":"2026-01-10T10:47:26+00:00","slowAfter":"gone"},"window":"gone"},
           "disconnect": {
             "state": "seen",
             "line": "You are parked and still connected: disconnect in vPilot.",
@@ -349,7 +349,7 @@
         "asks": {
           "completePegasus": {
             "state": "seen",
-            "line": "In Pegasus press Complete Flight, then Submit.",
+            "line": "Press Complete Flight, then Submit there.",
             "closedAt": "2026-01-10T10:47:39+00:00",
             "fact": "Pegasus sent your report",
             "window": "gone",

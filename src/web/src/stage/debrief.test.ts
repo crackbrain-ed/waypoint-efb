@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { debriefViews, whole } from '../testing/debriefViews.ts';
 import { load, loadDebrief, type Name } from '../testing/snapshots.ts';
@@ -216,10 +217,30 @@ test('of a flight of which nothing was recorded no part of the line is drawn as 
 test('risk 5: with the switch off the report is the pilot\'s: wayPoint says that it never files it, counts nothing down and has no press that sends it', () => {
   const s = load('vamsys-complete');
   assert.equal(live.trackerCountdown(s) ?? null, null);
-  assert.match(`${top(s).sentence!.text} ${top(s).sentence!.second}`, /press Complete Flight, then Submit\. wayPoint never files it for you\.$/);
+  assert.match(`${top(s).sentence!.text} ${top(s).sentence!.second}`, /^Complete the flight in Pegasus\. Press Complete Flight, then Submit there\. wayPoint never sends it for you\./);
   for (const t of [top(s), top(s, { asked: true })]) {
     const all = [...presses(t), ...(t.questions ?? []).flatMap((q) => q.presses.map((p) => p.press))];
     assert.ok(all.length && !all.some((p) => p === 'deb.reportSend' || p === 'deb.leave'), all.join());
+  }
+});
+
+test('to complete the flight keeps its title, with and without the promise, also where a job stands beside it', () => {
+  const core = (file: string) => readFileSync(new URL(`../../../WayPoint.Core/Plans/${file}.cs`, import.meta.url), 'utf8');
+  assert.ok(core('PlanFlow').includes('"Press Complete Flight, then Submit there." + NeverSends') && core('PlanFlow').includes('NeverSends = " wayPoint never sends it for you."'));
+  assert.ok(core('PlanFlow.Tracker').includes('line.Replace(NeverSends, "", '), 'what is no longer true goes by the same words');
+  for (const promise of [' wayPoint never sends it for you.', '']) for (const activity of [undefined, { at: 'stopped', since: '2026-01-10T10:00:00+00:00' }]) {
+    const t = top(with_('vamsys-complete', (s) => { Object.assign(asks(s, 'completePegasus'), { line: `Press Complete Flight, then Submit there.${promise}`, activity }); }));
+    const said = t.questions?.find((q) => q.key === 'rest')?.sentence ?? t.sentence!;
+    assert.ok(`${said.text} ${said.second}`.startsWith(`Complete the flight in Pegasus. Press Complete Flight, then Submit there.${promise}`), JSON.stringify(said));
+  }
+});
+
+test('risk 3: a debrief that was not read has one press that reads it again, alone and beside what is left to do', () => {
+  for (const name of ['pegasus-send', 'vamsys-complete']) for (const over of [true, false]) {
+    const t = top(with_(name, (s) => { if (over) Object.assign(asks(s, 'completePegasus'), { state: 'seen', closedAt: s.now }); }), { unread: 'No answer.' }, null);
+    const all = [...presses(t), ...(t.questions ?? []).flatMap((q) => q.presses.map((x) => x.press))];
+    assert.equal(all.filter((x) => x === 'deb.again').length, 1, `${name} ${over}: ${all.join()}`);
+    assert.equal(all.filter((x) => x === 'deb.done').length, 1, `${name} ${over}: ${all.join()}`);
   }
 });
 

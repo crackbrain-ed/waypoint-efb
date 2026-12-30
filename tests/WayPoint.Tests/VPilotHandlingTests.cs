@@ -112,6 +112,10 @@ public sealed class VPilotHandlingTests
         Assert.Equal(said, _handling.Words.Connect);
     }
 
+    [Fact]
+    public void After_an_away_a_refused_connect_is_said_as_the_ask_says_it() =>
+        Assert.Equal("vPilot did not connect. Connect there.", Support.Client.AnswerLine(VPilotAnswer.Failed));
+
     [Theory]
     [InlineData(true, "wayPoint can't save that it asked, so it did not ask: connect in vPilot.")]
     [InlineData(false, "wayPoint can't save that it asked, so it did not ask: disconnect in vPilot.")]

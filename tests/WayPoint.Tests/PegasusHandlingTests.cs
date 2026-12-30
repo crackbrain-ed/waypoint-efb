@@ -125,10 +125,11 @@ public sealed class PegasusHandlingTests
     private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
     private const string PressSubmit = "wayPoint needs you: press Submit in Pegasus.";
     private const string LandedElsewhere = "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.";
-    private const string EndNotTold = "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
+    private const string EndNotTold = "Not known if you landed at your planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.";
     private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
     private const string MayBeStarted = "The flight may already be started. Look in Pegasus first.";
-    private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
+    private const string MayBeCompleted = "The flight may already be completed in Pegasus. Look there before you press anything.";
+    private const string CompletePressed = "wayPoint pressed Complete Flight in Pegasus. Look there before you press anything.";
     private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
     private const string UnknownBooking = "wayPoint doesn't know this page of Pegasus. Press Start Flight there.";
     private const string Hidden = "Pegasus is running, but its window is hidden.";
@@ -855,7 +856,7 @@ public sealed class PegasusHandlingTests
         run.Turns(Completed, 9);
         Assert.Single(run.Presses);
         run.Turns(Completed, 3);
-        Assert.Equal((MayBeCompleted, "no summary after Complete Flight"), (run.Line, run.Why));
+        Assert.Equal((CompletePressed, "no summary after Complete Flight"), (run.Line, run.Why));
     }
 
     [Fact]
@@ -1144,7 +1145,7 @@ public sealed class PegasusHandlingTests
             run.Facts = facts;
             run.Turns(look, 40);
             // "Press Submit" only if the look that stopped it showed the summary.
-            Assert.Equal(Held(name, name is "tray" or "missing" ? MayBeCompleted : PressSubmit), run.Line);
+            Assert.Equal(Held(name, name is "tray" or "missing" ? CompletePressed : PressSubmit), run.Line);
             run.Facts = Stand with { Submits = true };
             run.Turns(Summary, 20);
             Assert.Equal([TrackerStep.Complete], run.Presses);
@@ -1380,7 +1381,7 @@ public sealed class PegasusHandlingTests
     }
 
     [Theory]
-    [InlineData(TrackerStep.Complete, PressResult.Pressed, MayBeCompleted)]
+    [InlineData(TrackerStep.Complete, PressResult.Pressed, CompletePressed)]
     [InlineData(TrackerStep.Complete, PressResult.CantTell, MayBeCompleted)]
     [InlineData(TrackerStep.Submit, PressResult.Pressed, MayBeSent)]
     [InlineData(TrackerStep.Submit, PressResult.CantTell, MayBeSent)]
@@ -1390,6 +1391,7 @@ public sealed class PegasusHandlingTests
         Assert.True(run.Handling.Leave(step == TrackerStep.Complete ? 1 : 2));
         Answer(run, step, result);
         Assert.Equal(line, run.Line);
+        Assert.Equal(step == TrackerStep.Submit ? "Report not confirmed" : "Flight end not confirmed", run.Handling.Words.Complete!.Title);
         Assert.Equal(step == TrackerStep.Submit, run.Handling.Words.HoldsReport);
         run.Turns(step == TrackerStep.Complete ? Summary : Empty, 20);
         Assert.Equal(step == TrackerStep.Complete ? 1 : 2, run.Presses.Count);
@@ -1597,7 +1599,7 @@ public sealed class PegasusHandlingTests
         var run = new Run(Stand with { Submits = true });
         run.Turns(Completed, 11);
         run.Turns(Look(submit: ControlState.Enabled, cancels: 1, fields: 1, empty: true, window: "w2"), 12);
-        Assert.Equal((MayBeCompleted, "no summary after Complete Flight"), (run.Line, run.Why));
+        Assert.Equal((CompletePressed, "no summary after Complete Flight"), (run.Line, run.Why));
         run.Turns(Summary, 20);
         Assert.Equal([TrackerStep.Complete], run.Presses);
     }
