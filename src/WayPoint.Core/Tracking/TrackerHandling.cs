@@ -193,6 +193,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>The pilot has not pressed "Send it" yet, for a flight finished before this run.</summary>
     private bool AwaitsSend => afterRestart && !_sendPressed;
     private bool _sendPressed;
+    /// <summary>It flies again: how it ends is seen after all.</summary>
+    public void GoesOn() => afterRestart = false;
 
     private Outcome Of(TrackerStep step) => _steps[(int)step];
 
