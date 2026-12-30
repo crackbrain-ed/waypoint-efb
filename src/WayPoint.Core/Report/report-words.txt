@@ -413,6 +413,7 @@ exe
 exists
 exit
 expected
+expired
 extra
 eye
 facility
