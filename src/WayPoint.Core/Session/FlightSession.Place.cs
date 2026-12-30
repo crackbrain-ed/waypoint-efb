@@ -1,0 +1,70 @@
+using WayPoint.Core.Places;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>Where on an airport the aircraft is. A stand's name goes into no filing, remark, report, message or log.</summary>
+public sealed partial class FlightSession
+{
+    /// <summary>The sim gives them again: in memory only.</summary>
+    private IReadOnlyList<AirportMap> _maps = [];
+    /// <summary>At the last sample; null when it was not read.</summary>
+    private Place? _placeNow;
+    private PlaceHold _placeHeld = PlaceHold.Empty;
+    /// <summary>The take-off roll the aircraft is in: when it began and on which runway, as far as both are known.</summary>
+    private (DateTimeOffset? Began, Place? Runway)? _roll;
+    /// <summary>The highest since it was last read slow; null while that was not seen.</summary>
+    private double? _topKt;
+
+    private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _roll, _topKt) = ([], null, PlaceHold.Empty, null, null);
+
+    private void SeePlace(DateTimeOffset at, SimSample sample, bool usable)
+    {
+        // Faster than a taxi only a runway is looked for: a stand or a taxiway is then only passed.
+        var looks = usable && sample.Slew != true && (sample.OnRunway == true || sample.GroundSpeedKt < _stageRules.RollOutKt);
+        _placeNow = looks ? PlaceFinder.Find(_maps, sample) : null;
+        _placeHeld = _placeHeld.Next(at, _placeNow);
+    }
+
+    /// <summary>Names the place at which the stage of the newest row began. A stage told before its place was read stays without.</summary>
+    private void KeepPlace(StoredFlight flight, FlightStage? was, StageChange change)
+    {
+        var row = flight.Stages[^1];
+        var stand = _detector?.Stand?.Stand.Name;
+        StagePlace? place = (was, change.Stage, change.Basis) switch
+        {
+            (FlightStage.Prepare, FlightStage.TaxiOut, _) or (FlightStage.TaxiOut, FlightStage.Prepare, _) or (_, FlightStage.OnStand, _) when stand is not null => new(row.Seq, stand),
+            (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _roll is { Runway.Name: { } runway } roll => new(row.Seq, runway, roll.Runway.Airport, roll.Began),
+            _ => null,
+        };
+        if (place is not null) flight.State.Places = [.. flight.State.Places ?? [], place];
+    }
+
+    /// <summary>True when a take-off was rejected at this sample.</summary>
+    private bool FollowRoll(StoredFlight flight, GroundState? before, DateTimeOffset at, SimSample sample)
+    {
+        var ground = flight.State.Detector.Ground;
+        if (_pause == 0 && sample is { Slew: not true, OnGround: true, GroundSpeedKt: { } speed })
+            _topKt = _roll is not null || speed >= _stageRules.TakeOffRollKt ? _topKt is { } top ? Math.Max(top, speed) : null : 0;
+        var rejected = ground?.Rejected is { } now && now != before?.Rejected ? now : null;
+        if (rejected is not null)
+            _recorder.AddEvent(rejected.Ended ?? at, EventKind.TakeOffRejected, flight.State.Segment,
+                new RejectedRoll(rejected.Began, _topKt is { } kt ? Math.Round(kt, 1) : null, _roll?.Runway?.Name, _roll?.Runway?.Airport).ToDetail());
+        _roll = ground?.Now is { Part: GroundPart.TakeOffRoll } roll ? _roll ?? (roll.Since, _placeNow is { Kind: PlaceKind.Runway } ? _placeNow : null) : null;
+        return rejected is not null;
+    }
+
+    /// <summary>Only those of these rows; null when there is none.</summary>
+    private static IReadOnlyList<StagePlace>? PlacesOf(StoredFlight flight, IReadOnlyList<StageRow> rows) =>
+        flight.State.Places?.Where(p => rows.Any(r => r.Seq == p.Seq)).ToList() is { Count: > 0 } places ? places : null;
+
+    private AirportPlaceView? PlaceView(StoredFlight flight, DateTimeOffset now) =>
+        flight.Status == FlightStatus.Open && !_elsewhereNow && StateAt(now) is SimState.Running or SimState.Paused && _placeHeld.Shown is { } place
+            ? new(place.Kind, place.Name, place.Airport) : null;
+
+    /// <summary>What was read under an open question may be another flight's.</summary>
+    private static IReadOnlyList<KeptPlaceView>? KeptPlaces(StoredFlight flight) =>
+        flight.PlacesKept().Where(p => p.Row.Segment == 0).Select(p => new KeptPlaceView(p.Row.Stage!.Value, p.Row.At, p.Place.Name, p.Place.Airport, p.Place.RollBegan)).ToList() is { Count: > 0 } kept ? kept : null;
+}

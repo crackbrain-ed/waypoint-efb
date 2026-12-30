@@ -13,6 +13,7 @@ public enum EventKind
 {
     PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep,
     [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.TrackerPressed)] TrackerPressed,
+    TakeOffRejected,
 }
 
 /// <summary>What interrupts a flight. A pause is an event of the flight, and never a row of its own.</summary>
@@ -129,6 +130,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public BlocksPlace? LeftFrom { get; set; }
 
+    /// <summary>The stands it left and came to, and the runway of each take-off; read them through <see cref="StoredFlight.PlacesKept"/>. Null in older files and while none was read.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StagePlace>? Places { get; set; }
+
     /// <summary>How and where the flight ended, and who said so. Null while it goes on, where nobody judged it, and in older files.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightEnd? End { get; set; }
@@ -162,6 +167,33 @@ public sealed record LandedBefore(string? Airport, DateTimeOffset? At,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool FlownOn = false);
 
 public sealed record BlocksPlace(double Lat, double Lon);
+
+/// <summary>
+/// The place at which a stage began, as the sim names it: the stand left (TaxiOut), returned to (Prepare) or parked on (OnStand), or the
+/// runway of the take-off (Climb). The time is the row's own.
+/// </summary>
+/// <param name="Seq">Of the stage row.</param>
+/// <param name="Airport">Of a runway only: where a stand is, <see cref="SavedState.LeftFrom"/> and <see cref="SavedState.End"/> say.</param>
+/// <param name="RollBegan">Of a runway only; null when that was not seen.</param>
+public sealed record StagePlace(long Seq, string Name,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Airport = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? RollBegan = null);
+
+/// <summary>The detail of <see cref="EventKind.TakeOffRejected"/>, whose time is when the aircraft was slow again.</summary>
+/// <param name="TopKt">Over the ground; null when the roll was not read from its beginning.</param>
+/// <param name="Runway">Null where it was not read, as the airport.</param>
+public sealed record RejectedRoll(DateTimeOffset? Began, double? TopKt, string? Runway, string? Airport)
+{
+    public string ToDetail() => System.Text.Json.JsonSerializer.Serialize(this, System.Text.Json.JsonSerializerOptions.Web);
+
+    /// <summary>Null for an event of another kind, or one that can't be read.</summary>
+    public static RejectedRoll? Of(EventRow row)
+    {
+        if (row is not { Kind: EventKind.TakeOffRejected, Detail: { } detail }) return null;
+        try { return System.Text.Json.JsonSerializer.Deserialize<RejectedRoll>(detail, System.Text.Json.JsonSerializerOptions.Web); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+}
 
 /// <summary>Only what was seen: a fact that could not be read sets none.</summary>
 /// <param name="SlewedDown">Only read, for older flights: see <see cref="Slewed"/>.</param>
@@ -379,6 +411,8 @@ public sealed record StoredFlight
 
     /// <summary>Filled when loaded and kept up to date by the session; rows are written through batches.</summary>
     public List<StageRow> Stages { get; init; } = [];
+    /// <summary>The places that were read, each with its stage row, in the order they came.</summary>
+    public IEnumerable<(StageRow Row, StagePlace Place)> PlacesKept() => (State.Places ?? []).Join(Stages, p => p.Seq, r => r.Seq, (place, row) => (row, place));
     /// <summary>Its times away from the network and without contact with the sim. Replaced whole on a change, as <see cref="External"/> is.</summary>
     public IReadOnlyList<GapRow> Gaps { get; set; } = [];
     /// <summary>When the services at the stand and the pushback ran, a row for each run. Replaced whole on a change, as <see cref="Gaps"/> is.</summary>

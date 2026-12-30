@@ -309,6 +309,15 @@ public sealed record FlightView(
     /// <summary>The part of the ground the aircraft is in; null while wayPoint doesn't know, at the stand and in the air.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GroundView? Ground { get; init; }
+    /// <summary>The last take-off rejected in this taxi out; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RejectedTakeOff? Rejected { get; init; }
+    /// <summary>Where on an airport it is, once that held, at the stand too; null while it is not read.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AirportPlaceView? AirportPlace { get; init; }
+    /// <summary>The stands and runways that were read, in the order they came; null without any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<KeptPlaceView>? KeptPlaces { get; init; }
     /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on a network.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Network.AtcAheadView? Atc { get; init; }
@@ -444,6 +453,13 @@ public sealed record DebriefPlan(
     IReadOnlyList<PlanFixView> Fixes);
 
 public sealed record StageEntry(FlightStage Id, DateTimeOffset? At, bool Repeat);
+
+/// <param name="Name">Null when the sim has no usable one.</param>
+/// <param name="Airport">Null only on a runway of no airport that was read.</param>
+public sealed record AirportPlaceView(Places.PlaceKind Kind, string? Name, string? Airport);
+
+/// <summary>A <see cref="StagePlace"/> with its stage and the time that began.</summary>
+public sealed record KeptPlaceView(FlightStage Stage, DateTimeOffset? At, string Name, string? Airport, DateTimeOffset? RollBegan);
 
 /// <param name="ResumeWaits">Resume would wait for the sim and a flight; else it takes effect at once.</param>
 /// <param name="ResumeSplits">The flight had landed: what was recorded after it stays as flights of their own.</param>
