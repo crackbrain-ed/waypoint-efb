@@ -42,5 +42,15 @@ public sealed record StageRules
     public double TakeOffRollKt { get; init; } = 40;
     /// <summary>At or above this ground speed after the landing the aircraft rolls out, below it it taxis.</summary>
     public double RollOutKt { get; init; } = 40;
+
+    /// <summary>Seconds a part must be shown by place and movement together.</summary>
+    public double PlaceConfirm { get; init; } = 3;
+    /// <summary>Ahead from this speed on it taxis; slower on its stand it only creeps.</summary>
+    public double PlaceTaxiMinKt { get; init; } = 5;
+    public double LinedUpMaxKt { get; init; } = 5;
+    public double LinedUpMaxDeg { get; init; } = 10;
+    /// <summary>A take-off roll that falls under this speed without leaving the ground is rejected.</summary>
+    public double RejectedMaxKt { get; init; } = 30;
+    public double RejectedConfirm { get; init; } = 5;
     public double GoAroundGainFt { get; init; } = 1_000;
 }

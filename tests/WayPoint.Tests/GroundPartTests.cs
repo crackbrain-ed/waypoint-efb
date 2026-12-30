@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WayPoint.Core.Places;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using static WayPoint.Tests.Support;
@@ -8,16 +9,20 @@ using S = WayPoint.Core.Stages.FlightStage;
 namespace WayPoint.Tests;
 
 /// <summary>Which part of the ground is told, from what is read second by second.</summary>
-public sealed class GroundPartTests
+public sealed partial class GroundPartTests
 {
     /// <summary>An aircraft that moves the way it is told to; each part told of it is kept with its second.</summary>
     private sealed class Mover
     {
         private double _lat = -35, _lon = -25;
         public StageDetector Detector { get; set; } = new(new StageRules());
-        public double Heading { get; init; } = 90;
+        public double Heading { get; set; } = 90;
         public bool Engines { get; set; } = true;
+        public Place? Place { get; set; }
+        public bool Tug { get; set; }
+        public bool FlewHere { get; set; }
         public int T { get; set; }
+        public List<StageChange> Changes { get; } = [];
         public List<(int At, P? Part)> Told { get; } = [];
 
         public GroundView? Now => Detector.Save().Ground?.Now;
@@ -30,8 +35,11 @@ public sealed class GroundPartTests
                 var way = (Heading + turned) * Math.PI / 180;
                 _lat += speed / 3600 / 60 * Math.Cos(way);
                 _lon += speed / 3600 / 60 * Math.Sin(way) / Math.Cos(_lat * Math.PI / 180);
-                var sample = Ground(speed, Engines, _lat, _lon) with { HeadingMagneticDeg = Heading };
-                Detector.Process(At(T), read?.Invoke(sample) ?? sample, paused, pushing: pushing);
+                var sample = Ground(speed, Engines, _lat, _lon) with
+                {
+                    HeadingMagneticDeg = Heading, HeadingTrueDeg = Heading, PushbackAttached = Tug, PushbackState = 3, ForwardSpeedKt = speed * Math.Cos(turned * Math.PI / 180),
+                };
+                Changes.AddRange(Detector.Process(At(T), read?.Invoke(sample) ?? sample, paused, FlewHere, pushing, place: Place));
                 if (Told.LastOrDefault().Part != Now?.Part) Told.Add((T, Now?.Part));
             }
             return this;
