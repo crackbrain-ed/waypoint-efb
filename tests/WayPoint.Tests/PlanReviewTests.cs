@@ -53,11 +53,14 @@ public sealed class PlanReplacedTests : IDisposable
         }
     }
 
-    private string Picked(int t = 0, string file = "matching.json")
+    /// <param name="landsAt">The longitude of the plan's destination, where the flight is to land there.</param>
+    private string Picked(int t = 0, string file = "matching.json", double? landsAt = null)
     {
         Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(t)));
         var ticket = _session.PressedTicket();
-        _session.PlanArrived(ticket, Plans.Read(file, SimBriefAddress.StaticId(ticket.FlightId)), At(t + 1));
+        var read = Plans.Read(file, SimBriefAddress.StaticId(ticket.FlightId));
+        var to = read.Plan.Destination;
+        _session.PlanArrived(ticket, read with { Plan = read.Plan with { Destination = to with { Lon = landsAt ?? to.Lon } } }, At(t + 1));
         return ticket.FlightId;
     }
 
@@ -122,7 +125,7 @@ public sealed class PlanReplacedTests : IDisposable
     public void Nothing_is_asked_or_changed_after_on_stand()
     {
         Connect(0);
-        var id = Picked(file: "differs.json");
+        var id = Picked(file: "differs.json", landsAt: -24.9);
         Run(2, 5, _ => Ground());
         Run(7, 10, t => Ground(10, true, lon: -25 + t * 1e-5));
         Run(17, 60, t => Air(500 + (t - 17) * 35, t));

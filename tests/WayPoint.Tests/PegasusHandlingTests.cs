@@ -2359,7 +2359,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("as near to both", Unknown, EndKind.NotKnown)]
     [InlineData("a departure airport nobody can place", Unknown, EndKind.Arrived)]
     [InlineData("a destination nobody can place", Unknown, EndKind.Arrived)]
-    [InlineData("at a neighbour of the destination", Unknown, EndKind.Diverted)]
+    [InlineData("at a neighbour of the destination", Unknown, EndKind.NotKnown)]
+    [InlineData("at a neighbour of the destination", Unknown, EndKind.Diverted, "XEXC")]
     [InlineData("at a neighbour of the destination", Unknown, EndKind.Arrived, "XEXB")]
     [InlineData("on the neighbour's runway", null, EndKind.Arrived, "XEXC")]
     [InlineData("on its own runway", null, EndKind.Arrived, "XEXB")]
@@ -2456,7 +2457,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.NotNull(_session.Snapshot(_now).Tracker);
         Assert.False(Turns(15));
         Assert.Equal("wayPoint doesn't know where the flight ended", _why);
-        Assert.Equal((EndKind.Diverted, "XEXC", false), (End().Kind, End().Airport, End().Final));
+        Assert.Equal((EndKind.NotKnown, null, false), (End().Kind, End().Airport, End().Final));
     }
 
     /// <summary>K28.4: the pilot's own file says the brake is set, and the sim does not: Complete is not pressed, as without the file.</summary>
