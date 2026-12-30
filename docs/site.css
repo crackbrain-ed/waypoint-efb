@@ -1197,7 +1197,7 @@ html:not(.js) .pressit {
   .sent {
     left: var(--pad);
     bottom: 22px;
-    width: 206px;
+    width: 290px;
   }
   .end {
     padding: 112px var(--pad) 100px;
@@ -1263,7 +1263,7 @@ html:not(.js) .pressit {
     min-height: 0;
   }
   .sent {
-    width: 250px;
+    width: 300px;
   }
   .runway {
     height: min(var(--win), 66vw);
@@ -1422,7 +1422,7 @@ html:not(.js) .pressit {
     right: var(--pad);
     top: 18px;
     bottom: auto;
-    width: 200px;
+    width: 290px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
