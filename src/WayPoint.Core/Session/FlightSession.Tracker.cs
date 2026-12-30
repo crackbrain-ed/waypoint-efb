@@ -115,7 +115,7 @@ public sealed partial class FlightSession
             sample?.GroundSpeedKt is { } speed ? speed < 1 : null, engines, sample?.ParkingBrakeSet,
             plan.Log, screenSeen, look, logAtLook)
         {
-            StartMayBeOut = BackupRead() && now < _backupAt + TrackerRules.TrackingWait,
+            StartMayBeOut = (BackupRead() && now < _backupAt + TrackerRules.TrackingWait) || now < HandCameAt + TrackerRules.TrackingWait,
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
@@ -267,6 +267,9 @@ public sealed partial class FlightSession
         _handling.Answered(step, answer, at);
         if (step == TrackerStep.Submit && answer.Result == PressResult.NotPressed && _flight?.Id == flightId) SubmitNotMade();
     }
+
+    /// <summary>What came of a press in the tracker is still to show: another wayPoint would see its button as not pressed.</summary>
+    public bool TrackerAwaited(TimeSpan at) => _handling?.AwaitsResult(at) == true;
 
     public bool HoldsFlight(string id) => id == _flight?.Id;
 
