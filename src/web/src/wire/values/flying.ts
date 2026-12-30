@@ -9,7 +9,7 @@ export const flying = {
   'std.fuel': { shows: "Fuel, of the plan; once loaded what is on board, or the plan's, marked as the plan's", reads: ['live.fuelNow', 'live.fuelPlanned', 'live.planConverted'], shape: ['openLeg.services'], missing: FUEL, stale: 'mute', pace: 'snap' },
   // No field gives a weight: it is a percentage.
   'std.cargo': { shows: 'Cargo, in per cent', reads: ['live.cargo'], shape: ['openLeg.services'], missing: { says: 'once done its sign; before, the state as a word' }, stale: 'mute', pace: 'snap' },
-  'std.rwy': { shows: 'Runway, and the wind against it', reads: ['live.networkFrom', 'live.atisFrom', 'live.runwayFrom', 'live.planRunwayFrom', 'live.weatherReport'], shape: ['openLeg.runwayOf', 'weatherWords.alongKt', 'weatherWords.noseWords'], missing: 'hide', pace: '15 s' },
+  'std.rwy': { shows: 'Runway, and the wind against it', reads: ['live.networkFrom', 'live.atisFrom', 'live.runwayFrom', 'live.planRunwayFrom', 'live.weatherReport', 'live.airportPlace', 'live.ground'], shape: ['openLeg.runwayOf', 'weatherWords.alongKt', 'weatherWords.noseWords'], missing: 'hide', pace: '15 s' },
   'txo.gs': { shows: 'Ground speed, with the sim rate where it is not 1', reads: ['live.groundSpeed', 'live.simRate'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'txo.wind': { shows: 'Wind, with its arrow', reads: ['live.windFrom', 'live.windSpeed'], shape: ['wire/format.ts', 'stage/wind.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'txo.alt': { shows: 'The altimeter setting', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { sign: 'not read' }, stale: { sign: 'not read' }, pace: 'snap' },
@@ -70,7 +70,7 @@ export const flying = {
   'more.alternate': { shows: "The plan's alternate", reads: ['live.plan'], shape: ['text'], missing: 'hide', pace: 'once' },
   'more.fuel.tow': { shows: "The plan's take-off fuel", reads: ['live.plan'], shape: ['stage/more.ts'], missing: 'hide', pace: 'once' },
   'more.fuel.trip': { shows: "The plan's trip fuel", reads: ['live.plan'], shape: ['stage/taxi.ts'], missing: 'hide', pace: 'once' },
-  'line.stop.more': { shows: 'The list of a stop: the plan, what was seen or is expected, the difference, the distance', reads: ['live.plan', 'live.figures', 'live.stages', 'live.toGo'], shape: ['flightBand.gateRows', 'stage/stops.ts'], missing: { says: '"not seen", "no plan", "not on the plan"' }, pace: 'snap' },
+  'line.stop.more': { shows: 'The list of a stop: the plan, what was seen or is expected, the difference, the distance, the runway used', reads: ['live.keptPlaces', 'live.plan', 'live.figures', 'live.stages', 'live.toGo'], shape: ['flightBand.gateRows', 'stage/stops.ts'], missing: { says: '"not seen", "no plan", "not on the plan"' }, pace: 'snap' },
   'more.fuel.landing': { shows: "The plan's landing fuel", reads: ['live.planLandingFuel', 'live.planConverted'], shape: ['stage/more.ts'], missing: 'hide', pace: 'once' },
 
   'txi.onb': { shows: 'On blocks in so many minutes', reads: ['live.planOnBlocks', 'live.now'], shape: ['stage/minutes.ts'], missing: 'hide', pace: 'snap' },

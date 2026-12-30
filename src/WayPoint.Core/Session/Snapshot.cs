@@ -394,6 +394,9 @@ public sealed record DebriefView(
     /// <summary>The take-offs that were rejected, oldest first; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<RejectedView>? Rejected { get; init; }
+    /// <summary>As <see cref="FlightView.KeptPlaces"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<KeptPlaceView>? KeptPlaces { get; init; }
 }
 
 /// <param name="At">When the aircraft was slow again.</param>
@@ -458,7 +461,11 @@ public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? Landin
 
 public sealed record DebriefPlan(
     PlannedTimes Times, PlanDurations Durations, double? InitialAltitudeFt, string? Callsign, DebriefFuel Fuel,
-    IReadOnlyList<PlanFixView> Fixes);
+    IReadOnlyList<PlanFixView> Fixes)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? OriginRunway { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DestinationRunway { get; init; }
+}
 
 public sealed record StageEntry(FlightStage Id, DateTimeOffset? At, bool Repeat);
 

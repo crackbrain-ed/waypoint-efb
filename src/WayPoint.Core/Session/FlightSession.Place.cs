@@ -1,3 +1,5 @@
+using WayPoint.Core.Airports;
+using WayPoint.Core.Insights;
 using WayPoint.Core.Places;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Sim;
@@ -17,12 +19,17 @@ public sealed partial class FlightSession
     private (DateTimeOffset? Began, Place? Runway)? _roll;
     /// <summary>The highest since it was last read slow; null while that was not seen.</summary>
     private double? _topKt;
+    /// <summary>The last reading on the ground before the take-off, and the runway it is rolling on then: the sim's, else by the app's own list.</summary>
+    private (double Lat, double Lon)? _rolledFrom;
+    private (string Name, string? Airport)? _rolledOn;
 
     /// <summary>From either end of a runway the aircraft is on, it is no farther.</summary>
     private const double NearNm = 3;
     private static readonly TimeSpan SecondRead = TimeSpan.FromSeconds(2);
+    /// <summary>By then the way on the ground after a contact has told all it can.</summary>
+    private static readonly TimeSpan LandingTold = TimeSpan.FromSeconds(15);
 
-    private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _roll, _topKt) = ([], null, PlaceHold.Empty, null, null);
+    private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _roll, _topKt, _rolledFrom, _rolledOn) = ([], null, PlaceHold.Empty, null, null, null, null);
 
     private void SeePlace(DateTimeOffset at, SimSample sample, bool usable)
     {
@@ -50,14 +57,46 @@ public sealed partial class FlightSession
         {
             (FlightStage.Prepare, FlightStage.TaxiOut, _) or (FlightStage.TaxiOut, FlightStage.Prepare, _) or (_, FlightStage.OnStand, _) when stand is not null => new(row.Seq, stand),
             (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _roll is { Runway.Name: { } runway } roll => new(row.Seq, runway, roll.Runway.Airport, roll.Began),
+            (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _rolledOn is { } runway => new(row.Seq, runway.Name, runway.Airport, _roll?.Began),
             _ => null,
         };
         if (place is not null) flight.State.Places = [.. flight.State.Places ?? [], place];
     }
 
+    private static string Named(RunwayEnd end) => $"Runway {end.Name}";
+
+    /// <summary>The last second of the roll counts: what no single runway fits then is not known.</summary>
+    private void FollowRunway(SimSample sample)
+    {
+        if (_detector?.Stage != FlightStage.TaxiOut || _pause != 0 || sample is not { Slew: not true, OnGround: { } ground, Latitude: { } lat, Longitude: { } lon, GroundSpeedKt: { } speed })
+        {
+            (_rolledFrom, _rolledOn) = (null, null);
+            return;
+        }
+        // In the air already with the stage not told yet, or the same reading once more.
+        if (!ground || (speed >= _stageRules.TakeOffRollKt && _rolledFrom == (lat, lon))) return;
+        _rolledOn = speed < _stageRules.TakeOffRollKt ? null
+            : _placeNow is { Kind: PlaceKind.Runway, Name: { } name } place ? (name, place.Airport)
+            : _placeNow is null or { Kind: PlaceKind.Runway } && _rolledFrom is { } from && RunwayMatch.Rolling(from, (lat, lon), Runways) is { } end ? (Named(end), end.Airport)
+            : null;
+        _rolledFrom = (lat, lon);
+    }
+
+    /// <summary>Names the runway of a landing that was seen, by the same rule as its debrief. True when it was kept just now.</summary>
+    private bool KeepLandingRunway(StoredFlight flight, DateTimeOffset at)
+    {
+        if (flight.Stages is not [.., { Stage: FlightStage.TaxiIn, Basis: StageBasis.Observed } row] || at - row.NoticedAt > LandingTold
+            || flight.State.Places?.Any(p => p.Seq == row.Seq) == true || Runways.Count == 0 || _figures?.View(flight).Touchdown is not { } touchdown) return false;
+        var rows = _figures.Recent;
+        if (RunwayMatch.Of(rows, new(rows, _recorder.UnsavedEvents), touchdown, Runways).Runway is not { End: var end }) return false;
+        flight.State.Places = [.. flight.State.Places ?? [], new(row.Seq, Named(end), end.Airport)];
+        return true;
+    }
+
     /// <summary>True when a take-off was rejected at this sample.</summary>
     private bool FollowRoll(StoredFlight flight, GroundState? before, DateTimeOffset at, SimSample sample)
     {
+        FollowRunway(sample);
         var ground = flight.State.Detector.Ground;
         if (_pause == 0 && sample is { Slew: not true, OnGround: true, GroundSpeedKt: { } speed })
             _topKt = _roll is not null || speed >= _stageRules.TakeOffRollKt ? _topKt is { } top ? Math.Max(top, speed) : null : 0;

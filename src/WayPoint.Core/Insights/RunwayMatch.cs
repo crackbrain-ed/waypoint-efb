@@ -117,17 +117,7 @@ public static partial class RunwayMatch
         }
         else if (step < ShortestTrackFt) return (null, Reasons.NoRunwayMatch);
 
-        var track = Degrees(flown.East, flown.North);
-        var fits = ends.Select(e => (End: e, Strip: new Strip(e)))
-            .Where(r => Math.Abs(Geo.TurnDeg(r.Strip.HeadingDeg, track)) <= MostTurnDeg && r.Strip.Holds(lat, lon))
-            .OrderBy(r => Math.Abs(r.Strip.Place(lat, lon).Across)).ToList();
-        if (fits.Count == 0) return (null, Reasons.NoRunwayMatch);
-        var (end, strip) = fits[0];
-        // Two centrelines as near as the place is good for: it can be either.
-        if (fits.Count > 1 && Math.Abs(fits[1].Strip.Place(lat, lon).Across) - Math.Abs(strip.Place(lat, lon).Across) < AboutAcrossFt)
-            return (null, Reasons.NoRunwayMatch);
-        // A name on the wrong end of its runway would tell the opposite one. No variation turns a runway that far.
-        if (Math.Abs(Geo.TurnDeg(Number(end.Name) * 10, strip.HeadingDeg)) > 90) return (null, Reasons.NoRunwayMatch);
+        if (Fit(ends, lat, lon, flown) is not var (end, strip)) return (null, Reasons.NoRunwayMatch);
 
         LandingRunway On(LandingPlace? place, string? noPlace) => new(end, Code(end.Name), strip.HeadingDeg, place, noPlace);
         if (spoiled is not null) return (On(null, spoiled), null);
@@ -170,6 +160,28 @@ public static partial class RunwayMatch
         var across = Between(first.Across, last.Across, CentrelineStepFt, AboutAcrossFt);
         return (On(point is null && across is null ? null : new(point, across, Exact: false),
             doubtful ? Reasons.RunwayUnsure : point is null || across is null ? Reasons.PlaceUnsure : null), null);
+    }
+
+    /// <summary>The runway end a take-off roll goes from, by the way between two readings of it; null where not exactly one fits.</summary>
+    public static RunwayEnd? Rolling((double Lat, double Lon) from, (double Lat, double Lon) to, RunwayDirectory runways)
+    {
+        var way = From(from.Lat, from.Lon, to.Lat, to.Lon);
+        return Length(way) < ShortestTrackFt ? null : Fit(runways.Near(to.Lat, to.Lon, NearNm), to.Lat, to.Lon, way)?.End;
+    }
+
+    /// <summary>The one end whose runway holds the place and goes the way that was gone.</summary>
+    private static (RunwayEnd End, Strip Strip)? Fit(IReadOnlyList<RunwayEnd> ends, double lat, double lon, (double East, double North) way)
+    {
+        var track = Degrees(way.East, way.North);
+        var fits = ends.Select(e => (End: e, Strip: new Strip(e)))
+            .Where(r => Math.Abs(Geo.TurnDeg(r.Strip.HeadingDeg, track)) <= MostTurnDeg && r.Strip.Holds(lat, lon))
+            .OrderBy(r => Math.Abs(r.Strip.Place(lat, lon).Across)).ToList();
+        if (fits.Count == 0) return null;
+        var (end, strip) = fits[0];
+        // Two centrelines as near as the place is good for: it can be either.
+        if (fits.Count > 1 && Math.Abs(fits[1].Strip.Place(lat, lon).Across) - Math.Abs(strip.Place(lat, lon).Across) < AboutAcrossFt) return null;
+        // A name on the wrong end of its runway would tell the opposite one. No variation turns a runway that far.
+        return Math.Abs(Geo.TurnDeg(Number(end.Name) * 10, strip.HeadingDeg)) > 90 ? null : (end, strip);
     }
 
     /// <summary>

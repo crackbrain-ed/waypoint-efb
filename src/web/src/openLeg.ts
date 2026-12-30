@@ -58,7 +58,8 @@ const titles: Record<StageId | 'unknown', { title: string; icon: string }> = {
   unknown: { title: 'Stage not known', icon: 'unknown' },
 };
 
-export interface RunwayInUse { runway: string | null; from: 'atis' | 'plan' | null; note: string }
+/** `used`: the aircraft was read on it. */
+export interface RunwayInUse { runway: string | null; from: 'atis' | 'plan' | 'used' | null; note: string }
 
 /** The runway the ATIS names, the plan's one where it names several; else the plan's, said to be the plan's. Off the network `offline` is the plan's. */
 export function runwayOf(airport: AirportNetwork | null | undefined, departing: boolean, offline: string | null = null): RunwayInUse {

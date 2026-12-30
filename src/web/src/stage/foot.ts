@@ -12,7 +12,7 @@ import { headOf } from './head.ts';
 import { heightAt, isDark, notBefore, type Ends } from './light.ts';
 import { gateAt, landsAt, leavesAt, type LineModel } from './linePlace.ts';
 import { oldText } from './old.ts';
-import { inUse, type End } from './runway.ts';
+import { anotherRunway, inUse, usedAt, type End } from './runway.ts';
 import type { Spot } from './sun.ts';
 import { fromProgram, thenOf } from './then.ts';
 import type { StageValue } from './values.ts';
@@ -105,7 +105,7 @@ export function airportAt(s: Snapshot, end: End, icao: string | null, name: stri
     ...(wind ? [wind] : []),
     ...rowOf([cell('visibility', r && sightOf(r)), cell('cloud', r && { ...cloudOf(w, r), ...(forecast?.cloud && { then: `then ${forecast.cloud}` }) })]),
     ...rowOf([
-      cell('runway', end === 'to' && landed ? null : { wire: 'foot.rwy', icon: 'runway', label: 'Runway', text: runway && [runway, approach].filter(Boolean).join(', '), ...(from === 'plan' && { muted: 'plan' }) }),
+      cell('runway', end === 'to' && landed ? null : { wire: 'foot.rwy', icon: 'runway', label: 'Runway', text: anotherRunway(s, end) ? null : runway && [runway, approach].filter(Boolean).join(', '), ...(from === 'plan' ? { muted: 'plan' } : from === 'used' && usedAt(s, end)!.plan && { muted: `plan ${usedAt(s, end)!.plan}` }) }),
       cell('qnh', r && { wire: 'foot.qnh', icon: 'gauge', text: r.qnhHpa === null ? null : `QNH ${r.qnhHpa}${level}` }),
       // Only the network has an ATIS, and the letter is that of the report that stands here now.
       cell('atis', w.source === 'atis' && w.letter && !old && live.online(s) ? { wire: 'foot.atis', icon: 'radio', text: `ATIS ${w.letter}`, ...(w.was && { mark: 'new' }) } : null),

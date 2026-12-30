@@ -265,6 +265,41 @@ test('in the take-off roll the speed leads and the aircraft is at Take-off with 
   }
 });
 
+/** The plan has 27 at both ends. `where`: the airport the runway was read at, when it is not the plan's. */
+const ranOn = (name: string | null, where?: string) => (s: Snapshot) => {
+  const { plan, figures } = s.flight!, runway = (airport: string) => ({ name: `Runway ${name}`, airport: where ?? airport });
+  Object.assign(plan!, { originRunway: '27', destinationRunway: '27' });
+  if (!name) return;
+  s.flight!.airportPlace = { kind: 'runway', ...runway(plan!.from) };
+  s.flight!.keptPlaces = [{ stage: 'climb', at: figures.takeOffAt, ...runway(plan!.from), rollBegan: null }, { stage: 'taxiIn', at: figures.landedAt, ...runway(plan!.to), rollBegan: null }];
+};
+const runwayOn = (d: StageDrawing) => { const v = d.values.find((x) => x.wire === 'std.rwy'); return v && [v.figure, v.under?.text ?? null, v.tag?.text ?? null]; };
+
+test('the runway the aircraft is on stands in place of the planned one, and another one is told beside the plan and as no fault', () => {
+  const on = (now: GroundPart['part'], name: string | null, where?: string) => at('taxiOut', (s) => { part(s, now); s.flight!.network = null; ranOn(name, where)(s); });
+  const planned = [['27', null, 'plan'], 'Taxi to the runway.'];
+  for (const [d, told] of [
+    [on('linedUp', '09'), [['09', 'plan 27', null], 'Lined up on another runway than planned.']], [on('takeOffRoll', '09'), [['09', 'plan 27', null], 'Take-off roll.']],
+    [on('linedUp', '27'), [['27', null, null], 'Taxi to the runway.']],
+    // Crossed, at another airport, or not read: the plan's stays the plan's.
+    [on('taxiOut', '09'), planned], [on('linedUp', '09', 'XEXC'), planned], [on('linedUp', null), planned],
+  ] as const) {
+    assert.deepEqual([runwayOn(d), d.sentence!.text], told);
+    assert.equal(d.sentence!.tone, 'plain');
+  }
+});
+
+test('after the take-off and the landing the runway used stays with its gate, and one nobody read is not known', () => {
+  for (const [view, gate, said] of [['climb', 'to', 'Took off from 09. The plan says 27.'], ['taxiIn', 'ld', 'Landed on 09. The plan says 27.']] as const) {
+    const told = (name: string | null, where?: string) => { const d = at(view, ranOn(name, where)); return [d.sentence!.second ?? null, ...d.stops[gate].rows.filter((r) => r.label === 'Runway').map((r) => [r.text, r.tag ?? null])]; };
+    assert.deepEqual(told('09'), [said, ['09', null], ['27', 'plan']]);
+    assert.deepEqual(told('27'), [null, ['27', null]]);
+    assert.deepEqual(told('09', 'XEXC'), [null, ['09', null]]);
+    assert.deepEqual(told(null), [null, ['not known', null], ['27', 'plan']]);
+    assert.equal(at(view, ranOn('09')).sentence!.tone, 'plain');
+  }
+});
+
 test('from the taxi the aircraft moves on by the planned taxi less the pushback, and never past four fifths of the way', () => {
   for (const [view, now, from, next, key, a, b] of [['taxiOut', 'taxiOut', 1, 2, 'offBlocksAt', 'offBlocks', 'takeOff'], ['taxiIn', 'taxiIn', 13.5, 14.5, 'landedAt', 'landing', 'onBlocks']] as const) for (const late of [30, 0, -10]) {
     const drawn = (minutes: number, before = 2, planned = 12, change: (s: Snapshot) => void = () => {}) => at(view, (s) => {

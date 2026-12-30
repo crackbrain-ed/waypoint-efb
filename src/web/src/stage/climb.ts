@@ -6,6 +6,7 @@ import { drawingOf, NO_LEVEL } from './drawing.ts';
 import { airPlace, DOWN, gateAt } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { airList, flaps } from './more.ts';
+import { anotherRunway } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { airspeed, fuel, groundSpeed, landing, level, placedNow, reading, verticalSpeed, wind, type Page } from './values.ts';
 
@@ -32,9 +33,9 @@ function topOfClimb(s: Snapshot, page: Page): StageSentence | null {
 export function climb(s: Snapshot, page: Page): StageDrawing {
   const place = airPlace(s, page, 'climb'), around = goingAround(s), rate = reading(live.verticalSpeed(s), page);
   // Down again in a short circuit the core still calls it the climb: then neither is said.
-  const down = around && rate !== null && rate.n <= DOWNWARD;
+  const down = around && rate !== null && rate.n <= DOWNWARD, another = anotherRunway(s, 'from'), top = topOfClimb(s, page);
   return drawingOf(s, page, {
-    says: [down ? null : around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : topOfClimb(s, page)], list: airList(s, page, 'Climb', { ahead: true, more: flaps(s, page, true) }), none: NO_LEVEL,
+    says: [down ? null : around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : !another ? top : top ? { ...top, second: another } : { tone: 'plain', icon: 'takeoff', text: another }], list: airList(s, page, 'Climb', { ahead: true, more: flaps(s, page, true) }), none: NO_LEVEL,
     // The plan's first cruise level is behind it then.
     values: [level(s, page, around), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
     // After a go-around it climbs near the end of the line.

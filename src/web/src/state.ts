@@ -163,6 +163,8 @@ export interface Debrief {
   approach?: Approach | null;
   /** The take-offs that were rejected, oldest first. `topKt` is null unless the whole roll was read, `runway` where it was not read. */
   rejected?: { at: string; topKt: number | null; runway: string | null }[];
+  /** As `keptPlaces` of the flight. */
+  keptPlaces?: KeptPlace[];
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
@@ -413,6 +415,9 @@ export interface DebriefPlan {
   callsign: string | null;
   fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null; /** The plan was made in pounds. */ converted: boolean };
   fixes: PlanFix[];
+  /** The plan's own runways, where it names them. */
+  originRunway?: string;
+  destinationRunway?: string;
 }
 
 /** What SimBrief can be given as the type of an aircraft (GET /api/simbrief/profiles). */
@@ -902,8 +907,8 @@ export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn
 /** Where on an airport the aircraft is (WayPoint.Core/Session/Snapshot.cs). `none`: on nothing the airport has. The name is the sim's own, null when it has none. */
 export interface AirportPlace { kind: 'none' | 'stand' | 'taxiway' | 'runway'; name: string | null; airport: string | null }
 
-/** The place a stage began at: the stand left (taxiOut), returned to (prepare) or parked on (onStand), or the runway of the take-off (climb), with its airport and when the roll began. */
-export interface KeptPlace { stage: 'prepare' | 'taxiOut' | 'climb' | 'onStand'; at: string | null; name: string; airport: string | null; rollBegan: string | null }
+/** The place a stage began at: the stand left (taxiOut), returned to (prepare) or parked on (onStand), or the runway of the take-off (climb) or the landing (taxiIn), with its airport and when the take-off roll began. */
+export interface KeptPlace { stage: 'prepare' | 'taxiOut' | 'climb' | 'taxiIn' | 'onStand'; at: string | null; name: string; airport: string | null; rollBegan: string | null }
 
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
 export interface AtcRow { callsign: string; name: string | null; frequency: string; distanceNm: number | null; minutes: number | null; atArrival: boolean }

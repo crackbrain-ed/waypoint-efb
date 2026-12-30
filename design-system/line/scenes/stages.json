@@ -5364,6 +5364,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },
@@ -7532,6 +7543,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },
@@ -8620,6 +8642,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },
@@ -9620,6 +9653,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },
@@ -9680,6 +9724,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "1 min late"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "34",
+      "tag": "plan"
      }
     ]
    },
@@ -10643,6 +10698,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },
@@ -11762,6 +11828,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },
@@ -12925,6 +13002,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },
@@ -14014,6 +14102,17 @@
       "wire": "line.stop.more",
       "label": "Difference",
       "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
      }
     ]
    },

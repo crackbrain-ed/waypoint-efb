@@ -7,6 +7,7 @@ import { durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { gatesOf, type LineNode } from './linePlace.ts';
 import { planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import { usedRows } from './runway.ts';
 import type { Page } from './values.ts';
 
 const WIRE = 'line.stop.more';
@@ -44,7 +45,7 @@ export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[], here: number
     const g = gates.find((x) => x.id === n.id);
     const rows = n.id === 'gateOut' || n.id === 'gateIn' ? end(s, n) : !g ? taxi(s, page, n) : [
       ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
-      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state !== 'ahead' ? [] : distance(s, page, g.id)),
+      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...((g.id === 'to' || g.id === 'ld') && (g.state === 'done' || g.state === 'missed') ? usedRows(s, WIRE, g.id === 'to' ? 'from' : 'to') : []), ...(n.state !== 'ahead' ? [] : distance(s, page, g.id)),
     ];
     return [n.id, { title: n.label, rows }];
   }));
