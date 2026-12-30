@@ -2557,7 +2557,7 @@
       }
      },
      "notes": [
-      "Not recorded with this flight: whether rough air was told and where ATC was online."
+      "Not recorded with this flight: whether rough air was told."
      ],
      "stream": {
       "wind": [
@@ -2818,13 +2818,13 @@
     {
      "id": "storm",
      "name": "Storm at landing",
-     "text": "not kept",
+     "text": "not recorded",
      "quiet": true
     },
     {
      "id": "rough",
      "name": "Rough air",
-     "text": "came, what was told not kept"
+     "text": "came, what was told not recorded"
     },
     {
      "id": "runway",

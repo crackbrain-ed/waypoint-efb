@@ -39,7 +39,7 @@ export const isAnswered = (view: Insights, id: Question): boolean => answerIn(vi
 
 /** The reasons as they are said of the last flight, and of more than one runway. */
 const WHY: Partial<Record<NonNullable<Answer['reason']>, string>> = {
-  notRecorded: 'Your last flight has no reading of it.', notKept: 'It was not kept with your last flight.', sceneryBeside: "The scenery where you landed doesn't fit wayPoint's data.",
+  notRecorded: 'Your last flight has no reading of it.', notKept: 'It was not recorded with your last flight.', sceneryBeside: "The scenery where you landed doesn't fit wayPoint's data.",
 };
 /** The one text of an answer: its row says it, and so does the title of its page. */
 export function answerSay(answer: Answer, view: Insights, all = false): string {

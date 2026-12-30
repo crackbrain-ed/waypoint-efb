@@ -42,14 +42,14 @@ export function streamOf(moments: FlightMoments, slip: Pick<Slip, 'moments' | 'b
   const span = (s: Span): Span => ({ from: Math.max(0, s.from + shift), to: Math.min(end, s.to + shift) });
   const outcome = came.value === null ? '' : came.value ? ', came' : ', did not come';
   const online = places.flatMap(({ at, row }, i): Span[] => (atc[row.atc]?.state === 'station' && places[i + 1] ? [{ from: at, to: places[i + 1].at }] : []));
-  const inAir = places.filter(({ at }) => up !== null && at >= up && (down === null || at < down)), alone = met.length > 0 && met.every((m) => m.told.value === 0);
+  const alone = met.length > 0 && met.every((m) => m.told.value === 0);
   const said = [
     most && `The wind along the way was ${most.text}.`,
     told.value ? `Rough air was told${came.value === null ? '' : came.value ? ' and came' : ' and did not come'}.` : met.length ? `Rough air came${told.value === 0 ? ' and was not told' : ''}.` : null,
   ].filter(Boolean).join(' ');
+  // ATC that was not recorded is said by the value under the drawing.
   const lost = reason ? [] : [
     ...(told.value === null && came.value === null ? [missing('rough air', told, came)] : told.value === null ? [missing('whether rough air was told', told)] : came.value === null ? [missing('whether rough air came', came)] : told.value && !stretch ? [{ what: 'where rough air was told', kept: false }] : []),
-    ...(inAir.length && inAir.every(({ row }) => atc[row.atc]?.state === 'notKept') ? [{ what: 'where ATC was online', kept: false }] : []),
   ];
   // Its place is lost, so no drawing says what came of it.
   const placeless = !reason && told.value && !stretch && came.value !== null ? [`Rough air was told${came.value ? ' and came' : ' and did not come'}.`] : [];

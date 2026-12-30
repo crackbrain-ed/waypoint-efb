@@ -14,7 +14,7 @@ import { ABOUT_PLACE, airOf } from './onRunway.ts';
 import { G_METHOD, limitSay, touchOf } from './touch.ts';
 
 export const unknown = 'not known', LATER = 'Not worked out yet.';
-const NONE_KEPT = 'not kept';
+const NONE_KEPT = 'not recorded';
 export const words = {
   title: 'Flight', unread: "This flight was not read.", again: READ_AGAIN, open: 'Open debrief', before: 'Flight before', after: 'Flight after', how: 'How this is measured',
   told: 'Told and met', runway: 'On the runway', gaps: 'Pauses and lost contact', real: 'The real flight', table: ['Value', 'You', 'Real flight'] as [string, string, string],
@@ -57,7 +57,7 @@ function windLine({ wind: { told, met, ofOneWay } }: FlightPage): Line {
 function weatherLine(id: string, name: string, told: ToldSide, met: ToldSide): Line {
   const base = { id, name }, notes = notesOf(told.value === null && told.reason, met.value === null && met.reason);
   if (told.value === null && met.value === null) return told.reason === 'notKept' && met.reason === 'notKept' ? { ...base, text: NONE_KEPT, quiet: true } : { ...base, text: unknown, quiet: true, ...notes };
-  if (told.value === null) return { ...base, text: `${met.value ? 'came' : 'none came'}, ${told.reason === 'notKept' ? 'what was told not kept' : 'what was told not known'}`, ...(told.reason !== 'notKept' && notes) };
+  if (told.value === null) return { ...base, text: `${met.value ? 'came' : 'none came'}, ${told.reason === 'notKept' ? 'what was told not recorded' : 'what was told not known'}`, ...(told.reason !== 'notKept' && notes) };
   if (met.value === null) return { ...base, text: `${told.value ? 'told' : 'none told'}, what came not known`, ...notes };
   if (told.value) return { ...base, text: met.value ? 'told, came' : 'told, did not come' };
   return met.value ? { ...base, text: 'not told, came' } : { ...base, text: 'none told, none came', quiet: true };

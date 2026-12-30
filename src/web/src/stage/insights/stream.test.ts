@@ -67,10 +67,11 @@ test('without the take-off or the landing no wind is drawn, and one sentence say
   }
 });
 
-test('ATC is drawn from the minute it was seen to the first one it was not, and what was not recorded is said', () => {
+test('ATC is drawn from the minute it was seen to the first one it was not, and what was not recorded is left to the value beside it', () => {
   const { atc, moments } = flown(), online = (m: FlightMoments, i: number) => m.atc[m.rows[i].atc].state === 'station';
   moments.rows.forEach((r, i) => assert.equal(atc.some((a) => r.minute >= a.from && r.minute < a.to), online(moments, i) && i < moments.rows.length - 1, `${r.minute}`));
   const none = flown((m) => { for (const r of m.rows) r.atc = 0; });
-  assert.deepEqual([none.atc, none.signs.atc, none.notes], [[], undefined, ['Not recorded with this flight: where ATC was online.']]);
+  assert.deepEqual([none.atc, none.signs.atc, none.notes], [[], undefined, []]);
+  assert.match(nowOf(none.moments, placesOf(none.moments, slip)[100], slip.base).words, /ATC where you were not recorded$/);
   assert.deepEqual(flown((m) => { for (const r of m.rows) r.atc = 3; }).notes, [], 'none seen is no gap');
 });

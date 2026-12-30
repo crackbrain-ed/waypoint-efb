@@ -74,6 +74,29 @@ test('risk 3: across the edge of a part the keys take the mark and the sentence 
   await pressTop(page, 'ins.last', { part: 'out' });
   await pressTop(page, 'ins.last', { value: 'touchdown' });
   assert.deepEqual([...stood(), chosen(page)], ['179', 'in', 'Taxi in', 0, ['touchdown']]);
+  await pressTop(page, 'ins.last', { value: 'pushback', part: 'before' });
+  assert.deepEqual(stood(), ['32', 'before', 'Off blocks', 1]);
+  page.click(page.find('[data-press="ins.last.different"]'));
+  assert.deepEqual(stood(), ['159', 'air', 'Air time', 0]);
+});
+
+test('a part whose end was not seen opens where the aircraft stands, and closes when it moves on', async () => {
+  const one = view(), d = one.insights.home.latest!, all = momentsOf(d), rows = all.rows.slice(0, 131), { account } = one.insights.last!;
+  Object.assign(d.figures, { landedAt: null, onBlocksAt: null });
+  d.profile.points = d.profile.points.filter((p) => Date.parse(p.at) <= Date.parse(d.start!.at!) + 130 * 60_000);
+  account.atStand = null;
+  for (const part of account.parts.slice(2)) Object.assign(part, { took: null, shown: null, reason: 'noEnd', inside: [] });
+  const { page, end: close } = await openHome(one, { moments: async () => ({ ...all, rows, marks: { ...all.marks, descent: null, touchdown: null, onBlocks: null } }) });
+  end = close;
+  const stood = () => [minute(page), page.all('[data-press="ins.last.part"][aria-pressed="true"]').map((b) => b.getAttribute('value')).join(), chosen(page)];
+  assert.deepEqual(stood(), ['32', 'before', []]);
+  await pressTop(page, 'ins.last', { part: 'air' });
+  assert.deepEqual(stood(), ['32', 'before', ['air']]);
+  assert.match(page.text('.wl-evening-slip__say'), /^wayPoint doesn't know how air time compares/);
+  assert.match(page.text('[data-v="ins.last.inside"]'), /Level on the way down/);
+  act(() => page.find('[data-press="ins.last.move"]').focus());
+  page.key('ArrowRight');
+  assert.deepEqual(stood(), ['33', 'before', []]);
 });
 
 test('risk 4: minutes that come late change nothing that was pressed meanwhile', async () => {
