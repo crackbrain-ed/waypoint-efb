@@ -301,7 +301,9 @@ public sealed class StageDetector
                 }
                 var stands = Confirmed("stand", flewHere ? parked : false, _rules.OnStandConfirm, at, dt, first, out _);
                 var taxis = Confirmed("taxi", !flewHere ? false : speed is { } moving ? moving >= _rules.TaxiMinKt : null, _rules.TaxiOutConfirm, at, dt, first, out _);
-                if (stands || taxis) Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);
+                // With its engines running, or not read, it may stand there for long.
+                var down = Confirmed("down", flewHere, _rules.OnStandConfirm, at, dt, first, out _) && !_s.Confirmations.ContainsKey("stand");
+                if (stands || taxis || down) Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);
                 // Since when it has stood is known only where the engines were seen going off.
                 if (stands) Enter(FlightStage.OnStand, _s.EnginesOffSince, StageBasis.Inferred, changes);
                 break;
@@ -314,12 +316,23 @@ public sealed class StageDetector
                 break;
             case FlightStage.TaxiOut:
                 _s.RanInTaxiOut |= engines == true;
+                if (_s.AirborneSeen)
+                {
+                    // It had landed before, and moved to another stand.
+                    if (Confirmed("stand", parked, _rules.OnStandConfirm, at, dt, first, out var again)) Enter(FlightStage.OnStand, _s.EnginesOffSince ?? again, StageBasis.Observed, changes);
+                    break;
+                }
                 if (Confirmed("returned", _s.RanInTaxiOut ? parked : false, _rules.ReturnedConfirm, at, dt, first, out var back))
                     Enter(FlightStage.Prepare, back, StageBasis.Observed, changes);
                 break;
             case FlightStage.TaxiIn:
                 if (Confirmed("stand", parked, _rules.OnStandConfirm, at, dt, first, out var parkedSince))
                     Enter(FlightStage.OnStand, _s.EnginesOffSince ?? parkedSince, StageBasis.Observed, changes);
+                break;
+            // Only a flight that stays open is still followed here. A tow with the engines off is no departure.
+            case FlightStage.OnStand:
+                if (Confirmed("taxi", And(engines, speed is { } rolls ? rolls >= _rules.TaxiMinKt : null), _rules.TaxiOutConfirm, at, dt, first, out var left))
+                    Enter(FlightStage.TaxiOut, left, StageBasis.Observed, changes);
                 break;
         }
     }

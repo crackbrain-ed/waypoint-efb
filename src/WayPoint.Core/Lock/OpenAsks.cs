@@ -8,7 +8,7 @@ using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Lock;
 
-/// <summary>How many questions wait for the pilot. What wayPoint is at itself, or waits for, is none.</summary>
+/// <summary>What waits for the pilot, and how much of it. What wayPoint is at itself, or waits for, is none.</summary>
 public static class OpenAsks
 {
     /// <summary>How many ATC messages are on the flight page. All a locked screen is told of them.</summary>
@@ -21,7 +21,7 @@ public static class OpenAsks
     [
         .. Words(BookingAt.Opening, BookingAt.Finding, BookingAt.FormOpening, BookingAt.Aircraft, BookingAt.Setting, BookingAt.Checking, BookingAt.Pressed, BookingAt.Booked),
         .. Words(MakingAt.Working, MakingAt.Pressed, MakingAt.Reading),
-        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.StillConnected, FilingAt.Unread),
+        .. Words(FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.Unread),
         .. Words(ClientAt.Counting, ClientAt.Sent, ClientAt.Connected, ClientAt.Disconnected, ClientAt.SimNotReady),
         .. Words(TrackerHandling.State.Waiting, TrackerHandling.State.Counting, TrackerHandling.State.Pressed),
     ];
@@ -51,26 +51,32 @@ public static class OpenAsks
         if (s.Flight is not { } f) return 0;
         var jumpseat = s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck ? 1 : 0;
         var away = AwayAsks.Contains(f.Away?.Step ?? "") ? 1 : 0;
-        var asks = f.Asks.Where(a => a.State is "current" or "waiting" && !a.InRest && NeedsPilot(s, a));
         return jumpseat + away + f.Status switch
         {
-            FlightStatus.Open => asks.Count() + (f.Start is not null && !f.Active && s.Sim.State == SimState.Off && f.Starting?.CoversSim != true ? 1 : 0),
-            FlightStatus.Interrupted => f.Interruption is { ResumeWaiting: true } ? 0 : 1,
-            FlightStatus.Completed when !f.Closed => asks.Count(a => AskIds.OnStand(a.Id)),
+            FlightStatus.Open => ForPilot(s).Count() + (f.Start is not null && !f.Active && s.Sim.State == SimState.Off && f.Starting?.CoversSim != true ? 1 : 0)
+                // Parked elsewhere, it waits for "End this flight".
+                + (f.StaysOpen is not null ? 1 : 0),
+            FlightStatus.Interrupted => f.Interruption is { ResumeWaiting: true } or { HeldUntil: not null } ? 0 : 1,
+            _ when f.OnStand => ForPilot(s).Count(),
             _ => 0,
         };
     }
 
+    /// <summary>The flight's asks that go on with a press of the pilot, and only so.</summary>
+    public static IEnumerable<AskView> ForPilot(Snapshot s) => s.Flight is not { } f || !(f.Status == FlightStatus.Open || f.OnStand) ? []
+        : f.Asks.Where(a => a.State is "current" or "waiting" && !a.InRest && (f.Status == FlightStatus.Open || AskIds.OnStand(a.Id)) && NeedsPilot(s, a));
+
     private static bool NeedsPilot(Snapshot s, AskView ask)
     {
         if (ask.Countdown is not null || ask is { Id: "connect", Anyway: false }) return false;
-        var step = StepOf(s, ask);
-        if (ask.Activity?.At is not { } at) return ask.Window is null or "stopped" && !Begins(s, ask, step);
+        if (ask.LeftTo == LeftTo.WayPoint) return false;
+        var (step, pilots) = (StepOf(s, ask), ask.LeftTo == LeftTo.Pilot);
+        if (ask.Activity?.At is not { } at) return (pilots || ask.Window is null or "stopped") && !Begins(s, ask, step);
         // The same word stands for a wait at one step and for the end of it at another.
-        if (step?.State == StepAt.NeedsYou) return true;
+        if (pilots || step?.State == StepAt.NeedsYou) return true;
         // With no end wayPoint does not go on by itself: the line asks for a press.
         if (Limited.Contains(at)) return !(ask.Until > s.Now);
-        return !AtWork.Contains(at) || ask.Line.StartsWith(TrackerHandling.Needs, StringComparison.Ordinal);
+        return !AtWork.Contains(at);
     }
 
     /// <summary>After a restart nothing is pressed for half a minute: so long a step may stand before wayPoint begins it.</summary>

@@ -52,6 +52,8 @@ internal sealed class Tale
     public PathTruth? Head { get; set; }
     /// <summary>What the locked page counts, where it is not the program's own count.</summary>
     public int? Lock { get; set; }
+    /// <summary>No core runs.</summary>
+    public bool Gone { get; set; }
     /// <summary>A Dispatch brings no flight.</summary>
     public bool NoFlight { get; set; }
 
@@ -74,7 +76,7 @@ internal sealed class Tale
             var state = Tells(Told());
             _moments.Add(new(_t, Now, Name, Run)
             {
-                Kept = Kept, StoreFails = StoreFails, Unread = Unread.ToHashSet(), Online = Online ? "WPT101" : null, Connected = Online || Connected ? "WPT101" : null, Feed = NoFeed ? null : Now,
+                Down = Gone, Kept = Kept, StoreFails = StoreFails, Unread = Unread.ToHashSet(), Online = Online ? "WPT101" : null, Connected = Online || Connected ? "WPT101" : null, Feed = NoFeed ? null : Now,
                 State = state, Lock = Lock ?? OpenAsks.Count(state), Page = Page(JsonSerializer.Serialize(state, Snapshot.Json)),
             });
             _t++;
@@ -287,14 +289,19 @@ public sealed class RulesTests
         ["2e closed before it was parked"] = ("2e pegasus Submit", t => { t.Gate().Off().Reads(Tale.Air(-24.72), Tale.Ground(-24.7, 20, true)).Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Core("pegasus", "Submit"); },
             t => { t.Flown().Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Core("pegasus", "Submit"); }),
         ["2e went on after a crash"] = ("2e pegasus Submit", t => { t.Gate().Off().Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Down().Core("pegasus", "Submit"); }, t => { t.Gate().Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Off().Down().Core("pegasus", "Submit"); }),
-        ["2e hung"] = ("2e pegasus Submit", t => t.Gate().Off().Wait(15).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit"), t => t.Gate().Wait(15).Off().Down().Core("pegasus", "Submit")),
+        ["2e hung"] = ("2e pegasus Submit", t => t.Gate().Off().Wait(121).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit"), t => t.Gate().Off().Wait(110).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit")),
+        ["2e hung and jumped"] = ("2e pegasus Submit", t => t.Gate().Off().Wait(15).Reads(Tale.Air(-24.4)).Down().Core("pegasus", "Submit"), t => t.Gate().Wait(121).Off().Down().Core("pegasus", "Submit")),
         ["2e hung after a pause"] = ("2e pegasus Submit", t => Paused(t, true), t => Paused(t, false)),
         ["2e can't be told"] = ("2e pegasus Submit", t => t.Flown().Reads(Tale.Ground(-24.7) with { Latitude = null }).Core("pegasus", "Submit"), t => t.Flown().Core("pegasus", "Submit")),
 
         ["3a"] = ("3a pegasus Yes, 9d pegasus Yes", t => t.Do("core", Act.Never, "pegasus", "Yes"), t => t.Cancels()),
         ["3b not as planned"] = ("3b pegasus", t => t.Gate().Off().Down(-24.9).Counts(3, 0).Do("core", Act.Stop, "progTracker", "pegasus"), t => t.Gate().Off().Down(-24.9).Pilot(Words.CloseNow).Do("core", Act.Stop, "progTracker", "pegasus")),
-        ["3b not as planned, and nobody was asked"] = ("3b pegasus", t => t.Gate().Off().Down(-24.9).Do(Ledger.Pilot, Act.Press, "pegasus", "Submit").Reported().Wait().Counts(3, 0).Do("core", Act.Stop, "progTracker", "pegasus"),
-            t => t.Gate().Off().Down(-24.9).Pilot(Words.SendAsItIs).Do(Ledger.Pilot, Act.Press, "pegasus", "Submit").Reported().Wait().Counts(3, 0).Do("core", Act.Stop, "progTracker", "pegasus")),
+        ["3b not as planned, and nobody was asked"] = ("3b pegasus", t => Stops(t.Gate().Off().Down(-24.9).Reported().Wait().Counts(3, 0)),
+            t => Stops(t.Gate().Off().Down(-24.9).Pilot(Words.SendAsItIs).Do(Ledger.Pilot, Act.Press, "pegasus", "Submit").Reported().Wait().Counts(3, 0))),
+        ["3b sent by hand"] = ("3b pegasus", t => Stops(t.Gate().Off().Down(-24.9).Reported().Wait().Counts(3, 0)).Do(Ledger.Pilot, Act.Press, "pegasus", "Submit"),
+            t => Stops(t.Gate().Off().Down(-24.9).Do(Ledger.Pilot, Act.Press, "pegasus", "Submit").Reported().Wait().Counts(3, 0))),
+        ["3b said to be sent"] = ("3b pegasus", t => Stops(t.Gate().Off().Down(-24.9).Counts(3, 0)).Pilot(Words.SentIt), t => Stops(t.Gate().Off().Down(-24.9).Pilot(Words.SentIt).Counts(3, 0))),
+        ["3b ended by the pilot"] = ("3b pegasus", t => Stops(t.Gate().Off().Down(-24.9).Counts(3, 0)).Pilot(Words.EndFlight), t => Stops(t.Gate().Off().Down(-24.9).Pilot(Words.EndFlight).Counts(3, 0))),
         ["3b the answer waits for its countdown"] = ("3b client disconnect", t => t.Gate().Off().Down(-24.9).Pilot(Words.NoReport).Wait().Core("client", "disconnect"), t => t.Gate().Off().Down(-24.9).Pilot(Words.NoReport).CountsDisconnect(3, 0).Core("client", "disconnect")),
         ["3b no report"] = ("3b pegasus", t => t.Flown().Counts(3, 0).Do("core", Act.Stop, "progTracker", "pegasus"), t => t.Flown().Sent().Counts(3, 0).Do("core", Act.Stop, "progTracker", "pegasus")),
         ["3b no report, and it was to be sent as it is"] = ("3b pegasus", t => Stops(t.Gate().Off().Down(-24.9).Pilot(Words.SendAsItIs).Counts(3, 0)), t => Stops(t.Gate().Off().Down(-24.9).Pilot(Words.NoReport).Counts(3, 0))),
@@ -351,6 +358,7 @@ public sealed class RulesTests
         ["10a not kept"] = ("10a reading", t => { var all = t.Flown().Recorded(); t.Wait(10).Keeps(all with { Track = [.. all.Track!.Where(r => r.Seq is not (3 or 4))] }); }, t => t.Flown().Wait(10).Keeps(t.Recorded())),
         ["10a not marked"] = ("10a reading", t => Gap(t, 2, 3), t => Gap(t, 2, 5)),
         ["10a marked for longer than it was"] = ("10a reading", t => Gap(t, 2, 5, away: false), t => Gap(t, 2, 5)),
+        ["10a away for long"] = ("10a reading", t => Away(t, gone: false), t => Away(t, gone: true)),
         ["10a flown, and nothing kept"] = ("10a reading", t => t.Flown().Wait(10).Keeps(), t => t.Gate().Pilot(Words.StopDispatch).Off().Down().Wait(10).Keeps()),
         ["10a not saved yet"] = ("10a reading", t => { var all = t.Flown().Recorded(); t.Reads(Tale.Ground(-24.7)).Wait(6).Keeps(all); }, t => { var all = t.Flown().Recorded(); t.Reads(Tale.Ground(-24.7)).Keeps(all); }),
         ["10a the store takes nothing"] = ("10a reading", t => { t.Flown().Wait(10).StoreFails = true; t.Keeps(Tale.Kept_() with { Track = [] }).StoreFails = false; t.Wait(); }, t => { t.Flown().Wait(10).StoreFails = true; t.Keeps(Tale.Kept_() with { Track = [] }); }),
@@ -409,11 +417,12 @@ public sealed class RulesTests
         ["4d a sign-in"] = ("4d ask submitFiling", t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "signedOut", null, "waiting")).Wait().Asks(null), t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "noButton", null, "stopped")).Wait()),
         ["4d signed in or not"] = ("4d session airline", t => { t.Dispatched().Tells = Session("checking"); t.Wait().Tells = s => s; }, t => { t.Dispatched().Tells = Session("signedIn"); t.Wait().Tells = s => s; }),
         ["4d the flight before to go off"] = ("4d ask submitFiling", t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "stillConnected", null, "waiting")).Wait().Asks(null), t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "limited", null, "limited")).Wait()),
-        ["4d the tracker"] = ($"4d ask {Start}", t => t.Dispatched().Asks(AskId.TrackerStart, a => Tale.Works(a, "waiting", null), "Waiting for the tracker to run.").Wait().Asks(null), t => t.Dispatched().Asks(AskId.TrackerStart, a => Tale.Works(a, "waiting", null), "wayPoint needs you: press Start there.").Wait()),
+        ["4d the tracker"] = ($"4d ask {Start}", t => t.Dispatched().Asks(AskId.TrackerStart, a => Tale.Works(a, "waiting", null), "Waiting for the tracker to run.").Wait().Asks(null), t => t.Dispatched().Asks(AskId.TrackerStart, a => Tale.Works(a, "waiting", null) with { LeftTo = LeftTo.Pilot }, "Press Start there.").Wait()),
         ["4d the plan is read"] = ("4d plan", t => t.Dispatched().Shows(f => f with { PlanRead = new("checking", null, null, null) }).Wait().Asks(null), t => t.Dispatched().Shows(f => f with { PlanRead = new("failed", null, null, null) }).Wait()),
         ["4d interrupted"] = ("4d interruption", t => t.Dispatched().Shows(f => Tale.Interrupted(f, true)).Wait().Asks(null), t => t.Dispatched().Shows(f => Tale.Interrupted(f)).Wait()),
         ["4d the sim hangs"] = ("4d sim, 5a sim", t => t.Dispatched().Asks(null).Reads(Tale.Ground()).Wait(13).Reads(Tale.Ground()), t => t.Dispatched().Asks(null).Reads(Tale.Ground()).Wait(10).Reads(Tale.Ground())),
         ["4d a program that closes"] = ("4d closing pegasus", t => { t.Flown().Sent().Closing = new("closing", 1, null, [new("pegasus", "closing", null)]); t.Wait().Closing = null; }, t => { t.Flown().Sent().Closing = new("left", 1, null, [new("pegasus", "leftOpen", "asking")]); t.Wait(); }),
+        ["4e a question held back"] = ("4e interruption", t => HeldBack(t), t => HeldBack(t, StepOut.EndFlight)),
         ["4e"] = ("4e ask example", t => t.Dispatched().Asks(AskId.Connect, a => a with { Id = "example" }).Wait(), t => t.Dispatched().Asks(AskId.Connect).Wait()),
 
         ["5a"] = ("5a ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a)).Wait(63).Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a)).Wait(62).Asks(null)),
@@ -422,8 +431,8 @@ public sealed class RulesTests
         ["5a round and round"] = ("5a ask connect", t => Tries(t, 5), t => Tries(t, 4)),
         ["5a a countdown again and again"] = ("5a ask connect", t => Recounts(t, 5), t => Recounts(t, 4)),
         ["5a a countdown the pilot let begin again"] = ("5a ask connect", t => Recounts(Recounts(t, 3), 6, 4), t => Recounts(Recounts(t, 3).Pilot(Words.Resume), 6, 4)),
-        ["5a no limit"] = ("4d ask submitFiling, 5a ask submitFiling", t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "stillConnected", null, "waiting")).Wait(3).Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a, "cantTell", null, "stopped")).Wait(3)),
-        ["5a two waits at one place, each without a limit"] = ("5a ask refreshPegasus, 5a ask refreshPegasus", t => OnLine(OnLine(t.Dispatched(), "Waiting for one."), "Waiting for another.").Asks(null), t => OnLine(t.Dispatched(), "wayPoint needs you: look.").Asks(null)),
+        ["5a no limit"] = ("4d ask connect, 5a ask connect", t => t.Dispatched().Asks(AskId.Connect, a => a with { Anyway = false }).Wait(3).Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a, "cantTell", null, "stopped")).Wait(3)),
+        ["5a two waits at one place, each without a limit"] = ("5a ask refreshPegasus, 5a ask refreshPegasus", t => OnLine(OnLine(t.Dispatched(), "Waiting for one."), "Waiting for another.").Asks(null), t => t.Dispatched().Asks(AskId.TrackerRefresh, a => Tale.Works(a, "waiting") with { LeftTo = LeftTo.Pilot }, "Look there.").Wait(3).Asks(null)),
         ["5a a word nobody knows"] = ("5a ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a, "example")).Wait(3).Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a, "pressed")).Wait(3).Asks(null)),
         ["5a past the time it gave"] = ("5a ask submitFiling", t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "limited", null, "limited") with { Until = Support.At(5) }).Wait(7).Asks(null), t => t.Dispatched().Asks(AskId.SubmitFiling, a => Tale.Works(a, "limited", null, "limited") with { Until = Support.At(5) }).Wait(6).Asks(null)),
         ["5b"] = ("5b ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a)).Wait(), t => t.Dispatched().Asks(AskId.MakePlan).Wait(200)),
@@ -440,7 +449,7 @@ public sealed class RulesTests
         ["7b the stage"] = ("7b stage", t => { t.Dispatched().Asks(null).Reads(Tale.Ground(-25, 10, true)).Shows(f => Had(f, FlightStage.Prepare)).Tells = s => s with { Stage = new(FlightStage.TaxiOut, null, null) }; }, t => t.Dispatched().Asks(null).Reads(Tale.Ground(-25, 10, true)).Shows(f => Had(f, FlightStage.Prepare, FlightStage.TaxiOut))),
         ["7b asked to connect"] = ("7b ask connect", t => { t.Dispatched().Online = true; t.Asks(AskId.Connect).Shows(f => f with { Network = On("online") }); }, t => t.Dispatched().Asks(AskId.Connect).Shows(f => f with { Network = On("notConnected") })),
         ["7b asked to disconnect"] = ("7b ask disconnect", t => t.Flown().Sent().Asks(AskId.Disconnect).Shows(f => f with { Network = On("notConnected") }), t => { t.Flown().Sent().Online = true; t.Asks(AskId.Disconnect).Shows(f => f with { Network = On("online") }); }),
-        ["7b completed, and the tracker is not"] = ("7b status", t => t.Flown().Shows(f => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.TrackerComplete)] }), t => t.Flown().Shows(f => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.Disconnect)] })),
+        ["7b completed, and the tracker is not"] = ("7b status", t => t.Flown().Shows(f => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.TrackerComplete)] }), t => t.Flown().Shows(f => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.TrackerComplete)], EndOpen = true })),
         ["7b completed, and the report may be sent"] = ("7b status", t => t.Flown().Shows(f => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.Disconnect)], Report = new(false, true, false) }), t => t.Flown().Shows(f => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.Disconnect)], Report = new(true, false, false) })),
         ["7b an unsent report"] = ("7b report", t => t.Flown().Asks(null).Tells = Unsent("flight-1"), t => t.Flown().Asks(null).Shows(f => f with { Report = new(true, false, false) }).Tells = Unsent("flight-1")),
         ["7b an unsent report beside it"] = ("7b report", t => t.Flown().Shows(f => f with { Closed = true, Report = new(true, false, false) }), t => t.Flown().Shows(f => f with { Closed = true, Report = new(true, false, false) }).Tells = Unsent("flight-1")),
@@ -452,6 +461,8 @@ public sealed class RulesTests
         ["7d the pilot is needed"] = ("7d notification NeedsYou", t => Notes(t.Dispatched().Asks(AskId.Connect, a => a with { Countdown = new(1, 5) }).Wait().Asks(null), Needs), t => Notes(t.Dispatched().Asks(AskId.Connect), Needs)),
         ["7d another time it was asked"] = ("7d notification NeedsYou", t => Notes(t.Dispatched().Asks(AskId.Connect, a => a with { RaisedAt = Support.At(9) }), Needs), t => Notes(t.Dispatched().Asks(AskId.Connect), Needs)),
         ["7d the flight is done"] = ("7d notification FlightDone", t => Notes(t.Flown().Sent().Shows(f => Done(f) with { Report = new(true, false, false) }), "FlightDone done-flight-1"), t => Notes(t.Flown().Sent().Shows(Done), "FlightDone done-flight-1")),
+        ["7d the report is still in the tracker"] = ("7d notification FlightDone", t => Notes(t.Flown().Sent().Shows(f => Done(f) with { ReportValue = new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(1), true, StillThere: true) }), "FlightDone done-flight-1"),
+            t => Notes(t.Flown().Sent().Shows(f => Done(f) with { ReportValue = new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(1), true) }), "FlightDone done-flight-1")),
         ["7d an alert"] = ("7d notification Away", t => Notes(t.Dispatched().Asks(null), "Away alert-flight-1-example"), t => Notes(t.Dispatched().Shows(f => f with { Alerts = [new("example", ToastKind.Away, "Example", "Example", Support.At(0))] }), "Away alert-flight-1-example")),
         ["7d a card"] = ("7d notification Countdown", t => t.Dispatched().Asks(null).Do("core", Act.Card, "pc", "Countdown countdown-flight-1-connect-2").Wait(), t => t.Dispatched().Asks(AskId.Connect, a => a with { Countdown = new(2, 5) }).Do("core", Act.Card, "pc", "Countdown countdown-flight-1-connect-2").Wait().Asks(null)),
         ["7d another round"] = ("7d notification Countdown", t => Notes(t.Dispatched().Asks(AskId.Connect, a => a with { Countdown = new(2, 5) }), "Countdown countdown-flight-1-connect-1").Asks(null), t => Notes(t.Dispatched().Asks(AskId.Connect, a => a with { Countdown = new(2, 5) }), "Countdown countdown-flight-1-connect-2").Asks(null)),
@@ -483,6 +494,7 @@ public sealed class RulesTests
         ["8b online"] = ("8b network", t => Gone(t, 77), t => Gone(t, 70)),
         ["8b completed elsewhere"] = ("8b status", t => t.Gate().Off().Down(-24.9).Shows(Completed), t => t.Flown().Shows(Completed)),
         ["8b completed on the way"] = ("8b status", t => t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true)).Shows(f => Idle(Completed(f))), t => t.Flown().Shows(Completed)),
+        ["8b completed, and MSFS closed in the air"] = ("8b status", t => Closed(t.Gate().Off()).Shows(f => Idle(Completed(f)) with { Closed = true }), t => Closed(t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true))).Shows(f => Idle(Completed(f)) with { Closed = true })),
         ["8b completed, by the record of the path"] = ("8b status", t => { t.Head = new(["prepare"], "XEXA"); t.Flown().Shows(Completed); }, t => { t.Head = new(["prepare"], "XEXB"); t.Flown().Shows(Completed); }),
         ["8b a stage it had not"] = ("8b stage climb", t => t.Gate().Reads(Tale.Ground(-25, 10, true)).Shows(f => Had(f, FlightStage.Prepare, FlightStage.TaxiOut, FlightStage.Climb)), t => t.Gate().Off().Shows(f => Idle(Had(f, FlightStage.Prepare, FlightStage.TaxiOut, FlightStage.Climb)))),
         ["8b on stand, and it taxis"] = ("8b stage onStand", t => t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true)).Shows(f => Idle(Had(f, FlightStage.TaxiIn, FlightStage.OnStand))), t => t.Flown().Shows(f => Had(f, FlightStage.TaxiIn, FlightStage.OnStand))),
@@ -508,6 +520,7 @@ public sealed class RulesTests
         ["11b a window"] = ("11b window airline", t => Taxis(t).Do("core", Act.Open, "airline", "/"), t => t.Dispatched().Asks(null).Reads(Tale.Ground()).Do("core", Act.Open, "airline", "/")),
         ["11b long after the pilot's press"] = ("11b window airline", t => Taxis(t).Pilot(Words.OpenTracker).Reads(Tale.Ground(-25, 11, true), Tale.Ground(-25, 12, true), Tale.Ground(-25, 13, true)).Do("core", Act.Open, "airline", "/"), t => Taxis(t).Pilot(Words.OpenTracker).Wait().Do("core", Act.Open, "airline", "/")),
         ["11c the end question"] = ("11c ask disconnect", t => t.Gate().Reads(Tale.Ground(-25, 10, true)).Asks(AskId.Disconnect), t => t.Gate().Reads(Tale.Ground(-25, 10, true), Tale.Ground()).Asks(AskId.Disconnect)),
+        ["11c the end question, and MSFS closed in the air"] = ("11c ask disconnect", t => Closed(t.Gate().Off()).Asks(AskId.Disconnect), t => Closed(t.Gate().Off().Reads(Tale.Ground(-24.7, 5, true))).Asks(AskId.Disconnect)),
         ["11c the end counts down"] = ("11b ask disconnect, 11c ask disconnect", t => t.Gate().Reads(Tale.Ground(-25, 10, true)).CountsDisconnect(3, 0), t => t.Flown().Sent().CountsDisconnect(3, 0)),
         ["11c the sim is said to stand still"] = ("11c sim, 4d sim", t => { Taxis(t).Tells = s => s with { Sim = s.Sim with { State = SimState.NoData } }; t.Reads(Tale.Ground(-24.999, 10, true)).Tells = s => s; }, t => Taxis(t).Reads(Tale.Ground(-24.999, 10, true))),
         ["11d a notification"] = ("11d notification AtcAhead", t => Tells(Taxis(t).Reads(Tale.Air(-24.9, 9000))), t => Tells(Cruises(t))),
@@ -573,9 +586,27 @@ public sealed class RulesTests
     }
     private static string Start => AskIds.Shown(AskId.TrackerStart);
     private static string Needs => $"NeedsYou needs-flight-1-connect-{Support.At(0).ToUnixTimeSeconds()}";
+    private static Tale Closed(Tale t)
+    {
+        t.Truth.Happened.Add(new SimClosed(t.Now));
+        return t;
+    }
+
+    /// <summary>What an evening's "end done" takes for an end beside a finished flight.</summary>
+    [Fact]
+    public void A_flight_the_pilot_ended_is_an_end_only_once_it_had_flown_and_MSFS_is_closed()
+    {
+        static bool Ended(Tale t) => Rule2.EndedByPilot(t.Evening, t.Now);
+        Assert.True(Ended(Closed(new Tale().Gate().Off().Down(-24.9).Pilot(Words.EndFlight)).Wait()));
+        Assert.False(Ended(new Tale().Gate().Off().Down(-24.9).Pilot(Words.EndFlight).Wait()));
+        Assert.False(Ended(Closed(new Tale().Gate().Off().Down(-24.9)).Wait()));
+        Assert.False(Ended(Closed(new Tale().Gate().Pilot(Words.EndFlight)).Wait()));
+        Assert.False(Ended(Closed(new Tale().Gate().Off().Down(-24.9).Pilot(Words.EndFlight).Dispatched()).Wait()));
+    }
+
     private static FlightView Idle(FlightView f) => f with { Asks = [] };
     private static FlightView Completed(FlightView f) => f with { Status = FlightStatus.Completed, Asks = [Tale.Ask(AskId.Disconnect)] };
-    private static FlightView Done(FlightView f) => Completed(f) with { Asks = [Tale.Ask(AskId.TrackerComplete) with { State = "seen", ClosedAt = Support.At(1) }, Tale.Ask(AskId.Disconnect)] };
+    private static FlightView Done(FlightView f) => Completed(f) with { ReportValue = new(ReportIs.Sent, SaidBy.WayPoint, Support.At(1)), Asks = [Tale.Ask(AskId.TrackerComplete) with { State = "seen", ClosedAt = Support.At(1) }, Tale.Ask(AskId.Disconnect)] };
     private static FlightView Had(FlightView f, params FlightStage[] stages) => f with { Stages = [.. stages.Select(s => new StageEntry(s, Support.At(1), false))] };
     private static NetworkView On(string state, string filing = "none") => new(state, null, Support.At(0), state == "online" ? "WPT101" : null, new(filing, false, false, null, null, null, [], false), new("WPT101", "XTWN"), null, null!, null, false);
     private static PlanView Plan(string id) => new(id, Support.At(0), Support.At(0), "XEXA", "XEXB", true, null, "WPT101", "XTWN", null, null, null, null, null, null, false, null!, []);
@@ -625,7 +656,7 @@ public sealed class RulesTests
     {
         t.Gate().Truth.Happened.Add(new SimPaused(t.Now, 8));
         if (goesOn) t.Wait().Truth.Happened.Add(new SimPaused(t.Now, 0));
-        t.Wait().Off().Wait(15).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit");
+        t.Wait().Off().Wait(121).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit");
     }
 
     /// <summary>The readings 3 and 4 are not kept, and the store marks a gap.</summary>
@@ -634,6 +665,23 @@ public sealed class RulesTests
         t.Gate().Off().Run = away ? 2 : 1;
         var all = t.Down().Recorded();
         t.Wait(10).Keeps(With(all, f => f.Gaps = [new(GapKind.NoContact, all.Track![from].At, all.Track[to].At, null, 0)]) with { Track = [.. all.Track!.Where(r => r.Seq is not (3 or 4))] });
+    }
+
+    /// <summary>wayPoint is back ten seconds after the landing it did not see, and marks all of it.</summary>
+    private static void Away(Tale t, bool gone)
+    {
+        t.Gate().Off().Gone = gone;
+        t.Down().Wait(10);
+        (t.Gone, t.Run) = (false, 2);
+        var all = t.Reads(Tale.Ground(-24.7)).Recorded();
+        t.Wait(10).Keeps(With(all, f => f.Gaps = [new(GapKind.NoContact, all.Track![4].At, all.Track[^1].At, null, 0)]) with { Track = [.. all.Track!.Where((_, i) => i < 5 || i == all.Track!.Count - 1)] });
+    }
+
+    private static void HeldBack(Tale t, params StepOut[] outs)
+    {
+        t.Dispatched().Shows(f => Tale.Interrupted(f) is var cut ? cut with { Interruption = cut.Interruption! with { HeldUntil = Support.At(20) } } : f)
+            .Tells = s => s with { Steps = [new(StepId.Recording, StepAt.NeedsYou, Support.At(1), outs, false)] };
+        t.Wait().Asks(null).Tells = s => s;
     }
 
     private static Tale Again(Tale t, string next)

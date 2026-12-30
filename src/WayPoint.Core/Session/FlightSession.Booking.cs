@@ -54,7 +54,7 @@ public sealed partial class FlightSession
         }
         if (now - pick.DepartureTime <= Overdue) return;
         KeepPress();
-        (flight.Status, flight.EndedAt) = (FlightStatus.Incomplete, now);
+        Finish(flight, FlightStatus.Incomplete, now, EndJudge.Stopped(EndFactsOf(flight, Plan?.Picked, null)));
         _recorder.Touch();
         // The end stands also when the file refuses it: the recorder keeps it queued and retries, while the flight
         // now in the sim is recorded as its own. It never moved, so nothing holds that one back.
@@ -172,8 +172,9 @@ public sealed partial class FlightSession
         // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on the airline's page.
         if (!BooksForMe || ValuesToBook() is not { } values)
             return new(id, BookingSite.For(site, AirlineId), BookingValues.None, false, told) { ByHand = true };
-        // A record without an open press is of a press that was not made: a look comes before the next one, also after a restart.
-        return new(id, BookingSite.For(site, AirlineId), values, false, told, CheckFirst: _flight!.State.Booking is not null);
+        // A record without an open press is of a press that was not made: a look comes before the next one, also after a restart, and
+        // for a flight whose record a backup may have lost.
+        return new(id, BookingSite.For(site, AirlineId), values, false, told, CheckFirst: _flight!.State.Booking is not null || BeforeBackup(_flight.Start!.At) is not false);
     }
 
     /// <summary>What a look compares: the airports alone decide, so a flight without its pick is still looked for.</summary>

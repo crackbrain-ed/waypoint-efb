@@ -866,6 +866,11 @@
     "WayPoint.Core.Plans.StandReady": { "NotYet": "handling.idle", "Boarding": "handling.done", "BoardingAndFuel": "handling.done" }
   },
   "noStates": {
+    "WayPoint.Core.Session.SaidBy": "who said how a flight ended; it adds none",
+    "WayPoint.Core.Session.EndKind": "how a flight that is over ended; what is still open then are the asks and the closing, which are in the list; it adds none",
+    "WayPoint.Core.Session.ReportIs": "what became of the report of a flight that is over; what is still open then is the ask to complete and send, which is in the list; it adds none",
+    "WayPoint.Core.Tracking.ReportYours": "the reason behind the asks to complete and send in the tracker, which are in the list; it adds none",
+    "WayPoint.Core.Plans.LeftTo": "whose an ask is, told from the states of the booking, the filing, the client and the tracker; it adds none",
     "WayPoint.Core.Session.StepId": "told from the states of the steps' own machines; it adds none",
     "WayPoint.Core.Session.StepAt": "told from the states of the steps' own machines; it adds none",
     "WayPoint.Core.Session.StepOn": "told from the states of the steps' own machines; it adds none",
@@ -960,6 +965,7 @@
     "WayPoint.Core.Closing.ClosingNeeds": "a step inside the program between two turns",
     "WayPoint.Core.Session.BookTurn": "a step inside the program between two turns",
     "WayPoint.Core.Session.EndEffect": "a step inside the program between two turns",
+    "WayPoint.App.HandAnswer": "what one wayPoint answers another that asks for the hand, over within the press",
     "WayPoint.App.StartMoment": "a step inside the program between two turns",
     "WayPoint.App.StartStep": "a step inside the program between two turns",
     "WayPoint.Core.Booking.BookingNext": "a step inside the program between two turns",
@@ -1165,7 +1171,7 @@
     "closing, the countdown": { "on": "a word against it, once the sim has gone", "seconds": 30, "limit": "ClosingRules.Gone" },
     "closing, held": { "on": "whether MSFS is gone, which can't be told", "seconds": null, "limit": "ClosingView.State" },
     "closing, a program to go": { "on": "the program after it was asked to close", "seconds": 15, "limit": "ClosingRules.AnswerWait" },
-    "closing, held for a report": { "on": "the tracker's report to be proven sent", "seconds": null, "limit": "ClosingView.Tools" },
+    "closing, held for a report": { "on": "the tracker's report to be proven sent", "seconds": 300, "limit": "ClosingRules.ReportWait" },
     "starting, the sim": { "on": "the sim to be ready for the programs after it", "seconds": 900, "limit": "StartingRules.SimReady" },
     "starting, MSFS to be seen": { "on": "MSFS running after its start", "seconds": 180, "limit": "StartingRules.Wait(msfs2024)" },
     "starting, another program to be seen": { "on": "the program running after its start", "seconds": 30, "limit": "StartingRules.Wait(pegasus)" },
@@ -1176,6 +1182,7 @@
     "the sim, hung": { "on": "a sim that runs and gives no readings any more", "seconds": null, "limit": "SimState.NoData" },
     "jumpseat, the airline's page": { "on": "the page and what came of the press", "seconds": null, "limit": "JumpseatAt.Working" },
     "interrupted, the sim to come back": { "on": "the same flight in the sim", "seconds": null, "limit": "InterruptionView.ResumeWaiting" },
+    "interrupted, the pilot busy": { "on": "the end of the critical phase, before the question of the interrupted flight", "seconds": 1800, "limit": "FlightSession.QuestionHeld" },
     "update, a flight open": { "on": "the flight's end", "seconds": null, "limit": "Updater.FlightOpenReason" },
     "store, to be opened again": { "on": "the next try to open the file", "seconds": 10, "limit": "ReopeningStore.RetryEvery" },
     "the report, no longer asked for": { "on": "a word of the pilot on a report that was not proven", "seconds": 604800, "limit": "FlightSession.ReportAskedFor" }

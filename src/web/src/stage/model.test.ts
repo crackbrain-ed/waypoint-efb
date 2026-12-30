@@ -6,6 +6,7 @@ import { answers, file, pageFiles } from '../testing/wire.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { presses } from '../wire/presses/index.ts';
 import { values } from '../wire/values/index.ts';
+import { questionOf, type Ending } from './dialogs.ts';
 import { remember, stageModel, type StageDrawing } from './model.ts';
 import { mostUrgent, type StageSentence, type Tone } from './sentence.ts';
 import type { Page, StageValue } from './values.ts';
@@ -180,6 +181,31 @@ test('the most urgent is said', () => {
     assert.equal(mostUrgent(of(a), of(b))!.tone, a);
   }));
   assert.equal(mostUrgent(null), null);
+});
+
+/** Parked at another airport, by the line the core sends with it. */
+const stays = (): Snapshot => {
+  const s = load('vatsim-taxi-in');
+  s.flight!.staysOpen = 'Parked at XEXC, not XEXB. The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.';
+  s.stage.id = 'onStand';
+  return s;
+};
+
+test('parked elsewhere the page of the flight stays, with the line that says so, also without the sim', () => {
+  const s = stays(), gone = stays();
+  gone.sim.state = 'off';
+  gone.stage.id = null;
+  for (const at of [s, gone]) {
+    const m = stageModel(at, here);
+    assert.ok(m.built);
+    assert.deepEqual([m.sentence!.text, m.sentence!.second], ['Parked at XEXC, not XEXB.', 'The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.']);
+  }
+  const { text, limits } = questionOf(s, { kind: 'end' } as Ending);
+  assert.equal(text, 'wayPoint keeps this flight as it ended here, with its landing and debrief.');
+  assert.ok(!limits.some((l) => l.head === 'Not there:'));
+  // Stopped on the way it has its debrief and its place in the logbook.
+  const onTheWay = questionOf(load('vatsim-cruise'), { kind: 'end' } as Ending).limits.find((l) => l.head === 'Not there:')!.text;
+  assert.equal(onTheWay, 'the rest of the flight, and so no score.');
 });
 
 test('what is no stage of a flight that goes on is not built here', () => {

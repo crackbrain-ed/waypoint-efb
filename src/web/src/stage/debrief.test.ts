@@ -12,7 +12,7 @@ import { debriefTop, type Asked } from './debrief/debrief.ts';
 import { realOf } from './insights/flight.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
-import { pathOf } from './debrief/path.ts';
+import { pathOf, seenTimes } from './debrief/path.ts';
 import { headOf } from './head.ts';
 import { pictureOf } from './picture.ts';
 import { drawnOf, layoutOf, planeLength, viewOf } from '../ui/line/geometry.ts';
@@ -48,6 +48,17 @@ test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the
   }
   const mine = top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state: 'done', closedAt: s.now }); }));
   assert.equal(value(mine, 'deb.report')!.figure, 'Marked as sent');
+});
+
+test('a report the tracker only began to send may be sent: it is never called sent, and the pilot\'s word is one press away', () => {
+  const view = (more: Partial<Asked> = {}) => top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state: 'seen', closedAt: s.now }); s.flight!.report = { canSend: false, mayBeSent: true, afterRestart: false }; }), more);
+  const t = view(), line = 'Your report may already be sent. Look in Pegasus before you press anything.';
+  assert.deepEqual([t.sentence!.tone, t.sentence!.text, value(t, 'deb.report')!.figure, steps(t)], ['caution', line, 'May be sent', ['Submit in Pegasus: done', 'Report sent: stopped']]);
+  assert.equal(t.buttons.filled!.press, 'fly.openTracker');
+  // After Done was refused: once on the screen, with the three ways on.
+  const question = view({ asked: true }), told = question.questions?.find((q) => q.key === 'question')?.presses ?? Object.values(question.buttons).filter((b) => b !== null);
+  assert.deepEqual(told.map((b) => [b.press, b.label]), [['fly.openTracker', 'Open Pegasus'], ['dis.done', "It's sent"], ['deb.done', 'Finish without it']]);
+  assert.equal([question.sentence?.text, ...(question.questions ?? []).map((q) => q.sentence.text)].filter((x) => x === line).length, 1);
 });
 
 test('while the window of the ask is at work the step is at work, whatever the name of its state; at rest it is the pilot\'s', () => {
@@ -197,6 +208,17 @@ test('risk 4: where the next flight also disconnects, the sentence says it and t
   const t = top(s);
   assert.match(t.sentence!.second!, /Fly on from here also disconnects XAMPLE1 from VATSIM\.$/);
   assert.equal((t.buttons.quiet!.args as { disconnect: boolean }).disconnect, true);
+});
+
+test('a flight that did not end as planned says so first, with the airport it ended at', () => {
+  const said = (ended: Debrief['ended']) => top('vatsim-cruise', {}, whole((d) => { d.ended = ended; }), false).sentence!;
+  assert.deepEqual([said({ kind: 'returned', airport: 'XEXA' }).text, said({ kind: 'diverted', airport: 'XEXC' }).text, said({ kind: 'awayFromAirport', airport: null }).text], ['Returned to XEXA.', 'Diverted to XEXC.', 'Landed away from any airport.']);
+  assert.equal(said({ kind: 'diverted', airport: 'XEXC' }).second, said(undefined).text, 'what the debrief found stays');
+  assert.deepEqual([said({ kind: 'stoppedAfterLanding', airport: 'XEXB' }).text, said({ kind: 'stoppedAfterLanding', airport: null }).text], ['Stopped after landing at XEXB.', 'Stopped after landing.']);
+  // Stopped in the air the line ends where it was last seen, short of a landing.
+  const cut = whole((d) => { d.ended = { kind: 'stoppedInFlight', airport: null }; Object.assign(d.figures, { landedAt: null, onBlocksAt: null, touchdown: null }); }), t = top('vatsim-cruise', {}, cut, false);
+  assert.equal(t.sentence!.text, 'Stopped in flight.');
+  assert.equal(t.line.aircraft.at, seenTimes(cut).at(-1)![1]);
 });
 
 test('risk 6: a stored flight has no press that sends, ends or disconnects, whatever is open now', () => {

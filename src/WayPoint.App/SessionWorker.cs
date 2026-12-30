@@ -68,6 +68,8 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public ClientParts? Client { get; init; }
     /// <summary>The pilot's apps. Without it none is ever scanned for, started or closed.</summary>
     public AppsService? Apps { get; init; }
+    /// <summary>Which wayPoint of this PC acts. Without it this one does, whatever else runs.</summary>
+    public HandParts? Hand { get; init; }
 }
 
 public sealed record ProfileChoice(string Id, string Name);
@@ -180,6 +182,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             WireLists();
             WireJumpseat();
         }
+        FirstHand();
         _hub.Publish(session.Snapshot(source.Clock.GetUtcNow()));
     }
 
@@ -221,6 +224,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (_plans?.Handling is not null) _handlingLoop = Task.Run(PollToHandle);
         if (_plans?.Client is not null) _clientLoop = Task.Run(PollToConnect);
         if (_plans?.Apps is not null) _appsLoop = Task.Run(PollForApps);
+        if (_plans?.Hand is not null) _handLoop = Task.Run(PollForHand);
     }
 
     /// <summary>What the worker's own rounds are counted on: the PC's clock in the program.</summary>
@@ -261,10 +265,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_closingFrom);
         // Lines of the tracker that nobody understood may say that another report is open.
         bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking.Any(t => t.Behind) != true;
+        bool On(FlightSession s, int apps) => _hasHand && !NotDispatchedHere(s) && (setup.Settings.CloseTools || apps > 0);
         var (needs, look, apps, proven) = await Command((s, _) =>
         {
             var apps = AppsToClose();
-            var needs = _closing.Needs(setup.Settings.CloseTools || apps.Count > 0, Elapsed());
+            var needs = _closing.Needs(On(s, apps.Count), Elapsed());
             var view = _closing.View();
             SeeClosing(s);
             // The ticked tools, and those still named on the page.
@@ -285,10 +290,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
             foreach (var tracked in _plans?.Tracking.Where(t => t.Missed).Select(t => t.Program) ?? [])
                 if (guards.TryGetValue(tracked, out var told)) guards[tracked] = ClosingRules.WithLinesMissed(told);
-            var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ProgramList.Sim),
+            if (s.ReportSettled is { } settled && guards.TryGetValue(settled.Tracker, out var held)) guards[settled.Tracker] = ClosingRules.WithReportSettled(held, settled.Report);
+            var facts = new ClosingFacts(setup.ToClose, On(s, apps.Count), running.GetValueOrDefault(ProgramList.Sim),
                 s.OffBlocksUnfinished(), running, guards)
             {
-                SimLinked = s.SimLinked,
+                SimLinked = s.SimLinked, EndWaits = s.EndWaits,
                 AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
             };
             var ask = _closing.Step(facts, Elapsed());
@@ -588,6 +594,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 LookJobs(_source.Clock.GetUtcNow());
                 ReleaseHeld(_session, _source.Clock.GetUtcNow());
                 SeeApps();
+                SeeHand();
                 FilingJobs(_session, _source.Clock.GetUtcNow());
                 _hub.Publish(_session.Snapshot(_source.Clock.GetUtcNow()));
             }
@@ -735,7 +742,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         StartRemembered? remembered = null;
         var looks = false;
-        var answer = await Command((s, now) =>
+        var answer = await HandCommand((s, now) =>
         {
             if (Jumpseating) return CommandResult.Jumpseating;
             var asked = request with { ProfileName = ProfileName(s, request.Airframe) };
@@ -752,6 +759,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         remembered = null;
         var result = start();
         if (result == CommandResult.Ok) _plans?.NetworkStarted?.Invoke(now);
+        if (result == CommandResult.Ok) _tookOver = false;
         if (result == CommandResult.Ok) Started(s, now);
         // The list is for picking the flight: a reading still under way is not wanted any more.
         if (result == CommandResult.Ok) StopReading();
@@ -850,7 +858,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     }
 
     /// <param name="book">The press was "Book it for me", and no other that opens the page.</param>
-    public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id, bool book = false) => Command((s, now) =>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id, bool book = false) => HandCommand((s, now) =>
     {
         if (book && s.BookForMe(id, EndBookingJob, now) is not CommandResult.Ok and var refused) return refused;
         var (result, address) = s.OpenPlanPage(id);
@@ -904,6 +912,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             Reads();
             ReleaseHeld(s, now);
             SeeApps();
+            SeeHand();
             EndSending();
             return (result, s.Snapshot(now));
         }, (s, now, answer) => (answer.Item1, s.Snapshot(now)));
@@ -949,6 +958,28 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (OperationCanceledException) { }
     }
 
+    /// <summary>The most each part of the end is waited for. A call into Windows or the sim can't be cancelled and may never return.</summary>
+    private static readonly TimeSpan EndWaitedFor = TimeSpan.FromSeconds(3);
+
+    /// <summary>Saves all that came in before it, and blocks until that is done. The session goes on.</summary>
+    public void SaveNow()
+    {
+        var saved = Command((s, now) =>
+        {
+            s.Shutdown(now);
+            return true;
+        });
+        if (Task.WaitAny([saved], EndWaitedFor) != 0) _log?.Invoke("The save before closing takes longer.");
+    }
+
+    /// <summary>One that failed is told, one that hangs is left behind: neither keeps the last save from being made.</summary>
+    private async Task Ended(params Task[] parts)
+    {
+        var all = Task.WhenAll(parts);
+        if (await Task.WhenAny(all, Task.Delay(EndWaitedFor)) != all) _log?.Invoke("wayPoint closes without waiting longer for work that is still running.");
+        else if (all.Exception is { } failed) _log?.Invoke($"Session error: {failed}");
+    }
+
     /// <summary>Stops the source and the reads, then saves. The flight stays unfinished.</summary>
     public async ValueTask DisposeAsync()
     {
@@ -960,15 +991,14 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.Lists?.Stop();
         _plans?.Jumpseat?.Stop();
         foreach (var (_, site) in SignIns) _plans?.Sessions?.Stop(site);
-        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _clientLoop, _appsLoop);
+        await Ended(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _clientLoop, _appsLoop, _handLoop);
         // The pipe closes and nothing is sent: the client stays as it is.
         _plans?.Client?.Link.Listen(false);
-        await ClosingAnswered();
-        // A Windows call can't be cancelled and must never hold the last save or the exit.
-        await Task.WhenAny(Task.WhenAll(StartsAnswered(), AppsAnswered()), Task.Delay(StartsWaitedFor));
+        await Ended(ClosingAnswered(), StartsAnswered(), AppsAnswered());
         _work.Writer.TryWrite((s, now) => s.Shutdown(now));
         _work.Writer.TryComplete();
         await _loop;
-        await Task.WhenAll(_reads);
+        _plans?.Hand?.Mark.Dispose();
+        await Ended([.. _reads]);
     }
 }

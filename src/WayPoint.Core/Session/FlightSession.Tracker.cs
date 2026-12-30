@@ -4,6 +4,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
@@ -37,7 +38,7 @@ public sealed partial class FlightSession
             if (_plugins is null || _flight is not { Start: { } start } flight || On.Tracker is not { } its || !(Flow(start).Contains(its) || ReportAwaited)) return null;
             if (_tracked?.FlightId != flight.Id)
             {
-                if (ReportOnly && its != _reports?.Tracker || _plugins.Filler<IFlightTracker>(its)?.Plugin is not { } chosen) return null;
+                if (ReportOnly && its != _takenForReport?.Tracker || _plugins.Filler<IFlightTracker>(its)?.Plugin is not { } chosen) return null;
                 var roles = new FlightRoles(_plugins);
                 roles.Choose<IFlightTracker>(chosen.Id);
                 _tracked = (flight.Id, chosen, roles);
@@ -83,7 +84,7 @@ public sealed partial class FlightSession
     {
         if (!HandlesTracker || TrackerWatch() is not { } id) return null;
         if (_handling?.FlightId != id)
-            _handling = new(id, TrackerName, TrackerPresses ?? TrackerSteps.Of(Tracker?.Manifest), step => _flight?.Id == id && Plan?.TrackerPressed(step) == true, afterRestart: ReportOnly);
+            _handling = new(id, TrackerName, TrackerPresses ?? TrackerSteps.Of(Tracker?.Manifest), step => _flight?.Id == id && Plan?.TrackerPressed(step) == true, afterRestart: EndedBefore);
         return _handling;
     }
 
@@ -107,41 +108,109 @@ public sealed partial class FlightSession
             Its(On.Tracker).On(SettingUse.Submit), plan.StateOf(AskId.MakePlan) == "seen", running,
             state switch { SimState.Running => true, SimState.Paused => false, _ => null },
             // While the closing part has seen MSFS gone, its countdown is the only one.
-            SimGone: state == SimState.Off || _closing is not null,
+            SimGone: state == SimState.Off || SeenGone,
             Unmoved: flight is { Status: FlightStatus.Open, Active: false },
-            OnStand: flight.Status == FlightStatus.Completed && flight.Id != _doneId,
+            OnStand: OnStand(flight),
             At(plan.Picked?.Origin), At(plan.Picked?.Destination), sample is null ? null : FlightPresence.Grounded(sample),
             sample?.GroundSpeedKt is { } speed ? speed < 1 : null, engines, sample?.ParkingBrakeSet,
             plan.Log, screenSeen, look, logAtLook)
         {
+            StartMayBeOut = (BackupRead() && now < _backupAt + TrackerRules.TrackingWait) || now < HandCameAt + TrackerRules.TrackingWait,
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
-            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), LandingUnseen = flight.State.LandingUnknown, TrackedBefore = flight.State.TrackedBefore,
-            ReportSent = plan.ReportSending && plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done",
+            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), Yours = YoursFor(flight.State, plan.Picked),
+            ParkedElsewhere = StaysOpen(flight) && !_elsewhereNow,
+            ReportSent = plan.ReportSending && (StaysOpen(flight) || plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" or "skipped"),
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
     }
 
-    private const double SameDistanceNm = 0.5;
-    private ((double Lat, double Lon, double Nm) Of, IReadOnlyList<string> Codes)? _endScan;
-
-    /// <summary>By the last place of its own recording, so that it holds after a restart and with another aircraft loaded. Null: can't be told.</summary>
-    private bool? EndedAsPlanned(StoredFlight flight, PlanSummary? plan)
+    /// <summary>The one reason that is told: what hides most of the flight goes first.</summary>
+    private static ReportYours? YoursFor(SavedState state, PlanSummary? plan) => state switch
     {
-        if (flight is not { Status: FlightStatus.Completed, State.Detector: { Grounded: true, Latitude: { } lat, Longitude: { } lon } }
-            || plan is not { Origin: var from, Destination: { Lat: { } toLat, Lon: { } toLon } to }) return null;
-        var off = Geo.DistanceNm(lat, lon, toLat, toLon);
-        if (off > PlanFlow.AtOriginNm) return false;
-        if (flight.State.LandingUnknown || flight.State.TrackedBefore) return null;
-        // A stand far out at the destination and a landing at its neighbour look the same from here.
-        if (from.Icao != to.Icao && (from is not { Lat: { } fromLat, Lon: { } fromLon } || Geo.DistanceNm(lat, lon, fromLat, fromLon) <= off + SameDistanceNm)) return null;
-        var nearer = off - SameDistanceNm;
-        if (nearer <= 0) return true;
-        // Asked at every look: the file is gone through once, the plans' airports are few and may be read later.
-        if (_endScan is not { } scan || scan.Of != (lat, lon, nearer)) _endScan = scan = ((lat, lon, nearer), [.. Directory?.Near(lat, lon, nearer) ?? []]);
-        return scan.Codes.Any(code => code != to.Icao)
-            || _airports.Near(lat, lon).Any(code => code != to.Icao && _airports.PositionOf(code) is { } at && Geo.DistanceNm(lat, lon, at.Lat, at.Lon) < nearer) ? null : true;
+        { LandingUnknown: true } => ReportYours.LandingUnseen,
+        { TrackedBefore: true } => ReportYours.TrackedBefore,
+        { ReportMarks.SlewedDown: true } => ReportYours.SlewedDown,
+        { LeftFrom: { } left } when plan?.Origin is { Lat: { } lat, Lon: { } lon } && Geo.DistanceNm(left.Lat, left.Lon, lat, lon) > PlanFlow.AtOriginNm => ReportYours.LeftElsewhere,
+        { FirstLanding.FlownOn: true } => ReportYours.LandedElsewhereFirst,
+        { ReportMarks.Interrupted: true } => ReportYours.Interrupted,
+        { ReportMarks.Froze: true } => ReportYours.Froze,
+        { ReportMarks.TrackedLate: true } => ReportYours.TrackedLate,
+        _ => null,
+    };
+
+    /// <summary>True when that was not known yet; it is still to be saved.</summary>
+    private bool Mark(StoredFlight flight, Func<ReportMarks, ReportMarks> seen)
+    {
+        var marks = flight.State.ReportMarks ?? new();
+        var now = seen(marks);
+        if (now == marks) return false;
+        flight.State.ReportMarks = now == new ReportMarks() ? null : now;
+        _recorder.Touch();
+        return true;
+    }
+
+    private static bool OffBlocks(StoredFlight flight) =>
+        HasFlown(flight) || flight.State.Detector.AirborneSeen || flight.Stages.Any(s => s.Stage is not (null or FlightStage.Prepare));
+
+    /// <summary>Before the detector's state of this sample is kept: where the aircraft stood, and whether it flew, are still those of the sample before.</summary>
+    private bool MarkMoves(StoredFlight flight, DateTimeOffset at, SimSample sample, IReadOnlyList<StageChange> changes)
+    {
+        var before = flight.State.Detector;
+        var marked = false;
+        if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before is { Grounded: true, Latitude: { } lat, Longitude: { } lon })
+            flight.State.LeftFrom = new(lat, lon);
+        if (before.Grounded == false && FlightPresence.Grounded(sample) is { } down)
+        {
+            var slews = sample.Slew == true;
+            marked |= Mark(flight, m => m with { SlewedDown = down && (m.SlewedDown || slews || _slewedInAir) });
+            _slewedInAir = !down && slews;
+        }
+        // The sim was closed while wayPoint was. A start time that can't be read tells nothing.
+        if (OffBlocks(flight) && flight.State.SimStartedAt is { } was && _simStartedAt is { } its && was != its)
+            marked |= Mark(flight, m => m with { Interrupted = true });
+        // wayPoint alone being away is no silence: the sim was silent already when it was last read.
+        if (_silentFrom is { } silent && silent.Flight == flight.Id)
+        {
+            if (at - silent.Last.At >= TrackerRules.FreezeLimit) marked |= Mark(flight, m => m with { Froze = true });
+            else if (sample is { Latitude: { } hereLat, Longitude: { } hereLon } && Jumped(silent.Last, hereLat, hereLon, at, SimRateOf(sample)))
+                marked |= Mark(flight, m => m with { Interrupted = true });
+        }
+        _silentFrom = null;
+        return marked;
+    }
+
+    private bool _slewedInAir;
+    /// <summary>The last reading in the air, where wayPoint was started or connected anew in a silence and nothing was recorded since.</summary>
+    private (string Flight, (double Lat, double Lon, DateTimeOffset At) Last)? _silentFrom;
+
+    /// <summary>Kept here, as Resume begins a new detector, and with it the last reading is gone.</summary>
+    private void KeepSilentFrom(StoredFlight flight)
+    {
+        if (flight.State is { SilentInAir: true, Detector: { Grounded: false, Latitude: { } lat, Longitude: { } lon, LastAt: { } at } })
+            _silentFrom = (flight.Id, (lat, lon, at));
+    }
+
+    /// <summary>Asked before a reading, a pause or a tick is taken in: how long the sim has been silent since the last reading or pause.</summary>
+    private void MarkFreeze(DateTimeOffset now)
+    {
+        if (!_connected || _pause != 0 || (_lastSampleAt is { } read && !(read < _since) ? read : _since) is not { } from || now - from < TrackerRules.FreezeLimit
+            || _flight is not { Status: FlightStatus.Open or FlightStatus.Interrupted, State: { Stopped: false, Detector.Grounded: false } } flight) return;
+        // Not stamped: the time of the last save is that of the last reading.
+        if (Mark(flight, m => m with { Froze = true })) _recorder.Flush(now, stamp: false);
+    }
+
+    /// <summary>The flight whose log was read to its end once it was off blocks: only a line read after that was surely written after it.</summary>
+    private string? _readOffBlocks;
+
+    private void MarkTracked(StoredFlight flight, PlanFlow plan, TrackerRead read, DateTimeOffset now)
+    {
+        // Once the report is on its way out, a new start is the next flight's.
+        var next = RecordingOver(flight) && (plan.ReportSending || read.Signs.TakeWhile(s => s != TrackerSign.TrackingStarted).Contains(TrackerSign.ReportSending));
+        if (_readOffBlocks == flight.Id && !next && read.Signs.Contains(TrackerSign.TrackingStarted) && Mark(flight, m => m with { TrackedLate = true }))
+            _recorder.Flush(now, stamp: false);
+        if (read.Readable && OffBlocks(flight)) _readOffBlocks = flight.Id;
     }
 
     /// <summary>Whether a look at the tracker is due. False means no process, log or window call.</summary>
@@ -174,16 +243,19 @@ public sealed partial class FlightSession
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Refresh), $"Your booking shows in {TrackerName}", now), now);
         if (handling.ReportProven)
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Complete), $"{TrackerName} sent your report", now), now);
+        else if (handling.LeftUnsent || handling.StillThere is not null || _flight?.State.Report is { Is: ReportIs.None, By: SaidBy.WayPoint }) Apply(PlanEffects.None, now);
         if (given is not { } press) return null;
-        if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)))
+        if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)) || (press.Step == TrackerStep.Start && !BackupRead()))
         {
             handling.NotRecorded(press.Step);
             return null;
         }
+        if (press.Step == TrackerStep.Submit) Say(_flight!, ReportIs.MayBeSent, SaidBy.WayPoint, now);
         Apply(plan.PressTracker(press.Step, now), now);
         if (_recorder.Failed)
         {
             handling.NotRecorded(press.Step);
+            if (press.Step == TrackerStep.Submit) SubmitNotMade();
             return null;
         }
         return (handling.FlightId, press.Step, press.Seen);
@@ -191,8 +263,13 @@ public sealed partial class FlightSession
 
     public void TrackerAnswered(string flightId, TrackerStep step, PressAnswer answer, TimeSpan at)
     {
-        if (_handling?.FlightId == flightId) _handling.Answered(step, answer, at);
+        if (_handling?.FlightId != flightId) return;
+        _handling.Answered(step, answer, at);
+        if (step == TrackerStep.Submit && answer.Result == PressResult.NotPressed && _flight?.Id == flightId) SubmitNotMade();
     }
+
+    /// <summary>What came of a press in the tracker is still to show: another wayPoint would see its button as not pressed.</summary>
+    public bool TrackerAwaited(TimeSpan at) => _handling?.AwaitsResult(at) == true;
 
     public bool HoldsFlight(string id) => id == _flight?.Id;
 

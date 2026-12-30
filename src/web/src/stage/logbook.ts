@@ -5,6 +5,7 @@ import { READ_AGAIN } from '../phrases.ts';
 import type { ImportedRow, Insights, LogRow, ScoreSummary, Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { endedWord, wasStopped } from './ended.ts';
 import { csvSay } from './insights/csv.ts';
 import { measuredBy } from './insights/measured.ts';
 import { measures, standSay, USUAL_RULE } from './insights/measures.ts';
@@ -49,8 +50,8 @@ export function flownRoute(row: LogRow): string {
   if (from) return toReason === 'noAirport' ? `${from} to no airport` : `From ${from}`;
   return end ? `To ${end}` : 'Route not recorded';
 }
-/** Where a flight that ended elsewhere was going. */
-export const plannedSay = (row: LogRow): string | null => (row.plannedTo && `planned to ${row.plannedTo}${landedAt(row) ? '' : ', landed elsewhere'}`);
+/** How a flight that did not go as planned ended, and where it was going. One from an older version has only the second. */
+export const plannedSay = (row: LogRow): string | null => [row.ended && endedWord(row.ended).toLowerCase(), row.plannedTo && `planned to ${row.plannedTo}${row.ended || landedAt(row) ? '' : ', landed elsewhere'}`].filter(Boolean).join(', ') || null;
 /** What an airport is called; null where nobody knows. */
 export type NameOf = (code: string) => string | null;
 /** The names of a route, under it. A code that has none stands for itself; with no name at all there is no line. */
@@ -64,6 +65,7 @@ const landingText = (touch: Touch) => `${touch.figure} ${leadUnit(touch)}`;
 /** The words its own page leads with (insights/last.ts). */
 function stoodSay(row: LogRow, view: Insights): string {
   const { stoodOut } = row, touch = touchOf(row, view.band);
+  if (row.ended && wasStopped(row.ended)) return touch ? landingText(touch) : 'Not compared';
   if (stoodOut === 'waits') return 'Not worked out yet';
   if (stoodOut === 'tooFew') return row.atStand !== null ? standSay(row.atStand).join(' ') : touch ? landingText(touch) : 'Too few flights before it to compare';
   const value = stoodOut === 'nothing' ? null : row.measures[view.measures.indexOf(stoodOut)] ?? null;
@@ -76,7 +78,7 @@ function stoodSay(row: LogRow, view: Insights): string {
 export const flightRows = (view: Insights, nameOf: NameOf, shown = view.logbook.length, rows: readonly LogRow[] = view.logbook): FlownRow[] => rows.slice(0, shown).map((row) => {
   const touch = touchOf(row, view.band), planned = plannedSay(row);
   return {
-    id: row.id, route: flownRoute(row), names: namesOf(row.from, landedAt(row), nameOf), ...(planned && { mark: planned.replace(/^p/, 'P') }), date: [dayText(row.date, view.today), row.callsign].filter(Boolean).join(', '),
+    id: row.id, route: flownRoute(row), names: namesOf(row.from, landedAt(row), nameOf), ...(planned && { mark: planned.replace(/^./, (c) => c.toUpperCase()) }), date: [dayText(row.date, view.today), row.callsign].filter(Boolean).join(', '),
     aircraft: [row.registration, row.aircraft ?? 'Type not told'].filter(Boolean).join(', '), stood: stoodSay(row, view), block: row.blockMinutes === null ? 'Not recorded' : blockText(row.blockMinutes),
     figure: figureOf(touch), rate: touch ? [touch.word, touch.rate].filter(Boolean).join(', ') : undefined, recorded: touch !== null, score: scoreOf(row.landing), scored: row.landing.state === 'scored', opens: true,
   };
@@ -99,7 +101,10 @@ export const list = {
   columns: { flight: 'Flight', stood: 'What stood out', block: 'Block', landing: 'Touchdown', score: 'Landing score' },
 };
 
-export const countSay = (view: Insights) => plural(view.flights, 'flight');
+/** With the stopped ones: what stands over the list and beside the hours. */
+export const countSay = (view: Insights) => plural(view.flights + (view.stopped?.length ?? 0), 'flight');
+/** Every flight of the list, the newest first. What counts goes by `view.logbook` alone. */
+export const listed = ({ logbook, stopped }: Insights): LogRow[] => (stopped ?? []).reduce((rows, { at, row }) => [...rows.slice(0, at), row, ...rows.slice(at)], logbook);
 /** Null: every flight could be read. */
 export const leftOut = ({ unreadable }: Insights) => (unreadable ? `${plural(unreadable, 'flight')} not read and left out.` : null);
 

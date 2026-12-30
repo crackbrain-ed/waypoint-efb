@@ -30,7 +30,7 @@ export const always = {
   },
   'out.radar.show': { shows: 'Whether Radar is offered', reads: ['live.online', 'live.mayTrack'], shape: ['stage/ways.ts'], missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap' },
   'say.text': {
-    shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
+    shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.staysOpen'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
     missing: { says: 'no sentence' }, stale: { says: "wayPoint isn't answering." }, pace: 'step',
   },
   'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap' },
@@ -71,6 +71,7 @@ export const always = {
   'backup.notice': { shows: 'A failed or damaged backup', reads: ['live.backupNotice'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'update.line': { shows: 'A newer version', reads: ['live.update'], shape: ['update.updateLine'], missing: 'hide', pace: 'step' },
   'apps.line': { shows: 'The apps of the chosen flow with a newer version', reads: ['live.appUpdates'], page: 'the flow chosen on Fly', shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
+  'hand.line': { shows: 'Which wayPoint of this PC acts', reads: ['live.hand'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'crash.ask': { shows: 'That wayPoint crashed last time', reads: ['live.crashedLastTime', 'live.offer'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'lock.card': { shows: 'Locked, the seconds to wait, the asks that wait', reads: ['lock.locked', 'lock.waitSeconds', 'lock.asksWaiting'], shape: ['pages/around/Lock.tsx'], missing: 'never', pace: 'snap' },
   tips: { shows: 'The line that says what a place is for', reads: ['live.showTips'], shape: ['tips.places'], missing: 'never', pace: 'step' },

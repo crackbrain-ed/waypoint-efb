@@ -27,6 +27,10 @@ export interface Interruption {
   offBlocksAt: string | null;
   landedAt: string | null;
   firstStage: StageId | null;
+  /** While the aircraft in the sim is too far from the flight to be its own. */
+  elsewhere?: { airport: string | null; nm: number; seenInAir: boolean };
+  /** The question is not asked yet, as the pilot is busy: when it comes at the latest. */
+  heldUntil?: string;
 }
 
 export interface LastSeen {
@@ -93,6 +97,9 @@ export interface Profile {
 /** What was typed when Start was pressed. */
 export interface Start { scenario: string; from: string; to: string | null; at: string }
 
+/** The end of a flight that did not go as planned. `airport`: null away from any airport, in the air, or where it is not known. */
+export interface Ended { kind: 'returned' | 'diverted' | 'awayFromAirport' | 'stoppedInFlight' | 'stoppedAfterLanding'; airport: string | null }
+
 export interface RecentFlight {
   id: string;
   status: 'completed' | 'incomplete';
@@ -105,9 +112,13 @@ export interface RecentFlight {
   lastStage: StageId | null;
   /** Left out for a flight that began by itself. */
   scenario?: string;
+  /** Left out where it ended as planned, and where nobody can say. */
+  ended?: Ended;
 }
 
 export interface Debrief {
+  /** Left out where it ended as planned, and where nobody can say. */
+  ended?: Ended;
   /** The real flight of the booked route and how this one differed. */
   real?: RealDebrief;
   id: string;
@@ -171,7 +182,7 @@ export interface FlightWords { landing: string | null; stable: string | null; ti
 /** Why something can't be told: `Insights/Reasons.cs`. */
 export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
-  | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
+  | 'notAsPlanned' | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
   | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread' | 'noRunwayMatch' | 'noPlaceHere' | 'placeUnsure' | 'runwayUnsure' | 'before1016'
   | 'notKept' | 'notRead' | 'notThere' | 'otherWay' | 'sceneryBeside';
 /** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
@@ -1133,12 +1144,18 @@ export interface StepState {
 
 export interface Snapshot {
   now: string;
-  /** Until the next Dispatch or "It's sent", of a flight finished without its report: whose report was not seen as sent; '' when the callsign is unknown. */
+  /** Until "It's sent", of the newest flight finished without its report: whose report was not seen as sent; '' when the callsign is unknown. */
   unsentReport?: string;
   /** That flight, for "It's sent". */
   unsentReportFlight?: string;
   /** The tracker of that flight, by its id, while it can be opened; absent when it is unknown or not in use. */
   unsentReportTracker?: string;
+  /** That flight did not end at its planned airport, so its report is the pilot's. */
+  unsentReportElsewhere?: boolean;
+  /** How many such flights there are; absent below two. */
+  unsentReportCount?: number;
+  /** When the newest of several ended; absent when unknown. */
+  unsentReportAt?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
@@ -1149,6 +1166,8 @@ export interface Snapshot {
   backup?: BackupNotice;
   /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */
   crashedLastTime?: boolean;
+  /** Which wayPoint of this PC acts; none where this one is alone. */
+  hand?: 'other' | 'taken' | 'takenInFlight';
   source: 'real' | 'replay';
   sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;
     /** MSFS's program runs and has not let wayPoint in yet. Left out when false. */
@@ -1168,6 +1187,10 @@ export interface Snapshot {
     canCancel?: boolean;
     /** A critical phase of an active flight: the core raises nothing. */
     quiet?: boolean;
+    /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
+    staysOpen?: string;
+    /** The flight is over, and its report is still open. */
+    endOpen?: boolean;
     /** What is to be told now, the first first. */
     alerts?: FlightAlert[];
     /** What controllers sent the pilot, the newest first. */
@@ -1328,10 +1351,12 @@ export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'services' | 'unk
 export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[]; account: Account; middles: StepMiddle[] }
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
-  id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
+  id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | 'notAsPlanned' | null;
+  /** Left out where it ended as planned, and where nobody can say. */
+  ended?: Ended;
   /** Where it landed, when `to` has none. Null: it can't be told. */
   landedAt: string | null;
-  /** Where it was going, when it ended elsewhere. */
+  /** Where it was going, when it did not end there. */
   plannedTo: string | null;
   /** Minutes on stand against the plan, plus is late. Only with `tooFew` in `stoodOut`; null also when it can't be told. */
   atStand: number | null;
@@ -1631,6 +1656,8 @@ export interface Insights {
     caught: { catches: number; days: number; items: CaughtItem[] };
   };
   logbook: LogRow[];
+  /** The flights that were stopped, each with its place in the list of all, the newest being 0. In `logbook` and in the numbers they are not: only the hours count them. */
+  stopped?: { at: number; row: LogRow }[];
   coaching: Coaching;
   /** Null without an import. */
   imported: ImportedView | null;

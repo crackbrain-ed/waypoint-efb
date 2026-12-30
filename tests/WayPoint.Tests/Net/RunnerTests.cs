@@ -92,10 +92,11 @@ public sealed class RunnerTests
             pilot   script
             limit   100
             at 3    core second
-            at 5    pilot press Dispatch on=second from=XEXA to=XEXB
+            at 5    pilot press "Take over here" on=second
+            at 6    pilot press Dispatch on=second from=XEXA to=XEXB
             end     done by 20
             """, "two-of-them"));
-        Assert.Equal("second", Assert.Single(run.World.Ledger.All, e => e.Act == Act.Press && e.Who == Ledger.Pilot).Pressed);
+        Assert.Equal(["second", "second"], run.World.Ledger.All.Where(e => e.Act == Act.Press && e.Who == Ledger.Pilot).Select(e => e.Pressed));
         Assert.Empty(run.Wrong);
         Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "ask makePlan", Says: "it still waits when the evening ends" });
     }
@@ -152,7 +153,7 @@ public sealed class RunnerTests
             limit   100
             at 3    core second
             at 5    core gone
-            at 8    pilot press Dispatch on=second from=XEXA to=XEXB
+            at 20   pilot press Dispatch on=second from=XEXA to=XEXB
             when    offers="Stop Dispatch"
             at +2   pilot press "Stop Dispatch" on=second
             end     skipped by 90
@@ -248,6 +249,7 @@ public sealed class RunnerTests
             at +1   pilot press Dispatch from=XEXB to=XEXA
             when    act=press:pegasus:Submit
             when    found=flown
+            when    offers="Go on"
             at +5   pilot press "Go on"
             when    offers="Stop Dispatch"
             at +5   pilot press "Stop Dispatch"
@@ -289,6 +291,7 @@ public sealed class RunnerTests
         async Task<string> Says(string script) => (await EveningRun.Play(Script.Read(script, "it"))).Breaks.Single(b => b is { Rule: "5b", At: "end" }).Says;
         var open = Short.Replace("at 20   pilot press \"Stop Dispatch\"", "");
         Assert.Contains("msfs closed, flight Open, asked: ask ", await Says(open));
+        Assert.Contains("it was to be done", await Says(Short.Replace("skipped by 30", "done by 30")));
         Assert.Contains("msfs closed, flight none, asked: nothing, waits: nothing", await Says(open.Replace("at 5    pilot press Dispatch from=XEXA to=XEXB", "").Replace("skipped by 30", "gate by 30")));
     }
 

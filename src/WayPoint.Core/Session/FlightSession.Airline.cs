@@ -14,8 +14,8 @@ public sealed partial class FlightSession
     private const double ArrivedNm = InsightsRules.ArrivedNm;
 
     /// <summary>
-    /// Where the newest flight in the logbook ended, if that is known: the flight is completed, has a plan and this source,
-    /// and the aircraft was last seen near the plan's destination. Anything else is "not known": an older flight is never used.
+    /// Where the newest flight in the logbook ended, if that is known: the flight ended as planned, has a plan and this source,
+    /// and the aircraft was last seen near the plan's destination. Anything else, also a flight that was judged to end elsewhere, is "not known": an older flight is never used.
     /// </summary>
     /// <param name="unread">That flight's plan can't be read now, so where it ended may still be told.</param>
     private string? LastArrival(out bool unread)
@@ -32,7 +32,7 @@ public sealed partial class FlightSession
                 if (flight is not { Status: FlightStatus.Incomplete, Active: false }
                     || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.Client is null)) break;
             }
-            if (newest is not { Status: FlightStatus.Completed } || flight is null || flight.Source != _source) return null;
+            if (newest is null || flight is null || flight.Source != _source || !EndJudge.InLogbook(flight) || EndJudge.NotAsPlanned(flight.State.End) is not null) return null;
             var held = PlanOf(flight, _recorder.Store.LoadPlan(newest.Id));
             unread = held.Unread;
             _arrivalReader = ReaderOf(Scenarios.Of(flight.Start));
@@ -72,16 +72,30 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The plans completed flights were made on: one of them is not tonight's.</summary>
-    private IReadOnlySet<string> FlownPlans()
+    /// <param name="booking">The number of the open booking to be flown: the plan of its own flight that ended with no report is left out.</param>
+    private IReadOnlySet<string> FlownPlans(string? booking)
     {
         var used = new HashSet<string>();
         try
         {
             foreach (var recent in _recorder.Store.LoadRecent(10).Where(f => f.Status == FlightStatus.Completed))
-                if (_recorder.Store.LoadPlan(recent.Id) is { } record) used.Add(record.RequestId);
+                if (_recorder.Store.LoadPlan(recent.Id) is { } record && !EndedWithoutReport(recent.Id, record, booking)) used.Add(record.RequestId);
         }
         catch (StoreException) { }
         return used;
+    }
+
+    /// <summary>That flight was the booking's, and no report of it can be out. Where its own number is not known, the plan's tag has to name the booking.</summary>
+    private bool EndedWithoutReport(string id, PlanRecord record, string? booking)
+    {
+        if (booking is null) return false;
+        try
+        {
+            // The flight on screen may know more than its file.
+            return (_flight?.Id == id ? _flight : _recorder.Store.Load(id)) is { State.Report: { Is: ReportIs.None, MayBeOut: false } } its
+                && (its.State.Booking?.Number is { } number ? number == booking : Site.PlanTag is { } tag && PlanOf(its, record).Plan?.StaticId == tag + booking);
+        }
+        catch (StoreException) { return false; }
     }
 
     /// <summary>The flight to follow in the tracker's log, or null while there is nothing to look for.</summary>
@@ -105,13 +119,14 @@ public sealed partial class FlightSession
             flight.State.TrackedBefore = false;
             _recorder.Touch();
         }
+        MarkTracked(flight, plan, read, now);
         Apply(plan.Tracker(read, Moved(flight), now), now);
     }
 
     /// <summary>A completed flight not yet Done: the asks of the stand are judged.</summary>
     private void JudgeOnStand(DateTimeOffset now)
     {
-        if (_rowsUnread || _flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId || Plan is not { } plan) return;
+        if (_rowsUnread || _flight is not { } flight || !OnStand(flight) || Plan is not { } plan) return;
         Apply(plan.OnStand(now), now);
     }
 }

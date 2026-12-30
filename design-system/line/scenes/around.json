@@ -2806,8 +2806,8 @@
          [
           "use",
           {
-           "href": "#wl-i-stopped",
-           "xlink:href": "#wl-i-stopped"
+           "href": "#wl-i-minus",
+           "xlink:href": "#wl-i-minus"
           },
           []
          ]
@@ -2823,11 +2823,11 @@
            "class": "wl-page-around__name"
           },
           [
-           "Lost:"
+           "Not there:"
           ]
          ],
          " ",
-         "the rest of the flight, its landing and its debrief."
+         "the rest of the flight, and so no score."
         ]
        ]
       ]

@@ -193,11 +193,10 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Null(rig.Now.Flight);
     }
 
-    /// <summary>What the page says before it: "and so no debrief and no score".</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_flight_ended_as_incomplete_has_no_debrief_and_no_score_also_when_it_had_landed(bool landed)
+    public void A_flight_ended_as_incomplete_is_in_the_logbook_as_one_that_was_stopped(bool landed)
     {
         var first = new Rig(_folder);
         first.Connect().Parked().Taxi().Climb(200).Level(200, 7500);
@@ -210,10 +209,13 @@ public sealed class SessionRestartTests : IDisposable
 
         Assert.Equal(CommandResult.Ok, rig.Session.EndAsIncomplete(id, At(rig.T)));
 
-        Assert.Equal((CommandResult.NotCompleted, null), rig.Session.Debrief(id, At(rig.T)));
+        var ended = new EndedView(landed ? EndKind.StoppedAfterLanding : EndKind.StoppedInFlight, null);
+        var debrief = rig.Session.Debrief(id, At(rig.T)).Debrief!;
+        Assert.Equal((ended, landed), (debrief.Ended, debrief.Figures.LandedAt is not null));
         Assert.Equal((CommandResult.Ok, false), rig.Session.FillBook(10));
         var (result, book) = rig.Session.Insights(At(rig.T), TimeZoneInfo.Utc);
         Assert.Equal((CommandResult.Ok, 0, 0), (result, book!.Flights, book.Logbook.Count));
+        Assert.Equal((ended, null, null), (book.Stopped!.Single().Row.Ended, debrief.Landing, debrief.Flight));
     }
 
     private static ShownQuestion Shown(InterruptionView i) => new(
@@ -378,7 +380,7 @@ public sealed class SessionRestartTests : IDisposable
     private static SimSample Landed(double lon, double speed = 0) =>
         Ground(speed, speed > 0, lon: lon) with { TouchdownVelocityFps = 5, TouchdownPitchDeg = 3, TouchdownBankDeg = 1, PeakG = 1.6 };
 
-    /// <summary>In the cruise, then either stopped with Resume pressed before the sim is read again, or put elsewhere at once.</summary>
+    /// <summary>In the cruise, then either stopped with Resume pressed before the sim is read again, or loaded on the ground near.</summary>
     private Rig LandingUnseen(bool restart, Func<int, SimSample> then)
     {
         if (restart)
@@ -388,7 +390,7 @@ public sealed class SessionRestartTests : IDisposable
             return rig.Connect().Run(1, then);
         }
         _rig = new Rig(_folder);
-        _rig.Connect().Parked().Taxi().Climb(200).Level(200, 7500).Run(10, then);
+        _rig.Connect().Parked().Taxi().Climb(200).Level(200, 7500).Load().Run(10, then);
         Assert.Equal(CommandResult.Ok, _rig.Session.Resume(_rig.Id, At(_rig.T)));
         return _rig;
     }
@@ -400,7 +402,7 @@ public sealed class SessionRestartTests : IDisposable
     [InlineData(false, true)]
     public void A_flight_whose_landing_nobody_saw_ends_and_nothing_is_made_up_about_it(bool restart, bool taxis)
     {
-        const double there = -23;
+        const double there = -24.5;
         var rig = LandingUnseen(restart, _ => Landed(there, taxis ? 10 : 0));
         Assert.Equal((FlightStatus.Open, null), (rig.Now.Flight!.Status, rig.Now.Stage.Id));
         if (taxis)
@@ -437,7 +439,7 @@ public sealed class SessionRestartTests : IDisposable
     [InlineData("no position")]
     public void What_shows_no_landing_does_not_end_a_flight_taken_up_again(string what)
     {
-        const double there = -23;
+        const double there = -24.5;
         var rig = LandingUnseen(true, t => what switch
         {
             "back at the departure" => Ground(),
@@ -557,7 +559,8 @@ public sealed class SessionRestartTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_locked_file_is_opened_later_and_the_question_appears(bool flyMeanwhile)
+    [InlineData(true, 3)]
+    public void A_locked_file_is_opened_later_and_the_question_appears(bool flyMeanwhile, int away = 60)
     {
         var first = new Rig(_folder);
         first.Connect().Parked().Taxi().Climb(200);
@@ -567,7 +570,7 @@ public sealed class SessionRestartTests : IDisposable
 
         using var locker = Lock(_folder.Db);
         using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db));
-        var t = first.T + 60;
+        var t = first.T + away;
         Assert.False(store.TryOpen(At(t)));
         var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(t), "MSFS 2024"));
@@ -585,6 +588,7 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Equal((old, FlightStatus.Interrupted), (snapshot.Flight!.Id, snapshot.Flight.Status));
         Assert.Equal(flyMeanwhile ? EndEffect.NewFlight : EndEffect.Nothing, snapshot.Flight.Interruption!.OnEnd);
         if (!flyMeanwhile) return;
+        Assert.Equal((At(first.T - 1), At(t)), store.Load(old)!.Gaps.Select(g => (g.From, g.To)).Single());
         Assert.Equal(CommandResult.Ok, session.EndAsIncomplete(old, At(t + 31)));
         var next = session.Snapshot(At(t + 31)).Flight!;
         using var check = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_folder.Db};Pooling=False");
@@ -819,6 +823,8 @@ public sealed class SessionRestartTests : IDisposable
 
         Assert.NotEqual(S.Prepare, session.Snapshot(At(t)).Stage.Id);
         session.Shutdown(At(t));
+        // MSFS closed on the flight held, and that is this flight's now.
+        Assert.Equal(heldFlew ? new ReportMarks(Interrupted: true) : null, store.Load(old)!.State.ReportMarks);
         // The one taxied before it flew keeps its Prepare from before; none is added after the flying.
         Assert.Equal(heldFlew ? 1L : 0L, Scalar($"SELECT count(*) FROM stage_changes WHERE stage = 'prepare' AND flight_id = '{old}'"));
     }

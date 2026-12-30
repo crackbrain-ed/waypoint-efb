@@ -201,6 +201,29 @@ public sealed class BookingRestartTests : IDisposable
         }
     }
 
+    /// <summary>The backup holds the flight from before its booking, whose press was answered and is written down nowhere now.</summary>
+    [Fact]
+    public void A_flight_of_before_a_restored_backup_is_looked_for_before_it_is_booked()
+    {
+        var id = StartWithPrograms();
+        Assert.False(Job(id)!.CheckFirst);
+        FilingStopTests.Backup(_folder.Db);
+        _session.Shutdown(At(5));
+        _store.Dispose();
+        FilingStopTests.Restore(_folder.Db, 10);
+        Reopen();
+        Assert.Equal((id, true), (_session.FlightId, Job(id)?.CheckFirst));
+    }
+
+    [Fact]
+    public void While_a_restored_backup_cant_be_read_a_booking_is_looked_for_first()
+    {
+        var unread = System.Reflection.DispatchProxy.Create<IFlightStore, FilingStopTests.Unreadable>();
+        (((FilingStopTests.Unreadable)unread).Inner, ((FilingStopTests.Unreadable)unread).What) = (_store, nameof(IFlightStore.LoadSince));
+        _session = New(unread);
+        Assert.True(Job(StartWithPrograms())!.CheckFirst);
+    }
+
     /// <summary>Parked samples and one booking event, so that the file holds rows of every kind.</summary>
     private void RecordRows(string id)
     {
@@ -2032,6 +2055,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal((id, FlightStatus.Interrupted), (Flight()!.Id, Flight()!.Status));
         Assert.False(late.Load(id)!.State.Starts!.Held);
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(121)));
+        Run(121, 1, _ => Ground(engines: true));
         _session.ReleaseStarts(At(122), TimeSpan.FromSeconds(122));
         Assert.Equal((false, false), (Flight()!.Starting!.Held, Flight()!.Starting!.Live));
         Assert.Null(Step(123));

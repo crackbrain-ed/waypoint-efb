@@ -165,6 +165,98 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.Equal("wayPoint needs you: press refresh in Pegasus.", Line());
     }
 
+    /// <summary>A start pressed just before a backup was restored is in no file any more, and the window may not show it yet.</summary>
+    [Theory]
+    [InlineData(20, "started", 0)]
+    [InlineData(20, "not started", 1)]
+    [InlineData(20, "unread", 0)]
+    [InlineData(-100, "not started", 1)]
+    [InlineData(5000, "not started", 1)]
+    public void After_a_restored_backup_the_window_is_looked_at_before_the_start_is_pressed(int restored, string comes, int presses)
+    {
+        FilingStopTests.Backup(_folder.Db);
+        _store.Dispose();
+        FilingStopTests.Restore(_folder.Db, restored);
+        _store = FlightStore.Open(_folder.Db);
+        _session = Open();
+        if (comes == "unread")
+        {
+            var unread = System.Reflection.DispatchProxy.Create<IFlightStore, FilingStopTests.Unreadable>();
+            (((FilingStopTests.Unreadable)unread).Inner, ((FilingStopTests.Unreadable)unread).What) = (_store, nameof(IFlightStore.LoadSince));
+            _session = new(new FlightRecorder(unread), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: _plugins) { TrackerPresses = Proven.Steps() };
+        }
+        Booked();
+        Assert.Equal(comes != "unread" && restored < 0 ? 1 : 0, Starts(30, Looks.Booking));
+        if (comes == "started") Assert.Equal(0, Starts(5, Looks.Look(complete: ControlState.Enabled, cancels: 1, line: FlightMatch.Same)));
+        Assert.Equal(restored < 0 ? 0 : presses, Starts(60, Looks.Booking));
+
+        int Starts(int turns, PegasusLook look)
+        {
+            var starts = 0;
+            for (var i = 0; i < turns; i++)
+            {
+                _session.Handle(new SimSampled(At(21 + _turns), Ground()));
+                if (Turn(look) == TrackerStep.Start) starts++;
+            }
+            return starts;
+        }
+    }
+
+    /// <summary>The page stays as it was before the press, so its button could be pressed again.</summary>
+    [Theory]
+    [InlineData(TrackerStep.Next, "late")]
+    [InlineData(TrackerStep.Next, "lost")]
+    [InlineData(TrackerStep.Start, "late")]
+    [InlineData(TrackerStep.Start, "lost")]
+    [InlineData(TrackerStep.Start, "Pegasus restarted")]
+    [InlineData(TrackerStep.Start, "cut off")]
+    public void Whatever_becomes_of_the_answer_the_start_is_pressed_once(TrackerStep step, string answer)
+    {
+        Booked();
+        var page = step == TrackerStep.Next ? Looks.Pilot() : Looks.Booking;
+        (string Id, TrackerStep Step, TrackerLook)? press = null;
+        for (var i = 0; i < 10 && press is null; i++)
+        {
+            _turns++;
+            press = _session.TrackerTurn(At(20 + _turns), TimeSpan.FromSeconds(10 * _turns), true, true, page.Told(), _session.TrackerLogNow());
+        }
+        Assert.Equal(step, press!.Value.Step);
+        if (answer == "cut off")
+        {
+            _session.Shutdown(At(40));
+            _store.Dispose();
+            _store = FlightStore.Open(_folder.Db);
+            _session = Open();
+            Parked(41);
+        }
+        else
+        {
+            if (answer == "late") _turns += 720;
+            _session.TrackerAnswered(press.Value.Id, step, new(answer == "lost" ? PressResult.CantTell : PressResult.Pressed), TimeSpan.FromSeconds(10 * _turns));
+        }
+        if (answer == "Pegasus restarted") page = page with { Window = "w2" };
+        for (var i = 0; i < 40; i++)
+        {
+            _session.Handle(new SimSampled(At(21 + _turns), Ground()));
+            Assert.Null(Turn(page));
+        }
+        if (step == TrackerStep.Start) Assert.Contains("Look in Pegasus first.", Line("startPegasus"));
+    }
+
+    [Fact]
+    public void After_the_hand_came_from_another_wayPoint_the_start_waits_until_one_of_its_would_show()
+    {
+        Booked();
+        _session.HandCame(At(20));
+        TrackerStep? Next()
+        {
+            _session.Handle(new SimSampled(At(21 + _turns), Ground()));
+            return Turn(Looks.Booking);
+        }
+        while (_turns < 59) Assert.Null(Next());
+        Assert.Contains(TrackerStep.Start, Enumerable.Range(0, 10).Select(_ => Next()));
+    }
+
     /// <summary>What was pressed stands beside the plan: while that can't be read, no page is pressed on.</summary>
     [Fact]
     public void With_a_plan_that_can_t_be_read_now_nothing_is_pressed()

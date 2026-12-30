@@ -194,7 +194,7 @@ internal sealed class Rig : IDisposable
     private readonly bool _ownsFolder;
 
     /// <param name="quick">For a whole flight whose file is not what the test is about: see <see cref="QuickStore"/>.</param>
-    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null, bool quick = false)
+    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null, bool quick = false, WayPoint.Core.Airports.RunwayDirectory? runways = null)
     {
         _ownsFolder = folder is null;
         _folder = folder ?? new TempFolder();
@@ -202,7 +202,7 @@ internal sealed class Rig : IDisposable
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
         var plugins = Support.BuiltIns();
-        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup, plugins: plugins) { Directory = directory, AircraftProfiles = plugins.Profiles };
+        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup, plugins: plugins) { Directory = directory, Runways = runways ?? WayPoint.Core.Airports.RunwayDirectory.Empty, AircraftProfiles = plugins.Profiles };
     }
 
     public FlightStore Store { get; }
@@ -220,7 +220,8 @@ internal sealed class Rig : IDisposable
     }
 
     /// <summary>A sim that already holds a flight. A test of Dispatch uses <see cref="Loads"/>.</summary>
-    public Rig Connect() => Send(at => new SimConnected(at, "MSFS 2024"))
+    /// <param name="began">When the sim was started. Null: it doesn't say.</param>
+    public Rig Connect(int? began = null) => Send(at => new SimConnected(at, "MSFS 2024") { StartedAt = began is { } t ? Support.At(t) : null })
         .Send(at => new SimFlightLoaded(at, false, true)).Send(at => new SimRunning(at, true));
 
     /// <summary>MSFS starts and loads its flight, with a tick each second.</summary>

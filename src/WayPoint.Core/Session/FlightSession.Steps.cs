@@ -231,6 +231,7 @@ public sealed partial class FlightSession
         if (flight.Status == FlightStatus.Completed)
             // Without an airline there is no report to ask about.
             return !On.Booked || EndedAsPlanned(flight, Plan?.Picked) != false ? null : BackAtOrigin(flight) ? SequenceCase.Returned : SequenceCase.Diverted;
+        if (StaysOpen(flight)) return flight.State.End!.Kind switch { EndKind.Returned => SequenceCase.Returned, EndKind.Diverted => SequenceCase.Diverted, _ => null };
         var interrupted = flight.Status == FlightStatus.Interrupted;
         var atGate = UnderWay() == false;
         // One that began by itself and never moved has nothing to keep.

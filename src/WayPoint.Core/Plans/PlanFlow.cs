@@ -792,7 +792,7 @@ public sealed partial class PlanFlow
         {
             complete.Kind = _readable ? "seen" : "done";
             // wayPoint's own Submit waits for its proof, which the line alone is not.
-            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.TrackerComplete, "seen", $"{TrackerName} started sending your report", now);
+            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.TrackerComplete, "seen", StartedSending(TrackerName), now);
         }
     }
 
@@ -853,9 +853,10 @@ public sealed partial class PlanFlow
             var state = ask.Done ? ask.Close : id == current ? "current" : "waiting";
             var amber = id == AskId.TrackerStart && ask.Open && offBlocks;
             var (title, line) = Words(id, amber);
+            var doubted = false;
             if (Handling is { On: true } handled && AskIds.Tracker(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
             if (id == AskId.TrackerStart && ask is { Open: true, Doubted: true } && _readable
-                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or press Done again to close this.";
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) (line, doubted) = ($"{NotStarted} Start it there, or press Done again to close this.", true);
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = ask.Open && FiledUnseen ? FiledUnseenWords : FilingLine(ask.Open, line);
             AskView view = new(AskIds.Shown(id), state, ask.Open && Unseen(id) ? "done" : ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
@@ -874,7 +875,7 @@ public sealed partial class PlanFlow
                 Differs = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingFormDifference : MakingDifference
                     : id == AskId.SubmitFiling ? FilingDifference : null,
                 Until = id == AskId.SubmitFiling && ask.Open ? FilingUntil : null,
-                Stalled = id == AskId.MakePlan && ask.Open && NotThere,
+                Stalled = id == AskId.MakePlan && ask.Open && NotThere, LeftTo = !ask.Open ? null : doubted ? LeftTo.Pilot : LeftToOf(id, amber, (title, line) == ReadsPlan),
                 Offers = id == AskId.MakePlan && ask.Open && Offered is { } plan ? new(plan.RequestId, plan.Origin.Icao, plan.Destination.Icao, plan.MadeAt) : null,
             };
             views.Add(ClientAsk(id, view) with { Activity = ask.Open ? ActivityOf(id) : null });
@@ -894,6 +895,7 @@ public sealed partial class PlanFlow
     /// <summary>wayPoint would see this ask's step on the network, and can't while that is off: the pilot says that it is done.</summary>
     private bool Unseen(AskId id) => NetworkOff && id is AskId.SubmitFiling or AskId.Connect or AskId.Disconnect;
 
+    private (string, string) ReadsPlan => ("Reading your plan", $"Waiting for {_planner.Planner}.");
     private string NoPlanRead => $"{_planner.Planner} is switched off, so wayPoint reads no plan.";
     /// <summary>What follows once the pilot has booked.</summary>
     private string BackWords => PlannerOff ? $"Press I've booked it here after that. {NoPlanRead}" : "Press I've booked it here after that: wayPoint then reads the plan.";
@@ -948,7 +950,7 @@ public sealed partial class PlanFlow
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
             AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Generate your own, then press I've generated it."),
-            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => ("Reading your plan", $"Waiting for {_planner.Planner}."),
+            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => ReadsPlan,
             AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",

@@ -1,4 +1,5 @@
 using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.NetworkClient;
@@ -33,6 +34,9 @@ public sealed record ClientWords(string? Connect, string? Disconnect)
     public string? ConnectTitle { get; init; }
     /// <summary>wayPoint is at the connect: the pilot has nothing to do in the client.</summary>
     public bool ConnectWorks { get; init; }
+    /// <summary>Whose each line leaves its ask; null without a line of its own.</summary>
+    public LeftTo? ConnectLeftTo { get; init; }
+    public LeftTo? DisconnectLeftTo { get; init; }
 }
 
 /// <summary>
@@ -153,7 +157,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
 
     private bool EndsByItself(ClientFacts f) => Wait(f) is not { EndsByItself: false };
 
-    private string? WaitLine(ClientFacts f) => Wait(f)?.Line;
+    private (string, LeftTo)? WaitLine(ClientFacts f) => Wait(f) is { } wait ? (wait.Line, wait.EndsByItself ? LeftTo.WayPoint : LeftTo.Pilot) : null;
 
     /// <summary>What the connect waits for, and whether that ends without the pilot.</summary>
     private (string Line, bool EndsByItself)? Wait(ClientFacts f) =>
@@ -273,11 +277,13 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     /// <summary>No look can be taken (the switch is off): a countdown is dropped, and starts again in full.</summary>
     public void Drop() => _counting = null;
 
+    public bool StoppedByPilot { get; private set; }
+
     /// <summary>The pilot's Stop, for the countdown the page showed. It is final.</summary>
     public bool Stop(int round)
     {
         if (_counting is not { } c || round != _round) return false;
-        _counting = null;
+        (_counting, StoppedByPilot) = (null, true);
         var state = c.Connect ? _connect : _disconnect;
         (state.Used, state.End) = (true, End.Stopped);
         if (c.Connect) (_cut, _again) = (false, false);
@@ -285,7 +291,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     }
 
     /// <summary>A command that was due and is not sent after all: the step is the pilot's, as after Stop.</summary>
-    public void NotSent(bool connect) => (connect ? _connect : _disconnect).End = End.Stopped;
+    public void NotSent(bool connect) => ((connect ? _connect : _disconnect).End, StoppedByPilot) = (End.Stopped, false);
 
     /// <summary>
     /// The client's tick was taken away: what counts down, waits to, or would ask again by itself is the pilot's, for good.
@@ -300,60 +306,61 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         return true;
     }
 
-    public ClientWords Words => _facts is { On: true } f ? new(ConnectLine(f), DisconnectLine(f))
+    public ClientWords Words => _facts is { On: true } f ? new(ConnectLine(f)?.Line, DisconnectLine(f)?.Line)
         {
+            ConnectLeftTo = ConnectLine(f)?.LeftTo, DisconnectLeftTo = DisconnectLine(f)?.LeftTo,
             ConnectTitle = _counting is null && (Waits || (Refused && AsksAgain && MayConnect(f))) ? $"wayPoint connects {Client}" : null,
             ConnectWorks = _counting is { Connect: true } || _connect.End is End.Sent or End.Connected || (Waits && EndsByItself(f))
                 || (Refused && AsksAgain && MayConnect(f) && (RetryIn > 0 || EndsByItself(f))),
         } : new(null, null);
 
-    private string? ConnectLine(ClientFacts f)
+    private (string Line, LeftTo LeftTo)? ConnectLine(ClientFacts f)
     {
         if (_counting is { Connect: true } counting)
-            return (f.Use == CallsignUse.CantTell ? $"Not known if {counting.Callsign} is free. " : "") + "Press Stop to connect yourself.";
+            return ((f.Use == CallsignUse.CantTell ? $"Not known if {counting.Callsign} is free. " : "") + "Press Stop to connect yourself.", LeftTo.WayPoint);
         switch (_connect.End)
         {
-            case End.Sent: return $"wayPoint asked {Client} to connect.";
-            case End.Connected: return $"{Client} is connected: waiting for {Network} to show you.";
-            case End.Stopped: return names.StoppedLine;
-            case End.AlreadyConnected: return names.AnswerLine(ClientAnswer.AlreadyConnected);
-            case End.SimNotReady or End.Failed when f.Link is ClientState.None or ClientState.Old: return names.LinkLine(f.Link);
+            case End.Sent: return ($"wayPoint asked {Client} to connect.", LeftTo.WayPoint);
+            case End.Connected: return ($"{Client} is connected: waiting for {Network} to show you.", LeftTo.WayPoint);
+            case End.Stopped: return (names.StoppedLine, LeftTo.Pilot);
+            case End.AlreadyConnected: return (names.AnswerLine(ClientAnswer.AlreadyConnected), LeftTo.Pilot);
+            case End.SimNotReady or End.Failed when f.Link is ClientState.None or ClientState.Old: return (names.LinkLine(f.Link)!, LeftTo.Pilot);
             case End.SimNotReady or End.Failed when AsksAgain:
-                return _again || RetryIn == 0 ? WaitLine(f) ?? $"wayPoint asks {Client} again."
-                    : $"{Client} says the sim isn't ready yet. wayPoint keeps asking.";
-            case End.SimNotReady: return $"{Client} says the sim isn't ready, so wayPoint stopped asking. Connect there, or press Try again.";
-            case End.Failed: return $"{Client} did not connect. Connect there, or press Try again.";
-            case End.NotRecorded: return $"wayPoint can't save the flight, so it did not connect. Connect in {Client}.";
-            case End.NoAnswer: return $"{Client} didn't answer. If it isn't connected, connect there.";
-            case End.NoEvent: return names.NoEventLine;
-            case End.NoFeed: return $"Not known if you are on {Network}: look in {Client}.";
+                return _again || RetryIn == 0 ? WaitLine(f) ?? ($"wayPoint asks {Client} again.", LeftTo.WayPoint)
+                    : ($"{Client} says the sim isn't ready yet. wayPoint keeps asking.", LeftTo.WayPoint);
+            case End.SimNotReady: return ($"{Client} says the sim isn't ready, so wayPoint stopped asking. Connect there, or press Try again.", LeftTo.Pilot);
+            case End.Failed: return ($"{Client} did not connect. Connect there, or press Try again.", LeftTo.Pilot);
+            case End.NotRecorded: return ($"wayPoint can't save the flight, so it did not connect. Connect in {Client}.", LeftTo.Pilot);
+            case End.NoAnswer: return ($"{Client} didn't answer. If it isn't connected, connect there.", LeftTo.Pilot);
+            case End.NoEvent: return (names.NoEventLine, LeftTo.Pilot);
+            case End.NoFeed: return ($"Not known if you are on {Network}: look in {Client}.", LeftTo.Pilot);
         }
         return f.Link switch
         {
-            ClientState.None or ClientState.Old => names.LinkLine(f.Link),
+            ClientState.None or ClientState.Old => (names.LinkLine(f.Link)!, LeftTo.Pilot),
             ClientState.Connected { Type: null } c when c.Callsign.Equals(f.Callsign, StringComparison.OrdinalIgnoreCase) =>
-                $"{Client} is connected as an observer: look in {Client}.",
+                ($"{Client} is connected as an observer: look in {Client}.", LeftTo.Pilot),
             ClientState.Connected c when !Ours(c, f.Callsign) && f.Callsign is not null =>
-                $"{Client} is connected as {c.Callsign}, not {f.Callsign}: look in {Client}.",
-            _ when _connect.Used => $"wayPoint has already asked once: connect in {Client}.",
+                ($"{Client} is connected as {c.Callsign}, not {f.Callsign}: look in {Client}.", LeftTo.Pilot),
+            _ when _connect.Used => ($"wayPoint has already asked once: connect in {Client}.", LeftTo.Pilot),
             ClientState.Disconnected when !f.BeforeOffBlocks => f.LostSight
-                ? $"wayPoint does not connect for you: connect in {Client}. MSFS loaded the flight again, or wayPoint lost sight of the aircraft."
-                : $"The flight has left its stand, so wayPoint does not connect for you. Connect in {Client}.",
+                ? ($"wayPoint does not connect for you: connect in {Client}. MSFS loaded the flight again, or wayPoint lost sight of the aircraft.", LeftTo.Pilot)
+                : ($"The flight has left its stand, so wayPoint does not connect for you. Connect in {Client}.", LeftTo.Pilot),
             _ => Waits ? WaitLine(f) : null,
         };
     }
 
-    private string? DisconnectLine(ClientFacts f)
+    private (string Line, LeftTo LeftTo)? DisconnectLine(ClientFacts f)
     {
-        if (_counting is { Connect: false }) return "You are parked with the engines off. Press Stop to stay connected.";
+        if (_counting is { Connect: false }) return ("You are parked with the engines off. Press Stop to stay connected.", LeftTo.WayPoint);
         return _disconnect.End switch
         {
-            End.Sent => $"wayPoint asked {Client} to disconnect.",
-            End.Stopped => $"Stopped. Disconnect in {Client} when you like.",
-            End.SimNotReady or End.Failed or End.AlreadyConnected => $"{Client} did not disconnect. Disconnect there.",
-            End.NotRecorded => $"wayPoint can't save the flight, so it did not disconnect. Disconnect in {Client}.",
-            End.NoAnswer => $"{Client} didn't answer. Look there.",
-            End.NoEvent => $"Not known if {Client} disconnected. Look there.",
+            End.Sent => ($"wayPoint asked {Client} to disconnect.", LeftTo.WayPoint),
+            End.Stopped => ($"Stopped. Disconnect in {Client} when you like.", LeftTo.Pilot),
+            End.SimNotReady or End.Failed or End.AlreadyConnected => ($"{Client} did not disconnect. Disconnect there.", LeftTo.Pilot),
+            End.NotRecorded => ($"wayPoint can't save the flight, so it did not disconnect. Disconnect in {Client}.", LeftTo.Pilot),
+            End.NoAnswer => ($"{Client} didn't answer. Look there.", LeftTo.Pilot),
+            End.NoEvent => ($"Not known if {Client} disconnected. Look there.", LeftTo.Pilot),
             _ => null,
         };
     }

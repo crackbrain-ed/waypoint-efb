@@ -113,7 +113,8 @@ internal static class Program
         // A file that is only locked is tried again while running; live values work either way.
         using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write, rules: kept), log.Write))
         {
-            var post = Poster();
+            var windows = new WindowsThread(log.Write);
+            Action<Action> post = action => windows.Post(_ => action(), null);
             var services = Services.Build(options, fixture, log.Write, post: post);
             var source = services.Sim;
             store.TryOpen(source.Clock.GetUtcNow());
@@ -153,6 +154,8 @@ internal static class Program
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.TrackerWindow, TimeProvider.System),
                     Apps = apps, Front = services.Front,
+                    // Of the real sim's wayPoints alone: an example or a test run acts on nothing they share.
+                    Hand = options.Sim == SimSourceKind.Real && !UnseenWindows.Test ? new(new HandMark(HandMark.Name), TimeProvider.System) : null,
                 });
             // The network the pilot's saved id is on.
             var network = WayPoint.Core.NetworkClient.FlightNetwork.Flown(services.Plugins, services.Plugins.Scenarios.Pilots.Network ?? "");
@@ -242,6 +245,7 @@ internal static class Program
             _ = Task.Run(worker.ReadAheadAsync);
 
             DesktopWindow? window = null;
+            SynchronizationContext.SetSynchronizationContext(windows);
             using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
             {
                 window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
@@ -276,11 +280,23 @@ internal static class Program
                     toasts.Sender = new WindowsToasts(toasts.Pressed, log.Write);
                 }
                 tray.Way = toasts.TellAsync;
+                tray.WindowsEnds = () =>
+                {
+                    log.Write("Windows is closing.");
+                    worker.SaveNow();
+                    // The rest of the end, as far as Windows leaves time for it.
+                    post(TrayIcon.End);
+                };
                 toasts.Start();
                 // In the tray no window is on its way: when the pilot opens it later, that is no part of the start.
                 if (options.Tray) moments.End();
                 else shown.Open();
                 Application.Run();
+                windows.End();
+                // This thread waits for tasks from here on.
+                SynchronizationContext.SetSynchronizationContext(null);
+                // First: nothing that ends below can hold or lose it.
+                worker.SaveNow();
                 toasts.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 // On the thread it lives on, before the other windows.
                 shown.Dispose();
@@ -316,21 +332,6 @@ internal static class Program
     {
         try { return mutex.WaitOne(TimeSpan.FromSeconds(60)); }
         catch (AbandonedMutexException) { return true; }
-    }
-
-
-    /// <summary>Posts to the main thread's message loop. A post after the loop has ended is dropped.</summary>
-    private static Action<Action> Poster()
-    {
-        var before = SynchronizationContext.Current;
-        var ui = new WindowsFormsSynchronizationContext();
-        // Not left installed: this thread waits for tasks.
-        SynchronizationContext.SetSynchronizationContext(before);
-        return action =>
-        {
-            try { ui.Post(_ => action(), null); }
-            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.InvalidAsynchronousStateException) { }
-        };
     }
 
     private static int Fail(int code, string message, FileLog? log) => StartFailure.Tell(code, message, log is null ? null : log.Write, _splash, text =>

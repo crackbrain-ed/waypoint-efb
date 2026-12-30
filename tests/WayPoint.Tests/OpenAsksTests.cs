@@ -33,6 +33,13 @@ public class OpenAsksTests
     }
 
     [Fact]
+    public void A_flight_that_stays_open_until_it_is_ended_is_one_ask()
+    {
+        var flown = Load("vatsim-connect");
+        Assert.Equal(OpenAsks.Count(flown) + 1, OpenAsks.Count(flown with { Flight = flown.Flight! with { StaysOpen = "Parked at XEXC, not XEXB." } }));
+    }
+
+    [Fact]
     public void No_flight_has_no_asks() => Assert.Equal(0, OpenAsks.Count(Load("start-empty")));
 
     [Fact]
@@ -112,6 +119,22 @@ public class OpenAsksTests
         Assert.Equal(2, snapshot.Flight!.Asks.Count(a => a.State == "current"));
         Assert.Equal(2, OpenAsks.Count(snapshot));
         Assert.Equal(0, OpenAsks.Count(Load("vamsys-complete", n => { Open(n); n["flight"]!["closed"] = true; })));
+    }
+
+    /// <summary>What was left open before the flight was over is asked no more.</summary>
+    [Theory]
+    [InlineData("completePegasus", 1)]
+    [InlineData("startPegasus", 0)]
+    [InlineData("connect", 0)]
+    public void Of_a_flight_that_is_over_only_what_is_done_at_the_stand_counts(string id, int count)
+    {
+        var over = Load("vamsys-complete", n =>
+        {
+            var asks = n["flight"]!["asks"]!.AsArray();
+            foreach (var ask in asks) ask!["state"] = "done";
+            (asks[0]!["id"], asks[0]!["state"]) = (id, "current");
+        });
+        Assert.Equal((count, count), (OpenAsks.Count(over), OpenAsks.ForPilot(over).Count()));
     }
 
     [Fact]

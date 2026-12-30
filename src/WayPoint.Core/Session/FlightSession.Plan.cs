@@ -62,7 +62,7 @@ public sealed partial class FlightSession
     private SetupSettings Settings => _setup?.Invoke() ?? SetupSettings.Empty;
 
     private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
-        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(), cancelled, _plugins)
+        new(flight.Id, start, Flow(start), pick, lastArrival, FlownPlans(flight.State.Booking is { Found: true, Number: var number } ? number : null), cancelled, _plugins)
         {
             InUse = id => Settings.Tools.GetValueOrDefault(id) && !KeptOut(id),
             FoundBooking = flight.State.Booking is { Found: true } booking ? new(start.From, start.To!, booking.Number, booking.PlanId) : null,
@@ -197,6 +197,7 @@ public sealed partial class FlightSession
     public void KeptPlansRead(DateTimeOffset now)
     {
         _readBackTriedAt = null;
+        _flownPlans = null;
         RetryReadBack(now);
         LateArrival(now);
     }
@@ -222,6 +223,7 @@ public sealed partial class FlightSession
         changed |= SyncRows(flight, plan);
         changed |= SyncValues();
         changed |= KeepFilingPlan(flight, plan);
+        changed |= SeeReport(flight, plan, now);
         if (!changed) return;
         _recorder.Touch();
         _recorder.Flush(now);
@@ -323,17 +325,17 @@ public sealed partial class FlightSession
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
     public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
-        ? AnswerStart(id, AskedFor(ask), done: false, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
+        ? AnswerStart(id, AskedFor(ask), done: false, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.None, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
 
     public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask)
-        ? AnswerStart(id, AskedFor(ask), done: true, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
+        ? AnswerStart(id, AskedFor(ask), done: true, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.Sent, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
 
     private CommandResult Answer(string id, AskId ask, Func<PlanFlow, (CommandResult, PlanEffects)> answer, DateTimeOffset now)
     {
         if (_flight?.Id != id || Plan is not { } plan) return CommandResult.NoAsk;
         if (_rowsUnread) return CommandResult.StoreUnavailable;
         // Only the ask on stand lives on a completed flight, until Done.
-        var onStand = AskIds.OnStand(ask) && _flight.Status == FlightStatus.Completed && _flight.Id != _doneId;
+        var onStand = AskIds.OnStand(ask) && OnStand(_flight);
         if (_flight.Status != FlightStatus.Open && !onStand) return CommandResult.AskClosed;
         var (result, effects) = answer(plan);
         // A first Done that leaves the start ask open ends no step.

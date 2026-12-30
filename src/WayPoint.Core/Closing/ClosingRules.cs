@@ -18,11 +18,15 @@ public static class ClosingRules
     /// <summary>How long one look waits for what the programs' plugins say. With the second between two looks it is no more than <see cref="MaxStep"/>, so no countdown gets longer.</summary>
     public static readonly TimeSpan GuardWait = TimeSpan.FromSeconds(1);
 
+    /// <summary>How long a program is held back for a report the pilot is not asked about any more. After it the program is left open.</summary>
+    public static readonly TimeSpan ReportWait = TimeSpan.FromMinutes(5);
+
     /// <summary>The log says that a report was sent, and nothing proves that it went through.</summary>
     private const string Unproven = "reportUnproven";
+    private const string NotReported = "notReported";
 
     /// <summary>Why a program may not be asked to close yet: the words the page has a sentence for.</summary>
-    private static readonly string[] Reasons = ["notReported", Unproven];
+    private static readonly string[] Reasons = [NotReported, Unproven];
 
     /// <summary>What stands for the answer of a plugin that was asked and gave none.</summary>
     public static readonly Plugins.Contracts.ClosingWait NoAnswer = new("");
@@ -32,6 +36,10 @@ public static class ClosingRules
     /// just not have been seen, so that it is missing can't be told either.
     /// </summary>
     public static Plugins.Contracts.ClosingWait? WithLinesMissed(Plugins.Contracts.ClosingWait? said) => said?.Because == Unproven ? NoAnswer : said;
+
+    /// <summary>The answer of the tracker's plugin once nothing more comes of the report. The log's own word holds only until it has a new flight.</summary>
+    public static Plugins.Contracts.ClosingWait? WithReportSettled(Plugins.Contracts.ClosingWait? said, Session.FlightReport report) =>
+        said?.Because is Unproven || (said?.Because is NotReported && report.By != Session.SaidBy.TrackerLog) ? new(null) : said;
 
     /// <summary>
     /// Why the program stays open on this answer of its plugin, or null when it may close. Without an answer, and with a reason

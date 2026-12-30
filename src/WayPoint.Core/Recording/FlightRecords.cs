@@ -55,6 +55,18 @@ public sealed record SavedState
     /// <summary>The segment in which the flight reached On stand, kept when a later flight is put under the question.</summary>
     public int? LandedSegment { get; set; }
 
+    /// <summary>The last reading that is the flight's own, once it was interrupted. Null in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OwnPlace? OwnLast { get; set; }
+
+    /// <summary>The segments recorded where this flight can't be, oldest first. Resume takes none of them. Null in older files and while there is none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ElsewhereSegment>? Elsewhere { get; set; }
+
+    /// <summary>A version before 1.0.19 read it parked under the question: its report waits for "Send it", also after more restarts.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool StoodInOlder { get; set; }
+
     /// <summary>
     /// Kept when a detector that had seen the aircraft airborne is thrown away: the flight may have no stage row
     /// that says it flew. Empty in older files, where only the rows tell.
@@ -109,6 +121,26 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool LandingUnknown { get; set; }
 
+    /// <summary>What was seen after off blocks that leaves the report to the pilot. Null in older files and while there is nothing.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReportMarks? ReportMarks { get; set; }
+
+    /// <summary>Where the aircraft last stood before off blocks. Null while that is not known, and in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BlocksPlace? LeftFrom { get; set; }
+
+    /// <summary>How and where the flight ended, and who said so. Null while it goes on, where nobody judged it, and in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.FlightEnd? End { get; set; }
+
+    /// <summary>What became of its report. Null while it flies, for a flight without a tracker and in older files: read it through <see cref="Session.FlightReport.Of"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.FlightReport? Report { get; set; }
+
+    /// <summary>Where it had landed and parked before it flew on. Null in older files and for a flight with one landing.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LandedBefore? FirstLanding { get; set; }
+
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
@@ -122,6 +154,22 @@ public sealed record SavedState
     /// <summary>The programs whose tick the pilot took away during this flight: their steps are the pilot's until it is over. Not in the file while there are none.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? TakenOff { get; set; }
+}
+
+/// <param name="Airport">Null: away from any airport, or not known.</param>
+/// <param name="FlownOn">It was in the air again after that. A taxi to another stand is no other landing.</param>
+public sealed record LandedBefore(string? Airport, DateTimeOffset? At,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool FlownOn = false);
+
+public sealed record BlocksPlace(double Lat, double Lon);
+
+/// <summary>Only what was seen: a fact that could not be read sets none.</summary>
+/// <param name="SlewedDown">Taken back when the aircraft flies again.</param>
+/// <param name="Interrupted">The sim closed, or its flight was replaced. wayPoint's own restart is none.</param>
+public sealed record ReportMarks(bool TrackedLate = false, bool SlewedDown = false, bool Interrupted = false, bool Froze = false)
+{
+    public static ReportMarks? Both(ReportMarks? a, ReportMarks? b) => a is null || b is null ? a ?? b
+        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze);
 }
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>
@@ -182,7 +230,7 @@ public sealed record BookingRecord(DateTimeOffset? PressedAt, string? Number, Da
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Unseen { get; init; }
 
-    /// <summary>The pilot said that the report of the flight is sent.</summary>
+    /// <summary>For older versions, and of them: the pilot said that the report of the flight is sent.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ReportSaid { get; init; }
 
@@ -204,6 +252,14 @@ public sealed record StartRun(IReadOnlyList<StartMark> Tools, bool Held = false)
 public sealed record StartMark(
     string Tool, string State, string? Why, DateTimeOffset? TriedAt, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt,
     string? ClosedHow, string? Fact, string? Name = null, bool AfterSim = false, bool HasOptions = false);
+
+/// <param name="Grounded">Null when it can't be told.</param>
+/// <param name="HeightFt">Above the ground. Null where it was not read.</param>
+public sealed record OwnPlace(double Lat, double Lon, DateTimeOffset At, bool? Grounded, double? HeightFt = null);
+
+/// <param name="Since">The flight's last own reading before it.</param>
+/// <param name="Until">The first reading back at the flight's place. Null until then.</param>
+public sealed record ElsewhereSegment(int Segment, DateTimeOffset Since, DateTimeOffset? Until);
 
 /// <param name="Seq">The next stage seq at that moment: stage rows from it on came after the flying.</param>
 public sealed record FlownMark(int Segment, long Seq);
@@ -235,10 +291,14 @@ public sealed record AirportSeen(string Icao, double Lat, double Lon, DateTimeOf
 /// <summary>A finished flight, as the list of recent flights shows it.</summary>
 public sealed record RecentFlight(
     string Id, FlightStatus Status, StartInfo? Start, string? AircraftTitle, DateTimeOffset StartedAt,
-    DateTimeOffset? OnBlocksAt, DateTimeOffset? EndedAt, FlightStage? LastStage);
+    DateTimeOffset? OnBlocksAt, DateTimeOffset? EndedAt, FlightStage? LastStage, Session.FlightEnd? End = null);
 
-/// <summary>A completed flight before this one, with what names its aircraft type.</summary>
-public sealed record EarlierFlight(string Id, string? Title, string? Type);
+/// <summary>A flight of the logbook before this one, with what names its aircraft type.</summary>
+public sealed record EarlierFlight(string Id, string? Title, string? Type)
+{
+    /// <summary>As <see cref="Session.EndJudge.WasStopped"/> has it: listed, and not counted.</summary>
+    public bool Stopped { get; init; }
+}
 
 /// <summary>How far from the centreline a completed flight landed, plus to the right, and on which runway, as it is kept.</summary>
 /// <param name="Runway">Its code: see <see cref="Insights.RunwayMatch.Code"/>.</param>
@@ -380,8 +440,11 @@ public sealed record ResumeBatch(StoredFlight Flight, IReadOnlyList<EventRow> Ev
     /// <summary>The last segment that is this flight's, or null when every segment is.</summary>
     public int? LastSegment { get; init; }
 
-    /// <summary>Flights of their own, from segments above <see cref="LastSegment"/>.</summary>
+    /// <summary>Flights of their own, from segments above <see cref="LastSegment"/> or among <see cref="Elsewhere"/>.</summary>
     public IReadOnlyList<SplitFlight> Later { get; init; } = [];
+
+    /// <summary>Segments that are not this flight's: what no flight of <see cref="Later"/> takes is deleted.</summary>
+    public IReadOnlyList<int> Elsewhere { get; init; } = [];
 }
 
 /// <summary>One flight's approach on fixed distances, kept so that the last ten can be drawn without reading every sample again.</summary>

@@ -1790,6 +1790,7 @@
       "any2gsx",
       "pegasus"
     ],
+    "endOpen": true,
     "alerts": [
       {
         "id": "landing:1768041860000",

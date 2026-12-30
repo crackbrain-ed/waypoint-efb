@@ -491,7 +491,7 @@ public sealed class AirlineSessionTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Flying_on_tells_of_a_report_not_seen_as_sent_until_the_next_Start(bool sent)
+    public void Flying_on_tells_of_a_report_not_seen_as_sent_also_after_the_next_Start(bool sent)
     {
         var id = FlyExample();
         if (sent) _session.TrackerArrived(id, new TrackerRead(true, [TrackerSign.ReportSending]), At(5001));
@@ -507,7 +507,7 @@ public sealed class AirlineSessionTests : IDisposable
         // Nothing is booked, planned or started by the press, and From is where the flight ended.
         Assert.NotNull(after.Offer!.From);
         Assert.Equal(CommandResult.Ok, _session.Start(Airline(), At(5003)));
-        Assert.Null(_session.Snapshot(At(5003)).UnsentReport);
+        Assert.Equal(after.UnsentReport, _session.Snapshot(At(5003)).UnsentReport);
     }
 
     [Fact]

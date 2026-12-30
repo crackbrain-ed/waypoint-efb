@@ -66,7 +66,7 @@ public sealed class PegasusAskTests
             (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line));
         Assert.Equal("Press Next, then Start Flight there.", Ask(flow, "startPegasus").Line);
 
-        flow.Handling = Words() with { Complete = new(null, "a line") };
+        flow.Handling = Words() with { Complete = new(null, "a line", LeftTo.Pilot) };
         Assert.Equal(("Complete the flight in Pegasus", "a line", (string?)null),
             (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line, Ask(flow, "completePegasus").Window));
     }
@@ -248,9 +248,9 @@ public sealed class PegasusAskTests
     public void A_hidden_window_offers_open_pegasus_and_nothing_else_does()
     {
         var flow = Ready();
-        flow.Handling = Words() with { Start = new(null, "Pegasus is running, but its window is hidden.") { Hidden = true } };
+        flow.Handling = Words() with { Start = new(null, "Pegasus is running, but its window is hidden.", LeftTo.Pilot) { Hidden = true } };
         Assert.Equal(("Pegasus is running, but its window is hidden.", "Open Pegasus"), (Ask(flow, "startPegasus").Line, Ask(flow, "startPegasus").Open));
-        flow.Handling = Words() with { Start = new(null, "a line") };
+        flow.Handling = Words() with { Start = new(null, "a line", LeftTo.Pilot) };
         Assert.Null(Ask(flow, "startPegasus").Open);
     }
 
@@ -262,9 +262,9 @@ public sealed class PegasusAskTests
         var (result, effects) = flow.Done(AskId.TrackerStart, At(60));
         Assert.Equal((CommandResult.Ok, 0, "open", Doubted), (result, effects.Events.Count, flow.StateOf(AskId.TrackerStart), Ask(flow, "startPegasus").Line));
         // It wins over what the pilot is asked to press and over amber, never over a press, work under way or another booking.
-        flow.Handling = Words() with { Start = new(null, "a line") };
+        flow.Handling = Words() with { Start = new(null, "a line", LeftTo.Pilot) };
         Assert.Equal(Doubted, Ask(flow, "startPegasus", true).Line);
-        foreach (var own in new TrackerOwnWords[] { new(null, "a line") { Works = true }, new(null, "a line") { LookFirst = true } })
+        foreach (var own in new TrackerOwnWords[] { new(null, "a line", LeftTo.Pilot) { Works = true }, new(null, "a line", LeftTo.Pilot) { LookFirst = true } })
         {
             flow.Handling = Words() with { Start = own };
             Assert.Equal(("a line", true), (Ask(flow, "startPegasus", true).Line, Ask(flow, "startPegasus", true).Amber));
@@ -307,7 +307,7 @@ public sealed class PegasusAskTests
         flow.Tracker(Read(true), false, At(50));
         Assert.Equal("Pegasus hasn't started the flight. Refresh Pegasus: your booking is ready.", Said());
         // The title says all: the bar has nothing else to say it with.
-        flow.Handling = Words() with { Refresh = new("wayPoint refreshes Pegasus", "") { Works = true } };
+        flow.Handling = Words() with { Refresh = new("wayPoint refreshes Pegasus", "", LeftTo.WayPoint) { Works = true } };
         Assert.Equal("Pegasus hasn't started the flight. wayPoint refreshes Pegasus.", Said());
         flow.Handling = Words();
         Assert.Equal("Pegasus hasn't started the flight. wayPoint needs you: start the flight in Pegasus now, or press Done if it is tracking.", Said(true));

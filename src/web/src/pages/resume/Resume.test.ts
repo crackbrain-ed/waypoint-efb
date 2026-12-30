@@ -72,9 +72,9 @@ test('End asks first: what is kept is said, Keep the flight sends nothing, and a
 
 test('what is not there names the debrief and the score, and a landing only where there was none', () => {
   const s = load('interrupted-sim-closed'), gone = () => interruptedOf(s, now)!.end.limits.find((l) => l.head === 'Not there:')!.text;
-  assert.equal(gone(), 'a landing, the rest of the flight, and so no debrief and no score.');
+  assert.equal(gone(), 'a landing, the rest of the flight, and so no score.');
   s.flight!.interruption!.landedAt = '2026-01-10T10:20:00Z';
-  assert.equal(gone(), 'the rest of the flight, and so no debrief and no score.');
+  assert.equal(gone(), 'the rest of the flight, and so no score.');
 });
 
 test('the list has how long and how far it had flown, its track and the autopilot, or why that is not known', () => {
@@ -94,6 +94,20 @@ test('the list has how long and how far it had flown, its track and the autopilo
   assert.deepEqual(rows(s), [], 'on the ground there is none of it');
 });
 
+test('in a critical phase nothing is asked, the flight can be ended, and when it is asked at the latest is said', async () => {
+  const s = load('interrupted-restart');
+  s.flight!.interruption!.heldUntil = '2026-01-10T10:46:00Z';
+  const { page, end } = await openLine(s), press = () => [...document.querySelectorAll('[data-press^="int."]')].map((e) => e.getAttribute('data-press'));
+  assert.match(words(), /^This flight was interrupted at .* It asks what to do after the critical phase, by 10:46Z at the latest\.$/);
+  assert.deepEqual(press(), ['int.ask']);
+  const over = structuredClone(s) as Snapshot;
+  delete over.flight!.interruption!.heldUntil;
+  page.update(over);
+  await tick();
+  assert.deepEqual(press(), ['int.resume', 'int.ask']);
+  end();
+});
+
 test('while the sim is off the waiting page says to start it, and that wayPoint will see the aircraft', () => {
   const s = load('resume-waiting'), second = () => interruptedOf(s, now)!.sentence.second;
   assert.equal(second(), 'Start MSFS, then use the World Map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.');
@@ -111,6 +125,22 @@ test('while Resume waits the next step leads: load the aircraft, with the positi
   assert.equal(clipboard.text, 'S35°00.0′ W023°08.2′');
   assert.deepEqual(sent, []);
   end();
+});
+
+test('an aircraft elsewhere: where it is, how far the flight is, and a press that waits for it', async () => {
+  const s = load('interrupted-sim-closed'), i = s.flight!.interruption!;
+  Object.assign(i, { elsewhere: { airport: 'XEXA', nm: 300, seenInAir: true }, resumeWaits: true });
+  s.sim.state = 'running';
+  const { sent, end } = await openLine(s);
+  assert.match(words(), /^Your aircraft is at XEXA\.\s*This flight was last seen in the air, 300 NM from there\. Resume waits for your aircraft\./);
+  assert.equal([...document.querySelectorAll('[data-press="int.resume"]')].at(-1)!.textContent, "I'll load it there");
+  await press('int.resume');
+  assert.equal(sent.length, 1);
+  end();
+  i.resumeWaiting = true;
+  assert.match(interruptedOf(s, now)!.sentence.second!, /^Your aircraft is at XEXA\. Use the World Map in MSFS\./);
+  i.elsewhere!.airport = null;
+  assert.match(interruptedOf(s, now)!.sentence.second!, /^Your aircraft is 300 NM from the last position\./);
 });
 
 test('a lost core: it is said, and neither answer can be given', async () => {

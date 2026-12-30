@@ -11,8 +11,6 @@ public sealed record StartingParts(IProgramWatch Watch, IToolStarter Starter, Ti
 /// <summary>Starting the flight's programs: one attempt at a time is decided on the channel, and made off it.</summary>
 public sealed partial class SessionWorker
 {
-    private static readonly TimeSpan StartsWaitedFor = TimeSpan.FromSeconds(3);
-
     private Task _startingLoop = Task.CompletedTask;
     private readonly SemaphoreSlim _startingTurn = new(1, 1);
     /// <summary>The attempts made; no turn waits for them.</summary>
@@ -45,11 +43,11 @@ public sealed partial class SessionWorker
 
     /// <summary>"Start the apps anyway", after a step the pilot left out.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> StartAnywayAsync(string id) =>
-        Command((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.StartAnyway(id, now, StartingElapsed()));
+        HandCommand((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.StartAnyway(id, now, StartingElapsed()));
 
     /// <summary>"Start the rest", after a run that stopped halfway or stands still, or a program that did not start.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> StartRestAsync(string id) =>
-        Command((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.StartRest(id, now, StartingElapsed()));
+        HandCommand((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.StartRest(id, now, StartingElapsed()));
 
     private async Task PollToStart()
     {
@@ -65,7 +63,7 @@ public sealed partial class SessionWorker
     /// <summary>One look for starting the tools. The program it starts is not waited for.</summary>
     public async Task PollStartingAsync()
     {
-        if (_plans is not { Starting: { } parts } plans) return;
+        if (_plans is not { Starting: { } parts } plans || !_hasHand) return;
         try
         {
             await _startingTurn.WaitAsync(_stop.Token);
@@ -85,12 +83,13 @@ public sealed partial class SessionWorker
                         if (runs == true && _runningLogged.Add((s.FlightId, tool))) _log?.Invoke($"Starting {tool}: already running.");
                     s.AppFilesThere(there);
                     foreach (var (id, runs) in apps) if (runs == true && !_busyApps.Contains(id)) _appStarts.Seen(id);
-                    if (s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
+                    if (!_hasHand || s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
+                    Interlocked.Increment(ref _acts);
                     if (give.Entry.Tool is null) _appStarts.Attempting(give.Entry.Id);
                     return (give.FlightId, give.Entry, Token: (CancellationToken?)Wanted(give.FlightId, give.Entry.Id));
                 });
-                if (attempt is (var flight, { Tool: { } tool }, { } token)) _starts.Add(Task.Run(() => Attempt(parts, flight, tool, token)));
-                else if (attempt is (var forFlight, { } app, { } ct)) _starts.Add(Task.Run(() => AttemptApp(app.Id, null, forFlight, ct)));
+                if (attempt is (var flight, { Tool: { } tool }, { } token)) _starts.Add(Acting(() => Attempt(parts, flight, tool, token)));
+                else if (attempt is (var forFlight, { } app, { } ct)) _starts.Add(Acting(() => AttemptApp(app.Id, null, forFlight, ct)));
             }
             finally { _startingTurn.Release(); }
         }

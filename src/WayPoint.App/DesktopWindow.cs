@@ -202,8 +202,7 @@ public sealed class DesktopWindow : IDisposable
         try
         {
             // Every await must come back to this thread.
-            if (SynchronizationContext.Current is not WindowsFormsSynchronizationContext)
-                SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+            WindowsThread.Here(_log);
             // First, so nothing flashes on a PC without the runtime.
             _runtime();
             form = Make();

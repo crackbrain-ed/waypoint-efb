@@ -213,8 +213,7 @@ public sealed class WebViewPageHost : IPageWindowHost
             if (Closed) return;
             try
             {
-                if (SynchronizationContext.Current is not WindowsFormsSynchronizationContext)
-                    SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+                WindowsThread.Here(_host._log);
                 CoreWebView2Environment.GetAvailableBrowserVersionString();
                 Directory.CreateDirectory(_host.ProfileFolder);
                 _form = NewForm(_request.Title);

@@ -6,7 +6,7 @@ import type { ReportFact } from '../../report.ts';
 import type { Snapshot } from '../../state.ts';
 import { focused, hold, key, load, openLine, openMore, pressThere, refusedKey, shownNow, reportPress, tick, type Shown } from '../../testing/aroundViews.ts';
 import { dispatchViews } from '../../testing/dispatchViews.ts';
-import { moreViews, REPORTED, TOO_LATE } from '../../testing/moreViews.ts';
+import { booked, moreViews, REPORTED, TOO_LATE } from '../../testing/moreViews.ts';
 import { act, clipboard, close, document, media, window, type Page } from '../../testing/dom.ts';
 
 after(close);
@@ -202,7 +202,7 @@ test('what goes and what stays is said as today', async () => {
     assert.equal(stays.test(said()), says, view);
     pressed.end();
   }
-  const ends = await asked(load('vatsim-cruise'), 'more.end');
+  const ends = await asked(booked(), 'more.end');
   assert.match(said(), /Kept: track, times and stages since \d\d:\d\dZ\./);
   assert.match(said(), /MSFS, vPilot and Pegasus\. wayPoint presses nothing there/);
   ends.end();

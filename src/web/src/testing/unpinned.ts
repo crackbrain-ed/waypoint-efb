@@ -11,8 +11,8 @@ const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/S
 
 export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
   'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'], 'live.appUpdates': [S, 'Snapshot.AppUpdates'],
-  'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.figuresBrief': [S, 'SetupBrief.BriefFigures'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'], 'live.boxes': [S, 'LookView.PanelOpacity'],
-  'live.disconnectsOnNext': [S, 'FlightView.DisconnectsOnNext'], 'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.unsentReportTracker': [S, 'Snapshot.UnsentReportTracker'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
+  'live.hand': [S, 'Snapshot.Hand'], 'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.figuresBrief': [S, 'SetupBrief.BriefFigures'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'], 'live.boxes': [S, 'LookView.PanelOpacity'],
+  'live.disconnectsOnNext': [S, 'FlightView.DisconnectsOnNext'], 'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.unsentReportTracker': [S, 'Snapshot.UnsentReportTracker'], 'live.unsentReportElsewhere': [S, 'Snapshot.UnsentReportElsewhere'], 'live.unsentReportCount': [S, 'Snapshot.UnsentReportCount'], 'live.unsentReportAt': [S, 'Snapshot.UnsentReportAt'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
   'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],
   'live.listsAirline': [S, 'ListsStamp.Airline'], 'live.listsAt': [S, 'ListsStamp.At'],
   'live.scenarios': [S, 'SetupBrief.Scenarios'], 'live.found': [S, 'Snapshot.Found'],
@@ -23,7 +23,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
   // The example is flown without a G, so its answers hold the reason alone.
   'live.touchdownG': [S, 'TouchdownView.G'], 'live.touchdownWord': [S, 'TouchdownView.Word'], 'live.touchdownLimit': [S, 'TouchdownView.Limit'],
-  'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
+  'live.staysOpen': [S, 'FlightView.StaysOpen'], 'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],
   'live.awayOnline': [AWAY, 'AwayView.Online'], 'live.awaySquawk': [AWAY, 'AwayView.Squawk'],

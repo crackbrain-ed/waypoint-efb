@@ -81,7 +81,7 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LookView? Look { get; init; }
 
-    /// <summary>Until the next Start or "It's sent": the callsign of the flight finished without its report seen as sent; empty when unknown.</summary>
+    /// <summary>Until "It's sent" or "Finish without it": the callsign of the newest flight finished without its report seen as sent; empty when unknown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReport { get; init; }
     /// <summary>That flight, for "It's sent".</summary>
@@ -90,6 +90,15 @@ public sealed record Snapshot(
     /// <summary>That flight's tracker, by its id, while it can be opened; null when it is unknown or not in use.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReportTracker { get; init; }
+    /// <summary>That flight did not end at its planned airport, so its report is the pilot's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UnsentReportElsewhere { get; init; }
+    /// <summary>How many such flights there are; null below two. "It's sent" answers for the newest, then the next one is told.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? UnsentReportCount { get; init; }
+    /// <summary>When the newest of several ended: they may have one callsign. Null when unknown.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? UnsentReportAt { get; init; }
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
@@ -97,6 +106,10 @@ public sealed record Snapshot(
     /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FoundView? Found { get; init; }
+
+    /// <summary>other: another wayPoint on this PC acts, and this one only shows. taken: it was another's a moment ago. takenInFlight: with a flight that was not dispatched here. Null for a wayPoint alone.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Hand { get; init; }
 
     /// <summary>Where each step of the flight stands, or of the look before one; null without either.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -227,6 +240,8 @@ public sealed record FlightView(
     /// <summary>The tracker's report of a finished flight, while it was not seen as sent; null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ReportView? Report { get; init; }
+    /// <summary>What became of the report, for the notifications.</summary>
+    [JsonIgnore] public FlightReport? ReportValue { get; init; }
     /// <summary>What opening the planner passes on, slot by slot.</summary>
     public FlightValues Values { get; init; } = null!;
     public PlanView? Plan { get; init; }
@@ -268,6 +283,14 @@ public sealed record FlightView(
     /// <summary>A critical phase of an active flight: no ask is raised or shown, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
+    /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StaysOpen { get; init; }
+    /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
+    [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
+    /// <summary>The flight is over, and its report is still open. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EndOpen { get; init; }
     /// <summary>What is to be told now, in the order it is told; null without any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<FlightAlert>? Alerts { get; init; }
@@ -318,6 +341,8 @@ public sealed record RecentFlightView(
     /// <summary>Null for a flight that began by itself.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Scenario { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndedView? Ended { get; init; }
 }
 
 /// <summary>A completed flight, worked out from its stored rows alone.</summary>
@@ -326,6 +351,10 @@ public sealed record DebriefView(
     string Id, string? Aircraft, string Source, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, StartView? Start,
     FiguresView Figures, DateTimeOffset? TopOfClimbAt, DateTimeOffset? TopOfDescentAt, ProfileView Profile)
 {
+    /// <summary>Null where it ended as planned, where nobody can say, and for a flight an older version ended.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndedView? Ended { get; init; }
+    /// <summary>Of a flight that did not end as planned, without what the plan says of its destination.</summary>
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>
     public double? FlownLevelFt { get; init; }
@@ -353,6 +382,13 @@ public sealed record DebriefView(
     /// <summary>The real flight of the booked route and how this one differed; null when none was looked for or found.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RealDebriefView? Real { get; init; }
+}
+
+/// <summary>The end of a flight that did not go as planned.</summary>
+/// <param name="Airport">Null: away from any airport, in the air, or not known.</param>
+public sealed record EndedView(EndKind Kind, string? Airport)
+{
+    public static EndedView? Of(FlightEnd? end) => EndJudge.NotAsPlanned(end) is { } it ? new(it.Kind, it.Airport) : null;
 }
 
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
@@ -416,7 +452,20 @@ public sealed record InterruptionView(
     InterruptionCause Cause, DateTimeOffset At, DateTimeOffset? RecordingSince, FlightStage? StageBefore,
     bool ResumeWaiting, EndEffect OnEnd, DateTimeOffset? KeptSince, int KeptFlights, DateTimeOffset? DroppedSince,
     LastSeenView? LastSeen, bool ResumeWaits, bool ResumeSplits, DateTimeOffset? OffBlocksAt, DateTimeOffset? LandedAt,
-    FlightStage? FirstStage);
+    FlightStage? FirstStage)
+{
+    /// <summary>Set while the aircraft in the sim is too far from the flight to be its own: Resume then waits.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ElsewhereView? Elsewhere { get; init; }
+    /// <summary>The question is not asked yet, as the pilot is busy: it comes when that is over, at this time at the latest.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? HeldUntil { get; init; }
+}
+
+/// <param name="Airport">Where it stands; null in the air and away from any airport.</param>
+/// <param name="Nm">From where the flight was last seen.</param>
+/// <param name="SeenInAir">The flight, when it was last seen.</param>
+public sealed record ElsewhereView(string? Airport, int Nm, bool SeenInAir);
 
 /// <summary>Worked out from the recorded samples; null means can't tell.</summary>
 /// <param name="Readable">False when the recorded track can't be read.</param>

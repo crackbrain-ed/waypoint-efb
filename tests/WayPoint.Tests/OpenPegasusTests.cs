@@ -127,11 +127,11 @@ public sealed class OpenPegasusTests
         Assert.Empty(host.Front.Asked);
     }
 
-    /// <summary>C3-R4: what comes between the two looks at the flight ends the press before anything is brought.</summary>
+    /// <summary>C3-R4: what ends the reminder between the two looks ends the press before anything is brought. A Dispatch does not end it.</summary>
     [Theory]
     [InlineData("sent")]
     [InlineData("start")]
-    public async Task A_reminder_that_ends_while_the_press_is_on_its_way_opens_nothing(string how)
+    public async Task Only_a_reminder_that_stands_opens_its_tracker_once_the_press_is_on_its_way(string how)
     {
         using var folder = new TempFolder();
         await using var host = await Reminded(folder);
@@ -139,12 +139,12 @@ public sealed class OpenPegasusTests
         // The session is held, so the three wait in this order: the first look, what ends the reminder, and then the second look.
         var held = host.Command((_, _) => gate.Wait(TimeSpan.FromSeconds(20)));
         var open = host.Worker.OpenTrackerAsync(Left);
-        var ends = host.Command((s, now) => how == "sent" ? s.ReportSent(Left) : s.Start(Plans.Start(Tools.SimBriefOffline), now));
+        var ends = host.Command((s, now) => how == "sent" ? s.ReportSent(Left, now) : s.Start(Plans.Start(Tools.SimBriefOffline), now));
         gate.Set();
         Assert.True(await held);
         Assert.Equal(CommandResult.Ok, await ends);
-        Assert.Equal(CommandResult.NoFlight, (await open).Result);
-        Assert.Empty(host.Front.Asked);
+        Assert.Equal(how == "sent" ? CommandResult.NoFlight : CommandResult.Ok, (await open).Result);
+        Assert.Equal(how == "sent" ? [] : [ProgramId.Pegasus], host.Front.Asked);
     }
 
     /// <summary>C3-R3: in the run that flew it, with everything of the handling on: brought once, and nothing pressed before or after.</summary>
@@ -153,7 +153,7 @@ public sealed class OpenPegasusTests
     {
         await using var run = await HandledRun.Start("flight-end", page: false);
         var flown = await run.Fly(() => run.Host.Latest.Flight?.Report is not null);
-        await run.Host.Ok($"/api/flights/{flown.Id}/done", new { without = true });
+        await run.Host.Ok($"/api/flights/{flown.Id}/next", new { disconnect = false });
         run.OpenAPage();
         Assert.Equal(HttpStatusCode.OK, (await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open")).Status);
         await run.Run(60);

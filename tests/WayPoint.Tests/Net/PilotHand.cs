@@ -25,6 +25,7 @@ internal static class PilotHand
         if (word.Equals(Words.Dispatch, StringComparison.OrdinalIgnoreCase))
             return state.Flight is { Status: FlightStatus.Open, Start: not null } or { Status: FlightStatus.Interrupted } ? null
                 : new(Words.Dispatch, "/api/flights", new { scenario = world.Pc.Scenario, from = Of("from"), to = Of("to"), registration = Of("registration") ?? AirlineStand.Aircraft, aircraftType = Of("type") ?? "XTWN", callsign = Of("callsign"), departureTime = Of("departs") ?? "10:05", asks = true });
+        if (word == Words.TakeOver) return state.Hand == "other" ? new(word, "/api/hand") : null;
         // The page says it by itself when the pilot comes back to it.
         if (word == Words.InFront) return state.Found is null ? null : new(word, "/api/found/back");
         if (Presses.TryGetValue(word, out var press))
@@ -56,10 +57,10 @@ internal static class PilotHand
             Words.EndFlight when flight.Status == FlightStatus.Interrupted => new(word, $"{at}/end", shown),
             Words.EndFlight when flight.Status == FlightStatus.Open => new(word, $"{at}/end-now"),
             Words.Resume when flight.Status == FlightStatus.Interrupted => new(word, $"{at}/resume", shown),
-            Words.Done when flight is { Status: FlightStatus.Completed, Closed: false, Report: null or { MayBeSent: false } } => new(word, $"{at}/done"),
-            Words.NoReport when flight is { Status: FlightStatus.Completed, Closed: false, Report: not null } => new(word, $"{at}/done", new { without = true }),
+            Words.Done when flight is { OnStand: true, Report: null or { MayBeSent: false } } => new(word, $"{at}/done"),
+            Words.NoReport when flight is { OnStand: true, Report: not null } => new(word, $"{at}/done", new { without = true }),
             Words.SentIt when flight.Report is { MayBeSent: true } => new(word, $"{at}/report/sent"),
-            Words.FlyOn when flight is { Status: FlightStatus.Completed, Closed: false } => new(word, $"{at}/next", new { disconnect = flight.DisconnectsOnNext }),
+            Words.FlyOn when flight is { OnStand: true } => new(word, $"{at}/next", new { disconnect = flight.DisconnectsOnNext }),
             Words.NotThisTime when Named() is { } ask => new(word, $"{at}/asks/{ask.Id}/skip"),
             Words.DoneIt when Named() is { CanDone: true } ask => new(word, $"{at}/asks/{ask.Id}/done"),
             Words.MadeIt when Ask(AskId.MakePlan) is not null => new(word, $"{at}/plan/read", new { reason = "made" }),
@@ -112,7 +113,7 @@ internal static class PilotHand
                 if (Find(world, state, word, its) is not null) return (word, its, null);
             return null;
         }
-        if (flight is { Status: FlightStatus.Completed, Closed: false } && asked.Count == 0 && Waits.All(state).Count == 0 && !world.Sim.Up)
+        if (flight is { OnStand: true } && asked.Count == 0 && Waits.All(state).Count == 0 && !world.Sim.Up)
             return (flight.Report is null ? Words.Done : willing && flight.Report.MayBeSent ? Words.SentIt : Words.NoReport, [], null);
         return null;
     }

@@ -104,7 +104,7 @@ public sealed partial class FlightSession
     /// <summary>The flight's id once, when it is on stand with a found twin whose full summary may be due.</summary>
     public string? TakeWantedFull()
     {
-        if (_flight is not { Status: FlightStatus.Completed } flight || _fullNudged == flight.Id) return null;
+        if (_flight is not { Status: FlightStatus.Completed } flight || _fullNudged == flight.Id || EndJudge.NotAsPlanned(flight.State.End) is not null) return null;
         EnsureTwin(flight.Id);
         if (_twinLoadedFor != flight.Id) return null;
         if (_twin is not { Record: { Outcome: "found", FullFetched: false } } || _twin.FlightId != flight.Id) return null;
@@ -141,6 +141,9 @@ public sealed partial class FlightSession
         catch (StoreException) { return false; }
     }
 
+    /// <summary>The real flight of the planned route. Null also for a flight that did not end as planned: there is nothing to hold it against.</summary>
+    private TwinRecord? TwinToCompare(StoredFlight flight) => EndJudge.NotAsPlanned(flight.State.End) is null ? _recorder.Store.LoadTwin(flight.Id) : null;
+
     private TwinView? TwinOf(string flightId)
     {
         EnsureTwin(flightId);
@@ -156,7 +159,8 @@ public sealed partial class FlightSession
         {
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
-            if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
+            if (!EndJudge.InLogbook(flight)) return (CommandResult.NotCompleted, null);
+            if (EndJudge.NotAsPlanned(flight.State.End) is not null) return (CommandResult.NoFlight, null);
             var rows = store.LoadTrack(id);
             var debrief = FlightDebrief.From(flight, rows);
             var f = debrief.Figures;
@@ -174,10 +178,10 @@ public sealed partial class FlightSession
     private static double? RunwayOf(IReadOnlyList<Metric> metrics) => metrics.FirstOrDefault(m => m.Key == MetricKeys.LandingRunway)?.Value;
 
     /// <summary>The debrief's part on the real flight, from the twin record and the raw rows while they are kept.</summary>
-    private RealDebriefView? RealOf(string id, IReadOnlyList<TrackRow> rows, KeptPlan kept, IReadOnlyList<Metric> metrics)
+    private RealDebriefView? RealOf(StoredFlight flight, IReadOnlyList<TrackRow> rows, KeptPlan kept, IReadOnlyList<Metric> metrics)
     {
-        var store = _recorder.Store;
-        if (store.LoadTwin(id) is not { } twin || (twin.Outcome == "none" && twin.Comparison is null) || twin.Outcome == "cantTell") return null;
+        var (store, id) = (_recorder.Store, flight.Id);
+        if (TwinToCompare(flight) is not { } twin || (twin.Outcome == "none" && twin.Comparison is null) || twin.Outcome == "cantTell") return null;
         var plan = kept.Plan;
         var lines = RealComparison.Shown(twin.Comparison?.Lines ?? [], RunwayOf(metrics), plan?.OriginRunway, plan?.DestinationRunway, kept.Unread);
         // Found is by the source with a key; a route, by the free one.

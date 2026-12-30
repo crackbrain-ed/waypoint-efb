@@ -151,11 +151,11 @@ internal sealed class HandledRun : IAsyncDisposable
     public static async Task<HandledRun> Start(
         string script = "handled", bool on = true, bool submit = true, bool page = true, ClosingParts? closing = null,
         Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null, PluginRegistry? plugins = null,
-        Func<ScriptedTracker, ITrackerWindow>? window = null)
+        Func<ScriptedTracker, ITrackerWindow>? window = null, HandParts? hand = null)
     {
         var run = new HandledRun(script, window);
         run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch, plugins: plugins,
-            handling: new(run.Window, run.Source.Hand));
+            handling: new(run.Window, run.Source.Hand), hand: hand);
         await VamsysRunTests.SetUp(run.Host);
         if (on) await run.Host.Setup("pegasus", new { on = true });
         if (on && submit) await run.Host.Setup("pegasus/submit", new { on = true });
@@ -1048,15 +1048,14 @@ public sealed class PegasusPagesStepsHostTests
         await run.Run(70);
         Assert.Empty(run.Script.Presses);
 
-        // Done asks; finished without it, the reminder stands until It's sent.
+        // Done asks; finished without it, no reminder is left.
         Assert.Equal("report-open", await Code(run.Host, $"/api/flights/{id}/done"));
         using (var no = await run.Host.Http.PostAsync($"/api/flights/{id}/done", System.Net.Http.Json.JsonContent.Create(new { without = false })))
             Assert.Equal(HttpStatusCode.Conflict, no.StatusCode);
         Assert.False((await run.Flight()).GetProperty("closed").GetBoolean());
         var fly = await run.Host.Ok($"/api/flights/{id}/done", new { without = true });
         Assert.True(fly.GetProperty("flight").GetProperty("closed").GetBoolean());
-        Assert.Equal(id, fly.GetProperty("unsentReportFlight").GetString());
-        Assert.False((await run.Host.Ok($"/api/flights/{id}/report/sent")).TryGetProperty("unsentReport", out _));
+        Assert.False(fly.TryGetProperty("unsentReport", out _));
         Assert.Empty(run.Script.Presses);
     }
 
