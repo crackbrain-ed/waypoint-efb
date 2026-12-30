@@ -1045,7 +1045,11 @@ public sealed partial class PlanFlow
             boarding.State == "done" ? _boarded : _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
             _loader is null ? null : Loads is { } loads ? new(true, loads.Phase) : new(false, null),
-            ground is null ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));
+            ground is null ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State))
+        {
+            Pushback = _handled?.Pushback is HandlingState.Called or HandlingState.Running ? _handled.Pushback : null,
+            Preparing = _loader is not null && Loads is { Preparing: true },
+        };
     }
 
     /// <summary>The fuel that rises by at least this much in a refuel is taken as the aircraft's own (a placeholder).</summary>

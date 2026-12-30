@@ -109,6 +109,22 @@ public static class PlaceFinder
 
     private static double Length(double east, double north) => Math.Sqrt(east * east + north * north);
 
+    /// <summary>In metres, to the nearest point between the runway's two ends.</summary>
+    public static double OffRunway(AirportRunway runway, double lat, double lon)
+    {
+        var (sin, cos) = Math.SinCos(runway.HeadingDeg * Math.PI / 180);
+        var (east, north) = Metres(runway.Latitude, runway.Longitude, lat, lon);
+        TaxiPoint end = new(sin * runway.LengthM / 2, cos * runway.LengthM / 2);
+        return OffLine(east, north, new(-end.EastM, -end.NorthM), end);
+    }
+
+    public static double OffStrip(double lat, double lon, (double Lat, double Lon) from, (double Lat, double Lon) to)
+    {
+        var (east, north) = Metres(from.Lat, from.Lon, lat, lon);
+        var (endE, endN) = Metres(from.Lat, from.Lon, to.Lat, to.Lon);
+        return OffLine(east, north, new(0, 0), new(endE, endN));
+    }
+
     private static double OffLine(double east, double north, TaxiPoint a, TaxiPoint b)
     {
         double alongE = b.EastM - a.EastM, alongN = b.NorthM - a.NorthM, e = east - a.EastM, n = north - a.NorthM;

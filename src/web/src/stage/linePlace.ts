@@ -239,7 +239,7 @@ function taxied(s: Snapshot, left: string | null | undefined, from: string | nul
 }
 
 /**
- * On the ground: at the gate that was seen until the taxi is told, then at the taxi, and on from there by the clock. Never back, but from Take-off once the sim says that it taxis: a place this page has shown stays behind it.
+ * On the ground: at the gate that was seen until the taxi is told, then at the taxi, and on from there by the way left to the runway, else by the clock. Never back, but from Take-off once the sim says that it taxis: a place this page has shown stays behind it.
  * A silent sim tells no part and no rejection, so without such a place it stands at the taxi.
  */
 export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
@@ -248,7 +248,7 @@ export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
   const out = leg === 'out', [gate, taxi, next] = out ? [gateAt.off, TAXI_OUT, gateAt.to] : [gateAt.ld, TAXI_IN, gateAt.on], f = live.figures(s), part = live.ground(s)?.part;
   const was = page.last && page.last.flight === live.flightId(s) ? page.last.at : null, last = was !== null && was >= gate && was < next ? was : out && was === next ? (part || live.rejected(s) ? taxi : next) : null;
   const waits = part === (out ? 'pushback' : 'rollOut') || (!part && !!(out ? f?.offBlocksAt : f?.landedAt) && !unheard(s));
-  const times = live.plan(s)?.times, share = out ? taxied(s, f?.offBlocksAt, times?.offBlocks, times?.takeOff) : taxied(s, f?.landedAt, times?.landing, times?.onBlocks);
+  const times = live.plan(s)?.times, way = out ? live.ground(s)?.way : undefined, share = way !== undefined ? Math.min(MOST, way) : out ? taxied(s, f?.offBlocksAt, times?.offBlocks, times?.takeOff) : taxied(s, f?.landedAt, times?.landing, times?.onBlocks);
   const at = out && (part === 'takeOffRoll' || part === 'linedUp') ? next : waits ? gate : part ? taxi + share * (next - taxi) : last ?? taxi;
   return { at: Math.max(at, last ?? at), placed: true };
 }

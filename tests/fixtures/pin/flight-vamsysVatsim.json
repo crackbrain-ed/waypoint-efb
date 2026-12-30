@@ -216,7 +216,8 @@
             "fuelPlanKg": 6500,
             "any2Gsx": {"answering":true,"phase":"Preparation"},
             "fuelNowKg": 5642.857142857143,
-            "cargoPercent": 40
+            "cargoPercent": 40,
+            "preparing": true
           },
           "network": {
             "state": "notConnected",

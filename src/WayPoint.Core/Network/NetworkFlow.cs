@@ -439,6 +439,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
             planned is null || runways.Count == 0 ? null : runways.Contains(planned));
     }
 
+    public AirportNetworkView DepartureOf(string icao, string? planned, DateTimeOffset now) => Airport(icao, true, planned, now);
+
     private string Why() => _why switch
     {
         NoAnswerReason.Timeout => $"{ClientNames.First(on.Name)} didn't answer.",

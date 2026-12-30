@@ -31,8 +31,10 @@ public sealed class Any2GsxPlugin : IPlugin, ILoadingStatus
         {
             using var doc = JsonDocument.Parse(text);
             if (doc.RootElement is { ValueKind: JsonValueKind.Object } root && Plan(root) is { } plan)
-                return Answer.Of(new LoadingStatus(root.TryGetProperty("phase", out var phase) && phase.ValueKind == JsonValueKind.String ? phase.GetString()! : "",
-                    plan == 0 ? null : plan.ToString(CultureInfo.InvariantCulture)));
+            {
+                var word = root.TryGetProperty("phase", out var phase) && phase.ValueKind == JsonValueKind.String ? phase.GetString()! : "";
+                return Answer.Of(new LoadingStatus(word, plan == 0 ? null : plan.ToString(CultureInfo.InvariantCulture)) { Preparing = word == "Preparation" });
+            }
         }
         // The second: a text in it that is not whole.
         catch (Exception e) when (e is JsonException or InvalidOperationException) { }

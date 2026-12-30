@@ -10,7 +10,11 @@ public enum GroundPart { Pushback, TaxiOut, RollOut, TaxiIn, LinedUp, TakeOffRol
 public enum GroundSource { Handling, Movement }
 
 /// <param name="Since">Null when its beginning was not seen.</param>
-public sealed record GroundView(GroundPart Part, DateTimeOffset? Since, GroundSource From);
+public sealed record GroundView(GroundPart Part, DateTimeOffset? Since, GroundSource From)
+{
+    /// <summary>In the taxi to the runway, how much of the way is behind, from 0 to 1. Put in for the page alone; null where nothing tells it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Way { get; init; }
+}
 
 /// <param name="Began">When the roll began; null when that was not seen.</param>
 /// <param name="Ended">When it fell under <see cref="StageRules.RejectedMaxKt"/>.</param>

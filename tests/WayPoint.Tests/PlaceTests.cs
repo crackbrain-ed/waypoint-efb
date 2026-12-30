@@ -1,6 +1,8 @@
 using System.Text.Json;
+using WayPoint.Core.Airports;
 using WayPoint.Core.Places;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using Xunit;
 
 namespace WayPoint.Tests;
@@ -213,6 +215,48 @@ public class PlaceTests
         var before = GC.GetAllocatedBytesForCurrentThread();
         Assert.Equal(PlaceKind.Taxiway, PlaceFinder.Find([map], sample)!.Kind);
         Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 4_096);
+    }
+
+    // ---- the way to the runway
+
+    private static readonly GroundState Taxi = new(FlightStage.TaxiOut, T0) { Now = new(GroundPart.TaxiOut, T0, GroundSource.Movement) };
+
+    /// <summary>Metres to the runway second by second; "-" is not known, "P" a pushback and "L" lined up in that second, "/27" another runway from there on.</summary>
+    [Theory]
+    [InlineData("1000 750 500 100", "0 0.24 0.5 0.9")]
+    [InlineData("1000 500 520 490 505", "0 0.5 0.5 0.5 0.5")]
+    [InlineData("500 800 1000 500", "0 0 0 0.5")]
+    [InlineData("1000 400 1600 800 200", "0 0.6 0.6 0.6 0.86")]
+    [InlineData("1000 500 - 400", "0 0.5 0.5 0.6")]
+    [InlineData("1000 500 P100 L0 400", "0 0.5 0.5 0.5 0.6")]
+    [InlineData("1000 500 /27 2000 1000", "0 0.5 0.5 0.74")]
+    [InlineData("0 0 100 50", "0 0 0 0.5")]
+    public void The_way_behind_grows_and_never_goes_back(string metres, string shown)
+    {
+        TaxiWay? way = null;
+        var (runway, got) = ("09", new List<string>());
+        foreach (var said in metres.Split(' '))
+        {
+            if (said[0] == '/') { runway = said[1..]; continue; }
+            var ground = said[0] switch { 'P' => Taxi with { Now = Taxi.Now! with { Part = GroundPart.Pushback } }, 'L' => Taxi with { Now = Taxi.Now! with { Part = GroundPart.LinedUp } }, _ => Taxi };
+            way = TaxiWay.Next(way, ground, runway, said == "-" ? null : double.Parse(said.TrimStart('P', 'L'), System.Globalization.CultureInfo.InvariantCulture));
+            got.Add(way!.Shown.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        Assert.Equal(shown, string.Join(' ', got));
+        Assert.Null(TaxiWay.Next(way, Taxi with { Rejected = new(null, T0) }, runway, 100));
+        Assert.Null(TaxiWay.Next(way, Taxi with { Stage = FlightStage.Prepare }, runway, 100));
+        Assert.Null(TaxiWay.Next(way, null, runway, 100));
+    }
+
+    [Fact]
+    public void The_way_left_is_to_the_nearest_point_of_the_planned_runway_at_the_airport_of_the_plan()
+    {
+        var map = Map(runways: [Strip(0, 0, 90, 9, 0), Strip(0, -5_000, 90, 10, 0)]);
+        double? Left(double east, double north, string airport = "XEXA", string? runway = "09", bool? slew = null) =>
+            TaxiWay.Left([map], RunwayDirectory.Empty, airport, runway, At(east, north) with { Slew = slew }) is { } m ? Math.Round(m) : null;
+        Assert.Equal((400, 400, 500), (Left(0, 400), Left(-1_200, -400), Left(1_800, 400)));
+        Assert.Equal((400, 400, 4_600), (Left(0, 400, runway: "9"), Left(0, 400, runway: "27"), Left(0, -400, runway: "28")));
+        Assert.Equal((null, null, null, null, null), (Left(0, 400, "XEXB"), Left(0, 400, runway: "18"), Left(0, 400, runway: null), Left(0, 400, slew: true), Left(0, 9_000)));
     }
 
     // ---- the 3 s

@@ -5382,9 +5382,10 @@
    "work": true
   },
   "sentence": {
-   "tone": "plain",
-   "icon": "stage-prepare",
-   "words": "Loaded. Push back when cleared.",
+   "tone": "working",
+   "icon": "off-blocks",
+   "words": "GSX is called for the pushback.",
+   "second": "If GSX asks, answer it in the sim.",
    "work": true
   },
   "note": {
