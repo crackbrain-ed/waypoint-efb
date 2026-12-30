@@ -499,6 +499,10 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
             Interlocked.Increment(ref Checks);
             if (Dead) throw new SimLinkLostException();
         }
+        /// <summary>The sim's side of a question about airports; it may throw.</summary>
+        public Action<AirportAsk>? OnAsk;
+        public void AskAirports(uint request) => OnAsk?.Invoke(new(request, AirportPart.Head, null));
+        public void AskAirport(uint request, AirportPart part, string ident) => OnAsk?.Invoke(new(request, part, ident));
         public void Dispose() => Disposed = true;
     }
 
@@ -548,6 +552,41 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         var connected = Assert.IsType<SimConnected>(await Next());
         Assert.Equal(("MSFS 2024", SimStartedAt), (connected.SimName, connected.StartedAt!.Value));
         Assert.IsType<SimSampled>(await Next());
+    }
+
+    [Theory]
+    [InlineData("read")]
+    [InlineData("field refused")]
+    [InlineData("throws")]
+    [InlineData("rows without end")]
+    public async Task Whatever_the_airport_does_every_sample_comes_and_no_row_is_told(string how)
+    {
+        var (link, answers, sent, rounds) = (new Link(), new Queue<LinkAirport>(), 0, 50);
+        link.OnAsk = ask =>
+        {
+            if (how == "throws") throw new EntryPointNotFoundException();
+            if (how == "field refused" && ask.Ident is not null) answers.Enqueue(new LinkAirportRefused(null));
+            else foreach (var one in ExampleAirport.Answer(ask, points: 5_000).SkipLast(how == "rows without end" && ask.Part == AirportPart.Points ? 1 : 0)) answers.Enqueue(one);
+        };
+        void Round(Action<SimLinkMessage> deliver)
+        {
+            if (sent > 0) _clock.Advance(TimeSpan.FromSeconds(1));
+            while (answers.TryDequeue(out var one)) deliver(one);
+            foreach (var v in SimVariables.All.Where(v => v.Unit is not null)) deliver(new LinkValue(v.Field, v.Field == SimField.GroundSpeed ? 0 : 1));
+            if (++sent == rounds) deliver(new LinkQuit());
+            else link.Script.Enqueue(Round);
+        }
+        link.Script.Enqueue(Round);
+        _factory.Links.Enqueue(link);
+        Start();
+        List<SimSignal> heard = [];
+        do heard.Add(await Next()); while (heard[^1] is not SimClosed);
+        Assert.Equal(rounds, heard.Count(h => h is SimSampled));
+        var maps = heard.OfType<SimAirports>().ToList();
+        Assert.Equal(how == "read" ? 1 : 0, maps.Count);
+        Assert.All(maps, m => Assert.Equal(5_000, Assert.Single(m.Airports).Points.Count));
+        Assert.InRange(_log.Count, 0, 2);
+        Assert.DoesNotContain(_log, l => l.Contains("rejected") || l.Contains("broke"));
     }
 
     [Fact]

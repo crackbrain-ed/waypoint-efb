@@ -49,7 +49,6 @@ Orchestrate
 PIN
 Panels
 Plugins
-Points
 Progman
 Radar
 Reconnect
@@ -397,6 +396,7 @@ enough
 enroute
 entries
 entry
+enum
 environment
 equally
 equipment
@@ -820,6 +820,7 @@ password
 past
 paste
 path
+paths
 pattern
 paused
 pc
@@ -853,6 +854,7 @@ plugin
 pm
 pob
 point
+points
 port
 position
 possible

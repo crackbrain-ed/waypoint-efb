@@ -1002,6 +1002,8 @@ public class SimConnectReadOnlyTests
     [
         "AddToDataDefinition", "RegisterDataDefineStruct", "RequestDataOnSimObject", "SubscribeToSystemEvent", "RequestSystemState",
         "GetLastSentPacketID", "ReceiveMessage", "Dispose", "SIMCONNECT_UNUSED", "SIMCONNECT_OBJECT_ID_USER",
+        // The airport's map, read: the list, the fields of a row and the rows.
+        "RequestFacilitiesList_EX1", "AddToFacilityDefinition", "RegisterFacilityDataDefineStruct", "RequestFacilityData",
     ];
 
     [Fact]
