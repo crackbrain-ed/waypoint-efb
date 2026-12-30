@@ -1,6 +1,8 @@
 using System.Text.Json;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using static WayPoint.Tests.Support;
@@ -125,7 +127,7 @@ public sealed class EndJudgeTests : IDisposable
 
     [Theory]
     [InlineData("parked", EndKind.EndedAt, "XEXB", SaidBy.WayPoint)]
-    [InlineData("MSFS closed on the taxi in, resumed on the stand", EndKind.EndedAt, "XEXB", SaidBy.WayPoint)]
+    [InlineData("MSFS closed on the taxi in", EndKind.EndedAt, "XEXB", SaidBy.WayPoint)]
     [InlineData("ended in the air", EndKind.StoppedInFlight, null, SaidBy.Pilot)]
     [InlineData("ended on the taxi in", EndKind.StoppedAfterLanding, "XEXB", SaidBy.Pilot)]
     public void A_flight_is_stored_with_its_end(string how, EndKind kind, string? airport, SaidBy by)
@@ -135,11 +137,7 @@ public sealed class EndJudgeTests : IDisposable
         if (how != "ended in the air") _rig.Run(10, _ => Ground(30, true, lon: Stand));
         if (how.StartsWith("ended", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _rig.Session.End(id, Support.At(_rig.T)));
         else if (how == "parked") _rig.Run(10, _ => Ground(lon: Stand));
-        else
-        {
-            _rig.Close().Connect().Run(1, _ => Ground(lon: Stand));
-            Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
-        }
+        else _rig.Close();
         Assert.Equal(id, _rig.Store.LoadNewest("real", 1).Single().Id);
         Assert.Equal(new FlightEnd(kind, true, airport, by, by, airport is null ? null : SaidBy.WayPoint, null), Newest);
     }
@@ -207,5 +205,188 @@ public sealed class EndJudgeTests : IDisposable
         rig.Dispose();
         Assert.False(ended.State.MovedUnseen);
         Assert.Equal(kind, ended.State.End?.Kind);
+    }
+
+    [Fact]
+    public void Only_the_judge_makes_an_end_and_only_one_place_finishes_a_flight()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!Directory.Exists(Path.Combine(root, "src", "WayPoint.Core"))) root = Path.GetDirectoryName(root)!;
+        IEnumerable<string> With(string pattern) => Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar) && System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(f), pattern))
+            .Select(f => Path.GetFileName(f)).Order();
+        Assert.Equal(["EndJudge.cs"], With(@"FlightEnd\??( \w+\([^)]*\))? =>? new\(|new [\w.]*FlightEnd\(|State\.End = new|new\((kind|EndKind\.\w+), (final|true|false)"));
+        Assert.Equal(["FlightSession.End.cs"], With(@"\bFinish\([^;]*FlightStatus status"));
+        // The example flights are written as an older version left them.
+        Assert.Equal(["ExampleLogbook.cs", "HistoryFlights.cs"], With(@"(?<![=!<>?:])\bStatus\)? = \(?FlightStatus\.(Completed|Incomplete)|, flight\.EndedAt\) = \(FlightStatus\.(Completed|Incomplete)"));
+    }
+
+    private static readonly SetupSettings Airline = Plans.Setup with
+    {
+        Tools = Programs.All.ToDictionary(t => t, _ => true), Airline = Core.Setup.AirlineSite.Parse("airline.example"), HandleTracker = true,
+    };
+
+    private static Rig Booked(TempFolder folder) => new(folder, Airline, directory: AirportDirectoryTests.Read(
+        "# example\n# countries\nXA\tExampleland\n# airports\nXEXA\t\tA\tA\tXA\t-35\t-25\tM\nXEXB\t\tB\tB\tXA\t-35\t-24.9\tM\nXEXC\t\tC\tC\tXA\t-35.1\t-24.9\tM\n"));
+
+    /// <summary>Booked from XEXA to XEXB, and landed at this latitude: -35 is XEXB, -35.1 XEXC.</summary>
+    private static string Landed(Rig rig, double lat)
+    {
+        rig.Connect().Parked();
+        Assert.Equal(CommandResult.Ok, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
+        rig.Session.SkipAsk(rig.Id, AskId.LoadAtOrigin, Support.At(rig.T));
+        rig.Taxi().Climb().Run(10, _ => Ground(30, true, lat, -24.9));
+        return rig.Id;
+    }
+    private static Rig Stands(Rig rig, double lat, int seconds = 10) => rig.Run(seconds, _ => Ground(lat: lat, lon: -24.9));
+
+    private const string Stays = "The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.";
+
+    [Theory]
+    [InlineData(-35.1, -24.9, EndKind.Diverted, "XEXC", "Parked at XEXC, not XEXB. ")]
+    [InlineData(-35, -25, EndKind.Returned, "XEXA", "Parked at XEXA, not XEXB. ")]
+    [InlineData(-35, -24.63, EndKind.AwayFromAirport, null, "Parked away from any airport. ")]
+    public void Parked_elsewhere_the_flight_stays_open_until_the_pilot_ends_it(double lat, double lon, EndKind kind, string? airport, string says)
+    {
+        using var folder = new TempFolder();
+        using var rig = Booked(folder);
+        var id = Landed(rig, lat);
+        var at = -24.9;
+        while (kind == EndKind.AwayFromAirport && at < lon) rig.Run(1, _ => Ground(170, true, lon: at += 0.0045));
+        var parked = Support.At(rig.T);
+        rig.Run(3700, _ => Ground(lat: lat, lon: lon));
+        var flight = rig.Now.Flight!;
+        Assert.Equal((id, FlightStatus.Open, says + Stays), (flight.Id, flight.Status, flight.StaysOpen));
+        Assert.Equal((FlightStage.OnStand, false), (rig.Now.Stage.Id, flight.DisconnectsOnNext));
+        Assert.Null(rig.Now.Closing);
+        Assert.False(KeepAwakeRule.Wanted(rig.Now, true, Support.At(rig.T)));
+        Assert.Equal(CommandResult.FlightOpen, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
+
+        Assert.Equal(CommandResult.Ok, rig.Session.End(id, Support.At(rig.T)));
+        var stored = rig.Store.Load(id)!;
+        Assert.Equal((FlightStatus.Completed, parked), (stored.Status, stored.EndedAt));
+        Assert.Equal((kind, airport, true, SaidBy.WayPoint, SaidBy.Pilot), (stored.State.End!.Kind, stored.State.End.Airport, stored.State.End.Final, stored.State.End.KindBy, stored.State.End.FinalBy));
+        Assert.Equal(CommandResult.Ok, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
+    }
+
+    [Theory]
+    [InlineData("flies on to the destination", false)]
+    [InlineData("flies on to the destination", true)]
+    [InlineData("taxis to another stand", false)]
+    public void From_there_the_same_flight_goes_on(string then, bool restarted)
+    {
+        using var folder = new TempFolder();
+        var rig = Booked(folder);
+        var id = Landed(rig, -35.1);
+        var landed = Support.At(rig.T - 10);
+        Stands(rig, -35.1);
+        if (restarted)
+        {
+            rig.Session.Shutdown(Support.At(rig.T));
+            var t = rig.T + 600;
+            rig.Dispose();
+            rig = Booked(folder);
+            rig.T = t;
+            Stands(rig.Connect(), -35.1);
+            Assert.Equal((id, FlightStatus.Open), (rig.Id, rig.Now.Flight!.Status));
+        }
+        rig.Run(15, _ => Ground(10, true, -35.1, -24.9));
+        Assert.Equal((id, FlightStage.TaxiOut, null), (rig.Id, rig.Now.Stage.Id, rig.Now.Flight!.StaysOpen));
+        var on = then.StartsWith("flies", StringComparison.Ordinal);
+        if (on) rig.Run(60, _ => Air(5000, 0) with { Latitude = -35.05, Longitude = -24.9 }).Run(10, _ => Ground(30, true, lon: -24.9));
+        Stands(rig, on ? -35 : -35.1, 100);
+        var stored = rig.Store.Load(id)!;
+        rig.Dispose();
+        Assert.Equal((on ? FlightStatus.Completed : FlightStatus.Open, on ? EndKind.Arrived : EndKind.Diverted), (stored.Status, stored.State.End!.Kind));
+        Assert.Equal(new LandedBefore("XEXC", landed), stored.State.FirstLanding);
+    }
+
+    [Theory]
+    [InlineData("another aircraft moves elsewhere", false)]
+    [InlineData("another aircraft moves elsewhere", true)]
+    public void Flown_on_another_day_it_is_in_the_logbook_as_judged_and_the_new_flight_is_its_own(string _, bool restarted)
+    {
+        using var folder = new TempFolder();
+        var rig = Booked(folder);
+        var id = Landed(rig, -35.1);
+        Stands(rig, -35.1).Close();
+        Assert.Equal(FlightStatus.Open, rig.Now.Flight!.Status);
+        rig.T += 80000;
+        if (restarted)
+        {
+            rig.Session.Shutdown(Support.At(rig.T));
+            var t = rig.T;
+            rig.Dispose();
+            rig = Booked(folder);
+            rig.T = t;
+        }
+        rig.Connect().Parked();
+        Assert.Equal((id, FlightStatus.Open), (rig.Id, rig.Now.Flight!.Status));
+        rig.Taxi();
+        var next = rig.Id;
+        var stored = rig.Store.Load(id)!;
+        rig.Dispose();
+        Assert.NotEqual(id, next);
+        Assert.Equal((FlightStatus.Completed, EndKind.Diverted, false), (stored.Status, stored.State.End!.Kind, stored.State.End.Final));
+        Assert.DoesNotContain(stored.Stages, s => s.At > stored.EndedAt);
+    }
+
+    [Theory]
+    [InlineData(-35, true, FlightStatus.Completed, EndKind.Arrived)]
+    [InlineData(-35, false, FlightStatus.Completed, EndKind.Arrived)]
+    [InlineData(-35.1, true, FlightStatus.Open, EndKind.Diverted)]
+    [InlineData(-35.1, false, FlightStatus.Open, EndKind.Diverted)]
+    public void MSFS_closed_after_the_landing_the_flight_is_judged_where_it_was_last_seen(double lat, bool parked, FlightStatus status, EndKind kind)
+    {
+        using var folder = new TempFolder();
+        using var rig = Booked(folder);
+        var id = Landed(rig, lat);
+        if (parked) Stands(rig, lat, 1);
+        rig.Close();
+        var stored = rig.Store.Load(id)!;
+        Assert.Equal((status, kind, !parked), (stored.Status, stored.State.End!.Kind, stored.State.ReportMarks?.Interrupted ?? false));
+        Assert.Equal(parked, stored.Stages.Any(s => s.Stage == FlightStage.OnStand));
+        Assert.Null(rig.Now.Flight!.Interruption);
+    }
+
+    [Theory]
+    [InlineData(-35, FlightStatus.Completed, EndKind.Arrived)]
+    [InlineData(-35.1, FlightStatus.Open, EndKind.Diverted)]
+    public void Parked_under_the_question_Resume_judges_it(double lat, FlightStatus status, EndKind kind)
+    {
+        using var folder = new TempFolder();
+        var rig = Booked(folder);
+        var id = Landed(rig, lat);
+        rig.Session.Shutdown(Support.At(rig.T));
+        var t = rig.T + 30;
+        rig.Dispose();
+        rig = Booked(folder);
+        rig.T = t;
+        Stands(rig.Connect(), lat);
+        Assert.Equal(CommandResult.Ok, rig.Session.Resume(id, Support.At(rig.T)));
+        var stored = rig.Store.Load(id)!;
+        rig.Dispose();
+        Assert.Equal((status, kind), (stored.Status, stored.State.End?.Kind));
+    }
+
+    [Fact]
+    public void A_flight_split_off_or_ended_under_the_question_has_its_end_too()
+    {
+        using var folder = new TempFolder();
+        var rig = Booked(folder);
+        var id = Landed(rig, -35);
+        rig.Climb().Load();
+        // Another one, flown and parked at XEXC under the question, and a third on its way.
+        rig.Parked().Taxi().Climb().Run(10, _ => Ground(30, true, -35.1, -24.9));
+        Stands(rig, -35.1).Load().Run(6, _ => Ground(lat: -35, lon: -24.9)).Run(10, _ => Ground(10, true, -35, -24.9));
+        var now = Support.At(rig.T);
+        Assert.Equal(CommandResult.Ok, rig.Session.EndAsIncomplete(id, now));
+        rig.Run(3, _ => Ground(10, true, -35, -24.9));
+        var all = rig.Store.LoadNewest("real", 5);
+        rig.Dispose();
+        Assert.True(all.Count >= 2, string.Join(", ", all.Select(f => f.Status)));
+        Assert.All(all.Where(f => f.Status is FlightStatus.Completed or FlightStatus.Incomplete), f => Assert.True(f.State.End is not null, $"{f.Id == id} {f.Status}"));
+        Assert.Equal(EndKind.StoppedInFlight, all.Single(f => f.Id == id).State.End!.Kind);
+        Assert.Contains(all, f => f.Id != id && f.State.End is { Kind: EndKind.EndedAt, Airport: "XEXC" });
     }
 }

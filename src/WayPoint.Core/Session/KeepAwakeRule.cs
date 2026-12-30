@@ -12,8 +12,8 @@ public static class KeepAwakeRule
 
     public static bool Wanted(Snapshot s, bool on, DateTimeOffset now) => on && s.Flight is { Closed: false } f && f.Status switch
     {
-        FlightStatus.Open => f.Active || (f.Start is { } start && now - start.At < NeverMoved),
-        FlightStatus.Completed => (f.Figures.OnBlocksAt ?? f.EndedAt) is { } parked && now - parked < AfterBlocks,
+        FlightStatus.Open when f.StaysOpen is null => f.Active || (f.Start is { } start && now - start.At < NeverMoved),
+        FlightStatus.Open or FlightStatus.Completed => (f.Figures.OnBlocksAt ?? f.EndedAt) is { } parked && now - parked < AfterBlocks,
         _ => false,
     };
 }

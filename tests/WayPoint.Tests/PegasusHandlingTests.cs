@@ -1706,8 +1706,9 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     private FlightEnd End()
     {
         _session.Tick(_now);
+        var id = _session.FlightId!;
         _session.Shutdown(_now);
-        return _store.LoadNewest("real", 1).Single().State.End!;
+        return _store.Load(id)!.State.End!;
     }
 
     public void Dispose()
@@ -1766,9 +1767,10 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         return last!;
     }
 
-    /// <param name="until">2600 is on the approach, 1400 in the cruise: from there the stand can't be reached in the time wayPoint was away.</param>
+    /// <param name="until">2700 is on the taxi in, 2600 on the approach, 1400 in the cruise: from there the stand can't be reached in the time wayPoint was away.</param>
     [Theory]
     [InlineData(2600, true, "the destination", true)]
+    [InlineData(2700, true, "the destination", true)]
     [InlineData(1400, true, "the destination", false)]
     [InlineData(1400, false, "the destination", false)]
     [InlineData(2600, true, "another airport", false)]
@@ -2351,8 +2353,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         });
         Feed(last, s => s);
         Assert.Equal(why is null, Turns(15));
-        if (why is not null) Assert.Equal(why, _why);
-        Assert.Equal(why is not null, _session.Snapshot(_now).Flight!.Report!.Held is not null);
+        // Known to be elsewhere it is not over, and nothing is told of its report yet.
+        var stays = kind is EndKind.Returned or EndKind.Diverted;
+        Assert.Equal((stays, stays), (Flight().Status == FlightStatus.Open, Flight().StaysOpen is not null));
+        if (why is not null && !stays) Assert.Equal(why, _why);
+        Assert.Equal(why is not null && !stays, Flight().Report?.Held is not null);
         var end = End();
         Assert.Equal((kind, why is null, runwayOf), (end.Kind, end.Final, end.LandedOn));
     }

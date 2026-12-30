@@ -314,12 +314,23 @@ public sealed class StageDetector
                 break;
             case FlightStage.TaxiOut:
                 _s.RanInTaxiOut |= engines == true;
+                if (_s.AirborneSeen)
+                {
+                    // It had landed before, and moved to another stand.
+                    if (Confirmed("stand", parked, _rules.OnStandConfirm, at, dt, first, out var again)) Enter(FlightStage.OnStand, _s.EnginesOffSince ?? again, StageBasis.Observed, changes);
+                    break;
+                }
                 if (Confirmed("returned", _s.RanInTaxiOut ? parked : false, _rules.ReturnedConfirm, at, dt, first, out var back))
                     Enter(FlightStage.Prepare, back, StageBasis.Observed, changes);
                 break;
             case FlightStage.TaxiIn:
                 if (Confirmed("stand", parked, _rules.OnStandConfirm, at, dt, first, out var parkedSince))
                     Enter(FlightStage.OnStand, _s.EnginesOffSince ?? parkedSince, StageBasis.Observed, changes);
+                break;
+            // Only a flight that stays open is still followed here.
+            case FlightStage.OnStand:
+                if (Confirmed("taxi", speed is { } rolls ? rolls >= _rules.TaxiMinKt : null, _rules.TaxiOutConfirm, at, dt, first, out var left))
+                    Enter(FlightStage.TaxiOut, left, StageBasis.Observed, changes);
                 break;
         }
     }

@@ -121,6 +121,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightEnd? End { get; set; }
 
+    /// <summary>Where it had landed and parked before it flew on. Null in older files and for a flight with one landing.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LandedBefore? FirstLanding { get; set; }
+
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
@@ -135,6 +139,9 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? TakenOff { get; set; }
 }
+
+/// <param name="Airport">Null: away from any airport, or not known.</param>
+public sealed record LandedBefore(string? Airport, DateTimeOffset? At);
 
 public sealed record BlocksPlace(double Lat, double Lon);
 
