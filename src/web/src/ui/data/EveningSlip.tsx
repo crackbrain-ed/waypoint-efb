@@ -37,7 +37,7 @@ export interface SlipMoves {
   press: string;
   onPick: (at: number) => void;
 }
-/** What the air was like on the way, in minutes after Dispatch. What was not kept is not in it. */
+/** What the air was like on the way, in minutes after Dispatch. What was not recorded is not in it. */
 export interface SlipStream {
   /** The wind along the way in knots, above 0 from behind; even between two of them. Null: can't tell. */
   wind: readonly { at: number; kt: number | null }[];
@@ -89,9 +89,9 @@ export interface EveningSlipProps extends Data {
   parts: Record<SlipPart, SlipWords> & { stand: SlipWords | null };
   /** The name of the presses together. */
   partsLabel: string;
-  /** The part farthest from the plan: it is filled where nothing else stood out. Null: no part can be told. */
-  farthest: SlipPart | null;
-  /** What was pressed; null: nothing yet. */
+  /** The part the aircraft is in: it is filled. Null: that is not known. */
+  here: SlipPart | 'stand' | null;
+  /** The part that is open; null: none. */
   value: SlipPart | 'stand' | null;
   press: string;
   onPick: (part: SlipPart | 'stand') => void;
@@ -103,7 +103,7 @@ export interface EveningSlipProps extends Data {
   /** With it the aircraft goes along the evening, by a press, a drag or the keys. */
   moves?: SlipMoves;
   now?: SlipNow;
-  /** What is inside of the pressed part. */
+  /** What is inside of the open part. */
   children?: ReactNode;
 }
 type Drawn = Data & { filled: SlipPart | 'stand' | null };
@@ -270,14 +270,12 @@ const signsOf = (words: EveningSlipProps['signs'], { plan, moments, mark, stream
 ];
 
 /** One evening from Dispatch to on stand: the flight over its plan, the plan's times over yours with the slip between them, and its parts to press. */
-export function EveningSlip({ label, parts, partsLabel, farthest, value, press, onPick, signs, empty, aircraft = null, moves, now, children, ...data }: EveningSlipProps) {
-  const { mark, moments, stream } = data, stood = mark?.kind === 'part' ? mark.part : farthest;
-  // With a mark on the way no part is filled before a press; the sentence is there all the same.
-  const filled = value ?? (mark && mark.kind !== 'part' ? null : stood), said = value ?? stood;
+export function EveningSlip({ label, parts, partsLabel, here, value, press, onPick, signs, empty, aircraft = null, moves, now, children, ...data }: EveningSlipProps) {
+  const { mark, moments, stream } = data, said = value ?? here;
   const nothing = moments.every((m) => m.plan === null && m.flown === null), minute = moves ? moves.at[moves.now] : aircraft, named = [label, mark && mark.kind !== 'part' && mark.said, stream?.said].filter(Boolean).join(' ');
   return (
     <div>
-      <Chart label={named} data={{ ...data, filled }} draw={draw} over={minute === null ? undefined : (all, box) => <Aircraft data={all} box={box} minute={minute} />} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined}
+      <Chart label={named} data={{ ...data, filled: here }} draw={draw} over={minute === null ? undefined : (all, box) => <Aircraft data={all} box={box} minute={minute} />} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined}
         pick={moves && { of: () => moves.at.map((at, i) => ({ id: `${at}`, name: i === moves.now ? moves.words : '', said: null })), value: `${minute}`, name: moves.name, nearest: nearestTo(moves.at), press: moves.press, onPick: (id) => moves.onPick(Number(id)), pressed: true, drag: true }} />
       {now && !nothing && (
         <div className="wl-evening-slip__now" data-ground={now.ground || undefined} data-v={now.wire}>
@@ -292,7 +290,7 @@ export function EveningSlip({ label, parts, partsLabel, farthest, value, press, 
       )}
       <div className="wl-evening-slip__parts" role="group" aria-label={partsLabel}>
         {([...SLIP_PARTS, 'stand'] as const).map((id) => parts[id] && (
-          <button type="button" className="wl-evening-slip__part" aria-pressed={filled === id} aria-expanded={children === undefined ? undefined : value === id} data-press={press} value={id} onClick={() => onPick(id)} key={id}>
+          <button type="button" className="wl-evening-slip__part" aria-pressed={here === id} aria-expanded={children === undefined ? undefined : value === id} data-press={press} value={id} onClick={() => onPick(id)} key={id}>
             <span className="wl-evening-slip__name">{parts[id].name}</span>{' '}
             <span className="wl-evening-slip__figure">{parts[id].figure}{parts[id].difference && <> <span className="wl-evening-slip__name">{parts[id].difference}</span></>}</span>
           </button>

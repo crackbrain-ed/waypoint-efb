@@ -61,8 +61,8 @@ test('E7.1b: every mix of told, met, not kept and can not be told has its own wo
   const wanted: [keyof typeof sides, keyof typeof sides, string][] = [
     ['yes', 'yes', 'told, came |  | strong'], ['yes', 'no', 'told, did not come |  | strong'], ['no', 'yes', 'not told, came |  | strong'], ['no', 'no', 'none told, none came |  | quiet'],
     ['yes', 'why', `told | wayPoint doesn't know if it came. ${WHY} | `], ['yes', 'later', `told | wayPoint doesn't know if it came. ${LATER} | `], ['no', 'why', `not told | wayPoint doesn't know if it came. ${WHY} | quiet`],
-    ['kept', 'yes', 'came | What was told was not kept. | strong'], ['kept', 'no', 'did not come | What was told was not kept. | quiet'], ['kept', 'kept', 'not kept |  | quiet'],
-    ['why', 'yes', `came | What was told is not known. ${WHY} | strong`], ['why', 'kept', `not known | ${WHY} It was not kept with this flight. | quiet`], ['later', 'later', `not known | ${LATER} | quiet`],
+    ['kept', 'yes', 'came | What was told was not recorded. | strong'], ['kept', 'no', 'did not come | What was told was not recorded. | quiet'], ['kept', 'kept', 'not recorded |  | quiet'],
+    ['why', 'yes', `came | What was told is not known. ${WHY} | strong`], ['why', 'kept', `not known | ${WHY} It was not recorded with this flight. | quiet`], ['later', 'later', `not known | ${LATER} | quiet`],
   ];
   for (const [told, met, says] of wanted) assert.equal(at(told, met), says, `${told}, ${met}`);
   assert.equal(weatherDrawn({ newest: 'a', flights: [], of: 1 }, { count: 1 }, three()).sub, 'No storm or rough air is known for the last flight, told or met.');

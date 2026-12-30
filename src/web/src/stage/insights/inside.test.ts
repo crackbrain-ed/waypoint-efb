@@ -51,7 +51,10 @@ test('the flights before a pressed value are those the core has counted', () => 
 
 test('the last place is the stand, though its minute is told to a tenth', () => {
   const { slip } = lastFlight(latest())!, row = momentsOf(latest().home.latest!).rows[0], from = new Date(slip!.base).toISOString();
-  const places = placesOf({ from, rows: [184, 185, 185.1].map((minute) => ({ ...row, minute })) } as FlightMoments, { base: slip!.base, end: 185.05 });
-  assert.deepEqual(places.map((p) => p.at), [184, 185, 185.05]);
-  assert.deepEqual((['in', 'stand'] as const).map((part) => standing(slip!.moments.map((m, i) => (i === 4 ? { ...m, flown: 185.05 } : m)) as typeof slip.moments, places, part).at), [185, 185.05]);
+  for (const [end, told] of [[185.05, 185.1], [185.04, 185]]) {
+    const times = { ...slip!, end, moments: slip!.moments.map((m, i) => (i === 4 ? { ...m, flown: end } : m)) as typeof slip.moments };
+    const places = placesOf({ from, rows: [183, 184, told].map((minute) => ({ ...row, minute })) } as FlightMoments, times);
+    assert.deepEqual(places.map((p) => [p.at, p.part]), [[183, 'in'], [184, 'in'], [end, 'stand']]);
+    assert.deepEqual((['in', 'stand'] as const).map((part) => standing(times, places, part).place!.at), [183, end]);
+  }
 });

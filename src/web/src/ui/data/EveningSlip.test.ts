@@ -28,14 +28,14 @@ test('the way and its plan, the two rails under it, and the slip of each moment'
   assert.deepEqual([right, you], [slipAt[0], slipAt[2]]);
 });
 
-test('what stood out is marked, and no part is filled before a press; the mark stays after it', () => {
-  const { place } = show({ mark: LATE_DOWN });
-  assert.deepEqual([pressed(place), filled(place), say(place)], [[], [], evening.parts.before.say]);
+test('what stood out is marked beside the part the aircraft is in, and stays when it is in another one', () => {
+  const { place } = show({ mark: LATE_DOWN, here: 'air' });
+  assert.deepEqual([pressed(place), filled(place), say(place)], [['air'], ['air'], evening.parts.air.say]);
   const stretch = numbers(place.querySelector(`${svg}[data-kind="stretch"]`)!), ends = numbers(all(place, `${svg}.wl-evening-slip__mark`)[1]);
   assert.ok(stretch[0] < stretch[2] && ends[0] === stretch[0] && ends[3] === stretch[2]);
   assert.ok(all(place, `${svg}text`).some((t) => t.textContent === '6 min late'));
   assert.deepEqual(signs(place), ['you', 'plan', 'what was different']);
-  const after = show({ mark: LATE_DOWN, value: 'in' }).place;
+  const after = show({ mark: LATE_DOWN, here: 'in', value: 'in' }).place;
   assert.deepEqual([pressed(after), filled(after), say(after), all(after, `${svg}[data-kind="stretch"]`).length], [['in'], ['in'], evening.parts.in.say, 1]);
   assert.equal(all(show({ mark: FAST }).place, `${svg}circle.wl-evening-slip__mark`).length, 1);
   // An early one runs the other way, and one on the plan's point is a circle.
@@ -44,10 +44,11 @@ test('what stood out is marked, and no part is filled before a press; the mark s
   assert.equal(all(show({ mark: { ...LATE_DOWN, plan: 159 } }).place, `${svg}circle.wl-evening-slip__mark`).length, 1);
 });
 
-test('a part that stood out is filled, else the one farthest from the plan, and neither is a mark on the way', () => {
-  const air = show({ mark: { kind: 'part', part: 'air' } }).place, plain = show().place;
-  assert.deepEqual([pressed(air), filled(air), say(air)], [['air'], ['air'], evening.parts.air.say]);
-  assert.deepEqual([pressed(plain), filled(plain), say(plain)], [['before'], ['before'], evening.parts.before.say]);
+test('the filled part is the one the aircraft is in, whatever stood out or is open, and it is no mark on the way', () => {
+  const air = show({ mark: { kind: 'part', part: 'air' }, here: 'out' }).place, plain = show({ here: 'in' }).place, open = show({ here: 'air', value: 'in' }).place;
+  assert.deepEqual([pressed(air), filled(air), say(air)], [['out'], ['out'], evening.parts.out.say]);
+  assert.deepEqual([pressed(plain), filled(plain), say(plain)], [['in'], ['in'], evening.parts.in.say]);
+  assert.deepEqual([pressed(open), filled(open), say(open)], [['air'], ['air'], evening.parts.in.say]);
   for (const place of [air, plain]) assert.deepEqual([all(place, '.wl-evening-slip__mark').length, signs(place)], [0, ['you', 'plan']]);
 });
 
@@ -66,7 +67,7 @@ test('a press changes one sentence and no other word', () => {
   const [first, rest] = words(show({ value: 'out' }).place), [second, same] = words(show({ value: 'stand' }).place);
   assert.notEqual(first, second);
   assert.equal(rest, same);
-  assert.deepEqual(filled(show({ value: 'stand' }).place), []);
+  assert.deepEqual(filled(show({ here: 'stand' }).place), []);
 });
 
 test('risk 2: the drawing says every time in words, and what stood out', () => {
@@ -86,7 +87,7 @@ test('risk 1: times that would touch are left out, take-off first and then off b
 });
 
 test('a part that can\'t be told breaks the line, is never filled and says so; without the sum there is no press for it', () => {
-  const { place } = show({ ...broken(), value: 'out' });
+  const { place } = show({ ...broken(), here: 'out', value: 'out' });
   assert.deepEqual([rail(place, 'flown'), rail(place, 'plan'), all(place, `${svg}[data-slip]`).length], [1, 1, 3]);
   const start = numbers(place.querySelector(`${svg}.wl-evening-slip__flown[data-rail]`)!)[0], dots = all(place, `${svg}.wl-chart__dot`).map((d) => Number(d.getAttribute('cx')));
   assert.ok(start === dots[1] && dots.length === 4, 'the line begins again at take-off');
@@ -125,7 +126,7 @@ test('nothing known says so, all moments in one minute draw without a fault, and
 const along = (now: number, moved: number[] = []) => ({ moves: { at: Array.from({ length: 186 }, (_, i) => i), now, name: 'The minutes', words: 'Example', press: 'move', onPick: (at: number) => moved.push(at) } });
 
 test('the aircraft, the marks and the parts stand at their true minute', () => {
-  const { place } = show({ ...along(130), mark: LATE_DOWN, value: 'air' });
+  const { place } = show({ ...along(130), mark: LATE_DOWN, here: 'air' });
   const dots = all(place, `${svg}.wl-chart__dot`).map((d) => Number(d.getAttribute('cx'))), flown = evening.moments.map((m) => m.flown!), left = dots[0], wide = (dots[4] - left) / (flown[4] - flown[0]);
   const x = (minute: number) => left + minute * wide, near = (found: number, minute: number, what: string) => assert.ok(Math.abs(found - x(minute)) < 0.1, `${what}: ${found}, not ${x(minute)}`);
   flown.forEach((minute, i) => near(dots[i], minute, `moment ${i}`));
