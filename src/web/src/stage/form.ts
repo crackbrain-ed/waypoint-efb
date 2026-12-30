@@ -210,7 +210,7 @@ const stateOf = (at: ListsAt): string => say(SITE_UNREAD[at] ?? 'Not read yet.')
 /** Why the last reading brought nothing, where older flights are still shown; null while they are the newest. */
 function endedOf(f: FormFly): string | null {
   if (f.silent) return UNANSWERED;
-  return f.at === 'notInUse' ? f.off : ['noAnswer', 'noWindow', 'unreadable'].includes(f.at) ? stateOf(f.at) : f.at === 'limited' ? f.waits.flights ?? say('No newer list: wayPoint stopped at its own limit for {airline}.') : null;
+  return f.at === 'notInUse' ? f.off : ['noAnswer', 'noWindow', 'unreadable'].includes(f.at) ? stateOf(f.at) : f.at === 'limited' ? f.waits.flights ?? say('No newer list: {airline} was not read again.') : null;
 }
 
 /** What the pilot does first, before the airline can be read. The page asks for it, so a box only says that it comes after that. */
