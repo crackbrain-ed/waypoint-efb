@@ -415,7 +415,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit);
         }
         return complete.State == State.Stopped || submit.State == State.Stopped
-            ? complete.State == State.Done ? new("Report not confirmed", Completed) : new("Flight end not confirmed", complete.Known ? CompletePressed : MayBeCompleted) : null;
+            ? complete.State == State.Done ? new("Report not confirmed", complete.Made ? CompletePressed : Completed) : new("Flight end not confirmed", complete.Known ? CompletePressed : MayBeCompleted) : null;
     }
 
     /// <summary>The ask's own title tells the pilot to complete the flight, which is wrong over a report that may be out.</summary>
