@@ -54,6 +54,10 @@ test('a flight that ended elsewhere names where it landed and where it was going
   const bare = (more: Partial<LogRow>) => { const { route, mark } = flightRows({ ...twenty(), logbook: [{ ...twenty().logbook[0], ...more }] }, nameOf)[0]; return [route, mark]; };
   assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', plannedTo: 'XEXA' }), ['From XEXB', 'Planned to XEXA, landed elsewhere']);
   assert.deepEqual([bare({ to: null, toReason: 'noAirport', landedAt: 'XEXC' }), bare({ from: null }), bare({ from: null, to: null })], [['XEXB to XEXC', undefined], ['To XEXA', undefined], ['Route not recorded', undefined]]);
+  // One that was judged says how it ended; its airport stands in the route.
+  assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', landedAt: 'XEXB', plannedTo: 'XEXA', ended: { kind: 'returned', airport: 'XEXB' } }), ['XEXB to XEXB', 'Returned, planned to XEXA']);
+  assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', plannedTo: 'XEXA', ended: { kind: 'awayFromAirport', airport: null } }), ['From XEXB', 'Landed away from any airport, planned to XEXA']);
+  assert.deepEqual(bare({ to: null, toReason: 'notAsPlanned', landedAt: 'XEXA', ended: { kind: 'stoppedAfterLanding', airport: 'XEXA' } }), ['XEXB to XEXA', 'Stopped after landing']);
 });
 
 test('what stood out has the words of the page of its flight, and says when it is still to come', () => {

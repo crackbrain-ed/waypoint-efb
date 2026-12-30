@@ -5,6 +5,7 @@ import { READ_AGAIN } from '../phrases.ts';
 import type { ImportedRow, Insights, LogRow, ScoreSummary, Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { endedWord } from './ended.ts';
 import { csvSay } from './insights/csv.ts';
 import { measuredBy } from './insights/measured.ts';
 import { measures, standSay, USUAL_RULE } from './insights/measures.ts';
@@ -49,8 +50,8 @@ export function flownRoute(row: LogRow): string {
   if (from) return toReason === 'noAirport' ? `${from} to no airport` : `From ${from}`;
   return end ? `To ${end}` : 'Route not recorded';
 }
-/** Where a flight that ended elsewhere was going. */
-export const plannedSay = (row: LogRow): string | null => (row.plannedTo && `planned to ${row.plannedTo}${landedAt(row) ? '' : ', landed elsewhere'}`);
+/** How a flight that did not go as planned ended, and where it was going. One from an older version has only the second. */
+export const plannedSay = (row: LogRow): string | null => [row.ended && endedWord(row.ended).toLowerCase(), row.plannedTo && `planned to ${row.plannedTo}${row.ended || landedAt(row) ? '' : ', landed elsewhere'}`].filter(Boolean).join(', ') || null;
 /** What an airport is called; null where nobody knows. */
 export type NameOf = (code: string) => string | null;
 /** The names of a route, under it. A code that has none stands for itself; with no name at all there is no line. */
@@ -76,7 +77,7 @@ function stoodSay(row: LogRow, view: Insights): string {
 export const flightRows = (view: Insights, nameOf: NameOf, shown = view.logbook.length, rows: readonly LogRow[] = view.logbook): FlownRow[] => rows.slice(0, shown).map((row) => {
   const touch = touchOf(row, view.band), planned = plannedSay(row);
   return {
-    id: row.id, route: flownRoute(row), names: namesOf(row.from, landedAt(row), nameOf), ...(planned && { mark: planned.replace(/^p/, 'P') }), date: [dayText(row.date, view.today), row.callsign].filter(Boolean).join(', '),
+    id: row.id, route: flownRoute(row), names: namesOf(row.from, landedAt(row), nameOf), ...(planned && { mark: planned.replace(/^./, (c) => c.toUpperCase()) }), date: [dayText(row.date, view.today), row.callsign].filter(Boolean).join(', '),
     aircraft: [row.registration, row.aircraft ?? 'Type not told'].filter(Boolean).join(', '), stood: stoodSay(row, view), block: row.blockMinutes === null ? 'Not recorded' : blockText(row.blockMinutes),
     figure: figureOf(touch), rate: touch ? [touch.word, touch.rate].filter(Boolean).join(', ') : undefined, recorded: touch !== null, score: scoreOf(row.landing), scored: row.landing.state === 'scored', opens: true,
   };

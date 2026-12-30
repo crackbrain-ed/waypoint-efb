@@ -125,7 +125,7 @@ export const isDown = ([, , up, down]: Slip['moments'], at: number) => (up.flown
 export function slipOf(d: Debrief, account: Account, pushback: Measure | undefined, led: { id: MeasureId | null; value: number | null; said: string; under?: string | null }): Slip {
   const { offBlocksAt, takeOffAt, landedAt, onBlocksAt } = d.figures, at = [d.start?.at ?? null, offBlocksAt, takeOffAt, landedAt, onBlocksAt];
   const base = Date.parse(at.find((t) => t !== null) ?? d.startedAt), minute = (t: string) => (Date.parse(t) - base) / 60_000;
-  const all = partsOf(account), away = all.air.reason === 'endedElsewhere' || all.air.reason === 'noAirport';
+  const all = partsOf(account), away = all.air.reason === 'endedElsewhere' || all.air.reason === 'noAirport' || all.air.reason === 'notAsPlanned';
   // A plan that is not the one the flight left with has no place beside it, and one to another airport none after take-off.
   const other = ['planReadLate', 'planOfAnotherDay', 'planUnread'].includes(all.before.reason ?? ''), times = other ? null : d.plan?.times ?? null;
   const planned = times ? [at[0], times.offBlocks, times.takeOff, ...(away ? [null, null] : [times.landing, times.onBlocks])] : at.map(() => null);

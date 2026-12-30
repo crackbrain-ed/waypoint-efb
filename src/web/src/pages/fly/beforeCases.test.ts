@@ -450,6 +450,14 @@ test('the last flights stand under the first screen: three rows, a finished one 
   assert.deepEqual(rows.map((r) => !!r.querySelector('button')), [true, false, true]);
   assert.match(rows[1].textContent!, /XEXC to XEXB.*Ended incomplete/);
   b.end();
+  const judged = beforeViews.recent();
+  Object.assign(judged.snapshot.recent![1], { ended: { kind: 'stoppedInFlight', airport: null } });
+  Object.assign(judged.snapshot.recent![0], { ended: { kind: 'returned', airport: 'XEXB' } });
+  const told = await openBefore(judged), says = told.page.all('.wl-app-shell__below li');
+  assert.deepEqual(says.map((r) => !!r.querySelector('button')), [true, true, true]);
+  assert.match(says[0].textContent!, /Returned to XEXB/);
+  assert.match(says[1].textContent!, /Stopped in flight/);
+  told.end();
   // Without flights the words stand in the empty part under the line, and nothing is under the page: it does not scroll.
   for (const [value, says] of [[[], 'No flights yet.'], [null, 'Your flights file was not read.']] as const) {
     const view = before('vamsysVatsim');
