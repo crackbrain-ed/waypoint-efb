@@ -296,7 +296,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             StillTracks.Nothing => made ? new(null, NoTracking, LeftTo.Pilot) { LookFirst = true } : new(null, $"{Needs}start the flight in {name}.", LeftTo.Pilot),
             StillTracks.OtherFlight => new(null, OtherFlight + LoadIt, LeftTo.Pilot) { LookFirst = true },
             StillTracks.Asks => new(null, AsksLine, LeftTo.Pilot),
-            StillTracks.NotRunning => new(null, $"Waiting for {name} to run.", LeftTo.WayPoint),
+            // wayPoint may have started the flight before, so it does nothing more here.
+            StillTracks.NotRunning => new(null, $"Waiting for {name} to run.", LeftTo.Pilot),
             _ => new(null, made ? MayBeStarted : LookThere, LeftTo.Pilot) { LookFirst = true },
         };
     }

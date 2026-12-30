@@ -324,7 +324,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
             case End.Connected: return ($"{Client} is connected: waiting for {Network} to show you.", LeftTo.WayPoint);
             case End.Stopped: return (names.StoppedLine, LeftTo.Pilot);
             case End.AlreadyConnected: return (names.AnswerLine(ClientAnswer.AlreadyConnected), LeftTo.Pilot);
-            case End.SimNotReady or End.Failed when f.Link is ClientState.None or ClientState.Old: return (names.LinkLine(f.Link), LeftTo.Pilot);
+            case End.SimNotReady or End.Failed when f.Link is ClientState.None or ClientState.Old: return (names.LinkLine(f.Link)!, LeftTo.Pilot);
             case End.SimNotReady or End.Failed when AsksAgain:
                 return _again || RetryIn == 0 ? WaitLine(f) ?? ($"wayPoint asks {Client} again.", LeftTo.WayPoint)
                     : ($"{Client} says the sim isn't ready yet. wayPoint keeps asking.", LeftTo.WayPoint);
@@ -337,7 +337,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         }
         return f.Link switch
         {
-            ClientState.None or ClientState.Old => (names.LinkLine(f.Link), LeftTo.Pilot),
+            ClientState.None or ClientState.Old => (names.LinkLine(f.Link)!, LeftTo.Pilot),
             ClientState.Connected { Type: null } c when c.Callsign.Equals(f.Callsign, StringComparison.OrdinalIgnoreCase) =>
                 ($"{Client} is connected as an observer: look in {Client}.", LeftTo.Pilot),
             ClientState.Connected c when !Ours(c, f.Callsign) && f.Callsign is not null =>
