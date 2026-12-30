@@ -397,6 +397,7 @@ enough
 enroute
 entries
 entry
+enum
 environment
 equally
 equipment
