@@ -314,10 +314,10 @@ test('from the taxi the aircraft moves on by the planned taxi less the pushback,
       change(s);
     });
     const share = (...how: Parameters<typeof drawn>) => Math.round(((drawn(...how).line.aircraft.at - from) / (next - from)) * 1000) / 1000;
-    assert.deepEqual([share(0), share(1), share(3.5), share(6), share(9), share(90)], [0, 0, 0.25, 0.5, 0.8, 0.8], `${view}, ${late} min late`);
+    assert.deepEqual([share(0), share(1), share(3.5), share(6), share(9), share(90)], [0, 0, 0.2, 0.4, 0.64, 0.8], `${view}, ${late} min late`);
     assert.equal(share(6, 7), 0.8, 'a longer pushback leaves less');
     assert.deepEqual([share(6, 12), share(6, 2, 12, noPlan), share(6, 2, 12, (s) => { s.flight!.ground!.since = null; }), share(6, 2, 12, (s) => { s.flight!.figures[key] = null; })], [0, 0, 0, 0], 'nothing to go by');
-    assert.equal(share(6, 2, 12, (s) => { s.sim.state = 'paused'; s.sim.since = later(s.now, -2.5); }), 0.25, 'paused it stands');
+    assert.equal(share(6, 2, 12, (s) => { s.sim.state = 'paused'; s.sim.since = later(s.now, -2.5); }), 0.2, 'paused it stands');
     const d = drawn(6), [here, ahead] = view === 'taxiOut' ? ['taxiOut', 'to'] : ['taxiIn', 'on'];
     assert.deepEqual([node(d, here).state, node(d, ahead).state, d.picture.list[0]], ['done', 'ahead', `The aircraft is between ${node(d, here).label} and ${node(d, ahead).label}`]);
     for (const width of [1304, 390]) { const { model } = d.picture, v = drawnOf(model), stops = layoutOf(model, v, viewOf(model, v, { width, height: 364 })).stops; assert.ok(stops.some((x) => x.stop.id === here && x.look !== 'dot'), `${here} at ${width}`); }
@@ -336,7 +336,8 @@ test('on the taxi out the aircraft stands by the way left to the runway, whateve
     assert.ok(m.built);
     return [Math.round(m.line.aircraft.at * 100) / 100, node(m, 'to').state];
   };
-  assert.deepEqual([undefined, 0, 0.3, 0.62, 1].map((way) => placed(way)[0]), [1.8, 1, 1.3, 1.62, 1.8]);
+  assert.deepEqual([undefined, 0, 0.3, 0.62, 1].map((way) => placed(way)[0]), [1.8, 1, 1.24, 1.5, 1.8]);
+  assert.deepEqual([0.8, 0.9, 0.96].map((way) => placed(way)[0]), [1.64, 1.72, 1.77], 'it moves on until the end');
   assert.deepEqual([placed(1)[1], placed(1, 1.8)[1]], ['ahead', 'ahead']);
   assert.equal(placed(undefined, 1.4, (s) => part(s, 'linedUp'))[0], gateAt.to, 'from an intersection the line-up brings it to Take-off');
   assert.equal(placed(0.3, 1.5)[0], 1.5, 'where it was shown stays behind it');
@@ -360,6 +361,8 @@ test('at the stand the sentence tells what the handling says, and nothing it did
   assert.deepEqual(says('called'), ['GSX is called for the pushback.', ask]);
   assert.deepEqual(says('called', (s) => { s.flight!.loading!.pushback = 'running'; }), ['GSX has begun the pushback.', ask]);
   assert.equal(says('called', (s) => { delete s.flight!.loading!.pushback; })[0], 'Loaded. Push back when cleared.');
+  // The values say that it still boards; the sentence has what was asked for last.
+  for (const [pushback, text] of [['called', 'GSX is called for the pushback.'], ['running', 'GSX has begun the pushback.']] as const) assert.deepEqual(says('stand', (s) => { s.flight!.loading!.pushback = pushback; }), [text, ask]);
   const d = at('called', (s) => { s.flight!.loading!.pushback = 'running'; });
   assert.deepEqual([d.line.aircraft.at, node(d, 'off').state], [-1, 'ahead'], 'the aircraft has not left');
 });

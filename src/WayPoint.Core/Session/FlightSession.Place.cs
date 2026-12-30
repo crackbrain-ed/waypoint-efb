@@ -53,8 +53,8 @@ public sealed partial class FlightSession
         {
             var plan = Plan?.Picked;
             var from = plan?.Origin.Icao ?? flight.Start?.From;
-            runway = RunwayOf(from is null ? null : Network?.DepartureOf(from, plan?.OriginRunway, at), plan?.OriginRunway, landing: false)?.Runway;
-            left = TaxiWay.Left(_maps, Runways, from, runway, sample);
+            runway = RunwayOf(from is null || Network is not { } network ? [] : network.DepartureRunways(from, at), plan?.OriginRunway)?.Runway;
+            left = TaxiWay.Left(_maps, Runways, from, runway, sample, _placeNow);
         }
         flight.State.Way = TaxiWay.Next(flight.State.Way, ground, runway, left);
     }

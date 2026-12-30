@@ -348,6 +348,28 @@ public sealed class PlaceSessionTests : IDisposable
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Under_a_pause_and_an_open_question_the_way_stays_as_it_was(bool asked)
+    {
+        Dispatched();
+        Maps(_rig, Planned);
+        Fly(_rig, 0, 300, false);
+        var id = _rig.Id;
+        if (asked)
+        {
+            Restart(302);
+            Maps(_rig, Planned);
+            Assert.Equal(FlightStatus.Interrupted, _rig.Now.Flight!.Status);
+        }
+        else _rig.Send(at => new SimPaused(at, 1));
+        var before = Stored(id).State.Way;
+        Assert.NotNull(before);
+        Fly(_rig, 303, 350, false);
+        Assert.Equal(before, Stored(id).State.Way);
+    }
+
+    [Theory]
     [InlineData("no plan")]
     [InlineData("another runway")]
     [InlineData("another airport")]

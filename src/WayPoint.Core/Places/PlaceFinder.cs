@@ -118,6 +118,22 @@ public static class PlaceFinder
         return Length(east + sin * back, north + cos * back);
     }
 
+    /// <summary>In metres, to the nearest point of its centreline.</summary>
+    public static double OffRunway(AirportRunway runway, double lat, double lon)
+    {
+        var (sin, cos) = Math.SinCos(runway.HeadingDeg * Math.PI / 180);
+        var (east, north) = Metres(runway.Latitude, runway.Longitude, lat, lon);
+        return Length(Math.Max(0, Math.Abs(east * sin + north * cos) - runway.LengthM / 2), east * cos - north * sin);
+    }
+
+    /// <inheritdoc cref="OffRunway(AirportRunway, double, double)"/>
+    public static double OffRunway(Airports.RunwayEnd end, double lat, double lon)
+    {
+        var (east, north) = Metres(end.Lat, end.Lon, lat, lon);
+        var (farE, farN) = Metres(end.Lat, end.Lon, end.FarLat, end.FarLon);
+        return OffLine(east, north, new(0, 0), new(farE, farN));
+    }
+
     private static double OffLine(double east, double north, TaxiPoint a, TaxiPoint b)
     {
         double alongE = b.EastM - a.EastM, alongN = b.NorthM - a.NorthM, e = east - a.EastM, n = north - a.NorthM;

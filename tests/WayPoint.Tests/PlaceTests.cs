@@ -230,7 +230,8 @@ public class PlaceTests
     [InlineData("1000 500 - 400", "0 0.5 0.5 0.6")]
     [InlineData("1000 500 P100 L0 400", "0 0.5 0.5 0.5 0.6")]
     [InlineData("1000 500 /27 2000 1000", "0 0.5 0.5 0.74")]
-    [InlineData("0 0 100 50", "0 0 0 0.5")]
+    [InlineData("0 0 100 50", "0 0 0 0.1")]
+    [InlineData("100 20 1500 750", "0 0.16 0.16 0.5")]
     public void The_way_behind_grows_and_never_goes_back(string metres, string shown)
     {
         TaxiWay? way = null;
@@ -257,6 +258,30 @@ public class PlaceTests
         Assert.Equal((1_552, 500, 3_324), (Left(0, 400), Left(-1_200, -400), Left(1_800, 400)));
         Assert.Equal((500, 500, 4_600), (Left(-1_200, 400, runway: "9"), Left(1_200, 400, runway: "27"), Left(1_500, -400, runway: "28")));
         Assert.Equal((null, null, null, null, null), (Left(0, 400, "XEXB"), Left(0, 400, runway: "18"), Left(0, 400, runway: null), Left(0, 400, slew: true), Left(0, 9_000)));
+    }
+
+    [Fact]
+    public void At_another_airport_than_the_plan_s_there_is_no_way()
+    {
+        var planned = Map(runways: [Strip(0, 5_000, 90, 9, 0)]);
+        var here = Map(runways: [Strip(0, 0, 90, 9, 0)], ident: "XEXC");
+        static string Row(string airport, double north)
+        {
+            string N(double v) => v.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
+            return string.Join('\t', airport, "9842", "150", "ASP", "09", N(Lat + north / Degree), N(Lon - 1_500 / EastDegree), "90", "", "27", N(Lat + north / Degree), N(Lon + 1_500 / EastDegree), "270", "");
+        }
+        var (both, alone, none) = (RunwayDirectoryTests.Read(Row("XEXA", 5_000), Row("XEXC", 0)), RunwayDirectoryTests.Read(Row("XEXA", 5_000)), RunwayDirectory.Empty);
+        double? Left(AirportMap[] maps, RunwayDirectory runways, double north, Place? now = null) => TaxiWay.Left(maps, runways, "XEXA", "09", At(0, north), now) is { } m ? Math.Round(m / 10) * 10 : null;
+
+        Assert.Equal((null, 1_500), (Left([planned, here], none, 100), Left([planned, here], none, 4_900)));
+        Assert.Equal((null, 1_500), (Left([], both, 100), Left([], both, 4_900)));
+        Assert.Null(Left([here], alone, 100));
+        // Nothing tells of the other airport here.
+        Assert.Equal(5_120, Left([], alone, 100));
+        // The name read of a stand or a taxiway says more than the nearest runway.
+        Assert.Null(Left([planned, here], none, 4_900, new(PlaceKind.Stand, "Stand 4", "XEXC")));
+        Assert.Equal(5_120, Left([planned, here], none, 100, new(PlaceKind.Taxiway, "Taxiway B", "XEXA")));
+        Assert.Null(Left([planned, here], none, 100, new(PlaceKind.None, null, "XEXA")));
     }
 
     [Fact]
