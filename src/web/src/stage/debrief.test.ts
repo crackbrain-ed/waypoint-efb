@@ -127,7 +127,7 @@ test('without a recorded landing the list with the flight has its way in on the 
 test('the disconnect counts with Stop, and says so when it is done', () => {
   const counts = debriefViews.disconnecting(), t = top(counts.told), at = t.questions![0], stop = at.presses[0];
   assert.match(at.sentence.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
-  assert.deepEqual([t.act, t.questions!.length, stop.press, (stop.args as { round: number }).round, t.buttons.link], ['act.disconnect', 1, 'dis.stop', 3, null]);
+  assert.deepEqual([t.act, t.questions!.length, stop.press, stop.name, (stop.args as { round: number }).round, t.buttons.link], ['act.disconnect', 1, 'dis.stop', 'Stop: disconnecting', 3, null]);
   assert.deepEqual(steps(t), ['Report sent: done', 'Disconnecting XAMPLE1: work', 'Off VATSIM: toCome']);
   const done = top(debriefViews.done().told);
   assert.deepEqual(steps(done), ['Report sent: done', 'Off VATSIM: done']);

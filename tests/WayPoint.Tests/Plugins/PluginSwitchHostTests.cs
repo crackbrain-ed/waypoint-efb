@@ -388,7 +388,7 @@ public sealed class PluginSwitchHostTests
         await run.Host.Command((_, _) => true);
         await Use(run.Host, "vatsim", true);
         var ask = FilingWindowHostTests.Run.Filing(await run.Host.State());
-        Assert.Equal(("stopped", "Not known if the plan was filed. Press Look at myVATSIM to see."), (ask.GetProperty("window").GetString(), ask.GetProperty("line").GetString()));
+        Assert.Equal(("stopped", "wayPoint doesn't know if the plan was filed. Look on myVATSIM first."), (ask.GetProperty("window").GetString(), ask.GetProperty("line").GetString()));
         await run.Quiet();
         await run.Feed();
         await run.Quiet();
@@ -403,7 +403,7 @@ public sealed class PluginSwitchHostTests
         await using var run = await Sent();
         await Use(run.Host, "vatsim", false);
         var ask = FilingWindowHostTests.Run.Filing(await run.Host.State());
-        Assert.Equal("wayPoint pressed File Plan. VATSIM is switched off, so wayPoint doesn't know whether the plan was filed. Look at myVATSIM in your browser, then press Done.", ask.GetProperty("line").GetString());
+        Assert.Equal("wayPoint pressed File Plan. VATSIM is switched off, so wayPoint doesn't know if the plan was filed. Look at myVATSIM in your browser, then press Done.", ask.GetProperty("line").GetString());
         Assert.Equal(("done", true, true), (ask.GetProperty("kind").GetString(), ask.GetProperty("canDone").GetBoolean(), ask.GetProperty("mayBeFiled").GetBoolean()));
         foreach (var name in new[] { "window", "open" }) Assert.False(ask.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null, name);
         await run.Host.Ok($"/api/flights/{run.Id}/asks/submitFiling/done");

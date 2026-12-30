@@ -72,7 +72,7 @@ export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | nul
   if (open.countdown && !lost) {
     return {
       act, state: 'work', sentence: counted(name, open.countdown.secondsLeft), steps: steps([name, 'work'], [off, 'toCome']), ask,
-      stop: { press: 'dis.stop', label: 'Stop', icon: 'stopped', args: { flight, round: open.countdown.round }, disabled: false },
+      stop: { press: 'dis.stop', label: 'Stop', name: 'Stop: disconnecting', icon: 'stopped', args: { flight, round: open.countdown.round }, disabled: false },
     };
   }
   return { act, state, sentence, steps: steps([state === 'turn' ? say('Disconnect in {client}') : name, state], [off, 'toCome']), stop: null, ask };

@@ -186,7 +186,7 @@ export const askRows: Record<PlanAsk['id'], AskRow> = {
   submitFiling: {
     stop: 'file', act: 'act.file', icon: 'globe', presses: submitFiling,
     says: ({ s, ask }) => (ask.window || live.filing(s)?.canOpen || (unseen(ask) && ask.mayBeFiled) ? null
-      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('Submit the flight plan at {network}.') }),
+      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('File your flight plan on {network}.') }),
   },
   // The pilot's alone: wayPoint loads nothing into the aircraft.
   loadAtOrigin: { stop: 'start', act: null, icon: 'plane', presses: (c) => own(c) },
@@ -239,7 +239,7 @@ export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
 /** The tracker's asks in the core's own words need their title: only what it says of wayPoint's handling stands alone. */
 const TITLED = /^(Your booking is ready|Press Next, then Start Flight there|Press Complete Flight, then Submit there)\.( wayPoint never sends it for you\.)?$/;
 /** The refresh is what is left to do there. No state of the core tells it from the lines that ask for something else. */
-const REFRESH_LEFT = /^(Your booking is ready\.$|wayPoint needs you: (press refresh|refresh) )/;
+const REFRESH_LEFT = /^(Your booking is ready\.$|wayPoint needs you: (open wayPoint, or press refresh|press refresh|refresh) )/;
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
   const { ask, s } = c, own = row.says?.(c);
@@ -283,5 +283,8 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (unseen(ask)) return !ask.canDone ? null : ask.id === ASK.refresh ? refreshEnds(ask) : UNSEEN;
   // The network's data can't be read now, and nobody knows when it can.
   if ((ask.id === 'submitFiling' || ask.id === 'connect' || ask.id === 'disconnect') && live.networkWhy(s)) return null;
-  return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after Submit.' : SEES;
+  // Once the aircraft moves the filings are not read any more. A plan that may be filed already: nothing promises that it will show.
+  if (ask.id === 'submitFiling' && live.active(s)) return ask.mayBeFiled ? say("{network} doesn't show it yet.") : null;
+  if (ask.id === 'submitFiling' && ask.mayBeFiled) return say("{network} doesn't show it yet. wayPoint keeps looking.");
+  return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after you file it.' : SEES;
 }

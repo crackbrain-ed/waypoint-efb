@@ -110,7 +110,7 @@ test('risk 5: one state earlier than done is not done', () => {
   // Sent is not filed: only the network's own data says that it has it.
   const sent = view('sent');
   assert.deepEqual([steps(sent).at(-1), node(sent, 'file').state], ['VATSIM has it: work', 'working']);
-  assert.equal(sent.sentence!.text, 'Sent. wayPoint checks that it is filed.');
+  assert.deepEqual([sent.sentence!.text, sent.sentence!.second], ['Sent. wayPoint checks that it is filed.', "If your plan doesn't show, wayPoint says so here."]);
   assert.ok(sent.sentence!.time);
   assert.equal(node(now(load('vatsim-filed')), 'file').state, 'done');
   const connecting = view('conn');
