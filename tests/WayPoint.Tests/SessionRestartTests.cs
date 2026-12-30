@@ -380,7 +380,7 @@ public sealed class SessionRestartTests : IDisposable
     private static SimSample Landed(double lon, double speed = 0) =>
         Ground(speed, speed > 0, lon: lon) with { TouchdownVelocityFps = 5, TouchdownPitchDeg = 3, TouchdownBankDeg = 1, PeakG = 1.6 };
 
-    /// <summary>In the cruise, then either stopped with Resume pressed before the sim is read again, or put elsewhere at once.</summary>
+    /// <summary>In the cruise, then either stopped with Resume pressed before the sim is read again, or loaded on the ground near.</summary>
     private Rig LandingUnseen(bool restart, Func<int, SimSample> then)
     {
         if (restart)
@@ -390,7 +390,7 @@ public sealed class SessionRestartTests : IDisposable
             return rig.Connect().Run(1, then);
         }
         _rig = new Rig(_folder);
-        _rig.Connect().Parked().Taxi().Climb(200).Level(200, 7500).Run(10, then);
+        _rig.Connect().Parked().Taxi().Climb(200).Level(200, 7500).Load().Run(10, then);
         Assert.Equal(CommandResult.Ok, _rig.Session.Resume(_rig.Id, At(_rig.T)));
         return _rig;
     }
@@ -402,7 +402,7 @@ public sealed class SessionRestartTests : IDisposable
     [InlineData(false, true)]
     public void A_flight_whose_landing_nobody_saw_ends_and_nothing_is_made_up_about_it(bool restart, bool taxis)
     {
-        const double there = -23;
+        const double there = -24.5;
         var rig = LandingUnseen(restart, _ => Landed(there, taxis ? 10 : 0));
         Assert.Equal((FlightStatus.Open, null), (rig.Now.Flight!.Status, rig.Now.Stage.Id));
         if (taxis)
@@ -439,7 +439,7 @@ public sealed class SessionRestartTests : IDisposable
     [InlineData("no position")]
     public void What_shows_no_landing_does_not_end_a_flight_taken_up_again(string what)
     {
-        const double there = -23;
+        const double there = -24.5;
         var rig = LandingUnseen(true, t => what switch
         {
             "back at the departure" => Ground(),

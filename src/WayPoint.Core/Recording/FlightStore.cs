@@ -1032,6 +1032,8 @@ public sealed class FlightStore : IFlightStore
         // What is left above the last segment was never used.
         if (batch.LastSegment is { } last)
             foreach (var table in ChildTables) Run($"DELETE FROM {table} WHERE flight_id = $id AND segment > $last", tx, ("$id", id), ("$last", last));
+        foreach (var segment in batch.Elsewhere)
+            foreach (var table in ChildTables) Run($"DELETE FROM {table} WHERE flight_id = $id AND segment = $segment", tx, ("$id", id), ("$segment", segment));
         foreach (var seq in batch.DroppedStages) Run("DELETE FROM stage_changes WHERE flight_id = $id AND seq = $seq", tx, ("$id", id), ("$seq", seq));
         Upsert(batch.Flight, tx);
         foreach (var table in ChildTables) Run($"UPDATE {table} SET segment = 0 WHERE flight_id = $id", tx, ("$id", id));

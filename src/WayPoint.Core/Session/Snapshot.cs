@@ -447,7 +447,17 @@ public sealed record InterruptionView(
     InterruptionCause Cause, DateTimeOffset At, DateTimeOffset? RecordingSince, FlightStage? StageBefore,
     bool ResumeWaiting, EndEffect OnEnd, DateTimeOffset? KeptSince, int KeptFlights, DateTimeOffset? DroppedSince,
     LastSeenView? LastSeen, bool ResumeWaits, bool ResumeSplits, DateTimeOffset? OffBlocksAt, DateTimeOffset? LandedAt,
-    FlightStage? FirstStage);
+    FlightStage? FirstStage)
+{
+    /// <summary>Set while the aircraft in the sim is too far from the flight to be its own: Resume then waits.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ElsewhereView? Elsewhere { get; init; }
+}
+
+/// <param name="Airport">Where it stands; null in the air and away from any airport.</param>
+/// <param name="Nm">From where the flight was last seen.</param>
+/// <param name="SeenInAir">The flight, when it was last seen.</param>
+public sealed record ElsewhereView(string? Airport, int Nm, bool SeenInAir);
 
 /// <summary>Worked out from the recorded samples; null means can't tell.</summary>
 /// <param name="Readable">False when the recorded track can't be read.</param>

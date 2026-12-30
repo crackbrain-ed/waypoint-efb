@@ -216,6 +216,7 @@ public sealed class FlightFigures
         _gaps.ToArray());
 
     public double? LastFuelKg { get; private set; }
+    internal double? LastHeightFt => _last?.Sample.HeightAboveGroundFt;
 
     public LastSeenView? LastSeen => _lastConfirmed is not { } row ? null : new(
         row.At, row.Sample.Latitude, row.Sample.Longitude, row.Sample.AltitudeFt, row.Sample.PressureAltitudeFt,

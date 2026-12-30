@@ -55,6 +55,14 @@ public sealed record SavedState
     /// <summary>The segment in which the flight reached On stand, kept when a later flight is put under the question.</summary>
     public int? LandedSegment { get; set; }
 
+    /// <summary>The last reading that is the flight's own, once it was interrupted. Null in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OwnPlace? OwnLast { get; set; }
+
+    /// <summary>The segments recorded where this flight can't be, oldest first. Resume takes none of them. Null in older files and while there is none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ElsewhereSegment>? Elsewhere { get; set; }
+
     /// <summary>
     /// Kept when a detector that had seen the aircraft airborne is thrown away: the flight may have no stage row
     /// that says it flew. Empty in older files, where only the rows tell.
@@ -241,6 +249,14 @@ public sealed record StartMark(
     string Tool, string State, string? Why, DateTimeOffset? TriedAt, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt,
     string? ClosedHow, string? Fact, string? Name = null, bool AfterSim = false, bool HasOptions = false);
 
+/// <param name="Grounded">Null when it can't be told.</param>
+/// <param name="HeightFt">Above the ground. Null where it was not read.</param>
+public sealed record OwnPlace(double Lat, double Lon, DateTimeOffset At, bool? Grounded, double? HeightFt = null);
+
+/// <param name="Since">The flight's last own reading before it.</param>
+/// <param name="Until">The first reading back at the flight's place. Null until then.</param>
+public sealed record ElsewhereSegment(int Segment, DateTimeOffset Since, DateTimeOffset? Until);
+
 /// <param name="Seq">The next stage seq at that moment: stage rows from it on came after the flying.</param>
 public sealed record FlownMark(int Segment, long Seq);
 
@@ -420,8 +436,11 @@ public sealed record ResumeBatch(StoredFlight Flight, IReadOnlyList<EventRow> Ev
     /// <summary>The last segment that is this flight's, or null when every segment is.</summary>
     public int? LastSegment { get; init; }
 
-    /// <summary>Flights of their own, from segments above <see cref="LastSegment"/>.</summary>
+    /// <summary>Flights of their own, from segments above <see cref="LastSegment"/> or among <see cref="Elsewhere"/>.</summary>
     public IReadOnlyList<SplitFlight> Later { get; init; } = [];
+
+    /// <summary>Segments that are not this flight's: what no flight of <see cref="Later"/> takes is deleted.</summary>
+    public IReadOnlyList<int> Elsewhere { get; init; } = [];
 }
 
 /// <summary>One flight's approach on fixed distances, kept so that the last ten can be drawn without reading every sample again.</summary>

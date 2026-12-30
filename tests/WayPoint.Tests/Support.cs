@@ -220,7 +220,8 @@ internal sealed class Rig : IDisposable
     }
 
     /// <summary>A sim that already holds a flight. A test of Dispatch uses <see cref="Loads"/>.</summary>
-    public Rig Connect() => Send(at => new SimConnected(at, "MSFS 2024"))
+    /// <param name="began">When the sim was started. Null: it doesn't say.</param>
+    public Rig Connect(int? began = null) => Send(at => new SimConnected(at, "MSFS 2024") { StartedAt = began is { } t ? Support.At(t) : null })
         .Send(at => new SimFlightLoaded(at, false, true)).Send(at => new SimRunning(at, true));
 
     /// <summary>MSFS starts and loads its flight, with a tick each second.</summary>

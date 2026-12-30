@@ -90,12 +90,23 @@ internal static class Rule10
         return [.. gaps.Select(g => (g.From, Back(evening, moments, g.From) is { } back && back < g.To ? back : g.To))];
     }
 
-    /// <summary>The first reading a running core got after the gap began: no gap is longer. One that a crash made begins with what was not saved yet.</summary>
+    /// <summary>The first reading a running core got after the gap began: no gap is longer. What is read where the flight can't be is not its own. One that a crash made begins with what was not saved yet.</summary>
     private static DateTimeOffset? Back(Evening evening, IReadOnlyList<Moment> moments, DateTimeOffset from)
     {
         var steps = moments.Zip(moments.Skip(1)).ToList();
         if (steps.FirstOrDefault(s => s.First.Run != s.Second.Run && from >= s.First.At - Written && from <= s.Second.At) is { Second: { } started }) from = started.At;
-        return evening.Truth.Readings.FirstOrDefault(r => r.At > from && !Rule2.Nowhere(r.Sample) && steps.Any(s => s.First.Run == s.Second.Run && r.At > s.First.At && r.At <= s.Second.At))?.At;
+        return evening.Truth.Readings.FirstOrDefault(r => r.At > from && !Rule2.Nowhere(r.Sample) && steps.Any(s => s.First.Run == s.Second.Run && r.At > s.First.At && r.At <= s.Second.At) && !Away(evening, from, r.At))?.At;
+    }
+
+    /// <summary>By the world alone: since its last reading up to <paramref name="cut"/> the sim put the aircraft somewhere this flight can't be.</summary>
+    private static bool Away(Evening evening, DateTimeOffset cut, DateTimeOffset at)
+    {
+        var path = Rule2.Path(evening, null, at);
+        if (path.LastOrDefault(r => r.At <= cut && r.At < at) is not { } last || path[^1] is not { } now || !evening.Truth.Happened.Any(h => h is SimFlightLoaded { Initial: false } or SimClosed && h.At >= last.At && h.At <= now.At)) return false;
+        var far = Geo.DistanceNm(last.Sample.Latitude!.Value, last.Sample.Longitude!.Value, now.Sample.Latitude!.Value, now.Sample.Longitude!.Value);
+        return far > (High(last.Sample) && High(now.Sample) ? 50 : 10) || (Rule2.Up(last.Sample) && !Rule2.Up(now.Sample) && evening.Truth.Airports["XEXA"] is var gate
+            && Geo.DistanceNm(gate.Lat, gate.Lon, now.Sample.Latitude!.Value, now.Sample.Longitude!.Value) <= 5);
+        static bool High(SimSample s) => Rule2.Up(s) && s.HeightAboveGroundFt >= 3000;
     }
 
     private static bool Near(List<long> track, DateTimeOffset at)
@@ -120,16 +131,19 @@ internal static class Rule10
             if (Said(evening, before, m, id, [Words.Reset, Words.Restore, .. was.Flight.Active ? Array.Empty<string>() : [Words.StopDispatch]])) continue;
             // These settle what came after an interruption. The flight itself stays.
             var settled = Said(evening, before, m, id, Words.EndFlight, Words.Resume);
+            // A Resume that waited takes effect when the aircraft is back, and lets go only of what was read away from the flight.
+            var back = before.State?.Flight is { Interruption.ResumeWaiting: true } waited && waited.Id == id && m.State?.Flight is { Interruption: null, Status: FlightStatus.Open } on && on.Id == id;
+            bool LetGo(int segment, DateTimeOffset at) => back && segment > 0 && was.Flight.InterruptedAt is { } cut && Away(evening, cut, at);
             if (m.Kept!.Of(id) is not { } now)
             {
                 yield return new("10c", m.Step, "flight", "a flight is gone, and the pilot did not say so");
                 continue;
             }
             // A part that becomes a flight of its own takes its rows with it.
-            if (!settled && was.Flight.Active && was.Flight.Stages.Any(s => !m.Kept.Flights.Any(f => f.Flight.Stages.Any(t => (t.Stage, t.At, t.NoticedAt) == (s.Stage, s.At, s.NoticedAt)))))
+            if (!settled && was.Flight.Active && was.Flight.Stages.Any(s => !LetGo(s.Segment, s.NoticedAt) && !m.Kept.Flights.Any(f => f.Flight.Stages.Any(t => (t.Stage, t.At, t.NoticedAt) == (s.Stage, s.At, s.NoticedAt)))))
                 yield return new("10c", m.Step, "stage", "a stage is gone or changed");
             // Until it moves, what the sim said is read anew. What was done for it is not.
-            if (was.Events.Any(e => !(settled && e.Segment > 0) && (was.Flight.Active || e.Kind is not (EventKind.PauseOn or EventKind.PauseOff or EventKind.SilentFrom or EventKind.SilentTo))
+            if (was.Events.Any(e => !(settled && e.Segment > 0) && !LetGo(e.Segment, e.At) && (was.Flight.Active || e.Kind is not (EventKind.PauseOn or EventKind.PauseOff or EventKind.SilentFrom or EventKind.SilentTo))
                 && !m.Kept.Flights.Any(f => f.Events.Any(n => (n.Kind, n.At, n.Detail) == (e.Kind, e.At, e.Detail)))))
                 yield return new("10c", m.Step, "event", "an event is gone or changed");
             if (!settled && ((was.Flight.Active && was.Flight.StartedAt != now.Flight.StartedAt) || (was.Flight.EndedAt is { } ended && now.Flight.EndedAt != ended)))
