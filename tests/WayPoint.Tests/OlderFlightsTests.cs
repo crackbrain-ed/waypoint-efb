@@ -24,10 +24,12 @@ public sealed class OlderFlightsTests : ReportKeptSetUp
     private JsonObject _was = [];
 
     /// <summary>Puts the older version's file in place and starts this version on it, without the sim.</summary>
-    private void Update(string version, string name, Action<JsonObject>? change = null, bool open = true)
+    private void Update(string version, string name, Action<JsonObject>? change = null, bool open = true, Action<JsonNode>? tables = null)
     {
         var file = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "older-flights", version, name + ".json")))!;
         _now = (int)file["now"]!;
+        tables?.Invoke(file["tables"]!);
+        file = JsonNode.Parse(file.ToJsonString())!;
         using (var db = new SqliteConnection($"Data Source={_folder.Db};Pooling=False"))
         {
             db.Open();
@@ -113,9 +115,9 @@ public sealed class OlderFlightsTests : ReportKeptSetUp
     [InlineData("1.0.18", "air-interrupted", "resume", "interrupted", "OwnLast ReportMarks")]
     [InlineData("1.0.17", "air-back-at-gate", "resume", "interrupted", "OwnLast Elsewhere ReportMarks")]
     [InlineData("1.0.18", "air-back-at-gate", "resume", "interrupted", "OwnLast Elsewhere ReportMarks")]
-    [InlineData("1.0.17", "stand-after-restart", "resume", "interrupted", "OwnLast")]
-    [InlineData("1.0.18", "stand-after-restart", "resume", "interrupted", "OwnLast")]
-    [InlineData("1.0.18", "stand-after-sim-closed", "resume", "interrupted", "OwnLast ReportMarks")]
+    [InlineData("1.0.17", "stand-after-restart", "resume", "interrupted", "OwnLast StoodInOlder")]
+    [InlineData("1.0.18", "stand-after-restart", "resume", "interrupted", "OwnLast StoodInOlder")]
+    [InlineData("1.0.18", "stand-after-sim-closed", "resume", "interrupted", "OwnLast StoodInOlder ReportMarks")]
     [InlineData("1.0.17", "report-open", "report, may be sent", "completed", "Report")]
     [InlineData("1.0.18", "report-open", "report, may be sent", "completed", "Report")]
     [InlineData("1.0.18", "report-tried", "report, may be sent", "completed", "Report")]
@@ -190,10 +192,12 @@ public sealed class OlderFlightsTests : ReportKeptSetUp
     [Theory]
     [InlineData("1.0.17", "stand-after-restart", true)]
     [InlineData("1.0.18", "stand-after-restart", true)]
+    [InlineData("1.0.18", "stand-after-restart", true, true)]
     [InlineData("1.0.18", "stand-after-sim-closed", false)]
-    public void Parked_under_the_question_it_arrived_and_its_report_waits_for_the_pilot(string version, string name, bool sends)
+    public void Parked_under_the_question_it_arrived_and_its_report_waits_for_the_pilot(string version, string name, bool sends, bool restarted = false)
     {
         Update(version, name);
+        if (restarted) Restart();
         SimAgain();
         Assert.Equal(CommandResult.Ok, _session.Resume(Id, At(_now)));
         Log(TrackerSign.Completed);
@@ -202,6 +206,57 @@ public sealed class OlderFlightsTests : ReportKeptSetUp
         Assert.Equal(new ReportView(sends, false, true, sends ? null : Snap().Flight!.Report!.Held), Snap().Flight!.Report);
         Assert.Equal(sends ? CommandResult.Ok : CommandResult.ReportYours, _session.SendReport(Id, At(_now)));
         Assert.Equal(sends ? TrackerStep.Complete : null, Turns(End()));
+    }
+
+    /// <summary>This version read it land and park under the question: one more restart takes nothing from its report.</summary>
+    [Fact]
+    public void Parked_under_the_question_of_this_version_its_report_goes_out_as_always()
+    {
+        Update("1.0.18", "air");
+        Sim(Samples.Length - 1317, i => Samples[1317 + i], connect: true);
+        Assert.Equal((FlightStatus.Interrupted, true), (Status, (bool)State["Stopped"]!));
+        Restart();
+        SimAgain();
+        Assert.Equal(CommandResult.Ok, _session.Resume(Id, At(_now)));
+        Log(TrackerSign.Completed);
+        Assert.Equal((FlightStatus.Completed, false), (Status, Snap().Flight!.Report!.AfterRestart));
+        Assert.Equal(TrackerStep.Complete, Turns(End(), 90));
+    }
+
+    /// <summary>Left parked back at its departure, it is flown again after Resume: this version sees that end.</summary>
+    [Fact]
+    public void Flown_on_after_Resume_its_end_is_not_one_from_before()
+    {
+        Update("1.0.18", "stand-after-restart", state => state["Detector"]!["Longitude"] = -25.0);
+        Sim(5, _ => Gate, connect: true);
+        Assert.Equal(CommandResult.Ok, _session.Resume(Id, At(_now)));
+        Assert.Equal((FlightStatus.Open, EndKind.Returned), (Status, _store.Load(Id)!.State.End!.Kind));
+        Assert.Null(Turns(End(), 5));
+        Sim(Samples.Length, i => Samples[i]);
+        Assert.Equal((FlightStatus.Completed, false), (Status, Snap().Flight!.Report!.AfterRestart));
+    }
+
+    [Fact]
+    public void The_cause_kept_with_the_flight_alone_marks_what_MSFS_cut_off()
+    {
+        Update("1.0.18", "air-interrupted", state => state.Remove("SegmentCause"));
+        Assert.True((bool?)State["ReportMarks"]?["Interrupted"]);
+    }
+
+    /// <summary>Loaded at the gate, then at the flight's last place again, all read by the older version.</summary>
+    [Fact]
+    public void What_was_read_elsewhere_ends_with_the_first_reading_back_at_its_place()
+    {
+        var back = 0L;
+        Update("1.0.18", "air-back-at-gate", state => state["Segment"] = 2, tables: tables =>
+        {
+            var rows = tables["track_samples"]!.AsArray();
+            var again = rows.Last(r => (int)r!["segment"]! == 0)!.DeepClone();
+            (again["seq"], again["segment"], again["at"]) = (600, 2, back = (long)rows[^1]!["at"]! + 60_000);
+            rows.Add(again);
+        });
+        var apart = Assert.Single(_store.Load(Id)!.State.Elsewhere!);
+        Assert.Equal((1, DateTimeOffset.FromUnixTimeMilliseconds(back)), (apart.Segment, apart.Until));
     }
 
     /// <summary>Its stand is read by this version, so its end is judged and its report goes out as always.</summary>

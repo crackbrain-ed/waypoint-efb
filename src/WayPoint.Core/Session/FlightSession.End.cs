@@ -199,8 +199,10 @@ public sealed partial class FlightSession
         flight.Stages.LastOrDefault(s => s.Stage == FlightStage.OnStand) is { } row ? row.At ?? row.NoticedAt : flight.State.Detector.LastAt;
 
     /// <summary>It moves again: no end holds any more, and where it landed first is kept.</summary>
-    private static void GoesOn(StoredFlight flight)
+    private void GoesOn(StoredFlight flight)
     {
+        _stoodBefore = null;
+        if (_handling?.FlightId == flight.Id) _handling.GoesOn();
         var landing = flight.Stages.FirstOrDefault(s => s.Stage == FlightStage.TaxiIn);
         flight.State.FirstLanding ??= new(flight.State.End?.Airport, landing?.At ?? landing?.NoticedAt);
         flight.State.End = null;

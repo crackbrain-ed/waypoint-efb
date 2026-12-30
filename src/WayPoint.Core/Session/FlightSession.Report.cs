@@ -41,10 +41,10 @@ public sealed partial class FlightSession
     /// <summary>The flight held was finished before this run. Nothing of it goes on but its report.</summary>
     private bool ReportOnly => _takenForReport is { } kept && kept.FlightId == _flight?.Id;
 
-    /// <summary>The interrupted flight that stood parked already when this run took it up: only Resume was missing to finish it.</summary>
+    /// <summary>The interrupted flight that an older version left parked, with only Resume missing to finish it. Null once it goes on.</summary>
     private string? _stoodBefore;
 
-    /// <summary>This run did not see how it ended: nothing is pressed for its report before "Send it".</summary>
+    /// <summary>Finished before this run, or its end was read by an older version alone: nothing is pressed for its report before "Send it".</summary>
     private bool EndedBefore => ReportOnly || (_stoodBefore is { } id && id == _flight?.Id);
 
     /// <summary>The report of the finished flight on screen while it is not seen as sent; null otherwise.</summary>

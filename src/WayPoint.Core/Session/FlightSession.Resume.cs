@@ -57,7 +57,6 @@ public sealed partial class FlightSession
             }
             BackAtPlace(flight, first.At);
             state.OwnLast = new(last.Sample.Latitude!.Value, last.Sample.Longitude!.Value, last.At, FlightPresence.Grounded(last.Sample), last.Sample.HeightAboveGroundFt);
-            _recorder.Touch();
         }
     }
 
