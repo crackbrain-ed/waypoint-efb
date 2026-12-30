@@ -3,7 +3,7 @@ import type { PlanPost } from './answer.ts';
 import { readingWords } from './reading.ts';
 import type { AwayView, Snapshot } from './state.ts';
 import { isAirline, networkOf } from './viewModel.ts';
-import { durationText, formatNumber, formatTime } from './wire/format.ts';
+import { durationText, formatNumber, formatTime, inAbout } from './wire/format.ts';
 
 export interface AwayPressed { words: string; what: PlanPost; icon?: string }
 export interface AwayBar {
@@ -39,7 +39,7 @@ function ahead(s: Snapshot, away: AwayView): string {
   const route = place && 'next' in place ? place : null;
   const down = s.stage.id === 'descent' || s.stage.id === 'approach';
   const tod = down ? 'Your aircraft has started down'
-    : route?.todMinutes != null ? `Top of descent in ${durationText(route.todMinutes * 60000)}` : 'Top of descent: not known';
+    : route?.todMinutes != null ? `Top of descent ${inAbout(route.todMinutes)}` : 'Top of descent: not known';
   const next = atc?.next[0];
   const station = atc?.state === 'none' || atc?.state === 'ok' && !next ? 'No ATC online ahead'
     : next && next.minutes !== null ? `Next ATC ${next.callsign}, likely in ${durationText(next.minutes * 60000)}`

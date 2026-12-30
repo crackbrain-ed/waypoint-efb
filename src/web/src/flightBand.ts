@@ -114,7 +114,9 @@ export function flightBand(s: Snapshot, lost: boolean): Band {
     if (i === at && inAir && place && (id === 'toc' ? place.tocNm === null : id === 'tod' && place.todNm === null) && times?.[planned[id]]) {
       return { ...base, state: 'next', at: null, kind: null, note: 'passed', late: false, difference: null };
     }
-    const about = inAir ? estimate[id] ?? null : null;
+    if (inAir && flight?.notHeadingThere) return { ...base, state: i === at ? 'next' : 'todo', at: null, kind: null, note: 'not known', late: false, difference: null };
+    // Where the stage is not known no time ahead is worked out.
+    const about = inAir && stage === leg ? estimate[id] ?? null : null;
     const time = about ?? plan;
     const kind = about ? 'estimate' as const : plan ? 'plan' as const : null;
     return {
@@ -166,6 +168,7 @@ export function gateRows(g: Gate): { label: string; at: string | null; words: st
   if (g.state === 'done') rows.push({ label: 'Actual', at: g.at, words: null });
   else if (g.state === 'missed') rows.push({ label: 'Actual', at: null, words: 'not seen' });
   else if (g.kind === 'estimate') rows.push({ label: 'Estimate', at: g.at, words: null });
+  else if (g.note === 'not known') rows.push({ label: 'Estimate', at: null, words: g.note });
   if (g.difference) rows.push({ label: 'Difference', at: null, words: g.difference });
   return rows;
 }

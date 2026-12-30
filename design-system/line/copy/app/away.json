@@ -9,7 +9,7 @@
   "Connect now",
   "File SimBrief's plan",
   "Your aircraft has started down",
-  "Top of descent in {todMinutes}",
+  "Top of descent {todMinutes}",
   "Top of descent: not known",
   "No ATC online ahead",
   "Next ATC {callsign}, likely in {minutes}",

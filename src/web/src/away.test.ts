@@ -83,7 +83,7 @@ test('a disconnect that was not saved says what to do in vPilot, and a connectio
 test('away says top of descent and the next ATC, each as far as it can be told', () => {
   const next = { callsign: 'LOVV_CTR', name: 'Wien', frequency: '134.350', distanceNm: 180.4, minutes: 25.2, atArrival: false };
   const atc = { state: 'ok' as const, why: null, hereKnown: true, here: [], next: [next], nearUnplaced: [], spans: [] };
-  assert.match(line('away', {}, { atc }), /^Top of descent in \d+ min · Next ATC LOVV_CTR, likely in 25 min$/);
+  assert.match(line('away', {}, { atc }), /^Top of descent in about \d+ min · Next ATC LOVV_CTR, likely in 25 min$/);
   assert.match(line('away', {}, { atc: { ...atc, next: [{ ...next, minutes: null }] } }), /likely in 180 NM$/);
   assert.match(line('away', {}, { atc: { ...atc, state: 'none', next: [] } }), /No ATC online ahead$/);
   assert.equal(line('away', {}, { place: null }), 'Top of descent: not known · Next ATC: not known');

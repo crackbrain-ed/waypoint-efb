@@ -649,37 +649,37 @@
       "next": {
         "ident": "TOC",
         "distanceNm": 25.51116022390896,
-        "minutes": 4.254778266581933
+        "minutes": 5.530337134853937
       },
       "lastIdent": "XEXB",
       "toGoNm": 161.00808334116914,
-      "toGoMinutes": 26.853098319769458,
-      "landingAbout": "2026-01-10T10:41:51.1858991\u002B00:00",
+      "toGoMinutes": 28.280337134853937,
+      "landingAbout": "2026-01-10T10:43:16.820228\u002B00:00",
       "todNm": 83.54617134958343,
-      "todMinutes": 13.933918763176923,
-      "todAbout": "2026-01-10T10:28:56.0351257\u002B00:00",
+      "todMinutes": 13.780337134853937,
+      "todAbout": "2026-01-10T10:28:46.820228\u002B00:00",
       "tocNm": 25.51116022390896,
-      "tocMinutes": 4.254778266581933,
-      "tocAbout": "2026-01-10T10:19:15.2866959\u002B00:00",
+      "tocMinutes": 5.530337134853937,
+      "tocAbout": "2026-01-10T10:20:31.820228\u002B00:00",
       "plannedLevelFt": 12795.118047218899,
       "planFuelHereKg": 5900,
       "upcoming": [
         {
           "ident": "TOC",
           "distanceNm": 25.51116022390896,
-          "minutes": 4.254778266581933,
+          "minutes": 5.530337134853937,
           "altitudeFt": 25000
         },
         {
           "ident": "XAAAC",
           "distanceNm": 56.0041162908838,
-          "minutes": 9.34042570946106,
+          "minutes": 10.113670468187271,
           "altitudeFt": 25000
         },
         {
           "ident": "XAAAD",
           "distanceNm": 75.67700960690635,
-          "minutes": 12.621491650293923,
+          "minutes": 12.780337134853937,
           "altitudeFt": 25000
         }
       ]

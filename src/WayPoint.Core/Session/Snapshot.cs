@@ -248,6 +248,9 @@ public sealed record FlightView(
     public PlanReadView? PlanRead { get; init; }
     /// <summary>A RoutePlace, a CantTellPlace, or null without a plan.</summary>
     public object? Place { get; init; }
+    /// <summary>The aircraft is far from the booked destination and does not come nearer: no time ahead is told. Left out else.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NotHeadingThere { get; init; }
     public IReadOnlyList<AskView> Asks { get; init; } = [];
     /// <summary>The programs wayPoint starts for the flight; null without a run.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -464,7 +467,11 @@ public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? Landin
 
 public sealed record DebriefPlan(
     PlannedTimes Times, PlanDurations Durations, double? InitialAltitudeFt, string? Callsign, DebriefFuel Fuel,
-    IReadOnlyList<PlanFixView> Fixes);
+    IReadOnlyList<PlanFixView> Fixes)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? OriginRunway { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DestinationRunway { get; init; }
+}
 
 public sealed record StageEntry(FlightStage Id, DateTimeOffset? At, bool Repeat);
 

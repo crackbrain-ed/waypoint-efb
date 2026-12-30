@@ -3,10 +3,11 @@ import { gateRows, type GateId } from '../flightBand.ts';
 import { screenStage } from '../flightScreen.ts';
 import { endsOf } from '../flightPage.ts';
 import type { Snapshot } from '../state.ts';
-import { durationText, formatNumber, formatTime } from '../wire/format.ts';
+import { durationText, formatNumber, formatTime, inAbout } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { gatesOf, type LineNode } from './linePlace.ts';
 import { planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import { usedRows } from './runway.ts';
 import type { Page } from './values.ts';
 
 const WIRE = 'line.stop.more';
@@ -16,7 +17,7 @@ const tops = { toc: [live.toTopOfClimb, live.topOfClimbMinutes, 'air.toc'], tod:
 function distance(s: Snapshot, page: Page, id: GateId): StageRow[] {
   if (id !== 'toc' && id !== 'tod' && id !== 'ld') return [];
   const [nmTo, minutesTo, wire] = tops[id], nm = nmTo(s), minutes = screenStage(s) === 'unknown' ? null : minutesTo(s);
-  return nm == null ? [] : [simRow(s, page, wire, 'Distance', [`${formatNumber(nm)} NM`, minutes != null && `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '))];
+  return nm == null ? [] : [simRow(s, page, wire, 'Distance', [`${formatNumber(nm)} NM`, minutes != null && inAbout(minutes)].filter(Boolean).join(', '))];
 }
 
 /** A taxi has no time of its own: how long the plan has for it, and how long it took. */
@@ -43,7 +44,7 @@ export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[], here: number
     const g = gates.find((x) => x.id === n.id);
     const rows = n.id === 'gateOut' ? end(s, n) : !g ? taxi(s, page, n) : [
       ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
-      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state !== 'ahead' ? [] : distance(s, page, g.id)),
+      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...((g.id === 'to' || g.id === 'ld') && (g.state === 'done' || g.state === 'missed') ? usedRows(s, WIRE, g.id === 'to' ? 'from' : 'to') : []), ...(n.state !== 'ahead' ? [] : distance(s, page, g.id)),
     ];
     return [n.id, { title: n.label, rows }];
   }));

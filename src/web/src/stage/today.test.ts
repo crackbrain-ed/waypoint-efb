@@ -210,7 +210,7 @@ test('risk 11: a row whose reading is not there has the reason and no figure', (
 test('the stage\'s list goes with the large value, and stays where no value is left', () => {
   const s = load('vatsim-cruise'), whole = stageModel(s, { lost: false });
   assert.ok(whole.built);
-  assert.deepEqual([whole.values[0].more.title, whole.values[0].more.rows[0]], ['Cruise', { wire: 'more.togo.in', label: 'To go', text: 'in 15 min' }]);
+  assert.deepEqual([whole.values[0].more.title, whole.values[0].more.rows[0]], ['Cruise', { wire: 'more.togo.in', label: 'To go', text: 'in about 18 min' }]);
   assert.deepEqual(whole.values.slice(1).map((v) => v.more.title), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel', 'Landing']);
   // Read now, a value says only what its name does not: how it is worked out, or that it is the plan's.
   const explains = (v: (typeof whole.values)[number]) => v.more.rows.flatMap((r) => (r.wire === 'more.source' || r.wire === 'more.method' ? [r.label] : []));

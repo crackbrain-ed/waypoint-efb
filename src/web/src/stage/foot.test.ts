@@ -57,9 +57,9 @@ test('the runway goes where the top has it, and comes back where it does not; af
 
 test('local first, then Zulu: the departure has now, the arrival the landing, and after it now', () => {
   const said = (s: Snapshot, more?: FootOptions) => both(s, more).map((a) => a.times.said);
-  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local about 08:39, about 10:39 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local about 08:42, about 10:42 UTC, landing, day']);
   assert.deepEqual(said(load('vatsim-taxi-in')), ['Local 08:45, 10:45 UTC, now', 'Local 08:45, 10:45 UTC, now']);
-  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local about 08:39, about 10:39 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local about 08:42, about 10:42 UTC, landing, day']);
   // Without a landing to come nobody says one.
   assert.equal(said(stageViews.cruise.offroute()[0])[1], 'Local 08:24, 10:24 UTC, now');
 });
@@ -99,7 +99,7 @@ test('risk 2: without a zone there is the Zulu time alone, and nothing stands fo
     const s = load('vatsim-cruise');
     arrivalOf(s).zone = zone;
     const { times } = both(s)[1];
-    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:39Z', 'about 10:39 UTC, landing, day']);
+    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:42Z', 'about 10:42 UTC, landing, day']);
   }
 });
 
@@ -136,7 +136,7 @@ test('an old report has its age, no forecast and no letter, and the clocks stay'
   const s = load('vatsim-cruise');
   arrivalOf(s).at = '2026-01-10T07:50:00Z';
   const [, to] = both(s);
-  assert.deepEqual([to.age, to.forecast, to.cells.some((c) => c.then || c.mark), to.times.zulu], ['2 h 34 min old', null, false, '10:39Z']);
+  assert.deepEqual([to.age, to.forecast, to.cells.some((c) => c.then || c.mark), to.times.zulu], ['2 h 34 min old', null, false, '10:42Z']);
 });
 
 test('the forecast stands beside the report where it is something else, and only at the arrival', () => {

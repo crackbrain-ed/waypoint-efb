@@ -872,8 +872,8 @@
         "planFuelHereKg": null,
         "upcoming": [
           {"ident":"<img src=x onerror=alert(1)>","distanceNm":11.740125936342864,"minutes":1.9580306125815485,"altitudeFt":25000},
-          {"ident":"XAAAC","distanceNm":110.10301515756495,"minutes":18.36309724316286,"altitudeFt":25000},
-          {"ident":"XEXB","distanceNm":161.00643292113685,"minutes":26.85282306097204,"altitudeFt":null}
+          {"ident":"XAAAC","distanceNm":110.10301515756495,"minutes":11.958030612581549,"altitudeFt":25000},
+          {"ident":"XEXB","distanceNm":161.00643292113685,"minutes":26.423778843621633,"altitudeFt":null}
         ]
       },
       "asks": [
@@ -1775,13 +1775,7 @@
           "body": "119.100 · at XEXB, your destination",
           "at": "2026-01-10T10:07:03+00:00"
         },
-        {
-          "id": "landing:1768041860000",
-          "kind": "landing",
-          "title": "Your landing",
-          "body": "Landing rate 150 ft/min. G: no reading.",
-          "at": "2026-01-10T10:44:57+00:00"
-        }
+        {"id":"landing:1768041860000","kind":"landing","title":"Your landing","body":"Landing rate 150 ft/min. G: no reading.","at":"2026-01-10T10:44:57+00:00"}
       ],
       "twin": {
         "source": "adsblol",
@@ -2242,7 +2236,9 @@
       "fixes": [
         {"ident":"<img src=x onerror=alert(1)>","lat":-35,"lon":-24,"altitudeFt":25000,"minutesFromTakeOff":10},
         {"ident":"XAAAC","lat":-35,"lon":-22,"altitudeFt":25000,"minutesFromTakeOff":20}
-      ]
+      ],
+      "originRunway": "<img src=x onerror=alert(1)>",
+      "destinationRunway": "<img src=x onerror=alert(1)>"
     },
     "flownLevelFt": 25000,
     "aways": [],
@@ -2792,7 +2788,9 @@
           "fixes": [
             {"ident":"<img src=x onerror=alert(1)>","lat":-35,"lon":-24,"altitudeFt":25000,"minutesFromTakeOff":10},
             {"ident":"XAAAC","lat":-35,"lon":-22,"altitudeFt":25000,"minutesFromTakeOff":20}
-          ]
+          ],
+          "originRunway": "<img src=x onerror=alert(1)>",
+          "destinationRunway": "<img src=x onerror=alert(1)>"
         },
         "flownLevelFt": 25000,
         "aways": [],

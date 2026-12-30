@@ -24,13 +24,13 @@ public sealed class AwayWatch(FlightAlerts alerts, DateTimeOffset leftAt, bool r
         if (topOfDescentMinutes is { } tod)
         {
             if (tod <= AtcWatch.AheadMinutes)
-                Tell("tod", $"Top of descent in {Minutes(tod)} min", $"{Off} Press I'm back in wayPoint when you return.", restarted && !_todLooked);
+                Tell("tod", $"Top of descent in about {Minutes(tod)} min", $"{Off} Press I'm back in wayPoint when you return.", restarted && !_todLooked);
             _todLooked = true;
         }
         if (atc is { HereKnown: true })
         {
             foreach (var next in atc.Next.Where(n => n.Minutes <= AtcWatch.AheadMinutes))
-                Tell(Station("ahead", next), $"ATC ahead in {Minutes(next.Minutes!.Value)} min", Where(next), restarted && !_atcLooked);
+                Tell(Station("ahead", next), $"ATC ahead in about {Minutes(next.Minutes!.Value)} min", Where(next), restarted && !_atcLooked);
             // Who was there at the press is known: the bar asked about them.
             foreach (var here in atc.Here)
                 Tell(Station("here", here), "ATC is online where you are", Where(here), !_looked || restarted && !_atcLooked);

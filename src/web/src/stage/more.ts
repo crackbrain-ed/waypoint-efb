@@ -5,7 +5,7 @@ import { FUEL_UNPROVEN } from '../plan.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { noseWords, temperatureWords } from '../weatherWords.ts';
 import { hasPlan, reasonText } from '../viewModel.ts';
-import { degreesText, durationText, formatNumber, formatTime, weight, weightText } from '../wire/format.ts';
+import { degreesText, durationText, formatNumber, formatTime, inAbout, weight, weightText } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeterRows } from './altimeter.ts';
@@ -145,11 +145,11 @@ export const pointsAhead = (s: Snapshot) => (live.upcoming(s) ?? []).filter(({ i
 /** So many of them are told. */
 const POINTS = 3;
 const points = (s: Snapshot): StageRow[] => pointsAhead(s).slice(0, POINTS).flatMap((p) =>
-  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} NM`, p.minutes !== null && (p.minutes < 1 ? 'under 1 min' : `${Math.round(p.minutes)} min`), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
+  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} NM`, p.minutes !== null && inAbout(Math.round(p.minutes)), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
 
 /** The list of a stage in the air: what the large value stands for first, then what has no value of its own on the screen, last what only this stage has. */
 export function airList(s: Snapshot, page: Page, title: string, { cruise = false, ahead = cruise, more = [] }: { cruise?: boolean; /** With what the sector ahead has: in the climb and the cruise. */ ahead?: boolean; more?: StageRow[] } = {}): StageList {
-  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} NM`, minutes == null ? null : `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '),
+  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} NM`, minutes == null ? null : inAbout(minutes)].filter(Boolean).join(', '),
     took = live.takeOffAt(s), track = live.track(s), flown = live.flown(s), air = live.outsideAir(s), degrees = number(air), placed = nm != null;
   const planned = !!live.plan(s) || hasPlan(live.start(s)?.scenario);
   return {

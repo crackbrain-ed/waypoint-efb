@@ -130,7 +130,7 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public BlocksPlace? LeftFrom { get; set; }
 
-    /// <summary>The stands it left and came to, and the runway of each take-off; read them through <see cref="StoredFlight.PlacesKept"/>. Null in older files and while none was read.</summary>
+    /// <summary>The stands it left and came to, and the runway of each take-off and landing; read them through <see cref="StoredFlight.PlacesKept"/>. Null in older files and while none was read.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<StagePlace>? Places { get; set; }
 

@@ -77,7 +77,7 @@ test('its lists: the asks and the record open in its place, and nothing is sent'
   openMore(page);
   pressThere('more.record');
   const record = [...panel()!.querySelectorAll('.wl-more-list__row')].map((r) => r.textContent);
-  assert.match(record.join('|'), /Cruise.*Now.*Descent.*Top of descent, about 10:28Z.*Landing, about 10:39Z/);
+  assert.match(record.join('|'), /Cruise.*Now.*Descent.*Top of descent, about 10:28Z.*Landing, about 10:42Z/);
   assert.deepEqual(sent, []);
   end();
 });

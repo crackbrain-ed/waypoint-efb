@@ -116,9 +116,9 @@ public sealed class AwayRuleTests
     {
         var w = new Watched(restarted: false);
         w.Look(3.2, Atc());
-        Assert.Equal(["Top of descent in 3 min"], w.Titles);
+        Assert.Equal(["Top of descent in about 3 min"], w.Titles);
         w.Look(3, Next(7));
-        Assert.Contains("ATC ahead in 7 min", w.Titles);
+        Assert.Contains("ATC ahead in about 7 min", w.Titles);
         // Not read is not gone.
         w.Look(3, AtcAheadView.Unread("VATSIM"));
         Assert.Equal(2, w.Titles.Length);

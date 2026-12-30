@@ -8,8 +8,9 @@ public sealed record NextFix(string Ident, double DistanceNm, double? Minutes);
 public sealed record AheadFix(string Ident, double DistanceNm, double? Minutes, double? AltitudeFt);
 
 /// <summary>Where the aircraft is on the plan route. Every figure here is worked out from the plan's fixes.</summary>
+/// <param name="Next">Null where the aircraft flies towards none of the next two.</param>
 public sealed record RoutePlace(
-    NextFix Next, string? LastIdent, double ToGoNm, double? ToGoMinutes, DateTimeOffset? LandingAbout,
+    NextFix? Next, string? LastIdent, double ToGoNm, double? ToGoMinutes, DateTimeOffset? LandingAbout,
     double? TodNm, double? TodMinutes, DateTimeOffset? TodAbout, double? TocNm, double? TocMinutes, DateTimeOffset? TocAbout,
     double? PlannedLevelFt, double? PlanFuelHereKg, IReadOnlyList<AheadFix> Upcoming);
 
@@ -43,7 +44,32 @@ public static class PlanRoute
     /// <summary>So many miles in the pilot's minutes: the ground speed is in the sim's own time, which may run faster or slower. Null when too slow to tell.</summary>
     /// <param name="simRate">One that is not read, or none a sim runs at, counts as 1.</param>
     public static double? Minutes(double nm, double? groundSpeedKt, double? simRate) =>
-        groundSpeedKt is { } gs && gs >= SlowKt ? nm / gs * 60 / (simRate is > 0 and var rate ? rate : 1) : null;
+        groundSpeedKt is { } gs && gs >= SlowKt ? nm / gs * 60 / Faster(simRate) : null;
+
+    private static double Faster(double? simRate) => simRate is > 0 and var rate ? rate : 1;
+
+    /// <summary>The pilot's minutes to so many miles ahead on the route: the plan's from here to there, so what was gained or lost is in them. Null when too slow to tell.</summary>
+    /// <param name="descending">In the descent the speed of now counts, once the plan's top of descent is behind.</param>
+    public static double? MinutesAhead(PlanSummary plan, double? lat, double? lon, double nm, double? groundSpeedKt, double? simRate, bool descending = false) =>
+        Locate(plan, lat, lon) is Located at ? Timed(plan, at, groundSpeedKt, simRate, descending)(at.Here + nm) : Minutes(nm, groundSpeedKt, simRate);
+
+    /// <summary>A plan that has no time for a place, or 0 for all of them, has the speed of now.</summary>
+    private static Func<double, double?> Timed(PlanSummary plan, Located at, double? groundSpeedKt, double? simRate, bool descending)
+    {
+        var bySpeed = !plan.Fixes.Any(f => f.SecondsFromTakeOff > 0)
+            || descending && at.Fixes.FindIndex(f => f.Ident == "TOD") is var tod && (tod < 0 || at.Along[tod] <= at.Here);
+        var seconds = at.Fixes.Select(f => f.SecondsFromTakeOff).ToArray();
+        // The navlog ends short of the runway; the plan's landing does not.
+        if ((plan.Times.EstOn - plan.Times.EstOff)?.TotalSeconds is { } air && !(air < seconds.Max())) seconds[^1] = air;
+        double? At(double along)
+        {
+            var i = Array.FindIndex(at.Along, 1, a => a >= along) is >= 0 and var end ? end : at.Along.Length - 1;
+            var (from, length) = (at.Along[i - 1], at.Along[i] - at.Along[i - 1]);
+            return length <= 0 ? seconds[i] : seconds[i - 1] + Math.Clamp((along - from) / length, 0, 1) * (seconds[i] - seconds[i - 1]);
+        }
+        return along => Minutes(along - at.Here, groundSpeedKt, simRate) is not { } now ? null
+            : !bySpeed && At(along) - At(at.Here) is >= 0 and var left ? left / 60 / Faster(simRate) : now;
+    }
 
     private static double Wrap(double degrees) => degrees - 360 * Math.Round(degrees / 360);
 
@@ -177,13 +203,16 @@ public static class PlanRoute
     }
 
     /// <returns>A <see cref="RoutePlace"/> or a <see cref="CantTellPlace"/>.</returns>
-    public static object Place(PlanSummary plan, double? lat, double? lon, double? groundSpeedKt, DateTimeOffset now, double? simRate = null)
+    /// <param name="trackDeg">The way the aircraft really goes, from true north; null when that is not known.</param>
+    /// <param name="descending">See <see cref="MinutesAhead"/>.</param>
+    public static object Place(PlanSummary plan, double? lat, double? lon, double? groundSpeedKt, DateTimeOffset now, double? simRate = null, double? trackDeg = null, bool descending = false)
     {
         var located = Locate(plan, lat, lon);
         if (located is not Located at) return located;
         var (fixes, along, leg, share) = at;
         var here = at.Here;
-        double? Minutes(double nm) => PlanRoute.Minutes(nm, groundSpeedKt, simRate);
+        var timed = Timed(plan, at, groundSpeedKt, simRate, descending);
+        double? Minutes(double nm) => timed(here + nm);
         DateTimeOffset? About(double? minutes) => minutes is { } m ? now.AddMinutes(m) : null;
         double? To(string ident)
         {
@@ -197,10 +226,16 @@ public static class PlanRoute
         var passed = fixes.Take(share >= 1 ? leg + 2 : leg + 1).LastOrDefault()?.FuelUsedKg;
         var toGo = along[^1] - here;
         var (tod, toc) = (To("TOD"), To("TOC"));
-        var upcoming = Enumerable.Range(leg + 1, fixes.Count - leg - 1).Take(3)
-            .Select(i => new AheadFix(fixes[i].Ident, Math.Max(0, along[i] - here), Minutes(Math.Max(0, along[i] - here)), fixes[i].AltitudeFt))
+        // One left out by a short cut is behind the aircraft, and the one after it is not.
+        bool Towards(PlanFix f) => trackDeg is not { } track || Geo.DistanceNm(lat!.Value, lon!.Value, f.Lat, f.Lon) < AtAirportNm
+            || Math.Abs(Geo.TurnDeg(track, Geo.BearingDeg(lat.Value, lon.Value, f.Lat, f.Lon))) <= 90;
+        var first = Enumerable.Range(leg + 1, Math.Min(2, fixes.Count - leg - 1)).Where(i => Towards(fixes[i])).Select(i => (int?)i).FirstOrDefault();
+        // The near miles go by the speed of now; a top or the landing has one time only.
+        var near = first is not { } n ? null : n == fixes.Count - 1 || fixes[n].Ident is "TOC" or "TOD" ? Minutes(along[n] - here) : PlanRoute.Minutes(along[n] - here, groundSpeedKt, simRate);
+        var next = first is { } f1 ? new NextFix(fixes[f1].Ident, along[f1] - here, near) : null;
+        var upcoming = first is not { } f2 ? [] : Enumerable.Range(f2, fixes.Count - f2).Take(3)
+            .Select(i => new AheadFix(fixes[i].Ident, along[i] - here, near + (Minutes(along[i] - here) - Minutes(along[f2] - here)), fixes[i].AltitudeFt))
             .ToList();
-        var next = new NextFix(b.Ident, along[leg + 1] - here, Minutes(along[leg + 1] - here));
         return new RoutePlace(next, fixes[^1].Ident, toGo, Minutes(toGo), About(Minutes(toGo)),
             tod, tod is { } d1 ? Minutes(d1) : null, tod is { } d2 ? About(Minutes(d2)) : null,
             toc, toc is { } c ? Minutes(c) : null, toc is { } c2 ? About(Minutes(c2)) : null, level,

@@ -2,6 +2,7 @@ using System.Reflection;
 using WayPoint.Core.Network;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using static WayPoint.Tests.Support;
@@ -108,6 +109,19 @@ public sealed class AwayBackByTests
         var atc = Ahead(0.5, []);
         Assert.Equal(7.5, Minutes(Of(Sample(0.5) with { SimRate = 4 }, atc)), 1);
         Assert.Equal(30, Minutes(Of(Sample(0.5) with { SimRate = 0.5 }, atc)), 0);
+    }
+
+    /// <summary>The plan's 40 minutes to 3.5 E are at a slower speed than now.</summary>
+    [Fact]
+    public void By_the_plans_times_where_it_has_them_and_a_faster_sim_counts_once()
+    {
+        PlanFix[] fixes = [NoTop.Fixes[0] with { SecondsFromTakeOff = 120 }, new("TOD", 0, 3.5, null, 2700, null), NoTop.Fixes[1] with { SecondsFromTakeOff = 3600 }];
+        var timed = NoTop with { Fixes = fixes };
+        var whole = (2700 - (120 + 0.3 / 3.3 * 2580)) / 60;
+        Assert.Equal(whole, Minutes(Of(Sample(0.5), Ahead(0.5, [], plan: timed), timed)), 2);
+        Assert.Equal(whole / 4, Minutes(Of(Sample(0.5) with { SimRate = 4 }, Ahead(0.5, [], plan: timed), timed)), 2);
+        var atc = Ahead(0.5, ["XEZZ_CTR"], 160, timed);
+        Assert.Equal(atc.Next[0].DistanceNm!.Value / 60.04 * 2580 / 3.3 / 60, atc.Next[0].Minutes!.Value, 0.2);
     }
 
     [Fact]

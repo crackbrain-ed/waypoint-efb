@@ -12,7 +12,7 @@ import { gateAt, IN, OUT, takeOffAhead, taxiPlace } from './linePlace.ts';
 import { onBlocks, timeOf } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { aboutTime, flaps, from, measured, ofPlan, planFigure, planRow, planWeight, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
-import { inUse, runway, runwayAside } from './runway.ts';
+import { anotherRunway, inUse, runway, runwayAside, usedAt } from './runway.ts';
 import { groundSpeed, placedNow, windOnGround, type Page, type StageValue } from './values.ts';
 
 const NO_SPEED = { wire: 'txo.gs', label: 'Ground speed', sign: 'no reading' };
@@ -41,7 +41,7 @@ function takeOffValue(s: Snapshot, page: Page): StageValue | null {
 
 export function taxiOut(s: Snapshot, page: Page): StageDrawing {
   const off = live.figures(s)?.offBlocksAt, { runway: name } = inUse(s, 'from'), plan = live.plan(s), place = taxiPlace(s, page, 'out'), waits = place.at === gateAt.off, ground = live.ground(s), lined = ground?.part === 'linedUp', there = place.at === gateAt.to, rolls = there && !lined;
-  const says = rolls ? ['takeoff', 'Take-off roll.'] : lined ? ['takeoff', 'Ready for take-off.'] : ground?.part === 'pushback' ? ['off-blocks', ground.from === 'handling' ? say('{handling} pushes you back.') : 'Pushback.']
+  const says = rolls ? ['takeoff', 'Take-off roll.'] : lined && usedAt(s, 'from')?.plan ? ['runway', 'Lined up on another runway than planned.'] : lined ? ['takeoff', 'Ready for take-off.'] : ground?.part === 'pushback' ? ['off-blocks', ground.from === 'handling' ? say('{handling} pushes you back.') : 'Pushback.']
     : ['stage-taxi-out', live.afterRejected(s) ? 'Take-off rejected.' : 'Taxi to the runway.'];
   return drawingOf(s, page, {
     says: [{ tone: 'plain', icon: says[0], text: says[1] }], none: NO_SPEED,
@@ -98,8 +98,9 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   ];
   // Parked elsewhere: which airport, then what it means.
   const stays = live.staysOpen(s), first = stays ? stays.indexOf('. ') + 1 : 0;
+  const another = anotherRunway(s, 'to');
   return drawingOf(s, page, {
-    says: [stays ? { tone: 'turn', icon: 'stage-on-stand', text: stays.slice(0, first), second: stays.slice(first + 1) } : rolls ? null : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
+    says: [stays ? { tone: 'turn', icon: 'stage-on-stand', text: stays.slice(0, first), second: stays.slice(first + 1) } : rolls ? (another ? { tone: 'plain', icon: 'landing', text: another } : null) : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.', ...(another && { second: another }) }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
     values: [onBlocks(s, page, { title: 'On blocks', rows: [...ofPlan(s), aboutTime("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
     place, shape: { camera: IN, own: rolls ? 'ld' : place.at === gateAt.on ? 'on' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
