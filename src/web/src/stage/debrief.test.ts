@@ -50,6 +50,17 @@ test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the
   assert.equal(value(mine, 'deb.report')!.figure, 'Marked as sent');
 });
 
+test('a report the tracker only began to send may be sent: it is never called sent, and the pilot\'s word is one press away', () => {
+  const view = (more: Partial<Asked> = {}) => top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state: 'seen', closedAt: s.now }); s.flight!.report = { canSend: false, mayBeSent: true, afterRestart: false }; }), more);
+  const t = view(), line = 'Your report may already be sent. Look in Pegasus before you press anything.';
+  assert.deepEqual([t.sentence!.tone, t.sentence!.text, value(t, 'deb.report')!.figure, steps(t)], ['caution', line, 'May be sent', ['Submit in Pegasus: done', 'Report sent: stopped']]);
+  assert.equal(t.buttons.filled!.press, 'fly.openTracker');
+  // After Done was refused: once on the screen, with the three ways on.
+  const question = view({ asked: true }), told = question.questions?.find((q) => q.key === 'question')?.presses ?? Object.values(question.buttons).filter((b) => b !== null);
+  assert.deepEqual(told.map((b) => [b.press, b.label]), [['fly.openTracker', 'Open Pegasus'], ['dis.done', "It's sent"], ['deb.done', 'Finish without it']]);
+  assert.equal([question.sentence?.text, ...(question.questions ?? []).map((q) => q.sentence.text)].filter((x) => x === line).length, 1);
+});
+
 test('while the window of the ask is at work the step is at work, whatever the name of its state; at rest it is the pilot\'s', () => {
   const told = (change: (a: PlanAsk) => void) => steps(top(with_('pegasus-complete-pressed', (s) => change(asks(s, 'completePegasus')))))![0];
   for (const at of ['pressed', 'complete', 'aNewName']) assert.equal(told((a) => { a.window = 'working'; a.activity = { ...a.activity!, at } as PlanAsk['activity']; }), 'Complete in Pegasus: work', at);

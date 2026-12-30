@@ -222,6 +222,7 @@ public sealed partial class FlightSession
         changed |= SyncRows(flight, plan);
         changed |= SyncValues();
         changed |= KeepFilingPlan(flight, plan);
+        changed |= SeeReport(flight, plan, now);
         if (!changed) return;
         _recorder.Touch();
         _recorder.Flush(now);
@@ -323,10 +324,10 @@ public sealed partial class FlightSession
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
     public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
-        ? AnswerStart(id, AskedFor(ask), done: false, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
+        ? AnswerStart(id, AskedFor(ask), done: false, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.None, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
 
     public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask)
-        ? AnswerStart(id, AskedFor(ask), done: true, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
+        ? AnswerStart(id, AskedFor(ask), done: true, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.Sent, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
 
     private CommandResult Answer(string id, AskId ask, Func<PlanFlow, (CommandResult, PlanEffects)> answer, DateTimeOffset now)
     {

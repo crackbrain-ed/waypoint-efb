@@ -120,7 +120,8 @@ public sealed partial class FlightSession
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
             EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), Yours = YoursFor(flight.State, plan.Picked),
-            ReportSent = plan.ReportSending && plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done",
+            ParkedElsewhere = StaysOpen(flight) && !_elsewhereNow,
+            ReportSent = plan.ReportSending && (StaysOpen(flight) || plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" or "skipped"),
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
     }
@@ -242,16 +243,19 @@ public sealed partial class FlightSession
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Refresh), $"Your booking shows in {TrackerName}", now), now);
         if (handling.ReportProven)
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Complete), $"{TrackerName} sent your report", now), now);
+        else if (handling.LeftUnsent || handling.StillThere is not null || _flight?.State.Report is { Is: ReportIs.None, By: SaidBy.WayPoint }) Apply(PlanEffects.None, now);
         if (given is not { } press) return null;
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)) || (press.Step == TrackerStep.Start && !BackupRead()))
         {
             handling.NotRecorded(press.Step);
             return null;
         }
+        if (press.Step == TrackerStep.Submit) Say(_flight!, ReportIs.MayBeSent, SaidBy.WayPoint, now);
         Apply(plan.PressTracker(press.Step, now), now);
         if (_recorder.Failed)
         {
             handling.NotRecorded(press.Step);
+            if (press.Step == TrackerStep.Submit) SubmitNotMade();
             return null;
         }
         return (handling.FlightId, press.Step, press.Seen);
@@ -259,7 +263,9 @@ public sealed partial class FlightSession
 
     public void TrackerAnswered(string flightId, TrackerStep step, PressAnswer answer, TimeSpan at)
     {
-        if (_handling?.FlightId == flightId) _handling.Answered(step, answer, at);
+        if (_handling?.FlightId != flightId) return;
+        _handling.Answered(step, answer, at);
+        if (step == TrackerStep.Submit && answer.Result == PressResult.NotPressed && _flight?.Id == flightId) SubmitNotMade();
     }
 
     public bool HoldsFlight(string id) => id == _flight?.Id;

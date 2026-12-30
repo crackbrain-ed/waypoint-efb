@@ -1,10 +1,13 @@
 using System.Text.Json;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -241,6 +244,53 @@ public sealed class EndJudgeTests : IDisposable
     private static Rig Stands(Rig rig, double lat, int seconds = 10) => rig.Run(seconds, _ => Ground(lat: lat, lon: -24.9));
 
     private const string Stays = "The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.";
+
+    /// <summary>What the pilot did with it in the tracker while the flight stood open decides what is left to remember.</summary>
+    [Theory]
+    [InlineData("nothing", true, true, ReportIs.NotSent)]
+    [InlineData("cancelled", true, false, ReportIs.None)]
+    [InlineData("cancelled, and the log is not read", true, true, ReportIs.NotSent)]
+    [InlineData("cancelled a moment ago", true, true, ReportIs.NotSent)]
+    [InlineData("sent", true, false, ReportIs.Sent)]
+    [InlineData("sent", false, true, ReportIs.MayBeSent)]
+    [InlineData("sent, and the window is not read", true, false, ReportIs.MayBeSent)]
+    [InlineData("cancelled, and tracked again", true, true, ReportIs.NotSent)]
+    [InlineData("cancelled, and flown on", true, false, ReportIs.None)]
+    public void The_report_of_a_flight_parked_elsewhere_follows_the_trackers_window(string what, bool seen, bool reminds, ReportIs value)
+    {
+        using var folder = new TempFolder();
+        using var rig = Booked(folder);
+        var id = Landed(rig, -35.1);
+        void Looked(PegasusLook look, int seconds)
+        {
+            for (var i = 0; i < seconds; i++)
+            {
+                Stands(rig, -35.1, 1);
+                if (rig.Session.TrackerWants(Support.At(rig.T), TimeSpan.FromSeconds(rig.T)))
+                    Assert.Null(rig.Session.TrackerTurn(Support.At(rig.T), TimeSpan.FromSeconds(rig.T), true, true, look.Told(), rig.Session.TrackerLogNow()));
+            }
+        }
+        void Log(bool readable, params TrackerSign[] signs) => rig.Session.TrackerArrived(id, new(readable, signs), Support.At(rig.T));
+        Log(true, TrackerSign.TrackingStarted, TrackerSign.Flying);
+        var flight = Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same);
+        Looked(flight, 30);
+        if (what.StartsWith("sent", StringComparison.Ordinal)) Log(true, TrackerSign.ReportSending);
+        else if (what.EndsWith("not read", StringComparison.Ordinal)) Log(false);
+        Looked(what == "nothing" || !seen ? flight : what == "sent" ? Looks.Empty : what.StartsWith("sent", StringComparison.Ordinal) ? new PegasusLook(WindowReach.CantRead) : Looks.Card(), what.EndsWith("ago", StringComparison.Ordinal) ? 15 : 60);
+        if (what.EndsWith("tracked again", StringComparison.Ordinal)) Looked(flight, 30);
+        if (what.EndsWith("flown on", StringComparison.Ordinal))
+        {
+            Assert.Equal(value, rig.Store.Load(id)!.State.Report!.Is);
+            // Its report is still to come.
+            rig.Run(30, _ => Ground(10, true, -35.1, -24.9));
+            Assert.Null(rig.Store.Load(id)!.State.Report);
+            return;
+        }
+        Assert.Equal(CommandResult.Ok, rig.Session.End(id, Support.At(rig.T)));
+        Assert.Equal(value, rig.Store.Load(id)!.State.Report!.Is);
+        // One that may be sent is to be looked at, not to be finished.
+        Assert.Equal((reminds ? id : null, reminds && value == ReportIs.NotSent), (rig.Now.UnsentReportFlight, rig.Now.UnsentReportElsewhere));
+    }
 
     [Theory]
     [InlineData(-35.1, -24.9, EndKind.Diverted, "XEXC", "Parked at XEXC, not XEXB. ")]

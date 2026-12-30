@@ -92,6 +92,7 @@
   "Left out",
   "You left it out for this flight.",
   "May be sent",
+  "Report not confirmed",
   { "says": "Look in {tracker} before you press anything.", "reads": "Look in Pegasus before you press anything." },
   "Not sent yet"
 ]

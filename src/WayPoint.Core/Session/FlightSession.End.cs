@@ -180,6 +180,7 @@ public sealed partial class FlightSession
     private void PutAway(DateTimeOffset now)
     {
         var flight = _flight!;
+        if (Plan is { } plan) SeeReport(flight, plan, now);
         Finish(flight, FlightStatus.Completed, ParkedAt(flight) ?? now, flight.State.End);
         _recorder.Touch();
         LogbookChanged(flight.Id);
@@ -203,6 +204,7 @@ public sealed partial class FlightSession
         var landing = flight.Stages.FirstOrDefault(s => s.Stage == FlightStage.TaxiIn);
         flight.State.FirstLanding ??= new(flight.State.End?.Airport, landing?.At ?? landing?.NoticedAt);
         flight.State.End = null;
+        ReportToCome(flight);
     }
 
     /// <summary>What the page says of it, in one line. Null: it is not so.</summary>

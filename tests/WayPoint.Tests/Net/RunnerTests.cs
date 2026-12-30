@@ -249,6 +249,7 @@ public sealed class RunnerTests
             at +1   pilot press Dispatch from=XEXB to=XEXA
             when    act=press:pegasus:Submit
             when    found=flown
+            when    offers="Go on"
             at +5   pilot press "Go on"
             when    offers="Stop Dispatch"
             at +5   pilot press "Stop Dispatch"

@@ -792,7 +792,7 @@ public sealed partial class PlanFlow
         {
             complete.Kind = _readable ? "seen" : "done";
             // wayPoint's own Submit waits for its proof, which the line alone is not.
-            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.TrackerComplete, "seen", $"{TrackerName} started sending your report", now);
+            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.TrackerComplete, "seen", StartedSending(TrackerName), now);
         }
     }
 

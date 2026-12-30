@@ -45,9 +45,17 @@ function askedOf(s: Snapshot, lost: boolean, ask: PlanAsk, row: ActivityMap, don
 
 const titles = { complete: 'Completing your flight in {tracker}', submit: 'Sending your report in {tracker}' } as const;
 const SENT = 'Report sent';
+export const MAY_BE_SENT = 'Your report may already be sent. Look in {tracker} before you press anything.';
+
+/** The tracker began to send it, and nothing shows that it went through. */
+function unproven(s: Snapshot, lost: boolean): Left {
+  const line = say(MAY_BE_SENT), press: AskPress = { press: 'dis.done', label: "It's sent", icon: 'check', args: { flight: live.flightId(s)!, ask: ASK.complete }, disabled: lost };
+  return { act: 'act.report', state: 'stopped', sentence: told('stopped', line), steps: steps([say('Submit in {tracker}'), 'done'], [SENT, 'stopped']), stop: null, ask: { id: ASK.complete, title: 'Report not confirmed', line, presses: [press] } };
+}
 
 export function reportOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
   const act = 'act.report', open = openAsk(s, ASK.complete);
+  if (!open && live.report(s)?.mayBeSent && closedAsk(s, ASK.complete)) return unproven(s, lost);
   if (!open) return closedAsk(s, ASK.complete)?.state === 'seen' ? { act, state: 'done', sentence: null, steps: steps([SENT, 'done']), stop: null, ask: null } : null;
   const { state, sentence, opens, ask } = askedOf(s, lost, open, maps[act], "It's sent"), count = lost ? null : live.trackerCountdown(s), step = count?.step === 'complete' || count?.step === 'submit' ? count.step : null;
   // While nothing of the tracker is read the core's title is all there is, and it begins with the first of the two presses.
@@ -81,11 +89,12 @@ export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | nul
 /** The report in a word or two for its place among the values, and how it came to that. Null: this flight has no report. */
 export function reportWord(s: Snapshot): { figure: string; under?: string; why: string } | null {
   const ask = live.asks(s)?.find((a) => a.id === ASK.complete), fact = ask?.fact ? `${ask.fact}.` : null;
+  if (ask && live.report(s)?.mayBeSent) return { figure: 'May be sent', why: say('Look in {tracker} before you press anything.') };
   switch (ask?.state) {
     case undefined: return null;
     case 'seen': return { figure: 'Sent', under: say('by {tracker}'), why: fact ?? say('wayPoint saw {tracker} send it.') };
     case 'done': return { figure: 'Marked as sent', why: 'You said it is sent. wayPoint did not see it.' };
     case 'skipped': return { figure: 'Left out', why: 'You left it out for this flight.' };
-    default: return live.report(s)?.mayBeSent ? { figure: 'May be sent', why: say('Look in {tracker} before you press anything.') } : { figure: 'Not sent yet', why: ask!.line };
+    default: return { figure: 'Not sent yet', why: ask!.line };
   }
 }

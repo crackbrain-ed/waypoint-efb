@@ -108,6 +108,9 @@ public abstract class ReportKeptSetUp : IDisposable
         _session.Tick(At(_now));
     }
 
+    /// <summary>"Fly on from here": the report stays open, and is Fly's reminder from then on.</summary>
+    protected CommandResult FlyOn(string id) => _session.FlyOn(id, false, At(_now), TimeSpan.Zero, new ClientState.None()).Result;
+
     protected void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new TrackerRead(true, signs), At(_now));
 
     protected static PegasusLook End(FlightMatch line = FlightMatch.Same) =>
@@ -133,7 +136,7 @@ public abstract class ReportKeptSetUp : IDisposable
 public sealed class ReportKeptTests : ReportKeptSetUp
 {
     [Fact]
-    public void Done_with_an_open_report_is_refused_and_Finish_without_it_leaves_a_reminder_that_outlives_restarts()
+    public void Done_with_an_open_report_is_refused_and_flying_on_leaves_a_reminder_that_outlives_restarts()
     {
         var id = Fly();
         var before = Snap().Flight!;
@@ -144,7 +147,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         // C1-R1: its report is still watched, so the end of wayPoint would cut it.
         Assert.True(_session.FlightUnderWay);
 
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
         var callsign = before.Plan!.Callsign;
         Assert.Equal((true, callsign, id), (Snap().Flight!.Closed, Snap().UnsentReport, Snap().UnsentReportFlight));
         for (var i = 0; i < 2; i++)
@@ -157,9 +160,9 @@ public sealed class ReportKeptTests : ReportKeptSetUp
             // Only the reminder is left, with an aircraft that stands in the sim: it is kept over a restart.
             Assert.False(_session.FlightUnderWay);
         }
-        Assert.Equal(CommandResult.AskClosed, _session.ReportSent("other"));
+        Assert.Equal(CommandResult.AskClosed, _session.ReportSent("other", At(_now)));
         Assert.NotNull(Snap().UnsentReport);
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         Assert.Null(Snap().UnsentReport);
         Assert.False(File.Exists(Kept));
         Restart();
@@ -177,10 +180,11 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         var id = Fly();
         Restart(change: f => f.State.Booking = new BookingRecord(null, "900001", At(_now)));
         Log();
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
         if (restartedBefore) Restart();
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         Assert.True(_store.Load(id)!.State.Booking!.ReportSaid);
+        Assert.Equal((ReportIs.Sent, SaidBy.Pilot), (_store.Load(id)!.State.Report!.Is, _store.Load(id)!.State.Report!.By));
         if (restartedAfter) Restart();
         _session.AirlineSeen(new(Core.Booking.Lists.ListsAt.Ready, false, false, At(_now), new("XEXA", "XEXB", null, null), new("900001", null)));
         _session.LookFirst(Plans.Start(Tools.VamsysOffline) with { Asks = true }, At(_now));
@@ -197,7 +201,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
     public void The_next_booking_ends_the_reminder()
     {
         var id = Fly();
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
         Assert.True(File.Exists(Kept));
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(_now)));
         Assert.Null(Snap().UnsentReport);
@@ -236,9 +240,10 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         var after = _store.Load(id)!;
         Assert.Equal((saved.Status, saved.EndedAt, saved.Stages.Count), (after.Status, after.EndedAt, after.Stages.Count));
         Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
-        // Finishing without it leaves the reminder, as before a restart.
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
-        Assert.Equal(id, Snap().UnsentReportFlight);
+        // As before a restart. A report nobody could see any more may have gone out.
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
+        var left = _store.Load(id)!.State.Report!;
+        Assert.Equal((id, ReportIs.MayBeSent, false), (Snap().UnsentReportFlight, left.Is, left.MayBeOut));
     }
 
     /// <summary>Whether the ask still stands is not known before the plan is read, so the flight is not let go.</summary>
@@ -282,7 +287,8 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         File.WriteAllText(Kept, file);
         var planner = new KeepingPlanner { Down = true };
         _plugins = TrackerAnd(() => planner);
-        Restart();
+        // An older version left no more than its closed ask.
+        Restart(change: f => f.State.Report = null);
         Assert.Equal(id, Snap().Flight!.Id);
         planner.Down = false;
         _clock.Advance(TimeSpan.FromSeconds(10));
@@ -361,7 +367,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Restart();
         // A file that is held for a moment is tried again on the tick.
         using (held ? File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.Read) : null)
-            Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+            Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         Assert.Null(Snap().UnsentReportFlight);
         Assert.Equal(held, File.Exists(Kept));
         Second();
@@ -385,10 +391,10 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
         _now += 5010;
         Assert.NotEqual(first, later);
         Assert.Null(Snap().UnsentReportFlight);
-        Assert.Equal(CommandResult.Ok, _session.Done(later, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(later));
         Assert.Equal(later, Snap().UnsentReportFlight);
-        Assert.Equal(CommandResult.AskClosed, _session.ReportSent(first));
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(later));
+        Assert.Equal(CommandResult.AskClosed, _session.ReportSent(first, At(_now)));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(later, At(_now)));
         Assert.Null(Snap().UnsentReportFlight);
         Second();
         Assert.Equal(was, File.ReadAllText(Kept));
@@ -413,11 +419,11 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
         Assert.Equal(text, File.ReadAllText(Kept));
         var id = Fly(_now + 10);
         _now += 5010;
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
         Second();
         if (opens) Assert.Contains(id, File.ReadAllText(Kept));
         else Assert.Equal(text, File.ReadAllText(Kept));
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         Second();
         Assert.Equal(!opens, File.Exists(Kept));
     }
@@ -490,7 +496,7 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
         // On the stand the flight's own question has it, and there is no reminder.
         Assert.Null(Snap().UnsentReportTracker);
         Assert.Equal((true, "pegasus", "Pegasus"), _session.TrackerToOpen(id));
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
         for (var i = 0; i < 2; i++)
         {
             Assert.Equal("pegasus", Snap().UnsentReportTracker);
@@ -502,7 +508,7 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
             _plugins.SwitchedOn = _ => true;
             if (i == 0) Restart();
         }
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         Assert.Null(Snap().UnsentReportTracker);
         Assert.False(_session.TrackerToOpen(id).Known);
     }
@@ -512,9 +518,9 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
     public void A_flight_put_away_has_a_tracker_to_open_only_by_its_reminder()
     {
         var id = Fly();
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
         Assert.True(_session.HoldsFlight(id) && _session.TrackerToOpen(id).Known);
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         Assert.True(_session.HoldsFlight(id));
         Assert.False(_session.TrackerToOpen(id).Known);
     }
@@ -527,7 +533,7 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
     public void A_reminder_whose_tracker_is_not_here_names_none(string how)
     {
         var id = Fly();
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
         _plugins = Without(how);
         Restart();
         Assert.Equal((id, null), (Snap().UnsentReportFlight, Snap().UnsentReportTracker));

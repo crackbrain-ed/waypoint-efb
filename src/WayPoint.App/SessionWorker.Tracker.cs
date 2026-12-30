@@ -244,8 +244,8 @@ public sealed partial class SessionWorker
     /// <summary>"Send it": wayPoint goes on with the report where its own rules let it press.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> SendReportAsync(string id) => HandCommand((s, now) => s.SendReport(id, now));
 
-    /// <summary>"It's sent", on Fly.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> ReportSentAsync(string id) => Command((s, _) => s.ReportSent(id));
+    /// <summary>"It's sent", on Fly or where the finished flight asks.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> ReportSentAsync(string id) => Command((s, now) => s.ReportSent(id, now));
 
     /// <summary>"Leave it to me", for the countdown the page showed.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> LeaveTrackerAsync(string id, int round) =>

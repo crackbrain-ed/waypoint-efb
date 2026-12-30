@@ -518,21 +518,28 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The way back from a completed flight. Nothing stored changes, and nothing is sent.</summary>
-    /// <param name="without">"Finish without it": the report is not seen as sent, and the pilot leaves it to the reminder on Fly.</param>
+    /// <param name="without">"Finish without it": there is no report for this flight, and nothing reminds of one.</param>
     public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {
         if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return CommandResult.NotCompleted;
         // A flight completed a moment ago may not have been judged yet.
         JudgeOnStand(now);
         if (!without && OpenReport() is not null) return CommandResult.ReportOpen;
-        LeaveReport();
+        if (without) AnswerReport(id, ReportIs.None, now);
+        PutDown(flight, now);
+        return CommandResult.Ok;
+    }
+
+    /// <summary>A report still open stays the pilot's, as the reminder on Fly.</summary>
+    private void PutDown(StoredFlight flight, DateTimeOffset now)
+    {
+        LeaveReport(now);
         ForgetFlown();
-        _doneId = id;
+        _doneId = flight.Id;
         _bookListed = false;
         KeepReport();
         ForgetTold();
         _generation++;
-        return CommandResult.Ok;
     }
 
     /// <summary>
@@ -602,6 +609,7 @@ public sealed partial class FlightSession
         else
         {
             var parked = StaysOpen(flight) ? flight.State.End : null;
+            if (Plan is { } its) SeeReport(flight, its, now);
             if (parked is not null) Finish(flight, FlightStatus.Completed, ParkedAt(flight) ?? now, EndJudge.Confirmed(parked));
             else Finish(flight, FlightStatus.Incomplete, now, EndJudge.Stopped(EndFactsOf(flight, Plan?.Picked, LandedOn(flight))));
             _recorder.Touch();
@@ -612,6 +620,7 @@ public sealed partial class FlightSession
                 return CommandResult.StoreUnavailable;
             }
             StopStarts(now, "ended");
+            if (parked is null && On.Tracker is not null) Say(flight, ReportIs.None, SaidBy.Pilot, now);
             _recorder.Flush(now);
             if (parked is not null)
             {
@@ -1062,7 +1071,7 @@ public sealed partial class FlightSession
 
     private void Begin(DateTimeOffset at, SimSample sample, FlightStage? start)
     {
-        LeaveReport();
+        LeaveReport(at);
         // A 1 from the flight before says nothing about this one; this sample's own is counted after.
         _autopilotDriven = false;
         _own.Forget();

@@ -51,7 +51,7 @@ public sealed class PinnedUnsentReportTests
             return Masked(new JsonObject(new[] { "unsentReport", "unsentReportFlight", "backup" }.Select(k => KeyValuePair.Create(k, state[k]?.DeepClone()))), run.FlightId!);
         }
         var after = new JsonObject { ["onStand"] = await Said() };
-        await run.Post($"/api/flights/{run.FlightId}/done", new { without = true });
+        await run.Post($"/api/flights/{run.FlightId}/next", new { disconnect = false });
         after["done"] = await Said();
         await run.Post($"/api/flights/{run.FlightId}/report/sent");
         await run.Post("/api/backup/leave");
