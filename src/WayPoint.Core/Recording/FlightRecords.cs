@@ -113,6 +113,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ReportMarks? ReportMarks { get; set; }
 
+    /// <summary>Where the aircraft last stood before off blocks. Null while that is not known, and in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BlocksPlace? LeftFrom { get; set; }
+
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
@@ -128,13 +132,15 @@ public sealed record SavedState
     public List<string>? TakenOff { get; set; }
 }
 
+public sealed record BlocksPlace(double Lat, double Lon);
+
 /// <summary>Only what was seen: a fact that could not be read sets none.</summary>
 /// <param name="SlewedDown">Taken back when the aircraft flies again.</param>
 /// <param name="Interrupted">The sim closed, or its flight was replaced. wayPoint's own restart is none.</param>
-public sealed record ReportMarks(bool LeftElsewhere = false, bool TrackedLate = false, bool SlewedDown = false, bool Interrupted = false, bool Froze = false)
+public sealed record ReportMarks(bool TrackedLate = false, bool SlewedDown = false, bool Interrupted = false, bool Froze = false)
 {
     public static ReportMarks? Both(ReportMarks? a, ReportMarks? b) => a is null || b is null ? a ?? b
-        : new(a.LeftElsewhere || b.LeftElsewhere, a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze);
+        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze);
 }
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>

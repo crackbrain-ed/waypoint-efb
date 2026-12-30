@@ -656,6 +656,7 @@ public sealed partial class FlightSession
     {
         if (unfinished is not { } flight) return;
         var saved = flight.LastSavedAt ?? flight.StartedAt;
+        KeepSilentFrom(flight);
         _recorder.Begin(flight, saved, stored: true);
         (_flight, _takenUp, _leftBefore) = (flight, flight.Id, flight.Id);
         // The last sample, not the last save: that one can be of a time without the sim. Under a question nothing was looked at since.
@@ -748,7 +749,11 @@ public sealed partial class FlightSession
                 if (_connected)
                 {
                     Disconnected();
-                    if (_flight is { } cut && !Finished) cut.State.OnlyRestartHid = false;
+                    if (_flight is { } cut && !Finished)
+                    {
+                        KeepSilentFrom(cut);
+                        cut.State.OnlyRestartHid = false;
+                    }
                 }
                 (_connected, _simName, _since, _simStartedAt) = (true, c.SimName, c.At, c.StartedAt);
                 break;
@@ -926,7 +931,7 @@ public sealed partial class FlightSession
 
         if (sample is { Latitude: { } lat, Longitude: { } lon })
         {
-            if (_position is { } p && Jumped(p, lat, lon, at)) Replaced(InterruptionCause.FlightReplaced, at);
+            if (_position is { } p && Jumped(p, lat, lon, at, Math.Max(SimRateOf(_sample), SimRateOf(sample)))) Replaced(InterruptionCause.FlightReplaced, at);
             _position = (lat, lon, at);
         }
 
@@ -1022,9 +1027,12 @@ public sealed partial class FlightSession
         _recorder.Touch();
     }
 
-    private bool Jumped((double Lat, double Lon, DateTimeOffset At) from, double lat, double lon, DateTimeOffset at)
+    /// <summary>Up to 4, the most a flight is flown at.</summary>
+    private static double SimRateOf(SimSample? sample) => Math.Clamp(sample?.SimRate ?? 1, 1, 4);
+
+    private bool Jumped((double Lat, double Lon, DateTimeOffset At) from, double lat, double lon, DateTimeOffset at, double rate = 1)
     {
-        var allowed = _rules.JumpBaseNm + _rules.JumpSpeedKt * Math.Max(0, (at - from.At).TotalHours);
+        var allowed = _rules.JumpBaseNm + _rules.JumpSpeedKt * rate * Math.Max(0, (at - from.At).TotalHours);
         return Geo.DistanceNm(from.Lat, from.Lon, lat, lon) > allowed;
     }
 
@@ -1086,7 +1094,7 @@ public sealed partial class FlightSession
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
-        saveNow |= MarkMoves(flight, sample, changes);
+        saveNow |= MarkMoves(flight, at, sample, changes);
         foreach (var change in changes)
         {
             AddStage(change, at, segment);
@@ -1298,6 +1306,7 @@ public sealed partial class FlightSession
         KeepFlown(old);
         (state.MovedUnseen, state.OnlyRestartHid) = (true, false);
         state.ReportMarks = ReportMarks.Both(state.ReportMarks, flight.State.ReportMarks);
+        if (!OffBlocks(old)) state.LeftFrom = flight.State.LeftFrom;
         // Held rows were never saved, so their stage seqs start at 0 and are renumbered from here.
         state.Flown.AddRange(flight.State.Flown.Select(m => new FlownMark(state.Segment + 1 + m.Segment, old.NextStageSeq + m.Seq)));
         if (state.Kept.LastOrDefault() is { ReplacedAt: null } last && last.Segment == state.Segment)
@@ -1431,7 +1440,7 @@ public sealed partial class FlightSession
                 Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
                 SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
-                ReportMarks = flight.State.ReportMarks,
+                ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom,
             },
         };
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };

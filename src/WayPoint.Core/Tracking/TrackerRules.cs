@@ -22,7 +22,7 @@ public static class TrackerRules
     /// <summary>For the log's line and then "No Flight"; 12 s was seen.</summary>
     public static readonly TimeSpan SendWait = TimeSpan.FromSeconds(30);
 
-    /// <summary>A silence of the sim in the air longer than this leaves the report to the pilot.</summary>
+    /// <summary>A silence of the sim in the air this long, or longer, leaves the report to the pilot.</summary>
     public static readonly TimeSpan FreezeLimit = TimeSpan.FromMinutes(2);
 
     /// <summary>Looks from On stand, while counting down or waiting for a result.</summary>

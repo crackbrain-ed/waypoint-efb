@@ -819,6 +819,8 @@ public sealed class SessionRestartTests : IDisposable
 
         Assert.NotEqual(S.Prepare, session.Snapshot(At(t)).Stage.Id);
         session.Shutdown(At(t));
+        // MSFS closed on the flight held, and that is this flight's now.
+        Assert.Equal(heldFlew ? new ReportMarks(Interrupted: true) : null, store.Load(old)!.State.ReportMarks);
         // The one taxied before it flew keeps its Prepare from before; none is added after the flying.
         Assert.Equal(heldFlew ? 1L : 0L, Scalar($"SELECT count(*) FROM stage_changes WHERE stage = 'prepare' AND flight_id = '{old}'"));
     }

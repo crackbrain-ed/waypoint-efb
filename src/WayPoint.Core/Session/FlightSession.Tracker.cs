@@ -118,7 +118,7 @@ public sealed partial class FlightSession
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
-            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), Yours = YoursFor(flight.State),
+            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), Yours = YoursFor(flight.State, plan.Picked),
             ReportSent = plan.ReportSending && plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done",
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
@@ -128,12 +128,12 @@ public sealed partial class FlightSession
     private ((double Lat, double Lon, double Nm) Of, IReadOnlyList<string> Codes)? _endScan;
 
     /// <summary>The one reason that is told: what hides most of the flight goes first.</summary>
-    private static ReportYours? YoursFor(SavedState state) => state switch
+    private static ReportYours? YoursFor(SavedState state, PlanSummary? plan) => state switch
     {
         { LandingUnknown: true } => ReportYours.LandingUnseen,
         { TrackedBefore: true } => ReportYours.TrackedBefore,
         { ReportMarks.SlewedDown: true } => ReportYours.SlewedDown,
-        { ReportMarks.LeftElsewhere: true } => ReportYours.LeftElsewhere,
+        { LeftFrom: { } left } when plan?.Origin is { Lat: { } lat, Lon: { } lon } && Geo.DistanceNm(left.Lat, left.Lon, lat, lon) > PlanFlow.AtOriginNm => ReportYours.LeftElsewhere,
         { ReportMarks.Interrupted: true } => ReportYours.Interrupted,
         { ReportMarks.Froze: true } => ReportYours.Froze,
         { ReportMarks.TrackedLate: true } => ReportYours.TrackedLate,
@@ -155,13 +155,12 @@ public sealed partial class FlightSession
         HasFlown(flight) || flight.State.Detector.AirborneSeen || flight.Stages.Any(s => s.Stage is not (null or FlightStage.Prepare));
 
     /// <summary>Before the detector's state of this sample is kept: where the aircraft stood, and whether it flew, are still those of the sample before.</summary>
-    private bool MarkMoves(StoredFlight flight, SimSample sample, IReadOnlyList<StageChange> changes)
+    private bool MarkMoves(StoredFlight flight, DateTimeOffset at, SimSample sample, IReadOnlyList<StageChange> changes)
     {
         var before = flight.State.Detector;
         var marked = false;
-        if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before is { Grounded: true, Latitude: { } lat, Longitude: { } lon }
-            && Plan?.Picked?.Origin is { Lat: { } fromLat, Lon: { } fromLon } && Geo.DistanceNm(lat, lon, fromLat, fromLon) > PlanFlow.AtOriginNm)
-            marked = Mark(flight, m => m with { LeftElsewhere = true });
+        if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before is { Grounded: true, Latitude: { } lat, Longitude: { } lon })
+            flight.State.LeftFrom = new(lat, lon);
         if (before.Grounded == false && FlightPresence.Grounded(sample) is { } down)
         {
             var slews = sample.Slew == true;
@@ -171,15 +170,32 @@ public sealed partial class FlightSession
         // The sim was closed while wayPoint was. A start time that can't be read tells nothing.
         if (OffBlocks(flight) && flight.State.SimStartedAt is { } was && _simStartedAt is { } its && was != its)
             marked |= Mark(flight, m => m with { Interrupted = true });
+        // wayPoint alone being away is no silence: the sim was silent already when it was last read.
+        if (_silentFrom is { } silent && silent.Flight == flight.Id)
+        {
+            if (at - silent.Last.At >= TrackerRules.FreezeLimit) marked |= Mark(flight, m => m with { Froze = true });
+            else if (sample is { Latitude: { } hereLat, Longitude: { } hereLon } && Jumped(silent.Last, hereLat, hereLon, at, SimRateOf(sample)))
+                marked |= Mark(flight, m => m with { Interrupted = true });
+        }
+        _silentFrom = null;
         return marked;
     }
 
     private bool _slewedInAir;
+    /// <summary>The last reading in the air, where wayPoint was started or connected anew in a silence and nothing was recorded since.</summary>
+    private (string Flight, (double Lat, double Lon, DateTimeOffset At) Last)? _silentFrom;
+
+    /// <summary>Kept here, as Resume begins a new detector, and with it the last reading is gone.</summary>
+    private void KeepSilentFrom(StoredFlight flight)
+    {
+        if (flight.State is { SilentInAir: true, Detector: { Grounded: false, Latitude: { } lat, Longitude: { } lon, LastAt: { } at } })
+            _silentFrom = (flight.Id, (lat, lon, at));
+    }
 
     /// <summary>Asked before a reading, a pause or a tick is taken in: how long the sim has been silent since the last reading or pause.</summary>
     private void MarkFreeze(DateTimeOffset now)
     {
-        if (!_connected || _pause != 0 || (_lastSampleAt is { } read && !(read < _since) ? read : _since) is not { } from || now - from <= TrackerRules.FreezeLimit
+        if (!_connected || _pause != 0 || (_lastSampleAt is { } read && !(read < _since) ? read : _since) is not { } from || now - from < TrackerRules.FreezeLimit
             || _flight is not { Status: FlightStatus.Open or FlightStatus.Interrupted, State: { Stopped: false, Detector.Grounded: false } } flight) return;
         // Not stamped: the time of the last save is that of the last reading.
         if (Mark(flight, m => m with { Froze = true })) _recorder.Flush(now, stamp: false);
@@ -194,7 +210,7 @@ public sealed partial class FlightSession
         var next = flight.Status == FlightStatus.Completed && (plan.ReportSending || read.Signs.TakeWhile(s => s != TrackerSign.TrackingStarted).Contains(TrackerSign.ReportSending));
         if (_readOffBlocks == flight.Id && !next && read.Signs.Contains(TrackerSign.TrackingStarted) && Mark(flight, m => m with { TrackedLate = true }))
             _recorder.Flush(now, stamp: false);
-        _readOffBlocks = read.Readable && OffBlocks(flight) ? flight.Id : null;
+        if (read.Readable && OffBlocks(flight)) _readOffBlocks = flight.Id;
     }
 
     /// <summary>By the last place of its own recording, so that it holds after a restart and with another aircraft loaded. Null: can't be told.</summary>
@@ -204,7 +220,7 @@ public sealed partial class FlightSession
             || plan is not { Origin: var from, Destination: { Lat: { } toLat, Lon: { } toLon } to }) return null;
         var off = Geo.DistanceNm(lat, lon, toLat, toLon);
         if (off > PlanFlow.AtOriginNm) return false;
-        if (YoursFor(flight.State) is not null) return null;
+        if (YoursFor(flight.State, plan) is not null) return null;
         // A stand far out at the destination and a landing at its neighbour look the same from here.
         if (from.Icao != to.Icao && (from is not { Lat: { } fromLat, Lon: { } fromLon } || Geo.DistanceNm(lat, lon, fromLat, fromLon) <= off + SameDistanceNm)) return null;
         var nearer = off - SameDistanceNm;
