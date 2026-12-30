@@ -7,6 +7,9 @@ using WayPoint.Core.Stages;
 
 namespace WayPoint.Core.Insights;
 
+/// <summary>A moment that was seen and has a row of its own.</summary>
+public enum MomentName { OffBlocks, TakeOff, Touchdown, OnStand }
+
 /// <summary>What was so at each minute of a flight. No place is in it.</summary>
 /// <param name="From">Dispatch, else off blocks, else the first sample. Every minute here counts from it.</param>
 /// <param name="To">On stand, else the last sample.</param>
@@ -29,9 +32,6 @@ public sealed record Moment(double Minute, int Phase, double? Height, bool? Grou
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public MomentName? Name { get; init; }
 }
-
-/// <summary>A moment that was seen and has a row of its own.</summary>
-public enum MomentName { OffBlocks, TakeOff, Touchdown, OnStand }
 
 /// <param name="Stage">Null: can't tell.</param>
 /// <param name="Step">Between Dispatch and off blocks: a step of <see cref="EveningAccount.Split"/>. Null at any other time.</param>
