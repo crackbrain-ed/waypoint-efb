@@ -28,7 +28,7 @@ public sealed class ResumePlaceTests : IDisposable
     /// <summary>Parked, taxi, climb and cruise; the last reading is 20 NM from the stand.</summary>
     private string Cruise(int? began = null, double? fuel = null)
     {
-        _rig.Connect(began).Parked().Taxi().Climb(200).Run(200, t => Air(7500, t) with { FuelKg = fuel });
+        _rig.Connect(began).Parked().Taxi().Climb(90).Run(310, t => Air(7500, t) with { FuelKg = fuel });
         Assert.Equal(S.Cruise, _rig.Now.Stage.Id);
         return _rig.Id;
     }

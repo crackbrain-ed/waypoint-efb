@@ -45,6 +45,13 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 5.4), line.heights.at(-1)], [[0, 0], [5.4, 1], [14.5, 0]]);
 });
 
+test('while slew is on the page says that no stage is judged, under what is more urgent', () => {
+  const on = (state: Value['state'], value: boolean) => (s: Snapshot) => { s.values.slew = { value, at: s.now, state }; }, SAID = 'Slew is on. Stages are not judged.';
+  assert.equal(cruise(on('ok', true), here, 'cruise').sentence!.text, SAID);
+  assert.deepEqual([cruise(on('ok', true)).sentence!.tone, cruise(on('ok', true)).sentence!.second], ['caution', SAID]);
+  for (const s of [on('ok', false), on('stale', true)]) assert.equal(cruise(s, here, 'cruise').sentence, null);
+});
+
 test('an offline cruise has no way to step away, and a free flight has nothing of a plan', () => {
   const offline = cruise(undefined, here, 'plan-cruise'), free = cruise(undefined, here, 'cruise');
   assert.deepEqual([offline.buttons.quiet, offline.net.text, offline.values.length], [null, 'Offline', 7]);

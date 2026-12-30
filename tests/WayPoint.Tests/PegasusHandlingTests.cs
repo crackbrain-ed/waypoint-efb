@@ -2081,7 +2081,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             var slews = how switch
             {
                 "slewed in the cruise" => i < cruise + 60, "slewed on the approach" => i < touchdown - 5,
-                "slewed down, on in the air" => i > touchdown - 60 && i < touchdown, "slewed down, on at the ground" => i == touchdown, _ => false,
+                "slewed down, on in the air" => i > touchdown - 60 && i < touchdown, "slewed down, on at the ground" => i == touchdown,
+                "slewed onto the stand" => i > touchdown - 60 && i < all.Count - 20, _ => false,
             };
             Feed(last = all[i], s => s with { Slew = slews });
         }
@@ -2122,6 +2123,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("tracked anew in the cruise", "Pegasus started tracking after off blocks, so wayPoint sends no report.", "Pegasus started tracking after off blocks.")]
     [InlineData("slewed down, on in the air", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
     [InlineData("slewed down, on at the ground", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
+    [InlineData("slewed onto the stand", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
     [InlineData("MSFS closed", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
     [InlineData("MSFS closed after Resume", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
     [InlineData("MSFS closed while wayPoint was", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]

@@ -27,6 +27,7 @@ import { touchdown } from '../taxi.ts';
 import type { StageValue } from '../values.ts';
 import { waysOf, type StageWays } from '../ways.ts';
 import { pathOf } from './path.ts';
+import { slewLine } from './sim.ts';
 import { ASK } from '../../oldNames.ts';
 import { disconnectOf, MAY_BE_SENT, reportOf, reportWord, type Left, type Maps } from './report.ts';
 
@@ -40,7 +41,7 @@ export interface Asked {
   unread: string | null;
   maps: Maps;
 }
-export interface DebriefQuestion { key: 'trouble' | 'report' | 'disconnect' | 'question' | 'rest' | 'unread' | 'said'; sentence: StageSentence; presses: (StageButton & { kind: 'filled' | 'quiet' | 'link' })[] }
+export interface DebriefQuestion { key: 'trouble' | 'slew' | 'report' | 'disconnect' | 'question' | 'rest' | 'unread' | 'said'; sentence: StageSentence; presses: (StageButton & { kind: 'filled' | 'quiet' | 'link' })[] }
 export interface DebriefTop {
   /** The flight as a snapshot has it: the open one, or the stored one put into its shape. */
   told: Snapshot;
@@ -148,8 +149,11 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const under = (said: StageSentence): StageSentence => (second ? { ...said, second: [said.second, second].filter(Boolean).join(' ') } : said);
   // What is wrong with wayPoint itself comes first, then what counts down, the question, and what waits for the pilot. None hides the press of another.
   const wrong = own ? trouble(s) : null;
+  // Before the report goes out by itself the pilot can still stop it.
+  const slew = report?.stop && f ? slewLine(f) : null;
   const several: DebriefQuestion[] = lost ? [] : [
     ...(wrong ? [{ key: 'trouble' as const, sentence: wrong, presses: [] }] : []),
+    ...(slew ? [{ key: 'slew' as const, sentence: { tone: 'caution' as const, icon: 'needs-you', text: slew }, presses: [] }] : []),
     ...left.flatMap((x): DebriefQuestion[] => (x.stop && x.sentence ? [{ key: x === report ? 'report' : 'disconnect', sentence: x.sentence, presses: [{ ...x.stop, kind: 'quiet' }] }] : [])),
     ...(question && may ? [{ key: 'question' as const, sentence: question, presses: [{ ...(may.canSend ? press('deb.reportSend', 'Send it', null) : openTracker), kind: 'filled' as const }, ...(itsSent ? [{ ...itsSent, kind: 'quiet' as const }] : []), { ...finish, kind: 'link' as const }] }] : []),
   ];

@@ -135,7 +135,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
   // A name that is not known yet comes once the core has answered.
   const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
-  const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
+  const { figures } = top, slewAbove = !!top.questions?.some((q) => q.key === 'slew'), below = useMemo(() => debrief && belowOf(debrief, figures, slewAbove), [debrief, figures, slewAbove]);
   const stand = (slots ?? questions?.map((q): Slot => ({ key: q.key, q, gone: null })))?.map(({ key, q, gone }) => {
     const words = q && <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, mine = (gone?.q ?? q)?.presses.filter((b) => may(b.press as SentId, place)) ?? [];
     return { key, name: q?.sentence.text ?? '', sentence: gone ? <div className="wl-page-around__held"><div className="wl-page-around__held-was" aria-hidden="true">{drawSentence(gone.q.sentence, true)}</div><div className="wl-page-around__held-now">{words}</div></div> : words,

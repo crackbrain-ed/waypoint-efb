@@ -32,6 +32,24 @@ public class FlightFiguresTests
     private static double Leg(double lon1, double lon2) => Geo.DistanceNm(-35, lon1, -35, lon2);
 
     [Fact]
+    public void Slew_is_kept_from_the_take_off_to_the_landing_alone()
+    {
+        void Slews(double from, double to) { for (var t = from; t <= to; t++) Add(t, At35(0, ground: false) with { Slew = true }); }
+        Slews(0, 5);
+        Stage(S.Climb, 6, 6);
+        Add(6, At35(0, ground: false) with { Slew = null });
+        Assert.Null(View.Slew);
+        Slews(10, 20);
+        Assert.Equal(new SimStretch(At(10), At(20)), View.Slew);
+        Add(21, At35(0, ground: false));
+        Slews(30, 31);
+        Assert.Equal(new SimStretch(At(10), At(31), Broken: true), View.Slew);
+        Stage(S.TaxiIn, null, 32);
+        Slews(40, 50);
+        Assert.Equal(At(31), View.Slew!.To);
+    }
+
+    [Fact]
     public void Distance_skips_a_gap_a_pause_and_a_jump()
     {
         Assert.Null(View.DistanceNm);

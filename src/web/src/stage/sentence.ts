@@ -46,9 +46,17 @@ export function notAnswering(s: Snapshot, page: Page): StageSentence {
 /** While the flight is open and saved it is kept. Before it has moved there is nothing to keep. */
 const listens = (s: Snapshot): string => (screenStage(s) !== 'prepare' && live.recorder(s) !== 'failed' && live.status(s) === 'open' ? 'The flight is kept, and wayPoint keeps listening for the sim.' : 'wayPoint keeps listening for the sim.');
 
+/** Moved by hand, the aircraft has no stage: the one that stands there is the last one flown. */
+function slewed(s: Snapshot, said: StageSentence | null, keep: boolean): StageSentence | null {
+  const text = 'Slew is on. Stages are not judged.', slew = live.slew(s);
+  if (slew?.state !== 'ok' || slew.value !== true) return said;
+  return !said || (said.tone === 'plain' && !keep) ? { tone: 'plain', icon: null, text } : { ...said, second: [said.second, text].filter(Boolean).join(' ') };
+}
+
 /** The sim is paused, or silent. Something more urgent keeps its place, and this stands under it. So does what a time away says (`keep`). */
 export function withPause(s: Snapshot, page: Page, said: StageSentence | null, keep = false): StageSentence | null {
-  if (page.lost || !stands(s)) return said;
+  if (page.lost) return said;
+  if (!stands(s)) return slewed(s, said, keep);
   const at = allOldSince(s, page), quiet = silent(s), age = at && oldText(at, live.now(s), false), long = quiet ? sinceText(live.simReadAt(s)!, live.now(s)) : null, second = quiet ? listens(s) : undefined;
   const text = quiet ? `No reading from MSFS for ${long}.` : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
   if (!said || (said.tone === 'plain' && !keep)) return { tone: 'plain', icon: quiet ? 'stale' : 'paused', text, ...(second && { second }) };

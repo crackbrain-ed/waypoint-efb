@@ -172,7 +172,11 @@ public partial class StageDetectorTests
     [InlineData("far 360 =150 345 pause600 =10 360 =150", "Climb Cruise")]
     [InlineData("indicated far 360 =150 343 pressure 320", "Climb Cruise Descent:347>343")]
     [InlineData("far 360 =150 343 gap1900 300 =300", "Climb Cruise - Descent:?>334")]
-    [InlineData("far slew 360 =150 340 =300", "Climb Cruise Descent:347>347")]
+    [InlineData("far 360 =150 slew 340 =300", "Climb Cruise")]
+    [InlineData("far 360 =150 slew 340 =10 noslew =300 tod 320", "Climb Cruise Descent:330>330")]
+    [InlineData("far 360 =150 slew 10 =10 noslew =300 30", "Climb Cruise")]
+    [InlineData("far 100 slew 360 =400 noslew =100", "Climb")]
+    [InlineData("far 100 slew 360 =400 noslew =310", "Climb Cruise")]
     public void A_way_down_is_the_descent_when_it_leaves_the_cruise_levels_or_can_be_nothing_else(string flown, string rows) => Gives(rows, new(flown));
 
     [Theory]

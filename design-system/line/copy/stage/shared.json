@@ -119,6 +119,7 @@
   "This page is not loaded yet.",
   "This part can't be shown.",
   "Sim paused.",
+  "Slew is on. Stages are not judged.",
   "Sim paused. The values are {age}.",
   "wayPoint isn't answering. The values were read at {time}.",
   "Example flight",

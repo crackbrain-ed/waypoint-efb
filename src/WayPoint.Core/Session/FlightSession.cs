@@ -1013,7 +1013,7 @@ public sealed partial class FlightSession
         if (_flight is { } stands && StaysOpen(stands))
         {
             if (!_elsewhereNow && (previous is not { } heard || at - heard > _rules.NoDataAfter)) LeaveParked(stands, previous ?? stands.State.Detector.LastAt ?? at);
-            if (_elsewhereNow && usable && !_presence.MainMenu) ReadAnew(at, sample, wasParked);
+            if (_elsewhereNow && usable && !_presence.MainMenu && sample.Slew != true) ReadAnew(at, sample, wasParked);
         }
         // Before a pick-up or the detector moves the saved position on.
         if (!_presence.MainMenu && !FlightPresence.AtNullIsland(sample) && !_elsewhereNow && (usable || !Unflown(_flight))) JudgeSilence(at, sample, previous);
@@ -1033,7 +1033,7 @@ public sealed partial class FlightSession
             // On stand stays until an engine starts, the aircraft moves or another flight is loaded.
             if (!usable) return;
             if (_loadedSinceEnd) Begin(at, sample, null);
-            else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample))
+            else if (sample.Slew != true && (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)))
                 Begin(at, sample, wasParked && sample.OnGround == true ? FlightStage.Prepare : null);
         }
         else if (Waiting)
@@ -1183,7 +1183,7 @@ public sealed partial class FlightSession
         FollowLanding(flight, at, sample, previous);
 
         // One that stays open is judged once each time it parks: the landing's runway is read from the whole track.
-        if (_detector.Stage == FlightStage.OnStand && (changes.Count > 0 || !StaysOpen(flight)))
+        if (_detector is { Stage: FlightStage.OnStand, Held: false } && (changes.Count > 0 || !StaysOpen(flight)))
         {
             if (open) Park(flight, ParkedEnd(flight, LandedOn(flight)), at, changes.LastOrDefault()?.At ?? at);
             else
@@ -1990,7 +1990,7 @@ public sealed partial class FlightSession
             false => Unread("notDriven"),
             null => View(null),
         };
-        return new Dictionary<string, ValueView>
+        var values = new Dictionary<string, ValueView>
         {
             ["aircraft"] = View(s?.AircraftTitle),
             ["pressureAltitude"] = View(s?.PressureAltitudeFt),
@@ -2013,5 +2013,8 @@ public sealed partial class FlightSession
             ["pitchDeg"] = View(s?.PitchDeg),
             ["simTime"] = SimTimeAt(state, now) ?? View(null),
         };
+        // Told only while it is so: there is nothing to say of a sim that runs as it should.
+        if (s?.Slew == true) values["slew"] = View(true);
+        return values;
     }
 }

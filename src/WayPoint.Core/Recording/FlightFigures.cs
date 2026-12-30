@@ -40,6 +40,9 @@ public sealed class FlightFigures
     private TouchdownView? _touchdown;
 
     private bool _airborneStage;
+    private FlightStage? _stage;
+    private SimStretch? _slew;
+    private bool _slewing;
     private double? _fuelOffBlocks;
     private double? _fuelOnBlocks;
 
@@ -112,6 +115,9 @@ public sealed class FlightFigures
         }
         Measure(row);
         Land(row);
+        var slews = row.Sample.Slew == true && _stage is FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent or FlightStage.Approach;
+        if (slews) _slew = _slew is null ? new(row.At, row.At) : _slew with { To = row.At, Broken = _slew.Broken || !_slewing };
+        _slewing = slews;
         if (_approaching) Lowest(row.Sample.HeightAboveGroundFt);
     }
 
@@ -120,6 +126,7 @@ public sealed class FlightFigures
         if (!_readable || row.Stage is not { } stage) return;
         row = Stored(row);
         _tops = null;
+        _stage = stage;
         _approaching = stage == FlightStage.Approach;
         if (_approaching)
         {
@@ -186,7 +193,7 @@ public sealed class FlightFigures
         var (offBlocks, takeOff, landed, onBlocks) = Times(flight.Stages);
         var used = _fuelOffBlocks - _fuelOnBlocks;
         return new(true, offBlocks, takeOff, landed, onBlocks, _distance, Track(), _approachLowest, _touchdown,
-            used >= 0 ? used : null);
+            used >= 0 ? used : null) { Slew = _slew };
     }
 
     /// <param name="stages">The flight's stage rows as they stand.</param>

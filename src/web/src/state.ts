@@ -79,7 +79,12 @@ export interface Figures {
   approachLowestFt: number | null;
   touchdown: Touchdown | null;
   fuelUsedKg: number | null;
+  /** When slew was on between the take-off and the landing; left out where it never was. */
+  slew?: SimStretch;
 }
+
+/** `broken`: not all the time from the one to the other. */
+export interface SimStretch { from: string; to: string; broken: boolean }
 
 export interface ProfilePoint {
   at: string;
@@ -1244,7 +1249,7 @@ export interface Snapshot {
     simBriefProfile?: string;
     twin?: Twin;
   };
-  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only; while its clock stands or the sim is gone it goes on from the last reading. Both are null until read. */
+  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only; while its clock stands or the sim is gone it goes on from the last reading. Both are null until read. `slew`: true, and only there while slew is on. */
   values: Record<string, Value>;
   recorder: { state: 'idle' | 'recording' | 'waiting' | 'failed'; lastSavedAt: string | null; problem: string | null };
   /** At most three; null when the file can't be read. */

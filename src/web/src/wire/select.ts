@@ -289,6 +289,7 @@ export const live = {
   autopilot: (s: Snapshot) => s.values.autopilot,
   pitch: (s: Snapshot) => s.values.pitchDeg,
   simTime: (s: Snapshot) => s.values.simTime,
+  slew: (s: Snapshot) => s.values.slew,
 };
 
 /** The airline's lists. */
@@ -397,6 +398,7 @@ export const debrief = {
   planFixes: (d: Debrief) => d.plan?.fixes,
   profile: (d: Debrief) => d.profile.points,
   aways: (d: Debrief) => d.aways,
+  slew: (d: Debrief) => d.figures.slew,
   summary: (d: Debrief) => d.summary,
   notes: (d: Debrief) => d.notes,
   landing: (d: Debrief) => d.landing,

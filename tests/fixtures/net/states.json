@@ -1113,7 +1113,7 @@
     "FlightSession.Snapshot": { "sends": ["sessions.*"], "besides": ["msfs2024"] },
     "FlightSession.ToolStates": { "sends": ["tools[].state"], "besides": ["failed"] },
     "FlightSession.ToolWord": { "sends": ["tools[].state"], "besides": [] },
-    "FlightSession.Values": { "sends": ["values.*.reason"], "besides": ["aircraft", "altitude", "autopilot", "enginesRunning", "flapName", "flapPositions", "flaps", "fuel", "groundSpeed", "heading", "heightAboveGround", "indicatedSpeed", "mach", "pitchDeg", "pressureAltitude", "simTime", "temperature", "verticalSpeed", "windFrom", "windSpeed"] },
+    "FlightSession.Values": { "sends": ["values.*.reason"], "besides": ["aircraft", "altitude", "autopilot", "enginesRunning", "flapName", "flapPositions", "flaps", "fuel", "groundSpeed", "heading", "heightAboveGround", "indicatedSpeed", "mach", "pitchDeg", "pressureAltitude", "simTime", "slew", "temperature", "verticalSpeed", "windFrom", "windSpeed"] },
     "FlightSession.SimTimeAt": { "sends": ["values.*.reason"], "besides": [] }
   },
   "openWords": {
