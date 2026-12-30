@@ -10372,7 +10372,7 @@
      {
       "wire": "more.planStatus",
       "label": "Plan",
-      "text": "Plan not read again yet"
+      "text": "Not read again yet"
      }
     ],
     "presses": [
