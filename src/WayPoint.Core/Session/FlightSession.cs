@@ -729,6 +729,11 @@ public sealed partial class FlightSession
         _recorder.Flush(saved, stamp: false);
         _beforeRestart = (flight.State.SimStartedAt, _figures?.LastFuelKg);
         RestorePlan(flight);
+        var older = !parked && flight.State.OwnLast is null;
+        if (older) JudgeOlder(flight);
+        if (older && ResumeCompletes(flight)) flight.State.StoodInOlder = true;
+        _recorder.Touch();
+        if (flight.State.StoodInOlder && ResumeCompletes(flight)) _stoodBefore = flight.Id;
         KeepPress();
         // A run still held must not be let go after Resume: the flight was under way without it.
         RestoreStarts(flight, saved, carryOn: false);
@@ -1543,6 +1548,7 @@ public sealed partial class FlightSession
         // Nobody followed the connection while the question was open.
         _takenUp = flight.Id;
         if (stays) LeaveParked(flight, state.LastAt ?? now);
+        else if (!done) _stoodBefore = null;
         return true;
     }
 

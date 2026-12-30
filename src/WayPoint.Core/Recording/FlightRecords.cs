@@ -63,6 +63,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ElsewhereSegment>? Elsewhere { get; set; }
 
+    /// <summary>A version before 1.0.19 read it parked under the question: its report waits for "Send it", also after more restarts.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool StoodInOlder { get; set; }
+
     /// <summary>
     /// Kept when a detector that had seen the aircraft airborne is thrown away: the flight may have no stage row
     /// that says it flew. Empty in older files, where only the rows tell.

@@ -84,7 +84,7 @@ public sealed partial class FlightSession
     {
         if (!HandlesTracker || TrackerWatch() is not { } id) return null;
         if (_handling?.FlightId != id)
-            _handling = new(id, TrackerName, TrackerPresses ?? TrackerSteps.Of(Tracker?.Manifest), step => _flight?.Id == id && Plan?.TrackerPressed(step) == true, afterRestart: ReportOnly);
+            _handling = new(id, TrackerName, TrackerPresses ?? TrackerSteps.Of(Tracker?.Manifest), step => _flight?.Id == id && Plan?.TrackerPressed(step) == true, afterRestart: EndedBefore);
         return _handling;
     }
 
