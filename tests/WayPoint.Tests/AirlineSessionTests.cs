@@ -494,7 +494,7 @@ public sealed class AirlineSessionTests : IDisposable
     public void Flying_on_tells_of_a_report_not_seen_as_sent_until_the_next_Start(bool sent)
     {
         var id = FlyExample();
-        _session.TrackerArrived(id, new TrackerRead(true, sent ? [TrackerSign.ReportSending] : []), At(5001));
+        if (sent) _session.TrackerArrived(id, new TrackerRead(true, [TrackerSign.ReportSending]), At(5001));
         (CommandResult Result, VPilotCommand? Command) On(string which) =>
             _session.FlyOn(which, true, At(5002), TimeSpan.Zero, new VPilotState.None());
         Assert.Equal((CommandResult.NotCompleted, null), On("other"));
@@ -502,8 +502,7 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.Equal((CommandResult.Ok, null), On(id));
         var after = _session.Snapshot(At(5002));
         Assert.True(after.Flight!.Closed);
-        // The log's line alone is no proof.
-        Assert.Equal((after.Flight.Plan!.Callsign, sent), (after.UnsentReport, _store.Load(id)!.State.Report!.Is == ReportIs.MayBeSent));
+        Assert.Equal(sent ? null : after.Flight.Plan!.Callsign, after.UnsentReport);
         Assert.NotNull(after.Flight.Plan!.Callsign);
         // Nothing is booked, planned or started by the press, and From is where the flight ended.
         Assert.NotNull(after.Offer!.From);

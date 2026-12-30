@@ -253,6 +253,9 @@ public sealed class EndJudgeTests : IDisposable
     [InlineData("cancelled a moment ago", true, true, ReportIs.NotSent)]
     [InlineData("sent", true, false, ReportIs.Sent)]
     [InlineData("sent", false, true, ReportIs.MayBeSent)]
+    [InlineData("sent, and the window is not read", true, false, ReportIs.MayBeSent)]
+    [InlineData("cancelled, and tracked again", true, true, ReportIs.NotSent)]
+    [InlineData("cancelled, and flown on", true, false, ReportIs.None)]
     public void The_report_of_a_flight_parked_elsewhere_follows_the_trackers_window(string what, bool seen, bool reminds, ReportIs value)
     {
         using var folder = new TempFolder();
@@ -271,9 +274,18 @@ public sealed class EndJudgeTests : IDisposable
         Log(true, TrackerSign.TrackingStarted, TrackerSign.Flying);
         var flight = Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same);
         Looked(flight, 30);
-        if (what == "sent") Log(true, TrackerSign.ReportSending);
+        if (what.StartsWith("sent", StringComparison.Ordinal)) Log(true, TrackerSign.ReportSending);
         else if (what.EndsWith("not read", StringComparison.Ordinal)) Log(false);
-        Looked(what == "nothing" || !seen ? flight : what == "sent" ? Looks.Empty : Looks.Card(), what.EndsWith("ago", StringComparison.Ordinal) ? 15 : 60);
+        Looked(what == "nothing" || !seen ? flight : what == "sent" ? Looks.Empty : what.StartsWith("sent", StringComparison.Ordinal) ? new PegasusLook(WindowReach.CantRead) : Looks.Card(), what.EndsWith("ago", StringComparison.Ordinal) ? 15 : 60);
+        if (what.EndsWith("tracked again", StringComparison.Ordinal)) Looked(flight, 30);
+        if (what.EndsWith("flown on", StringComparison.Ordinal))
+        {
+            Assert.Equal(value, rig.Store.Load(id)!.State.Report!.Is);
+            // Its report is still to come.
+            rig.Run(30, _ => Ground(10, true, -35.1, -24.9));
+            Assert.Null(rig.Store.Load(id)!.State.Report);
+            return;
+        }
         Assert.Equal(CommandResult.Ok, rig.Session.End(id, Support.At(rig.T)));
         Assert.Equal(value, rig.Store.Load(id)!.State.Report!.Is);
         // One that may be sent is to be looked at, not to be finished.
