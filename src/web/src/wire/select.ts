@@ -45,6 +45,7 @@ export const live = {
   update: (s: Snapshot) => s.update,
   appUpdates: (s: Snapshot) => s.appUpdates,
   crashedLastTime: (s: Snapshot) => s.crashedLastTime,
+  hand: (s: Snapshot) => s.hand,
   showTips: (s: Snapshot) => s.look?.showTips,
   wallpaper: (s: Snapshot) => s.wallpaper,
   boxes: (s: Snapshot) => s.look?.panelOpacity,

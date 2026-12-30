@@ -167,7 +167,7 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>"Fly this booking", and "Use this plan" with the plan that was shown. The list is read again first when it is old.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> FlyBookingAsync(string? scenario, string? plan, string? from, string? to) => Command((s, now) =>
+    public Task<(CommandResult Result, Snapshot Snapshot)> FlyBookingAsync(string? scenario, string? plan, string? from, string? to) => HandCommand((s, now) =>
     {
         if (Jumpseating) return CommandResult.Jumpseating;
         if (!LooksFirst(scenario)) return CommandResult.QuestionChanged;
@@ -183,7 +183,7 @@ public sealed partial class SessionWorker
     public Task<(CommandResult Result, Snapshot Snapshot)> AnotherFlightAsync() => Command((s, now) => s.AnotherFlight(now));
 
     /// <summary>"Go on" though nobody could see whether a booking is open: nothing is booked until a look showed none.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> GoOnAsync() => Command((s, now) =>
+    public Task<(CommandResult Result, Snapshot Snapshot)> GoOnAsync() => HandCommand((s, now) =>
         s.GoesOn(now) is { } asked ? Begin(s, asked.Scenario!, now, () => s.StartUnseen(asked, now)) : CommandResult.QuestionChanged);
 
     /// <summary>"Fly without the airline": the look and the Dispatch that waited for it go. The form is there for another way to fly.</summary>

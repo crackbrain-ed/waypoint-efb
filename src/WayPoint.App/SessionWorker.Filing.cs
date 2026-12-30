@@ -41,6 +41,7 @@ public sealed partial class SessionWorker
     {
         if (_plans is not { Filing: { } window }) return;
         EndFiling();
+        if (!_hasHand) return;
         if (session.FlightId is not { } id) return;
         var told = new FilingTold(this, id);
         if (session.FilingDue(told, now) is { } due) File(window, told, due);
@@ -61,7 +62,7 @@ public sealed partial class SessionWorker
 
     /// <summary>The filing ask's button: wayPoint's window, or what it always did.</summary>
     /// <param name="site">The airline's site, or the network's filing page in the pilot's browser, whatever wayPoint does itself.</param>
-    public Task<(CommandResult Result, Snapshot Snapshot)> OpenFilingAsync(string id, bool site = false) => Command((s, _) =>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenFilingAsync(string id, bool site = false) => HandCommand((s, _) =>
     {
         var window = _plans?.Filing;
         var told = new FilingTold(this, id);
@@ -97,6 +98,7 @@ public sealed partial class SessionWorker
             if (!Stopped) s.FilingStepped(id, step);
         });
 
+        public bool MayAct => worker._hasHand;
         public bool SwitchedOn => worker._plans?.Setup.Of(Network).On(SettingUse.File) == true;
 
         /// <summary>The ID can change before the job is stopped: no press under another one.</summary>

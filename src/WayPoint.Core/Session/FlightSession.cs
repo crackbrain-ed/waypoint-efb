@@ -17,7 +17,7 @@ public enum CommandResult
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
-    PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount, UnknownSet, UnknownChoice,
+    PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount, UnknownSet, UnknownChoice, OtherHasHand, HandBusy, HandSilent,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -1618,7 +1618,7 @@ public sealed partial class FlightSession
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, StillConnected = _stillConnected,
-            Steps = StepsNow(state, now), Found = FoundNow(now),
+            Steps = StepsNow(state, now), Found = FoundNow(now), Hand = _hand,
         };
     }
 

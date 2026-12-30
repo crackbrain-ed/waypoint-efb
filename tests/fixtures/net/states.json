@@ -960,6 +960,7 @@
     "WayPoint.Core.Closing.ClosingNeeds": "a step inside the program between two turns",
     "WayPoint.Core.Session.BookTurn": "a step inside the program between two turns",
     "WayPoint.Core.Session.EndEffect": "a step inside the program between two turns",
+    "WayPoint.App.HandAnswer": "what one wayPoint answers another that asks for the hand, over within the press",
     "WayPoint.App.StartMoment": "a step inside the program between two turns",
     "WayPoint.App.StartStep": "a step inside the program between two turns",
     "WayPoint.Core.Booking.BookingNext": "a step inside the program between two turns",

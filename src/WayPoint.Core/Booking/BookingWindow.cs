@@ -38,6 +38,8 @@ public interface IBookingJobTold
     void NoPart() => NoWindow();
     /// <summary>The pilot's switch for the press is on. Asked once more right before it, on any thread.</summary>
     bool SwitchedOn => true;
+    /// <summary>This wayPoint acts. While it doesn't, nothing is done in the window, which stays as it is. Any thread.</summary>
+    bool MayAct => true;
     /// <summary>The route list departs from this one airport.</summary>
     void At(string icao);
 }
@@ -63,6 +65,8 @@ public interface IBookingHandOver
     Outside.OutsideHold? Until(BookingSite site, bool onBooking) => null;
     /// <summary>A job is running.</summary>
     bool Busy => false;
+    /// <summary>A press or wayPoint's own way to it is under way: the window does not merely wait for the pilot.</summary>
+    bool Works => Busy;
 }
 
 /// <summary>
@@ -89,6 +93,8 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
+        /// <summary>From just before an act or a press until it is over.</summary>
+        public bool AtWork;
         public BookingStep? Told;
         /// <summary>The one press, from before the session is asked for it.</summary>
         public OnePress? Press;
@@ -104,6 +110,18 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
     public bool Busy
     {
         get { lock (_gate) return _running is not null; }
+    }
+
+    public bool Works
+    {
+        get { lock (_gate) return _running is { } running && (running.AtWork || running is { Hand: null, Step.Works: true }); }
+    }
+
+    /// <summary>Said to be at work first, and only then asked: who takes the hand away does it the other way round.</summary>
+    private bool Begins(Running running)
+    {
+        lock (_gate) running.AtWork = true;
+        return running.Job.Told.MayAct;
     }
 
     public void Book(BookingJob job)
@@ -267,7 +285,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         await running.One.WaitAsync();
         try
         {
-            if (!Current(running)) return;
+            if (!Current(running) || (running.Hand is null && !running.Job.Told.MayAct)) return;
             var answer = await window.AskAsync(running.Hand is null ? BookingCommand.Look(running.Job.Values) : BookingCommand.LookOnly, acts: false);
             // The page was so at this time, however long the plugin takes to read it.
             var seen = clock.GetUtcNow();
@@ -291,6 +309,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
                 return;
             }
             var next = running.Steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, unread: look is null && answer?.Json is not null);
+            if (next is BookingNext.Act or BookingNext.Press or BookingNext.Reopen && !Begins(running)) return;
             // Said before the act, so the ask never lags behind what is done.
             if (next is not (BookingNext.Finished or BookingNext.Press)) Tell(running);
             switch (next)
@@ -315,7 +334,11 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { Note(running, $"a look failed ({e.GetType().Name})"); }
-        finally { running.One.Release(); }
+        finally
+        {
+            lock (_gate) running.AtWork = false;
+            running.One.Release();
+        }
     }
 
     private void Finish(Running running, string number)

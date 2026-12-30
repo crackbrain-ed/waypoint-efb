@@ -1149,6 +1149,8 @@ export interface Snapshot {
   backup?: BackupNotice;
   /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */
   crashedLastTime?: boolean;
+  /** Which wayPoint of this PC acts; none where this one is alone. */
+  hand?: 'other' | 'taken' | 'takenInFlight';
   source: 'real' | 'replay';
   sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;
     /** MSFS's program runs and has not let wayPoint in yet. Left out when false. */
