@@ -321,6 +321,7 @@ public sealed class LogbookBookTests : IDisposable
         }, Snapshot.Json);
         var before = Told(Session(store));
         Assert.DoesNotContain("\"ended\"", before);
+        Assert.Equal([(null, "endedElsewhere", "XEXD"), ("XEXB", null, null)], View(Session(store)).Logbook.Select(r => (r.To, r.ToReason, r.PlannedTo)));
         Assert.Equal(CommandResult.NotCompleted, Session(store).Debrief("incomplete", At(3000)).Result);
 
         Save(store, "new", 0);

@@ -193,11 +193,10 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Null(rig.Now.Flight);
     }
 
-    /// <summary>What the page says before it: "and so no debrief and no score".</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_flight_ended_as_incomplete_has_no_debrief_and_no_score_also_when_it_had_landed(bool landed)
+    public void A_flight_ended_as_incomplete_is_in_the_logbook_as_one_that_was_stopped(bool landed)
     {
         var first = new Rig(_folder);
         first.Connect().Parked().Taxi().Climb(200).Level(200, 7500);
@@ -210,10 +209,12 @@ public sealed class SessionRestartTests : IDisposable
 
         Assert.Equal(CommandResult.Ok, rig.Session.EndAsIncomplete(id, At(rig.T)));
 
-        Assert.Equal((CommandResult.NotCompleted, null), rig.Session.Debrief(id, At(rig.T)));
+        var ended = new EndedView(landed ? EndKind.StoppedAfterLanding : EndKind.StoppedInFlight, null);
+        var debrief = rig.Session.Debrief(id, At(rig.T)).Debrief!;
+        Assert.Equal((ended, landed), (debrief.Ended, debrief.Figures.LandedAt is not null));
         Assert.Equal((CommandResult.Ok, false), rig.Session.FillBook(10));
         var (result, book) = rig.Session.Insights(At(rig.T), TimeZoneInfo.Utc);
-        Assert.Equal((CommandResult.Ok, 0, 0), (result, book!.Flights, book.Logbook.Count));
+        Assert.Equal((CommandResult.Ok, 1, ended, null), (result, book!.Flights, book.Logbook.Single().Ended, book.Logbook[0].BlockMinutes));
     }
 
     private static ShownQuestion Shown(InterruptionView i) => new(
