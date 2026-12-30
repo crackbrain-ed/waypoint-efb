@@ -54,6 +54,8 @@ test('each value puts the aircraft at its moment, each part at its middle, and a
   const stage = (part: string) => { at('part', part); return page.text('[data-v="ins.last.now"]').match(/Stage(.*?)(Height|Over)/)![1]; };
   assert.deepEqual(['in', 'stand', 'air', 'out'].map(stage), ['Taxi in', 'On stand', 'Cruise', 'Taxi out']);
   assert.deepEqual([at('part', 'out'), chosen(page)], ['71', ['speed']]);
+  at('value', 'touchdown');
+  assert.match(page.text('[data-v="ins.last.now"]'), /StageLanding.*Wind8 kt ahead, 9 kt from the right at the touchdown/);
 });
 
 test('risk 3: across the edge of a part the keys take the mark and the sentence along, and an opened part closes and stays closed', async () => {

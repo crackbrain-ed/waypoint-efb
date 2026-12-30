@@ -25,6 +25,7 @@ public sealed class FlightMomentsTests
         return row with { Flight = row.Flight with { StartAt = flight.Start?.At, OffBlocks = FlightFigures.Times(flight.Stages).OffBlocks, Services = services } };
     }
     private static MomentsView Of(StoredFlight flight, IReadOnlyList<TrackRow>? track, BookRow? row = null) => FlightMoments.Of(row ?? Row(flight), flight, null, false, null, track, []);
+    private static IEnumerable<(double, MomentName?)> Named(MomentsView view) => view.Rows.Where(r => r.Name is not null).Select(r => (r.Minute, r.Name));
     private static string Sent(MomentsView view) => JsonSerializer.Serialize(view, Snapshot.Json);
 
     /// <summary>Two minutes straight on from a place on the equator, <paramref name="way"/> degrees from true north, about 430 kt.</summary>
@@ -117,6 +118,8 @@ public sealed class FlightMomentsTests
         Assert.Equal([new AtcMoment("notKept", null, null, null)], Of(flight, rows, row).Atc);
 
         Assert.Equal((8d, 10d, 22d, 24d), (view.Marks.OffBlocks, view.Marks.TakeOff, view.Marks.Touchdown, view.Marks.OnBlocks));
+        // A moment on a whole minute is that row, and not one more.
+        Assert.Equal([(8, MomentName.OffBlocks), (10, MomentName.TakeOff), (22, MomentName.Touchdown), (24, MomentName.OnStand)], Named(view));
         // Along is plus from behind here, and the runway's wind is plus from ahead.
         Assert.Equal(new TouchdownWind(14, -8, -12, null), view.Touchdown);
         StageSnapshotTests.Matches("insights-pages", "moments-evening", JsonNode.Parse(Sent(view))!);
@@ -138,6 +141,50 @@ public sealed class FlightMomentsTests
         Assert.Equal((Reasons.Unreadable, Reasons.Unreadable, 25), (lost.Reason, lost.Rough.Came.Reason, lost.Rows.Count));
         Assert.Equal(view.Rows.Select(r => (view.Phases[r.Phase], view.Atc[r.Atc])), lost.Rows.Select(r => (lost.Phases[r.Phase], lost.Atc[r.Atc])));
         Assert.All(lost.Rows, r => Assert.Null(r.Height));
+    }
+
+    [Fact]
+    public void Each_moment_has_a_row_of_its_own_with_the_readings_of_that_moment()
+    {
+        var (flight, rows, row) = Evening();
+        flight = Flight(0, Stage(S.Prepare, 5), Stage(S.TaxiOut, 8.25), Stage(S.Climb, 10.55), Stage(S.Cruise, 12), Stage(S.Approach, 20), Stage(S.TaxiIn, 22.35), Stage(S.OnStand, 23.75));
+        var view = Of(flight, rows, row);
+        Assert.Equal([(8.3, MomentName.OffBlocks), (10.6, MomentName.TakeOff), (22.4, MomentName.Touchdown), (23.8, MomentName.OnStand)], Named(view));
+        Assert.Equal([10, 10.6, 11, 12], view.Rows.Select(r => r.Minute).Where(m => m is >= 10 and <= 12));
+        Assert.Equal(28, view.Rows.Count);
+        // 33 s after the wheels left at 500 ft, 5,000 ft a minute: 3,250 ft, and not the 500 or the 5,500 of the minutes beside it.
+        Assert.Equal((3300d, 432d, S.Climb), view.Rows.Single(r => r.Name == MomentName.TakeOff) is var up ? (up.Height, up.Speed, view.Phases[up.Phase].Stage) : default);
+        Assert.Equal((true, 0d, S.TaxiIn), view.Rows.Single(r => r.Name == MomentName.Touchdown) is var down ? (down.Ground, down.Speed, view.Phases[down.Phase].Stage) : default);
+        // Without a reading of the last ten seconds the row stands, and has no value.
+        rows.RemoveAll(r => r.At >= At(22.1) && r.At <= At(22.35));
+        Assert.Equal((null, null, null, null), Of(flight, rows, row).Rows.Single(r => r.Name == MomentName.Touchdown) is var bare ? (bare.Height, bare.Ground, bare.Speed, bare.Wind) : (0d, null, null, null));
+    }
+
+    [Fact]
+    public void Risk_2_no_two_rows_have_the_same_minute_and_the_moments_are_inside_of_the_limit()
+    {
+        MomentsView Times(double off, double up, double down, double on) => Of(Flight(0, Stage(S.TaxiOut, off), Stage(S.Climb, up), Stage(S.TaxiIn, down), Stage(S.OnStand, on)), []);
+        Assert.Equal([(0, null), (0.2, MomentName.OffBlocks), (0.4, MomentName.TakeOff), (0.6, MomentName.Touchdown), (0.8, MomentName.OnStand)], Times(0.2, 0.4, 0.6, 0.8).Rows.Select(r => (r.Minute, r.Name)));
+        // Within six seconds the later one is said.
+        Assert.Equal([(0, MomentName.OffBlocks), (0.3, MomentName.Touchdown), (0.4, MomentName.OnStand)], Times(0.01, 0.26, 0.31, 0.4).Rows.Select(r => (r.Minute, r.Name)));
+        foreach (var (minutes, every, count) in new[] { (994.9, 1, 999), (997.9, 2, 503), (17 * 60 + 0.9, 2, 515) })
+        {
+            var view = Times(0.3, 5.3, minutes - 5.2, minutes);
+            Assert.Equal((every, count, 4, count), (view.Every, view.Rows.Count, Named(view).Count(), view.Rows.Select(r => r.Minute).Distinct().Count()));
+            Assert.InRange(view.Rows.Count, 1, InsightsRules.MomentRows);
+        }
+    }
+
+    [Fact]
+    public void Risk_3_a_moment_that_was_not_seen_has_no_row()
+    {
+        var (flight, rows, _) = Evening();
+        // Stopped in the air, picked up in the air, and back on the stand without a take-off.
+        Assert.Equal([(8, MomentName.OffBlocks), (10, MomentName.TakeOff)], Named(Of(Flight(0, [.. flight.Stages.Take(5)]), [.. rows.Where(r => r.At <= At(18.5))])));
+        Assert.Equal([(22, MomentName.Touchdown), (24, MomentName.OnStand)], Named(Of(Flight(0, [.. flight.Stages.Skip(3)]), rows)));
+        Assert.Equal([(8, MomentName.OffBlocks), (12, MomentName.OnStand)], Named(Of(Flight(0, Stage(S.TaxiOut, 8), Stage(S.OnStand, 12)), rows)));
+        // A landing that was noticed later has no time.
+        Assert.Equal([(8, MomentName.OffBlocks), (10, MomentName.TakeOff)], Named(Of(Flight(0, [.. flight.Stages.Take(6), Stage(S.TaxiIn, 22) with { At = null, Basis = StageBasis.Inferred }]), rows)));
     }
 
     [Fact]

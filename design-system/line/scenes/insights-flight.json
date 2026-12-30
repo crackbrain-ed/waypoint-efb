@@ -4051,7 +4051,7 @@
       {
        "id": "stage",
        "name": "Stage",
-       "text": "Taxi in"
+       "text": "Landing"
       },
       {
        "id": "height",
@@ -4083,7 +4083,7 @@
       "to": 185,
       "now": 179,
       "name": "The minutes of this flight",
-      "words": "Time 08:59Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+      "words": "Time 08:59Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
      }
     }
    },
