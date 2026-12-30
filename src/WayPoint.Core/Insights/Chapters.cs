@@ -54,23 +54,24 @@ public static class Chapters
     {
         if (rows.FirstOrDefault(r => r.Unread > 0) is { } part) return new([], [], unreadable, part.Unread);
         var sessions = counted ?? [];
-        var firsts = Milestones.FirstLandings(rows, unreadable, sessions).ToDictionary(f => f.Id);
+        var firsts = Milestones.FirstLandings(BookRow.Counted(rows), unreadable, sessions).ToDictionary(f => f.Id);
 
-        var ways = new SetWays(rows, new(BookRow.CentrelineTold));
+        var ways = new SetWays(BookRow.Counted(rows), new(BookRow.CentrelineTold));
 
-        ChapterView Chapter(IReadOnlyList<BookRow> flights, int year, int? month)
+        ChapterView Chapter(IReadOnlyList<BookRow> flown, int year, int? month)
         {
+            var flights = BookRow.Counted(flown);
             var (route, routed) = Route(flights);
             (string, string?) on = month is { } m ? ("month", FormattableString.Invariant($"{year:0000}-{m:00}")) : ("year", FormattableString.Invariant($"{year:0000}"));
             var way = route is { } most ? ways.To(flights.Where(r => Between(r) == (most.A, most.B)), [on, .. SetWays.Route(most.A, most.B)]) : null;
-            return new(year, month, flights.Min(r => r.Date), flights.Max(r => r.Date), flights.Count, flights.Count(Marks.IsWaiting),
+            return new(year, month, flown.Min(r => r.Date), flown.Max(r => r.Date), flown.Count, flown.Count(Marks.IsWaiting),
                 sessions.Count(s => s.Date.Year == year && (month is null || s.Date.Month == month)),
-                AirTime(flights), flights.Select(r => firsts.GetValueOrDefault(r.Flight.Id)).OfType<FirstLanding>().ToList(),
+                AirTime(flown), flights.Select(r => firsts.GetValueOrDefault(r.Flight.Id)).OfType<FirstLanding>().ToList(),
                 Marks.Longest(flights), Marks.Across(flights), route, routed,
                 LogbookQueries.StableOf(flights.Select(r => r.Stable1000).ToList()),
                 LogbookQueries.SumOf(flights.Select(r => Evenings.Minutes(r.Flight)).ToList()))
             {
-                Sets = CountSets.Of([("flights", ways.To(flights, on)), .. ways.Stable(flights, on),
+                Sets = CountSets.Of([("flights", ways.To(flown, on)), .. ways.Stable(flights, on),
                     ("route.flights", way)]),
             };
         }
@@ -80,9 +81,9 @@ public static class Chapters
                 .Select(g => Chapter(g.ToList(), g.Key.Year, g.Key.Month)).ToList(),
             rows.GroupBy(r => r.Date.Year).OrderByDescending(g => g.Key).Select(g =>
             {
-                var flights = g.ToList();
-                return new YearView(Chapter(flights, g.Key, null),
-                    Enumerable.Range(1, 12).Select(m => AirTime(flights.Where(r => r.Date.Month == m).ToList())).ToList(),
+                var (flown, flights) = (g.ToList(), BookRow.Counted(g.ToList()));
+                return new YearView(Chapter(flown, g.Key, null),
+                    Enumerable.Range(1, 12).Select(m => AirTime(flown.Where(r => r.Date.Month == m).ToList())).ToList(),
                     Touchdowns(flights), flights.Count(r => r.Aircraft is null));
             }).ToList(),
             unreadable);

@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
+using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 
@@ -53,8 +54,8 @@ public interface IFlightStore : IDisposable
     /// </summary>
     IReadOnlyList<EarlierFlight> LoadEarlier(string flightId);
     /// <summary>
-    /// Every completed flight of a source, oldest first (rowid orders equal starts), with its type by the rule of
-    /// <see cref="LoadEarlier"/>. Incomplete ones are not among them, and cancelled ones are not in the file.
+    /// Every flight of a source that is in the logbook (<see cref="EndJudge.InLogbook"/>), oldest first (rowid orders equal starts), with its
+    /// type by the rule of <see cref="LoadEarlier"/>. Cancelled ones are not in the file.
     /// </summary>
     IReadOnlyList<EarlierFlight> LoadCompleted(string source);
     /// <summary>When each flight of a source began that moved and was never recorded to its end, oldest first: at its Start, else at its first sample.</summary>
@@ -451,6 +452,9 @@ public sealed class FlightStore : IFlightStore
     public StoredFlight? Load(string id) => Flights(() => ReadFlights("WHERE id = $id", ("$id", id)).SingleOrDefault());
 
     private const string Finished = "status IN ('completed','incomplete')";
+    /// <summary>The incomplete flights that <see cref="EndJudge.InLogbook"/> has. CASE, as one broken document would lose the list.</summary>
+    private static readonly string WasStopped = $"COALESCE(CASE WHEN f.status = 'incomplete' AND json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.End.Kind') END, -1) IN ({(int)EndKind.StoppedInFlight},{(int)EndKind.StoppedAfterLanding})";
+    private static readonly string InLogbook = $"(f.status = 'completed' OR {WasStopped})";
     private const string Newest = "ORDER BY ended_at DESC, started_at DESC, rowid DESC LIMIT $count";
     /// <summary>How many of the newest plans give airports.</summary>
     private const int AirportPlans = 50;
@@ -492,7 +496,7 @@ public sealed class FlightStore : IFlightStore
     public IReadOnlyList<RecentFlight> LoadRecent(int count) => Flights(() =>
         ReadFlights($"WHERE {Finished} {Newest}", ("$count", count))
             .Select(f => new RecentFlight(f.Id, f.Status, f.Start, f.AircraftTitle, f.StartedAt,
-                FlightFigures.Times(f.Stages).OnBlocks, f.EndedAt, f.Stages.LastOrDefault(s => s.Stage is not null)?.Stage))
+                FlightFigures.Times(f.Stages).OnBlocks, f.EndedAt, f.Stages.LastOrDefault(s => s.Stage is not null)?.Stage, f.State.End))
             .ToList());
 
     // A value the schema allows but wayPoint never writes: the row is damaged.
@@ -876,9 +880,9 @@ public sealed class FlightStore : IFlightStore
             """, ("$id", flightId));
     });
 
-    public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => Flights(() => Typed("""
+    public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => Flights(() => Typed($"""
         LEFT JOIN plans p ON p.flight_id = f.id
-        WHERE f.status = 'completed' AND f.source = $source
+        WHERE {InLogbook} AND f.source = $source
         ORDER BY f.started_at, f.rowid
         """, ("$source", source)));
 
@@ -887,11 +891,12 @@ public sealed class FlightStore : IFlightStore
     {
         List<EarlierFlight> flights = [];
         // CASE, as a plain AND promises no order and one broken document would lose the list.
-        using var command = Command("""
+        using var command = Command($"""
             SELECT f.id, f.aircraft_title,
                    CASE WHEN json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.Values.AircraftType.Value') END,
                    CASE WHEN json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.Pick.AircraftType') END,
-                   CASE WHEN json_valid(p.raw_json) THEN json_extract(p.raw_json, '$.aircraft.icaocode') END
+                   CASE WHEN json_valid(p.raw_json) THEN json_extract(p.raw_json, '$.aircraft.icaocode') END,
+                   {WasStopped}
             FROM flights f
 
             """ + rest, null, parameters);
@@ -899,7 +904,7 @@ public sealed class FlightStore : IFlightStore
         while (row.Read())
         {
             var type = new[] { row[2], row[3], row[4] }.OfType<string>().FirstOrDefault(t => t.Length > 0);
-            flights.Add(new((string)row[0], row[1] as string, type));
+            flights.Add(new((string)row[0], row[1] as string, type) { Stopped = row.GetBoolean(5) });
         }
         return flights;
     }
@@ -1027,6 +1032,8 @@ public sealed class FlightStore : IFlightStore
         // What is left above the last segment was never used.
         if (batch.LastSegment is { } last)
             foreach (var table in ChildTables) Run($"DELETE FROM {table} WHERE flight_id = $id AND segment > $last", tx, ("$id", id), ("$last", last));
+        foreach (var segment in batch.Elsewhere)
+            foreach (var table in ChildTables) Run($"DELETE FROM {table} WHERE flight_id = $id AND segment = $segment", tx, ("$id", id), ("$segment", segment));
         foreach (var seq in batch.DroppedStages) Run("DELETE FROM stage_changes WHERE flight_id = $id AND seq = $seq", tx, ("$id", id), ("$seq", seq));
         Upsert(batch.Flight, tx);
         foreach (var table in ChildTables) Run($"UPDATE {table} SET segment = 0 WHERE flight_id = $id", tx, ("$id", id));

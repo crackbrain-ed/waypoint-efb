@@ -80,24 +80,26 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
     ...(i.lastSeen ? [row('int.board', 'Last seen', formatTime(i.lastSeen.at))] : []), ...(i.recordingSince ? [row('int.board', 'Tracking again', `Since ${formatTime(i.recordingSince)}`)] : []), ...flownSoFar(s, i),
     row('int.board', what, why), row('int.board', 'Resume flight', resumeNote(i)),
   ] };
+  const far = i.elsewhere;
   const shape = lastStage(i.stageBefore), last = page.last?.flight === flight ? page.last : null, place: Place = { at: last?.at ?? shape.at, placed: false };
   const line = lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), end = { label: 'End as incomplete', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
   // The core refuses an answer to a question that is another one by now, so the one that is shown goes with it.
   return {
-    key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting}`,
+    key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting} ${!!far}`,
     sentence: page.lost ? notAnswering(s, page) : i.resumeWaiting
-      ? { tone: 'turn', icon: 'hand', text: 'Load your aircraft at the last position.', second: `${load(s)} The time from ${at} stays marked as not recorded.` }
+      ? { tone: 'turn', icon: 'hand', text: 'Load your aircraft at the last position.', second: `${far ? `${standsAt(far)} ` : ''}${load(s)} The time from ${at} stays marked as not recorded.` }
+      : far ? { tone: 'turn', icon: 'needs-you', text: standsAt(far), second: `${seenFrom(far)} ${resumes(i)}` }
       : { tone: 'turn', icon: 'needs-you', text: `This flight was interrupted at ${at}.`, second: `${causes[i.cause]} wayPoint saved the flight up to that moment. ${resumes(i)}` },
     values: lastSeen(i, position, list), list, picture: pictureOf(line, headOf(s), null), position,
     buttons: i.resumeWaiting
       ? { filled: position ? { label: 'Copy position', press: 'int.copy', icon: 'copy', args: {}, disabled: false } : null, quiet: end, link: null }
-      : { filled: { label: 'Resume flight', press: 'int.resume', icon: 'play', args, disabled: page.lost }, quiet: end, link: null },
+      : { filled: { label: far ? "I'll load it there" : 'Resume flight', press: 'int.resume', icon: 'play', args, disabled: page.lost }, quiet: end, link: null },
     end: {
       args, title: 'End this flight as incomplete?', keep: 'Keep the flight', go: 'End as incomplete',
       text: `The flight is kept as incomplete, with what was recorded from ${started} to ${at}. You can't resume it afterwards.`,
       limits: [
         { icon: 'record', head: 'Kept:', text: `track, times and stages${before ? ` up to ${before}` : ''}.` },
-        { icon: 'minus', head: 'Not there:', text: i.landedAt ? 'the rest of the flight, and so no debrief and no score.' : 'a landing, the rest of the flight, and so no debrief and no score.' },
+        { icon: 'minus', head: 'Not there:', text: i.landedAt ? 'the rest of the flight, and so no score.' : 'a landing, the rest of the flight, and so no score.' },
         ...asked.consequences.map((text) => ({ icon: 'info', text })),
       ],
     },
@@ -105,5 +107,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
 }
 
 const causes = { simClosed: 'MSFS stopped.', coreRestart: 'wayPoint was closed.', flightReplaced: 'The flight in MSFS changed.' };
+const standsAt = ({ airport, nm }: NonNullable<Interruption['elsewhere']>): string => airport ? `Your aircraft is at ${airport}.` : `Your aircraft is ${formatNumber(nm)} NM from the last position.`;
+const seenFrom = ({ nm, seenInAir }: NonNullable<Interruption['elsewhere']>): string => seenInAir ? `This flight was last seen in the air, ${formatNumber(nm)} NM from there.` : `This flight was last seen ${formatNumber(nm)} NM from there.`;
 /** The first of what Resume does; the rest is in the list. */
 const resumes = (i: Interruption): string => resumeNote(i).split('. ')[0].replace(/\.?$/, '.');

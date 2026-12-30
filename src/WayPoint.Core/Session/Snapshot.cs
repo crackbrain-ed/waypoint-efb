@@ -341,6 +341,8 @@ public sealed record RecentFlightView(
     /// <summary>Null for a flight that began by itself.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Scenario { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndedView? Ended { get; init; }
 }
 
 /// <summary>A completed flight, worked out from its stored rows alone.</summary>
@@ -349,6 +351,10 @@ public sealed record DebriefView(
     string Id, string? Aircraft, string Source, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, StartView? Start,
     FiguresView Figures, DateTimeOffset? TopOfClimbAt, DateTimeOffset? TopOfDescentAt, ProfileView Profile)
 {
+    /// <summary>Null where it ended as planned, where nobody can say, and for a flight an older version ended.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndedView? Ended { get; init; }
+    /// <summary>Of a flight that did not end as planned, without what the plan says of its destination.</summary>
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>
     public double? FlownLevelFt { get; init; }
@@ -376,6 +382,13 @@ public sealed record DebriefView(
     /// <summary>The real flight of the booked route and how this one differed; null when none was looked for or found.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RealDebriefView? Real { get; init; }
+}
+
+/// <summary>The end of a flight that did not go as planned.</summary>
+/// <param name="Airport">Null: away from any airport, in the air, or not known.</param>
+public sealed record EndedView(EndKind Kind, string? Airport)
+{
+    public static EndedView? Of(FlightEnd? end) => EndJudge.NotAsPlanned(end) is { } it ? new(it.Kind, it.Airport) : null;
 }
 
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
@@ -439,7 +452,17 @@ public sealed record InterruptionView(
     InterruptionCause Cause, DateTimeOffset At, DateTimeOffset? RecordingSince, FlightStage? StageBefore,
     bool ResumeWaiting, EndEffect OnEnd, DateTimeOffset? KeptSince, int KeptFlights, DateTimeOffset? DroppedSince,
     LastSeenView? LastSeen, bool ResumeWaits, bool ResumeSplits, DateTimeOffset? OffBlocksAt, DateTimeOffset? LandedAt,
-    FlightStage? FirstStage);
+    FlightStage? FirstStage)
+{
+    /// <summary>Set while the aircraft in the sim is too far from the flight to be its own: Resume then waits.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ElsewhereView? Elsewhere { get; init; }
+}
+
+/// <param name="Airport">Where it stands; null in the air and away from any airport.</param>
+/// <param name="Nm">From where the flight was last seen.</param>
+/// <param name="SeenInAir">The flight, when it was last seen.</param>
+public sealed record ElsewhereView(string? Airport, int Nm, bool SeenInAir);
 
 /// <summary>Worked out from the recorded samples; null means can't tell.</summary>
 /// <param name="Readable">False when the recorded track can't be read.</param>

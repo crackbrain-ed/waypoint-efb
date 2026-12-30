@@ -107,7 +107,8 @@ const limitWords = ({ g, general }: LandingLimit) => (general ? `Hard from ${g} 
 interface Cell { text: string; ways?: Way[]; under?: string; quiet?: boolean; strong?: boolean }
 const cell = (text: string, under = ''): Cell => ({ text, under: under || undefined }), quiet = (text: string): Cell => ({ text, quiet: true });
 const blockCell = ({ blockMinutes }: Pick<TypeCard, 'blockMinutes'>) => (blockMinutes.value === null ? quiet(NONE) : cell(blockText(blockMinutes.value), untold(blockMinutes)));
-const countCell = ({ flights, sets }: { flights: number; sets?: { flights?: string } | null }): Cell => ({ ...cell(formatNumber(flights)), ...having(wayTo(sets, 'flights', flights)) });
+/** It stands beside the block time, so it is of the same flights. The way leads to those that count. */
+const countCell = ({ flights, blockMinutes: { of }, sets }: Pick<TypeCard, 'flights' | 'blockMinutes'> & { sets?: { flights?: string } | null }): Cell => ({ ...cell(formatNumber(of)), ...(of === flights && having(wayTo(sets, 'flights', flights))) });
 const stableWays = ({ stable, sets }: TypeCard): Way[] => [...wayTo(sets, 'stable.stable', stable.stable), ...countedFor('stable at 1,000 ft', wayTo(sets, 'stable.judged', stable.judged, `${stable.stable} of `))];
 const rateCell = ({ rate }: Pick<TypeCard, 'rate'>) => (rate.value === null ? quiet(NONE) : cell(`${numberText(rate.value)} ft/min`, untold(rate)));
 const dayCell = (day: string, view: Insights) => cell(whole(dayText(day, view.today)));

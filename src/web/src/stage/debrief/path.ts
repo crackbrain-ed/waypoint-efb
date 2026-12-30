@@ -29,7 +29,9 @@ export const missedAt = (d: Debrief, times: Points): LineStretch[] => d.profile.
 /** `offline`: the parts that were flown off the network, by the same places (`seenTimes`). */
 export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: readonly LineStretch[] = []): LineModel {
   // A recording that ends before on blocks never saw it at a gate: its line ends at On blocks.
-  const seen = !!(d?.figures ?? live.figures(s))?.onBlocksAt, at = seen ? PARKED : gateAt.on, nodes = nodesOf(s, lost, at).filter((n) => seen || n.id !== 'gateIn'), start = nodes[0]?.at ?? gateAt.off, times = d ? seenTimes(d) : [];
+  const seen = !!(d?.figures ?? live.figures(s))?.onBlocksAt, times = d ? seenTimes(d) : [];
+  // One that was stopped in the air ends at the last place that was seen of it.
+  const at = seen ? PARKED : d?.ended?.kind === 'stoppedInFlight' ? times.at(-1)?.[1] ?? gateAt.to : gateAt.on, nodes = nodesOf(s, lost, at).filter((n) => seen || n.id !== 'gateIn'), start = nodes[0]?.at ?? gateAt.off;
   // Without one point there is no gap to be told either: none of it was recorded.
   const missed: LineStretch[] = !d ? [] : d.profile.points.length === 0 ? [{ from: start, to: at, kind: 'aheadUnknown', label: 'not recorded' }] : missedAt(d, times);
   // The line is solid only where the flight was recorded.

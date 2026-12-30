@@ -6,7 +6,7 @@ import type { Question } from '../../book.ts';
 import { UNCHANGED } from '../../phrases.ts';
 import type { Insights, MuteTopic } from '../../state.ts';
 import { say } from '../../wire/names.ts';
-import type { NameOf } from '../logbook.ts';
+import { countSay, type NameOf } from '../logbook.ts';
 import { hasPage } from './answers.ts';
 import { GATES_RULE } from './approach.ts';
 import { NOT_WORKED_OUT } from './focus.ts';
@@ -35,7 +35,7 @@ export function topOf(view: Insights) {
   const { you, imported, today } = view, { value: block } = you.blockMinutes, filed = imported?.airports ?? 0, flown = you.airports - filed, lately = hoursText(you.latelyMinutes), without = you.blockMinutes.of - you.blockMinutes.counted;
   return {
     when: you.since && `Since ${dayText(you.since, today)}`,
-    title: block === null ? plural(view.flights, 'flight') : `${plural(view.flights, 'flight')}, ${plural(Math.round(block / 60), 'block hour')}`,
+    title: block === null ? countSay(view) : `${countSay(view)}, ${plural(Math.round(block / 60), 'block hour')}`,
     say: filed ? say(flown ? `${plural(flown, 'airport')}, and ${filed} more only filed, imported from {network}.` : `${plural(filed, 'airport')} only filed, imported from {network}.`) : flown ? `${plural(flown, 'airport')}.` : null,
     note: list(imported ? say(`${imported.online.online} of ${imported.online.of} online, ${imported.sessions} of them imported from {network}`) : you.online > 0 && `${you.online} online`, you.scenarioUnknown > 0 && `${you.scenarioUnknown} not recorded`) ?? null,
     hours: view.flights ? list(block === null ? 'Block time not recorded' : lately !== '0' && `${plural(Math.round(you.latelyMinutes / 60), 'block hour')} since ${dayText(you.latelySince, today)}`, block !== null && without > 0 && `${plural(without, 'flight')} without a block time`) ?? null : null,

@@ -88,13 +88,13 @@ const known: Record<string, string> = {
   'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel quiet staysOpen endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
-  Debrief: 'real id aircraft source startedAt endedAt start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach',
+  Debrief: 'real id aircraft source startedAt endedAt ended start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach',
   Touchdown: 'at rateFpm pitchDeg bankDeg fuelKg windFromDeg windSpeedKt peakG g word gReason limit',
   SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window appVersions apps callMe',
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
   AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
-  LogRow: 'id date from to toReason landedAt plannedTo atStand aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runwayToCome runway across windLeft windAhead side exact',
+  LogRow: 'id date from to toReason landedAt ended plannedTo atStand aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runwayToCome runway across windLeft windAhead side exact',
   TrendPoint: 'id date rate inBand median latest best g word',
   TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit sets',
   Plugin: 'id name group icon tint benefit version programVersion state reason ticked yours whenOff isOff use settings',
@@ -188,7 +188,7 @@ const pageRecords: Record<string, [record: string, file: string]> = {
   ...Object.fromEntries(['BandOfApproaches', 'BandLane', 'BandPoint'].map((n) => [n, [n, 'Insights/ApproachBand.cs']])),
 };
 const answersWrong = (types = pageTypes) => pageAnswers.flatMap(([name, type, body]) =>
-  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => w !== 'ApproachesView.unread is not sent' && !(name === 'approaches' && w === 'ApproachesView.band is not sent')).map((w) => `${name}: ${w}`));
+  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => !['ApproachesView.unread is not sent', 'FlightPage.flight.ended is not sent'].includes(w) && !(name === 'approaches' && w === 'ApproachesView.band is not sent')).map((w) => `${name}: ${w}`));
 const recordsWrong = (types = pageTypes) => Object.entries(pageRecords).flatMap(([type, [name, path]]) => {
   const page = [...fieldsOf(types, type) ?? []].map(([k, t]) => `${k}${parts(t, '|').includes('null') ? '?' : ''}`), sent = [...recordOf(core(path), name) ?? []].map(([k, none]) => `${k}${none ? '?' : ''}`);
   return [...sent.filter((k) => !page.includes(k)).map((k) => `${type}.${k} is the core's`), ...page.filter((k) => !sent.includes(k)).map((k) => `${type}.${k} is the page's`)];

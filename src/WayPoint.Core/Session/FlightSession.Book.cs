@@ -48,7 +48,7 @@ public sealed partial class FlightSession
     private bool _bookListed;
     /// <summary>Every flight was read once. Until then the pages beside the logbook are told of none: a part of them would count too few.</summary>
     private bool _bookWhole;
-    private IReadOnlyCollection<LogbookFlight> BookTold => _bookWhole ? _book.Values : [];
+    private IReadOnlyCollection<LogbookFlight> BookTold => _bookWhole ? [.. _book.Values.Where(f => !EndJudge.WasStopped(f.Judged))] : [];
 
     /// <summary>The held flight until Done: its rows can still change, so it is never kept.</summary>
     private string? OpenToChange => _flight is { Status: FlightStatus.Completed } f && f.Id != _doneId ? f.Id : null;
@@ -280,7 +280,7 @@ public sealed partial class FlightSession
     /// Every flight of this source that can be read, how many completed ones there are, and how many of them are still to be read: a look
     /// reads the newest few it lacks and waits for no others.
     /// </summary>
-    private (IReadOnlyList<BookRow> Rows, int Completed, int Unread) Book(TimeZoneInfo zone, ScoreDraft draft)
+    private (IReadOnlyList<BookRow> Rows, int Completed, int Unread) WholeBook(TimeZoneInfo zone, ScoreDraft draft)
     {
         IReadOnlyList<EarlierFlight> completed;
         // A file that isn't open can also say "unreadable": no list means no logbook.
@@ -307,5 +307,13 @@ public sealed partial class FlightSession
         }
         ReadLogbook();
         return (BookRow.Of(completed, read, _airports, zone, draft, _recorder.Store.LoadSince(FlightStore.Since1016), unread, Places, beside), completed.Count, unread);
+    }
+
+    /// <summary>The flights that count: see <see cref="BookRow.Counted"/>.</summary>
+    private (IReadOnlyList<BookRow> Rows, int Completed, int Unread) Book(TimeZoneInfo zone, ScoreDraft draft)
+    {
+        var (rows, completed, unread) = WholeBook(zone, draft);
+        var counted = BookRow.Counted(rows);
+        return (counted, completed - rows.Count + counted.Count, unread);
     }
 }

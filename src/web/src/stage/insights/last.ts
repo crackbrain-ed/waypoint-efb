@@ -89,7 +89,7 @@ function notesOf(d: Debrief | null, row: LogRow, view: Around): LastFlight['note
 
 /** "10 Jan, XEXB to XEXA, XTWN", and the network where it was flown on one. `day` as the page says it. */
 export const headOf = (day: string, row: LogRow, d: Debrief | null) =>
-  [day, flownRoute(row), ...(row.plannedTo ? [plannedSay(row)!] : []), ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', ');
+  [day, flownRoute(row), ...[plannedSay(row) ?? []].flat(), ...(row.aircraft ? [row.aircraft] : []), ...(isOnline(d?.start?.scenario) ? [`on ${networkOf(d?.start?.scenario)}`] : [])].join(', ');
 
 const LANDING: readonly MeasureId[] = ['touchdown', 'point', 'centreline'];
 /** The top of Insights and of a flight's own page. The recording may be missing: then the row of the logbook still says the landing. `pressed`: the value the pilot chose. */

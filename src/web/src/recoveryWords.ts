@@ -12,7 +12,7 @@ export function lastPosition(snapshot: Snapshot): string | null {
 export const cannotTell = {
   simClosed: ['Where the aircraft is now', 'The sim keeps no flight in progress'],
   coreRestart: ['What happened while wayPoint was closed', 'Nothing was recorded then'],
-  flightReplaced: ['Whether it is the same flight', "wayPoint doesn't match aircraft or positions"],
+  flightReplaced: ['Whether it is the same flight', "wayPoint goes by the aircraft's position alone"],
 };
 const gapNotes = {
   simClosed: 'The time without the sim is marked on the flight line as not recorded.',
@@ -23,7 +23,7 @@ const gapNotes = {
 /** What Resume does, as the core would do it now. */
 export function resumeNote(i: Interruption): string {
   const what = !i.resumeWaits ? 'Resume takes effect at once.'
-    : i.cause === 'flightReplaced' ? 'Resume waits for your aircraft.' : 'Resume waits for the sim and the aircraft.';
+    : i.elsewhere || i.cause === 'flightReplaced' ? 'Resume waits for your aircraft.' : 'Resume waits for the sim and the aircraft.';
   const since = i.resumeSplits ? ' The flights recorded after this one landed stay as new flights.'
     : i.recordingSince ? ` What has been recorded since ${formatTime(i.recordingSince)} becomes part of this flight.` : '';
   return `${what}${since} ${gapNotes[i.cause]}`;

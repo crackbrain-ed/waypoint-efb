@@ -286,9 +286,6 @@ public partial class StageDetectorTests
     [Theory]
     [InlineData("at the departure")]
     [InlineData("paused")]
-    [InlineData("engines run")]
-    [InlineData("engines not read")]
-    [InlineData("speed not read")]
     [InlineData("ground not read")]
     [InlineData("in the air")]
     [InlineData("moved by hand for a moment")]
@@ -299,14 +296,24 @@ public partial class StageDetectorTests
         {
             "at the departure" => f.Run(60, _ => Ground()).Run(60, _ => Ground(10, true)),
             "paused" => f.Run(60, _ => Ground(), paused: true, flewHere: true),
-            "engines run" => f.Run(60, _ => Ground(0, true), flewHere: true),
-            "engines not read" => f.Run(60, _ => Ground() with { EnginesRunning = new bool?[4] }, flewHere: true),
-            "speed not read" => f.Run(60, _ => Ground() with { GroundSpeedKt = null }, flewHere: true),
             "ground not read" => f.Run(60, _ => Ground() with { OnGround = null }, flewHere: true),
             "in the air" => f.Run(60, t => Air(3000, t, 3000), flewHere: true),
             _ => f.Run(4, _ => Ground(30, true), flewHere: true).Run(60, t => Air(3000, t, 3000), flewHere: true),
         };
         Assert.DoesNotContain(f.Stages, s => s is S.TaxiIn or S.OnStand);
+    }
+
+    [Theory]
+    [InlineData("engines run")]
+    [InlineData("engines not read")]
+    [InlineData("speed not read")]
+    public void Where_only_a_flight_can_have_brought_it_the_aircraft_has_landed_and_is_not_said_to_be_parked(string what)
+    {
+        var f = PickedUp().Run(60, _ => what switch
+        {
+            "engines run" => Ground(0, true), "engines not read" => Ground() with { EnginesRunning = new bool?[4] }, _ => Ground() with { GroundSpeedKt = null },
+        }, flewHere: true);
+        Assert.Equal([new(S.TaxiIn, null, StageBasis.Inferred)], f.Changes);
     }
 
     [Theory]

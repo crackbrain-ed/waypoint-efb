@@ -29,9 +29,9 @@ public sealed partial class FlightSession
         try
         {
             var draft = ScoreDraft.Current;
-            var (rows, completed, unread) = Book(zone, draft);
-            var held = _recorder.Store.LoadCoaching();
-            var coaching = FocusGoals.View(rows, completed, held, now, zone, draft, BookRow.CentrelineTold);
+            var (rows, completed, unread) = WholeBook(zone, draft);
+            var (held, counted) = (_recorder.Store.LoadCoaching(), BookRow.Counted(rows));
+            var coaching = FocusGoals.View(counted, completed - rows.Count + counted.Count, held, now, zone, draft, BookRow.CentrelineTold);
             return (CommandResult.Ok, LogbookQueries.View(rows, completed, completed - rows.Count - unread, coaching, now, zone, draft,
                 _recorder.Store.LoadImported(_source), unread, new(Places, NextFlight(rows), _recorder.Store.LoadCutOff(_source),
                     SimTells(StateAt(now)) ? _standing : null, Answers.Seen(held))));
@@ -89,7 +89,7 @@ public sealed partial class FlightSession
         try
         {
             var (store, drawn, kept, workedOut) = (_recorder.Store, 0, 0, 0);
-            foreach (var id in on ?? store.LoadCompleted(_source).Reverse().Select(f => f.Id))
+            foreach (var id in on ?? store.LoadCompleted(_source).Reverse().Where(f => !f.Stopped).Select(f => f.Id))
             {
                 if (id == OpenToChange || !_approaches.TryGetValue(id, out var held))
                 {
@@ -340,7 +340,7 @@ public sealed partial class FlightSession
             // The flights beside it may still be to be read: their ids are known.
             ids.RemoveAll(_unreadableFlights.Contains);
             var place = ids.IndexOf(id);
-            var page = FlightPage.Of(rows, at, plan.Plan, plan.Unread, RealTableView.Of(store.LoadTwin(id))) with
+            var page = FlightPage.Of(rows, at, plan.Plan, plan.Unread, RealTableView.Of(TwinToCompare(flight))) with
             {
                 Before = place > 0 ? ids[place - 1] : null, After = place + 1 < ids.Count ? ids[place + 1] : null,
             };
@@ -377,8 +377,9 @@ public sealed partial class FlightSession
         if (!ids.Contains(id)) return null;
         // While the book is still being read it goes before the others.
         FromBook(id);
-        var (rows, _, _) = Book(zone, ScoreDraft.Current);
-        var at = rows.ToList().FindIndex(r => r.Flight.Id == id);
+        // A stopped flight stands beside those that count, and beside no others.
+        var rows = WholeBook(zone, ScoreDraft.Current).Rows.Where(r => !r.Stopped || r.Flight.Id == id).ToList();
+        var at = rows.FindIndex(r => r.Flight.Id == id);
         if (at < 0 || store.Load(id) is not { } flight) return null;
         return (ids, rows, at, flight, PlanOf(flight, store.LoadPlan(id)));
     }

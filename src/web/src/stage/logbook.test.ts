@@ -8,7 +8,7 @@ import { loadInsights } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
 import { broughtIn, offerOf, removal } from './history.ts';
 import { landingSay, limitSay, runText, touchOf } from './insights/touch.ts';
-import { chosenOf, countSay, flightRows, importedRows, leftOut } from './logbook.ts';
+import { chosenOf, countSay, flightRows, importedRows, leftOut, listed } from './logbook.ts';
 
 learn(wholeCatalogue());
 const nameOf = (code: string) => airports.find((a) => a.icao === code)?.city ?? null;
@@ -54,6 +54,16 @@ test('a flight that ended elsewhere names where it landed and where it was going
   const bare = (more: Partial<LogRow>) => { const { route, mark } = flightRows({ ...twenty(), logbook: [{ ...twenty().logbook[0], ...more }] }, nameOf)[0]; return [route, mark]; };
   assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', plannedTo: 'XEXA' }), ['From XEXB', 'Planned to XEXA, landed elsewhere']);
   assert.deepEqual([bare({ to: null, toReason: 'noAirport', landedAt: 'XEXC' }), bare({ from: null }), bare({ from: null, to: null })], [['XEXB to XEXC', undefined], ['To XEXA', undefined], ['Route not recorded', undefined]]);
+  // One that was judged says how it ended; its airport stands in the route.
+  assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', landedAt: 'XEXB', plannedTo: 'XEXA', ended: { kind: 'returned', airport: 'XEXB' } }), ['XEXB to XEXB', 'Returned, planned to XEXA']);
+  assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', plannedTo: 'XEXA', ended: { kind: 'awayFromAirport', airport: null } }), ['From XEXB', 'Landed away from any airport, planned to XEXA']);
+  assert.deepEqual(bare({ to: null, toReason: 'notAsPlanned', landedAt: 'XEXA', ended: { kind: 'stoppedAfterLanding', airport: 'XEXA' } }), ['XEXB to XEXA', 'Stopped after landing']);
+  // A stopped one is in the list, at its place, and in none of the rows that count.
+  const none = { state: 'none', number: null } as const, view = twenty(), row = { ...view.logbook[0], id: 's', g: null, rate: null, stoodOut: 'tooFew', landing: none, flight: none, ended: { kind: 'stoppedInFlight', airport: null } } as LogRow;
+  view.stopped = [{ at: 0, row }, { at: 2, row: { ...row, id: 's2' } }];
+  const rows = flightRows(view, nameOf, 4, listed(view));
+  assert.deepEqual([rows.map((r) => r.id), view.logbook.length, countSay(view)], [['s', 'f0', 's2', 'f1'], 20, '22 flights']);
+  assert.deepEqual([rows[0].mark, rows[0].stood, rows[0].score], ['Stopped in flight', 'Not compared', 'No score']);
 });
 
 test('what stood out has the words of the page of its flight, and says when it is still to come', () => {

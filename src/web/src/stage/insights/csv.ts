@@ -1,5 +1,6 @@
 // The flights as a table to take away: one row for each flight, one column for each measure. Only the pilot's own numbers; a value that can't be told is empty.
 import type { Insights, LogRow, MeasureId } from '../../state.ts';
+import { wasStopped } from '../ended.ts';
 import { measures } from './measures.ts';
 import { landedAt } from './onRunway.ts';
 
@@ -13,7 +14,7 @@ const number = (value: number | null, digits = 0): number | null => (value === n
 const yesNo = (value: boolean | null) => (value === null ? null : value ? 'yes' : 'no');
 const scored = ({ number: n }: LogRow['landing']) => number(n);
 const measure = (id: MeasureId) => (row: LogRow, view: Insights): Cell => number(row.measures[view.measures.indexOf(id)] ?? null, 2);
-const stoodOut = ({ stoodOut: id }: LogRow) => (id === 'waits' ? null : id === 'nothing' ? 'nothing' : id === 'tooFew' ? 'too few flights' : measures[id].name);
+const stoodOut = ({ stoodOut: id, ended }: LogRow) => (id === 'waits' || (ended && wasStopped(ended)) ? null : id === 'nothing' ? 'nothing' : id === 'tooFew' ? 'too few flights' : measures[id].name);
 
 /** Each is said by its name in "How this is measured". A name has no comma. */
 export const columns: readonly [name: string, cell: (row: LogRow, view: Insights) => Cell][] = [
