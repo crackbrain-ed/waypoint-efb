@@ -66,7 +66,7 @@
   "wayPoint does not file this one. It will see yours.",
   "Filing your flight plan again.",
   "wayPoint doesn't know if the plan was filed.",
-  { "says": "{network} does not show it yet. wayPoint keeps looking.", "reads": "VATSIM does not show it yet. wayPoint keeps looking." },
+  { "says": "{network} doesn't show it yet. wayPoint keeps looking.", "reads": "VATSIM doesn't show it yet. wayPoint keeps looking." },
   { "says": "Look at {network}", "reads": "Look at VATSIM" },
   { "says": "Back on {network}, plan attached. Check your squawk.", "reads": "Back on VATSIM, plan attached. Check your squawk." },
   { "says": "Back on {network}. Check your squawk.", "reads": "Back on VATSIM. Check your squawk." },

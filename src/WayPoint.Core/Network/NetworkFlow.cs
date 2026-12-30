@@ -272,14 +272,14 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     {
         if (plan is null || skipped) return null;
         if (FiledFor(plan) is not { } filed)
-            return ownWord ? null : _filingsUntold ? new("filing", "cantTell", $"Can't tell: {on.Name} doesn't show what is filed") : new("filing", "waiting", "not filed yet");
+            return ownWord ? null : _filingsUntold ? new("filing", "cantTell", $"Not known: {on.Name} doesn't show what is filed") : new("filing", "waiting", "not filed yet");
         var verdict = FilingComparison.Judge(plan, filed);
         return verdict.State switch
         {
             "matches" => new("filing", "matches", $"filed {Time(filed.FiledAt)}"),
             "differs" => new("filing", "differs", string.Join(", ",
                 verdict.Differences.Select(d => $"{Named(d.Field)} filed {d.Filed}, plan {d.Planned}"))),
-            _ => new("filing", "cantTell", $"Can't tell: the {string.Join(" and ", verdict.CantTell.Select(Named))} can't be compared"),
+            _ => new("filing", "cantTell", $"Not known: the {string.Join(" and ", verdict.CantTell.Select(Named))} can't be compared"),
         };
     }
 
@@ -296,7 +296,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         // A fresh feed without the pilot says they are not connected, whatever was seen earlier. The checks are frozen at
         // off blocks, so this answer is the one stored.
         if (_absent || _connectedAs is null) return Before();
-        if (Expected(plan) is not { } expected) return new("callsign", "cantTell", "Can't tell: no callsign to compare with");
+        if (Expected(plan) is not { } expected) return new("callsign", "cantTell", "Not known: no callsign to compare with");
         if (!_connectedAs.Equals(expected, StringComparison.OrdinalIgnoreCase))
             return new("callsign", "differs", $"{_connectedAs} on {on.Name}, {(FiledFor(plan)?.Callsign is null ? "planned" : "filed")} {expected}");
         return _planAttached ? new("callsign", "matches", _connectedAs) : new("callsign", "differs", $"{_connectedAs} on {on.Name} with no flight plan");
@@ -441,10 +441,10 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
 
     private string Why() => _why switch
     {
-        NoAnswerReason.Timeout => $"{ClientNames.First(on.Name)} didn't answer in time.",
+        NoAnswerReason.Timeout => $"{ClientNames.First(on.Name)} didn't answer.",
         NoAnswerReason.Refused => _held?.Words ?? $"{ClientNames.First(on.Name)} refused the read.",
-        NoAnswerReason.BadAnswer => $"{ClientNames.First(on.Name)} answered with something wayPoint can't read.",
-        NoAnswerReason.Unreachable => $"{ClientNames.First(on.Name)} can't be reached.",
+        NoAnswerReason.BadAnswer => $"{ClientNames.First(on.Name)}'s answer was not read.",
+        NoAnswerReason.Unreachable => $"No connection to {on.Name}.",
         _ => $"No fresh answer from {on.Name}.",
     };
 

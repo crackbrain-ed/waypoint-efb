@@ -172,7 +172,7 @@ public sealed class ExampleWithoutTests
     }
 
     private const string Book = "makePlan: Book your flight with Example Air / Book it on your airline's site and generate its plan in Example Planner. Press I've booked it here after that: wayPoint then reads the plan.",
-        FileIt = "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
+        FileIt = "submitFiling: File your flight plan / File it on Example Net yourself.",
         Connect = "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
         Disconnect = "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.";
 
@@ -217,7 +217,7 @@ public sealed class ExampleWithoutTests
         // The latest plan alone is enough. What is filed can't be told, before the connect and after it: the filing stays the pilot's.
         Assert.Equal([Book, FileIt, Disconnect], flown.Asks);
         Assert.Equal("matches made 10:00Z", Check(flown.At[90], "tonights"));
-        foreach (var state in new[] { flown.At[90], flown.At[900] }) Assert.Equal("cantTell Can't tell: Example Net doesn't show what is filed", Check(state, "filing"));
+        foreach (var state in new[] { flown.At[90], flown.At[900] }) Assert.Equal("cantTell Not known: Example Net doesn't show what is filed", Check(state, "filing"));
         Assert.Equal("online", (string?)flown.At[900]["flight"]!["network"]!["state"]);
         Assert.Equal("completed", (string?)flown.At[3590]["flight"]!["status"]);
         Assert.NotNull(flown.Debrief["plan"]);

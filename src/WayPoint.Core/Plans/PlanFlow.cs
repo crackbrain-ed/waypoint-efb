@@ -953,7 +953,7 @@ public sealed partial class PlanFlow
                 $"Set network {NetworkWord} and the departure time{(PlannerOff ? "" : $". Switch {_planner.Planner} on")}, then press {BookButton}."),
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"{_planner.Planner} takes no flight from wayPoint. Generate the plan there, then press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser, filled in. Press {_planner.Making.Button} there, then press I've generated it."),
-            AskId.SubmitFiling => ("Submit the flight plan", FileYourself),
+            AskId.SubmitFiling => ("File your flight plan", FileYourself),
             AskId.TrackerRefresh => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
                 ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."

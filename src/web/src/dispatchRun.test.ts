@@ -111,5 +111,5 @@ test('B2: with the name of its button taken out, no line of the core is left wit
     // Nothing after it names the button that is not named any more, as in "or Look at the form after that time".
     assert.doesNotMatch(after, /\bor (?!press\b)[A-Z]/, line);
   }
-  assert.ok(cut > 20 && whole > 10, `${cut} cut, ${whole} whole`);
+  assert.ok(cut > 0 && whole > 10, `${cut} cut, ${whole} whole`);
 });

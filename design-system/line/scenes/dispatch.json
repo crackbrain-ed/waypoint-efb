@@ -2993,7 +2993,7 @@
     "on": [
      {
       "press": "dis.filingRead",
-      "label": "Look again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -4218,7 +4218,7 @@
    "tone": "working",
    "icon": "hourglass",
    "words": "Sent. wayPoint checks that it is filed.",
-   "second": "If it does not show, wayPoint says so here.",
+   "second": "If your plan doesn't show, wayPoint says so here.",
    "state": "Waits.",
    "time": "0:12",
    "work": true
@@ -22209,7 +22209,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "Check it and file it there. wayPoint will see it.",
+   "second": "Look over the form, then file it there. wayPoint will see it.",
    "state": "Went wrong.",
    "work": true
   },
@@ -22224,7 +22224,7 @@
     "on": [
      {
       "press": "dis.filingRead",
-      "label": "Look again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -31740,8 +31740,8 @@
     "sentence": {
      "tone": "turn",
      "icon": "hand",
-     "words": "Submit the flight plan.",
-     "second": "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it. wayPoint will see it, about 2 min after Submit.",
+     "words": "File your flight plan.",
+     "second": "myVATSIM opens filled in from your plan. Press File Plan there. wayPoint will see it, about 2 min after you file it.",
      "tag": "Your turn",
      "work": true
     },
@@ -31756,7 +31756,7 @@
       "on": [
        {
         "press": "dis.filingRead",
-        "label": "Look again",
+        "label": "Look for my plan",
         "icon": "refresh",
         "disabled": false
        }
@@ -34265,7 +34265,7 @@
     "note": {
      "filled": {
       "press": "dis.filingRead",
-      "label": "Check again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -36463,7 +36463,7 @@
     "note": {
      "filled": {
       "press": "dis.filingRead",
-      "label": "Check again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      },
@@ -38866,7 +38866,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "wayPoint did not file: the page is not the form it knows.",
-   "second": "Check it and file it there. wayPoint will see it.",
+   "second": "Look over the form, then file it there. wayPoint will see it.",
    "state": "Went wrong.",
    "work": true
   },
@@ -38877,7 +38877,7 @@
      "tone": "failed",
      "icon": "failed",
      "words": "wayPoint did not file: the page is not the form it knows.",
-     "second": "Check it and file it there. wayPoint will see it.",
+     "second": "Look over the form, then file it there. wayPoint will see it.",
      "state": "Went wrong.",
      "work": true
     },
@@ -38892,7 +38892,7 @@
       "on": [
        {
         "press": "dis.filingRead",
-        "label": "Look again",
+        "label": "Look for my plan",
         "icon": "refresh",
         "disabled": false
        },

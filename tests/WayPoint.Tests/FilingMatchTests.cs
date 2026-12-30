@@ -85,7 +85,7 @@ public sealed class FilingMatchTests
         var limited = Filing(FilingAt.Limited);
         Assert.Equal(("stopped", "File it myself", true, false), (limited.Window, limited.Open, limited.CanRetry, limited.MayBeFiled));
         Assert.Equal("wayPoint did not file. wayPoint has asked myVATSIM as often as it may for now. Try again at 08:54Z. "
-            + "Press File it myself to file it now, or Look at the form after that time.", limited.Line);
+            + "File it yourself now, or on the form after that time.", limited.Line);
         var unknown = Filing(FilingAt.CantTell, pressed: true);
         Assert.Equal(("Look at myVATSIM", false, true), (unknown.Open, unknown.CanRetry, unknown.MayBeFiled));
     }

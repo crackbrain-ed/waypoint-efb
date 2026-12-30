@@ -169,9 +169,9 @@ public sealed class AirlinePartsTests
 
     /// <summary>"Send to" the network is said of an airline whose booking has that button, and of no other: there the pilot files as without an airline.</summary>
     [Theory]
-    [InlineData("vamsys", "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.", "https://airline.example/", null)]
-    [InlineData("exampleair", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
-    [InlineData("gone", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
+    [InlineData("vamsys", "Press Send to VATSIM on your booking at your airline's site.", "https://airline.example/", null)]
+    [InlineData("exampleair", "myVATSIM opens filled in from your plan. Press File Plan there.", "https://my.vatsim.net/", false)]
+    [InlineData("gone", "myVATSIM opens filled in from your plan. Press File Plan there.", "https://my.vatsim.net/", false)]
     public void How_the_pilot_files_goes_by_what_the_airline_said_of_its_bookings(string airline, string line, string opens, bool? onBooking)
     {
         var plugins = Registries.Start([() => new ExampleAir(), .. WayPoint.Plugins.BuiltIn.All], _ => { }, scenarios: Registries.With(airline));
