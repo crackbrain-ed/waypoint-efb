@@ -55,9 +55,8 @@ public sealed partial class FlightSession
     {
         var state = flight.State;
         var elsewhere = IsElsewhere(flight, state.Segment);
-        if (Fits(flight, sample, at, elsewhere, out var jumped) is not { } fits) return;
+        if (Fits(flight, sample, at, elsewhere) is not { } fits) return;
         if (fits != _fits) _generation++;
-        if (jumped && OffBlocks(flight)) Mark(flight, m => m with { Interrupted = true });
         if (!fits && !elsewhere)
         {
             // What the flight itself recorded stays its own, and a detector that was at work for it must not go on from here.
@@ -94,10 +93,8 @@ public sealed partial class FlightSession
     }
 
     /// <summary>Null while it can't be told: MSFS says "not on ground" for seconds of an aircraft it puts on its stand.</summary>
-    /// <param name="jumped">It is farther than it can have flown.</param>
-    private bool? Fits(StoredFlight flight, SimSample sample, DateTimeOffset at, bool elsewhere, out bool jumped)
+    private bool? Fits(StoredFlight flight, SimSample sample, DateTimeOffset at, bool elsewhere)
     {
-        jumped = false;
         var (lat, lon) = (sample.Latitude!.Value, sample.Longitude!.Value);
         var state = flight.State;
         (double Lat, double Lon)? shown = _figures?.LastSeen is { Latitude: { } y, Longitude: { } x } ? (y, x) : null;
@@ -128,10 +125,10 @@ public sealed partial class FlightSession
             reach += _rules.JumpSpeedKt * rate * Math.Max(0, (at - own.At).TotalHours);
         // The page gives the last confirmed place to be copied; the flight may have gone on from there under the question.
         if (last is null || Near(last, reach) || Near(shown, _rules.JumpBaseNm)) return true;
-        // A place set by hand on the World Map is only roughly the last one.
-        jumped = flew && stage != FlightStage.Approach && !(state.OwnLast?.HeightFt < _stageRules.ApproachHeightFt)
-            && grounded == false && sample.HeightAboveGroundFt >= _stageRules.ApproachHeightFt && Near(last, _rules.LoadedByHandNm);
-        return jumped ? true : flew && placed ? null : false;
+        // A place set by hand on the World Map is only roughly the last one. The load or the jump has left the report to the pilot.
+        if (flew && stage != FlightStage.Approach && !(state.OwnLast?.HeightFt < _stageRules.ApproachHeightFt)
+            && grounded == false && sample.HeightAboveGroundFt >= _stageRules.ApproachHeightFt && Near(last, _rules.LoadedByHandNm)) return true;
+        return flew && placed ? null : false;
 
         bool Near((double Lat, double Lon)? place, double nm) => place is { } p && Geo.DistanceNm(p.Lat, p.Lon, lat, lon) <= nm;
         bool Within((double Lat, double Lon)? airport) => Near(airport, PlanFlow.AtOriginNm);

@@ -211,7 +211,7 @@ public sealed class ResumePlaceTests : IDisposable
         Assert.Equal(CommandResult.Ok, Resume());
         _rig.Session.Shutdown(At(_rig.T));
         Assert.Equal((id, FlightStatus.Open, rows + 5), (_rig.Id, _rig.Now.Flight!.Status, _rig.Store.LoadTrack(id).Count));
-        Assert.Single(_rig.Store.LoadNewest("real", 5));
+        Assert.Empty(_rig.Store.LoadNewest("real", 5));
     }
 
     [Fact]
@@ -319,9 +319,13 @@ public sealed class ResumePlaceTests : IDisposable
             _rig.Connect();
         }
         else _rig.Load();
-        _rig.Run(6, _ => Ground(lat: 20, lon: 20)).Run(20, t => Ground(10, true, 20, 20 + (t % 100) * 1e-5)).Run(20, _ => Ground(lat: 20, lon: 20));
-        if (pressed == "while it is parked")
+        _rig.Run(6, _ => Ground(lat: 20, lon: 20)).Run(20, t => Ground(10, true, 20, 20 + (t % 100) * 1e-5));
+        var lands = pressed == "while it is parked";
+        if (lands) _rig.Run(60, t => Air(5000, t) with { Latitude = 20, Longitude = 20 + (t % 1000) * 1e-5 }).Run(10, _ => Ground(30, true, 20, 20));
+        _rig.Run(20, _ => Ground(lat: 20, lon: 20));
+        if (lands)
         {
+            Assert.True(_rig.Now.Flight!.Interruption!.ResumeWaits);
             Assert.Equal(CommandResult.Ok, Resume());
             Assert.Equal((id, FlightStatus.Interrupted), (_rig.Id, _rig.Now.Flight!.Status));
         }
@@ -334,7 +338,7 @@ public sealed class ResumePlaceTests : IDisposable
         Assert.Equal((id, FlightStatus.Open), (_rig.Id, _rig.Now.Flight!.Status));
         Assert.All(_rig.Store.LoadTrack(id), r => Assert.Equal(-35, r.Sample.Latitude));
         var other = _rig.Store.LoadNewest("real", 5).Single(f => f.Id != id);
-        Assert.Equal(FlightStatus.Incomplete, other.Status);
+        Assert.Equal(lands ? FlightStatus.Completed : FlightStatus.Incomplete, other.Status);
         Assert.All(_rig.Store.LoadTrack(other.Id), r => Assert.Equal(20, r.Sample.Latitude));
         Assert.Null(_rig.Store.Load(id)!.State.Elsewhere);
     }
