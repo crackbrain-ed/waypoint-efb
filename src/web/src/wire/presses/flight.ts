@@ -1,6 +1,6 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCompare, postDone, postKeepOpen, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCompare, postDone, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
@@ -107,6 +107,7 @@ export const flight = {
   'int.ask': { on: 'Button "End as incomplete"', does: 'ask it in a dialog, with what is kept', who: 'all' },
   'int.keep': { on: 'Button "Keep the flight" in that dialog', does: 'close the dialog', who: 'all' },
   'int.copy': { on: 'Button "Copy position"', does: 'put the last position on the clipboard', who: 'all' },
+  'hand.take': { on: 'Button "Take over here"', does: 'let this wayPoint act, and the other one no more', who: 'pc', snapshot: true, send: () => postTakeHand() },
   'close.keep': {
     on: 'Link "Keep them open"', does: 'stop closing the apps', who: 'all', snapshot: true, newest: true, each: ({ round }: { round: number }) => String(round),
     over: (s: Snapshot, { round }: { round: number }) => !asked.includes(live.closingState(s) ?? '') || live.closingRound(s) !== round,

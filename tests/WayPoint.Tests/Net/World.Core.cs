@@ -1,3 +1,4 @@
+using WayPoint.App;
 using WayPoint.Core.Notifications;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Updates;
@@ -17,6 +18,7 @@ internal sealed class CoreSeat(World world, string name)
     public ClientHand Client { get; } = new(world, name);
     public ProgramHand Programs { get; } = new(world, name);
     public PcHand Pc { get; } = new(world, name);
+    public HandSeat Hand { get; } = new(world);
     public SimStand Sim => world.Sim;
     public LoaderStand Loader => world.Loader;
 
@@ -26,6 +28,18 @@ internal sealed class CoreSeat(World world, string name)
         Pages.CloseAll();
         world.Left(this);
     }
+}
+
+/// <summary>The mark of this world's cores: never the one of the PC.</summary>
+internal sealed class HandSeat(World world) : IHandMark
+{
+    public Func<bool, Task<bool>>? Asked { get; set; }
+    public bool Free { get { lock (world.Gate) return world.Hand is null; } }
+    public bool Take() { lock (world.Gate) return (world.Hand ??= this) == this; }
+    public void Give() { lock (world.Gate) if (world.Hand == this) world.Hand = null; }
+    public async Task<HandAnswer> AskAsync(CancellationToken ct) => (world.Hand?.Asked is not { } asked || await asked(false)) && Take() ? HandAnswer.Taken : HandAnswer.Busy;
+    public void AskBack() => _ = world.Hand?.Asked?.Invoke(true);
+    public void Dispose() => Give();
 }
 
 /// <summary>Where one core tells or shows the pilot something.</summary>

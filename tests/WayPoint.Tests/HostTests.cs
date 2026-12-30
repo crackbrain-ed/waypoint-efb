@@ -46,7 +46,7 @@ internal sealed class Host : IAsyncDisposable
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.INetworkEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<IPlanReads, IPlanReads>? simBrief,
         Func<TempFolder, StoreBackup>? backup, WayPoint.Core.Plugins.PluginRegistry? plugins, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds, WayPoint.Core.NetworkClient.IClientLink? client,
-        WayPoint.Core.Network.FlownNetwork? pastOn)
+        WayPoint.Core.Network.FlownNetwork? pastOn, HandParts? hand)
     {
         void Note(string line)
         {
@@ -87,7 +87,7 @@ internal sealed class Host : IAsyncDisposable
                 Networks = vatsim is null ? services.Networks : id => id == Support.OnVatsim.Id ? vatsim : null, Sky = weather, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, "simbrief", TimeProvider.System, Note, outside, services.Plans.Site), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? [new(pegasus, tracker)] : [], ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 Client = new(client ?? services.Client, vpilotClock ?? TimeProvider.System),
-                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
+                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService, Hand = hand,
             });
         _windows = windows as ManualClock;
         _listsClock = listsClock ?? windows;
@@ -247,6 +247,7 @@ internal sealed class Host : IAsyncDisposable
     }
     public Task PollSky() => _worker.PollSkyAsync();
     public Task PollLocal() => _worker.PollLocalAsync();
+    public Task PollHand() => _worker.PollHandAsync();
     public Task PollPegasus() => _worker.PollTrackerAsync();
     /// <summary>A connected page, without a socket: dispose by <see cref="Unpage"/>.</summary>
     public System.Threading.Channels.Channel<Snapshot> Page() => _hub.Subscribe();
@@ -342,9 +343,9 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Events.INetworkEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<IPlanReads, IPlanReads>? simBrief = null,
         Func<TempFolder, StoreBackup>? backup = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
-        TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null, WayPoint.Core.Network.FlownNetwork? pastOn = null)
+        TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null, WayPoint.Core.Network.FlownNetwork? pastOn = null, HandParts? hand = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, plugins, parted, windows, rounds, client, pastOn);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, plugins, parted, windows, rounds, client, pastOn, hand);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());

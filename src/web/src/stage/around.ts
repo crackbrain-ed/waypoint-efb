@@ -19,7 +19,7 @@ export interface LinePress { label: string; press: string; args?: object; href?:
 /** An app that is being closed, or was left open with why. One that has closed is not told any more. */
 export interface LineApp { label: string; text: string }
 export interface AroundLine {
-  id: 'lost' | 'count' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update' | 'apps';
+  id: 'lost' | 'count' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update' | 'apps' | 'hand';
   /** Its rows in the maps. */
   wire?: string; act?: 'act.closing' | 'act.update';
   tone: 'plain' | 'caution'; icon: string;
@@ -39,6 +39,7 @@ export const lineText = ({ title, body }: Pick<AroundLine, 'title' | 'body'>): s
 const both = (title: string, body?: string) => (body ? `${title}${/[.?]$/.test(title) ? '' : '.'} ${body}` : title);
 const caution = { tone: 'caution', icon: 'needs-you' } as const;
 const ON_THE_PC = 'Answer on the PC.';
+const ONLY_SHOWS = 'This one only shows your flight. It starts and sends nothing.', TAKE_OVER = 'Take over on the PC.';
 /** So many apps are named in the line about their newer versions; the others are a figure. */
 const NAMED = 3;
 
@@ -66,6 +67,20 @@ function closing(s: Snapshot, lost: boolean): AroundLine | null {
   if (!said) return null;
   if (c.state === 'left') return { ...at, actions, icon: 'info', title: `Still open: ${c.tools.map(called).join(', ')}.`, apps };
   return { ...at, actions, icon: c.state === 'closing' ? 'power' : 'info', title: said.title, ...(c.state === 'closing' && { work: true }), ...(apps.length && { apps }) };
+}
+
+/** Several wayPoints on the PC: which of them acts. */
+function hand(s: Snapshot, { place }: AroundPage): AroundLine | null {
+  const has = live.hand(s), at = { id: 'hand', wire: 'hand.line' } as const, here = place === 'pc';
+  switch (has) {
+    case 'other': return {
+      ...at, ...caution, title: 'Another wayPoint is at work on this PC.', body: here ? ONLY_SHOWS : `${ONLY_SHOWS} ${TAKE_OVER}`,
+      actions: here ? [{ label: 'Take over here', press: 'hand.take' }] : [],
+    };
+    case 'takenInFlight': return { ...at, ...caution, title: 'This wayPoint follows your flight now.', body: 'Close your apps and send any report yourself.', actions: [] };
+    case 'taken': return { ...at, tone: 'plain', icon: 'info', title: 'This wayPoint is at work on this PC now.', actions: [] };
+    default: return null;
+  }
 }
 
 /** A program is started by the pilot at the PC only. */
@@ -158,6 +173,6 @@ export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
   // One of the two: a newer wayPoint goes first. The tablet does not show that one, so there it does not stand in the way either.
   const news = () => (at.tablet ? null : update(s, at.place) ?? (at.place === 'pc' ? null : named(s))) ?? apps(s, at);
   return [
-    ...unread(s, at), countdown(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
+    ...unread(s, at), countdown(s, at), hand(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

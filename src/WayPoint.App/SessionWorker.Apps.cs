@@ -38,8 +38,13 @@ public sealed partial class SessionWorker
                 plans.Setup.Reload();
                 // Unread settings are not "no apps": nothing is decided on them.
                 if (!plans.Setup.Loaded) return;
-                var due = await Command((_, _) => _appStarts.Step(apps.Stored, _busyApps));
-                foreach (var id in due) _appAttempts.Add(Task.Run(() => AttemptApp(id, null, null, _stop.Token)));
+                var due = await Command((_, _) =>
+                {
+                    var starts = _hasHand ? _appStarts.Step(apps.Stored, _busyApps) : [];
+                    Interlocked.Add(ref _acts, starts.Count);
+                    return starts;
+                });
+                foreach (var id in due) _appAttempts.Add(Acting(() => AttemptApp(id, null, null, _stop.Token)));
             }
             finally { _appsTurn.Release(); }
         }
@@ -170,6 +175,7 @@ public sealed partial class SessionWorker
         (string Id, string? Hash, string? Flight, CancellationToken Token)? wanted = null;
         var answer = await Command((s, now) =>
         {
+            if (start && !_hasHand) return CommandResult.OtherHasHand;
             var said = _appStarts.Answer(key, start);
             if (said.Over) return CommandResult.NoticeOver;
             if (said is { Start: null, Again: false })
@@ -182,11 +188,12 @@ public sealed partial class SessionWorker
                 _appStarts.Dropped(said.Id!);
                 return CommandResult.NoticeOver;
             }
+            Interlocked.Increment(ref _acts);
             wanted = (said.Id!, said.Start, said.Flight, said.Flight is null ? _stop.Token : Wanted(said.Flight, said.Id!));
             return CommandResult.Ok;
         });
         // A second try takes the way of the first: what runs by then is not started again, and a changed file is asked about.
-        if (wanted is { } yes) _appAttempts.Add(Task.Run(() => AttemptApp(yes.Id, yes.Hash, yes.Flight, yes.Token)));
+        if (wanted is { } yes) _appAttempts.Add(Acting(() => AttemptApp(yes.Id, yes.Hash, yes.Flight, yes.Token)));
         return answer;
     }
 

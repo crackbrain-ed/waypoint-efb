@@ -1,7 +1,7 @@
 // The lines about wayPoint itself: what is said when, in which order, and which press goes with it.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { appsOut, crashed, changed, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
+import { appsOut, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
@@ -61,6 +61,15 @@ test('risk 2: on a phone and in the tablet an app, a backup and an update have n
   assert.deepEqual(presses({ ...failed, ...damaged }, { place: 'device' }), []);
   for (const line of told({ ...changed, ...noBackup }, { place: 'device' })) assert.match(lineText(line), /Answer on the PC\.$/);
   assert.deepEqual(told(newer, { place: 'device' }).map((l) => [l.id, l.actions]), [['update', []]]);
+});
+
+test('another wayPoint has the hand: every page says so, and only the PC takes it over', () => {
+  for (const page of ['start', 'flight', 'settings', 'flows', 'logbook', 'debrief', 'events'] as const) assert.deepEqual(presses(otherHasHand, { page }), [['hand.take', null]], page);
+  assert.equal(lineText(told(otherHasHand)[0]), 'Another wayPoint is at work on this PC. This one only shows your flight. It starts and sends nothing.');
+  const [phone] = told(otherHasHand, { place: 'device' });
+  assert.deepEqual([/Take over on the PC\.$/.test(lineText(phone)), phone.actions], [true, []]);
+  assert.equal(lineText(told({ hand: 'takenInFlight' })[0]), 'This wayPoint follows your flight now. Close your apps and send any report yourself.');
+  assert.equal(told({ hand: 'taken' }).length, 1);
 });
 
 test('the update: newer, by hand, not gone through, on its way and ready', () => {
@@ -183,6 +192,7 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
     case 'fly.apps.later': return !!s.appUpdates?.apps.some((x) => !x.told && s.appUpdates!.flows[(args as { scenario: string }).scenario].includes(x.id));
     // The page opens Flows by itself.
     case 'fly.apps.show': return true;
+    case 'hand.take': return s.hand === 'other';
     case 'report.crash': case 'report.crashSeen': return !!s.crashedLastTime;
     default: return false;
   }

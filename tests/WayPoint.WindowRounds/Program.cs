@@ -14,6 +14,14 @@ using WayPoint.Core.Setup;
 // WayPoint.WindowRounds <data folder> <case> <rounds>. Exit 0: every round ran. 1: a round failed. Else: it crashed.
 // WayPoint.WindowRounds hidden <program> <its arguments>: see HiddenDesktop. And there, crash <data folder> <where> <watch> <press>: see CrashCase.
 if (args is ["hidden", var program, .. var its]) return HiddenDesktop.Run(program, its);
+// And holds the hand under a name of the test until it is ended: hand <name>.
+if (args is ["hand", var mark])
+{
+    var held = new HandMark(mark);
+    Console.WriteLine(held.Take() ? "held" : "not held");
+    Thread.Sleep(Timeout.Infinite);
+    GC.KeepAlive(held);
+}
 if (args is ["crash", var at, var where, var watch, var press]) return CrashCase.Run(at, where, watch, press);
 if (args.Length != 3 || !int.TryParse(args[2], out var rounds)) return 2;
 var (folder, name) = (args[0], args[1]);

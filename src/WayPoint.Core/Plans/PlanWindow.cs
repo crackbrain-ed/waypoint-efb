@@ -43,6 +43,8 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
+        /// <summary>From just before an act or a press until it is over.</summary>
+        public bool AtWork;
         public MakingStep? Told;
         public bool Shown = !job.Presses;
         /// <summary>The press is asked for and not handed to the page yet; and the pilot took it back before it was.</summary>
@@ -55,6 +57,18 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
     public bool Busy
     {
         get { lock (_gate) return _running is not null; }
+    }
+
+    public bool Works
+    {
+        get { lock (_gate) return _running is { } running && (running.AtWork || running is { Job.Presses: true, Steps.Step.Works: true }); }
+    }
+
+    /// <summary>Said to be at work first, and only then asked: who takes the hand away does it the other way round.</summary>
+    private bool Begins(Running running)
+    {
+        lock (_gate) running.AtWork = true;
+        return running.Job.Told.MayAct;
     }
 
     /// <summary>The plan id of the job under way, if any.</summary>
@@ -196,7 +210,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         await running.One.WaitAsync();
         try
         {
-            if (!Current(running)) return;
+            if (!Current(running) || !running.Job.Told.MayAct) return;
             var (on, sent) = (running.Job.On, running.Job.Fields);
             bool shown;
             lock (_gate) shown = running.Shown;
@@ -208,6 +222,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
             if (!Current(running)) return;
             if (look is not null) airframes?.Invoke(look.Airframes);
             var next = running.Steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, shown);
+            if (next is PlanNext.Press or PlanNext.Reopen && !Begins(running)) return;
             switch (next)
             {
                 case PlanNext.Press press:
@@ -231,7 +246,11 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { Note(running, $"a look failed ({e.GetType().Name})"); }
-        finally { running.One.Release(); }
+        finally
+        {
+            lock (_gate) running.AtWork = false;
+            running.One.Release();
+        }
     }
 
     private async Task Press(Running running, IPageWindow window, PlanNext.Press press)

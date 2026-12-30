@@ -97,6 +97,8 @@ internal sealed class World : IDisposable
     public SimStand Sim { get; }
     public LoaderStand Loader { get; }
     public PcStand Pc { get; }
+    /// <summary>The wayPoint that has the hand.</summary>
+    public HandSeat? Hand { get; set; }
 
     private readonly List<CoreSeat> _seats = [];
     /// <summary>The cores that run on it now.</summary>

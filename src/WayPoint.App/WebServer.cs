@@ -435,6 +435,7 @@ public static class WebServer
         // The same press, as a page from before 1.0.5 sends it.
         app.MapPost("/api/flights/{id}/starting/retry", async (string id) => Answer(await worker.StartRestAsync(id)));
         app.MapPost("/api/flights/{id}/starting/rest", async (string id) => Answer(await worker.StartRestAsync(id)));
+        PcOnlyRoute(app.MapPost("/api/hand", async () => Answer(await worker.TakeHandAsync())), "Take over on the PC.");
         app.MapPost("/api/closing/keep", async (HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.KeepToolsOpenAsync(round)) : Refusal(CommandResult.ClosingOver));

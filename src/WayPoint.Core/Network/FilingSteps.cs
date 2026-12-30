@@ -50,6 +50,8 @@ public interface IFilingJobTold
     Task<bool> MayPressAsync();
     /// <summary>The pilot's switch, asked once more before the plugin is. Any thread.</summary>
     bool SwitchedOn { get; }
+    /// <summary>This wayPoint acts. While it doesn't, nothing is done in the window, which stays as it is. Any thread.</summary>
+    bool MayAct => true;
     void NoWindow();
 }
 
@@ -69,6 +71,8 @@ public interface IFilingHandOver
 
     /// <summary>A job is running.</summary>
     bool Busy { get; }
+    /// <summary>A press or wayPoint's own way to it is under way: the window does not merely wait for the pilot.</summary>
+    bool Works => Busy;
 }
 
 public sealed record FilingLimits

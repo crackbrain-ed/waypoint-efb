@@ -65,6 +65,7 @@
   "foot.vis",
   "foot.wind",
   "foot.zulu",
+  "hand.line",
   "head.callsign",
   "head.clock",
   "head.local",
@@ -264,6 +265,7 @@
   "found.notItsPlan",
   "found.other",
   "found.signIn",
+  "hand.take",
   "head.time",
   "hist.question.change",
   "hist.question.leave",
@@ -334,8 +336,8 @@
   ]
  },
  "scenes": {
-  "pc": 478,
-  "device": 499,
+  "pc": 479,
+  "device": 500,
   "book": 0
  }
 }
