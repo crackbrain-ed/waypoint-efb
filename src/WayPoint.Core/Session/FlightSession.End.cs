@@ -51,10 +51,10 @@ public sealed partial class FlightSession
         if (_figures?.View(flight).Touchdown is not { } touchdown || Runways.Count == 0) return null;
         try
         {
-            var around = TimeSpan.FromMinutes(1);
             var rows = _recorder.Store.LoadTrack(flight.Id).Concat(_recorder.Unsaved)
                 .Select(r => r with { At = DateTimeOffset.FromUnixTimeMilliseconds(r.At.ToUnixTimeMilliseconds()) })
-                .Where(r => (r.At - touchdown.At).Duration() <= around).ToList();
+                .Where(r => r.At >= touchdown.At.AddMinutes(-1)).ToList();
+            if (FlewOn(rows, touchdown.At)) return null;
             return RunwayMatch.Of(rows, new(rows, [.. _recorder.Store.LoadEvents(flight.Id), .. _recorder.UnsavedEvents]), touchdown, Runways).Runway?.End.Airport;
         }
         catch (Exception e)
@@ -63,6 +63,23 @@ public sealed partial class FlightSession
             return null;
         }
     }
+
+    /// <summary>It was in the air after this contact, or may have been where nothing was read: another landing came after it.</summary>
+    private bool FlewOn(IReadOnlyList<TrackRow> rows, DateTimeOffset contact)
+    {
+        (double Lat, double Lon)? from = null;
+        foreach (var row in rows.Where(r => r.At >= contact))
+        {
+            if (row.Sample.OnGround == false && (row.At - contact).TotalSeconds > FlightFigures.TouchdownSeconds) return true;
+            if (row.Sample is not { Latitude: { } lat, Longitude: { } lon }) continue;
+            if (from is { } last && Geo.DistanceNm(last.Lat, last.Lon, lat, lon) > HiddenTaxiNm) return true;
+            from = (lat, lon);
+        }
+        return false;
+    }
+
+    /// <summary>Farther than an aircraft taxis while nothing is read.</summary>
+    private const double HiddenTaxiNm = 2;
 
     private FlightEnd? ParkedEnd(StoredFlight flight, string? landedOn) => EndJudge.Parked(EndFactsOf(flight, Plan?.Picked, landedOn));
 

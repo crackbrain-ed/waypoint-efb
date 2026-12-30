@@ -2320,7 +2320,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("a destination nobody can place", Unknown, EndKind.Arrived)]
     [InlineData("at a neighbour of the destination", Unknown, EndKind.Diverted)]
     [InlineData("at a neighbour of the destination", Unknown, EndKind.Arrived, "XEXB")]
-    [InlineData("on the neighbour's runway", Unknown, EndKind.Diverted, "XEXC")]
+    [InlineData("on the neighbour's runway", null, EndKind.Arrived, "XEXC")]
     [InlineData("on its own runway", null, EndKind.Arrived, "XEXB")]
     public void Risk_4_only_a_flight_known_to_have_ended_at_its_destination_is_completed(string ends, string? why, EndKind kind, string? runwayOf = null)
     {

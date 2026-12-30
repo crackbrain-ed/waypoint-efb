@@ -1446,7 +1446,8 @@ public sealed partial class FlightSession
                 ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom,
             },
         };
-        if (done) confirmed.State.End = ParkedEnd(confirmed, landed is null ? LandedOn(flight) : null);
+        // Of one split off from later flights the last place is gone with the detector: it is given no end.
+        if (done && landed is null) confirmed.State.End = ParkedEnd(confirmed, LandedOn(flight));
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };
         try { _recorder.Store.Resume(batch); }
         catch (StoreException) { return false; }

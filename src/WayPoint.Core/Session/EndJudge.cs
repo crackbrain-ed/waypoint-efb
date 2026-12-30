@@ -68,9 +68,9 @@ public static class EndJudge
         FlightEnd By(EndKind kind, string? airport) => new(kind, true, airport, SaidBy.Pilot, SaidBy.Pilot, airport is null ? null : SaidBy.WayPoint, f.LandedOn);
     }
 
-    /// <summary>It ended at its destination, and the parked place alone says so too: what the automatic end asks for.</summary>
+    /// <summary>The parked place alone says that it ended at its destination: what the automatic end asks for.</summary>
     public static bool AsPlanned(EndFacts f) =>
-        f is { TakeOffSeen: true, Grounded: true, Doubted: false, To: { } to } && Airport(f) == to.Code && AtDestination(f);
+        f is { TakeOffSeen: true, Grounded: true, Doubted: false } && AtDestination(f);
 
     /// <summary>What a stored flight says of its end. One an older version ended keeps its meaning.</summary>
     /// <param name="elsewhere">What the logbook's rule says of a flight without a judged end: see <see cref="LogbookFlight.Arrival"/>.</param>
@@ -83,12 +83,12 @@ public static class EndJudge
         _ => EndKind.EndedIncomplete,
     };
 
-    /// <summary>The runway landed on names it, else the place alone.</summary>
+    /// <summary>A stand that fits the destination comes first: fields can share a runway under two codes. Else the runway landed on, then the nearest.</summary>
     private static string? Airport(EndFacts f)
     {
-        if (f.Near is not { } near || f.LandedOn is not null) return f.Near is null ? null : f.LandedOn;
-        if (!Placed(f)) return null;
+        if (f.Near is not { } near) return null;
         if (AtDestination(f)) return f.To!.Code;
+        if (f.LandedOn is not null || !Placed(f)) return f.LandedOn;
         var nearest = near.OrderBy(a => a.Nm).Take(2).ToList();
         return nearest.Count == 0 || (nearest.Count == 2 && nearest[1].Nm - nearest[0].Nm < ClearlyNearerNm) ? null : nearest[0].Code;
     }

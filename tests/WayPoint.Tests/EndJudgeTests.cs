@@ -1,6 +1,8 @@
 using System.Text.Json;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -8,7 +10,8 @@ namespace WayPoint.Tests;
 /// <summary>How a flight ended and where, on invented airports.</summary>
 public sealed class EndJudgeTests : IDisposable
 {
-    private readonly Rig _rig = new(directory: AirportDirectoryTests.Read(
+    // The runway lies where the climb of the rig comes down again.
+    private readonly Rig _rig = new(runways: RunwayDirectoryTests.Read("XEXB\t\t150\tASP\t09\t-35\t-24.93\t90\t\t27\t-35\t-24.9\t270\t"), directory: AirportDirectoryTests.Read(
         "# example\n# countries\nXA\tExampleland\n# airports\nXEXA\t\tA\tA\tXA\t-35\t-25\tM\nXEXB\t\tB\tB\tXA\t-35\t-24.9\tM\nXEXC\t\tC\tC\tXA\t-35.1\t-24.9\tM\n"));
 
     public void Dispose() => _rig.Dispose();
@@ -32,10 +35,10 @@ public sealed class EndJudgeTests : IDisposable
         Assert.Equal((EndKind.Arrived, "XEXB", false), Told(EndJudge.Parked(far with { LandedOn = "XEXB" })));
         Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(far with { LandedOn = "XEXC" })));
         Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(far)));
-        // A neighbour hardly nearer, or a little farther, takes nothing from a normal flight; its runway does.
+        // A neighbour hardly nearer, or a little farther, takes nothing from a normal flight, nor does a runway the list gives to it.
         var close = At(("XEXB", 1), ("XEXC", 0.7));
         Assert.Equal((EndKind.Arrived, "XEXB", true), Told(EndJudge.Parked(close)));
-        Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(close with { LandedOn = "XEXC" })));
+        Assert.Equal((EndKind.Arrived, "XEXB", true), Told(EndJudge.Parked(close with { LandedOn = "XEXC" })));
 
         Assert.Equal((EndKind.Returned, "XEXA", false), Told(EndJudge.Parked(At(("XEXA", 0.3)))));
         Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(At(("XEXA", 3), ("XEXB", 3)))));
@@ -139,5 +142,70 @@ public sealed class EndJudgeTests : IDisposable
         }
         Assert.Equal(id, _rig.Store.LoadNewest("real", 1).Single().Id);
         Assert.Equal(new FlightEnd(kind, true, airport, by, by, airport is null ? null : SaidBy.WayPoint, null), Newest);
+    }
+
+    [Theory]
+    [InlineData("taxis to the stand", EndKind.EndedAt, "XEXB", "XEXB")]
+    [InlineData("flies on, seen, and parks at XEXC", EndKind.EndedAt, "XEXC", null)]
+    [InlineData("flies on, hidden by a restart, and parks at XEXC", EndKind.EndedAt, "XEXC", null)]
+    [InlineData("rolls on for 12 NM", EndKind.AwayFromAirport, null, null)]
+    public void The_runway_counts_only_for_the_landing_that_ended_the_flight_and_near_its_airport(string then, EndKind kind, string? airport, string? landedOn)
+    {
+        var rig = _rig;
+        rig.Connect().Parked().Taxi().Climb().Run(6, t => Ground(170, true, lon: -25 + t * 0.001));
+        var (lat, lon) = (-35.0, -24.9);
+        if (then.StartsWith("flies on", StringComparison.Ordinal)) lat = -35.1;
+        if (then.Contains("seen")) rig.Run(1, t => Air(700, t, agl: 200));
+        if (then.Contains("restart"))
+        {
+            var id = rig.Id;
+            rig.Session.Shutdown(Support.At(rig.T));
+            rig.T += 600;
+            var again = new FlightSession(new FlightRecorder(rig.Store), new StageRules(), new SessionRules(), SimSourceKind.Real) { Directory = rig.Session.Directory, Runways = rig.Session.Runways };
+            again.Handle(new SimConnected(Support.At(rig.T), "MSFS 2024"));
+            again.Handle(new SimFlightLoaded(Support.At(rig.T), false, true));
+            again.Handle(new SimRunning(Support.At(rig.T), true));
+            Assert.Equal(CommandResult.Ok, again.Resume(id, Support.At(rig.T)));
+            for (var i = 0; i < 12; i++, rig.T++)
+            {
+                again.Handle(new SimSampled(Support.At(rig.T), Ground(lat: lat, lon: lon)));
+                again.Tick(Support.At(rig.T));
+            }
+        }
+        else
+        {
+            if (then.StartsWith("rolls", StringComparison.Ordinal)) rig.Run(60, _ => Ground(170, true, lon: lon += 0.0045));
+            if (then.Contains("seen")) rig.T += 120;
+            rig.Run(12, _ => Ground(lat: lat, lon: lon));
+        }
+        Assert.Equal((kind, airport, landedOn), (Newest!.Kind, Newest.Airport, Newest.LandedOn));
+    }
+
+    [Theory]
+    [InlineData(false, EndKind.NotFlown)]
+    [InlineData(true, null)]
+    public void Not_flown_is_said_only_where_wayPoint_did_not_close_since_Dispatch(bool closed, EndKind? kind)
+    {
+        using var folder = new TempFolder();
+        var rig = new Rig(folder);
+        rig.Connect().Parked();
+        Assert.Equal(CommandResult.Ok, rig.Session.Start(new("justFly", "XEXA", "XEXB"), Support.At(rig.T)));
+        rig.Run(6, _ => Ground(engines: true));
+        var id = rig.Id;
+        if (closed)
+        {
+            rig.Session.Shutdown(Support.At(rig.T));
+            var t = rig.T + 60;
+            rig.Dispose();
+            rig = new(folder) { T = t };
+            rig.Connect().Run(1, _ => Ground(engines: true));
+            Assert.Equal(CommandResult.Ok, rig.Session.Resume(id, Support.At(rig.T)));
+            rig.Run(6, _ => Ground(engines: true));
+        }
+        Assert.Equal(CommandResult.Ok, rig.Session.End(id, Support.At(rig.T)));
+        var ended = rig.Store.Load(id)!;
+        rig.Dispose();
+        Assert.False(ended.State.MovedUnseen);
+        Assert.Equal(kind, ended.State.End?.Kind);
     }
 }
