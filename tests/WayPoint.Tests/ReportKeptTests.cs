@@ -598,7 +598,7 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
         Assert.Equal(2, Directory.GetFiles(_folder.Path, "*-report.json").Length);
     }
 
-    internal static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
+    internal static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { }, clock: Registries.Standing);
 
     internal static PluginRegistry Without(string how)
     {
