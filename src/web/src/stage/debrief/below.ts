@@ -118,7 +118,7 @@ export function belowOf(d: Debrief, figures: boolean): Below {
   return {
     first: first && { sub: first.sub, rows: first.lines.map((l) => ({ icon: l.icon, name: l.name, when: l.when, next: !!l.next })) },
     scores: [d.landing, d.flight].flatMap((s) => (s ? [score(d, s)] : [])),
-    notes: notesOf(d), touch: touch(d, text.touchdown),
+    ...(d.ended?.kind === 'stoppedInFlight' && { noLanding: true }), notes: notesOf(d), touch: touch(d, text.touchdown),
     approach: {
       how: { title: 'Approach', measure: { source: "wayPoint's recording of the sim", age: 'This flight', method: APPROACH.method, stale: false } },
       verdicts: verdicts(d).map((v) => ({ heading: v.heading, stable: v.stable, rows: v.rows.map((r) => ({ id: r.name, label: r.name, text: r.text, ...(r.off && { note: 'outside' }) })) })),
