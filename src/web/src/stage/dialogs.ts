@@ -144,9 +144,9 @@ export function questionOf(s: Snapshot, { kind }: Ending): Question {
     };
   }
   const parked = !!live.staysOpen(s), scenario = live.start(s)?.scenario;
-  // Only what this flight has: without an airline there is no tracker.
+  // Only what this flight has: without an airline there is no tracker. Of one that began by itself nobody knows whether the client is connected.
   const untouched = isAirline(scenario) ? 'MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.'
-    : isOnline(scenario) ? 'MSFS and {client}. wayPoint presses nothing there: disconnect there yourself.' : 'MSFS. wayPoint presses nothing there.';
+    : !scenario || isOnline(scenario) ? 'MSFS and {client}. wayPoint presses nothing there: disconnect there yourself.' : 'MSFS. wayPoint presses nothing there.';
   return {
     title: 'End this flight?', text: parked ? 'wayPoint keeps this flight as it ended here, with its landing and debrief.' : "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards.", keep: 'Keep the flight', go: 'End this flight',
     limits: [

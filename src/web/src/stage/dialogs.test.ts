@@ -21,6 +21,7 @@ test('risk 3: with the shipped catalogue the line reads as before, letter for le
 
 test('without an airline no tracker is named, and offline no client', () => {
   assert.equal(end(load('vatsim-cruise')), 'MSFS and vPilot. wayPoint presses nothing there: disconnect there yourself.');
+  assert.equal(end(load('climb-by-itself')), 'MSFS and vPilot. wayPoint presses nothing there: disconnect there yourself.');
   assert.equal(end(load('plan-cruise')), 'MSFS. wayPoint presses nothing there.');
 });
 

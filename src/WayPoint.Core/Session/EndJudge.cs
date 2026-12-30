@@ -109,12 +109,14 @@ public static class EndJudge
         if (AtDestination(f)) return f.To!.Code;
         if (f.LandedOn is not null || !Placed(f)) return f.LandedOn;
         var nearest = near.OrderBy(a => a.Nm).Take(2).ToList();
-        return nearest.Count == 0 || (nearest.Count == 2 && nearest[1].Nm - nearest[0].Nm < ClearlyNearerNm) ? null : nearest[0].Code;
+        if (nearest.Count == 0 || (nearest.Count == 2 && nearest[1].Nm - nearest[0].Nm < ClearlyNearerNm)) return null;
+        // A small field beside a far stand of the destination is no proof of a landing there.
+        return nearest[0].Code != f.From?.Code && near.Any(a => a.Code == f.To?.Code && a.Nm <= PlanFlow.AtOriginNm) ? null : nearest[0].Code;
     }
 
     /// <summary>A destination that nobody can place may be that same airport under another code.</summary>
     private static bool IsElsewhere(EndKind kind, EndFacts f) =>
-        kind == EndKind.Returned || (kind is EndKind.Diverted or EndKind.AwayFromAirport && f.To is { Place: not null });
+        kind is EndKind.Returned or EndKind.Diverted or EndKind.AwayFromAirport && f.To is { Place: not null };
 
     private static bool IsAway(EndFacts f) => f is { Near.Count: 0, Listed: true } && Placed(f);
 

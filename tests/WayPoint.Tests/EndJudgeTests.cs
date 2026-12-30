@@ -40,6 +40,12 @@ public sealed class EndJudgeTests : IDisposable
         Assert.Equal((EndKind.Arrived, "XEXB", false), Told(EndJudge.Parked(far with { LandedOn = "XEXB" })));
         Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(far with { LandedOn = "XEXC" })));
         Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(far)));
+        // Also where that field is much nearer. The departure of a short hop is no unknown field.
+        var beside = At(("XEXB", 3), ("XEXC", 0.4));
+        Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(beside)));
+        Assert.Equal((EndKind.NotKnown, null, true), Told(EndJudge.Parked(beside with { HasReport = false })));
+        Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(beside with { LandedOn = "XEXC" })));
+        Assert.Equal((EndKind.Returned, "XEXA", false), Told(EndJudge.Parked(At(("XEXB", 4.9), ("XEXA", 0.3)))));
         // A neighbour hardly nearer, or a little farther, takes nothing from a normal flight, nor does a runway the list gives to it.
         var close = At(("XEXB", 1), ("XEXC", 0.7));
         Assert.Equal((EndKind.Arrived, "XEXB", true), Told(EndJudge.Parked(close)));
@@ -56,6 +62,9 @@ public sealed class EndJudgeTests : IDisposable
         Assert.Equal((EndKind.AwayFromAirport, null, false), Told(EndJudge.Parked(alone)));
         Assert.Equal((EndKind.AwayFromAirport, null, true), Told(EndJudge.Parked(alone with { To = null })));
         Assert.Equal((EndKind.Diverted, "XEXC", true), Told(EndJudge.Parked(At(("XEXC", 0.3)) with { HasReport = false, LandedOn = "XEXC", To = new("XEXB", null) })));
+        var unplaced = At(("XEXA", 0.3)) with { LandedOn = "XEXA", To = new("XEXB", null) };
+        Assert.Equal((EndKind.Returned, "XEXA", true), Told(EndJudge.Parked(unplaced with { HasReport = false })));
+        Assert.Equal((EndKind.Returned, "XEXA", false), Told(EndJudge.Parked(unplaced)));
         // No list, no position, or an airport of the flight that nobody can place: not known, and never a guess.
         Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(At() with { Listed = false })));
         Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(At() with { Near = null, Grounded = null })));
@@ -257,12 +266,13 @@ public sealed class EndJudgeTests : IDisposable
     [InlineData("XEXB", -35, EndKind.Arrived, "XEXB")]
     [InlineData(null, -35.1, EndKind.EndedAt, "XEXC")]
     [InlineData("XEXD", -35.1, EndKind.NotKnown, null)]
-    public void Without_an_airline_it_ends_by_itself_where_nothing_says_it_went_elsewhere(string? to, double lat, EndKind kind, string? airport)
+    [InlineData(null, -35, EndKind.EndedAt, "XEXA", -25)]
+    public void Without_an_airline_it_ends_by_itself_where_nothing_says_it_went_elsewhere(string? to, double lat, EndKind kind, string? airport, double lon = -24.9)
     {
         using var folder = new TempFolder();
         using var rig = Booked(folder);
         var id = Landed(rig, lat, Tools.JustFly, to);
-        Stands(rig, lat);
+        rig.Run(10, _ => Ground(lat: lat, lon: lon));
         var end = rig.Store.Load(id)!.State.End!;
         Assert.Equal((FlightStatus.Completed, kind, airport, true, false), (rig.Now.Flight!.Status, end.Kind, end.Airport, end.Final, rig.Session.EndWaits));
     }
