@@ -46,8 +46,6 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.airportPlace': [S, 'FlightView.AirportPlace'], 'live.keptPlaces': [S, 'FlightView.KeptPlaces'],
   // No pinned flight has a rejected take-off.
   'live.rejected': [S, 'FlightView.Rejected'], 'live.afterRejected': [S, 'FlightView.AfterRejected'],
-  // Nor a place that was read.
-  'live.airportPlace': [S, 'FlightView.AirportPlace'], 'live.keptPlaces': [S, 'FlightView.KeptPlaces'],
   // Every flight of the pins goes to its destination.
   'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'],
   // Only for a page that asks by name and may switch; the pinned answer is the one without.
