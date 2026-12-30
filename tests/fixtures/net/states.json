@@ -942,6 +942,7 @@
     "WayPoint.Core.Recording.EventKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.StandService": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.ServiceSource": "a kind of thing that is read or shown, not a state",
+    "WayPoint.Core.Sim.AirportPart": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Sim.SimField": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Sim.SimSourceKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Notifications.ToastKind": "a kind of thing that is read or shown, not a state",

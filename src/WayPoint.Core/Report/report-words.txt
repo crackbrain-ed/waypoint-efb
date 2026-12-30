@@ -49,7 +49,6 @@ Orchestrate
 PIN
 Panels
 Plugins
-Points
 Progman
 Radar
 Reconnect
@@ -821,6 +820,7 @@ password
 past
 paste
 path
+paths
 pattern
 paused
 pc
@@ -854,6 +854,7 @@ plugin
 pm
 pob
 point
+points
 port
 position
 possible

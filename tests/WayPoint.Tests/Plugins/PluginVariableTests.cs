@@ -222,6 +222,8 @@ public sealed class PluginVariableTests
                     if (variable.Unit is not null && answer(number, variable) is { } value) deliver(asked.Value(number, value));
         }
         public void CheckAlive() { }
+        public void AskAirports(uint request) { }
+        public void AskAirport(uint request, AirportPart part, string ident) { }
         public void Dispose() { }
     }
 
@@ -337,7 +339,7 @@ public sealed class PluginVariableTests
     {
         static IEnumerable<string> Members(Type type) => type.GetMembers().Select(m => m.Name).Order(StringComparer.Ordinal);
         Assert.Empty(Members(typeof(ISimReader)));
-        Assert.Equal(["CheckAlive", "Pump"], Members(typeof(ISimLink)));
+        Assert.Equal(["AskAirport", "AskAirports", "CheckAlive", "Pump"], Members(typeof(ISimLink)));
         Assert.Equal(["Open"], Members(typeof(ISimLinkFactory)));
     }
 
@@ -349,6 +351,9 @@ public sealed class PluginVariableTests
         ".ctor", "AddToDataDefinition", "Dispose", "GetLastSentPacketID", "ReceiveMessage", "RegisterDataDefineStruct", "RequestDataOnSimObject", "RequestSystemState",
         "SIMCONNECT_OBJECT_ID_USER", "SIMCONNECT_UNUSED", // two numbers it names
         "SubscribeToSystemEvent", "add_OnRecvEvent", "add_OnRecvEventFilename", "add_OnRecvException", "add_OnRecvOpen", "add_OnRecvQuit", "add_OnRecvSimobjectData", "add_OnRecvSystemState",
+        // The airport's map, read: the list, the fields of a row, the rows, and their three answers.
+        "RequestFacilitiesList_EX1", "AddToFacilityDefinition", "RegisterFacilityDataDefineStruct", "RequestFacilityData",
+        "add_OnRecvAirportList", "add_OnRecvFacilityData", "add_OnRecvFacilityDataEnd",
     ];
 
     /// <summary>From the built file, where a call names the type it is made on: what the source calls the object is nothing to it.</summary>
