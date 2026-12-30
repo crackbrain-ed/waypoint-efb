@@ -38,7 +38,7 @@ public sealed partial class FlightSession
             if (_plugins is null || _flight is not { Start: { } start } flight || On.Tracker is not { } its || !(Flow(start).Contains(its) || ReportAwaited)) return null;
             if (_tracked?.FlightId != flight.Id)
             {
-                if (ReportOnly && its != _reports?.Tracker || _plugins.Filler<IFlightTracker>(its)?.Plugin is not { } chosen) return null;
+                if (ReportOnly && its != _takenForReport?.Tracker || _plugins.Filler<IFlightTracker>(its)?.Plugin is not { } chosen) return null;
                 var roles = new FlightRoles(_plugins);
                 roles.Choose<IFlightTracker>(chosen.Id);
                 _tracked = (flight.Id, chosen, roles);

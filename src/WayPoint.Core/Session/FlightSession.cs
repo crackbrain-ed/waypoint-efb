@@ -433,6 +433,7 @@ public sealed partial class FlightSession
         var start = new StartInfo(scenario, from, to, DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds())) { Plugins = Scenarios.Kept(scenario) };
         if (_flight is null || Finished)
         {
+            LeaveReport(now);
             var prepared = _preparedBefore && StateAt(now) is SimState.Running or SimState.Paused;
             Hold(new StoredFlight { Id = Guid.NewGuid().ToString(), Status = FlightStatus.Open, Source = _source, StartedAt = now, Start = start,
                 State = new SavedState { Pick = pick, Booking = booking } }, now, prepared ? FlightStage.Prepare : null);
@@ -452,7 +453,7 @@ public sealed partial class FlightSession
         PlanLooked(null, null);
         DropFiling();
         ForgetTold();
-        (_typed, _kept, _nearSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
+        (_typed, _kept, _nearSim) = ((_flight!.Id, from, to), null, null);
         (_stillConnected, _connectsYet, _flownOff) = (null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (on.Network is { } network)
@@ -518,9 +519,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The way back from a completed flight. Nothing stored changes, and nothing is sent.</summary>
-    /// <param name="without">"Finish without it": there is no report for this flight, and nothing reminds of one.</param>
+    /// <param name="without">"Finish without it", also at Fly's reminder: there is no report for this flight, and nothing reminds of one.</param>
     public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {
+        if (without && Reminder(id) is { } reminder) return AnswerReminder(reminder, ReportIs.None, now);
         if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return CommandResult.NotCompleted;
         // A flight completed a moment ago may not have been judged yet.
         JudgeOnStand(now);
@@ -1284,6 +1286,7 @@ public sealed partial class FlightSession
             return;
         }
         var replaced = _replacedUnsaved || _flight is { Status: FlightStatus.Completed };
+        LeaveReport(now);
         var detector = _detector;
         var figures = _figures;
         var held = _flight is { Status: FlightStatus.Open or FlightStatus.Interrupted } ? _recorder.Release() : null;
@@ -1680,6 +1683,7 @@ public sealed partial class FlightSession
         var state = StateAt(now);
         var since = state == SimState.NoData && _lastSampleAt is { } silent ? silent : _since.Value;
         var loaded = _connected && _sample is not null && _presence.IsUsable(_sample);
+        var unsent = _unsent.FirstOrDefault();
 
         return new Snapshot(now, _kind,
             new SimView(state, _connected ? _simName : null, since, _lastSampleAt, loaded, _connected && _presence.MainMenu, _simName)
@@ -1693,7 +1697,8 @@ public sealed partial class FlightSession
             AircraftLoaded = LoadedSample(now) is not null,
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
-            Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, UnsentReportElsewhere = _unsentReport?.Elsewhere == true, StillConnected = _stillConnected,
+            Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = unsent?.Callsign, UnsentReportFlight = unsent?.FlightId, UnsentReportTracker = UnsentTracker(unsent)?.Id, UnsentReportElsewhere = unsent?.Elsewhere == true,
+            UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, StillConnected = _stillConnected,
             Steps = StepsNow(state, now), Found = FoundNow(now), Hand = _hand,
         };
     }
