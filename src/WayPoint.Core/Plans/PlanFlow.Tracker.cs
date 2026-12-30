@@ -21,6 +21,9 @@ public sealed partial class PlanFlow
     /// <summary>The log has said, since this flight moved, that its report was being sent.</summary>
     public bool ReportSending => _sending;
 
+    /// <summary>What the log's line alone says: not that the report went through.</summary>
+    public static string StartedSending(string tracker) => $"{tracker} started sending your report";
+
     private bool _looksAgain, _otherTracked, _flownInLog, _seenRunning;
     /// <summary>When the start was asked for again: one time for one restart, so it is told once.</summary>
     private DateTimeOffset? _askedAgainAt;

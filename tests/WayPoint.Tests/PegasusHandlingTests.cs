@@ -994,6 +994,17 @@ public sealed class PegasusHandlingTests
     }
 
     [Fact]
+    public void A_flight_cancelled_in_the_tracker_and_flown_on_has_its_report_to_come()
+    {
+        var run = new Run(Stand with { OnStand = false, ParkedElsewhere = true, CompleteAsk = false });
+        run.Turns(Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same), 3);
+        run.Turns(Card(), 40);
+        Assert.True(run.Handling.LeftUnsent);
+        run.Handling.Wants(run.Facts with { ParkedElsewhere = false }, TimeSpan.FromSeconds(run.Now + 1));
+        Assert.False(run.Handling.LeftUnsent);
+    }
+
+    [Fact]
     public void Without_the_second_switch_the_report_is_left_to_the_pilot()
     {
         var run = Summarised(submits: false);
@@ -1842,8 +1853,6 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Null(Press(end));
         // The pilot's own press in the tracker is still seen.
         Log(TrackerSign.ReportSending);
-        Assert.True(Flight().Report!.MayBeSent);
-        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, _now));
         Assert.Null(Flight().Report);
     }
 
@@ -2230,19 +2239,22 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Null(PressOn(parked, shown ? TheEnd : Looks.Empty));
         if (then.StartsWith("said", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
         if (then != "no line in the log") Log(TrackerSign.ReportSending);
-        // Until then the log's line says no more than that it may be sent. The pilot's own word ends it.
-        Assert.Equal(then.StartsWith("said", StringComparison.Ordinal), Flight().Report is null);
-        if (then != "no line in the log" && Flight().Report is { } still) Assert.True(still.MayBeSent);
+        Assert.Equal(then == "no line in the log", Flight().Report is not null);
         Assert.False(_session.TrackerReportProven);
         Assert.Equal(shown, _session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 60)));
         Assert.Null(PressOn(parked, then switch { "the summary still" => Summary, "the same window, signed out" => Looks.Empty with { NotLoggedIn = true }, "another window, empty" => Looks.Empty with { Window = "w2" }, _ => Looks.Empty }));
         Assert.Equal(proven, _session.TrackerReportProven);
+        // It asks again only over a flight that stays in the window, and until that is gone.
+        Assert.Equal(then is "no line in the log" or "the summary still", Flight().Report is not null);
+        if (then != "the summary still") return;
+        Assert.Null(PressOn(parked, Looks.Empty));
+        Assert.Equal((true, true), (_session.TrackerReportProven, Flight().Report is null));
     }
 
     [Theory]
-    [InlineData(PressResult.NotPressed, true)]
-    [InlineData(PressResult.Pressed, false)]
-    public void Where_wayPoints_own_Submit_was_not_made_the_pilots_report_is_proven_too(PressResult answer, bool proven)
+    [InlineData(PressResult.NotPressed)]
+    [InlineData(PressResult.Pressed)]
+    public void After_wayPoints_own_Submit_the_pilots_report_is_proven_too(PressResult answer)
     {
         var parked = FlownWithTheTrackerOn(() => Log(TrackerSign.TrackingStarted));
         Assert.Equal(TrackerStep.Complete, PressOn(parked, TheEnd));
@@ -2252,7 +2264,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
         Log(TrackerSign.ReportSending);
         Assert.Null(PressOn(parked, Looks.Empty));
-        Assert.Equal(proven, _session.TrackerReportProven);
+        Assert.True(_session.TrackerReportProven);
     }
 
     [Fact]

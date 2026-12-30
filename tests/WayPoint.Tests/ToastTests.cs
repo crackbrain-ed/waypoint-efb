@@ -243,6 +243,10 @@ public class ToastTests
         Assert.Equal("Flight done · XMP123", toast.Title);
         Assert.Equal("Report sent through Pegasus. Landing 182 ft/min, air time 2 h 31 min.", toast.Body);
         Assert.Equal(new ToastPress.Debrief("example"), ToastPress.Parse(Assert.Single(toast.Buttons).Action));
+        // The log's line alone does not say that it went through.
+        (rules, sent) = Started(Quiet());
+        Apply(rules.Look(Done() is var s ? s with { Flight = s.Flight! with { Asks = [.. s.Flight.Asks.Select(a => a with { Fact = "Pegasus started sending your report" })] } } : null!, AllOn, false), sent);
+        Assert.Equal("Pegasus started sending your report. Landing 182 ft/min, air time 2 h 31 min.", Assert.Single(sent.Shown).Body);
     }
 
     private static Snapshot Alerted(params FlightAlert[] alerts) => Quiet() is { } s ? s with { Flight = s.Flight! with { Alerts = alerts } } : null!;

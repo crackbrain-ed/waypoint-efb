@@ -9,20 +9,22 @@ public enum ReportIs { NotSent, MayBeSent, Sent, None }
 /// <summary>What became of a flight's report. Null in place of one: the flight has none, or nobody said anything of it.</summary>
 /// <param name="By">Sent by the tracker's log needs its line and its window with no flight left; None by wayPoint is a flight that went from that window unsent.</param>
 /// <param name="Tried">Submit was pressed, or the log had its line, whatever the pilot said after it.</param>
-public sealed record FlightReport(ReportIs Is, SaidBy By, DateTimeOffset At, bool Tried = false)
+/// <param name="StillThere">The log had its line, and the tracker's window went on showing the flight.</param>
+public sealed record FlightReport(ReportIs Is, SaidBy By, DateTimeOffset At, bool Tried = false, bool StillThere = false)
 {
-    /// <summary>It is still to be sent, or to be looked at.</summary>
+    /// <summary>It is still to be sent, or to be looked at. The log's line with nothing against it asks nothing.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Open => Is is ReportIs.NotSent or ReportIs.MayBeSent;
+    public bool Open => Is == ReportIs.NotSent || (Is == ReportIs.MayBeSent && (StillThere || By != SaidBy.TrackerLog));
 
     /// <summary>The airline may have it: the flight's plan and booking are used up.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool MayBeOut => Tried || Is is ReportIs.MayBeSent or ReportIs.Sent;
+    public bool MayBeOut => Tried || Is == ReportIs.Sent;
 
     /// <summary>The value after somebody said something. What says less than is known already changes nothing.</summary>
-    public static FlightReport Next(FlightReport? was, ReportIs said, SaidBy by, DateTimeOffset at)
+    /// <param name="tried">False for a doubt alone, such as of a log that can't be read.</param>
+    public static FlightReport Next(FlightReport? was, ReportIs said, SaidBy by, DateTimeOffset at, bool tried = true)
     {
-        var next = new FlightReport(said, by, at, said == ReportIs.MayBeSent || was?.MayBeOut == true);
+        var next = new FlightReport(said, by, at, (tried && said == ReportIs.MayBeSent) || was?.MayBeOut == true, said == ReportIs.MayBeSent && was?.StillThere == true);
         return (was?.Is, said) switch
         {
             (null, _) => next,
