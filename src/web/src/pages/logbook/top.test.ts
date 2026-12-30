@@ -4,7 +4,7 @@ import { after, afterEach, test } from 'node:test';
 import { flushSync } from 'react-dom';
 import { act, close, type Page } from '../../testing/dom.ts';
 import { flightCalls, flightViews, pageOf } from '../../testing/flightViews.ts';
-import { latest } from '../../testing/homeViews.ts';
+import { latest, noPlan } from '../../testing/homeViews.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { agreed, momentsOf } from '../../testing/momentViews.ts';
@@ -101,6 +101,17 @@ test('a part whose end was not seen opens where the aircraft stands, and closes 
   assert.deepEqual(stood(), ['33', 'before', []]);
 });
 
+test('without a plan the stand is a part too: the aircraft marks it there, and its sentence says why it has no figure', async () => {
+  const { page, end: close } = await openHome({ ...view(), insights: agreed(noPlan()) });
+  end = close;
+  act(() => page.find('[data-press="ins.last.move"]').focus());
+  page.key('End');
+  const stand = page.find('[data-press="ins.last.part"][value="stand"]');
+  assert.deepEqual([stand.getAttribute('aria-pressed'), stand.textContent, page.text('.wl-evening-slip__say')], ['true', 'On stand', "wayPoint doesn't know how late you were on stand."]);
+  page.click(stand);
+  assert.deepEqual([chosen(page), page.text('[data-v="ins.last.inside"]')], [['stand'], '']);
+});
+
 test('risk 4: minutes that come late change nothing that was pressed meanwhile', async () => {
   let answer = (_: FlightMoments) => {};
   const one = view(), { page, end: close } = await openHome(one, { moments: () => new Promise((ok) => { answer = ok; }) });
@@ -163,6 +174,27 @@ test('risk 1: at every minute the band, the round picture and the words say the 
     seen.add(/touchdown/.test(control.getAttribute('aria-valuetext')!) ? 'touchdown' : 'air');
   }
   assert.deepEqual([...seen].sort(), ['air', 'band', 'touchdown']);
+});
+
+test('over every minute the pressed part is the marked cell with the aircraft in it, and a part whose end was not seen has no cell', async () => {
+  for (const lost of [false, true]) {
+    const one = view(), minutes = momentsOf(one.insights.home.latest!);
+    if (lost) { one.insights.home.latest!.figures.takeOffAt = null; minutes.marks.takeOff = null; minutes.rows = minutes.rows.filter((r) => r.name !== 'takeOff'); }
+    const { page, end: close } = await openHome(one, { moments: async () => minutes });
+    act(() => page.find('[data-press="ins.last.move"]').focus());
+    page.key('Home');
+    const met = new Set<string>();
+    for (let i = 0; i <= 185; i++) {
+      const [part, ...others] = page.all('.wl-evening-slip__part[aria-pressed="true"]').map((b) => b.getAttribute('value')!), number = (e: Element, name: string) => Number(e.getAttribute(name)), x = number(page.find('.wl-evening-slip__now-at'), 'cx');
+      const cells = page.all('.wl-evening-slip__cell'), marked = cells.filter((c) => c.hasAttribute('data-on')), cell = cells.find((c) => c.getAttribute('data-part') === part), of = `${lost ? 'no take-off, ' : ''}${i}: ${part}`;
+      assert.deepEqual([others.length, marked.map((c) => c.getAttribute('data-part'))], [0, cell ? [part] : []], of);
+      if (cell) assert.ok(x >= number(cell, 'x') - 1.1 && x <= number(cell, 'x') + number(cell, 'width') + 1.1, `${of}, the aircraft at ${x}`);
+      met.add(`${part}${cell ? '' : ' alone'}`);
+      page.key('ArrowRight');
+    }
+    close();
+    assert.deepEqual([...met], lost ? ['before', 'out alone', 'in', 'stand alone'] : ['before', 'out', 'air', 'in', 'stand alone']);
+  }
 });
 
 test('a gap in the minutes is told, and no aircraft flies over it', async () => {

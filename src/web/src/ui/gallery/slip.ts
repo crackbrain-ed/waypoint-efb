@@ -38,6 +38,17 @@ export const EVENING_1: Evening = { plan: [49, 12, 105, 5], flown: [64, 14, 101,
 export const LATE_DOWN: SlipMark = { kind: 'stretch', plan: 153, flown: 159, height: 36000, text: '6 min late', said: '6 min late into the descent.' };
 export const FAST: SlipMark = { kind: 'point', at: 176, height: 1000, said: '22 kt above your touchdown speed at 1,000 ft.' };
 export const SHORT: Evening = { plan: [30, 6, 33, 4], flown: [28, 5, 35, 3], high: 14000 };
+/** 3 h in the air with short taxis, and 40 min. */
+export const USUAL: Evening = { plan: [40, 12, 174, 5], flown: [45, 12, 180, 5], down: 6 };
+export const HOP: Evening = { plan: [40, 11, 37, 6], flown: [38, 12, 40, 6], high: 19000 };
+/** Stopped in the cruise, 170 min after Dispatch. */
+export function stopped(): ReturnType<typeof slip> {
+  const all = slip({ plan: [40, 12, 180, 6], flown: [40, 12, 186, 6], high: 35000 }), end = 170, lost = (words: SlipWords): SlipWords => ({ name: words.name, figure: 'not known', say: 'The end was not seen.' });
+  return {
+    ...all, end, here: 'air', moments: all.moments.map((m, i) => (i > 2 ? { ...m, flown: null, time: 'not known' } : m)) as unknown as EveningSlipProps['moments'], flown: [...all.flown.filter((p) => p.at < end), { at: end, height: 35000 }],
+    parts: { ...all.parts, air: lost(all.parts.air), in: lost(all.parts.in), stand: null },
+  };
+}
 export const LONG: Evening = { plan: [40, 14, 545, 8], flown: [39, 13, 540, 9] };
 
 /** The wind of the first evening: `side` -1 from ahead, 1 from behind. The 8 knots at both ends and 10 to 16 on the way. */

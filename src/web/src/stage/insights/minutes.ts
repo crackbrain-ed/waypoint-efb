@@ -11,7 +11,7 @@ import { MOMENT_NAMES, placeAt, spanOf, STEPS, type Place, type Slip, type Stop 
 
 export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight', unread: "The minutes of this flight were not read.", again: READ_AGAIN, nothing: 'Nothing was recorded at this minute.' };
 
-export interface Value { id: string; name: string; text: string; under?: string; air?: boolean }
+export interface Value { id: string; name: string; text: string; under?: string }
 /** `wind`: against the way flown, where it is known in the air and at the touchdown. */
 export interface Now { values: Value[]; says: string[]; words: string; wind: { along: number; across: number } | null }
 
@@ -86,9 +86,9 @@ export function nowOf(moments: FlightMoments, { row, at, ground, over, low }: Ro
   const wind = landed ? { along, across } : !down && row.along !== null && row.across !== null ? { along: row.along, across: row.across } : null;
   const values: Value[] = [
     timeAt(base, at), { id: 'stage', name: 'Stage', text: row.name ? MOMENT_NAMES[MOMENT[row.name]] : stageOf(moments.phases[row.phase] ?? { stage: null, step: null }) },
-    { id: 'height', name: 'Height', air: true, ...(down ? { text: 'on the ground' } : over === null ? { text: NOT_KNOWN } : { text: `about ${formatNumber(hundred(height!))} ft`, under: low === null ? 'above sea level' : `above sea level, ${formatNumber(low)} ft above the field` }) },
+    { id: 'height', name: 'Height', ...(down ? { text: 'on the ground' } : over === null ? { text: NOT_KNOWN } : { text: `about ${formatNumber(hundred(height!))} ft`, under: low === null ? 'above sea level' : `above sea level, ${formatNumber(low)} ft above the field` }) },
     { id: 'speed', name: 'Over the ground', text: speed === null ? NOT_KNOWN : speed ? `${formatNumber(speed)} kt` : 'standing' },
-    landed ? { id: 'wind', name: 'Wind', text: partsText(along, across), under: 'at the touchdown' } : { id: 'wind', name: 'Wind', air: true, ...(down ? { text: 'on the ground' } : windOf(row)) },
+    landed ? { id: 'wind', name: 'Wind', text: partsText(along, across), under: 'at the touchdown' } : { id: 'wind', name: 'Wind', ...(down ? { text: 'on the ground' } : windOf(row)) },
     { id: 'atc', name: 'ATC where you were', text: moments.atc[row.atc] ? atcOf(moments.atc[row.atc]) : NOT_KNOWN },
   ];
   const empty = height === null && row.ground === null && speed === null && row.wind === null;
