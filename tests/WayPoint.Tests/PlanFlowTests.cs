@@ -7,6 +7,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -465,11 +466,12 @@ public sealed partial class PlanFlowTests
     {
         var plan = Plans.Read("matching.json").Plan;
         var place = Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, -23.4, 420, At(0)));
-        Assert.Equal("XAAAC", place.Next.Ident);
+        Assert.Equal("XAAAC", place.Next!.Ident);
         Assert.Equal("XEXB", place.LastIdent);
         Assert.InRange(place.ToGoNm, 117, 122);
         Assert.InRange(place.TodNm!.Value, 40, 45);
-        Assert.Equal(place.TodNm.Value / 420 * 60, place.TodMinutes!.Value, 3);
+        // By the plan's times of the top of climb, XAAAC and the top of descent.
+        Assert.Equal((1230 - (735 + 0.32 / 0.62 * 275)) / 60, place.TodMinutes!.Value, 1);
         Assert.Null(place.TocNm);
         Assert.Equal(25000, place.PlannedLevelFt);
         Assert.Equal(6300 - 900, place.PlanFuelHereKg);
@@ -487,12 +489,82 @@ public sealed partial class PlanFlowTests
         RoutePlace At_(double lon, double? simRate) => Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, lon, 420, At(0), simRate));
         IEnumerable<double> Told(RoutePlace p) => new[]
         {
-            p.Next.Minutes, p.ToGoMinutes, p.TodMinutes, p.TocMinutes, p.Upcoming[^1].Minutes,
+            p.Next!.Minutes, p.ToGoMinutes, p.TodMinutes, p.TocMinutes, p.Upcoming[^1].Minutes,
             (p.LandingAbout - At(0))?.TotalMinutes, (p.TodAbout - At(0))?.TotalMinutes, (p.TocAbout - At(0))?.TotalMinutes,
         }.Select(m => m!.Value);
         Assert.All(Told(At_(-24.9, null)).Zip(Told(At_(-24.9, rate))), p => Assert.Equal(p.First / faster, p.Second, 3));
         Assert.Equal(120 / 420d * 60 / faster, PlanRoute.Minutes(120, 420, rate)!.Value, 6);
         Assert.Null(PlanRoute.Minutes(120, 20, 4));
+    }
+
+    /// <summary>The plan is 35 minutes in the air. The take-off is a little before midnight.</summary>
+    [Fact]
+    public void In_the_air_the_times_ahead_are_the_plans_moved_by_the_take_off_and_by_what_was_gained_or_lost()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        var off = DateTimeOffset.Parse("2026-01-10T23:50:00Z");
+        RoutePlace At_(double lon, double minutes, double kt, bool down = false) => Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, lon, kt, off.AddMinutes(minutes), descending: down));
+        double Landing(RoutePlace p) => (p.LandingAbout!.Value - off).TotalMinutes;
+        // Slow in the climb, where the plan has it; then 10 minutes late after a hold, and 3 early.
+        for (var lon = -24.96; lon < -23.8; lon += 0.05)
+        {
+            var planned = PlanRoute.Planned(plan).Where(p => p.Lon >= lon).Min(p => p.SecondsFromTakeOff)!.Value / 60;
+            var place = At_(lon, planned, 160);
+            Assert.InRange(Landing(place), 33, 37);
+            Assert.InRange((place.TocAbout!.Value - off).TotalMinutes, 11, 14);
+            Assert.InRange((place.TodAbout!.Value - off).TotalMinutes, 19, 22);
+        }
+        Assert.Equal(45, Landing(At_(-24.4, 15, 230)), 1);
+        Assert.Equal(32, Landing(At_(-23.1, 13.8333, 480)), 1);
+        // The near miles go by the speed of now.
+        Assert.Equal(At_(-24.8, 1.5, 200).Next!.DistanceNm / 200 * 60, At_(-24.8, 1.5, 200).Next!.Minutes!.Value, 3);
+        // The descent goes by it too, once the top is behind; a level-off low in the climb does not.
+        Assert.Equal(At_(-21.7, 27.5, 200, down: true).ToGoNm / 200 * 60, At_(-21.7, 27.5, 200, down: true).ToGoMinutes!.Value, 3);
+        Assert.Equal(At_(-24.4, 5, 200).LandingAbout, At_(-24.4, 5, 200, down: true).LandingAbout);
+        // A plan without times has the speed of now.
+        var bare = plan with { Fixes = [.. plan.Fixes.Select(f => f with { SecondsFromTakeOff = null })] };
+        var old = Assert.IsType<RoutePlace>(PlanRoute.Place(bare, -35, -23.4, 420, off));
+        Assert.Equal(old.ToGoNm / 420 * 60, old.ToGoMinutes!.Value, 3);
+    }
+
+    [Theory]
+    [InlineData(-35, 90d, "XAAAC")]
+    [InlineData(-35, null, "XAAAC")]
+    // Flown back, or away to the side: none of them is ahead.
+    [InlineData(-35, 270d, null)]
+    // Cut short to the south: XAAAC is behind, and the one after it is not.
+    [InlineData(-35.3, 190d, null)]
+    [InlineData(-35.3, 120d, "XAAAD")]
+    public void The_next_waypoint_is_never_one_behind_the_aircraft(double lat, double? track, string? next)
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        var place = Assert.IsType<RoutePlace>(PlanRoute.Place(plan, lat, -23.15, 420, At(0), trackDeg: track));
+        Assert.Equal((next, next), (place.Next?.Ident, place.Upcoming.FirstOrDefault()?.Ident));
+        Assert.NotNull(place.LandingAbout);
+    }
+
+    [Fact]
+    public void A_time_at_the_destination_is_told_only_while_the_aircraft_can_be_seen_to_fly_there()
+    {
+        var plan = Plans.Read("matching.json").Plan with { Origin = new("XEXA", 0, 0), Destination = new("XEXB", 0, 15) };
+        // A degree is 60 miles, and 8 minutes long.
+        string Told(FlightStage stage, double feet, params double[] degrees)
+        {
+            var watch = new HeadingWatch();
+            return string.Concat(degrees.Select((lon, i) =>
+            {
+                for (var m = 0; m < 8; m++) watch.Look(plan, Ground() with { Latitude = 0, Longitude = lon + (i + 1 < degrees.Length ? (degrees[i + 1] - lon) * m / 8 : 0), AltitudeFt = feet }, stage, 500, At((i * 8 + m) * 60));
+                return watch.NotThere ? "-" : "+";
+            }));
+        }
+        Assert.Equal("+++++", Told(FlightStage.Cruise, 35000, 5, 6, 7, 8, 9));
+        // Back for more than 10 minutes and 50 miles, and on again.
+        Assert.Equal("+--++", Told(FlightStage.Cruise, 35000, 5, 4, 3, 2, 3));
+        Assert.Equal("---", Told(FlightStage.Descent, 9000, 1, 0.8, 0.6));
+        Assert.Equal("+++", Told(FlightStage.Descent, 20000, 1, 1.1, 1.2));
+        Assert.Equal("+++", Told(FlightStage.Approach, 3000, 14, 14.4, 14.8));
+        Assert.Equal("---", Told(FlightStage.Approach, 3000, 1, 0.8, 0.6));
+        Assert.Equal("+++", Told(FlightStage.Climb, 3000, 1, 0.8, 0.6));
     }
 
     [Fact]

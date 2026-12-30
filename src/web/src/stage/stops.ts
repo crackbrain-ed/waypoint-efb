@@ -3,7 +3,7 @@ import { gateRows, type GateId } from '../flightBand.ts';
 import { screenStage } from '../flightScreen.ts';
 import { endsOf } from '../flightPage.ts';
 import type { Snapshot } from '../state.ts';
-import { durationText, formatNumber, formatTime } from '../wire/format.ts';
+import { durationText, formatNumber, formatTime, inAbout } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { gatesOf, type LineNode } from './linePlace.ts';
 import { planRow, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
@@ -17,7 +17,7 @@ const tops = { toc: [live.toTopOfClimb, live.topOfClimbMinutes, 'air.toc'], tod:
 function distance(s: Snapshot, page: Page, id: GateId): StageRow[] {
   if (id !== 'toc' && id !== 'tod' && id !== 'ld') return [];
   const [nmTo, minutesTo, wire] = tops[id], nm = nmTo(s), minutes = screenStage(s) === 'unknown' ? null : minutesTo(s);
-  return nm == null ? [] : [simRow(s, page, wire, 'Distance', [`${formatNumber(nm)} NM`, minutes != null && `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '))];
+  return nm == null ? [] : [simRow(s, page, wire, 'Distance', [`${formatNumber(nm)} NM`, minutes != null && inAbout(minutes)].filter(Boolean).join(', '))];
 }
 
 /** A taxi has no time of its own: how long the plan has for it, and how long it took. */

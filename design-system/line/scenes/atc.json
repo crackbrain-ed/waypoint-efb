@@ -195,7 +195,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in 15 min"
+      "text": "in about 15 min"
      },
      {
       "wire": "more.sector.warning",
@@ -263,12 +263,12 @@
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250"
+      "text": "2 NM, in under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250"
+      "text": "21 NM, in about 3 min, FL250"
      }
     ]
    },
@@ -465,7 +465,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in 4 min"
+      "text": "29 NM, in about 4 min"
      }
     ]
    },
@@ -490,7 +490,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in 15 min"
+      "text": "107 NM, in about 15 min"
      }
     ]
    },
@@ -1350,7 +1350,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in 15 min"
+      "text": "in about 15 min"
      },
      {
       "wire": "more.sector.warning",
@@ -1423,12 +1423,12 @@
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250"
+      "text": "2 NM, in under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250"
+      "text": "21 NM, in about 3 min, FL250"
      }
     ]
    },
@@ -1637,7 +1637,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in 4 min"
+      "text": "29 NM, in about 4 min"
      }
     ]
    },
@@ -1662,7 +1662,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in 15 min"
+      "text": "107 NM, in about 15 min"
      }
     ]
    },
@@ -2475,7 +2475,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in 15 min"
+      "text": "in about 15 min"
      },
      {
       "wire": "more.sector.warning",
@@ -2548,12 +2548,12 @@
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250"
+      "text": "2 NM, in under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250"
+      "text": "21 NM, in about 3 min, FL250"
      }
     ]
    },
@@ -2762,7 +2762,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in 4 min"
+      "text": "29 NM, in about 4 min"
      }
     ]
    },
@@ -2787,7 +2787,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in 15 min"
+      "text": "107 NM, in about 15 min"
      }
     ]
    },
@@ -3418,7 +3418,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in 15 min"
+      "text": "in about 15 min"
      },
      {
       "wire": "more.sector.warning",
@@ -3491,12 +3491,12 @@
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250"
+      "text": "2 NM, in under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250"
+      "text": "21 NM, in about 3 min, FL250"
      }
     ]
    },
@@ -3730,7 +3730,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in 4 min"
+      "text": "29 NM, in about 4 min"
      }
     ]
    },
@@ -3755,7 +3755,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in 15 min"
+      "text": "107 NM, in about 15 min"
      }
     ]
    },
@@ -4572,7 +4572,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in 15 min"
+      "text": "in about 15 min"
      },
      {
       "wire": "more.sector.warning",
@@ -4645,12 +4645,12 @@
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250"
+      "text": "2 NM, in under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250"
+      "text": "21 NM, in about 3 min, FL250"
      }
     ]
    },
@@ -4874,7 +4874,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in 4 min"
+      "text": "29 NM, in about 4 min"
      }
     ]
    },
@@ -4899,7 +4899,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in 15 min"
+      "text": "107 NM, in about 15 min"
      }
     ]
    },
@@ -6938,7 +6938,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in 15 min"
+      "text": "in about 15 min"
      },
      {
       "wire": "more.sector.warning",
@@ -7011,12 +7011,12 @@
      {
       "wire": "air.next",
       "label": "XAAAC",
-      "text": "2 NM, under 1 min, FL250"
+      "text": "2 NM, in under 1 min, FL250"
      },
      {
       "wire": "air.next",
       "label": "XAAAD",
-      "text": "21 NM, 3 min, FL250"
+      "text": "21 NM, in about 3 min, FL250"
      }
     ]
    },
@@ -7250,7 +7250,7 @@
      {
       "wire": "air.tod",
       "label": "Distance",
-      "text": "29 NM, in 4 min"
+      "text": "29 NM, in about 4 min"
      }
     ]
    },
@@ -7275,7 +7275,7 @@
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in 15 min"
+      "text": "107 NM, in about 15 min"
      }
     ]
    },

@@ -1,6 +1,6 @@
 // The climb: the level, how fast it goes up, and how long to the top of climb.
 import type { Snapshot } from '../state.ts';
-import { durationText } from '../wire/format.ts';
+import { inAbout } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { drawingOf, NO_LEVEL } from './drawing.ts';
 import { airPlace, DOWN, gateAt } from './linePlace.ts';
@@ -27,7 +27,7 @@ const DOWNWARD = -300;
 function topOfClimb(s: Snapshot, page: Page): StageSentence | null {
   const minutes = live.topOfClimbMinutes(s);
   if (minutes == null || placedNow(s, page).state !== 'ok') return null;
-  return { tone: 'plain', icon: 'stage-climb', text: `Top of climb in ${minutes < 1 ? 'under 1 min' : durationText(minutes * 60000)}.` };
+  return { tone: 'plain', icon: 'stage-climb', text: `Top of climb ${inAbout(minutes)}.` };
 }
 
 export function climb(s: Snapshot, page: Page): StageDrawing {

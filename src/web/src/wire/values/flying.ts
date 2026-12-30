@@ -25,7 +25,7 @@ export const flying = {
   'air.vs': { shows: 'Climbing or descending, ft/min', reads: ['live.verticalSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   // The sim's figure is not proven to be the aircraft's own (plan.ts), so the plan's stands there and says so.
   'air.fuel': { shows: "The plan's fuel here, marked as the plan's; none in a free flight", reads: ['live.plannedFuelHere', 'live.planConverted'], shape: ['stage/values.ts'], missing: FUEL, stale: 'mute', pace: 'snap' },
-  'air.eta': { shows: 'Landing, about, with Z', reads: ['live.landingAbout'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
+  'air.eta': { shows: 'Landing, about, with Z', reads: ['live.landingAbout', 'live.notHeadingThere'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'air.togo': { shows: 'To go', reads: ['live.toGo', 'live.notPlaced'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'air.toc': { shows: 'Top of climb in so many minutes', reads: ['live.topOfClimbMinutes', 'live.topOfClimbAbout'], shape: ['stage/climb.ts'], missing: { says: 'no sentence' }, pace: 'snap' },
   'air.tod': { shows: 'Top of descent: time and minutes', reads: ['live.topOfDescentAbout', 'live.topOfDescentMinutes'], shape: ['stage/stops.ts'], missing: 'hide', pace: 'snap' },

@@ -7,7 +7,7 @@ import { bareStatus, TOUCH_METHOD } from './phrases.ts';
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import { hasPlan, networkOf, reasonText, waitingForFlight } from './viewModel.ts';
-import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, inPlanUnit, staleWords, verticalSpeedText, weight, weightText } from './wire/format.ts';
+import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, inAbout, inPlanUnit, staleWords, verticalSpeedText, weight, weightText } from './wire/format.ts';
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
 export interface Service {
@@ -349,7 +349,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     : silent && leg !== 'onStand' ? `${kept ? 'The flight is kept, and ' : ''}wayPoint keeps listening for the sim.` : null;
   const base = { stage, leg, title, icon, say: stopped, warn: null, group: null, also, here: null };
   const ahead = (place?.upcoming ?? []).filter((f) => !topIdents.includes(f.ident));
-  const toGoIn = place?.toGoMinutes == null ? undefined : `in ${durationText(place.toGoMinutes * 60000)}`;
+  const toGoIn = place?.toGoMinutes == null ? undefined : inAbout(place.toGoMinutes);
 
   const runwayPicture = (landing: boolean) => {
     const airport = landing ? network?.arrival : network?.departure;

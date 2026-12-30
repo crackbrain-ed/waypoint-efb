@@ -24,7 +24,7 @@ public sealed class AwayWatch(FlightAlerts alerts, DateTimeOffset leftAt, bool r
         if (topOfDescentMinutes is { } tod)
         {
             if (tod <= AtcWatch.AheadMinutes)
-                Tell("tod", $"Top of descent in {Minutes(tod)} min", $"{Off} Press I'm back in wayPoint when you return.", restarted && !_todLooked);
+                Tell("tod", $"Top of descent in about {Minutes(tod)} min", $"{Off} Press I'm back in wayPoint when you return.", restarted && !_todLooked);
             _todLooked = true;
         }
         if (atc is { HereKnown: true })

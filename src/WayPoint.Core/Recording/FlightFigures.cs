@@ -231,6 +231,8 @@ public sealed class FlightFigures
 
     /// <summary>The last two minutes of the track.</summary>
     internal IReadOnlyList<TrackRow> Recent => [.. _recent];
+    /// <summary>Over the ground, from true north; null while it hardly moves.</summary>
+    internal double? TrackDeg => Track();
     public double? LastFuelKg { get; private set; }
     internal double? LastHeightFt => _last?.Sample.HeightAboveGroundFt;
 

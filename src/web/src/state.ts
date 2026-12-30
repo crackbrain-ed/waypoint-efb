@@ -1232,6 +1232,8 @@ export interface Snapshot {
     rejected?: { began: string | null; ended: string | null };
     /** Absent while it is not read. */
     airportPlace?: AirportPlace;
+    /** Far from the booked destination and not coming nearer: no time ahead is told. */
+    notHeadingThere?: true;
     /** The places that were read, in the order they came. */
     keptPlaces?: KeptPlace[];
     start: Start | null;

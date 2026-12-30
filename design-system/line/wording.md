@@ -95,7 +95,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself." **Not:** "Each after a countdown you can stop."
 - **Notification** `notification`: title `{what happened, or what to do}`; body `{the value, or the one step}`; one button `{verb} {object}`; before wayPoint acts by itself two, "Stop" and "Open wayPoint".
   - Must: it stands alone and says nothing twice. No name of the app in the title: Windows shows it. Nothing private. It goes when its cause goes.
-  - Good: "Top of descent in 5 min" with "By your plan and your speed now, about 10:39Z." · "Refresh Pegasus" with "Your booking is ready." **Not:** "wayPoint needs you" with "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows."
+  - Good: "Top of descent in about 5 min" with "By your plan, about 10:39Z." · "Refresh Pegasus" with "Your booking is ready." **Not:** "wayPoint needs you" with "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows."
 - **Label and heading** `label`: `{noun}`.
   - Must: the term of section 5. A time is named by its kind: Off blocks, Take-off, Landing, On blocks.
   - Good: "Off blocks" **Not:** "Departure" over a time

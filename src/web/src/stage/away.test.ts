@@ -103,7 +103,7 @@ test('risk 3: without the core or the sim nothing is counted down', () => {
 
 test('risk 3: under three minutes the sentence is amber and calls the pilot back', () => {
   const soon = built(awayViews.soon()[0]);
-  assert.deepEqual([soon.sentence!.tone, soon.sentence!.text], ['caution', 'Top of descent in 2 min. Come back.']);
+  assert.deepEqual([soon.sentence!.tone, soon.sentence!.text], ['caution', 'Top of descent in about 2 min. Come back.']);
   assert.equal(soon.line.away!.soon, true);
   const time = (minutes: number, by: 'topOfDescent' | 'atc' = 'topOfDescent', nm = 5) => { const s = at('away'); s.flight!.away!.backBy = { about: new Date(Date.parse(s.now) + minutes * 60000).toISOString(), by, nm, mayBeEarlier: false }; return built(s).sentence!; };
   assert.equal(time(3.01).tone, 'plain');

@@ -32,7 +32,7 @@ afterEach(() => learn(wholeCatalogue()));
 test('each stage leads with its own value and has its own sentence', () => {
   const said = Object.fromEntries(all.map((v) => { const d = at(v); return [v, [lead(d)!.label, d.sentence!.text]]; }));
   assert.deepEqual(said, {
-    stand: ['Off blocks in', 'Boarding and refuelling.'], late: ['Not off blocks yet', 'Still boarding.'], loaded: ['Off blocks in', 'Loaded. Push back when cleared.'], unread: ['Off blocks in', 'Loaded. Push back when cleared.'], taxiOut: ['Runway', 'Taxi to the runway.'], pushback: ['Runway', 'GSX pushes you back.'], climb: ['Level', 'Top of climb in 4 min.'],
+    stand: ['Off blocks in', 'Boarding and refuelling.'], late: ['Not off blocks yet', 'Still boarding.'], loaded: ['Off blocks in', 'Loaded. Push back when cleared.'], unread: ['Off blocks in', 'Loaded. Push back when cleared.'], taxiOut: ['Runway', 'Taxi to the runway.'], pushback: ['Runway', 'GSX pushes you back.'], climb: ['Level', 'Top of climb in about 4 min.'],
     descent: ['Runway 34 in', '1,700 ft above the planned descent.'], approach: ['Runway 34 in', 'Approach to runway 34.'], taxiIn: ['On blocks', 'Taxi to the stand.'],
     warned: ['Runway 34 in', 'Severe turbulence warned here near XAAAE.'], altimeter: ['Level', 'Set standard. You are above the transition level.'],
     inches: ['To go', 'Set standard. You are above the transition level.'], around: ['Level', 'Going around.'], pounds: ['Off blocks in', 'Boarding and refuelling.'],
@@ -297,6 +297,22 @@ test('after the take-off and the landing the runway used stays with its gate, an
     assert.deepEqual(told('09', 'XEXC'), [null, ['09', null]]);
     assert.deepEqual(told(null), [null, ['not known', null], ['27', 'plan']]);
     assert.equal(at(view, ranOn('09')).sentence!.tone, 'plain');
+  }
+});
+
+test('every time ahead in the air says about, and far from the destination without coming nearer none is told', () => {
+  for (const view of ['climb', 'descent', 'approach'] as const) {
+    const d = at(view), way = Object.values(d.stops).flatMap((l) => l.rows).filter((r) => r.label === 'Distance');
+    assert.ok(way.length > 0, view);
+    for (const r of way) assert.match(r.text, / NM, in (about \d|under 1 min)/, view);
+    assert.match(d.values.find((v) => v.wire === 'air.eta')!.figure!, /^about /, view);
+  }
+  for (const view of ['climb', 'descent'] as const) {
+    const d = at(view, (s) => { s.flight!.notHeadingThere = true; Object.assign(s.flight!.place!, { toGoMinutes: null, landingAbout: null, todMinutes: null, todAbout: null, tocMinutes: null, tocAbout: null }); });
+    const eta = d.values.find((v) => v.wire === 'air.eta')!, rows = d.stops.ld.rows.filter((r) => r.label === 'Estimate').map((r) => r.text);
+    assert.deepEqual([eta.figure, eta.sign, rows], [null, 'not known', ['not known']], view);
+    assert.deepEqual(d.line.nodes.filter((n) => n.time && n.state === 'ahead').map((n) => n.id), [], view);
+    assert.doesNotMatch(d.sentence?.text ?? '', /Top of/, view);
   }
 });
 

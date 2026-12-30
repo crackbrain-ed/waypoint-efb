@@ -46,6 +46,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.rejected': [S, 'DebriefView.Rejected'],
   // Nor a place that was read.
   'live.airportPlace': [S, 'FlightView.AirportPlace'], 'live.keptPlaces': [S, 'FlightView.KeptPlaces'],
+  // Every flight of the pins goes to its destination.
+  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'],
   // Only for a page that asks by name and may switch; the pinned answer is the one without.
   'plugins.use': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Use'],
   // All is on in the one that is read here.
