@@ -1,14 +1,35 @@
+using System.Text.Json.Serialization;
+using WayPoint.Core.Places;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Stages;
 
 /// <summary>Kept with the flight by number: a new one goes last.</summary>
-public enum GroundPart { Pushback, TaxiOut, RollOut, TaxiIn }
+public enum GroundPart { Pushback, TaxiOut, RollOut, TaxiIn, LinedUp, TakeOffRoll }
 
 public enum GroundSource { Handling, Movement }
 
 /// <param name="Since">Null when its beginning was not seen.</param>
 public sealed record GroundView(GroundPart Part, DateTimeOffset? Since, GroundSource From);
+
+/// <param name="Began">When the roll began; null when that was not seen.</param>
+/// <param name="Ended">When it fell under <see cref="StageRules.RejectedMaxKt"/>.</param>
+public sealed record RejectedTakeOff(DateTimeOffset? Began, DateTimeOffset? Ended);
+
+/// <summary>A stand the aircraft came to rest on, and for how long. It is kept while the aircraft is still on it, and before the flight until it has left.</summary>
+public sealed record StandHold(Place Stand, Confirmation For)
+{
+    public static StandHold? Next(StandHold? was, FlightStage? stage, DateTimeOffset at, Place? place, double? speed, double dt, bool first, StageRules rules)
+    {
+        if (first) was = null;
+        if (speed is not { } kt) return was;
+        if (place is { Kind: PlaceKind.Stand } && kt < rules.ParkedMaxKt)
+            return was?.Stand == place ? was with { For = was.For with { Held = was.For.Held + dt } } : new(place, new(0, first ? null : at));
+        // A place not read says nothing to an aircraft at rest.
+        if (place is null && kt < rules.ParkedMaxKt) return was;
+        return was?.For.Held >= rules.OnStandConfirm && (stage == FlightStage.Prepare || was.Stand == place) ? was : null;
+    }
+}
 
 /// <summary>Which part of the ground the aircraft is in, and what tells it. Without a reading nothing is told.</summary>
 /// <param name="From">When the stage began; null when that was not seen.</param>
@@ -35,12 +56,24 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
     public bool Pushed { get; init; }
     public GroundView? Now { get; init; }
 
+    /// <summary>What place and movement show together, for how long, and whether the last sample could tell.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public GroundPart? Shown { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Confirmation? ShownFor { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Told { get; init; }
+    /// <summary>In a take-off roll, slow again.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Confirmation? Slow { get; init; }
+    /// <summary>The last one since the aircraft left its stand.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RejectedTakeOff? Rejected { get; init; }
+    /// <summary>Still in the line of the rejected take-off: standing there is no other line-up.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool InLine { get; init; }
+
     /// <param name="entered">When the stage began, at the sample that began it.</param>
     /// <param name="engines">Null when it can't be told.</param>
     /// <param name="pushing">What the ground handling says of its pushback; null without an answer.</param>
     /// <param name="first">The first sample after a gap: nothing is compared across it.</param>
+    /// <param name="place">Null, not read: the speed and the course alone tell the part.</param>
     public static GroundState? Next(GroundState? was, FlightStage? stage, DateTimeOffset? entered, DateTimeOffset at, SimSample sample,
-        bool? engines, bool? pushing, double dt, bool first, StageRules rules)
+        bool? engines, bool? pushing, double dt, bool first, StageRules rules, Place? place = null)
     {
         if (stage is not (FlightStage.Prepare or FlightStage.TaxiOut or FlightStage.TaxiIn)) return null;
         var enters = was?.Stage != stage;
@@ -48,6 +81,7 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         var s = !enters ? was! with { Missed = was.Missed || first }
             : (was is { Stage: FlightStage.Prepare } && stage == FlightStage.TaxiOut ? was : new GroundState(stage.Value, null))
                 with { Stage = stage.Value, From = entered, Missed = entered is null, Pushed = false };
+        if (first) s = s with { Shown = null, ShownFor = null, Told = false };
 
         double? off = null;
         if (sample is { Latitude: { } lat, Longitude: { } lon })
@@ -62,44 +96,112 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
             }
         }
         var speed = sample.OnGround == true ? sample.GroundSpeedKt : null;
-        return stage == FlightStage.TaxiIn ? s.Landed(at, speed, dt, first, rules) : s.Leaving(at, speed, off, engines, pushing, dt, enters, first, rules);
+        if (stage == FlightStage.TaxiIn) return s.Landed(at, speed, place, dt, first, rules);
+        if (s.Now?.Part == GroundPart.TakeOffRoll && !first) return s.Rolling(at, speed, dt, rules);
+        s = s.See(at, sample, speed, off, engines, place, dt, first, rules);
+        return s.Leaving(at, speed, off, engines, pushing, place, sample.PushbackAttached == true, dt, enters, first, rules);
     }
 
-    private GroundState Leaving(DateTimeOffset at, double? speed, double? off, bool? engines, bool? pushing, double dt, bool enters, bool first, StageRules rules)
+    /// <summary>Counts what this second shows; one that can't tell waits.</summary>
+    private GroundState See(DateTimeOffset at, SimSample sample, double? speed, double? off, bool? engines, Place? place, double dt, bool first, StageRules rules)
+    {
+        if (place is null || speed is not { } kt) return this with { Told = false };
+        var (told, part) = Show(sample, kt, off, engines, place, rules);
+        if (!told) return this with { Told = false };
+        return this with
+        {
+            Told = true, Shown = part, InLine = InLine && Lined(sample, place, rules) != false,
+            ShownFor = part is null ? null : part == Shown && ShownFor is { } held ? held with { Held = held.Held + dt }
+                // Begun while nothing could be told, its beginning was not seen.
+                : new(0, first || !Told ? null : at),
+        };
+    }
+
+    /// <summary>What place and movement show together. No part is told where the two give none; the part before then goes on.</summary>
+    private (bool Told, GroundPart? Part) Show(SimSample sample, double speed, double? off, bool? engines, Place place, StageRules rules)
+    {
+        var lined = Lined(sample, place, rules);
+        // Off the runway or out of its line it is lined up no more, also while it stands or creeps.
+        if (Now?.Part == GroundPart.LinedUp && lined == false) return (true, GroundPart.TaxiOut);
+        if (place.Kind == PlaceKind.Runway && speed >= rules.TakeOffRollKt) return (lined is not null, lined == true ? GroundPart.TakeOffRoll : null);
+
+        var moves = speed >= rules.ParkedMaxKt;
+        if (sample.PushbackAttached == true) return (true, moves ? GroundPart.Pushback : null);
+        // Minus is backwards. Where the sim does not say, the course against the heading does.
+        var ahead = !moves ? 0 : sample.ForwardSpeedKt ?? (off is null ? null : off < AlongDeg ? speed : off > AgainstDeg ? -speed : 0);
+        if (ahead is not { } way) return (false, null);
+        if (way <= -rules.ParkedMaxKt)
+            return (true, place.Kind != PlaceKind.Stand || sample.PushbackState is not (null or 3) ? GroundPart.Pushback : null);
+        // Speeding up from the line it is not taxiing again.
+        if (place.Kind == PlaceKind.Runway && (speed < rules.LinedUpMaxKt || Now?.Part == GroundPart.LinedUp) && lined != false)
+            return (lined is not null, InLine ? null : GroundPart.LinedUp);
+        return (true, place.Kind != PlaceKind.None && way >= rules.PlaceTaxiMinKt && engines != false ? GroundPart.TaxiOut : null);
+    }
+
+    private static bool? Lined(SimSample sample, Place place, StageRules rules) =>
+        place.Kind != PlaceKind.Runway ? false
+        : place.RunwayHeadingDeg is { } runway && sample.HeadingTrueDeg is { } heading ? Math.Abs(Geo.TurnDeg(runway, heading)) <= rules.LinedUpMaxDeg : null;
+
+    /// <summary>A roll ends in the air, which is another stage, or slow again. No place is needed for its end.</summary>
+    private GroundState Rolling(DateTimeOffset at, double? speed, double dt, StageRules rules)
+    {
+        var slow = Held(Slow, speed is { } kt ? kt < rules.RejectedMaxKt : null, at, dt, false);
+        if (!(slow?.Held >= rules.RejectedConfirm)) return this with { Slow = slow };
+        return this with
+        {
+            Slow = null, Shown = null, ShownFor = null, Back = null, Taxis = null, InLine = true,
+            Rejected = new(Now!.Since, slow.Since), Now = new(GroundPart.TaxiOut, slow.Since, GroundSource.Movement),
+        };
+    }
+
+    private GroundState Leaving(DateTimeOffset at, double? speed, double? off, bool? engines, bool? pushing, Place? place, bool tug, double dt, bool enters, bool first, StageRules rules)
     {
         // One sample without an answer ends nothing.
         var pushes = pushing ?? (!first && Pushing == true && (at - PushingAt)?.TotalSeconds <= rules.GapSeconds ? true : null);
+        // On a place that was read the speed alone tells no taxi, nor while the sim says that a tug is attached.
+        var byPlace = place is not (null or { Kind: PlaceKind.None }) || (place is not null && tug);
         var s = this with
         {
-            Pushing = pushes, PushingAt = pushing == true ? at : PushingAt,
+            Slow = null, Pushing = pushes, PushingAt = pushing == true ? at : PushingAt,
             Pushed = pushes != true && (Pushed || (Pushing == true && pushes == false)),
             Missed = Missed && (pushes != true || first),
             // What the tug does is no taxi.
             Back = pushes == true ? null : Held(Back, speed < rules.ParkedMaxKt ? false : speed is null ? null : off > AgainstDeg ? true : off is null ? null : false, at, dt, first),
-            Taxis = pushes == true || engines == false ? null
+            Taxis = pushes == true || byPlace || engines == false ? null
                 : Held(Taxis, speed < rules.TaxiMinKt ? false : speed is null ? null : off < AlongDeg ? true : off is null ? null : false, at, dt, first),
         };
         if (Stage == FlightStage.Prepare) return s;
         var goesOn = !first && Now?.Part == GroundPart.Pushback;
+        var shown = s.Told && s.ShownFor?.Held >= rules.PlaceConfirm ? s.Shown : null;
+        // Once it taxied, only a tug pushes it again.
+        if (shown == GroundPart.Pushback && (s.Pushed || (!tug && Now?.Part is GroundPart.TaxiOut or GroundPart.LinedUp))) shown = null;
         return s with
         {
             Now = pushes == true ? new(GroundPart.Pushback, goesOn ? Now!.Since : enters ? From : !first && Pushing == false ? at : null, GroundSource.Handling)
+                : shown is { } part ? Now?.Part == part ? Now with { From = GroundSource.Movement }
+                    : new(part, part is GroundPart.LinedUp or GroundPart.TakeOffRoll ? s.ShownFor!.Since : s.Since(s.ShownFor!), GroundSource.Movement)
                 : Now?.Part == GroundPart.TaxiOut ? Now
                 : s.Taxis?.Held >= rules.TaxiOutConfirm ? new(GroundPart.TaxiOut, s.Since(s.Taxis), GroundSource.Movement)
                 // Without the handling nothing says when it ends: it lasts until the taxi.
-                : goesOn && Now!.From == GroundSource.Movement ? Now
+                : (goesOn && Now!.From == GroundSource.Movement) || (!first && Now?.Part == GroundPart.LinedUp) ? Now
                 : s.Back?.Held >= rules.TaxiOutConfirm && !s.Pushed ? new(GroundPart.Pushback, s.Since(s.Back), GroundSource.Movement)
                 : null,
         };
     }
 
-    private GroundState Landed(DateTimeOffset at, double? speed, double dt, bool first, StageRules rules)
+    private GroundState Landed(DateTimeOffset at, double? speed, Place? place, double dt, bool first, StageRules rules)
     {
-        var s = this with { Taxis = Held(Taxis, speed is { } v ? v < rules.RollOutKt : null, at, dt, first) };
+        bool? slow = speed is { } v ? v < rules.RollOutKt : null;
+        var off = place is { Kind: PlaceKind.Stand or PlaceKind.Taxiway };
+        var s = this with
+        {
+            Taxis = Held(Taxis, slow, at, dt, first),
+            Shown = off ? GroundPart.TaxiIn : null, ShownFor = Held(ShownFor, place is null ? null : off, at, dt, first),
+        };
         return s with
         {
             Now = Now?.Part == GroundPart.TaxiIn ? Now
-                : s.Taxis?.Held >= rules.TaxiOutConfirm ? new(GroundPart.TaxiIn, s.Since(s.Taxis), GroundSource.Movement)
+                : s.Taxis?.Held >= rules.TaxiOutConfirm || (off && s.ShownFor?.Held >= rules.PlaceConfirm) ? new(GroundPart.TaxiIn, s.Since(s.Taxis!), GroundSource.Movement)
                 : speed >= rules.RollOutKt ? Now ?? new(GroundPart.RollOut, Missed ? null : From, GroundSource.Movement)
                 : first ? null : Now,
         };

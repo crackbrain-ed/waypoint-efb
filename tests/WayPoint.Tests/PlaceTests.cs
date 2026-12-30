@@ -8,7 +8,7 @@ namespace WayPoint.Tests;
 public class PlaceTests
 {
     private static readonly DateTimeOffset T0 = DateTimeOffset.UnixEpoch;
-    private static readonly (AirportMap Map, List<(double At, SimSample Sample)> Track) Flown = Load();
+    internal static readonly (AirportMap Map, List<(double At, SimSample Sample)> Track) Flown = Load();
 
     // ---- the names
 
