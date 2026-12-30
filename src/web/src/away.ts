@@ -61,7 +61,7 @@ function unaskedBar(away: AwayView, airline: string | false, net: string): AwayB
   const other = away.observer && (away.noPlugin ? `${net} shows you as ${away.observer}, not ${away.callsign}` : `vPilot is connected as ${away.observer}, not ${away.callsign}`);
   if (away.quiet) return { title: off, line: `${other || off}. You chose to stay off.`, main: press('Reconnect', 'back'), quiet: true };
   const asks = { main: press('Reconnect', 'back'), others: [press('Stay off', 'stay')] };
-  const unsaved = away.notSaved && "wayPoint can't save this, so it did not connect.";
+  const unsaved = away.notSaved && "wayPoint can't save the flight, so it did not connect.";
   if (other) return {
     title: other,
     line: sentences(unsaved, 'wayPoint does not count that as this flight.', away.noPlugin
@@ -90,7 +90,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
   switch (away.step) {
     case 'askLeave': return {
       title: away.here ? 'Ask the controller before you leave' : `Step away from ${net}`,
-      line: away.notSaved ? `wayPoint can't save this, so it did not disconnect. ${away.here ? `${BY_HAND} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in vPilot.'}`
+      line: away.notSaved ? `wayPoint can't save the flight, so it did not disconnect. ${away.here ? `${BY_HAND} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in vPilot.'}`
         : sentences(away.here ? `${away.here.callsign} · ${away.here.frequency} is online here. VATSIM asks for their permission first.`
           : "wayPoint doesn't know if a controller covers you. If one does, tell them first.", airline),
       main: press('Disconnect now', 'now'), others: stayConnected,
@@ -101,7 +101,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     };
     case 'away': return away.unasked ? unaskedBar(away, airline, net) : {
       title: `Away, offline since ${formatTime(away.since)}`,
-      line: sentences(away.notSaved && "wayPoint can't save this, so it did not connect.", ahead(s, away),
+      line: sentences(away.notSaved && "wayPoint can't save the flight, so it did not connect.", ahead(s, away),
         airline && Date.parse(s.now) - Date.parse(away.since) < 60000 && `· ${airline}`),
       main: press("I'm back", 'back'), ticks: true,
     };

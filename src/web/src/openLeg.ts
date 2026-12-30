@@ -3,7 +3,7 @@
 // says so. Nothing is drawn here.
 import { warningSay } from './brief.ts';
 import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, type Vital } from './flightScreen.ts';
-import { TOUCH_METHOD } from './phrases.ts';
+import { bareStatus, TOUCH_METHOD } from './phrases.ts';
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import { hasPlan, networkOf, reasonText, waitingForFlight } from './viewModel.ts';
@@ -383,7 +383,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const wrong = checks.find((c) => c.state === 'differs');
       if (checks.length) row('checks', 'clipboard', 'Checks', `${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`, { note: wrong?.note ?? undefined });
       const status = flight?.planRead?.status;
-      if (status && status.state !== 'current') row('planStatus', 'route', 'Plan', status.line);
+      if (status && status.state !== 'current') row('planStatus', 'route', 'Plan', bareStatus(status.line));
       const warm = degrees(departure);
       return {
         ...base, title: busy ? 'Loading at the stand' : title, say: base.say ?? say,

@@ -133,7 +133,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 |---|---|---|---|
 | Begin the evening | Dispatch | the step at work | the stage |
 | Book | Book it for me | Booking your flight | Booked |
-| Generate the plan | Generate it in SimBrief | Generating your plan | Plan read 10:00Z |
+| Generate the plan | Generate it in SimBrief | Generating your plan | Plan read, made 10:00Z |
 | File the plan | File it myself | Filing your flight plan | Filed FL250 |
 | Start apps | Start the rest · Start it again | vPilot is starting. | Running |
 | Connect | Connect now | Connecting as XAMPLE1 | Connected as XAMPLE1 |
@@ -211,7 +211,7 @@ These depend on the meaning, so the reviewer holds them.
 | type | enter | letters and figures into a field; a PIN is entered |
 | paste | enter | what wayPoint copied for another product |
 | look in, correct, set | check | the pilot's own step |
-| from 08:00Z | made 08:00Z | when a plan was generated |
+| made 08:00Z | from 08:00Z | when a plan was generated |
 | not working | failed | a plugin that does not do its job |
 | didn't start | failed, crashed | an app |
 | isn't answering | not responding | wayPoint itself, or a source asked again and again |

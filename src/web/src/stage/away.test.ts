@@ -129,7 +129,7 @@ test('risk 3: where neither the descent nor the next ATC is known, that is said,
 
 test('risk 1: a disconnect that was not saved says so, and what to do in its place', () => {
   const said = (more: Partial<AwayView>) => { const { text, second } = step('askLeave', { notSaved: true, ...more }).sentence!; return [text, second]; };
-  const kept = "wayPoint can't save this, so it did not disconnect.";
+  const kept = "wayPoint can't save the flight, so it did not disconnect.";
   assert.deepEqual(said({}), [kept, 'If a controller covers you, tell them first. Then disconnect in vPilot.']);
   assert.deepEqual(said({ here: HERE }), [kept, 'Ask Example Control first. Disconnect in vPilot once they agree.']);
 });

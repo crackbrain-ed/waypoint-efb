@@ -25,7 +25,7 @@ const NONE_COMES = 'Press No booking there only if none comes.', NONE_YET = 'vAM
 const open = (line: string, press: Partial<NonNullable<PlanAsk['openPress']>> = {}, { at = 'cantTell', ...more }: { open?: string; canRetry?: boolean; at?: string } = {}): Snapshot =>
   rests('vamsys-window-working', at, line, { title: 'Check your booking in vAMSYS', canRetry: true, mayBeBooked: true, openPress: { of: 'flight', button: 'Create Booking', at: '2026-09-28T10:00:00+00:00', mayEnd: true, ...press }, ...more });
 /** What the core says of a plan that was looked for and is not there. */
-const NOT_THERE = "SimBrief still has the one from 08:00Z. Generate it there, then press I've generated it.";
+const NOT_THERE = "SimBrief still has the one made 08:00Z. Generate it there, then press I've generated it.";
 /** The network's own check of who is there: the core opens the place, the pilot answers. */
 const human = (): Snapshot => rests('vatsim-file-working', 'robotCheck', 'VATSIM asks for a security check. Once it is done, wayPoint goes on by itself.', { open: 'Do the security check' });
 /** The plan that is there goes to another airport than the flight. */
@@ -49,10 +49,10 @@ export const dispatchViews = {
   planNotThere: () => [rests('plan-window-working', 'noRuntime', NOT_THERE.replace(' Generate it there', ' wayPoint does not generate it again. Generate it there only if it is missing'), { title: "The new plan isn't there yet", stalled: true }), false],
   planNotThereOwn: () => [rests('plan-window-working', 'inBrowser', NOT_THERE, { title: "The new plan isn't there yet", stalled: true, window: undefined }), false],
   // The same of a booking the pilot made in the browser: nothing tells how to book.
-  bookedNotThere: () => [rests('vamsys-window-working', 'noRuntime', "SimBrief still has the one from 08:00Z. Generate it there if it is missing, then press I've booked it.", { title: "The new plan isn't there yet", stalled: true, mayBeBooked: true }), false],
+  bookedNotThere: () => [rests('vamsys-window-working', 'noRuntime', "SimBrief still has the one made 08:00Z. Generate it there if it is missing, then press I've booked it.", { title: "The new plan isn't there yet", stalled: true, mayBeBooked: true }), false],
   // The pilot books there, or has booked already. And a plan that is there from before a stopped Dispatch.
   bookYours: () => [rests('vamsys-window-working', 'yours', "Choose your flight in vAMSYS, set network VATSIM and SimBrief on, then press Create Booking. wayPoint reads the plan after that.", { title: 'Book your flight in vAMSYS', open: 'Book it in vAMSYS' }), false],
-  planOffered: () => [rests('vamsys-window-working', 'yours', "XEXA to XEXB, from 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.", {
+  planOffered: () => [rests('vamsys-window-working', 'yours', "XEXA to XEXB, made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.", {
     title: 'SimBrief has an older plan', stalled: true, mayBeBooked: true, offers: { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' } }), false],
   // After "I've booked it" wayPoint only looks: before that look, as after a restart, and once it found no booking.
   bookedSaid: () => [rests('vamsys-window-working', 'closed', "You said it is booked. wayPoint books nothing.", { title: 'Check your booking in vAMSYS', mayBeBooked: true, open: 'Look at vAMSYS' }), false],

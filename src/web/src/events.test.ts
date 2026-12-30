@@ -131,13 +131,13 @@ test('the words of the airline’s events are the plan’s', () => {
   assert.deepEqual(state({ at: 'signedOut', readAt: '2026-01-09T22:10:00Z' }),
     { words: "No newer list: you're signed out of vAMSYS.", presses: ['signIn'] });
   assert.deepEqual(state({ at: 'unreadable', readAt: '2026-01-10T09:02:00Z' }),
-    { words: "No newer list: vAMSYS's events were not read.", presses: ['again', 'open'] });
+    { words: "No newer list: wayPoint doesn't know this page of vAMSYS.", presses: ['again', 'open'] });
   assert.equal(state({ at: 'noWindow', readAt: '2026-01-10T09:02:00Z' })!.words, "No newer list: wayPoint can't open its own window on this PC.");
   // Its plugin is off: the core's sentence, and nothing that reads.
   const off = 'Example Air stopped answering. It is off until wayPoint restarts.';
   assert.deepEqual(state({ at: 'notInUse', off, ...none }), { words: off, presses: ['open'] });
   assert.deepEqual(state({ at: 'notInUse', off, readAt: '2026-01-10T09:02:00Z' }),
-    { words: `No newer list: ${off}`, presses: ['open'] });
+    { words: off, presses: ['open'] });
   // Signed in since.
   assert.deepEqual(state({ at: 'signedOut', ...none }, { signedIn: true })!.presses, ['read']);
   const limit = 'wayPoint stopped at its own limit for vAMSYS. It can read the rest at 11:00Z.';

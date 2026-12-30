@@ -35,7 +35,7 @@ public sealed partial class WordsTests
         Assert.Contains(says, Files("WayPoint.App").Where(f => Path.GetFileName(f) == file).SelectMany(f => SaidIn(File.ReadAllText(f))).Select(s => s.Text));
 
     /// <summary>"Can't tell" in every spelling a source may have.</summary>
-    [GeneratedRegex("\\bcan(not|('|’|&apos;|\\\\u2019|\\\\u0027)t) tell\\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("\\bcan( ?not|('|’|&apos;|\\\\u2019|\\\\u0027)t) tell\\b", RegexOptions.IgnoreCase)]
     private static partial Regex CantTell();
 
     [Theory]
@@ -44,6 +44,7 @@ public sealed partial class WordsTests
     [InlineData("\"Landing can&apos;t tell.\"", true)]
     [InlineData("\"why\": \"It can\\u0027t tell: the plan has no type\"", true)]
     [InlineData("\"It cannot tell.\"", true)]
+    [InlineData("\"It can not tell.\"", true)]
     [InlineData("\"Not known: the plan has no type\"", false)]
     [InlineData("Answer.CantTell(why)", false)]
     public void The_search_finds_the_words_in_every_spelling(string line, bool found) => Assert.Equal(found, CantTell().IsMatch(line));
@@ -179,7 +180,7 @@ public sealed partial class WordsTests
 
     /// <summary>The first table of section 5; each phrase is looked for whole, in every spelling of "can't" and "could not".</summary>
     private static readonly (string Phrase, Regex Finds)[] Never = [.. Table("| Say | Never |").SelectMany(r => r[1].Split(", ")).Select(p => (p, new Regex(
-        $"{(char.IsLetter(p[0]) ? "\\b" : "")}{Regex.Escape(p).Replace("can't", "(can('|’)?t|cannot)").Replace("could\\ not", "could( not|n('|’)t)")}{(char.IsLetter(p[^1]) ? "\\b" : "")}", RegexOptions.IgnoreCase)))];
+        $"{(char.IsLetter(p[0]) ? "\\b" : "")}{Regex.Escape(p).Replace("can't", "(can('|’)?t|can ?not)").Replace("could\\ not", "could( not|n('|’)t)")}{(char.IsLetter(p[^1]) ? "\\b" : "")}", RegexOptions.IgnoreCase)))];
 
     /// <summary>An honest text that has such a phrase in it.</summary>
     private static readonly (string? File, string Text, string Why)[] Honest =

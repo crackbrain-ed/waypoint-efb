@@ -252,7 +252,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
   for (const view of ['planNotThere', 'planNotThereOwn'] as const) {
     const [s] = dispatchViews[view](), d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", view);
-    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. .*Generate it there( only if it is missing)?, then press I've generated it\./, view);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one made 08:00Z\. .*Generate it there( only if it is missing)?, then press I've generated it\./, view);
     // B2-R1: that wayPoint does not press again stands there, and the button reads.
     assert.equal(d.sentence!.second!.includes(pressed), view === 'planNotThere');
     assert.deepEqual([d.buttons.filled!.press, d.buttons.filled!.label], ['dis.read', "I've generated it"], view);
@@ -311,7 +311,7 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
     current(s).activity!.at = at;
     const d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", at);
-    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. Generate it there if it is missing, then press I've booked it\./, at);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one made 08:00Z\. Generate it there if it is missing, then press I've booked it\./, at);
     assert.equal(d.buttons.filled!.press, 'dis.read', at);
     assert.doesNotMatch(JSON.stringify([d.sentence, d.step]), /Create Booking|Book it/, at);
   }

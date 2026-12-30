@@ -756,7 +756,7 @@ public sealed partial class PlanFlow
         if (NoPlanComes || _picked is null) return;
         if (_asks[AskId.MakePlan].Open && Judged(_picked) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
-                $"Plan read {(Record?.PickedAt ?? now).UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
+                $"Plan read, made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
 
         if (_asks.TryGetValue(AskId.LoadAtOrigin, out var load) && load.Open)
         {
@@ -829,7 +829,7 @@ public sealed partial class PlanFlow
             if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
             if (_matched is { Equal: true }) return new("cantTell", $"Two plans in {_planner.Planner} fit this flight");
             if (Newer) return new("cantTell", $"{_planner.Planner} has a newer plan{(_unsure ? "" : " for this flight")}");
-            return held is not null || _readWorked ? new("current", !_byValues ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Not read again yet");
+            return held is not null || _readWorked ? new("current", !_byValues ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Plan not read again yet");
         }
     }
 
@@ -920,12 +920,12 @@ public sealed partial class PlanFlow
             ? ("Two plans fit this flight", $"Keep only the one you fly in {planner}, then {press}.{look}")
             : (notThere, $"No plan in {planner} fits this flight's route, aircraft and time.{onPage}");
         if (_latest is null) return ("The plan is not read yet", FoundBooking is null ? $"{(PressMade ? again + " " : "")}Generate it in {planner} {(PressMade ? "only " : "")}if it is missing, then {press}." : MakeOnPage);
-        var (route, from) = ($"{_latest.Origin.Icao} to {_latest.Destination.Icao}", $"from {_latest.MadeAt.UtcDateTime:HH:mm}Z");
+        var (route, made) = ($"{_latest.Origin.Icao} to {_latest.Destination.Icao}", $"made {_latest.MadeAt.UtcDateTime:HH:mm}Z");
         return Judged(_latest) switch
         {
             Verdict.NoAirlineTag => (notThere, $"{planner}'s latest is not from {_site.Name}.{onPage}"),
             Verdict.AnotherFlights => (notThere, $"{planner}'s latest is {route}, another flight's. {MakeOnPage}"),
-            Verdict.Unsure when FoundBooking is not null => (isIt, $"{route}, {from}. If it is, press Use this plan."),
+            Verdict.Unsure when FoundBooking is not null => (isIt, $"{route}, {made}. If it is, press Use this plan."),
             Verdict.Unsure when Offered is not null => (isIt, $"{planner}'s latest is {route}. Press Use this plan if it is right.{look}"),
             Verdict.Unsure => (notThere, $"{route} is {planner}'s latest and does not fit this flight.{onPage}"),
             Verdict.Cancelled when Offered is not null => Older(StoppedAfter(_latest) is { } at ? $"stopped Dispatch at {at.UtcDateTime:HH:mm}Z" : "pressed Dispatch"),
@@ -933,10 +933,10 @@ public sealed partial class PlanFlow
             _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more", PressMade ? $"{again} Generate it in {planner} only if it is missing, then {press}."
                 : $"Open {planner} and generate a new one, then {press}."),
             _ when Offered is not null => Older("pressed Dispatch"),
-            _ => (notThere, $"{planner} still has the one {from}.{onPage}"),
+            _ => (notThere, $"{planner} still has the one {made}.{onPage}"),
         };
 
-        (string, string) Older(string then) => ($"{planner} has an older plan", $"{route}, {from}, before you {then}. If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.{look}");
+        (string, string) Older(string then) => ($"{planner} has an older plan", $"{route}, {made}, before you {then}. If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.{look}");
     }
 
     private const string BookingReady = "Your booking is ready.", NeverSends = " wayPoint never sends it for you.";

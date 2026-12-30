@@ -7,12 +7,12 @@ import { file, pageFiles, under } from './testing/wire.ts';
 import { kindsOf } from './ui/gallery/kinds.ts';
 
 /** "Can't tell" in every spelling a source may have. What is not known is said so, or its reason and what to do. */
-const UNTOLD = /\bcan(?:not|\\?['’]t|&apos;t|\\u2019t|\\u0027t) tell\b/i;
+const UNTOLD = /\bcan(?: ?not|\\?['’]t|&apos;t|\\u2019t|\\u0027t) tell\b/i;
 /** The lines that say it. A comment is no text, and a line kept by an earlier version is put into the words of today. */
 const saysIt = (path: string, source: string) => source.split('\n').filter((line) => UNTOLD.test(/^\s*(\/\/|\/?\*)/.test(line) ? '' : line.replace(/\/\*.*?\*\/|(?<=[\s;,{}])\/\/ .*/g, '').replace("replace(/can't tell/g,", ''))).map((line) => `${path}: ${line.trim()}`);
 
 test("the search finds can't tell in every spelling, and no comment", () => {
-  for (const line of ["a = \"Can't tell\";", 'a = "It can’t tell if it runs.";', "a = 'wayPoint can\\'t tell';", '<p>Can&apos;t tell.</p>', '"why": "It can\\u0027t tell."', "a = 'Cannot tell';"]) assert.equal(saysIt('x.ts', line).length, 1, line);
+  for (const line of ["a = \"Can't tell\";", 'a = "It can’t tell if it runs.";', "a = 'wayPoint can\\'t tell';", '<p>Can&apos;t tell.</p>', '"why": "It can\\u0027t tell."', "a = 'Cannot tell';", "a = 'It can not tell.';"]) assert.equal(saysIt('x.ts', line).length, 1, line);
   for (const line of ["// It can't tell.", " * It can't tell.", "a = 1; // It can't tell.", "a = 'Not known';", "a.replace(/can't tell/g, 'not known')"]) assert.deepEqual(saysIt('x.ts', line), [], line);
 });
 
@@ -41,7 +41,7 @@ test('the search finds each phrase and each limit, and leaves an honest text', (
   const found = (source: string) => hitsIn([['stage/x.ts', source]]).map(([part, hit]) => `${part} ${hit}`);
   assert.deepEqual(found("const a = { countdown: 1, text: \"Your flights can't be read.\", note: 'Not read.', second: `No data for ${b}.` }; // can't be read"),
     ["stage.x stage/x.ts: \"can't be read\": Your flights can't be read.", 'stage.x stage/x.ts: "no data": No data for {}.']);
-  for (const text of ["It couldn't be read.", 'It cannot be read.', 'Wind, est. 12 kt', 'Expected: rain', 'Click it.']) assert.equal(found(`const a = { text: ${JSON.stringify(text)} };`).length, 1, text);
+  for (const text of ["It couldn't be read.", 'It cannot be read.', 'It can not be read.', 'Wind, est. 12 kt', 'Expected: rain', 'Click it.']) assert.equal(found(`const a = { text: ${JSON.stringify(text)} };`).length, 1, text);
   for (const text of ['Press Start Flight.', 'Flightradar24 API token', 'The departure airport', 'The toolbar', 'Your fastest descent.']) assert.deepEqual(found(`const a = { text: ${JSON.stringify(text)} };`), [], text);
   assert.equal(found('const a = { text: "See https://example.test, or click it." };').length, 1, 'an address hides no phrase');
   const words = (n: number) => Array(n).fill('ab').join(' ');

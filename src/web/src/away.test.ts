@@ -72,7 +72,7 @@ test('what stops the return promises nothing that does not happen', () => {
 });
 
 test('a disconnect that was not saved says what to do in vPilot, and a connection that ended what is known of it', () => {
-  const kept = "wayPoint can't save this, so it did not disconnect.";
+  const kept = "wayPoint can't save the flight, so it did not disconnect.";
   assert.equal(line('askLeave', { here, notSaved: true }), `${kept} Disconnect in vPilot once they agree.`);
   assert.equal(line('askLeave', { notSaved: true }), `${kept} If a controller covers you, tell them first. Then disconnect in vPilot.`);
   const ended = (more: Partial<AwayView>) => line('away', { unasked: true, ifGone: 'files', ...more });

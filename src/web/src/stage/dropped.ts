@@ -34,7 +34,7 @@ export const otherConnection = (a: AwayView): string | null => (!a.observer ? nu
 export function droppedSentence(s: Snapshot): StageSentence | null {
   if (!dropped(s)) return null;
   const a = asked(s);
-  if (a?.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not connect.", second: say('{network} connection lost.') };
+  if (a?.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save the flight, so it did not connect.", second: say('{network} connection lost.') };
   // Without the client's own word it is the network's data that says so.
   if (a?.observer) return {
     tone: 'caution', icon: 'users', text: otherConnection(a)!,

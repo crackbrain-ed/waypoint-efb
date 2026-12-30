@@ -96,7 +96,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         var last = run.Said["state3590"]["flight"]!;
         Assert.Equal(new Dictionary<string, string?>
         {
-            ["makePlan"] = "Plan read 10:00Z, XEXA to XEXB.", ["submitFiling"] = "Filed on Example Net as WPT101, 10:01Z", ["loadAtOrigin"] = "Your aircraft is at XEXA.",
+            ["makePlan"] = "Plan read, made 10:00Z, XEXA to XEXB.", ["submitFiling"] = "Filed on Example Net as WPT101, 10:01Z", ["loadAtOrigin"] = "Your aircraft is at XEXA.",
             ["connect"] = "Connected as WPT101", ["disconnect"] = "Off Example Net",
         }, last["asks"]!.AsArray().ToDictionary(a => (string)a!["id"]!, a => (string?)a!["fact"]));
         // No tracker: no step of one, and no report to send.

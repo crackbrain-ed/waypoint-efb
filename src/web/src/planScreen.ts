@@ -19,7 +19,7 @@ function differ(s: Snapshot): Section | null {
     return {
       title: `Plan goes ${fromDiffers ? 'from' : 'to'} ${theirs}. You typed ${mine}.`,
       sides: [
-        side(`The plan in SimBrief, from ${formatTime(plan.madeAt)}`, 'route', theirs),
+        side(`The plan in SimBrief, made ${formatTime(plan.madeAt)}`, 'route', theirs),
         side(`You typed at Dispatch, ${formatTime(start.at)}`, 'pencil', mine),
       ],
       line: `Use the plan's airport makes this flight ${plan.from} to ${plan.to}. ${isAirline(start.scenario) ? "Open vAMSYS takes you back to your airline's site" : `Open SimBrief takes you back to plan ${start.from} to ${start.to}`}.`,
@@ -49,7 +49,7 @@ function filingDiffer(network: Network, madeAt: string, net: string) {
     title,
     sides: [
       { label: `Filed on ${net}${at}${filing.callsign ? ` as ${filing.callsign}` : ''}`, icon: 'radio-tower', code: first.filed, plain: true },
-      { label: `The plan in SimBrief, from ${formatTime(madeAt)}`, icon: 'route', code: first.planned, plain: true },
+      { label: `The plan in SimBrief, made ${formatTime(madeAt)}`, icon: 'route', code: first.planned, plain: true },
     ],
     line: filing.same ? 'Airports, alternate, aircraft and route are the same.' : '',
   };

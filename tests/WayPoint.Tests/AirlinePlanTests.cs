@@ -274,7 +274,7 @@ public sealed class AirlinePlanTests
         flow.Read(Newer(), At(4100));
 
         Assert.Equal("900000002", flow.Record!.RequestId);
-        Assert.Equal("Plan read 11:08Z, XEXA to XEXB.", Ask(flow, "makePlan").Fact);
+        Assert.Equal("Plan read, made 11:05Z, XEXA to XEXB.", Ask(flow, "makePlan").Fact);
         Assert.Equal(filing, flow.StateOf(AskId.SubmitFiling));
     }
 
@@ -307,7 +307,7 @@ public sealed class AirlinePlanTests
 
         var restarted = new PlanFlow(Id, start, Flow, Pick, plugins: SimBriefPlugged.Quiet);
         restarted.Restore(flow.Record, Rows(flow));
-        Assert.Equal(("seen", "Plan read 11:08Z, XEXA to XEXB."), (restarted.StateOf(AskId.MakePlan), Ask(restarted, "makePlan").Fact));
+        Assert.Equal(("seen", "Plan read, made 11:05Z, XEXA to XEXB."), (restarted.StateOf(AskId.MakePlan), Ask(restarted, "makePlan").Fact));
         Assert.Equal("open", restarted.StateOf(AskId.SubmitFiling));
         restarted.Read(Newer("900000003", "2026-01-10T11:10:00Z"), At(4300));
         Assert.Equal("900000002", restarted.Record!.RequestId);

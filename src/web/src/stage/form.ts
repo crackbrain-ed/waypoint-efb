@@ -4,13 +4,12 @@ import { ordered } from '../airlineRows.ts';
 import { airlineSays, dayWords, fleetGroups, hoursWords, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
 import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, type EventsView, type RowBadge } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
-import { SILENT } from '../lost.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
 import {
   callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
   type Fields,
 } from '../startFields.ts';
-import { READ_AGAIN, SITE_UNREAD } from '../phrases.ts';
+import { READ_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
 import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
 import { flyLines } from '../tips.ts';
 import { withRole, type Role } from '../tools.ts';
@@ -210,8 +209,8 @@ const stateOf = (at: ListsAt): string => say(SITE_UNREAD[at] ?? 'Not read yet.')
 
 /** Why the last reading brought nothing, where older flights are still shown; null while they are the newest. */
 function endedOf(f: FormFly): string | null {
-  if (f.silent) return SILENT;
-  return f.at === 'notInUse' ? f.off : ['noAnswer', 'noWindow', 'unreadable'].includes(f.at) ? stateOf(f.at) : f.at === 'limited' ? f.waits.flights ?? say('No newer list: {airline} was not read.') : null;
+  if (f.silent) return UNANSWERED;
+  return f.at === 'notInUse' ? f.off : ['noAnswer', 'noWindow', 'unreadable'].includes(f.at) ? stateOf(f.at) : f.at === 'limited' ? f.waits.flights ?? say('No newer list: wayPoint stopped at its own limit for {airline}.') : null;
 }
 
 /** What the pilot does first, before the airline can be read. The page asks for it, so a box only says that it comes after that. */
@@ -369,7 +368,7 @@ function linesOf({ s, fly: f }: FormTold, lead: BeforeCase | null, listed: boole
     const again = f.waits.plan || look?.state === 'checking' || f.lacks === 'planner' ? [] : [{ press: 'fly.checkPlan', text: 'Look for my plan' }];
     if (look?.state === 'checking') lines.push({ key: 'plan', text: say('Reading your plan from {planner}'), work: true, links: [] });
     else if (plan) {
-      const away = planElsewhere(plan, f.offered, live.offerNear(s)), made = list(planMeta(plan, live.now(s)).replace(/^From/, 'from').replace(' · ', ', '), look?.readAt && readWords(look.readAt, live.now(s)).words);
+      const away = planElsewhere(plan, f.offered, live.offerNear(s)), made = list(planMeta(plan, live.now(s)).replace(/^Made/, 'made').replace(' · ', ', '), look?.readAt && readWords(look.readAt, live.now(s)).words);
       lines.push({ key: 'plan', text: said && made ? `${made[0].toUpperCase()}${made.slice(1)}.` : `Your plan ${plan.from} to ${plan.to}, ${made}.`, links: [...(f.otherFlight ? [] : [{ press: 'fly.plan.use', text: f.plan ? "Don't use it" : 'Use this plan', args: { use: !f.plan } }]), ...again] });
       if (away) lines.push({ key: 'plan-away', text: away, tone: 'caution', links: [] });
     } else if (again.length || look?.state === 'failed') lines.push({ key: 'plan', text: look?.state === 'failed' ? look.message ?? say('{planner} gave no plan.') : '', links: again });

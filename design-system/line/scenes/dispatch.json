@@ -8277,7 +8277,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one from 08:00Z. wayPoint does not generate it again. Generate it there only if it is missing, then press I've generated it.",
+   "second": "SimBrief still has the one made 08:00Z. wayPoint does not generate it again. Generate it there only if it is missing, then press I've generated it.",
    "tag": "Your turn",
    "work": true
   },
@@ -8776,7 +8776,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one from 08:00Z. Generate it there, then press I've generated it. Nothing is read until you press.",
+   "second": "SimBrief still has the one made 08:00Z. Generate it there, then press I've generated it. Nothing is read until you press.",
    "tag": "Your turn",
    "work": true
   },
@@ -9262,7 +9262,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one from 08:00Z. Generate it there if it is missing, then press I've booked it.",
+   "second": "SimBrief still has the one made 08:00Z. Generate it there if it is missing, then press I've booked it.",
    "tag": "Your turn",
    "work": true
   },
@@ -10490,7 +10490,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "SimBrief has an older plan.",
-   "second": "XEXA to XEXB, from 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.",
+   "second": "XEXA to XEXB, made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.",
    "tag": "Your turn",
    "work": true
   },
@@ -27837,7 +27837,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -28017,7 +28017,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -28795,7 +28795,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -28975,7 +28975,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -29774,7 +29774,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -29980,7 +29980,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -30817,7 +30817,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -31023,7 +31023,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "XEXD"
      },
      {
@@ -34405,7 +34405,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "FL250"
      }
     ]
@@ -34585,7 +34585,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "FL250"
      },
      {
@@ -34669,7 +34669,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "FL250"
      },
      {
@@ -36774,7 +36774,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "FL250"
      },
      {
@@ -36858,7 +36858,7 @@
      },
      {
       "wire": "dis.over",
-      "label": "The plan in SimBrief, from 10:00Z",
+      "label": "The plan in SimBrief, made 10:00Z",
       "text": "FL250"
      },
      {

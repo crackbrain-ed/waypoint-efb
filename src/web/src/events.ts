@@ -224,16 +224,20 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
 
 export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
 
+/** Why there is no newer list, over what was read before. When that was stands in the head. */
+const OLDER: Partial<Record<EventsAt, string>> = {
+  signedOut: "No newer list: you're signed out of {airline}.", unreadable: "No newer list: wayPoint doesn't know this page of {airline}.", noAnswer: "No newer list: {airline} didn't answer.",
+  noWindow: "No newer list: wayPoint can't open its own window on this PC.", chooseAirline: 'No newer list: {airline} asks which airline.', robotCheck: 'No newer list: {airline} asks whether you are a person.',
+  notInUse: "No newer list: your airline's plugin is not working.",
+};
+
 /** The words of a page for where the airline's events stand. */
 export interface EventsWords {
   states: Record<EventsAt, (name: string | null) => EventsState>;
   connect: string; flows: string; after: string;
-  /** A reading that failed, over what was read before. When that was stands in the head. */
-  before: (says: string) => string;
 }
 const today: EventsWords = {
   states: eventsStates, after: AFTER_FLIGHT, connect: "Connect vAMSYS to see your airline's events.", flows: "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
-  before: (says) => `No newer list: ${says}`,
 };
 
 /**
@@ -264,8 +268,7 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
-      // Without its own window the second sentence says once more that nothing is read.
-      words: words.before((at === 'noWindow' ? state.words.replace(/\. .*/, '.') : state.words).replace(/^You're/, "you're")),
+      words: (at === 'notInUse' && view.airline.off) || (OLDER[at] === undefined ? state.words : OLDER[at].replace('{airline}', toolOf(withRole('airline')).name)),
       // Signed out nothing can be read: the sign-in is the way on, and wayPoint reads after it.
       presses: waits || at === 'notInUse' || at === 'signedOut' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };

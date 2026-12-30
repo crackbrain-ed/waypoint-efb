@@ -172,7 +172,7 @@ test("another plan of the planner's: nothing starts before the pilot has chosen,
     const b = await openBefore(caseViews.otherPlan());
     assert.equal(words(b), "SimBrief's latest plan is XEXA to XEXC.");
     assert.ok(!dispatch(b));
-    assert.match(text(b, '.wl-page-before__under'), /From 09:40Z/);
+    assert.match(text(b, '.wl-page-before__under'), /Made 09:40Z/);
     assert.ok(!/XEXC/.test(text(b, '.wl-page-before__under')), 'the route is said once');
     await press(b, label);
     assert.ok(!/latest plan is/.test(words(b)));

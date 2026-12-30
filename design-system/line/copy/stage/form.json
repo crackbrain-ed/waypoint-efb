@@ -141,7 +141,7 @@
   "{time}Z",
   "Weather comes after Dispatch",
   "{}{} {} from {}",
-  { "says": "No newer list: {airline} was not read.", "reads": "No newer list: vAMSYS was not read." },
+  { "says": "No newer list: wayPoint stopped at its own limit for {airline}.", "reads": "No newer list: wayPoint stopped at its own limit for vAMSYS." },
   { "says": "Reading your flights in {airline}", "reads": "Reading your flights in vAMSYS" },
   "Show the window",
   "{reason} These are the flights from before.",

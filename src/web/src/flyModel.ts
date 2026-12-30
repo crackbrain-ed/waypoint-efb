@@ -101,7 +101,7 @@ export const dayWords = (date: string) => {
 export function planMeta(plan: MadePlan, now: string): string {
   const aircraft = [plan.registration, plan.aircraftIcao].filter(Boolean).join(' ');
   const day = plan.madeAt.slice(0, 10) === now.slice(0, 10) ? '' : `${shortDate(plan.madeAt)}, `;
-  return [`From ${day}${clock(plan.madeAt)}Z`, aircraft || null].filter(Boolean).join(' · ');
+  return [`Made ${day}${clock(plan.madeAt)}Z`, aircraft || null].filter(Boolean).join(' · ');
 }
 
 /**
