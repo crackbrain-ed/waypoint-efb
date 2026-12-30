@@ -223,6 +223,28 @@ public sealed class DebriefSessionTests : IDisposable
         Assert.Equal((landedAt, "XX-EXA", false), (first.LandedAt, first.Registration, first.Connected));
     }
 
+    /// <summary>It stands where its plan's destination is.</summary>
+    [Theory]
+    [InlineData(EndKind.Arrived, "XEXB", "XEXB", true)]
+    [InlineData(EndKind.NotKnown, null, "XEXB", true)]
+    [InlineData(EndKind.Returned, "XEXC", null, true)]
+    [InlineData(EndKind.Diverted, "XEXD", null, true)]
+    [InlineData(EndKind.AwayFromAirport, null, null, true)]
+    [InlineData(EndKind.StoppedAfterLanding, "XEXB", null, false)]
+    [InlineData(EndKind.StoppedInFlight, null, null, false)]
+    public void The_first_flight_of_all_landed_where_it_was_judged_to_end_and_a_stopped_one_is_no_first(EndKind kind, string? airport, string? landedAt, bool first)
+    {
+        using var store = QuickStore.Open(_folder.Db);
+        Store(store, "a", 0, status: first ? FlightStatus.Completed : FlightStatus.Incomplete);
+        store.SavePlan("a", new("1", null, At(0), At(0), Plans.Text("matching.json")));
+        var flight = store.Load("a")!;
+        flight.State.End = new(kind, true, airport, SaidBy.WayPoint, SaidBy.Pilot, null, null);
+        store.Save(new(flight, [], [], []));
+        var debrief = Debrief(Session(store), "a");
+        Assert.Equal((first, landedAt), (debrief.First is not null, debrief.First?.LandedAt));
+        Assert.Equal((first, first), (debrief.Landing is not null, debrief.Flight is not null));
+    }
+
     [Theory]
     [InlineData(1, null)]
     [InlineData(2, null)]

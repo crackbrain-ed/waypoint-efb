@@ -144,9 +144,10 @@ public sealed class FirstPageValuesTests : IDisposable
         // Judged to have been stopped it is in the logbook; one that was never flown is not.
         Sql($"UPDATE flights SET detector_state = json_set(detector_state, '$.End', json('{{\"Kind\":{(int)EndKind.StoppedInFlight}}}')) WHERE id = 'cut'");
         Sql($"UPDATE flights SET detector_state = json_set(detector_state, '$.End', json('{{\"Kind\":{(int)EndKind.NotFlown}}}')) WHERE id = 'lost'");
-        Assert.Equal([Began("lost")], store.LoadCutOff("real"));
-        Assert.Equal(["cut", "whole"], store.LoadCompleted("real").Select(f => f.Id));
-        Assert.Equal(["cut"], store.LoadEarlier("whole").Select(f => f.Id));
+        Assert.Equal([("cut", true), ("whole", false)], store.LoadCompleted("real").Select(f => (f.Id, f.Stopped)));
+        // It counts for no later flight, and is still one that was not recorded to its end.
+        Assert.Empty(store.LoadEarlier("whole"));
+        Assert.Equal([Began("lost"), Began("cut").AddMinutes(-30)], store.LoadCutOff("real"));
     }
 
     /// <summary>One of the two, never both.</summary>

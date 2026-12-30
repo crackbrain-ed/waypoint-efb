@@ -214,7 +214,8 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Equal((ended, landed), (debrief.Ended, debrief.Figures.LandedAt is not null));
         Assert.Equal((CommandResult.Ok, false), rig.Session.FillBook(10));
         var (result, book) = rig.Session.Insights(At(rig.T), TimeZoneInfo.Utc);
-        Assert.Equal((CommandResult.Ok, 1, ended, null), (result, book!.Flights, book.Logbook.Single().Ended, book.Logbook[0].BlockMinutes));
+        Assert.Equal((CommandResult.Ok, 0, 0), (result, book!.Flights, book.Logbook.Count));
+        Assert.Equal((ended, null, null), (book.Stopped!.Single().Row.Ended, debrief.Landing, debrief.Flight));
     }
 
     private static ShownQuestion Shown(InterruptionView i) => new(

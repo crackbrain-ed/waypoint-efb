@@ -85,6 +85,9 @@ public static class EndJudge
     /// <summary>It flew, and was stopped before it was parked.</summary>
     public static bool WasStopped(FlightEnd? end) => end is { Kind: EndKind.StoppedInFlight or EndKind.StoppedAfterLanding };
 
+    /// <summary>The pilot landed with it, as far as wayPoint knows.</summary>
+    public static bool Landed(StoredFlight flight) => InLogbook(flight) && flight.State.End?.Kind != EndKind.StoppedInFlight;
+
     /// <summary>It has a debrief and a place in the logbook. The flight file asks the same of its rows: see <see cref="FlightStore.LoadCompleted"/>.</summary>
     public static bool InLogbook(StoredFlight flight) => flight.Status == FlightStatus.Completed || (flight.Status == FlightStatus.Incomplete && WasStopped(flight.State.End));
 

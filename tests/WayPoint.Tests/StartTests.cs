@@ -331,15 +331,19 @@ public sealed class StartTests : IDisposable
         Assert.Equal(LastArrival, From);
     }
 
-    [Fact]
-    public void After_a_flight_that_was_judged_to_end_at_another_airport_that_one_is_offered()
+    [Theory]
+    [InlineData(EndKind.Diverted, FlightStatus.Completed, "XEXD")]
+    [InlineData(EndKind.StoppedAfterLanding, FlightStatus.Incomplete, "XEXD")]
+    [InlineData(EndKind.StoppedInFlight, FlightStatus.Incomplete, "XEXC")]
+    public void The_airport_the_pilot_landed_at_last_is_offered(EndKind kind, FlightStatus status, string offered)
     {
         Landed();
         var landed = _rig.Store.LoadNewest("real", 1).Single();
-        landed.State.End = new(EndKind.Diverted, true, "XEXD", SaidBy.WayPoint, SaidBy.Pilot, SaidBy.WayPoint, null);
+        landed.Status = status;
+        landed.State.End = new(kind, true, kind == EndKind.StoppedInFlight ? null : "XEXD", SaidBy.WayPoint, SaidBy.Pilot, SaidBy.WayPoint, null);
         _rig.Store.Save(new(landed, [], [], []));
         Known();
-        Assert.Equal(new("XEXD", "lastFlight"), From);
+        Assert.Equal(new(offered, "lastFlight"), From);
     }
 
     [Fact]

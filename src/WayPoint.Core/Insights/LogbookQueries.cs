@@ -44,11 +44,12 @@ public static class LogbookQueries
         DateTimeOffset now, TimeZoneInfo zone, ScoreDraft draft, IReadOnlyList<ImportedSession>? imported = null, int unread = 0, BesideTheBook? beside = null)
     {
         // Half a book is no book: until each flight is read nothing is added up.
-        var all = rows;
-        if (unread > 0) (rows, imported) = ([], null);
+        var (book, all, flown) = (rows, BookRow.Counted(rows), rows);
+        rows = all;
+        if (unread > 0) (rows, flown, imported) = ([], [], null);
         imported ??= [];
         // Everything that is not handed these counts recorded flights alone.
-        var counted = ImportedHistory.Counted(imported, rows, zone);
+        var counted = ImportedHistory.Counted(imported, flown, zone);
         var usual = Usual.Of(all, BookRow.CentrelineTold);
         // These say themselves how many flights are still to be read, so they are handed the ones that are there.
         var own = beside is null ? null : new OwnFlights(all, unread, unreadable, beside.Unfinished, counted);
@@ -57,8 +58,8 @@ public static class LogbookQueries
             new(draft.BandFromFpm, draft.BandToFpm),
             new(Week(rows, today, draft), Scores(rows), Form(rows))
                 { Run = rows.Count < InsightsRules.RunFlights || !BookRow.Whole(rows, MetricKeys.Touchdown) ? null : Milestones.TouchdownRun(rows), ScoresMixed = ScoresMixed(rows) },
-            You(rows, today, draft, counted),
-            Types(rows, draft),
+            You(rows, today, draft, counted, flown),
+            Types(rows, draft, flown),
             Airports(rows, counted),
             EveningsOf(rows, today, zone),
             all.Zip(usual, Row).Reverse().ToList(),
@@ -71,8 +72,10 @@ public static class LogbookQueries
                 Before = own is not null && beside!.Next is { } next ? BeforeYouGo.Of(next, own, beside.Places, coaching.Goals) : null,
                 FlyNext = own is not null && beside!.Next is null ? FlyNext.Of(own, beside.Places, beside.SimNow) : null,
                 Answers = Answers.Of(all, unread, BookRow.CentrelineTold, beside?.Seen ?? new Dictionary<(string, string?), DateTimeOffset>()),
-                Chapters = InWholeMinutes(Chapters.Of(all, unreadable, counted)),
+                Chapters = InWholeMinutes(Chapters.Of(book, unreadable, counted)),
                 Marks = Marks.Of(all, unreadable),
+                Stopped = all.Count == book.Count ? null : book.Reverse().Select((r, at) => (Row: r, At: at)).Where(s => s.Row.Stopped)
+                    .Select(s => new StoppedRow(s.At, Row(s.Row, new(0, false, 0, null, [])))).ToList(),
             };
     }
 
@@ -232,17 +235,19 @@ public static class LogbookQueries
             !whole || told.Count < InsightsRules.RangeValues ? null : figure(told.Take(InsightsRules.Window)), told.Count);
     }
 
+    /// <param name="flown">The flights whose hours count, the stopped ones among them.</param>
     public static YouView You(IReadOnlyList<BookRow> rows, DateOnly today, ScoreDraft draft,
-        IReadOnlyList<CountedSession>? counted = null)
+        IReadOnlyList<CountedSession>? counted = null, IReadOnlyList<BookRow>? flown = null)
     {
+        flown ??= rows;
         var latelySince = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
         var last = rows.TakeLast(InsightsRules.Last).ToList();
         return new(rows.Count == 0 ? null : rows[0].Date,
             rows.Count(r => r.Flight.On.Online),
             rows.Count(r => r.Flight.Scenario is null),
-            SumOf(rows.Select(r => r.BlockMinutes).ToList()),
+            SumOf(flown.Select(r => r.BlockMinutes).ToList()),
             latelySince,
-            rows.Where(r => r.Date >= latelySince).Sum(r => r.BlockMinutes ?? 0),
+            flown.Where(r => r.Date >= latelySince).Sum(r => r.BlockMinutes ?? 0),
             Rates(rows),
             Stable(last),
             Codes(rows).Union(counted?.SelectMany(c => c.Codes) ?? []).Count(),
@@ -252,7 +257,7 @@ public static class LogbookQueries
             Hours(rows, counted),
             Milestones.From(rows),
             Milestones.Next(rows),
-            ByAircraft(rows, today))
+            ByAircraft(flown, today))
             { Sets = CountSets.Of([.. Ways(rows).Stable(last, ("last", "20"))]) };
     }
 
@@ -303,8 +308,10 @@ public static class LogbookQueries
         return new(months, series);
     }
 
-    public static IReadOnlyList<TypeCard> Types(IReadOnlyList<BookRow> rows, ScoreDraft draft)
+    /// <param name="flown">As <see cref="You"/> has it.</param>
+    public static IReadOnlyList<TypeCard> Types(IReadOnlyList<BookRow> rows, ScoreDraft draft, IReadOnlyList<BookRow>? flown = null)
     {
+        Figure Block(Func<BookRow, bool> on) => SumOf((flown ?? rows).Where(on).Select(r => r.BlockMinutes).ToList());
         var ways = Ways(rows);
         return rows.GroupBy(r => r.Aircraft ?? "").Select(g =>
         {
@@ -314,11 +321,11 @@ public static class LogbookQueries
             var whole = BookRow.Whole(flights, MetricKeys.Touchdown);
             var fuel = flights[^1].Flight.Metrics.FirstOrDefault(m => m.Key == "flight.fuelBurn")?.Reason ?? Reasons.FuelUnproven;
             return new TypeCard(g.Key, g.Key.Length == 0 ? null : g.Key, flights.Count, flights[0].Date, flights[^1].Date,
-                SumOf(flights.Select(r => r.BlockMinutes).ToList()), Middle(flights, r => r.Rate, "landing.rate"),
+                Block(r => (r.Aircraft ?? "") == g.Key), Middle(flights, r => r.Rate, "landing.rate"),
                 Stable(last), fuel,
                 !whole ? [] : flights.Select(r => r.Rate).OfType<double>().Select(r => new RatePoint(r, Milestones.InBand(r, draft))).ToList(),
                 flights.GroupBy(r => r.Flight.Registration).Select(a => new Airframe(a.Key, a.Count(),
-                        SumOf(a.Select(r => r.BlockMinutes).ToList()), Middle(a.ToList(), r => r.Rate, "landing.rate"), a.Last().Date)
+                        Block(r => (r.Aircraft ?? "") == g.Key && r.Flight.Registration == a.Key), Middle(a.ToList(), r => r.Rate, "landing.rate"), a.Last().Date)
                     { Sets = CountSets.Of(("flights", ways.To(a, type, ("reg", a.Key)))) })
                     .OrderByDescending(a => a.Flights).ThenBy(a => a.Registration, StringComparer.Ordinal).ToList(),
                 Trend(flights, draft, InsightsRules.Last))

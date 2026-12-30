@@ -151,6 +151,10 @@ public sealed record BookRow(LogbookFlight Flight)
     public string? ToReason { get; init; }
     /// <summary>Where it landed, when <see cref="To"/> has none: a diverted flight, or one whose destination nobody told. Null: it can't be told.</summary>
     public string? LandedAt { get; init; }
+    /// <summary>It was stopped before it was parked: the logbook has it, and it counts in nothing but the hours.</summary>
+    public bool Stopped => EndJudge.WasStopped(Flight.Judged);
+    /// <summary>The flights that count. Every reader but the logbook's list and the hours is handed these alone.</summary>
+    public static IReadOnlyList<BookRow> Counted(IReadOnlyList<BookRow> rows) => rows.Any(r => r.Stopped) ? rows.Where(r => !r.Stopped).ToList() : rows;
     /// <summary>The airport it ended at, as the counts of the airports take it.</summary>
     public string? End => To ?? LandedAt;
     /// <summary>Its type as the pages group it: the code, else the title.</summary>
@@ -206,12 +210,12 @@ public sealed record BookRow(LogbookFlight Flight)
         {
             if (!read.TryGetValue(completed[i].Id, out var flight))
             {
-                if (rows.Count > 0) rows[^1] = rows[^1] with { UnreadableAfter = true };
+                if (!completed[i].Stopped && rows.FindLastIndex(r => !r.Stopped) is >= 0 and var before) rows[before] = rows[before] with { UnreadableAfter = true };
                 continue;
             }
             var onType = 0;
             for (var k = 0; k < i; k++)
-                if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
+                if (!completed[k].Stopped && AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
             var type = AircraftOf.Group(completed[i], codeOfTitle, flight.Type);
             var (to, why) = flight.Arrival(places is null ? airports.PositionOf : places.PositionOf);
             rows.Add(new(flight)
@@ -230,6 +234,11 @@ public sealed record BookRow(LogbookFlight Flight)
         {
             var (row, flight) = (rows[i], rows[i].Flight);
             var counts = ScoreContext.Counts(flight.FirstSampleAt, since);
+            if (row.Stopped)
+            {
+                rows[i] = row with { FromEarlierVersion = !counts };
+                continue;
+            }
             var (landing, score) = FlightScores.From(flight.Metrics, new(row.NumberOnType - 1, flight.On, flight.HasPlan, row.Aircraft, flight.PlanUnread,
                 counts, row.SceneryBeside), draft);
             rows[i] = row with { Landing = landing, Score = score, FromEarlierVersion = !counts };
@@ -258,13 +267,13 @@ public sealed record BookRow(LogbookFlight Flight)
         string? At(BookRow r) => places is null ? r.To : places.EndOf(r);
         string[] keys = [MetricKeys.LandingRunway, MetricKeys.LandingCentreline];
         List<string?>? waiting = null;
-        var landings = rows.Select((r, i) => (Row: r, At: i, End: r.Flight.Metric(MetricKeys.LandingRunway), Off: r.Flight.Metric(MetricKeys.LandingCentreline)))
+        var landings = rows.Select((r, i) => (Row: r, At: i, End: r.Stopped ? null : r.Flight.Metric(MetricKeys.LandingRunway), Off: r.Flight.Metric(MetricKeys.LandingCentreline)))
             .Where(l => l.End is not null && l.Off is not null);
         foreach (var end in landings.GroupBy(l => (Airport: At(l.Row), l.End)))
         {
             var off = end.Select(l => l.Off!.Value).ToList();
             if (end.Key.Airport is not { } airport || !RunwayMatch.SceneryMayBeBeside(off)) continue;
-            waiting ??= rows.Where(r => r.Flight.WaitsFor(keys)).Select(At).ToList();
+            waiting ??= rows.Where(r => !r.Stopped && r.Flight.WaitsFor(keys)).Select(At).ToList();
             if (unread == 0 && !waiting.Any(w => w is null || w == airport)) continue;
             foreach (var l in end)
                 rows[l.At] = l.Row with { Flight = l.Row.Flight with { CentrelineToCome = true } };

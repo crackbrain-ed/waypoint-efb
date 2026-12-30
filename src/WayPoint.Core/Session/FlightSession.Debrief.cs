@@ -40,7 +40,8 @@ public sealed partial class FlightSession
             var listed = completed.FirstOrDefault(f => f.Id == id);
             var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
             var counts = ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016));
-            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
+            var stopped = EndJudge.WasStopped(flight.State.End);
+            var (landing, flown) = stopped ? default : FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
                 counts, counts && flight.Source == _source && BesideScenery((id, metrics)).Contains(id)), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
@@ -70,13 +71,13 @@ public sealed partial class FlightSession
                 Landing = landing,
                 Flight = flown,
                 Gates = gates,
-                Notes = CoachNotes.From(metrics, gates, history, draft, muted),
+                Notes = stopped ? [] : CoachNotes.From(metrics, gates, history, draft, muted),
                 Band = new(draft.BandFromFpm, draft.BandToFpm),
                 Limits = LimitsView.Of(draft),
                 Type = new(type, onType.Count + 1),
-                First = all.Count == 0 ? FirstOf(flight, rows, plan) : null,
+                First = all.Count == 0 && !stopped ? FirstOf(flight, rows, plan) : null,
                 Approach = ApproachOf(debrief.Figures, rows),
-                Real = RealOf(id, rows, kept, metrics),
+                Real = RealOf(flight, rows, kept, metrics),
             });
         }
         catch (StoreException)

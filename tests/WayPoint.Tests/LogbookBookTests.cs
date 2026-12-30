@@ -275,14 +275,11 @@ public sealed class LogbookBookTests : IDisposable
     [InlineData(EndKind.Returned, "XEXC", null, "endedElsewhere", "XEXC", "XEXB")]
     [InlineData(EndKind.Diverted, "XEXE", null, "endedElsewhere", "XEXE", "XEXB")]
     [InlineData(EndKind.AwayFromAirport, null, null, "endedElsewhere", null, "XEXB")]
-    [InlineData(EndKind.StoppedAfterLanding, "XEXB", null, Reasons.NotAsPlanned, "XEXB", null)]
-    [InlineData(EndKind.StoppedAfterLanding, "XEXE", null, Reasons.NotAsPlanned, "XEXE", "XEXB")]
-    [InlineData(EndKind.StoppedInFlight, null, null, Reasons.NotAsPlanned, null, "XEXB")]
     public void A_flight_counts_as_it_was_judged_to_end_and_its_landing_stays(EndKind kind, string? airport, string? to, string? reason, string? landedAt, string? plannedTo)
     {
         using var store = FlightStore.Open(_folder.Db);
         Save(store, "old", 1);
-        Save(store, "a", 0, status: kind is EndKind.StoppedAfterLanding or EndKind.StoppedInFlight ? FlightStatus.Incomplete : FlightStatus.Completed);
+        Save(store, "a", 0);
         foreach (var id in new[] { "old", "a" }) Plan(store, id, "XEXC", "XEXB");
         Judged("a", kind, airport);
         var session = Session(store);
@@ -302,8 +299,65 @@ public sealed class LogbookBookTests : IDisposable
         Assert.Equal(before.Words!.Landing, debrief.Words!.Landing);
         Assert.Equal((true, asPlanned), (before.Words.AirTime is not null, debrief.Words.AirTime is not null));
         Assert.Equal((true, asPlanned), (before.Plan!.Times.Landing is not null, debrief.Plan!.Times.Landing is not null));
+        Assert.Multiple(
+            () => Assert.Equal((true, asPlanned), (before.Plan.Times.OnBlocks is not null, debrief.Plan.Times.OnBlocks is not null)),
+            () => Assert.All(new[] { "flight.airTimePlan", "flight.airTimeExpected", "flight.topOfClimbPlan", "flight.topOfDescentPlan", "flight.levelPlan", "flight.onBlocksLate" },
+                key => Assert.Equal((key, !asPlanned), (key, debrief.Metrics[key].Reason == Reasons.NotAsPlanned))));
         // What is kept is what was measured.
         Assert.Equal(store.LoadMetrics("old").Select(m => (m.Key, m.Value)), store.LoadMetrics("a").Select(m => (m.Key, m.Value)));
+    }
+
+    [Fact]
+    public void A_flight_without_a_plan_landed_where_it_was_judged_to_end()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "a", 0);
+        Judged("a", EndKind.EndedAt, "XEXE");
+        var row = View(Session(store)).Logbook.Single();
+        Assert.Equal((null, "noAirport", "XEXE", null), (row.To, row.ToReason, row.LandedAt, row.Ended));
+    }
+
+    /// <summary>Beside three that count, one stopped between them and one after them: all that is counted is the same to the letter.</summary>
+    [Theory]
+    [InlineData(EndKind.StoppedInFlight, null)]
+    [InlineData(EndKind.StoppedAfterLanding, "XEXE")]
+    public void A_stopped_flight_is_listed_and_counts_in_nothing_but_the_hours(EndKind kind, string? airport)
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        foreach (var day in new[] { 6, 4, 2 }) Save(store, "f" + day, day);
+        foreach (var day in new[] { 6, 4, 2 }) Plan(store, "f" + day, "XEXC", "XEXB");
+        // What is counted, without the hours and the flights they are of.
+        static string Counted(InsightsView v) => System.Text.Json.JsonSerializer.Serialize(new object?[]
+        {
+            v.Flights, v.Unreadable, v.Through, v.Home, v.You with { BlockMinutes = new(null, 0, 0), LatelyMinutes = 0, ByAircraft = new([], []) },
+            v.Types.Select(t => t with { BlockMinutes = new(null, 0, 0), Airframes = [.. t.Airframes.Select(a => a with { BlockMinutes = new(null, 0, 0) })] }),
+            v.Airports, v.Evenings, v.Logbook, v.Coaching, v.Answers, v.Marks, v.Last,
+            v.Chapters.Years.Select(y => (object)new { y.Year.FirstLandings, y.Year.Longest, y.Year.Across, y.Year.Route, y.Year.Routed, y.Year.Stable, y.Touchdowns, y.NoType }),
+        }, Snapshot.Json);
+        var before = View(Session(store));
+
+        foreach (var (id, day) in new[] { ("between", 3), ("newest", 0) })
+        {
+            Save(store, id, day, status: FlightStatus.Incomplete);
+            Plan(store, id, "XEXC", "XEXB");
+            Judged(id, kind, airport);
+        }
+        var session = Session(store);
+        var view = View(session);
+        Assert.Equal(Counted(before), Counted(view));
+
+        Assert.Equal([(0, "newest"), (2, "between")], view.Stopped!.Select(s => (s.At, s.Row.Id)));
+        var (row, other) = (view.Stopped![0].Row, view.Logbook[0]);
+        Assert.Equal((new EndedView(kind, airport), "none", "none"), (row.Ended, row.Landing.State, row.Flight.State));
+        Assert.Equal((other.BlockMinutes, other.Rate, other.G, airport), (row.BlockMinutes, row.Rate, row.G, row.LandedAt));
+        Assert.Equal((5, 5, 5), (view.You.BlockMinutes.Of, view.Types.Single().BlockMinutes.Of, view.Types.Single().Airframes.Single().BlockMinutes.Of));
+        Assert.Equal(before.You.BlockMinutes.Value / 3 * 5, view.You.BlockMinutes.Value);
+        Assert.Equal((5, 5), (view.Chapters.Years.Sum(y => y.Year.Flights), view.Chapters.Years.Sum(y => y.Year.AirMinutes.Of)));
+
+        var (debrief, its) = (session.Debrief("newest", At(3000)).Debrief!, session.Debrief("f2", At(3000)).Debrief!);
+        Assert.Equal((row.Ended, null, null, 0), (debrief.Ended, debrief.Landing, debrief.Flight, debrief.Notes.Count));
+        Assert.Equal(its.Figures.Touchdown!.RateFpm, debrief.Figures.Touchdown!.RateFpm);
+        Assert.Equal(CommandResult.Ok, session.OpenFlightPage("newest", TimeZoneInfo.Utc).Result);
     }
 
     [Fact]

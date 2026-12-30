@@ -37,9 +37,15 @@ public sealed record InsightsView(
     public required ChaptersView Chapters { get; init; }
     /// <summary>Null while there are too few flights for a mark, and while some are still to be read.</summary>
     public MarksView? Marks { get; init; }
+    /// <summary>The flights that were stopped, the newest first. They are in no other number here but the hours. Null: none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StoppedRow>? Stopped { get; init; }
     /// <summary>The ids of <see cref="LogRow.Measures"/>, in their order.</summary>
     public IReadOnlyList<string> Measures { get; } = Usual.Order;
 }
+
+/// <param name="At">Its place in the list of all flights, the newest being 0.</param>
+public sealed record StoppedRow(int At, LogRow Row);
 
 /// <param name="Usual">Its measures beside what is usual, and which one stood out.</param>
 /// <param name="Account">Its minutes between the plan and the stand.</param>
