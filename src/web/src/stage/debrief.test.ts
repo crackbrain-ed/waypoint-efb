@@ -56,6 +56,11 @@ test('slew between the take-off and the landing is said above the countdown of t
   assert.ok(!JSON.stringify(belowOf(both, false, true).summary).includes('Slew'), 'once on the page');
 });
 
+test('a sim that ran at another rate is one line of the debrief', () => {
+  const line = (rate: number, varied = false, broken = false) => { const d = whole(); d.figures.simRate = { from: '2026-01-01T10:41:00Z', to: '2026-01-01T10:55:00Z', broken, rate, varied }; return belowOf(d, false).summary!.lines[0].text; };
+  assert.deepEqual([line(4), line(0.5), line(8, true), line(4, false, true)], ['The sim ran at x4 from 10:41Z to 10:55Z.', 'The sim ran at x0.5 from 10:41Z to 10:55Z.', 'The sim ran at up to x8 from 10:41Z to 10:55Z.', 'The sim ran at x4 at times from 10:41Z to 10:55Z.']);
+});
+
 test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the core', () => {
   for (const state of ['current', 'waiting', 'seen', 'done', 'skipped'] as const) {
     const t = top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state, ...(state !== 'current' && state !== 'waiting' && { closedAt: s.now }) }); }));

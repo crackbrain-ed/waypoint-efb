@@ -2015,6 +2015,7 @@ public sealed partial class FlightSession
         };
         // Told only while it is so: there is nothing to say of a sim that runs as it should.
         if (s?.Slew == true) values["slew"] = View(true);
+        if (s?.SimRate is > 0 and not 1 and var rate) values["simRate"] = View(rate);
         return values;
     }
 }

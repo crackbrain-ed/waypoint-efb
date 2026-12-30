@@ -400,7 +400,7 @@ public sealed partial class FlightSession
         var picked = plan.Picked;
         object? place = picked is null ? null
             : PlanRoute.Place(picked, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt,
-                _lastSampleAt ?? flight.StartedAt);
+                _lastSampleAt ?? flight.StartedAt, _sample?.SimRate);
         var read = plan.ReadView;
         plan.Taken = TakenCallsign(flight, plan, now);
         var asks = Timed(flight.Id, plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut)), now);

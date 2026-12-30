@@ -19,6 +19,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.offerFlown': [OFFER, 'StartOffer.Flown'], 'live.offerCallsign': [OFFER, 'StartOffer.Callsign'], 'live.offerPlan': [OFFER, 'StartOffer.Plan'],
   'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],
   'live.slew': ['WayPoint.Core/Session/FlightSession.cs', { text: '["slew"] = View(true)' }], 'debrief.slew': [S, 'FiguresView.Slew'],
+  'live.simRate': ['WayPoint.Core/Session/FlightSession.cs', { text: '["simRate"] = View(rate)' }], 'debrief.simRate': [S, 'FiguresView.SimRate'],
   // No typed member: the tracker's plugin has a key of its own on the flight, made of its id.
   'live.trackerIdle': ['WayPoint.Core/Plans/PlanFlow.Tracker.cs', { text: '[$"{id}NotStarted"] = line' }],
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],

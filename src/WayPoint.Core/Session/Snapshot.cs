@@ -475,7 +475,13 @@ public sealed record FiguresView(
 {
     /// <summary>When slew was on between the take-off and the landing; left out where it never was.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SimStretch? Slew { get; init; }
+    /// <summary>When the sim ran faster or slower than the pilot's time, from off blocks to on blocks; left out where it never did.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RateStretch? SimRate { get; init; }
 }
+
+/// <param name="Rate">The highest.</param>
+/// <param name="Varied">It had other rates too.</param>
+public sealed record RateStretch(DateTimeOffset From, DateTimeOffset To, bool Broken, double Rate, bool Varied);
 
 /// <param name="Broken">Not all the time from the one to the other.</param>
 public sealed record SimStretch(DateTimeOffset From, DateTimeOffset To, bool Broken = false);

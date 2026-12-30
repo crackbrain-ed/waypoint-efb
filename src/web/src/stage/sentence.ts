@@ -46,6 +46,9 @@ export function notAnswering(s: Snapshot, page: Page): StageSentence {
 /** While the flight is open and saved it is kept. Before it has moved there is nothing to keep. */
 const listens = (s: Snapshot): string => (screenStage(s) !== 'prepare' && live.recorder(s) !== 'failed' && live.status(s) === 'open' ? 'The flight is kept, and wayPoint keeps listening for the sim.' : 'wayPoint keeps listening for the sim.');
 
+/** How fast the sim runs against the pilot's clock, where that is not as fast. */
+export const rateNow = (s: Snapshot): number | null => { const r = live.simRate(s); return r?.state === 'ok' && typeof r.value === 'number' ? r.value : null; };
+
 /** Moved by hand, the aircraft has no stage: the one that stands there is the last one flown. */
 function slewed(s: Snapshot, said: StageSentence | null, keep: boolean): StageSentence | null {
   const text = 'Slew is on. Stages are not judged.', slew = live.slew(s);
@@ -68,5 +71,5 @@ const icons = { turbulence: 'turbulence', storms: 'weather-storm' } as const;
 export function warningSentence(s: Snapshot, page: Page): StageSentence | null {
   const w = live.warning(s), gs = live.groundSpeed(s);
   if (!w || page.lost || unheard(s)) return null;
-  return { tone: 'caution', icon: icons[w.kind], text: warningSay(w, gs?.state === 'ok' && typeof gs.value === 'number' ? gs.value : null) };
+  return { tone: 'caution', icon: icons[w.kind], text: warningSay(w, gs?.state === 'ok' && typeof gs.value === 'number' ? gs.value : null, rateNow(s) ?? 1) };
 }

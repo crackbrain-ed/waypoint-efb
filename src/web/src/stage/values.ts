@@ -9,7 +9,7 @@ import type { Activities } from './activity.ts';
 import { altimeterTag } from './altimeter.ts';
 import { ownList, planFigure, underRows, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
-import { allOldSince } from './sentence.ts';
+import { allOldSince, rateNow } from './sentence.ts';
 
 /** How good a figure is. An old one can't be made without the time it was read; null: nobody can say when. */
 export type Good = { state: 'ok' } | { state: 'stale'; at: string | null; /** The sentence of the stage says it for all of them. */ said?: true };
@@ -109,9 +109,11 @@ export function airspeed(s: Snapshot, page: Page): StageValue | null {
   };
 }
 
+/** "x4". */
+export const rateText = (rate: number): string => `x${Math.round(rate * 100) / 100}`;
 export function groundSpeed(s: Snapshot, page: Page, wire: 'air.gs' | 'txo.gs' = 'air.gs'): StageValue | null {
-  const gs = reading(live.groundSpeed(s), page);
-  return gs && { wire, label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, page, gs) };
+  const gs = reading(live.groundSpeed(s), page), rate = page.lost ? null : rateNow(s);
+  return gs && { wire, label: 'Ground speed', ...(rate !== null && { tag: { wire, text: rateText(rate), muted: false, said: 'sim rate' } }), figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, page, gs) };
 }
 
 /** Where a wind blows to, against a direction: 0 is along it. */

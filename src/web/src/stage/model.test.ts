@@ -52,6 +52,14 @@ test('while slew is on the page says that no stage is judged, under what is more
   for (const s of [on('ok', false), on('stale', true)]) assert.equal(cruise(s, here, 'cruise').sentence, null);
 });
 
+test('a sim rate stands beside the ground speed, and the warning ahead counts the minutes of the pilot', () => {
+  const at = (rate: number, state: Value['state'] = 'ok') => (s: Snapshot) => { s.values.simRate = { value: rate, at: s.now, state }; s.flight!.warning!.fromNm = 210; };
+  const told = (d: StageDrawing) => [by(d, 'air.gs')!.tag?.text, d.sentence?.text];
+  assert.deepEqual(told(cruise(at(4))), ['x4', 'Severe turbulence near XAAAC in about 10 min.']);
+  assert.equal(told(cruise(at(0.5)))[0], 'x0.5');
+  assert.deepEqual([told(cruise(at(4, 'stale')))[0], told(cruise(at(4), gone))[0], told(cruise())[0]], [undefined, undefined, undefined]);
+});
+
 test('an offline cruise has no way to step away, and a free flight has nothing of a plan', () => {
   const offline = cruise(undefined, here, 'plan-cruise'), free = cruise(undefined, here, 'cruise');
   assert.deepEqual([offline.buttons.quiet, offline.net.text, offline.values.length], [null, 'Offline', 7]);

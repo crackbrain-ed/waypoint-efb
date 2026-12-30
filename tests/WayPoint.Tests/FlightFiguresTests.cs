@@ -50,6 +50,26 @@ public class FlightFiguresTests
     }
 
     [Fact]
+    public void The_sim_rate_is_kept_from_off_blocks_on()
+    {
+        void At_(double t, double? rate) => Add(t, At35(0) with { SimRate = rate });
+        At_(0, 4);
+        Stage(S.TaxiOut, 1, 1);
+        foreach (var (t, rate) in new (double, double?)[] { (2, 1), (3, null), (4, 0) }) At_(t, rate);
+        Assert.Null(View.SimRate);
+        At_(5, 4);
+        At_(6, 4);
+        Assert.Equal(new RateStretch(At(5), At(6), false, 4, false), View.SimRate);
+        At_(7, 2);
+        Assert.Equal(new RateStretch(At(5), At(7), false, 4, true), View.SimRate);
+        At_(8, 1);
+        At_(9, 4);
+        Stage(S.OnStand, 10, 10);
+        At_(11, 8);
+        Assert.Equal(new RateStretch(At(5), At(9), true, 4, true), View.SimRate);
+    }
+
+    [Fact]
     public void Distance_skips_a_gap_a_pause_and_a_jump()
     {
         Assert.Null(View.DistanceNm);

@@ -201,6 +201,9 @@ public sealed partial class PlanSessionTests
         while (DescentAlert is null && _t < 720) Go(1, t => Air(500 + (t - from) * 34, t) with { SimRate = 4 });
         // 100 miles before 22.54 W.
         Assert.InRange(_t, 425, 440);
+        Assert.Equal(4d, _session.Snapshot(At(_t)).Values["simRate"].Value);
+        var place = Assert.IsType<RoutePlace>(Flight(_t).Place);
+        Assert.InRange(place.TodMinutes!.Value, 4.8, 5.1);
         var told = DescentAlert!;
         Assert.Equal("Top of descent in 5 min", told.Title);
         Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan and your speed now, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));

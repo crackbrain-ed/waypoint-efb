@@ -10,7 +10,7 @@ export const flying = {
   // No field gives a weight: it is a percentage.
   'std.cargo': { shows: 'Cargo, in per cent', reads: ['live.cargo'], shape: ['openLeg.services'], missing: { says: 'once done its sign; before, the state as a word' }, stale: 'mute', pace: 'snap' },
   'std.rwy': { shows: 'Runway, and the wind against it', reads: ['live.networkFrom', 'live.atisFrom', 'live.runwayFrom', 'live.planRunwayFrom', 'live.weatherReport'], shape: ['openLeg.runwayOf', 'weatherWords.alongKt', 'weatherWords.noseWords'], missing: 'hide', pace: '15 s' },
-  'txo.gs': { shows: 'Ground speed', reads: ['live.groundSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
+  'txo.gs': { shows: 'Ground speed, with the sim rate where it is not 1', reads: ['live.groundSpeed', 'live.simRate'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'txo.wind': { shows: 'Wind, with its arrow', reads: ['live.windFrom', 'live.windSpeed'], shape: ['wire/format.ts', 'stage/wind.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'txo.alt': { shows: 'The altimeter setting', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { sign: 'not read' }, stale: { sign: 'not read' }, pace: 'snap' },
   'txo.squawk': { shows: 'Squawk', reads: ['live.squawk'], shape: ['text'], missing: 'hide', pace: '15 s' },
@@ -20,7 +20,7 @@ export const flying = {
   'air.level.plan': { shows: 'Under the level: the level the plan has here, else its cruise level', reads: ['live.plannedLevel', 'live.plan'], shape: ['openLeg.level'], missing: 'hide', pace: 'snap' },
   'air.alt': { shows: 'The altimeter setting beside the level', reads: ['live.altimeter'], shape: ['stage/altimeter.ts'], missing: { sign: 'not read' }, stale: { sign: 'not read' }, pace: 'snap' },
   'air.ias': { shows: 'Indicated speed and Mach', reads: ['live.indicatedSpeed', 'live.mach'], shape: ['openLeg.machText'], missing: 'hide', stale: 'mute', pace: 'snap' },
-  'air.gs': { shows: 'Ground speed', reads: ['live.groundSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
+  'air.gs': { shows: 'Ground speed, with the sim rate where it is not 1', reads: ['live.groundSpeed', 'live.simRate'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'air.wind': { shows: 'Wind, with its arrow against the track', reads: ['live.windFrom', 'live.windSpeed', 'live.track'], shape: ['wire/format.ts', 'stage/values.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   'air.vs': { shows: 'Climbing or descending, ft/min', reads: ['live.verticalSpeed'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },
   // The sim's figure is not proven to be the aircraft's own (plan.ts), so the plan's stands there and says so.
