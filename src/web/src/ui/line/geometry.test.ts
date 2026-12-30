@@ -257,8 +257,8 @@ test('two stops closer than a finger is wide have their buttons one above the ot
 
 test('a stop makes room for a neighbour only where that one stays on the line', () => {
   const stop = (id: string, x: number): PlacedStop => ({ stop: { id, at: x, icon: 'stand', label: id, note: null, state: 'done' }, last: '', x, y: 0, look: 'full', wordsX: x, wordY: 0, timeY: 0 });
-  assert.deepEqual(lifted([stop('ld', 0), stop('on', 30), stop('gateIn', 60)]), [false, true, false]);
-  assert.deepEqual(lifted([stop('on', 0), stop('gateIn', 30)]), [false, true]);
+  assert.deepEqual(lifted([stop('ld', 0), stop('taxiIn', 30), stop('on', 60)]), [false, true, false]);
+  assert.deepEqual(lifted([stop('gateOut', 0), stop('off', 30)]), [true, false]);
 });
 
 test('the sign of the gate stands clear of the ring around the stop at work', () => {
@@ -346,7 +346,7 @@ test('on a low phone the words of a short stretch between the aircraft and the l
   }
   // With more height all of them have their names but the taxi.
   const { stops } = laid(p, { width: 375, height: 150, edge: 18 }).all;
-  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing', 'On blocks', 'At the gate']);
+  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing', 'On blocks']);
   assert.ok(stops.filter((s) => !wordsOf(s) && s.stop.label !== 'Taxi in').every((s) => s.stop.state === 'done'));
 });
 

@@ -34,7 +34,7 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual([d.net, d.activity], [{ state: 'online', text: 'On VATSIM', stale: false }, null]);
   const { line } = d;
   assert.deepEqual(line.nodes.map((n) => `${n.label} ${n.time ? n.time.at.slice(11, 16) : n.note} ${n.state}`), [
-    'At the gate null done', 'Off blocks 10:03 done', 'Taxi out null done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing null ahead', 'Taxi in null ahead', 'On blocks 10:46 ahead', 'At the gate null ahead',
+    'Parked null done', 'Off blocks 10:03 done', 'Taxi out null done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing null ahead', 'Taxi in null ahead', 'On blocks 10:46 ahead',
   ]);
   const { at } = line.aircraft;
   assert.ok(at > 7.2 && at < 7.4, `${at}`);
@@ -42,7 +42,7 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual(line.stretches.map((s) => [s.kind, s.label]), [['flown', null], ['aheadAtc', null], ['aheadUnknown', null], ['turbulence', 'turbulence']]);
   const [flown, ahead, , rough] = line.stretches;
   assert.ok(flown.to === at && ahead.from === at && rough.from > at && rough.to > rough.from && rough.to < 9.2);
-  assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 5.4), line.heights.at(-1)], [[0, 0], [5.4, 1], [14.5, 0]]);
+  assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 5.4), line.heights.at(-1)], [[0, 0], [5.4, 1], [15.5, 0]]);
 });
 
 test('while slew is on the page says that no stage is judged, under what is more urgent', () => {
@@ -205,6 +205,19 @@ const stays = (): Snapshot => {
   s.stage.id = 'onStand';
   return s;
 };
+
+test('parked elsewhere the aircraft stands at the end, On blocks has the stand of the airport in the sentence, and nothing is ahead', () => {
+  for (const [part, airport, note] of [[undefined, 'XEXC', 'Stand 4'], ['taxiIn', 'XEXC', 'Stand 4'], ['rollOut', 'XEXC', 'Stand 4'], [undefined, 'XEXB', null], [undefined, 'XEXD', null], [undefined, null, null]] as const) {
+    const s = stays(), at = s.flight!.figures.onBlocksAt = s.now;
+    s.flight!.keptPlaces = [{ stage: 'onStand', at, name: 'Stand 4', airport, rollBegan: null }];
+    s.flight!.ground = part && { part, since: at, from: 'movement' };
+    const m = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: 13.5 } });
+    assert.ok(m.built);
+    const { aircraft, nodes, own, stretches } = m.line, end = nodes.at(-1)!;
+    assert.deepEqual([aircraft.at, own, end.id, end.state, end.note, m.sentence!.text], [15.5, 'on', 'on', 'at', note, 'Parked at XEXC, not XEXB.'], `${part}, ${airport}`);
+    assert.ok(nodes.every((n) => n.state !== 'ahead') && stretches.every((x) => x.kind === 'flown' || x.to <= x.from), `${part}, ${airport}`);
+  }
+});
 
 test('parked elsewhere the page of the flight stays, with the line that says so, also without the sim', () => {
   const s = stays(), gone = stays();

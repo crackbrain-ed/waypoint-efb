@@ -163,10 +163,10 @@ const FADE = 64, FADE_SMALL = 32;
 export const EDGE = 6;
 /** From a stop's name to the far side of its sign, which stands beside it where the aircraft covers the mark. */
 const BESIDE = 21;
-/** The two ends of the flight. They have a name and no time. */
-const GATES = ['gateOut', 'gateIn'], isGate = (n: LineStop) => GATES.includes(n.id);
+/** The stand before the flight. It has a name and no time. */
+const isGate = (n: LineStop) => n.id === 'gateOut';
 /** On the ground the picture stays in the ground part when it takes in less. */
-const GROUND = ['gateOut', 'off', 'taxiOut', 'ld', 'taxiIn'], held = (from: number, to: number, at: number, most: number): [number, number] => { const low = clamp(at - most / 2, from, to - most); return [low, low + most]; };
+const GROUND = ['gateOut', 'off', 'taxiOut', 'to', 'ld', 'taxiIn'], held = (from: number, to: number, at: number, most: number): [number, number] => { const low = clamp(at - most / 2, from, to - most); return [low, low + most]; };
 /** So far from the gate the first sector is still brought into the picture. */
 const FIRST = 7.4;
 /** How far a stop's words reach to each side. */
@@ -179,6 +179,9 @@ const saysState = (n: LineStop) => n.state === 'turn' || (n.state === 'failed' &
 export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : (n.time && n.note ? `${n.time}, ${n.note}` : n.time ?? n.note) ?? (saysState(n) ? states[n.state] : ''));
 /** The stops without the note that a row under the line has as its name. */
 export const besideRows = <N extends { note?: string | null }>(nodes: readonly N[], rows: readonly { name: string }[] = []): N[] => nodes.map((n) => (rows.some((r) => r.name === n.note) ? { ...n, note: null } : n));
+/** The stops of a flight that is over, and the one its small steps hang from. A phone has no room for both beside the aircraft at the end: there the landing has its words over the line, and the steps their place under On blocks. */
+export const endOfLine = <N extends { id: string; above?: boolean }>(nodes: readonly N[], phone: boolean): { nodes: readonly N[]; hangs: string } =>
+  (phone && nodes.some((n) => n.id === 'on') ? { nodes: nodes.map((n) => (n.id === 'ld' ? { ...n, above: true } : n)), hangs: 'on' } : { nodes, hangs: 'ld' });
 /** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
 
@@ -369,8 +372,8 @@ export interface Layout {
   taken: Box[];
 }
 
-/** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, before the flight Connect, and the taxis last. The gates have no time to tell, so they give way also with the aircraft at them. */
-const RANK: Record<string, number> = { ld: 7, connect: 6.5, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1, gateOut: 4, gateIn: 4 };
+/** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, before the flight Connect, and the taxis last. The stand has no time to tell, so it gives way also with the aircraft on it. */
+const RANK: Record<string, number> = { ld: 7, connect: 6.5, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1, gateOut: 4 };
 const rank = (n: LineStop) => (n.state === 'failed' || n.state === 'turn' ? 11 : n.state === 'working' ? 10 : n.state === 'at' && !isGate(n) ? 9 : (RANK[n.id] ?? 3) + (n.press ? 0.5 : 0));
 
 const boxOf = ({ x, y, text, anchor }: Words, more = 0): Box => {
@@ -437,13 +440,11 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       // While a stop is at work Connect is the one named after File: Start, right before it, is a point there.
       || (v.small && !!busy && r < 9 && n.id === 'start' && stops.some((s) => s.stop.id === 'connect' && s.look === 'full'));
     const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
-    // Beside a gate the last stop has its name and time on one side and the landing on the other: the gate's name then stands further out.
+    // Where its neighbours have their words on both sides of the line, the name of the stand stands further out.
     // A large aircraft has its tail higher than the words of a small one.
     const tail = Math.min(-40, -long * 0.34 - 8);
     const rows = isGate(n) ? [[38, 38], sign ? [tail, tail] : [-23, -23], ...(sign ? [[-58, -58], [-92, -92], [74, 74]] : [])] : [[38, 56], [-40, -23]], sides = n.above ? [rows[1], rows[0]] : rows;
-    // The tail of the aircraft at the gate reaches over the words of On blocks: they make way for it.
-    const moved = n.id === 'on' && now.at > n.at ? [inside, inside - MARK] : [inside];
-    const spots = (gives ? [] : r < 4 && !taxi ? sides.slice(0, 1) : sides).flatMap(([a, b]) => moved.map((m) => [a, b, m]));
+    const spots = (gives ? [] : r < 4 && !taxi ? sides.slice(0, 1) : sides).map(([a, b]) => [a, b, inside]);
     // An estimate is a word longer: between two others the words of a top stand a little beside its mark, or a line higher, before they go. While away that line is for who is online.
     if (n.id === 'toc' || n.id === 'tod') spots.push(...spots.flatMap(([a, b, m]) => [[a, b, m - 8], [a, b, m + 8]]), ...(p.away ? [] : [[-40 - LINE - 5, -23 - LINE - 5, inside]]));
     for (const [name, time, wordsX] of spots) {

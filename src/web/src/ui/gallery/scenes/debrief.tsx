@@ -6,8 +6,9 @@ import { Sentence } from '../../base/Sentence.tsx';
 import { Value, type ValueProps } from '../../base/Value.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import { UnderLine } from '../../lib/airports.tsx';
-import { useOutsInMenu } from '../../lib/phone.ts';
+import { useOutsInMenu, usePhone } from '../../lib/phone.ts';
 import { DebriefRows, type Below, type DebriefWords } from '../../lib/debrief.tsx';
+import { endOfLine } from '../../line/geometry.ts';
 import { Line, type LineProps } from '../../line/Line.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
 import { Header } from '../../shell/Header.tsx';
@@ -36,7 +37,7 @@ export const kept: Record<string, [number, number][]> = Object.fromEntries(views
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
   const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty } = all[view], [open, setOpen] = useState<string | null>(null);
-  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], narrow = useOutsInMenu(), own = !buttons.some((b) => b.press === 'deb.back');
+  const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], narrow = useOutsInMenu(), { nodes, hangs } = endOfLine(line.nodes, usePhone()), own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
   return (
@@ -48,7 +49,7 @@ export default function Scene({ view = 'done' }: { view?: string }) {
           asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: <div data-v="deb.say" tabIndex={-1}><Sentence {...q.sentence}>{q.sentence.words}</Sentence></div>, presses: q.presses.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={nothing}>{text}</Button>) })),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
-          line: <Line model={{ ...line, nodes: line.nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={AIRLINER} steps={steps} activity={activity}>
+          line: <Line model={{ ...line, nodes: nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={AIRLINER} steps={steps && { ...steps, under: hangs }} activity={activity}>
             {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
           below: below && <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
         }} />

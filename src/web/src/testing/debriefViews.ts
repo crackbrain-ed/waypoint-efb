@@ -29,6 +29,7 @@ function ended(name: Parameters<typeof load>[0], change: (s: Snapshot) => void =
   const s = load(name), d = whole(), f = s.flight!;
   Object.assign(f, { closed: false, start: { ...f.start, ...d.start, scenario: VATSIM } });
   Object.assign(f.figures.touchdown!, d.figures.touchdown);
+  f.keptPlaces = [['taxiOut', f.figures.offBlocksAt, 'Parking 25', 'XEXA'] as const, ['onStand', f.figures.onBlocksAt, 'Stand 4', 'XEXB'] as const].map(([stage, at, name, airport]) => ({ stage, at, name, airport, rollBegan: null }));
   change(s);
   return s;
 }

@@ -52,10 +52,10 @@ public sealed partial class FlightSession
     private void KeepPlace(StoredFlight flight, FlightStage? was, StageChange change)
     {
         var row = flight.Stages[^1];
-        var stand = _detector?.Stand?.Stand.Name;
+        var stand = _detector?.Stand?.Stand;
         StagePlace? place = (was, change.Stage, change.Basis) switch
         {
-            (FlightStage.Prepare, FlightStage.TaxiOut, _) or (FlightStage.TaxiOut, FlightStage.Prepare, _) or (_, FlightStage.OnStand, _) when stand is not null => new(row.Seq, stand),
+            (FlightStage.Prepare, FlightStage.TaxiOut, _) or (FlightStage.TaxiOut, FlightStage.Prepare, _) or (_, FlightStage.OnStand, _) when stand?.Name is { } name => new(row.Seq, name, stand.Airport),
             (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _roll is { Runway.Name: { } runway } roll => new(row.Seq, runway, roll.Runway.Airport, roll.Began),
             (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _rolledOn is { } runway => new(row.Seq, runway.Name, runway.Airport, _roll?.Began),
             _ => null,
