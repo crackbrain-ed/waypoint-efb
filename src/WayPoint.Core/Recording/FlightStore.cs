@@ -128,9 +128,11 @@ public sealed class FlightStore : IFlightStore
     /// <summary>The oldest version this wayPoint works with, when the copy before the step to <see cref="Version"/> can't be made.</summary>
     private const int Works = 9;
     /// <summary>The versions that brought what a file still below them goes without.</summary>
-    private const int WithViews = 10, WithGaps = 11, WithServices = 12, WithAtc = 13, WithPlace = 14, WithSimTime = 15;
+    private const int WithCoaching = 7, WithViews = 10, WithGaps = 11, WithServices = 12, WithAtc = 13, WithPlace = 14, WithSimTime = 15;
     /// <summary>The topic of the row that says from when each time away and each loss of contact was kept.</summary>
     public const string Since1016 = "1.0.16";
+    /// <summary>The topic of the row that says when a backup took this file's place: what was pressed before that may be missing in it.</summary>
+    public const string FromBackup = "from backup";
     /// <summary>The kind of the rows in coaching that say from when something was kept: no goal and no mute.</summary>
     private const string Since = "since";
 
@@ -307,6 +309,17 @@ public sealed class FlightStore : IFlightStore
         FromVersion13,
         FromVersion14,
     ];
+
+    /// <summary>Nothing is written into a format from before the table.</summary>
+    internal static void MarkFromBackup(string path, DateTimeOffset at)
+    {
+        using var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
+        db.Open();
+        if (VersionOf(db) < WithCoaching) return;
+        using var command = db.CreateCommand();
+        command.CommandText = $"PRAGMA synchronous=FULL; INSERT OR REPLACE INTO coaching VALUES ('{Since}', '{FromBackup}', {Ms(at)}, NULL, NULL, NULL);";
+        command.ExecuteNonQuery();
+    }
 
     private static string Reached(int version) => $"PRAGMA user_version = {version};";
 

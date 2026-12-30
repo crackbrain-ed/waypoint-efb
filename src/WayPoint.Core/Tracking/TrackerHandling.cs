@@ -28,6 +28,9 @@ public sealed record TrackerFacts(
     public bool StartAsk { get; init; }
     public bool CompleteAsk { get; init; }
 
+    /// <summary>A start whose record a restored backup lost would not surely show yet: the window is looked at a while longer before it is pressed.</summary>
+    public bool StartMayBeOut { get; init; }
+
     /// <summary>By the flight's own recording. Nothing of the report is pressed unless this is true; null can't be told.</summary>
     public bool? EndedAsPlanned { get; init; }
     /// <summary>Why that can't be told, where it is known.</summary>
@@ -518,7 +521,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (step != TrackerStep.Start) return (null, true);
         if (f.SimRunning == false) return ("Waiting for the sim to be unpaused.", false);
         if (f.SimRunning is null) return ("Waiting for data from MSFS.", true);
-        return ReadyToStart(f) ? (null, true) : ("Waiting for the aircraft at its departure airport.", false);
+        return f.StartMayBeOut || ReadyToStart(f) ? (null, true) : ("Waiting for the aircraft at its departure airport.", false);
     }
 
     /// <summary>What the one press that is made waits for; null without one.</summary>
@@ -910,7 +913,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     private static bool ReadyToStart(TrackerFacts f) =>
-        f is { SimRunning: true, SimGone: false, OnGround: true, StoodStill: true, AtOrigin: true };
+        f is { SimRunning: true, SimGone: false, OnGround: true, StoodStill: true, AtOrigin: true, StartMayBeOut: false };
 
     /// <summary>Why the sim and the aircraft don't allow a press on stand, whatever time passes; null when they do.</summary>
     private static string? Unfit(TrackerFacts f)

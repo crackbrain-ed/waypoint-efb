@@ -201,6 +201,20 @@ public sealed class BookingRestartTests : IDisposable
         }
     }
 
+    /// <summary>The backup holds the flight from before its booking, whose press was answered and is written down nowhere now.</summary>
+    [Fact]
+    public void A_flight_of_before_a_restored_backup_is_looked_for_before_it_is_booked()
+    {
+        var id = StartWithPrograms();
+        Assert.False(Job(id)!.CheckFirst);
+        FilingStopTests.Backup(_folder.Db);
+        _session.Shutdown(At(5));
+        _store.Dispose();
+        FilingStopTests.Restore(_folder.Db, 10);
+        Reopen();
+        Assert.Equal((id, true), (_session.FlightId, Job(id)?.CheckFirst));
+    }
+
     /// <summary>Parked samples and one booking event, so that the file holds rows of every kind.</summary>
     private void RecordRows(string id)
     {

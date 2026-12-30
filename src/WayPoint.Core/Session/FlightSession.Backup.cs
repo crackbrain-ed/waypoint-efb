@@ -47,6 +47,25 @@ public sealed partial class FlightSession
     /// <summary>A new flight file was started while a damaged one stood beside: its name.</summary>
     public string? StoreStartedBeside => (_recorder.Store as ReopeningStore)?.StartedBeside;
 
+    private DateTimeOffset? _backupAt;
+    private bool _backupRead;
+
+    /// <summary>False: whether a backup took the flight file's place can't be read now.</summary>
+    private bool BackupRead()
+    {
+        if (_backupRead) return true;
+        if (!StoreOpen) return false;
+        try { (_backupAt, _backupRead) = (_recorder.Store.LoadSince(FlightStore.FromBackup), true); }
+        catch (StoreException) { }
+        return _backupRead;
+    }
+
+    /// <summary>It is from before a backup took the flight file's place, so what was pressed for it may be missing there. Null: can't be read.</summary>
+    private bool? BeforeBackup(DateTimeOffset made) => BackupRead() ? made <= _backupAt : null;
+
+    /// <summary>From when on the network's data shows what was filed before a backup took the flight file's place.</summary>
+    private DateTimeOffset? BackupShown => BackupRead() ? _backupAt + ProofWait : null;
+
     /// <summary>A backup stands in the place of the damaged file: it is opened, and takes what was recorded meanwhile.</summary>
     public void StoreReplaced(DateTimeOffset now)
     {

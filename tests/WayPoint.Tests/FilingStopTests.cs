@@ -227,22 +227,122 @@ public sealed class FilingStopTests : PlanSessionSetUp
         Assert.Equal(2, _jobs.Count);
     }
 
+    internal static void Backup(string db) => Assert.Equal(BackupResult.Made, new StoreBackup(db, new ManualClock()).Make(() => false));
+
+    /// <summary>The flight file is damaged, and its one backup takes its place. The file is closed.</summary>
+    internal static void Restore(string db, double at)
+    {
+        File.WriteAllText(db, "damaged beyond reading");
+        var clock = new ManualClock();
+        clock.SetWall(At(at));
+        var copies = new StoreBackup(db, clock);
+        Assert.Equal(RestoreResult.Restored, copies.Restore(Assert.Single(copies.List()).Name, out _));
+    }
+
+    private void Restore(double at)
+    {
+        _session.Shutdown(At(at));
+        _store.Dispose();
+        Restore(_folder.Db, at);
+        Reopen();
+        Connect((int)at);
+    }
+
+    /// <summary>Filed by wayPoint's press, then a backup from before that press takes the flight file's place.</summary>
+    [Theory]
+    [InlineData("older", "late")]
+    [InlineData("older", "gone")]
+    [InlineData("older", "unread")]
+    [InlineData("older, twice", "gone")]
+    [InlineData("older, restart", "gone")]
+    [InlineData("same flight", "late")]
+    [InlineData("same flight", "unread")]
+    [InlineData("same flight, restart", "gone")]
+    public void A_plan_of_before_a_restored_backup_is_looked_for_and_not_filed(string backup, string feed)
+    {
+        OnTheProgramsFile();
+        WithVatsim();
+        _setup = _setup with { FileForMe = true };
+        Connect(0);
+        _t = 1;
+        var same = backup.StartsWith("same");
+        if (!same) Backup(_folder.Db);
+        var id = Dispatch("900000101", 1);
+        if (same)
+        {
+            // Its programs were being started: without that a flight that never moved is dropped.
+            _session.ToolsFound(Support.Programs.All.ToDictionary(t => t, _ => true));
+            _session.BeginStarts(At(_t), TimeSpan.Zero);
+            Backup(_folder.Db);
+        }
+        // Read back from the file the plan has its document's own time, 30 s into the test's day.
+        Turns(same ? 40 : 3);
+        Assert.True(_session.MayFile(id, Assert.Single(_jobs).PlanId, At(_t)));
+        var filed = _t++;
+        Restore(++_t);
+        if (backup.EndsWith("twice")) Restore(++_t);
+        if (same) Assert.Equal(id, _session.FlightId);
+        else id = Dispatch("900000101", 1, chosen: true);
+        if (backup.EndsWith("restart"))
+        {
+            _session.Shutdown(At(++_t));
+            Reopen();
+            Connect(++_t);
+        }
+        if (feed == "unread") for (var i = 0; i < 300; i++) { _session.Tick(At(++_t)); Turn(); }
+        else Turns(300);
+        Assert.Single(_jobs);
+        Assert.False(_session.MayFile(id, Flight(_t).Plan!.RequestId, At(_t)));
+        var ask = Flight(_t).Asks.Single(a => a.Id == "submitFiling");
+        Assert.Equal(("current", true), (ask.State, ask.MayBeFiled));
+        Assert.StartsWith("wayPoint doesn't know if the plan was filed.", ask.Line);
+        if (feed == "late")
+        {
+            Turns(2, Filed with { FiledAt = At(filed + 1) });
+            Assert.Equal("seen", AskState("submitFiling"));
+        }
+        Assert.Single(_jobs);
+    }
+
+    /// <summary>The same flight may have been filed with an older plan: the network shows that only after a while.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_plan_made_after_a_restored_backup_is_filed_once_the_network_shows_no_other(bool other)
+    {
+        OnTheProgramsFile();
+        WithVatsim();
+        _setup = _setup with { FileForMe = true };
+        Backup(_folder.Db);
+        Restore(10);
+        _t = 12;
+        var id = Dispatch("900000102", 12);
+        Turns(170);
+        Assert.Empty(_jobs);
+        Assert.False(_session.MayFile(id, "900000102", At(_t)));
+        Turns(30, pilot: other ? Pilot(Filed with { FiledAt = At(9) }) : null);
+        Assert.Equal(other ? 0 : 1, _jobs.Count);
+    }
+
     /// <summary>A store whose finished flights can't be read.</summary>
     public class Unreadable : System.Reflection.DispatchProxy
     {
         internal IFlightStore Inner = null!;
         internal bool Fails = true;
+        internal string What = nameof(IFlightStore.LoadNewest);
         protected override object? Invoke(System.Reflection.MethodInfo? method, object?[]? args) =>
-            Fails && method!.Name == nameof(IFlightStore.LoadNewest) ? throw new StoreException("store-unreadable", "it can't be read") : method!.Invoke(Inner, args);
+            Fails && method!.Name == What ? throw new StoreException("store-unreadable", "it can't be read") : method!.Invoke(Inner, args);
     }
 
-    [Fact]
-    public void While_the_flights_that_ended_cant_be_read_nothing_is_filed()
+    [Theory]
+    [InlineData(nameof(IFlightStore.LoadNewest))]
+    [InlineData(nameof(IFlightStore.LoadSince))]
+    public void While_the_flights_that_ended_or_a_restored_backup_cant_be_read_nothing_is_filed(string unread)
     {
         WithVatsim();
         _setup = _setup with { FileForMe = true };
         var store = System.Reflection.DispatchProxy.Create<IFlightStore, Unreadable>();
-        ((Unreadable)store).Inner = _store;
+        (((Unreadable)store).Inner, ((Unreadable)store).What) = (_store, unread);
         _session = New(store);
         Connect(0);
         _t = 1;
