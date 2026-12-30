@@ -125,9 +125,6 @@ public sealed partial class FlightSession
         };
     }
 
-    private const double SameDistanceNm = 0.5;
-    private ((double Lat, double Lon, double Nm) Of, IReadOnlyList<string> Codes)? _endScan;
-
     /// <summary>The one reason that is told: what hides most of the flight goes first.</summary>
     private static ReportYours? YoursFor(SavedState state, PlanSummary? plan) => state switch
     {
@@ -212,24 +209,6 @@ public sealed partial class FlightSession
         if (_readOffBlocks == flight.Id && !next && read.Signs.Contains(TrackerSign.TrackingStarted) && Mark(flight, m => m with { TrackedLate = true }))
             _recorder.Flush(now, stamp: false);
         if (read.Readable && OffBlocks(flight)) _readOffBlocks = flight.Id;
-    }
-
-    /// <summary>By the last place of its own recording, so that it holds after a restart and with another aircraft loaded. Null: can't be told.</summary>
-    private bool? EndedAsPlanned(StoredFlight flight, PlanSummary? plan)
-    {
-        if (flight is not { Status: FlightStatus.Completed, State.Detector: { Grounded: true, Latitude: { } lat, Longitude: { } lon } }
-            || plan is not { Origin: var from, Destination: { Lat: { } toLat, Lon: { } toLon } to }) return null;
-        var off = Geo.DistanceNm(lat, lon, toLat, toLon);
-        if (off > PlanFlow.AtOriginNm) return false;
-        if (YoursFor(flight.State, plan) is not null) return null;
-        // A stand far out at the destination and a landing at its neighbour look the same from here.
-        if (from.Icao != to.Icao && (from is not { Lat: { } fromLat, Lon: { } fromLon } || Geo.DistanceNm(lat, lon, fromLat, fromLon) <= off + SameDistanceNm)) return null;
-        var nearer = off - SameDistanceNm;
-        if (nearer <= 0) return true;
-        // Asked at every look: the file is gone through once, the plans' airports are few and may be read later.
-        if (_endScan is not { } scan || scan.Of != (lat, lon, nearer)) _endScan = scan = ((lat, lon, nearer), [.. Directory?.Near(lat, lon, nearer) ?? []]);
-        return scan.Codes.Any(code => code != to.Icao)
-            || _airports.Near(lat, lon).Any(code => code != to.Icao && _airports.PositionOf(code) is { } at && Geo.DistanceNm(lat, lon, at.Lat, at.Lon) < nearer) ? null : true;
     }
 
     /// <summary>Whether a look at the tracker is due. False means no process, log or window call.</summary>
