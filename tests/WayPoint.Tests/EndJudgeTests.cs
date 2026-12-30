@@ -347,6 +347,8 @@ public sealed class EndJudgeTests : IDisposable
         Assert.Equal((status, kind, !parked), (stored.Status, stored.State.End!.Kind, stored.State.ReportMarks?.Interrupted ?? false));
         Assert.Equal(parked, stored.Stages.Any(s => s.Stage == FlightStage.OnStand));
         Assert.Null(rig.Now.Flight!.Interruption);
+        // Programs are closed only after a flight that was seen parked where it was planned.
+        Assert.Equal(!parked || status == FlightStatus.Open, rig.Session.OffBlocksUnfinished());
     }
 
     [Theory]

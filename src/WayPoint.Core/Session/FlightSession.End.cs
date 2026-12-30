@@ -110,8 +110,8 @@ public sealed partial class FlightSession
         _recorder.Touch();
         if (EndJudge.StaysOpen(end))
         {
-            if (flight.State.End is null)
-                _log?.Invoke("The flight stays open: it is not parked at its planned airport.");
+            if (flight.State.End is null) _log?.Invoke("The flight stays open: the flight did not end at its planned airport.");
+            StopStarts(at);
             flight.State.End = end;
             return;
         }

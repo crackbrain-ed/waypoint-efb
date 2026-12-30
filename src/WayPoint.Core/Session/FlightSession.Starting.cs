@@ -289,7 +289,7 @@ public sealed partial class FlightSession
 
     private FlightView WithStarts(FlightView view, StoredFlight flight)
     {
-        if (flight.Status != FlightStatus.Open || Run is not { } run) return view;
+        if (flight.Status != FlightStatus.Open || StaysOpen(flight) || Run is not { } run) return view;
         var asks = view.Asks.ToList();
         Func<string, string?>? refusal = StartsKnown ? Refusal : null;
         var said = run.View(refusal);
