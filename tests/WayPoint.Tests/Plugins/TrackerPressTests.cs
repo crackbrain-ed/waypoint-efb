@@ -570,10 +570,9 @@ public sealed class TrackerPressTests
         using var folder = new TempFolder();
         File.WriteAllText(Path.Combine(folder.Path, "pegasus-report.json"), text);
         var keeper = ReportKeeperFile.For(Support.BuiltIns(), folder.Path, _ => { })!;
-        Assert.Equal("pegasus", keeper.Tracker);
-        var kept = keeper.Load();
-        Assert.Equal((flight, callsign), (kept?.FlightId, kept?.Callsign));
-        Assert.True(keeper.Save(new("example", "WPT101", false)));
+        var kept = keeper.Load().SingleOrDefault();
+        Assert.Equal((flight, callsign, flight is null ? null : "pegasus"), (kept?.FlightId, kept?.Callsign, kept?.Tracker));
+        Assert.True(keeper.Save([new("example", "WPT101", false) { Tracker = "pegasus" }]));
         Assert.Equal(["pegasus-report.json"], Directory.GetFiles(folder.Path).Select(Path.GetFileName));
     }
 

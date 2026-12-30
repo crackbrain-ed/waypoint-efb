@@ -1205,6 +1205,13 @@
      "args": {
       "flight": "example-9"
      }
+    },
+    {
+     "press": "fly.withoutReport",
+     "text": "Finish without it",
+     "args": {
+      "flight": "example-9"
+     }
     }
    ],
    "set": {
@@ -1701,6 +1708,13 @@
     {
      "press": "fly.reportSent",
      "text": "It's sent",
+     "args": {
+      "flight": "example-9"
+     }
+    },
+    {
+     "press": "fly.withoutReport",
+     "text": "Finish without it",
      "args": {
       "flight": "example-9"
      }
@@ -2261,6 +2275,13 @@
      "args": {
       "flight": "example-9"
      }
+    },
+    {
+     "press": "fly.withoutReport",
+     "text": "Finish without it",
+     "args": {
+      "flight": "example-9"
+     }
     }
    ],
    "set": {
@@ -2708,6 +2729,13 @@
      "args": {
       "flight": "example-9"
      }
+    },
+    {
+     "press": "fly.withoutReport",
+     "text": "Finish without it",
+     "args": {
+      "flight": "example-9"
+     }
     }
    ],
    "set": null,
@@ -3066,6 +3094,13 @@
     {
      "press": "fly.reportSent",
      "text": "It's sent",
+     "args": {
+      "flight": "example-9"
+     }
+    },
+    {
+     "press": "fly.withoutReport",
+     "text": "Finish without it",
      "args": {
       "flight": "example-9"
      }
