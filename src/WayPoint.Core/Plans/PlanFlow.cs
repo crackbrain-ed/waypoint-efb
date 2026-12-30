@@ -956,7 +956,7 @@ public sealed partial class PlanFlow
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
                 ? $"wayPoint needs you: start the flight in {TheTracker} now, or press Done if it is tracking."
                 : "Press Next, then Start Flight there."),
-            AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ($"Look at your report in {TheTracker}",
+            AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ("Report not confirmed",
                 $"wayPoint pressed Submit in {TheTracker} for this flight. Look there before you press anything."),
             AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", "Press Complete Flight, then Submit there." + NeverSends),
             AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", "Paste the callsign and the type, then press Connect."),

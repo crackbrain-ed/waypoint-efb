@@ -369,7 +369,7 @@ public sealed class PegasusHandlingAskHostTests
         var ask = await run.Ask("completePegasus");
         Assert.Equal(line, ask.GetProperty("line").GetString());
         Assert.Contains(script == "send-fails" ? "Pegasus: the report is not proven sent" : "Pegasus: page not known", run.Host.Log);
-        Assert.Equal(script == "send-fails" ? "Look at your report in Pegasus" : "Complete the flight in Pegasus", ask.GetProperty("title").GetString());
+        Assert.Equal(script == "send-fails" ? "Report not confirmed" : "Complete the flight in Pegasus", ask.GetProperty("title").GetString());
         Assert.Equal(presses, run.Pressed.Count);
         Assert.NotEqual("seen", ask.GetProperty("state").GetString());
     }

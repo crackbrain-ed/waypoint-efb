@@ -1671,7 +1671,7 @@
         "id": "completePegasus",
         "state": "current",
         "kind": "seen",
-        "title": "Look at your report in Pegasus",
+        "title": "Report not confirmed",
         "line": "Your report may already be sent. Look in Pegasus before you press anything.",
         "raisedAt": "2026-01-10T10:47:15\u002B00:00",
         "closedAt": null,
