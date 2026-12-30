@@ -132,7 +132,9 @@ public sealed class FlightValuesSessionTests : IDisposable
         Connect();
         Feed(parked, 6);
         var id = StartPlanned();
-        _session.PlanArrived(_session.PressedTicket(), Plans.Read("matching.json", SimBriefAddress.StaticId(id)), At(_t));
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(id));
+        // Where the flight below lands.
+        _session.PlanArrived(_session.PressedTicket(), read with { Plan = read.Plan with { Destination = read.Plan.Destination with { Lon = -24.92 } } }, At(_t));
         Assert.NotNull(View().Plan);
         if (how == "cancelled")
         {

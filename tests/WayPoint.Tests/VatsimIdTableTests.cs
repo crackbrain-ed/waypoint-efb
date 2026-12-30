@@ -137,18 +137,19 @@ internal sealed class TableRig : IAsyncDisposable
             s.Handle(new SimRunning(now, true));
             Assert.Equal(CommandResult.Ok, s.Start(OnVatsim, now));
             var ticket = s.PressedTicket();
-            var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
-            s.PlanArrived(ticket, originAway ? Away(read) : read, now);
+            // The destination is where Touchdown comes down.
+            var read = With(Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId)), "destination", "pos_long", "-24.930000");
+            s.PlanArrived(ticket, originAway ? With(read, "origin", "pos_lat", "-36.000000") : read, now);
             return ticket.FlightId;
         });
         await Parked(5);
         return id;
     }
 
-    private static PlanAnswer.Got Away(PlanAnswer.Got read)
+    private static PlanAnswer.Got With(PlanAnswer.Got read, string airport, string field, string value)
     {
         var json = JsonNode.Parse(read.Raw)!;
-        json["origin"]!["pos_lat"] = "-36.000000";
+        json[airport]![field] = value;
         var raw = json.ToJsonString();
         return new(SimBriefPlugged.Plan(raw), raw);
     }

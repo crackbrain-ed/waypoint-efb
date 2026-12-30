@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { PluginCatalogue } from '../state.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
+import { booked } from '../testing/moreViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
 import { answers } from '../testing/wire.ts';
@@ -11,11 +12,17 @@ import { countdownOf, endingOf, moreOf, questionOf } from './dialogs.ts';
 
 learn(wholeCatalogue());
 after(() => learn(wholeCatalogue()));
-const end = (s = load('vatsim-cruise')) => questionOf(s, { kind: 'end', flight: s.flight!.id }).limits.at(-1)!.text;
+const end = (s = booked()) => questionOf(s, { kind: 'end', flight: s.flight!.id }).limits.at(-1)!.text;
 const named = () => [end()];
 
 test('risk 3: with the shipped catalogue the line reads as before, letter for letter', () => {
   assert.equal(end(), 'MSFS, vPilot and Pegasus. wayPoint presses nothing there: disconnect and end the flight there yourself.');
+});
+
+test('without an airline no tracker is named, and offline no client', () => {
+  assert.equal(end(load('vatsim-cruise')), 'MSFS and vPilot. wayPoint presses nothing there: disconnect there yourself.');
+  assert.equal(end(load('climb-by-itself')), 'MSFS and vPilot. wayPoint presses nothing there: disconnect there yourself.');
+  assert.equal(end(load('plan-cruise')), 'MSFS. wayPoint presses nothing there.');
 });
 
 test('risk 3: no catalogue, an empty one, and one without a plugin leave plain words, never a gap', () => {

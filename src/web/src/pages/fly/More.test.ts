@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { SetupView, Snapshot } from '../../state.ts';
-import { focused, key, load, openLine, openMore, pressThere, tick, wide, WIDEST } from '../../testing/aroundViews.ts';
+import { booked, focused, key, load, openLine, openMore, pressThere, tick, wide, WIDEST } from '../../testing/aroundViews.ts';
 import { act, close, document, media, pageTools } from '../../testing/dom.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 
@@ -143,7 +143,7 @@ test('a countdown that begins closes the panel, as its button is on the page', a
 });
 
 test('E11a.5: a name that comes late is drawn, and markup in it is only text', async () => {
-  const { page, end } = await openLine(load('vatsim-cruise'));
+  const { page, end } = await openLine(booked());
   const whole = wholeCatalogue(), about = whole.page!.about.map((a) => (a.role === 'tracker' ? { ...a, called: '<img src=x onerror=alert(1)>' } : a));
   act(() => pageTools.learn({ ...whole, page: { ...whole.page!, about } }));
   openMore(page);

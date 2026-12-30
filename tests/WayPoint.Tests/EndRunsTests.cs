@@ -49,7 +49,7 @@ public sealed class EndRunsTests : IDisposable
 
     /// <summary>From XEXA towards XEXB, 873 NM away, to its stand.</summary>
     /// <param name="trackedLate">The tracker began only in the air, so the report is the pilot's.</param>
-    private void Fly(string name, bool trackedLate = false)
+    private void Fly(string name, bool trackedLate = false, string scenario = Tools.VamsysVatsim)
     {
         var tracked = !trackedLate;
         foreach (var signal in Flown.Fixture(name + ".jsonl").Signals().TakeWhile(s => s is not SimClosed))
@@ -61,7 +61,7 @@ public sealed class EndRunsTests : IDisposable
             _last = read.Sample;
             if (_session.FlightId is null || Now.Flight!.Start is null)
             {
-                Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), _now));
+                Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(scenario), _now));
                 var got = Plans.Read("vamsys.json", SimBriefAddress.StaticId(Id));
                 _session.PlanArrived(_session.PlanRead(Id, ReadReason.MadeThePlan).Ticket!, got with { Plan = got.Plan with
                 {
@@ -113,9 +113,11 @@ public sealed class EndRunsTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Back_at_the_departure_nothing_of_the_end_runs_before_End_this_flight(bool endedAfterMsfs)
+    [InlineData(false, Tools.SimBriefVatsim)]
+    [InlineData(true, Tools.SimBriefVatsim)]
+    public void Back_at_the_departure_nothing_of_the_end_runs_before_End_this_flight(bool endedAfterMsfs, string scenario = Tools.VamsysVatsim)
     {
-        Fly("returned-flight");
+        Fly("returned-flight", scenario: scenario);
         Stand(60, AtItsEnd);
         var id = Id;
         Assert.Empty(_acts);
@@ -144,6 +146,7 @@ public sealed class EndRunsTests : IDisposable
         Assert.Null(_session.ReportSettled);
         Assert.NotNull(_session.TakeCompleted());
         Assert.True(_session.NothingRecorded);
+        if (!Tools.Airline(scenario)) return;
         Assert.Equal(CommandResult.Ok, _session.ReportSent(id, _now));
         Assert.Equal((ProgramId.Pegasus, ReportIs.Sent), (_session.ReportSettled!.Value.Tracker, _session.ReportSettled.Value.Report.Is));
     }
@@ -180,6 +183,18 @@ public sealed class EndRunsTests : IDisposable
         Assert.False(Now.Flight!.EndOpen);
         Assert.Equal(CommandResult.Ok, _session.Done(Id, _now));
         Assert.False(_session.FlightUnderWay);
+    }
+
+    [Fact]
+    public void Without_an_airline_a_flight_that_arrived_is_disconnected_and_holds_no_program()
+    {
+        Fly("returned-flight-second", scenario: Tools.SimBriefVatsim);
+        Assert.Equal((FlightStatus.Completed, false), (Now.Flight!.Status, _session.EndWaits));
+        Stand(60, AtItsEnd);
+        Assert.Equal(["Disconnect"], _acts);
+        _session.Handle(new SimClosed(_now));
+        Assert.Equal((false, false), (_session.EndWaits, _session.OffBlocksUnfinished()));
+        Assert.Equal(CommandResult.Ok, _session.Done(Id, _now));
     }
 
     /// <summary>Only its tracker waits for the report, and that by its own word.</summary>

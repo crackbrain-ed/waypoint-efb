@@ -202,7 +202,10 @@ test('parked elsewhere the page of the flight stays, with the line that says so,
   }
   const { text, limits } = questionOf(s, { kind: 'end' } as Ending);
   assert.equal(text, 'wayPoint keeps this flight as it ended here, with its landing and debrief.');
-  assert.ok(!limits.some((l) => l.head === 'Lost:'));
+  assert.ok(!limits.some((l) => l.head === 'Not there:'));
+  // Stopped on the way it has its debrief and its place in the logbook.
+  const onTheWay = questionOf(load('vatsim-cruise'), { kind: 'end' } as Ending).limits.find((l) => l.head === 'Not there:')!.text;
+  assert.equal(onTheWay, 'the rest of the flight, and so no score.');
 });
 
 test('what is no stage of a flight that goes on is not built here', () => {
