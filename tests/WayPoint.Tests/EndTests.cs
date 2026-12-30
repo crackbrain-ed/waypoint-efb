@@ -100,7 +100,7 @@ public sealed class EndTests
         var read = new TaskCompletionSource();
         async void Waits()
         {
-            await read.Task;
+            await read.Task.ConfigureAwait(false);
             throw new InvalidOperationException("example late fault");
         }
         windows.Way.Send(_ => Waits(), null);

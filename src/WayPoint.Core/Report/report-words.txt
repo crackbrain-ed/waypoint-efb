@@ -516,6 +516,7 @@ ground
 gspeed
 gust
 gusts
+had
 hail
 hand
 handle
