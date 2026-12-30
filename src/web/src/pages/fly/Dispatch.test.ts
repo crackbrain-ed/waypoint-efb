@@ -222,9 +222,17 @@ test('a controller who wants to talk leaves the ask its words, beside its presse
   end();
 });
 
+test('two countdowns beside each other are two buttons with two spoken names', async () => {
+  const [s] = dispatchViews.counts();
+  s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 };
+  const { page, end } = await openLine(s);
+  assert.deepEqual(page.all('button').filter((b) => b.textContent === 'Stop').map((b) => b.getAttribute('aria-label')).sort(), ['Stop: connecting', 'Stop: the step in Pegasus']);
+  end();
+});
+
 test('what the core refuses of one question keeps the words of all of them', async () => {
   const { page, sent, end } = await openLine(dispatchViews.count()[0]), before = page.text('.wl-app-shell__ask .wl-sentence__words');
-  page.click(page.button('Stop the countdown'));
+  page.click(page.button('Stop: the step in Pegasus'));
   await tick();
   await sent[0].answer({ error: { message: 'It is too late to stop it.', code: 'x' } }, 409);
   assert.match(document.querySelector('.wl-app-shell__said')!.textContent!, /It is too late to stop it\./);

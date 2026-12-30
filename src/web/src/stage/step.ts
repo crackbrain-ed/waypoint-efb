@@ -155,7 +155,7 @@ function ofTracker(s: Snapshot, page: Page): StageStep | null {
   return {
     key: 'tracker', stop: 'start', act: 'act.tracker', look: 'work', activity: activityOf(page.acts?.['act.tracker'] ?? NO_STEPS, 'counting'), steps: [], filled: null, copies: [],
     sentence: { ...kinds.waits, text: (step === 'refresh' ? say(`Refresh {tracker} in ${live.trackerCountdown(s)!.secondsLeft} s`) : count.text).replace(/([^.!?])$/, '$1.'), ...(count.second && { second: count.second }) },
-    quiet: { press: count.press, label: 'Stop the countdown', icon: 'stopped', args: { ...count.args }, disabled: page.lost }, ways: [],
+    quiet: { press: count.press, label: 'Stop', name: say('Stop: the step in {tracker}'), icon: 'stopped', args: { ...count.args }, disabled: page.lost }, ways: [],
   };
 }
 

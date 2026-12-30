@@ -46,6 +46,13 @@ test('F3: each ask says how it ends', () => {
   for (const [name, s, says] of cases) assert.match(second(s), says, name);
 });
 
+test('two countdowns on one screen: both say Stop, and a screen reader says which one it stops', () => {
+  const [s] = dispatchViews.counts();
+  s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 };
+  const stops = now(s).step!.questions!.flatMap((q) => [q.quiet, ...q.ways]).filter((b) => b?.icon === 'stopped').map((b) => [b!.press, b!.label, b!.name]);
+  assert.deepEqual(stops, [['deb.leave', 'Stop', 'Stop: the step in Pegasus'], ['dis.stop', 'Stop', 'Stop: connecting']]);
+});
+
 test('a filing is looked for only until the aircraft moves', () => {
   const says = (moved: boolean, mayBeFiled = true) => { const s = asks('vatsim-file-pressed', { window: mayBeFiled ? 'stopped' : undefined, mayBeFiled, line: 'Example line.' }, (x) => { x.flight!.active = moved; }); return closes({ s, ask: current(s), flight: s.flight!.id, lost: false, works: false }); };
   assert.deepEqual([says(false), says(true)], ["VATSIM doesn't show it yet. wayPoint keeps looking.", "VATSIM doesn't show it yet."]);

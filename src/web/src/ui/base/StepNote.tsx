@@ -6,7 +6,7 @@ import { Icon } from './Icon.tsx';
 import { Sentence, type SentenceProps } from './Sentence.tsx';
 
 /** One press: its id for the wiring, and its words. */
-export interface StepPress { press: string; label: string; icon?: string | null; disabled?: boolean; busy?: boolean; /** It opens something in the page: whether that is open. */ opens?: boolean; onPress: () => void }
+export interface StepPress { press: string; label: string; /** What a screen reader says in its place. */ name?: string; icon?: string | null; disabled?: boolean; busy?: boolean; /** It opens something in the page: whether that is open. */ opens?: boolean; onPress: () => void }
 /** The ways out. They stand in this order, whatever order they are given in. */
 export interface StepOuts { /** On with the step in another way. */ on?: StepPress[]; /** On without it. */ without?: StepPress[]; /** The end of it all. */ stop?: StepPress[] }
 /** One place that was looked at: its sign, its name, what is there, and when it was read. */

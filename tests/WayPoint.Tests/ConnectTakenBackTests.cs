@@ -460,7 +460,7 @@ public sealed class ConnectTakenBackTests
         // On a clock that stands there is no answer.
         Assert.NotSame(off, await Task.WhenAny(off, Task.Delay(TimeSpan.FromSeconds(1))));
         await pipe.Run.LimitIsOver(off, waits);
-        Assert.Equal("vPilot did not answer, so wayPoint can't tell if it connects. Look in vPilot, and connect there if it does not.", await pipe.Line());
+        Assert.Equal("vPilot didn't answer. If it isn't connected, connect there.", await pipe.Line());
     }
 
     /// <summary>Risk 2 at the exit: the press that waits is answered, and the program ends.</summary>
