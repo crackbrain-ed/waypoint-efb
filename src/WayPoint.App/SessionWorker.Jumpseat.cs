@@ -98,6 +98,7 @@ public sealed partial class SessionWorker
             Say(s, null);
             return ListsResult.Ok;
         }
+        if (!_hasHand) return ListsResult.OtherHasHand;
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
         if (_plans is not { Jumpseat: { } window, Lists: { } lists } plans || s.Site.JumpseatSite is not { } moves) return ListsResult.SetupNeeded;

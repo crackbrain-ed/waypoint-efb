@@ -11,7 +11,7 @@ using static WayPoint.App.WebServer;
 
 namespace WayPoint.App;
 
-public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, AirlinesChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport, Switching, NotInUse }
+public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, AirlinesChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport, Switching, NotInUse, OtherHasHand }
 
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
@@ -108,6 +108,7 @@ public sealed partial class SessionWorker
     /// <summary>"Change airline": the window shows the choice page; the flights are read again after.</summary>
     public Task<ListsResult> ChooseAirlineAsync() => Command((s, _) =>
     {
+        if (!_hasHand) return ListsResult.OtherHasHand;
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
         LeaveAirline(s);
@@ -122,6 +123,7 @@ public sealed partial class SessionWorker
     /// </summary>
     public Task<ListsResult> SwitchAirlineAsync(string id, string name) => Command((s, _) =>
     {
+        if (!_hasHand) return ListsResult.OtherHasHand;
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
         if (_plans!.Lists is not { } lists) return ListsResult.SetupNeeded;
@@ -257,6 +259,7 @@ internal static class CommandAnswers
         ListsResult.WindowOpen => Failure(409, "window-open", $"The {worker.AirlineName} window is open. Close it, then press again."),
         ListsResult.Switching => Failure(409, "switch-busy", "wayPoint is still switching the airline. Nothing was changed."),
         ListsResult.NotInUse => Failure(409, "not-in-use", worker.AirlineOff ?? PluginRoutes.NotInUse),
+        ListsResult.OtherHasHand => Refusal(CommandResult.OtherHasHand),
         ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
         ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", $"wayPoint does not know yet what the last jumpseat did. Press Read {worker.AirlineName} again first."),
         ListsResult.NoAirport => Failure(409, "no-airport", $"wayPoint must know where {worker.AirlineName} has you first. Press Read {worker.AirlineName} again."),
@@ -295,6 +298,9 @@ internal static class CommandAnswers
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
         CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
         CommandResult.OpenedJustNow => Failure(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Wait a moment, then press again."),
+        CommandResult.OtherHasHand => Failure(409, "other-has-hand", "Another wayPoint is at work on this PC. Take over here first."),
+        CommandResult.HandBusy => Failure(409, "hand-busy", "The other wayPoint is pressing or sending now. Take over when it is done."),
+        CommandResult.HandSilent => Failure(409, "hand-silent", "The other wayPoint doesn't answer. Close it, and this one takes over."),
         CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
         CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),
         CommandResult.Jumpseating => new Named(409, "jumpseating", on => $"wayPoint is jumpseating in {on.Airline}. It takes about a minute."),

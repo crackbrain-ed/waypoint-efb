@@ -145,6 +145,9 @@ export const postDone = (flightId: string, without = false) => post<Snapshot>(`/
 export const postNext = (flightId: string, disconnect: boolean) => post<Snapshot>(`/api/flights/${flightId}/next`, { disconnect });
 export const getDebrief = (flightId: string) => request<Debrief>(`/api/flights/${flightId}/debrief`);
 
+/** "Take over here": this wayPoint acts, and the other one on the PC no more. */
+export const postTakeHand = () => post<Snapshot>('/api/hand');
+
 /** "Keep them open", for the countdown that was shown. */
 export const postKeepOpen = (round: number) => post<Snapshot>('/api/closing/keep', { round });
 

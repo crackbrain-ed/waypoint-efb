@@ -174,7 +174,7 @@ public sealed class AppsHostTests
         var pc = new InventedPc();
         await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
         Assert.Equal(
-            new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/apps/updates/skip", "/api/setup/apps/app", "/api/setup/apps/project", "/api/setup/apps/scan", "/api/setup/flows/swap",
+            new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/apps/updates/skip", "/api/hand", "/api/setup/apps/app", "/api/setup/apps/project", "/api/setup/apps/scan", "/api/setup/flows/swap",
                 "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/app-versions", "/api/setup/notifications/sound", "/api/setup/notifications/where", "/api/setup/notifications/test", "/api/setup/notifications/sim", "/api/setup/name", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/cards", "/tablet/here",
                 "/api/tablet", "/api/tablet/add", "/api/tablet/remove", "/api/tablet/folder" }
                 .Order().ToList(),
@@ -409,13 +409,13 @@ public sealed class AppsHostTests
     private const string ExamplePath = @"C:\ExampleApps\Example Tool\ExampleTool.exe";
     private static readonly string ExampleTool = AppScan.IdOf(ExamplePath);
 
-    private static string Hash(InventedPc pc, string path)
+    internal static string Hash(InventedPc pc, string path)
     {
         using var file = pc.Pc.Open(path);
         return file!.Sha256;
     }
 
-    private static TempFolder WithApps(params PilotApp[] apps)
+    internal static TempFolder WithApps(params PilotApp[] apps)
     {
         var folder = new TempFolder();
         new JsonSettingsStore(Path.Combine(folder.Path, "replay"), _ => { }).Save(SetupSettings.Empty with { Apps = apps });

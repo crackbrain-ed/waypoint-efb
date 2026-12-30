@@ -8,11 +8,14 @@ public sealed class ScriptedAppFront(FrontResult result = FrontResult.Brought) :
     private readonly List<string> _asked = [];
     public IReadOnlyList<string> Asked { get { lock (_asked) return [.. _asked]; } }
     public FrontResult Result { get; set; } = result;
+    /// <summary>Runs while it is being brought.</summary>
+    public Func<Task> Meanwhile { get; set; } = () => Task.CompletedTask;
 
-    public Task<FrontResult> BringAsync(string tool, CancellationToken ct)
+    public async Task<FrontResult> BringAsync(string tool, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         lock (_asked) _asked.Add(tool);
-        return Task.FromResult(Result);
+        await Meanwhile();
+        return Result;
     }
 }

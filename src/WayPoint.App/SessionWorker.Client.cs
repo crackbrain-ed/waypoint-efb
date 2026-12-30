@@ -101,7 +101,7 @@ public sealed partial class SessionWorker
     /// <summary>One turn: decided on the session's channel, the command sent off it.</summary>
     public async Task PollClientAsync()
     {
-        if (_plans is not { Client: { } parts }) return;
+        if (_plans is not { Client: { } parts } || !_hasHand) return;
         try
         {
             await _clientTurn.WaitAsync(_stop.Token);
@@ -133,6 +133,7 @@ public sealed partial class SessionWorker
         await InstallPlugin(parts);
         var due = await Command((s, now) =>
         {
+            if (!_hasHand) return null;
             // The pipe is there only while the switch is on, and not for a flight with a client of its own.
             var its = parts.Of is null || parts.Of == s.ClientId;
             parts.Link.Listen(its && s.ConnectsForMe);
@@ -152,7 +153,7 @@ public sealed partial class SessionWorker
         if (!await Command((s, now) =>
         {
             flight = s.RolesOf(flightId);
-            if (!s.StillSends(flightId, command.Connect, sending.Plan, now)) return false;
+            if (!_hasHand || !s.StillSends(flightId, command.Connect, sending.Plan, now)) return false;
             _sending = sending;
             return true;
         })) return;
@@ -184,6 +185,7 @@ public sealed partial class SessionWorker
         ClientCommand? command = null;
         var answer = await Command((s, now) =>
         {
+            if (disconnect && !_hasHand) return CommandResult.OtherHasHand;
             (var result, command) = s.FlyOn(id, disconnect && parts is not null, now,
                 parts?.Clock.GetElapsedTime(_clientFrom) ?? default, parts?.Link.State ?? new ClientState.None());
             return result;
@@ -212,15 +214,15 @@ public sealed partial class SessionWorker
 
     /// <summary>"Connect anyway", while another pilot is online with the callsign.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAnywayAsync(string id) =>
-        Command((s, _) => s.ConnectAnyway(id));
+        HandCommand((s, _) => s.ConnectAnyway(id));
 
     /// <summary>"Try again", after the client refused to connect.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAgainAsync(string id) => Command((s, _) => s.ConnectAgain(id));
+    public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAgainAsync(string id) => HandCommand((s, _) => s.ConnectAgain(id));
 
     /// <summary>A press in the bar of a time away. What it asks of the client goes at once, in a turn of its own.</summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> AwayAsync(string id, AwayPress press)
     {
-        var answer = await Command((s, now) => s.PressAway(id, press, now));
+        var answer = await HandCommand((s, now) => s.PressAway(id, press, now));
         _ = PollClientAsync();
         return answer;
     }
