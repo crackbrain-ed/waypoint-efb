@@ -27,7 +27,7 @@ public sealed record ClientNames(string Client, string Network)
     {
         ClientAnswer.AlreadyConnected => $"{Client} says it is already connected: look in {Client}.",
         ClientAnswer.SimNotReady => $"{Client} says the sim isn't ready: connect in {Client}.",
-        ClientAnswer.NoAnswer => $"{Client} did not answer: look in {Client}.",
+        ClientAnswer.NoAnswer => $"{Client} didn't answer. Look there.",
         _ => $"{Client} could not connect: connect in {Client}.",
     };
 

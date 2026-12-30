@@ -181,7 +181,7 @@ public class ToastTests
         Apply(rules.Look(Connect(), AllOn, inFront: false), sent);
         var toast = Assert.Single(sent.Shown);
         Assert.Equal(ToastKind.NeedsYou, toast.Kind);
-        Assert.Equal(("Connect to VATSIM in vPilot", "Paste the callsign and the type in vPilot, then press Connect."), (toast.Title, toast.Body));
+        Assert.Equal(("Connect to VATSIM in vPilot", "Paste the callsign and the type, then press Connect."), (toast.Title, toast.Body));
         Assert.StartsWith("needs-example-connect-", toast.Tag);
         Assert.Equal([new ToastButton("Open wayPoint", "open")], toast.Buttons);
         // Answered: it is taken away.

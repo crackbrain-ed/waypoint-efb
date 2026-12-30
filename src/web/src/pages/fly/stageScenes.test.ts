@@ -33,10 +33,10 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
   const { callsign, from, to, meta, clock } = headOf(s, m.values.some((v) => v.wire === 'dis.type')), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, app: x.app, words: x.text, second: x.second, tag: x.tag, state: x.state, share: x.share, time: x.time, ends: x.ends, work: !lost });
   const parted = (list: (typeof m)['list']) => ({ ...list, rows: inParts(list.rows, m.planSource) });
-  type Pressed = { press: string; label: string; icon: string | null; disabled: boolean };
+  type Pressed = { press: string; label: string; name?: string; icon: string | null; disabled: boolean };
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
-  const one = ({ press, label, icon, disabled }: Pressed) => ({ press, label, icon: icon ?? undefined, disabled, ...(press === VALUES.press && { opens: false }) });
+  const one = ({ press, label, name, icon, disabled }: Pressed) => ({ press, label, name, icon: icon ?? undefined, disabled, ...(press === VALUES.press && { opens: false }) });
   const asked = askedOf(m, () => true), notesDrawn = notesOf(asked, lost).map(({ filled, quiet, outs }) => ({ filled: filled ? one(filled) : undefined, quiet: quiet ? one(quiet) : undefined, outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } })), halt = haltOf(m.stop);
   const under = (room: boolean | 'small') => { const u = underStop(m.step, room, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, ...x }) => x), all: m.step!.steps.length > 1 }; };
   // The address itself stays out of the design system, also that of the printed plan.

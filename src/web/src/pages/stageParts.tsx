@@ -65,7 +65,7 @@ export function Press({ button, kind, actions }: { button: StageButton; kind: 'f
   const running = useSyncExternalStore(actions.subscribe, actions.running), id = button.press as SentId;
   // The model names a press of the maps with what it is sent with.
   const press = actions.press as (id: SentId, args: unknown) => Promise<unknown>;
-  return <Button kind={kind} icon={button.icon ?? undefined} press={id} disabled={button.disabled} busy={running.some((r) => r.id === id)} onPress={() => void press(id, button.args)}>{button.label}</Button>;
+  return <Button kind={kind} icon={button.icon ?? undefined} press={id} name={button.name} disabled={button.disabled} busy={running.some((r) => r.id === id)} onPress={() => void press(id, button.args)}>{button.label}</Button>;
 }
 
 /** The ways that may be used here: a link that the device's own browser follows, and in the tablet, which follows none, the press for it. */
