@@ -119,6 +119,24 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
     }
 
     [Fact]
+    public void Off_the_network_after_a_rejected_take_off_the_ask_waits_for_the_five_minutes()
+    {
+        OnStand();
+        Taxi();
+        var from = _t;
+        Seconds(20, t => Ground(40 + (t - from) * 5, true, lon: -25 + t * 1e-5));
+        var slow = _t;
+        Func<int, SimSample> taxies = t => Ground(10, true, lon: -25 + t * 1e-5);
+        Seconds(10, taxies);
+        Assert.True(Flight(_t).AfterRejected);
+        _plugin = Off;
+        Seconds(slow + 299 - _t, taxies);
+        Assert.Equal((true, null), (Flight(_t).Quiet, Away));
+        Seconds(2, taxies);
+        Assert.Equal((false, true), (Flight(_t).Quiet, Away?.Unasked));
+    }
+
+    [Fact]
     public void Reconnect_with_the_plan_still_there_only_connects()
     {
         Cruise();

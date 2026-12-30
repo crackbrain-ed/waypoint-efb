@@ -105,7 +105,10 @@ public sealed partial class FlightSession
 
     /// <summary>In a critical phase, and for a while after a rejected take-off whatever the aircraft does then.</summary>
     private bool RaisesNothing(DateTimeOffset now, FlightStage? stage) => CriticalPhase.Holds(stage, _sample, _departureAltitudeFt, _stageRules)
-        || (_flight?.State.Detector.RejectedAt is { } rejected && now >= rejected && now - rejected < CriticalPhase.AfterRejected);
+        || AfterRejected(now);
+
+    private bool AfterRejected(DateTimeOffset now) =>
+        _flight?.State.Detector.RejectedAt is { } rejected && now >= rejected && now - rejected < CriticalPhase.AfterRejected;
 
     /// <summary>False when there is no flight on the network to show it on, or no controller sent it. A SELCAL has no kind of sender.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)

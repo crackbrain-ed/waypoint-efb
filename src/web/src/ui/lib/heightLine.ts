@@ -2,10 +2,10 @@
 import type { HeightAt } from '../data/ProfileChart.tsx';
 import { firstOf } from './chart.ts';
 
-/** A corner is softened over this share of the way to each side. */
-const SOFT = 0.042;
-/** So many places on each side of a corner are drawn. */
-const FINE = 4;
+/** A corner is softened over this share of the way to each side, and over so many minutes at most: a climb is as long on a long flight. */
+const SOFT = 0.042, LONGEST = 8;
+/** So many places on each side of a corner are drawn, and so many along the whole way at most. */
+const FINE = 4, MOST = 400;
 /** The minutes on both sides whose heights tell which way it goes. */
 const BESIDE = 0.5;
 
@@ -19,7 +19,7 @@ export interface HeightLine {
 }
 
 export function heightLine(points: readonly HeightAt[]): HeightLine {
-  const n = points.length, whole = n ? points[n - 1].at - points[0].at : 0, soft = SOFT * whole;
+  const n = points.length, whole = n ? points[n - 1].at - points[0].at : 0, soft = Math.min(SOFT * whole, LONGEST);
   const joined = (i: number) => i > 0 && i < n && points[i - 1].height !== null && points[i].height !== null;
   // Up to each reading: the sum of height times minutes, and the end of its piece before and after it.
   const sum: number[] = [], begins: number[] = [], ends: number[] = [];
@@ -39,7 +39,7 @@ export function heightLine(points: readonly HeightAt[]): HeightLine {
     const wide = Math.min(soft, minute - begins[own ? i : i - 1], ends[i] - minute);
     return wide > 1e-6 ? (upTo(minute + wide) - upTo(minute - wide)) / (2 * wide) : own ? points[i].height : straight(i, minute);
   };
-  const step = soft / FINE, grid = step ? Array.from({ length: Math.floor(whole / step) }, (_, i) => points[0].at + (i + 1) * step) : [];
+  const step = Math.max(soft / FINE, whole / MOST), grid = step ? Array.from({ length: Math.floor(whole / step) }, (_, i) => points[0].at + (i + 1) * step) : [];
   const stops = [...new Set([...points.map((p) => p.at), ...grid, ...points.flatMap((p, i) => (i && !joined(i) ? [(points[i - 1].at + p.at) / 2] : []))])].sort((a, b) => a - b);
   const around = (minute: number): [HeightAt, HeightAt] | null => {
     const height = at(minute), beside = (to: number): HeightAt => { const there = at(to); return there === null ? { at: minute, height } : { at: to, height: there }; };

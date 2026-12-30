@@ -1230,6 +1230,8 @@ export interface Snapshot {
     ground?: GroundPart;
     /** The last take-off rejected in this taxi out: when its roll began and when it was slow again. */
     rejected?: { began: string | null; ended: string | null };
+    /** It is quiet as the minutes after a rejected take-off still run. */
+    afterRejected?: true;
     /** Absent while it is not read. */
     airportPlace?: AirportPlace;
     /** Far from the booked destination and not coming nearer: no time ahead is told. */

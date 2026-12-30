@@ -1021,7 +1021,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "about 36,500 ft",
       "under": "above sea level"
      },
@@ -1033,7 +1032,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "14 kt ahead, 7 kt from the left",
       "under": "told 18 kt ahead"
      },
@@ -1043,7 +1041,6 @@
       "text": "none online"
      }
     ],
-    "ground": false,
     "says": [],
     "moves": {
      "from": 0,
@@ -2461,7 +2458,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -2472,7 +2468,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -2481,7 +2476,6 @@
       "text": "not recorded"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -3898,7 +3892,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -3918,7 +3911,6 @@
       "text": "XEXA_TWR"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -5165,7 +5157,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -5176,7 +5167,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -5185,7 +5175,6 @@
       "text": "not recorded"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -6201,7 +6190,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -6212,7 +6200,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -6221,7 +6208,6 @@
       "text": "not recorded"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -7279,7 +7265,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -7290,7 +7275,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -7299,7 +7283,6 @@
       "text": "not recorded"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -8723,7 +8706,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "about 36,500 ft",
       "under": "above sea level"
      },
@@ -8735,7 +8717,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "14 kt ahead, 7 kt from the left",
       "under": "told 18 kt ahead"
      },
@@ -8745,7 +8726,6 @@
       "text": "none online"
      }
     ],
-    "ground": false,
     "says": [],
     "moves": {
      "from": 0,
@@ -10191,7 +10171,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "about 1,200 ft",
       "under": "above sea level, 700 ft above the field"
      },
@@ -10203,7 +10182,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "8 kt ahead, 8 kt from the right",
       "under": "told 18 kt ahead"
      },
@@ -10213,7 +10191,6 @@
       "text": "XEXA_TWR"
      }
     ],
-    "ground": false,
     "says": [],
     "moves": {
      "from": 0,
@@ -11631,7 +11608,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -11651,7 +11627,6 @@
       "text": "XEXA_TWR"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -13069,7 +13044,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -13089,7 +13063,6 @@
       "text": "XEXA_TWR"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -13897,7 +13870,10 @@
       "figure": "6 min",
       "say": "wayPoint doesn't know how taxi in compares with the plan."
      },
-     "stand": null
+     "stand": {
+      "name": "On stand",
+      "say": "wayPoint doesn't know how late you were on stand."
+     }
     },
     "notes": [],
     "stream": {
@@ -14132,7 +14108,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -14152,7 +14127,6 @@
       "text": "XEXA_TWR"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -15323,7 +15297,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -15343,7 +15316,6 @@
       "text": "XEXA_TWR"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -16760,7 +16732,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -16780,7 +16751,6 @@
       "text": "XEXA_TWR"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -17729,7 +17699,10 @@
       "figure": "6 min",
       "say": "wayPoint doesn't know how taxi in compares with the plan. Where the flight was going is not known."
      },
-     "stand": null
+     "stand": {
+      "name": "On stand",
+      "say": "wayPoint doesn't know how late you were on stand. Where the flight was going is not known."
+     }
     },
     "notes": [],
     "stream": {
@@ -17964,7 +17937,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "about 36,500 ft",
       "under": "above sea level"
      },
@@ -17976,7 +17948,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "14 kt ahead, 7 kt from the left",
       "under": "told 18 kt ahead"
      },
@@ -17986,7 +17957,6 @@
       "text": "none online"
      }
     ],
-    "ground": false,
     "says": [],
     "moves": {
      "from": 0,
@@ -20307,7 +20277,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -20318,7 +20287,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -20327,7 +20295,6 @@
       "text": "Example Tower"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
@@ -21788,7 +21755,6 @@
      {
       "id": "height",
       "name": "Height",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -21799,7 +21765,6 @@
      {
       "id": "wind",
       "name": "Wind",
-      "air": true,
       "text": "on the ground"
      },
      {
@@ -21808,7 +21773,6 @@
       "text": "not recorded"
      }
     ],
-    "ground": true,
     "says": [],
     "moves": {
      "from": 0,
