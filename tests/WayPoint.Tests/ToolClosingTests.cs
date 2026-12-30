@@ -502,10 +502,26 @@ public sealed class ToolClosingTests
     public void A_settled_report_lets_its_tracker_go(string because, ReportIs what, SaidBy by, bool goes) =>
         Assert.Equal(goes, ClosingRules.WithReportSettled(new(because), new(what, by, default))!.Because is null);
 
+    /// <summary>The flight is found in doubt only while Pegasus waits: the five minutes begin once the pilot answered.</summary>
+    [Fact]
+    public void The_five_minutes_do_not_run_while_the_pilot_is_asked()
+    {
+        var w = new World { ToClose = [Pega], Pegasus = PegasusVerdict.NotReported }.Exit();
+        w.Turns(40);
+        w.EndWaits = true;
+        w.Turns(3600);
+        w.EndWaits = false;
+        w.Turns(299);
+        Assert.Equal("pegasus:waiting:notReported", w.Lines);
+        w.Turns(2);
+        Assert.Equal("pegasus:leftOpen:notReported", w.Lines);
+    }
+
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void A_report_being_sent_keeps_Pegasus_open_and_is_waited_for_five_minutes(bool sentBeforeTheExit)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void A_report_being_sent_keeps_Pegasus_open_and_is_waited_for_five_minutes(bool sentBeforeTheExit, bool restarted)
     {
         var w = new World { ToClose = [Pega], Pegasus = sentBeforeTheExit ? PegasusVerdict.SendUnproven : PegasusVerdict.NotReported }.Exit();
         w.Turns(40);
@@ -513,6 +529,15 @@ public sealed class ToolClosingTests
         w.Turns(200);
         Assert.Empty(w.Asked);
         Assert.Equal("pegasus:waiting:reportUnproven", w.Lines);
+        if (restarted)
+        {
+            // A restarted Pegasus holds no flight.
+            w.Pegasus = PegasusVerdict.NoFlight;
+            w.Turns(1);
+            Assert.Equal([Pega], w.Asked);
+            Assert.Equal("closing", w.State);
+            return;
+        }
         w.Turns(3600);
         Assert.Empty(w.Asked);
         Assert.Equal("pegasus:leftOpen:reportUnproven", w.Lines);

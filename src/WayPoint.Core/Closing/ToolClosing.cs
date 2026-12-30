@@ -17,7 +17,7 @@ public sealed record ClosingFacts(
     /// <summary>The sim link is up.</summary>
     public bool SimLinked { get; init; }
 
-    /// <summary>The pilot still has the report of the flight to answer, or the flight to end.</summary>
+    /// <summary>The flight did not end as planned, and the pilot is still asked about it.</summary>
     public bool EndWaits { get; init; }
 
     /// <summary>The pilot's apps to close: those wayPoint started, with "close after the flight".</summary>

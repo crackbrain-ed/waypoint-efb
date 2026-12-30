@@ -457,25 +457,31 @@ public sealed class PegasusHandlingCountdownHostTests
         Assert.Equal(PressComplete, (await run.Ask("completePegasus")).GetProperty("line").GetString());
     }
 
-    /// <summary>MSFS goes while a press is held: the press is taken back, and Pegasus is asked to close only once the pilot answered.</summary>
+    /// <summary>Asked to close while its press is held: a program on its way out is not pressed.</summary>
     [Fact]
-    public async Task MSFS_gone_takes_a_held_press_back()
+    public async Task Pegasus_on_its_way_out_is_not_pressed()
     {
         var tools = new Tooling();
+        tools.Closer.Held = new(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var run = await HandledRun.Start(closing: tools.Parts);
         await run.Host.Setup("closing", new { on = true });
         await run.Host.PollClosing();
         run.Window.Gate = new();
-        var flown = await run.Fly(() => run.Window.PressBegan.Task.IsCompleted);
+        await run.Fly(() => run.Window.PressBegan.Task.IsCompleted);
         await ClosingHostTests.Gone(run.Host, tools);
         await ClosingHostTests.Countdown(run.Host, tools);
-        lock (tools.Closer.Asked) Assert.Empty(tools.Closer.Asked);
+        // The close is asked for off the session's channel.
+        for (var i = 0; i < 500; i++)
+        {
+            // The tools are asked side by side, so another one may come first.
+            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ProgramId.Pegasus)) break;
+            await Task.Delay(10);
+        }
+        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
         run.Window.Gate.SetResult();
         await run.Finish();
         Assert.Empty(run.Pressed);
-        await run.Host.Ok($"/api/flights/{flown.Id}/asks/completePegasus/skip");
-        await ClosingHostTests.Countdown(run.Host, tools, 40);
-        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
+        tools.Closer.Held.SetResult();
     }
 }
 
@@ -756,14 +762,13 @@ public sealed class PegasusOnePressRestartHostTests
         await using var run = await HandledRun.Start(closing: tools.Parts);
         await run.Host.Setup("closing", new { on = true });
         await run.Host.PollClosing();
-        var flown = await run.Fly(() => run.StandCountdown);
+        await run.Fly(() => run.StandCountdown);
         await ClosingHostTests.Gone(run.Host, tools);
         // No turn is made here: the countdown goes with MSFS, not with the next look at Pegasus.
         await run.Host.Until(s => !s.TryGetProperty("pegasus", out _));
         await run.Run(20);
         Assert.Empty(run.Window.Attempts);
-        await run.Host.Ok($"/api/flights/{flown.Id}/asks/completePegasus/skip");
-        await ClosingHostTests.Countdown(run.Host, tools, 10);
+        await ClosingHostTests.Countdown(run.Host, tools, 5);
         await run.Turn();
         Assert.Contains(run.Countdowns, c => c.Closing);
         Assert.DoesNotContain(run.Countdowns, c => c.Pegasus && c.Closing);

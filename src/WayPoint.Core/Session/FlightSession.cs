@@ -780,8 +780,10 @@ public sealed partial class FlightSession
             case SimClosed c:
                 if (!_connected) break;
                 // Before anything is cleared or interrupted.
+                if (!_seenParked) KeepUnderWay();
                 EndAtClose(c.At);
-                KeepUnderWay();
+                // Still rolling, no program is closed after it, unless the pilot is asked first.
+                if (_seenParked || EndWaits) KeepUnderWay();
                 var lost = LostSince(c.At);
                 Disconnected();
                 (_since, _simLeft) = (c.At, true);

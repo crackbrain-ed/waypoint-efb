@@ -80,8 +80,14 @@ public sealed class EndRunsTests : IDisposable
         Log(TrackerSign.Flying, TrackerSign.Completed);
     }
 
-    /// <summary>Seconds at the stand, with the tracker and the client looked at in each.</summary>
+    /// <summary>Seconds at the stand, with the tracker and the client looked at in each. Whenever something waits for the pilot, the page asks.</summary>
     private void Stand(int seconds, TrackerLook look)
+    {
+        Look(seconds, look);
+        Assert.True(!_session.EndWaits || Now.Flight is { StaysOpen: not null } or { Report: not null });
+    }
+
+    private void Look(int seconds, TrackerLook look)
     {
         for (var i = 0; i < seconds; i++)
         {
@@ -161,14 +167,12 @@ public sealed class EndRunsTests : IDisposable
         var parked = Now.Flight!;
         Assert.Equal(FlightStatus.Completed, parked.Status);
         Assert.NotNull(_session.TakeCompleted());
-        Assert.True(_session.EndWaits);
+        Assert.False(_session.EndWaits);
         Stand(60, AtItsEnd);
         // The client does not wait for the report.
         if (!_acts.Contains("Complete")) Stand(60, AtItsEnd);
         Stand(30, Looks.Summary.Told());
         Assert.Equal(["Complete", "Disconnect", "Submit"], _acts.Order());
-        // Its own press is no question to the pilot.
-        Assert.False(_session.EndWaits);
         Log(TrackerSign.ReportSending);
         Stand(10, Looks.Empty.Told());
         Assert.Equal((ReportIs.Sent, true), (_store.Load(Id)!.State.Report!.Is, _session.TrackerReportProven));
@@ -177,11 +181,28 @@ public sealed class EndRunsTests : IDisposable
         Assert.False(_session.FlightUnderWay);
     }
 
+    /// <summary>Only its tracker waits for the report, and that by its own word.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MSFS_closed_before_the_report_is_sent_holds_no_program_after_a_flight_that_arrived(bool takenBack)
+    {
+        Fly("returned-flight-second");
+        Stand(3, AtItsEnd);
+        _session.Handle(new SimClosed(_now));
+        if (takenBack) _session.ClosingSeen(new("countdown", 1, 30, []));
+        Stand(3, AtItsEnd);
+        Assert.Equal((ReportIs.NotSent, false, false), (_store.Load(Id)!.State.Report!.Is, _session.EndWaits, _session.OffBlocksUnfinished()));
+        Assert.Null(_session.ReportSettled);
+        Assert.DoesNotContain("Complete", _acts);
+    }
+
     [Theory]
     [InlineData("It's sent")]
     [InlineData("No report")]
     [InlineData("sent by hand")]
     [InlineData("may be sent")]
+    [InlineData("sent by hand, and still in the window")]
     public void An_end_in_doubt_runs_once_the_pilot_answered(string what)
     {
         Fly("returned-flight-second", trackedLate: true);
@@ -190,15 +211,21 @@ public sealed class EndRunsTests : IDisposable
         Assert.True(_session.EndWaits);
         if (what is "It's sent") Assert.Equal(CommandResult.Ok, _session.DoneAsk(Id, AskId.TrackerComplete, _now));
         if (what is "No report") Assert.Equal(CommandResult.Ok, _session.SkipAsk(Id, AskId.TrackerComplete, _now));
-        if (what is "sent by hand" or "may be sent") Log(TrackerSign.ReportSending);
+        var byHand = what is not ("It's sent" or "No report");
+        if (byHand) Log(TrackerSign.ReportSending);
+        if (what.EndsWith("window", StringComparison.Ordinal))
+        {
+            // The log's line has nothing against it for a while, so the client goes; what is closed later waits.
+            Stand(60, AtItsEnd);
+            Stand(300, AtItsEnd);
+            Assert.True(_session.EndWaits);
+            Assert.Equal(CommandResult.Ok, _session.DoneAsk(Id, AskId.TrackerComplete, _now));
+            byHand = false;
+        }
         Stand(60, (what == "may be sent" ? new PegasusLook(WindowReach.CantRead) : Looks.Empty).Told());
-        var answered = what is "It's sent" or "No report";
-        Assert.Equal(answered ? ["Disconnect"] : [], _acts);
-        Assert.Equal((!answered, answered), (_session.EndWaits, _session.ReportSettled is not null));
-        if (answered) return;
-        Assert.Equal(CommandResult.Ok, _session.FlyOn(Id, false, _now, default, _client).Result);
-        Assert.False(_session.EndWaits);
-        Assert.Null(_session.ReportSettled);
+        Assert.Equal(["Disconnect"], _acts);
+        // What the log alone says holds its tracker back until that is proven.
+        Assert.Equal((false, !byHand), (_session.EndWaits, _session.ReportSettled is not null));
     }
 
     /// <summary>Who may ask whether a flight is finished by its stored status, and how often. What acts at the end asks <c>FlightSession.EndRuns.cs</c>.</summary>
@@ -212,7 +239,33 @@ public sealed class EndRunsTests : IDisposable
             .Select(f => (Name: Path.GetFileName(f), Reads: Regex.Count(Regex.Replace(File.ReadAllText(f), @"//.*", ""), Path.GetFileName(f).StartsWith("FlightSession", StringComparison.Ordinal) ? @"FlightStatus\.Completed|\bFinished\b" : @"FlightStatus\.Completed")))
             .Where(f => f.Reads > 0).OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => $"{f.Name} {f.Reads}");
         Assert.Equal(Allowed, found);
+
+        var stands = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+            .SelectMany(f => Askers(File.ReadAllLines(f)).Select(member => $"{Path.GetFileName(f)} {member}")).Distinct().Order(StringComparer.Ordinal);
+        Assert.Equal(OnTheStand, stands);
     }
+
+    /// <summary>The members that ask whether a flight stands at its end: of the recording, of the page's view, or as a fact they were given.</summary>
+    private static IEnumerable<string> Askers(string[] lines)
+    {
+        var member = "";
+        foreach (var line in lines)
+        {
+            if (Regex.Match(line, @"^    (?:public|private|internal|protected)\b(?:[^=({]|\([^)]*\)\??\s)*?\b(?!static\b)(\w+)\s*(?:[(={]|$)") is { Success: true } its) member = its.Groups[1].Value;
+            if (member != "" && Regex.IsMatch(Regex.Replace(line, "//.*", ""), @"(?<!AskIds\.|plan\.|FlightStage\.|bool |PlanEffects )\bOnStand\b(?! = |:)|(?<!bool )\bRecordingOver\(")) yield return member;
+        }
+    }
+
+    private static readonly string[] OnTheStand =
+    [
+        "ClientHandling.cs Ready", "FlightSession.Airline.cs JudgeOnStand", "FlightSession.Client.cs ToDisconnect", "FlightSession.EndRuns.cs EndRuns",
+        "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished", "FlightSession.EndRuns.cs OnStand", "FlightSession.EndRuns.cs ReportSettled",
+        "FlightSession.Network.cs JudgeDisconnect", "FlightSession.Network.cs NetworkRequest", "FlightSession.Plan.cs Answer", "FlightSession.Report.cs OpenReport",
+        "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs FlightUnderWay",
+        "FlightSession.cs Sampled", "OpenAsks.cs OfFlight", "TrackerHandling.cs LeftToDo", "TrackerHandling.cs OnStandStillFits",
+        "TrackerHandling.cs PilotsReport", "TrackerHandling.cs ReportHeld", "TrackerHandling.cs Step", "TrackerHandling.cs Wants",
+    ];
 
     private static readonly string[] Allowed =
     [

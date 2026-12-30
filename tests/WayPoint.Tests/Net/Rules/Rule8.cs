@@ -118,7 +118,7 @@ internal static class Rule8
         if (flight.Status == FlightStatus.Completed && same?.Status != FlightStatus.Completed)
         {
             var to = truth.Trackings.LastOrDefault(t => t.At <= m.At && !(t.At < begun)) is { } tracking && truth.Bookings.FirstOrDefault(b => b.Number == tracking.Booking) is { } booking ? booking.To : flight.Start?.To ?? flight.Plan?.To;
-            if (!Rule2.Ended(evening, begun, m.At)) yield return Not("status", "it is said to be completed, and the aircraft has not flown and parked");
+            if (!Rule2.Ended(evening, begun, m.At) && !Rule2.ClosedAfterLanding(evening, begun, m.At)) yield return Not("status", "it is said to be completed, and the aircraft has not flown and parked");
             else if (evening.Head(m.At) is { } head && to is not null && head.Parked != to) yield return Not("status", "it is said to be completed, and the aircraft is parked elsewhere");
             else if (evening.Head(m.At) is null && to is not null && Rule2.Near(evening, path[^1].Sample, to) != true) yield return Not("status", "it is said to be completed, and the aircraft is parked elsewhere");
         }

@@ -12,13 +12,12 @@ public sealed partial class FlightSession
     /// <summary>Finished, and the pilot has not put it away: its asks can be answered.</summary>
     private bool OnStand(StoredFlight flight) => RecordingOver(flight) && flight.Id != _doneId;
 
-    /// <summary>What wayPoint does by itself at the end may run: the flight ended as planned, or the pilot said what became of its report.</summary>
+    /// <summary>What wayPoint does by itself at the end may run: the flight ended as planned, or nothing is left to answer about its report.</summary>
     private bool EndRuns(StoredFlight flight) => OnStand(flight)
-        && (flight.State.End is null or { Final: true } || (!EndJudge.StaysOpen(flight.State.End) && flight.State.Report is { Open: false, By: SaidBy.Pilot }));
+        && (flight.State.End is null or { Final: true } || (!EndJudge.StaysOpen(flight.State.End) && OpenReport() is null));
 
-    /// <summary>The flight is over or parked, and the pilot still has its report to answer, or the flight to end. No program is closed before that.</summary>
-    public bool EndWaits => _flight is { } flight
-        && (StaysOpen(flight) || (OnStand(flight) && (!EndRuns(flight) || (OpenReport() is not null && !(_handling?.FlightId == flight.Id && _handling.Sends)))));
+    /// <summary>It did not end as planned, and the pilot is asked: to end the flight, or about its report. No program is closed before that.</summary>
+    public bool EndWaits => _flight is { } flight && (StaysOpen(flight) || (OnStand(flight) && !EndRuns(flight)));
 
     /// <summary>The flight the pilot ended last, while no other began.</summary>
     private (string FlightId, string Tracker, FlightReport? Report)? _ended;
