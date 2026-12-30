@@ -813,6 +813,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -1065,6 +1075,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -14,
@@ -2515,6 +2527,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -2556,7 +2578,7 @@
       }
      },
      "notes": [
-      "Not kept with this flight: whether rough air was told and where ATC was online."
+      "Not recorded with this flight: whether rough air was told."
      ],
      "stream": {
       "wind": [
@@ -2755,6 +2777,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": 14,
@@ -2793,7 +2817,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "not kept"
+       "text": "not recorded"
       }
      ],
      "ground": false,
@@ -2803,7 +2827,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt behind, 7 kt from the left, told 18 kt behind. ATC where you were not kept"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt behind, 7 kt from the left, told 18 kt behind. ATC where you were not recorded"
      }
     }
    },
@@ -2816,13 +2840,13 @@
     {
      "id": "storm",
      "name": "Storm at landing",
-     "text": "not kept",
+     "text": "not recorded",
      "quiet": true
     },
     {
      "id": "rough",
      "name": "Rough air",
-     "text": "came, what was told not kept"
+     "text": "came, what was told not recorded"
     },
     {
      "id": "runway",
@@ -3807,27 +3831,37 @@
       }
      ],
      "plan": [],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "farthest": null,
      "parts": {
       "before": {
        "name": "Dispatch to off blocks",
        "figure": "64 min",
-       "say": "wayPoint doesn't know how off blocks compares with the plan. There is no plan. Services at the stand took 31 of the 64 min."
+       "say": "wayPoint doesn't know how off blocks compares with the plan. Services at the stand took 31 of the 64 min."
       },
       "out": {
        "name": "Taxi out",
        "figure": "14 min",
-       "say": "wayPoint doesn't know how taxi out compares with the plan. There is no plan."
+       "say": "wayPoint doesn't know how taxi out compares with the plan."
       },
       "air": {
        "name": "Air time",
        "figure": "1:41 h",
-       "say": "wayPoint doesn't know how air time compares with the plan. There is no plan."
+       "say": "wayPoint doesn't know how air time compares with the plan."
       },
       "in": {
        "name": "Taxi in",
        "figure": "6 min",
-       "say": "wayPoint doesn't know how taxi in compares with the plan. There is no plan."
+       "say": "wayPoint doesn't know how taxi in compares with the plan."
       },
       "stand": null
      },
@@ -4034,6 +4068,8 @@
      }
     },
     "stands": 179,
+    "high": 0,
+    "here": "in",
     "now": {
      "wind": {
       "along": -8,
@@ -4048,7 +4084,7 @@
       {
        "id": "stage",
        "name": "Stage",
-       "text": "Taxi in"
+       "text": "Landing"
       },
       {
        "id": "height",
@@ -4080,7 +4116,7 @@
       "to": 185,
       "now": 179,
       "name": "The minutes of this flight",
-      "words": "Time 08:59Z. Stage Taxi in. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+      "words": "Time 08:59Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
      }
     }
    },
@@ -4516,7 +4552,8 @@
      "value": null
     },
     "slip": null,
-    "stands": null
+    "stands": null,
+    "here": null
    },
    "told": [
     {
@@ -5755,6 +5792,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -6001,6 +6048,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -14,
@@ -6943,6 +6992,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -7191,6 +7250,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -14,
@@ -8608,6 +8669,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -8860,6 +8931,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -14,
@@ -10312,6 +10385,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -10564,6 +10647,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -14,
@@ -12003,6 +12088,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -12255,6 +12350,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -14,
@@ -13263,6 +13360,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -13515,6 +13622,8 @@
      }
     },
     "stands": 159,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -14,
@@ -14753,13 +14862,23 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "point",
       "at": 177.04330552244735,
       "height": 1000,
       "said": "20 kt above your touchdown speed at 1,000 ft."
      },
-     "farthest": null,
+     "farthest": "before",
      "parts": {
       "before": {
        "name": "Dispatch to off blocks",
@@ -15003,14 +15122,16 @@
      }
     },
     "part": "out",
-    "stands": 77,
+    "stands": 71,
+    "high": 0,
+    "here": "out",
     "now": {
      "wind": null,
      "values": [
       {
        "id": "time",
        "name": "Time",
-       "text": "07:17Z"
+       "text": "07:11Z"
       },
       {
        "id": "stage",
@@ -15045,9 +15166,9 @@
      "moves": {
       "from": 0,
       "to": 185,
-      "now": 77,
+      "now": 71,
       "name": "The minutes of this flight",
-      "words": "Time 07:17Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
+      "words": "Time 07:11Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
      }
     },
     "inside": {
@@ -16488,6 +16609,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -16740,19 +16871,21 @@
      }
     },
     "part": "before",
-    "stands": 63,
+    "stands": 32,
+    "high": 0,
+    "here": "before",
     "now": {
      "wind": null,
      "values": [
       {
        "id": "time",
        "name": "Time",
-       "text": "07:03Z"
+       "text": "06:32Z"
       },
       {
        "id": "stage",
        "name": "Stage",
-       "text": "Your own time"
+       "text": "Services at the stand"
       },
       {
        "id": "height",
@@ -16774,7 +16907,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "not kept"
+       "text": "not recorded"
       }
      ],
      "ground": true,
@@ -16782,9 +16915,9 @@
      "moves": {
       "from": 0,
       "to": 185,
-      "now": 63,
+      "now": 32,
       "name": "The minutes of this flight",
-      "words": "Time 07:03Z. Stage Your own time. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not kept"
+      "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
      }
     },
     "inside": {
@@ -18467,11 +18600,21 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "part",
       "part": "air"
      },
-     "farthest": null,
+     "farthest": "before",
      "parts": {
       "before": {
        "name": "Dispatch to off blocks",
@@ -18715,6 +18858,8 @@
      }
     },
     "stands": 129,
+    "high": 36000,
+    "here": "air",
     "now": {
      "wind": {
       "along": -10,
@@ -20166,6 +20311,16 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "stretch",
       "plan": 153,
@@ -20213,6 +20368,7 @@
      }
     },
     "stands": 159,
+    "here": "air",
     "now": {
      "wind": null,
      "values": [
@@ -21858,13 +22014,23 @@
        "height": 0
       }
      ],
+     "fields": [
+      {
+       "at": 78,
+       "feet": 500
+      },
+      {
+       "at": 179,
+       "feet": 500
+      }
+     ],
      "mark": {
       "kind": "point",
       "at": 179,
       "height": 0,
       "said": "1.24 G, a good landing."
      },
-     "farthest": null,
+     "farthest": "before",
      "parts": {
       "before": {
        "name": "Dispatch to off blocks",
@@ -21904,6 +22070,8 @@
     },
     "part": "stand",
     "stands": 185,
+    "high": 0,
+    "here": "stand",
     "now": {
      "wind": null,
      "values": [

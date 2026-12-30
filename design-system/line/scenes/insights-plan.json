@@ -1412,12 +1412,12 @@
         "cells": [
          {
           "text": "came",
-          "under": "What was told was not kept.",
+          "under": "What was told was not recorded.",
           "strong": true
          },
          {
           "text": "did not come",
-          "under": "What was told was not kept.",
+          "under": "What was told was not recorded.",
           "quiet": true
          }
         ]
@@ -1428,7 +1428,7 @@
         "beside": "XEXB to not known",
         "cells": [
          {
-          "text": "not kept",
+          "text": "not recorded",
           "quiet": true
          },
          {
@@ -1461,7 +1461,7 @@
         "cells": [
          {
           "text": "not known",
-          "under": "wayPoint couldn't read all of it. It was not kept with this flight.",
+          "under": "wayPoint couldn't read all of it. It was not recorded with this flight.",
           "quiet": true
          },
          {

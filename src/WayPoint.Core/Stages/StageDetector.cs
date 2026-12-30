@@ -23,6 +23,12 @@ public sealed record DetectorState
     /// <summary>Slew was on in the last reading that was taken in.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Slewed { get; set; }
 
+    /// <summary>Slew lifted it off the ground and was let go there. Until it rests on the ground, or moves off in the air, it falls.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool LetGo { get; set; }
+
+    /// <summary>The first reading after the open gap had slew on, and was where only a flight in the gap can have brought it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool FlewInGap { get; set; }
+
     /// <summary>Where the aircraft was when the gap began.</summary>
     public double? GapLatitude { get; set; }
     public double? GapLongitude { get; set; }
@@ -113,6 +119,9 @@ public sealed class StageDetector
     /// <summary>The flight is known to have flown, so Prepare is never inferred for it.</summary>
     public void MarkAirborne() => _s.AirborneSeen = true;
 
+    /// <summary>For a new one: where the aircraft was last read, and whether slew was on there.</summary>
+    public void LastRead(DetectorState last) => (_s.Latitude, _s.Longitude, _s.Slewed) = (last.Latitude, last.Longitude, last.Slewed);
+
     /// <inheritdoc cref="DetectorState.Correct"/>
     public void Correct(FlightStage? stage) => _s.Correct(stage);
 
@@ -146,6 +155,8 @@ public sealed class StageDetector
         _s.Restarted = false;
         if (sample.Slew == true)
         {
+            // Only the first reading tells what the gap hid: from there on it is moved by hand. Slewing before the gap, it may have been so all through it.
+            if (_s.GapFrom is not null && !_s.Slewed) _s.FlewInGap = MovedFar(_s.GapLatitude ?? _s.Latitude, _s.GapLongitude ?? _s.Longitude, sample);
             Hold(sample);
             return changes;
         }
@@ -157,9 +168,16 @@ public sealed class StageDetector
 
         var gap = _s.GapFrom is { } from;
         if (gap) AcrossGap(at, sample, ground, changes);
+        _s.LetGo = !gap && (_s.LetGo || (_s.Slewed && _s.Grounded == true)) && (ground == true || sample.GroundSpeedKt < _rules.TaxiMinKt);
         _s.Slewed = false;
         var first = gap || !_s.Continuous;
         _s.Time += dt;
+        if (_s.LetGo)
+        {
+            // Falling is no take-off, and nor is a bounce.
+            if (ground == false) ground = null;
+            if (Confirmed("rest", ground == true, _rules.GroundFlipConfirm, at, dt, first, out _)) _s.LetGo = false;
+        }
 
         for (var i = 0; i < sample.EnginesRunning.Length; i++)
             if (sample.EnginesRunning[i] is not null) _s.EnginesRead |= 1 << i;
@@ -213,6 +231,9 @@ public sealed class StageDetector
 
     private void ForgetLevels() => (_s.LevelAltitude, _s.Held, _s.Top, _s.Below, _s.Leaving) = (null, null, null, null, null);
 
+    private bool MovedFar(double? fromLat, double? fromLon, SimSample sample) =>
+        sample.Latitude is { } lat && sample.Longitude is { } lon && fromLat is { } lat0 && fromLon is { } lon0 && Geo.DistanceNm(lat0, lon0, lat, lon) > _rules.FlewIfMovedNm;
+
     private void AcrossGap(DateTimeOffset at, SimSample sample, bool? grounded, List<StageChange> changes)
     {
         var length = (at - _s.GapFrom!.Value).TotalSeconds;
@@ -225,7 +246,8 @@ public sealed class StageDetector
         if (length <= _rules.LongGapSeconds && grounded is null && _s.Grounded is not null) return;
 
         var (fromLat, fromLon) = (_s.GapLatitude ?? _s.Latitude, _s.GapLongitude ?? _s.Longitude);
-        (_s.GapFrom, _s.GapLatitude, _s.GapLongitude) = (null, null, null);
+        var flew = _s.FlewInGap || (!_s.Slewed && MovedFar(fromLat, fromLon, sample));
+        (_s.GapFrom, _s.GapLatitude, _s.GapLongitude, _s.FlewInGap) = (null, null, null, false);
 
         if (length > _rules.LongGapSeconds)
         {
@@ -239,8 +261,7 @@ public sealed class StageDetector
 
         if (!was && ground) Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);
         else if (was && !ground) { _s.AirborneSeen = true; Enter(FlightStage.Climb, null, StageBasis.Inferred, changes); }
-        else if (was && ground && !_s.Slewed && sample.Latitude is { } lat && sample.Longitude is { } lon && fromLat is { } lat0
-                 && fromLon is { } lon0 && Geo.DistanceNm(lat0, lon0, lat, lon) > _rules.FlewIfMovedNm)
+        else if (was && ground && flew)
         {
             _s.AirborneSeen = true;
             Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);

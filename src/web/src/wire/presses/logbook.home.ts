@@ -3,7 +3,7 @@ import { getFlightMoments, getFlightPage } from '../../answer.ts';
 import type { PressRow } from '../rows.ts';
 
 export const logbookHome = {
-  'ins.last.part': { on: 'The parts of the evening', does: 'fill the part and say it', who: 'all' },
+  'ins.last.part': { on: 'The parts of the evening', does: 'move the aircraft to the middle of the part, and open or close what is inside', who: 'all' },
   'ins.last.value': { on: 'The seven values of a flight', does: 'make it the large figure, mark its place, and show the flights before it', who: 'all' },
   'ins.last.different': { on: '"Back to what was different"', does: 'show again what led at first', who: 'all' },
   'ins.last.ask': { on: 'The question of the pressed value', does: 'go one step down to its page', who: 'all' },

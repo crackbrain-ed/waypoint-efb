@@ -157,20 +157,28 @@ public sealed record SavedState
 }
 
 /// <param name="Airport">Null: away from any airport, or not known.</param>
-/// <param name="FlownOn">It was in the air again after that, or slew took it to its destination. A taxi to another stand is no other landing.</param>
+/// <param name="FlownOn">It was in the air again after that, or was next read at its destination. A taxi to another stand is no other landing.</param>
 public sealed record LandedBefore(string? Airport, DateTimeOffset? At,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool FlownOn = false);
 
 public sealed record BlocksPlace(double Lat, double Lon);
 
 /// <summary>Only what was seen: a fact that could not be read sets none.</summary>
-/// <param name="SlewedDown">Taken back when the aircraft flies again.</param>
+/// <param name="SlewedDown">Only read, for older flights: see <see cref="Slewed"/>.</param>
 /// <param name="Interrupted">The sim closed, or its flight was replaced. wayPoint's own restart is none.</param>
 public sealed record ReportMarks(bool TrackedLate = false, bool SlewedDown = false, bool Interrupted = false, bool Froze = false)
 {
+    /// <summary>The first slew after the take-off, but for one that corrects the parking at the destination. It is never taken back.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SlewStart? Slewed { get; init; }
+
     public static ReportMarks? Both(ReportMarks? a, ReportMarks? b) => a is null || b is null ? a ?? b
-        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze);
+        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze) { Slewed = a.Slewed ?? b.Slewed };
 }
+
+/// <param name="Lat">Null: not known.</param>
+/// <param name="LandedElsewhere">It had landed before, and not at its destination.</param>
+public sealed record SlewStart(double? Lat, double? Lon, bool LandedElsewhere);
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>
 /// <param name="PressedAt">Written before the click of File Plan.</param>

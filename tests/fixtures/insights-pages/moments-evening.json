@@ -110,7 +110,8 @@
       "along": null,
       "across": null,
       "plan": null,
-      "atc": 1
+      "atc": 1,
+      "name": "offBlocks"
     },
     {
       "minute": 9,
@@ -134,7 +135,8 @@
       "along": 35,
       "across": 20,
       "plan": null,
-      "atc": 1
+      "atc": 1,
+      "name": "takeOff"
     },
     {
       "minute": 11,
@@ -278,7 +280,8 @@
       "along": 35,
       "across": 20,
       "plan": null,
-      "atc": 5
+      "atc": 5,
+      "name": "touchdown"
     },
     {
       "minute": 23,
@@ -302,7 +305,8 @@
       "along": null,
       "across": null,
       "plan": null,
-      "atc": 5
+      "atc": 5,
+      "name": "onStand"
     }
   ],
   "phases": [

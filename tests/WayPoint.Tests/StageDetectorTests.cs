@@ -267,6 +267,28 @@ public partial class StageDetectorTests
         Assert.Equal([S.Prepare, S.TaxiOut, S.Climb], f.Run(10, t => Ground(10, true, lon: -24 + t * 1e-5)).Change(500, 3000).Stages);
     }
 
+    [Theory]
+    [InlineData(0, "Prepare")]
+    [InlineData(60, "Prepare Climb TaxiIn")]
+    public void Let_go_above_its_stand_it_has_not_taken_off_until_it_flies_on(double speed, string rows)
+    {
+        SimSample Up(int t) => Ground(speed, true) with { OnGround = false, AltitudeFt = 700 - t };
+        var f = new Flyer().Parked().Run(5, t => Slewed(Up(t))).Run(10, Up).Run(2, _ => Ground(0, true)).Run(1, Up).Run(20, _ => Ground(0, true));
+        Assert.Equal(rows, string.Join(" ", f.Stages));
+        Assert.Equal(speed > 0, f.Detector.Save().AirborneSeen);
+    }
+
+    [Theory]
+    [InlineData(false, "Prepare TaxiIn OnStand")]
+    [InlineData(true, "Prepare")]
+    public void A_flight_in_a_gap_is_told_by_its_first_reading_unless_slew_was_on_before(bool before, string rows)
+    {
+        var f = new Flyer().Parked().Run(before ? 3 : 0, _ => Slewed(Ground()));
+        f.T += 900;
+        f.Run(3, _ => Slewed(Ground(lon: -24))).Run(60, _ => Ground(lon: -24));
+        Assert.Equal(rows, string.Join(" ", f.Stages));
+    }
+
     [Fact]
     public void Slewed_down_it_lands_without_a_time_once_slew_is_off()
     {
