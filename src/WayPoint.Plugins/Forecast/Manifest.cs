@@ -14,7 +14,7 @@ public sealed class ForecastPlugin : IPlugin, IForecast
 
     private IPluginHost? _host;
 
-    public PluginManifest Manifest { get; } = new("forecast", "Forecast", PluginKind.Network, "1.0.18", PluginManifest.CurrentContract, "cloud", "slate",
+    public PluginManifest Manifest { get; } = new("forecast", "Forecast", PluginKind.Network, "1.0.19", PluginManifest.CurrentContract, "cloud", "slate",
         "The forecast and the SIGMETs, from aviationweather.gov.")
     {
         WhenOff = "No forecast at the destination. The reports stay.",
